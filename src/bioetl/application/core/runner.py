@@ -191,11 +191,10 @@ class PipelineRunner(PipelineRunnerSupportMixin):
         debug_export_status = "success"
         try:
             await self._run_pipeline_lifecycle()
-        except (PipelineShutdownError, CancelledError) as exc:
+        except (PipelineShutdownError, CancelledError):
             debug_export_status = "shutdown"
             self._record_terminal_shutdown()
-            if isinstance(exc, CancelledError):
-                raise
+            raise
         except _RUN_FAILURE_EXCEPTIONS as exc:
             debug_export_status = "failed"
             record_run_failed(self, exc)
