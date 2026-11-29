@@ -37,6 +37,7 @@ if TYPE_CHECKING:
         ResolvedVacuumSettings,
     )
     from bioetl.domain.context import CachedBronzeContext, PipelineRunContext
+    from bioetl.domain.control_plane import RunManifest
     from bioetl.domain.filtering import InputFilterConfig
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -49,6 +50,7 @@ class PreparedRunnerContext:
     cached_bronze: CachedBronzeContext
     yaml_config: PipelineYamlConfig
     observability: ObservabilityBundle
+    replay_parent: RunManifest | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +94,7 @@ def _resolve_effective_context(
     *,
     ctx: PipelineRunContext,
     settings: Settings,
+    replay_parent: RunManifest | None,
     assemble_cached_bronze_context_fn: Callable[
         [PipelineRunContext], CachedBronzeContext
     ],
@@ -100,6 +103,7 @@ def _resolve_effective_context(
         ctx=ctx,
         settings=settings,
         cached_bronze=assemble_cached_bronze_context_fn(ctx),
+        parent_manifest=replay_parent,
     )
     return _bind_cached_bronze_context(ctx, cached_bronze), cached_bronze
 
@@ -145,9 +149,16 @@ def prepare_runner_context(
             settings=settings,
         ),
     )
+    replay_parent = None
+    if bool(getattr(ctx, "exact_replay", False)) and (
+        getattr(ctx, "replay_of_run_id", None)
+        or getattr(ctx, "replay_of_manifest_id", None)
+    ):
+        replay_parent = resolve_replay_parent_manifest(ctx=ctx, settings=settings)
     effective_ctx, cached_bronze = _resolve_effective_context(
         ctx=ctx,
         settings=settings,
+        replay_parent=replay_parent,
         assemble_cached_bronze_context_fn=assemble_cached_bronze_context_fn,
     )
     yaml_config = load_target_aware_pipeline_config(
@@ -156,7 +167,11 @@ def prepare_runner_context(
         validate_pk_contract_fn,
         ctx=effective_ctx,
         settings=settings,
-        resolve_parent=resolve_replay_parent_manifest,
+        resolve_parent=(
+            (lambda **_kwargs: replay_parent)
+            if replay_parent is not None
+            else resolve_replay_parent_manifest
+        ),
     )
     observability = _build_runner_observability(
         ctx=effective_ctx,
@@ -170,6 +185,7 @@ def prepare_runner_context(
         cached_bronze=cached_bronze,
         yaml_config=yaml_config,
         observability=observability,
+        replay_parent=replay_parent,
     )
 
 

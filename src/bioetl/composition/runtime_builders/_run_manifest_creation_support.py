@@ -49,19 +49,28 @@ def build_manifest_create_request(
     inputs = request_inputs.inputs
     reproducibility_context = request_inputs.reproducibility_context
     _validate_exact_replay_boundary(ctx, reproducibility_context)
-    source_refs = _build_manifest_source_refs(
-        ctx=ctx,
-        inputs=inputs,
-        provider=request_inputs.provider,
-        entity=request_inputs.entity,
-        required_persistence_profile=(
-            reproducibility_context.required_persistence_profile
-        ),
-    )
-    replay_of_run_id, replay_of_manifest_id = resolve_replay_parentage(
-        ctx=ctx,
-        runtime_config=inputs.runtime_config,
-    )
+    source_refs = getattr(inputs, "preflight_source_refs", None)
+    if source_refs is None:
+        source_refs = _build_manifest_source_refs(
+            ctx=ctx,
+            inputs=inputs,
+            provider=request_inputs.provider,
+            entity=request_inputs.entity,
+            required_persistence_profile=(
+                reproducibility_context.required_persistence_profile
+            ),
+        )
+    replay_of_run_id: str | None
+    replay_of_manifest_id: str | None
+    replay_parent = getattr(inputs, "replay_parent", None)
+    if replay_parent is not None:
+        replay_of_run_id = str(replay_parent.run_id)
+        replay_of_manifest_id = replay_parent.manifest_id
+    else:
+        replay_of_run_id, replay_of_manifest_id = resolve_replay_parentage(
+            ctx=ctx,
+            runtime_config=inputs.runtime_config,
+        )
     replay_capability = resolve_replay_capability(
         source_refs=source_refs,
         resume_requested=bool(_read_attr(ctx, "resume", False)),
