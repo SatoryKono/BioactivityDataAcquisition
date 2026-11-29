@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import AsyncMock, Mock
 
 import polars as pl
@@ -39,6 +40,57 @@ async def test_shutdown_propagates_from_public_run_enrichers(required):
     assert caught.value is error
     assert caught.value.reason is ShutdownReason.USER_REQUESTED
     runner.run.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_shutdown_drains_running_enricher_without_starting_queued():
+    error = PipelineShutdownError("stop", reason=ShutdownReason.USER_REQUESTED)
+    running = asyncio.Event()
+    stopping = asyncio.Event()
+    release = asyncio.Event()
+    checkpoint = asyncio.Event()
+
+    async def stop():
+        await running.wait()
+        stopping.set()
+        raise error
+
+    async def finish_batch():
+        running.set()
+        await release.wait()
+        checkpoint.set()
+        raise PipelineShutdownError("stop", reason=ShutdownReason.USER_REQUESTED)
+
+    runners = {
+        "stop": Mock(run=AsyncMock(side_effect=stop)),
+        "running": Mock(run=AsyncMock(side_effect=finish_batch)),
+    }
+    factory = Mock(side_effect=lambda name, keys: runners[name])
+    coordinator = EnrichmentCoordinatorService(
+        logger=Mock(),
+        dq_config=CompositeDQConfig(),
+        max_concurrency=2,
+        clock=fixed_test_clock(),
+    )
+    enrichers = [
+        EnricherConfig(pipeline=name, join_keys=("doi",))
+        for name in ("stop", "running", "queued")
+    ]
+    task = asyncio.create_task(
+        coordinator.run_enrichers(
+            pl.DataFrame({"doi": ["10.1000/example"]}), enrichers, frozenset(), factory
+        )
+    )
+    await stopping.wait()
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+    assert not task.done()
+    release.set()
+    with pytest.raises(PipelineShutdownError) as caught:
+        await task
+    assert caught.value is error
+    assert checkpoint.is_set()
+    assert [call.args[0] for call in factory.call_args_list] == ["stop", "running"]
 
 
 @pytest.mark.asyncio

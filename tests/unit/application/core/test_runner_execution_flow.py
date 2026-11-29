@@ -62,6 +62,7 @@ class _ExecutionHost:
         self.started: list[str] = []
         self.completed: list[str] = []
         self.offset = 17
+        self._shutdown_signal = SimpleNamespace(is_requested=False)
         self._config = SimpleNamespace(
             pipeline_name="test_runner_pipeline",
             effective_silver_table="silver.test_runner_pipeline",

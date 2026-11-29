@@ -24,12 +24,14 @@ from bioetl.application.core.batch_operation_errors import (
 from bioetl.application.core.preflight.service import validate_infrastructure
 from bioetl.application.observability.observer import LifecyclePhase
 from bioetl.domain.control_plane.run_ledger import ORDINARY_RUN_LEDGER_STAGE_NAMES
+from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
 
 if TYPE_CHECKING:
     from bioetl.application.core.batch_executor import BatchExecutor
     from bioetl.application.core.lifecycle.checkpoint_manager import (
         CheckpointRuntimeService,
     )
+    from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
     from bioetl.application.core.pipeline_observability_service_protocols import (
         PipelineRunnerServicesProtocol,
     )
@@ -66,6 +68,7 @@ class _PipelineRunnerExecutionHostProtocol(Protocol):
     _postrun_service: PostrunService
     _lifecycle_service: MedallionLifecycleService
     _observer: PipelineObserver
+    _shutdown_signal: ShutdownSignal
 
     async def _resolve_execution_offset(self) -> int | None: ...
 
@@ -131,6 +134,8 @@ async def _run_tracked_stages(
 ) -> None:
     """Execute tracked stages in the declared canonical order."""
     for stage in stages:
+        if host._shutdown_signal.is_requested:
+            raise PipelineShutdownError("Shutdown before pipeline stage")
         await _run_tracked_stage(host, stage.name, stage.operation)
 
 

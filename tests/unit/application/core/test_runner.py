@@ -574,6 +574,23 @@ class TestPipelineRunnerRun:
     """Tests for PipelineRunner.run method."""
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+    )
+    async def test_signal_during_preflight_stops_before_layer_preparation(
+        self, runner, mock_preflight_service, mock_executor, reason
+    ):
+        async def preflight(*args, **kwargs):
+            runner.shutdown_signal.request(reason=reason)
+            return None
+
+        mock_preflight_service.validate_infrastructure.side_effect = preflight
+        with pytest.raises(PipelineShutdownError):
+            await runner.run()
+        runner._lifecycle_service.prepare_for_run.assert_not_awaited()
+        mock_executor.execute.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_run_success(self, runner, mock_executor, mock_checkpoint_manager):
         """Test successful pipeline run."""
         await runner.run()

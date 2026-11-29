@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2673`
-- Internal import edges (raw): `8882`
+- Internal import edges (raw): `8884`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,7 +22,7 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1700 OK| application
-    application -->|1171 OK| domain
+    application -->|1173 OK| domain
     composition -->|256 OK| application
     composition -->|693 OK| composition
     composition -->|337 OK| domain
@@ -41,7 +41,7 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1700 | allowed |
-| `application`    | `domain`         |    1171 | allowed |
+| `application`    | `domain`         |    1173 | allowed |
 | `composition`    | `application`    |     256 | allowed |
 | `composition`    | `composition`    |     693 | allowed |
 | `composition`    | `domain`         |     337 | allowed |
@@ -72,8 +72,8 @@ flowchart LR
 | `composition.factories`        | `application.core`             |      50 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
+| `application.composite`        | `domain.exceptions`            |      38 |
 | `composition.bootstrap`        | `infrastructure.config`        |      38 |
-| `application.composite`        | `domain.exceptions`            |      37 |
 | `composition.bootstrap`        | `domain.ports`                 |      37 |
 | `composition.factories`        | `domain.ports`                 |      37 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
@@ -92,11 +92,11 @@ flowchart LR
 | `interfaces.http`              | `application.services`         |      25 |
 | `composition.runtime_builders` | `infrastructure.config`        |      24 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      24 |
+| `application.core`             | `domain.exceptions`            |      23 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `application.services`         | `domain.exceptions`            |      23 |
 | `composition.bootstrap`        | `application.composite`        |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
-| `application.core`             | `domain.exceptions`            |      22 |
 | `application.core`             | `domain.normalization`         |      22 |
 | `application.services`         | `domain.normalization`         |      22 |
 | `composition.factories`        | `domain.schemas`               |      22 |

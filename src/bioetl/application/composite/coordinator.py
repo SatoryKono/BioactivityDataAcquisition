@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Sequence
+from contextvars import ContextVar
 
 import polars as pl
 
@@ -64,6 +65,11 @@ _ENRICHER_EXECUTION_ERRORS = (
 )
 
 __all__ = ["EnrichmentCoordinatorService"]
+
+# Task-local reference to per-invocation state, copied into each planned task.
+_shutdown_state: ContextVar[list[PipelineShutdownError] | None] = ContextVar(
+    "enrichment_shutdown_state", default=None
+)
 
 
 class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
@@ -119,13 +125,17 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
             Mapping from enricher pipeline name to its EnrichmentResult, including
             skipped, failed, partial, and successful outcomes.
         """
-        planned_tasks = build_enricher_tasks(
-            self,
-            keys=keys,
-            enrichers=enrichers,
-            completed=completed,
-            runner_factory=runner_factory,
-        )
+        token = _shutdown_state.set([])
+        try:
+            planned_tasks = build_enricher_tasks(
+                self,
+                keys=keys,
+                enrichers=enrichers,
+                completed=completed,
+                runner_factory=runner_factory,
+            )
+        finally:
+            _shutdown_state.reset(token)
         if not planned_tasks:
             return {}
 
@@ -139,8 +149,6 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
         try:
             results = await asyncio.gather(*tasks)
         except PipelineShutdownError:
-            for task in tasks:
-                task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
             raise
         return self._process_results(enricher_names, results)
@@ -179,6 +187,11 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
     ) -> EnrichmentResult:
         """Run a single enricher with timeout and error handling."""
         async with self._semaphore:
+            shutdown_state = _shutdown_state.get()
+            # Check after acquiring the slot: a sibling may have shut down while
+            # this task was waiting, before gather can observe its exception.
+            if shutdown_state:
+                raise shutdown_state[0]
             execution_context = start_enricher_execution(self, enricher, keys)
 
             try:
@@ -196,7 +209,9 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
                     completed_at=completed_at,
                     duration=duration,
                 )
-            except PipelineShutdownError:
+            except PipelineShutdownError as error:
+                if shutdown_state is not None and not shutdown_state:
+                    shutdown_state.append(error)
                 raise
             except TimeoutError as error:
                 return handle_enricher_timeout(self, execution_context, error)

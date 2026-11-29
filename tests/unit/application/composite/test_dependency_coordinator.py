@@ -58,6 +58,10 @@ from bioetl.application.composite.dependency_result_mapper import (
 )
 from bioetl.domain.composite.config import DependencyConfig
 from bioetl.domain.composite.result import DependencyResult, DependencyStatus
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from tests.helpers.clock import FixedClock
 
 pytestmark = pytest.mark.unit
@@ -470,6 +474,37 @@ class TestGetEffectiveKeys:
 @pytest.mark.unit
 class TestDependencyExecution:
     """Tests for dependency execution and orchestration paths."""
+
+    @pytest.mark.parametrize("required", [False, True])
+    async def test_shutdown_propagates_and_stops_dependency_batch(
+        self, mock_logger: LoggerPort, seed_keys: pl.DataFrame, required: bool
+    ) -> None:
+        coordinator = _make_coordinator(mock_logger)
+        first = DependencyConfig(
+            pipeline="chembl_publication_term",
+            join_keys=("target_id",),
+            required=required,
+        )
+        second = DependencyConfig(
+            pipeline="chembl_target_component", join_keys=("target_id",), required=False
+        )
+        error = PipelineShutdownError("stop", reason=ShutdownReason.USER_REQUESTED)
+        runner = MagicMock()
+        runner.run = AsyncMock(side_effect=error)
+        factory = MagicMock(return_value=runner)
+
+        with pytest.raises(PipelineShutdownError) as caught:
+            await coordinator.run_dependencies(
+                keys=seed_keys,
+                dependencies=[first, second],
+                completed=frozenset(),
+                runner_factory=factory,
+            )
+
+        assert caught.value is error
+        factory.assert_called_once()
+        assert factory.call_args.args[0] == first.pipeline
+        runner.run.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_run_dependencies_returns_empty_when_no_dependencies(
