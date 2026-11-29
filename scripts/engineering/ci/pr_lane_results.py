@@ -1838,6 +1838,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/quality/external_resource_inventory_pr13555_review.json",
             "configs/quality/external_resource_inventory_pr13507_sync_review.json",
             "configs/quality/external_resource_inventory_cc52_source_review.json",
             "configs/quality/external_resource_inventory_qm08_review.json",
