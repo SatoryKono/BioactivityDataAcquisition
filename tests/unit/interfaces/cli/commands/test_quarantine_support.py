@@ -38,6 +38,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from bioetl.domain.exceptions import BioETLError
+from bioetl.domain.types import QuarantineRecordStatus
 from bioetl.interfaces.cli.commands.domains.quarantine.support import (
     _inspect_quarantine,
     _purge_quarantine,
@@ -388,8 +389,11 @@ class TestResolveQuarantineRecord:
 
         calls = [str(c) for c in mock_echo.call_args_list]
         assert any("abc123" in c for c in calls)
+        service.update_status.assert_called_once_with(
+            "abc123", QuarantineRecordStatus.IGNORED, pipeline="chembl_activity"
+        )
 
-    def test_record_not_found_exits_with_fail(self) -> None:
+    def test_record_not_found_exits_with_fail(self, capsys) -> None:
         """Test that not-found record exits with FAIL code."""
         service = _make_service(update_result=False)
 
@@ -402,6 +406,7 @@ class TestResolveQuarantineRecord:
             )
 
         assert exc_info.value.code == ExitCode.FAIL
+        assert "not found in pipeline chembl_activity" in capsys.readouterr().err
 
     def test_quarantine_record__exits_with_fail__7414e68f(self) -> None:
         """Test that BioETLError during resolve exits with FAIL code."""
