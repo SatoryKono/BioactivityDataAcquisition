@@ -1,24 +1,24 @@
 {
   "summary": {
     "scanned_modules": 2673,
-    "total_internal_imports": 8880,
+    "total_internal_imports": 8883,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "801965f993807aec69f87ef2065bb6070e0afe0f8288d7d6f1867938a9f6cadd"
+    "source_fingerprint": "04f7b7cd37a222ba476fd15b9df1f38986e8b632d36b74f8b33992d41df38538"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1701,
+      "imports": 1700,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1167,
+      "imports": 1171,
       "allowed": true
     },
     {
@@ -165,6 +165,11 @@
       "imports": 38
     },
     {
+      "source": "application.composite",
+      "target": "domain.exceptions",
+      "imports": 37
+    },
+    {
       "source": "composition.bootstrap",
       "target": "domain.ports",
       "imports": 37
@@ -173,11 +178,6 @@
       "source": "composition.factories",
       "target": "domain.ports",
       "imports": 37
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.exceptions",
-      "imports": 36
     },
     {
       "source": "infrastructure.storage",
@@ -281,6 +281,11 @@
     },
     {
       "source": "application.core",
+      "target": "domain.exceptions",
+      "imports": 22
+    },
+    {
+      "source": "application.core",
       "target": "domain.normalization",
       "imports": 22
     },
@@ -313,11 +318,6 @@
       "source": "composition.runtime_builders",
       "target": "application.services",
       "imports": 20
-    },
-    {
-      "source": "application.core",
-      "target": "domain.exceptions",
-      "imports": 19
     },
     {
       "source": "infrastructure.schemas",
