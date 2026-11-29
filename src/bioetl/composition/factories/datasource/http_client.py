@@ -64,15 +64,18 @@ class HttpClientFactory:
     ) -> RetryConfig:
         """Return provider retry config, clamping waits in test mode."""
         test_mode = bool(getattr(settings, "test_mode", False))
+        # Zero disables retries, not the initial request; positive values
+        # retain their established meaning as the total attempt budget.
+        max_attempts = max(1, cfg.max_retries)
         if test_mode:
             return RetryConfig(
-                max_attempts=cfg.max_retries,
+                max_attempts=max_attempts,
                 base_delay=0.0,
                 max_delay=0.0,
                 max_retry_after_seconds=0.0,
             )
         return RetryConfig(
-            max_attempts=cfg.max_retries,
+            max_attempts=max_attempts,
             base_delay=cfg.base_delay,
             max_delay=cfg.max_delay,
         )
