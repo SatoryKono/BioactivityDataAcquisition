@@ -44,7 +44,7 @@ if ($WithSharedMcp) {
     $startShared = Join-Path $Root 'scripts\ops\runtime\mcp\start-shared.ps1'
     if (Test-Path $startShared) {
         $selectShared = 'import sys; from scripts.ai.codex.setup_mcp import MCP_PROFILES, MCP_SHARED_SERVER_ENDPOINTS; profile = MCP_PROFILES[sys.argv[1]]; print(",".join(server for server in MCP_SHARED_SERVER_ENDPOINTS if profile is None or server in profile))'
-        $servers = & python -c $selectShared $McpProfile
+        $servers = $selectShared | & python - $McpProfile
         if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($servers)) {
             throw "Cannot select shared MCP servers for profile '$McpProfile'."
         }
