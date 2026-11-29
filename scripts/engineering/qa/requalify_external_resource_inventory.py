@@ -470,7 +470,9 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
     payload["source_requalification"] = {
         "catalog_ref": review["catalog_ref"],
         "source_ref": new.commit,
-        "baseline_source_ref": old.commit,
+        "baseline_source_ref": original.get("source_requalification", {}).get(
+            "baseline_source_ref", old.commit
+        ),
         "review_sha256": hashlib.sha256(
             json.dumps(review, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),
