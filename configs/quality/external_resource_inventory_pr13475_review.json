@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
   "catalog_ref": "6b9d15c56781bf25282d34b4350a32ec7a382469",
-  "source_ref": "2991a874d6bb494d3ad995edc98e6b7f2f5f6d22",
+  "source_ref": "8f21c424e6ea6ba28dad86ccc25c0c0f9173aabe",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/delta/table_ops.py": "Align partition metadata, URI paths, nullability and Arrow logical types for Delta Lake 1.7. Preserve ownership and acquisition expressions for Delta tables, Parquet reads and cleanup."
+    "src/bioetl/infrastructure/storage/delta/table_ops.py": "Align partition metadata, URI paths, nullability and Arrow logical types for Delta Lake 1.7. Preserve ownership and acquisition expressions for Delta tables, Parquet reads and cleanup.",
+    "src/bioetl/infrastructure/quarantine/filtered_reads.py": "Preserve pipeline-scoped quarantine reads when Delta delete rewrites legacy Parquet string columns. The fallback reads the existing Delta table with its logical schema and the same row filters."
   },
   "line_updates": {
     "src/bioetl/infrastructure/storage/delta/table_ops.py": {
