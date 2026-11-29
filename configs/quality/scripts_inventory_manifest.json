@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T15:57:50.609852+00:00",
+  "generated_at": "2026-11-29T17:37:40.483737+00:00",
   "summary": {
     "total_scripts": 780,
     "status_counts": {
@@ -302,7 +302,7 @@
       "agent_usage": [
         "CODEX-RUNTIME"
       ],
-      "reference_count": 34,
+      "reference_count": 35,
       "references": [
         {
           "path": ".codex/agents/CODEX-RUNTIME.md",
@@ -2012,7 +2012,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 74,
+      "reference_count": 75,
       "references": [
         {
           "path": "Makefile",
@@ -29093,7 +29093,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 155,
+          "line": 183,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29320,7 +29320,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 181,
+          "line": 209,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
