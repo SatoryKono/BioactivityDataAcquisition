@@ -30,10 +30,12 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
+import httpx
 import pytest
 
+from bioetl.domain.exceptions import RetryExhaustedError
 from bioetl.composition.factories.datasource.http_client import (
     HttpClientFactory,
     ResolvedHttpConfig,
@@ -48,6 +50,56 @@ from bioetl.composition.providers.provider_registry import (
 @pytest.mark.unit
 class TestHttpClientFactory:
     """Tests for provider HTTP client construction."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("test_mode", [False, True])
+    @pytest.mark.parametrize("fails", [False, True])
+    async def test_zero_retry_budget_sends_one_request(
+        self, monkeypatch: pytest.MonkeyPatch, test_mode: bool, fails: bool
+    ) -> None:
+        """Zero retries permits the initial request but no second attempt."""
+        from bioetl.composition.factories.datasource import http_client as module
+
+        source = SimpleNamespace(
+            rate_limit=SimpleNamespace(
+                requests_per_second=100.0, burst=10, with_api_key=None
+            ),
+            provider_config=SimpleNamespace(api_key_env=None),
+            circuit_breaker=SimpleNamespace(failure_threshold=5, recovery_timeout=300),
+            timeout_sec=5.0,
+            max_retries=0,
+            retry_base_delay=0.0,
+            retry_max_delay=0.0,
+            max_connections=10,
+            max_keepalive_connections=5,
+            trust_env=False,
+        )
+        registry = MagicMock()
+        registry.is_registered.return_value = True
+        monkeypatch.setattr(module, "load_source_config", lambda _: source)
+        client = HttpClientFactory.create_for_provider(
+            "zero_retry_test",
+            settings=SimpleNamespace(test_mode=test_mode),
+            provider_registry=registry,
+        )
+        transport = AsyncMock()
+        transport.build_request = MagicMock(
+            side_effect=lambda method, url, **kwargs: httpx.Request(method, url)
+        )
+        request = httpx.Request("GET", "https://example.com")
+        transport.send.side_effect = (
+            httpx.RemoteProtocolError("disconnected") if fails else None
+        )
+        if not fails:
+            transport.send.return_value = httpx.Response(200, request=request)
+        client._client = transport
+
+        if fails:
+            with pytest.raises(RetryExhaustedError):
+                await client.get(str(request.url))
+        else:
+            assert (await client.get(str(request.url))).status_code == 200
+        assert transport.send.await_count == 1
 
     def test_create_for_unknown_provider_raises_value_error(
         self, monkeypatch: pytest.MonkeyPatch
