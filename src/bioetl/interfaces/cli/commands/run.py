@@ -17,6 +17,7 @@ from bioetl.interfaces.cli.commands._typed_option_values import (
     option_or_default,
     optional_option,
     require_option,
+    string_tuple_option,
 )
 from bioetl.interfaces.cli.commands.domains.health.metrics_publication_integration import (
     publish_metrics_safely,
@@ -279,6 +280,9 @@ def _build_run_command_input_from_options(
         vacuum_after_run=optional_option(options, "vacuum_after_run", bool),
         vacuum_retention_days=optional_option(options, "vacuum_retention_days", int),
         debug=require_option(options, "debug", bool),
+        debug_export_enabled=require_option(options, "debug_export_enabled", bool),
+        debug_export_formats=string_tuple_option(options, "debug_export_formats"),
+        debug_export_dir=optional_option(options, "debug_export_dir", str),
         health_server=require_option(options, "health_server", bool),
         health_port=require_option(options, "health_port", int),
         ensure_observability_backend=backend_options.ensure_observability_backend,
