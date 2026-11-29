@@ -41,6 +41,7 @@ import pytest
 from bioetl.application.core.lifecycle.heartbeat import HeartbeatTask
 from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
+    ShutdownReason,
     ShutdownSignal,
 )
 from bioetl.domain.ports import LockPort
@@ -250,7 +251,8 @@ class TestHeartbeatTask:
         mock_lock_port.heartbeat.side_effect = heartbeat
         mock_shutdown_signal.is_requested = False
 
-        def _request() -> None:
+        def _request(*, reason: ShutdownReason) -> None:
+            assert reason is ShutdownReason.LOCK_LOST
             mock_shutdown_signal.is_requested = True
 
         mock_shutdown_signal.request.side_effect = _request
@@ -291,7 +293,8 @@ class TestHeartbeatTask:
         mock_lock_port.heartbeat.side_effect = heartbeat
         mock_shutdown_signal.is_requested = False
 
-        def _request() -> None:
+        def _request(*, reason: ShutdownReason) -> None:
+            assert reason is ShutdownReason.LOCK_LOST
             mock_shutdown_signal.is_requested = True
 
         mock_shutdown_signal.request.side_effect = _request
@@ -330,7 +333,8 @@ class TestHeartbeatTask:
         mock_lock_port.heartbeat.side_effect = heartbeat
         mock_shutdown_signal.is_requested = False
 
-        def _request() -> None:
+        def _request(*, reason: ShutdownReason) -> None:
+            assert reason is ShutdownReason.LOCK_LOST
             mock_shutdown_signal.is_requested = True
 
         mock_shutdown_signal.request.side_effect = _request
@@ -373,7 +377,8 @@ class TestHeartbeatTask:
         mock_lock_port.heartbeat.side_effect = heartbeat
         mock_shutdown_signal.is_requested = False
 
-        def _request() -> None:
+        def _request(*, reason: ShutdownReason) -> None:
+            assert reason is ShutdownReason.LOCK_LOST
             mock_shutdown_signal.is_requested = True
 
         mock_shutdown_signal.request.side_effect = _request

@@ -1141,6 +1141,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/ops/observability/test_check_published_observability_endpoints.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "docs/03-guides/running-pipelines.md": (
+        "tests/architecture/test_workflow_cli_running_boundaries.py",
+        "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/05-operations/runbooks/bounded-pipeline-smoke.md": (
+        "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     **dict.fromkeys(
         (
             "reports/review/ai-rules-epic-13056-acceptance.md",
@@ -2740,6 +2749,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_pretest_guardrails_memory_phase.py",
     ),
     "scripts/ops/runtime/mcp/": (
+        MCP_SETUP_COPILOT_CODEX_TEST,
+        "tests/unit/scripts/test_ensure_mcp.py",
+    ),
+    "scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1": (
         MCP_SETUP_COPILOT_CODEX_TEST,
         "tests/unit/scripts/test_ensure_mcp.py",
     ),

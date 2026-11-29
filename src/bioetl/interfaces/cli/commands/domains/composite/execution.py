@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from bioetl.application.composite.runtime_models import CompositeRuntimeConfig
 from bioetl.domain.exceptions import BioETLError
+from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
 from bioetl.interfaces.cli.commands.domains.health.metrics_server_integration import (
     ensure_metrics_server_started,
 )
@@ -21,6 +22,9 @@ if TYPE_CHECKING:
     from bioetl.application.composite.runner_pkg import CompositePipelineRunner
     from bioetl.domain.composite import CompositeConfig
     from bioetl.domain.composite.result import CompositeResult
+
+
+CHECKPOINTED_SHUTDOWN_MESSAGE = "Composite pipeline stopped after saving its checkpoint"
 
 
 def load_composite_config(name: str) -> CompositeConfig:
@@ -83,6 +87,8 @@ async def run_composite_inner(
     try:
         runner = build_runner(config, runtime)
         return build_run_composite_result(await runner.run())
+    except CheckpointedShutdownError:
+        return True, CHECKPOINTED_SHUTDOWN_MESSAGE
     except (BioETLError, OSError, RuntimeError, ValueError, TypeError) as exc:
         return (
             False,

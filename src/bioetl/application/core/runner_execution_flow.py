@@ -134,8 +134,6 @@ async def _run_tracked_stages(
 ) -> None:
     """Execute tracked stages in the declared canonical order."""
     for stage in stages:
-        if host._shutdown_signal.is_requested:
-            raise PipelineShutdownError("Shutdown before pipeline stage")
         await _run_tracked_stage(host, stage.name, stage.operation)
 
 
@@ -240,6 +238,8 @@ async def run_postrun_phase(host: _PipelineRunnerExecutionHostProtocol) -> None:
 
 async def prepare_medallion_layers(host: _PipelineRunnerExecutionHostProtocol) -> None:
     """Prepare medallion layers according to the runtime policy."""
+    if host._shutdown_signal.is_requested:
+        raise PipelineShutdownError(reason=host._shutdown_signal.reason)
     await host._lifecycle_service.prepare_for_run(
         config=host._config,
         runtime=host._runtime,

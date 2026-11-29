@@ -242,6 +242,13 @@ does not relax the env guardrail or the full-tree commit gate.
 - For Prometheus alert or recording-rule edits, tests, or query diagnosis,
   agents **SHOULD** use `.codex/skills/observability-prometheus/` or
   `.junie/skills/observability-prometheus/`.
+- Route operator-requested pipeline and workflow campaigns through
+  `python -m scripts.ops run-report-campaign`. The default publishes and
+  verifies the reports in Run Explorer. If preflight fails, stop and report
+  the blocker. Use `--mode isolated` only after explicit user approval and
+  an affirmative response at the interactive terminal prompt. Use the
+  documented entry points for individual CLI commands and specialized QA
+  procedures. Follow the [campaign runbook](docs/05-operations/runbooks/observability-checklist.md#publish-isolated-campaign-runs-to-run-explorer).
 
 ## OpenCode GitHub Repo Agent (Phase 1, subordinate surface)
 

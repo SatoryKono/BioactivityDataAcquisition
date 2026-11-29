@@ -64,3 +64,23 @@ def test_observability_remediation_paths_have_strict_test_routes(path: str) -> N
         "tests/architecture/test_observability_metric_governance.py"
         in report["selected"]
     )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/03-guides/running-pipelines.md",
+        "docs/05-operations/runbooks/bounded-pipeline-smoke.md",
+    ],
+)
+def test_operator_campaign_docs_route_to_campaign_contract(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert (
+        "tests/unit/scripts/ops/observability/test_run_report_campaign.py"
+        in report["selected"]
+    )
+    assert (
+        "tests/architecture/test_documentation_cleanup_inventory.py"
+        in report["selected"]
+    )

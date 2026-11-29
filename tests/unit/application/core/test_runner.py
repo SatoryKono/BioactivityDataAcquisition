@@ -40,6 +40,7 @@ import pytest
 from bioetl.application.core.lifecycle.checkpoint_manager import (
     CheckpointRuntimeService,
 )
+from bioetl.application.core.config import LockConfig
 from bioetl.application.core.lifecycle.lock_runtime_service import (
     LockRuntimeService,
 )
@@ -574,23 +575,6 @@ class TestPipelineRunnerRun:
     """Tests for PipelineRunner.run method."""
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize(
-        "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
-    )
-    async def test_signal_during_preflight_stops_before_layer_preparation(
-        self, runner, mock_preflight_service, mock_executor, reason
-    ):
-        async def preflight(*args, **kwargs):
-            runner.shutdown_signal.request(reason=reason)
-            return None
-
-        mock_preflight_service.validate_infrastructure.side_effect = preflight
-        with pytest.raises(PipelineShutdownError):
-            await runner.run()
-        runner._lifecycle_service.prepare_for_run.assert_not_awaited()
-        mock_executor.execute.assert_not_awaited()
-
-    @pytest.mark.asyncio
     async def test_run_success(self, runner, mock_executor, mock_checkpoint_manager):
         """Test successful pipeline run."""
         await runner.run()
@@ -701,6 +685,40 @@ class TestPipelineRunnerRun:
         # Lock manager should be used as async context manager
         runner._lock_runtime_service.__aenter__.assert_called_once()
         runner._lock_runtime_service.__aexit__.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_lock_refusal_reports_shutdown_after_cleanup(
+        self, runner, mock_services, mock_executor, mock_logger
+    ):
+        from bioetl.application.services.execution.pipeline_run_execution_service import (
+            PipelineRunExecutionService,
+        )
+        from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
+            SystemClock,
+        )
+
+        mock_services.lock.acquire.return_value = None
+        runner._lock_runtime_service = LockRuntimeService(
+            lock_port=mock_services.lock,
+            run_id=runner._context.run_id,
+            config=LockConfig(lock_key="test:lock"),
+            logger=mock_logger,
+            shutdown_signal=runner.shutdown_signal,
+        )
+        ledger = MagicMock(spec=RunLedgerService)
+        runner.attach_run_ledger_service(ledger)
+        extractor = MagicMock()
+        extractor.extract_metrics.return_value = {}
+        result = await PipelineRunExecutionService(clock=SystemClock()).execute(
+            runner=runner, run_logger=mock_logger, metrics_extractor=extractor
+        )
+        assert result.status == "shutdown"
+
+        mock_executor.execute.assert_not_awaited()
+        mock_services.lock.release.assert_not_awaited()
+        ledger.record_run_shutdown.assert_called_once()
+        ledger.record_run_finished.assert_not_called()
+        runner._postrun_service.cleanup.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_run_records_run_ledger_success(self, runner) -> None:

@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2673`
-- Internal import edges (raw): `8884`
+- Internal import edges (raw): `8888`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,10 +21,10 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1700 OK| application
+    application -->|1701 OK| application
     application -->|1173 OK| domain
     composition -->|256 OK| application
-    composition -->|693 OK| composition
+    composition -->|694 OK| composition
     composition -->|337 OK| domain
     composition -->|364 OK| infrastructure
     domain -->|1337 OK| domain
@@ -32,18 +32,18 @@ flowchart LR
     infrastructure -->|1437 OK| infrastructure
     interfaces -->|86 OK| application
     interfaces -->|64 OK| composition
-    interfaces -->|100 OK| domain
-    interfaces -->|503 OK| interfaces
+    interfaces -->|101 OK| domain
+    interfaces -->|504 OK| interfaces
 ```
 
 ## Layer Edge Table
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1700 | allowed |
+| `application`    | `application`    |    1701 | allowed |
 | `application`    | `domain`         |    1173 | allowed |
 | `composition`    | `application`    |     256 | allowed |
-| `composition`    | `composition`    |     693 | allowed |
+| `composition`    | `composition`    |     694 | allowed |
 | `composition`    | `domain`         |     337 | allowed |
 | `composition`    | `infrastructure` |     364 | allowed |
 | `domain`         | `domain`         |    1337 | allowed |
@@ -51,8 +51,8 @@ flowchart LR
 | `infrastructure` | `infrastructure` |    1437 | allowed |
 | `interfaces`     | `application`    |      86 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
-| `interfaces`     | `domain`         |     100 | allowed |
-| `interfaces`     | `interfaces`     |     503 | allowed |
+| `interfaces`     | `domain`         |     101 | allowed |
+| `interfaces`     | `interfaces`     |     504 | allowed |
 
 ## Cross-Layer Module-Group Edges (Compact)
 
