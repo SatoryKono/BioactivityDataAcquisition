@@ -104,9 +104,9 @@ def validate_workflow_target_mutations(
         for paths in _target_bundles(target, settings)
     ]
     required = any(item.step.pipeline_name == "chembl_target" for item in intents)
+    pending_writes = any(item.pending_writes for item in admissions)
     return WorkflowTargetAdmission(
-        required or any(item.required for item in admissions),
-        any(item.pending_writes for item in admissions),
+        required or any(item.required for item in admissions), pending_writes
     )
 
 
@@ -132,6 +132,14 @@ def _validate_bundle(
     _validate_existing_transforms(
         profile, config, transforms, intents, paths, target, settings
     )
+    ordinary_writers = tuple(
+        item
+        for item in writers
+        if item.step.pipeline_name != "chembl_target"
+        or not config.defaults.merged_with(item.step.run_options).exact_replay
+    )
+    if _has_pending_writes(ordinary_writers, transforms):
+        target.target_classification.to_domain().require_active()
     return WorkflowTargetAdmission(True, _has_pending_writes(writers, transforms))
 
 
@@ -313,9 +321,7 @@ def _resolve_step_replay_config(
     hydrate_config: Callable[[Mapping[str, object]], PipelineYamlConfig],
 ) -> PipelineYamlConfig:
     """Restore a persisted replay parent while retaining normal workflow defaults."""
-    if not options.exact_replay or not (
-        options.replay_of_manifest_id or options.replay_of_run_id
-    ):
+    if not options.exact_replay:
         return current
     parent = load_parent(ctx=options, settings=settings)
     if parent.pipeline_name != "chembl_target" or not parent.resolved_config:
