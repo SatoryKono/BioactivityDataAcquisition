@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
 from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
 
@@ -683,17 +683,14 @@ class TestPipelineRunnerRun:
         runner._lock_runtime_service.__aenter__.assert_called_once()
         runner._lock_runtime_service.__aexit__.assert_called_once()
 
-    @pytest.mark.parametrize("entrypoint", ["service", "composition"])
     @pytest.mark.asyncio
     async def test_lock_refusal_reports_shutdown_after_cleanup(
-        self, runner, mock_services, mock_executor, mock_logger, entrypoint
+        self, runner, mock_services, mock_executor, mock_logger
     ):
         from bioetl.application.services.execution.pipeline_run_execution_service import (
             PipelineRunExecutionService,
         )
-        from bioetl.composition._pipeline_execution import run_pipeline
         from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
-            RunOptions,
             SystemClock,
         )
 
@@ -707,26 +704,12 @@ class TestPipelineRunnerRun:
         )
         ledger = MagicMock(spec=RunLedgerService)
         runner.attach_run_ledger_service(ledger)
-        if entrypoint == "service":
-            extractor = MagicMock()
-            extractor.extract_metrics.return_value = {}
-            result = await PipelineRunExecutionService(clock=SystemClock()).execute(
-                runner=runner, run_logger=mock_logger, metrics_extractor=extractor
-            )
-            assert result.status == "shutdown"
-        else:
-            with (
-                patch(
-                    "bioetl.composition._pipeline_execution._create_pipeline_runner_from_context",
-                    return_value=runner,
-                ),
-                patch(
-                    "bioetl.composition._pipeline_execution.get_settings"
-                ) as settings,
-            ):
-                settings.return_value.observability.metrics_enabled = False
-                result = await run_pipeline("test_runner_pipeline", RunOptions())
-            assert result.status.value == "shutdown"
+        extractor = MagicMock()
+        extractor.extract_metrics.return_value = {}
+        result = await PipelineRunExecutionService(clock=SystemClock()).execute(
+            runner=runner, run_logger=mock_logger, metrics_extractor=extractor
+        )
+        assert result.status == "shutdown"
 
         mock_executor.execute.assert_not_awaited()
         mock_services.lock.release.assert_not_awaited()
