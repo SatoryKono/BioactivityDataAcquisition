@@ -137,9 +137,7 @@ function Test-McpPing {
         $req.Method = 'GET'
         $req.Proxy = $null
         $req.AllowAutoRedirect = $false
-        if ($env:BIOETL_MCP_SHARED_API_KEY) {
-            $req.Headers['X-API-Key'] = $env:BIOETL_MCP_SHARED_API_KEY
-        }
+        # A loopback port alone does not identify an authenticated proxy.
         $req.Timeout = [Math]::Max(500, $TimeoutSec * 1000)
         $req.ReadWriteTimeout = $req.Timeout
         $resp = $req.GetResponse()

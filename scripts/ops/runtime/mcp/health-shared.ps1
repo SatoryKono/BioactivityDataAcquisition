@@ -80,9 +80,7 @@ function Get-HttpPingResult {
         $req.Method = 'GET'
         $req.Proxy = $null
         $req.AllowAutoRedirect = $false
-        if ($env:BIOETL_MCP_SHARED_API_KEY) {
-            $req.Headers['X-API-Key'] = $env:BIOETL_MCP_SHARED_API_KEY
-        }
+        # A loopback port alone does not identify an authenticated proxy.
         $req.Timeout = $TimeoutSec * 1000
         $req.ReadWriteTimeout = $TimeoutSec * 1000
         $req.KeepAlive = $false
