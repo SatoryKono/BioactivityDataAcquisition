@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2673,
-    "total_internal_imports": 8881,
+    "total_internal_imports": 8882,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "1f90649215128ed982c170bbea94fb19765dde2d78cd368414f179b164e42bf9"
+    "source_fingerprint": "86d339e1ca4bfc38a0cb156d64d2b4912dc63373440e03bc45d54cdd8a2181d1"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1170,
+      "imports": 1171,
       "allowed": true
     },
     {
@@ -165,6 +165,11 @@
       "imports": 38
     },
     {
+      "source": "application.composite",
+      "target": "domain.exceptions",
+      "imports": 37
+    },
+    {
       "source": "composition.bootstrap",
       "target": "domain.ports",
       "imports": 37
@@ -173,11 +178,6 @@
       "source": "composition.factories",
       "target": "domain.ports",
       "imports": 37
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.exceptions",
-      "imports": 36
     },
     {
       "source": "infrastructure.storage",

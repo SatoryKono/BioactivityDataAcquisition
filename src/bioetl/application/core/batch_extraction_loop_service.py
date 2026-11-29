@@ -119,7 +119,11 @@ class BatchExtractionLoopService:
             offset=execution_context.offset,
         )
         try:
-            async for raw_record in records:
+            while not self._shutdown_signal.is_shutting_down():
+                try:
+                    raw_record = await anext(records)
+                except StopAsyncIteration:
+                    break
                 if (
                     self._shutdown_signal.is_requested
                     and self._shutdown_signal.reason

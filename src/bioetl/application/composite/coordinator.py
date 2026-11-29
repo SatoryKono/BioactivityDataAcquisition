@@ -44,6 +44,7 @@ from bioetl.domain.exceptions import (
     NetworkError,
     StorageError,
 )
+from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
 from bioetl.domain.ports import ClockPort, ExecutionMetricsRunnerPort, LoggerPort
 
 _FILTER_CONDITION_ERRORS = (
@@ -135,7 +136,13 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
             count=len(tasks),
             enrichers=enricher_names,
         )
-        results = await asyncio.gather(*tasks)
+        try:
+            results = await asyncio.gather(*tasks)
+        except PipelineShutdownError:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            raise
         return self._process_results(enricher_names, results)
 
     def _apply_filter(
@@ -189,6 +196,8 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
                     completed_at=completed_at,
                     duration=duration,
                 )
+            except PipelineShutdownError:
+                raise
             except TimeoutError as error:
                 return handle_enricher_timeout(self, execution_context, error)
             except _ENRICHER_EXECUTION_ERRORS as error:

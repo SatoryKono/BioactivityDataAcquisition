@@ -2,16 +2,43 @@
 
 from __future__ import annotations
 
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import polars as pl
 import pytest
 
 from bioetl.application.composite.coordinator import EnrichmentCoordinatorService
 from bioetl.domain.composite import CompositeDQConfig, EnricherConfig
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from tests.helpers.clock import fixed_test_clock
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("required", [False, True])
+async def test_shutdown_propagates_from_public_run_enrichers(required):
+    error = PipelineShutdownError("stop", reason=ShutdownReason.USER_REQUESTED)
+    runner = Mock()
+    runner.run = AsyncMock(side_effect=error)
+    factory = Mock(return_value=runner)
+    coordinator = EnrichmentCoordinatorService(
+        logger=Mock(), dq_config=CompositeDQConfig(), clock=fixed_test_clock()
+    )
+    enricher = EnricherConfig(
+        pipeline="crossref_publication", join_keys=("doi",), required=required
+    )
+    keys = pl.DataFrame({"doi": ["10.1000/example"]})
+
+    with pytest.raises(PipelineShutdownError) as caught:
+        await coordinator.run_enrichers(keys, [enricher], frozenset(), factory)
+
+    assert caught.value is error
+    assert caught.value.reason is ShutdownReason.USER_REQUESTED
+    runner.run.assert_awaited_once()
 
 
 @pytest.mark.asyncio

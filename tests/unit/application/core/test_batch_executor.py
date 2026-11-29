@@ -414,6 +414,58 @@ class TestBatchExtractionLoopSignal:
     @pytest.mark.parametrize(
         "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
     )
+    async def test_signal_during_batch_stops_before_next_fetch(
+        self, shutdown_signal, reason
+    ):
+        state = MagicMock(
+            records_fetched=0,
+            records_bronze=0,
+            records_silver=0,
+            records_filtered_out=0,
+        )
+        source = MagicMock()
+
+        async def records(**kwargs):
+            yield {"id": "first"}
+            raise AssertionError("fetch after shutdown")
+
+        source.extract_records = records
+        memory = MagicMock()
+        memory.get_check_interval.return_value = 100
+        memory.check_pressure.return_value = 1
+        memory.maybe_recover.return_value = 1
+        checkpoint = MagicMock()
+        checkpoint.save_checkpoint_now = AsyncMock()
+        checkpoint.save_periodic_checkpoint = AsyncMock()
+
+        async def process_batch(batch, start_index):
+            state.records_bronze += len(batch)
+            shutdown_signal.request(reason=reason)
+
+        service = BatchExtractionLoopService(
+            batch_processing_service=source,
+            shutdown_signal=shutdown_signal,
+            memory_manager=memory,
+            progress_service=MagicMock(),
+            checkpoint_recovery_service=checkpoint,
+            checkpoint_interval=100,
+        )
+        with pytest.raises(CheckpointedShutdownError):
+            await service.run(
+                BatchExecutionContext(
+                    limit=None, query=None, offset=None, resume_offset=0
+                ),
+                batch_size=1,
+                process_batch=process_batch,
+                progress_state=state,
+            )
+        checkpoint.save_checkpoint_now.assert_awaited_once_with(
+            records_fetched=1, resume_offset=0
+        )
+
+    @pytest.mark.parametrize(
+        "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+    )
     @pytest.mark.parametrize("checkpoint_fails", [False, True])
     async def test_signal_flushes_before_checkpoint_and_reports_failure(
         self, shutdown_signal, reason, checkpoint_fails
