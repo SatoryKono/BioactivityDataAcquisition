@@ -25,9 +25,8 @@
   .\scripts\ops\runtime\mcp\start-shared.ps1 -Daily
   .\scripts\ops\runtime\mcp\start-shared.ps1 -Servers adr-analysis,deja
 
-  Optional loopback auth (clients must send X-API-Key):
-    $env:BIOETL_MCP_SHARED_API_KEY = '...'
-    .\scripts\ops\runtime\mcp\start-shared.ps1 -Daily
+  Authenticated pilot on an approved single-user host (clients send X-API-Key):
+    .\scripts\ops\runtime\mcp\start-shared.ps1 -Servers filesystem -AuthenticatedPilot -PilotProxyCache $privateCache
 #>
 [CmdletBinding()]
 param(
@@ -36,13 +35,17 @@ param(
     [switch]$All,
     # Show the selected servers without probing ports or changing state.
     [switch]$DryRun,
+    # Opt in to one exceptional launch with a temporary key in proxy argv.
+    [switch]$AuthenticatedPilot,
     # Host cold-start (npx + wrapper) often exceeds 12s; /ping is the success signal.
     [int]$SettleSeconds = 25,
     [int]$MaxAttempts = 2,
     [switch]$SkipPrewarm,
     # Bind host for mcp-proxy (default loopback only).
     [ValidateSet('127.0.0.1', 'localhost')]
-    [string]$BindHost = '127.0.0.1'
+    [string]$BindHost = '127.0.0.1',
+    # Dedicated private cache with the pinned package installed without a key.
+    [string]$PilotProxyCache
 )
 
 $ErrorActionPreference = 'Stop'
@@ -65,6 +68,32 @@ if ($All -and ($Daily -or $want.Count -gt 0)) {
 $unknown = @($want | Where-Object { $ordered -notcontains $_ })
 if ($unknown.Count -gt 0) {
     throw "Unknown shared MCP servers: $($unknown -join ', ')"
+}
+$apiKey = [string]$env:BIOETL_MCP_SHARED_API_KEY
+if ($DryRun -and -not [string]::IsNullOrEmpty($apiKey)) {
+    throw '-DryRun is unavailable with a shared MCP API key present.'
+}
+if ($AuthenticatedPilot) {
+    if ($DryRun -or $WhatIfPreference -or $Daily -or $All -or $want.Count -ne 1 -or $BindHost -ne '127.0.0.1') {
+        throw '-AuthenticatedPilot requires one explicit -Servers entry on 127.0.0.1.'
+    }
+    # The approval covers one of the recovery program's read-only routes.
+    $pilotRoutes = @('filesystem', 'fetch', 'github', 'context7', 'ast-grep', 'deja', 'adr-analysis', 'code-analyzer')
+    if ($want[0] -notin $pilotRoutes -or $catalog.servers.($want[0]).launch_mode -in @('windows_docker_streaming', 'windows_npx_streaming')) {
+        throw 'The selected server is outside the authenticated read-only proxy pilot.'
+    }
+    # Keep the temporary key safe as a cmd argument and an HTTP header value.
+    if ($apiKey -cnotmatch '\A[A-Za-z0-9_-]+\z') {
+        throw 'The authenticated pilot requires a nonempty temporary base64url key.'
+    }
+    if ([string]::IsNullOrWhiteSpace($PilotProxyCache)) {
+        throw '-AuthenticatedPilot requires an explicit -PilotProxyCache.'
+    }
+    . (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')
+} elseif ($PSBoundParameters.ContainsKey('PilotProxyCache')) {
+    throw '-PilotProxyCache is only available for -AuthenticatedPilot.'
+} elseif (-not [string]::IsNullOrWhiteSpace($apiKey)) {
+    throw 'A shared MCP API key requires an explicit -AuthenticatedPilot launch.'
 }
 $selected = if ($want.Count -gt 0) {
     $ordered | Where-Object { $want -contains $_ }
@@ -90,11 +119,18 @@ $proxyPkg = [string]$catalog.proxy_package
 if ([string]::IsNullOrWhiteSpace($proxyPkg)) { $proxyPkg = 'mcp-proxy@6.5.4' }
 
 $logDir = Join-Path $Root 'logs\mcp-shared'
+$npmCache = Join-Path $logDir 'npm-cache'
+if ($AuthenticatedPilot) {
+    # npm diagnostics can record child argv. Qualify the installed package and
+    # its Node executable before starting a process that receives the key.
+    $pilotProxy = Get-McpPilotProxyPath -CacheDirectory $PilotProxyCache -Package $proxyPkg
+    $launchExecutable = Get-McpPilotNodePath
+    $npmCache = (Get-Item -LiteralPath $PilotProxyCache).FullName
+}
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $pidDir = Join-Path $logDir 'pids'
 New-Item -ItemType Directory -Force -Path $pidDir | Out-Null
-$npmCache = Join-Path $logDir 'npm-cache'
-New-Item -ItemType Directory -Force -Path $npmCache | Out-Null
+if (-not $AuthenticatedPilot) { New-Item -ItemType Directory -Force -Path $npmCache | Out-Null }
 $launcherMutex = New-Object System.Threading.Mutex($false, 'Local\BioETL-MCP-Shared-Launcher')
 if (-not $launcherMutex.WaitOne([TimeSpan]::FromMinutes(15))) {
     Write-Error 'Timed out waiting for the shared MCP launcher singleton lock.'
@@ -194,13 +230,15 @@ function Wait-PortFreeOrReady {
     return 'busy'
 }
 
-if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
-    Write-Error 'npx not found on PATH (required for mcp-proxy).'
-    exit 1
+if (-not $AuthenticatedPilot) {
+    if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
+        Write-Error 'npx not found on PATH (required for mcp-proxy).'
+        exit 1
+    }
+    # npx is usually a .cmd shim; launch via cmd.exe with output redirects.
+    $launchExecutable = $env:ComSpec
+    if ([string]::IsNullOrWhiteSpace($launchExecutable)) { $launchExecutable = 'cmd.exe' }
 }
-# npx is usually a .cmd shim; launch via cmd.exe with Start-Process redirects.
-$comSpec = $env:ComSpec
-if ([string]::IsNullOrWhiteSpace($comSpec)) { $comSpec = 'cmd.exe' }
 
 # Prefer dedicated cache so concurrent agents do not corrupt user-global _npx.
 $env:NPM_CONFIG_CACHE = $npmCache
@@ -248,20 +286,13 @@ function New-McpAttemptLogPaths {
     }
 }
 
-$apiKey = [string]$env:BIOETL_MCP_SHARED_API_KEY
-if ([string]::IsNullOrWhiteSpace($apiKey)) {
-    $apiKey = ''
-} else {
-    Write-Host 'Auth: BIOETL_MCP_SHARED_API_KEY set (mcp-proxy --apiKey / clients need X-API-Key)'
-}
-
-if (-not $SkipPrewarm) {
+if (-not $SkipPrewarm -and -not $AuthenticatedPilot) {
     Write-Host "Pre-warming $proxyPkg (cache=$npmCache) ..."
     $warmLog = Join-Path $logDir 'prewarm.err.log'
     $warmOut = Join-Path $logDir 'prewarm.out.log'
     $warmArgs = "/d /c npx -y $proxyPkg --help"
     try {
-        $wp = Start-Process -FilePath $comSpec `
+        $wp = Start-Process -FilePath $launchExecutable `
             -ArgumentList $warmArgs `
             -WorkingDirectory $Root `
             -WindowStyle Hidden `
@@ -292,7 +323,7 @@ foreach ($name in $selected) {
     }
 
     $mcpUrl = "http://127.0.0.1:$port$($entry.path)"
-    if (Test-McpReady -Port $port) {
+    if (-not $AuthenticatedPilot -and (Test-McpReady -Port $port)) {
         Write-Host "OK already ready 127.0.0.1:$port ($name) /ping"
         $status.servers[$name] = @{
             port = $port
@@ -303,6 +334,12 @@ foreach ($name in $selected) {
     }
 
     if (Test-PortOpen -Port $port) {
+        if ($AuthenticatedPilot) {
+            Write-Warning "  ${name}: pilot port $port is occupied"
+            $status.servers[$name] = @{ port = $port; state = 'port_busy'; url = $mcpUrl }
+            $failed++
+            continue
+        }
         Write-Warning "  port $port open but /ping not ready ($name); waiting before start..."
         $pre = Wait-PortFreeOrReady -Port $port -TimeoutSec ([Math]::Max(8, [int]($SettleSeconds / 2)))
         if ($pre -eq 'ready' -or (Test-McpReady -Port $port)) {
@@ -338,34 +375,35 @@ foreach ($name in $selected) {
         [int]$catalog.request_timeout_ms
     } else { 300000 }
     $proxyFlags = "--host $BindHost --port $port --server stream --connectionTimeout $connectionTimeoutMs --requestTimeout $requestTimeoutMs"
-    if (-not [string]::IsNullOrWhiteSpace($apiKey)) {
-        # Quote key for cmd; avoid logging the secret.
-        $escapedKey = $apiKey.Replace('"', '\"')
-        $proxyFlags = "--apiKey `"$escapedKey`" $proxyFlags"
-    }
-    if ([string]$entry.launch_mode -eq 'windows_docker_streaming') {
-        $cmdArgs = "/d /c docker mcp gateway run --servers $name --transport streaming --host $BindHost --port $port --allow-unauthenticated"
+    if ($AuthenticatedPilot) {
+        $launchArgs = "`"$pilotProxy`" --apiKey=$apiKey --tunnel=false $proxyFlags -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
+    } elseif ([string]$entry.launch_mode -eq 'windows_docker_streaming') {
+        $launchArgs = "/d /c docker mcp gateway run --servers $name --transport streaming --host $BindHost --port $port --allow-unauthenticated"
     } elseif ([string]$entry.launch_mode -eq 'windows_npx_streaming') {
-        $cmdArgs = "/d /c powershell.exe -NoLogo -NonInteractive -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`" -Transport streamable -BindHost $BindHost -Port $port -Endpoint /mcp"
+        $launchArgs = "/d /c powershell.exe -NoLogo -NonInteractive -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`" -Transport streamable -BindHost $BindHost -Port $port -Endpoint /mcp"
     } else {
-        $cmdArgs = "/d /c set `"NPM_CONFIG_CACHE=$npmCache`"&& npx -y $proxyPkg $proxyFlags -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
+        $launchArgs = "/d /c set `"NPM_CONFIG_CACHE=$npmCache`"&& npx -y $proxyPkg $proxyFlags -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
     }
 
     $state = 'exited'
     $lastPid = $null
-    $attempts = [Math]::Max(1, $MaxAttempts)
+    $attempts = if ($AuthenticatedPilot) { 1 } else { [Math]::Max(1, $MaxAttempts) }
     # Docker/gateway wrappers need longer settle for image/gateway start.
     $serverSettle = if ($entry.PSObject.Properties.Name -contains 'readiness_timeout_sec') {
         [Math]::Max($SettleSeconds, [int]$entry.readiness_timeout_sec)
     } else { $SettleSeconds }
     for ($attempt = 1; $attempt -le $attempts; $attempt++) {
         # Never double-bind: healthy listener wins.
-        if (Test-McpReady -Port $port) {
+        if (-not $AuthenticatedPilot -and (Test-McpReady -Port $port)) {
             $state = 'started'
             Write-Host "  $name ready on existing listener (attempt $attempt)"
             break
         }
         if (Test-PortOpen -Port $port) {
+            if ($AuthenticatedPilot) {
+                $state = 'port_busy'
+                break
+            }
             Write-Warning "  $name port $port busy before attempt $attempt; waiting..."
             $gate = Wait-PortFreeOrReady -Port $port -TimeoutSec 8
             if ($gate -eq 'ready' -or (Test-McpReady -Port $port)) {
@@ -379,34 +417,59 @@ foreach ($name in $selected) {
             }
         }
 
-        $logPaths = New-McpAttemptLogPaths -LogDir $logDir -Name $name -Attempt $attempt
-        $attemptOut = $logPaths.Out
-        $attemptErr = $logPaths.Err
-        # Touch empty files without truncating any live redirect handle.
-        try {
-            if (-not (Test-Path $attemptOut)) { New-Item -Path $attemptOut -ItemType File -Force | Out-Null }
-            if (-not (Test-Path $attemptErr)) { New-Item -Path $attemptErr -ItemType File -Force | Out-Null }
-        } catch {
-            Write-Warning "  $name log prepare failed: $($_.Exception.Message); using paths anyway"
+        $start = @{
+            FilePath = $launchExecutable
+            ArgumentList = $launchArgs
+            WorkingDirectory = $Root
+            WindowStyle = 'Hidden'
+            PassThru = $true
+        }
+        if ($AuthenticatedPilot) {
+            # The proxy can emit diagnostic values. Keep its console hidden
+            # and do not persist its raw stdout or stderr during the pilot.
+            $start.Verbose = $false
+            $start.Debug = $false
+        } else {
+            $logPaths = New-McpAttemptLogPaths -LogDir $logDir -Name $name -Attempt $attempt
+            $attemptOut = $logPaths.Out
+            $attemptErr = $logPaths.Err
+            $start.RedirectStandardOutput = $attemptOut
+            $start.RedirectStandardError = $attemptErr
+            # Touch empty files without truncating any live redirect handle.
+            try {
+                if (-not (Test-Path $attemptOut)) { New-Item -Path $attemptOut -ItemType File -Force | Out-Null }
+                if (-not (Test-Path $attemptErr)) { New-Item -Path $attemptErr -ItemType File -Force | Out-Null }
+            } catch {
+                Write-Warning "  $name log prepare failed: $($_.Exception.Message); using paths anyway"
+            }
         }
 
-        Write-Host "Starting shared MCP $name on 127.0.0.1:$port (attempt $attempt/$attempts, settle=${serverSettle}s, gate=/ping) ..."
+        $readinessGate = if ($AuthenticatedPilot) { 'authenticated initialize' } else { '/ping' }
+        Write-Host "Starting shared MCP $name on 127.0.0.1:$port (attempt $attempt/$attempts, settle=${serverSettle}s, gate=$readinessGate) ..."
         $savedSharedFlag = $env:BIOETL_MCP_SHARED
         $savedMemoryMode = $env:BIOETL_AI_MEMORY_MODE
         $env:BIOETL_MCP_SHARED = '1'
         if ($name -eq 'memory') {
             $env:BIOETL_AI_MEMORY_MODE = 'read-write'
         }
+        $nodeEnvironment = @{}
         try {
-            $proc = Start-Process -FilePath $comSpec `
-                -ArgumentList $cmdArgs `
-                -WorkingDirectory $Root `
-                -WindowStyle Hidden `
-                -RedirectStandardOutput $attemptOut `
-                -RedirectStandardError $attemptErr `
-                -PassThru
+            if ($AuthenticatedPilot) {
+                Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
+                # Omit Node startup overrides and inherited tunnel settings
+                # from the keyed child process environment.
+                foreach ($variable in 'NODE_OPTIONS', 'NODE_PATH', 'MCP_PROXY_TUNNEL') {
+                    $nodeEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
+                    [Environment]::SetEnvironmentVariable($variable, $null, 'Process')
+                }
+            }
+            $proc = Start-Process @start
         } catch {
-            Write-Warning "  $name Start-Process failed: $($_.Exception.Message)"
+            if ($AuthenticatedPilot) {
+                Write-Warning "  $name authenticated launch failed"
+            } else {
+                Write-Warning "  $name Start-Process failed: $($_.Exception.Message)"
+            }
             $state = 'start_error'
             if ($attempt -lt $attempts) {
                 Start-Sleep -Seconds 2
@@ -414,6 +477,12 @@ foreach ($name in $selected) {
             }
             break
         } finally {
+            if ($AuthenticatedPilot) {
+                $env:BIOETL_MCP_SHARED_API_KEY = $apiKey
+                foreach ($variable in $nodeEnvironment.Keys) {
+                    [Environment]::SetEnvironmentVariable($variable, $nodeEnvironment[$variable], 'Process')
+                }
+            }
             if ($null -eq $savedSharedFlag) {
                 Remove-Item Env:BIOETL_MCP_SHARED -ErrorAction SilentlyContinue
             } else {
@@ -435,6 +504,12 @@ foreach ($name in $selected) {
         $state = 'starting'
         while ((Get-Date) -lt $deadline) {
             Start-Sleep -Milliseconds 500
+            if ($AuthenticatedPilot) {
+                if ($proc.HasExited) { $state = 'exited'; break }
+                $result = Get-McpAuthenticatedReadiness -Port $port -Launcher $proc -ApiKey $apiKey
+                if ($result -ne 'not_ready') { $state = $result; break }
+                continue
+            }
             if (Test-McpReady -Port $port) {
                 $state = 'started'
                 break
@@ -449,12 +524,13 @@ foreach ($name in $selected) {
             }
         }
         if ($state -eq 'starting') {
-            if (Test-McpReady -Port $port) {
+            if (-not $AuthenticatedPilot -and (Test-McpReady -Port $port)) {
                 $state = 'started'
             } else {
                 $state = 'timeout'
             }
         }
+        if ($state -eq 'started' -and $AuthenticatedPilot) { break }
         if ($state -eq 'started') {
             # Best-effort canonical names for operators (ignore lock races).
             try {
@@ -472,6 +548,7 @@ foreach ($name in $selected) {
         # Failed attempt: kill process tree, wait free/ready, then retry (no double-bind).
         Write-Warning "  $name attempt $attempt failed (state=$state); stopping tree pid=$($proc.Id)"
         Stop-McpProcessTree -Proc $proc
+        if ($AuthenticatedPilot) { break }
         if (Test-McpReady -Port $port) {
             $state = 'started'
             break
@@ -491,7 +568,11 @@ foreach ($name in $selected) {
     }
     Write-Host "  pid=$lastPid state=$state"
     if ($state -ne 'started' -and $state -ne 'already_up') {
-        Write-Warning "  $name failed (state=$state); see $errLog"
+        if ($AuthenticatedPilot) {
+            Write-Warning "  $name authenticated pilot failed (state=$state)"
+        } else {
+            Write-Warning "  $name failed (state=$state); see $errLog"
+        }
         $failed++
     }
 }
