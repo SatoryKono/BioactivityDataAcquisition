@@ -584,70 +584,24 @@ class TestCliCommands:
         assert options.resume is True
         assert options.resume_run_id == "12345678-1234-5678-1234-567812345678"
 
+    @pytest.mark.parametrize(
+        "extra_args", [[], ["--use-cached-bronze"], ["--replay-of-run-id", "parent"]]
+    )
     @patch("bioetl.interfaces.cli.main.register_all_pipelines")
     @patch("bioetl.interfaces.cli.commands.run.asyncio.run")
-    def test_run_exact_replay_without_cached_bronze_warns_boundary(
-        self, mock_asyncio_run, mock_register, cli_runner, mock_registry
+    def test_run_exact_replay_rejected_before_execution(
+        self, mock_asyncio_run, mock_register, cli_runner, mock_registry, extra_args
     ):
-        """Exact replay without cached Bronze warns and exits with config error."""
-        from bioetl.application.services.execution.pipeline_runner_models import (
-            PipelineRunResult,
-            RunResult,
-        )
-        from bioetl.interfaces.cli.exit_codes import ExitCode
-
-        mock_asyncio_run.return_value = RunResult(
-            status=PipelineRunResult.SUCCESS,
-            pipeline_name="chembl_activity",
-            run_id="test-run-id",
-            run_type="incremental",
-        )
-
-        result = cli_runner.invoke(
-            cli, ["run", "--pipeline", "chembl_activity", "--exact-replay"]
-        )
-
-        assert result.exit_code == ExitCode.CONFIG_ERROR, (
-            f"Command failed: {result.output}"
-        )
-        assert "outside the strict exact-replay boundary" in result.output
-        assert "without --use-cached-bronze" in result.output
-        assert (
-            "--exact-replay currently requires --use-cached-bronze "
-            "with snapshot-backed Bronze inputs" in result.output
-        )
-
-    @patch("bioetl.interfaces.cli.main.register_all_pipelines")
-    @patch("bioetl.interfaces.cli.commands.run.asyncio.run")
-    def test_run_exact_replay_with_cached_bronze_omits_boundary_warning(
-        self, mock_asyncio_run, mock_register, cli_runner, mock_registry
-    ):
-        """Snapshot-backed exact-replay intent should not emit the no-cache warning."""
-        from bioetl.application.services.execution.pipeline_runner_models import (
-            PipelineRunResult,
-            RunResult,
-        )
-
-        mock_asyncio_run.return_value = RunResult(
-            status=PipelineRunResult.SUCCESS,
-            pipeline_name="chembl_activity",
-            run_id="test-run-id",
-            run_type="incremental",
-        )
-
+        """CLI cannot supply the execution run ID, even with replay ancestry."""
         result = cli_runner.invoke(
             cli,
-            [
-                "run",
-                "--pipeline",
-                "chembl_activity",
-                "--exact-replay",
-                "--use-cached-bronze",
-            ],
+            ["run", "--pipeline", "chembl_activity", "--exact-replay", *extra_args],
         )
 
-        assert result.exit_code == 0, f"Command failed: {result.output}"
-        assert "without --use-cached-bronze" not in result.output
+        assert result.exit_code == 2
+        assert "--exact-replay requires an explicit execution run_id" in result.output
+        assert "replay is not available through this CLI" in result.output
+        mock_asyncio_run.assert_not_called()
 
 
 # =============================================================================

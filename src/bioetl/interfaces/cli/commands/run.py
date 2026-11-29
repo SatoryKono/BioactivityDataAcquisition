@@ -88,7 +88,7 @@ from bioetl.interfaces.cli.commands.domains.shared.callback_dispatch import (
     dispatch_cli_callback,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
-from bioetl.interfaces.cli.formatters import echo_error, echo_warning
+from bioetl.interfaces.cli.formatters import echo_error
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.cli_run_orchestration_models import (
@@ -305,10 +305,10 @@ def _build_run_command_input_from_options(
 def _run_callback(ctx: click.Context, /, **options: object) -> None:
     """Canonical callback implementation for the run Click command."""
     cli_input = _build_run_command_input_from_options(options)
-    if cli_input.exact_replay and not cli_input.use_cached_bronze:
-        echo_warning(
-            "Strict exact replay requires snapshot-backed cached Bronze inputs; "
-            "without --use-cached-bronze this run is outside the strict exact-replay boundary."
+    if cli_input.exact_replay:
+        raise click.UsageError(
+            "--exact-replay requires an explicit execution run_id, but the run "
+            "command cannot supply one; replay is not available through this CLI."
         )
 
     dispatch_cli_callback(
