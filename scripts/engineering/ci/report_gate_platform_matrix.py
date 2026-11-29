@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import yaml
+from yaml.nodes import MappingNode
 
 OUTPUT = Path("docs/ci/gate-platform-matrix-full.md")
 GITHUB = Path(".github/workflows")
@@ -17,6 +18,17 @@ def cell(value: object) -> str:
     if value is None:
         return "—"
     return json.dumps(value, ensure_ascii=False).replace("|", "&#124;")
+
+
+def _canary_runner_note(source: str, job_node: MappingNode) -> str | None:
+    for key, value in job_node.value:
+        if key.value != "runs-on" or key.start_mark.line != value.end_mark.line:
+            continue
+        end = value.end_mark
+        tail = source.splitlines()[end.line][end.column :]
+        note = tail.partition("#")[2].strip()
+        return note if note.startswith("canary-verified: ") else None
+    return None
 
 
 def render() -> str:
@@ -52,20 +64,8 @@ def render() -> str:
                 and name == "analyze"
                 and isinstance(runner, str)
             ):
-                runner_end = next(
-                    (
-                        value.end_mark
-                        for key, value in job_node.value
-                        if key.value == "runs-on"
-                        and key.start_mark.line == value.end_mark.line
-                    ),
-                    None,
-                )
-                if runner_end is not None:
-                    tail = source.splitlines()[runner_end.line][runner_end.column :]
-                    note = tail.partition("#")[2].strip()
-                    if note.startswith("canary-verified: "):
-                        runner = f"{runner}, {note}"
+                if note := _canary_runner_note(source, job_node):
+                    runner = f"{runner}, {note}"
             values = (
                 identifier,
                 cell(events),
