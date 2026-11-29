@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # ``python scripts/ai/codex/setup_mcp.py`` (Zed task) does not put the repo root
@@ -29,6 +30,7 @@ if _REPO_ROOT_STR not in sys.path:
 from scripts.ai.mcp.wrappers import load_wrapper_specs
 from scripts.ai.codex.local_mcp_routes import apply_local_routes
 from scripts.engineering.common.platform import detect_platform
+from scripts.engineering.common.repo_paths import ensure_path_within_root
 
 MANAGED_BLOCK_BEGIN = "# === BEGIN MANAGED MCP SERVERS ==="
 MANAGED_BLOCK_END = "# === END MANAGED MCP SERVERS ==="
@@ -53,6 +55,7 @@ MCP_JSON_FILENAME = "mcp.json"
 DOT_MCP_JSON_FILENAME = ".mcp.json"
 SETTINGS_JSON_FILENAME = "settings.json"
 CODEX_DIRNAME = ".codex"
+CODEX_PROFILE_FILENAME = "mcp-profile.json"
 DEVIN_DIRNAME = ".devin"
 DEVIN_MCP_CONFIG_FILENAME = "mcp_config.json"
 CACHE_DIR_NAME = ".cache"
@@ -60,6 +63,19 @@ CODEX_RUNTIME_CACHE_DIR_NAME = "bioetl-mcp"
 DEEPWIKI_API_KEY_ENV_VAR = "DEEPWIKI_API_KEY"
 DEEPWIKI_ORGANISATION_ID_ENV_VAR = "DEEPWIKI_ORGANISATION_ID"
 REF_API_KEY_ENV_VAR = "REF_TOOL_API_KEY"
+SHARED_API_KEY_ENV_VAR = "BIOETL_MCP_SHARED_API_KEY"
+SHARED_AUTH_PILOT_SERVERS = frozenset(
+    {
+        "filesystem",
+        "fetch",
+        "github",
+        "context7",
+        "ast-grep",
+        "deja",
+        "adr-analysis",
+        "code-analyzer",
+    }
+)
 REMOVED_MCP_SERVER_NAMES = frozenset(
     {
         "sonarqube",
@@ -646,16 +662,14 @@ def _write_json(
     payload: dict[str, Any],
     *,
     allowed_root: Path | None = None,
+    exclusive: bool = False,
 ) -> None:
     """Write JSON under ``allowed_root`` (defaults to the repository root).
 
     Tests and ``--root`` projections may intentionally target an output
     directory outside the checkout; pass that directory as ``allowed_root``.
     """
-    from scripts.engineering.common.repo_paths import (
-        REPO_ROOT,
-        ensure_path_within_root,
-    )
+    from scripts.engineering.common.repo_paths import REPO_ROOT
 
     safe_root = (allowed_root or REPO_ROOT).expanduser().resolve(strict=False)
     confined_path = ensure_path_within_root(path, safe_root)
@@ -663,7 +677,8 @@ def _write_json(
     safe_path = safe_root.joinpath(*relative_path.parts)
     safe_path.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(payload, indent=2, ensure_ascii=True) + "\n"
-    safe_path.write_text(rendered, encoding="utf-8")
+    with safe_path.open("x" if exclusive else "w", encoding="utf-8") as stream:
+        stream.write(rendered)
 
 
 def _load_existing_json_object(path: Path, *, label: str) -> dict[str, Any]:
@@ -709,7 +724,7 @@ def _write_local_profile_state(
     transport_mode: str,
 ) -> Path:
     """Persist the selected machine-local profile for idempotent ensure runs."""
-    state_path = output_root / CODEX_DIRNAME / "mcp-profile.json"
+    state_path = output_root / CODEX_DIRNAME / CODEX_PROFILE_FILENAME
     _write_json(
         state_path,
         {"profile": profile, "transport_mode": transport_mode},
@@ -1440,12 +1455,40 @@ def main(argv: Sequence[str] | None = None) -> int:
             "and performs no writes or service startup."
         ),
     )
+    parser.add_argument(
+        "--shared-auth-server",
+        action="append",
+        choices=sorted(SHARED_AUTH_PILOT_SERVERS),
+        metavar="SERVER",
+        help=(
+            "Stage only the four local client projections with an API-key "
+            "environment reference for one shared loopback server. Stage in a "
+            "new or empty --root distinct from --workspace-root. Pass the same "
+            "server to --check-local for exact parity. Does not read the key."
+        ),
+    )
+    parser.add_argument(
+        "--native-pilot-alias",
+        action="append",
+        metavar="NAME",
+        help=(
+            "Use a separate Codex route name with --shared-auth-server, "
+            "preserving the registered native stdio route. Pass the same "
+            "name to --check-local. The candidate is for a temporary --config."
+        ),
+    )
     args = parser.parse_args(raw_argv)
+    if args.native_pilot_alias and not args.shared_auth_server:
+        parser.error("--native-pilot-alias requires --shared-auth-server")
     if args.stage_codex_config:
         args.skip_codex_validation = True
     _apply_setup_mcp_flag_shortcuts(args)
     output_root = args.root.absolute()
     workspace_root = args.workspace_root.absolute()
+    if args.shared_auth_server:
+        return _run_protected_projection_mode(
+            args, raw_argv, parser, output_root, workspace_root
+        )
     return _dispatch_setup_mcp(args, raw_argv, parser, output_root, workspace_root)
 
 
@@ -1492,13 +1535,16 @@ def _run_local_check_mode(
             "--check-local cannot be combined with --qodo-only or "
             "--persist-local-profile"
         )
-    profile, transport_mode = _resolve_local_check_selection(
-        output_root,
-        profile=args.profile,
-        transport_mode=args.transport_mode,
-        profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
-        transport_explicit=_cli_option_was_provided(raw_argv, "--transport-mode"),
-    )
+    try:
+        profile, transport_mode = _resolve_local_check_selection(
+            output_root,
+            profile=args.profile,
+            transport_mode=args.transport_mode,
+            profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
+            transport_explicit=_cli_option_was_provided(raw_argv, "--transport-mode"),
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     return _check_local_profile_projections(
         output_root,
         workspace_root,
@@ -1601,7 +1647,7 @@ def _resolve_local_check_selection(
     transport_explicit: bool,
 ) -> tuple[str, str]:
     """Resolve check selection from explicit flags, then persisted local state."""
-    state_path = output_root / CODEX_DIRNAME / "mcp-profile.json"
+    state_path = output_root / CODEX_DIRNAME / CODEX_PROFILE_FILENAME
     if (profile_explicit and transport_explicit) or not state_path.is_file():
         return profile, transport_mode
 
@@ -1618,15 +1664,14 @@ def _resolve_local_check_selection(
         if transport_explicit
         else payload.get("transport_mode", transport_mode)
     )
-    if resolved_profile not in MCP_PROFILES:
-        raise ValueError(
-            f"Invalid persisted MCP profile {resolved_profile!r}: {state_path}"
-        )
-    if resolved_transport not in TRANSPORT_MODES:
-        raise ValueError(
-            f"Invalid persisted MCP transport {resolved_transport!r}: {state_path}"
-        )
-    return str(resolved_profile), str(resolved_transport)
+    if not isinstance(resolved_profile, str) or resolved_profile not in MCP_PROFILES:
+        raise ValueError(f"Invalid persisted MCP profile: {state_path}")
+    if (
+        not isinstance(resolved_transport, str)
+        or resolved_transport not in TRANSPORT_MODES
+    ):
+        raise ValueError(f"Invalid persisted MCP transport: {state_path}")
+    return resolved_profile, resolved_transport
 
 
 def _render_portable_mcp_payload(workspace_root: Path) -> dict[str, Any]:
@@ -1839,6 +1884,7 @@ def _local_surface_mismatch(
     expected: dict[str, Any],
     gemini: bool = False,
     managed_names: set[str] | None = None,
+    protected: bool = False,
 ) -> str | None:
     """Return a bounded membership/transport delta for one local surface."""
     compared_actual = actual
@@ -1861,7 +1907,13 @@ def _local_surface_mismatch(
     server_drift = sorted(
         name
         for name in shared_names
-        if compared_actual[name] != expected[name] and name not in transport_drift
+        if name not in transport_drift
+        and (
+            json.dumps(compared_actual[name], sort_keys=True)
+            != json.dumps(expected[name], sort_keys=True)
+            if protected
+            else compared_actual[name] != expected[name]
+        )
     )
     if not (missing or extra or transport_drift or server_drift):
         return None
@@ -1883,6 +1935,7 @@ def _read_local_server_mapping(
     *,
     relative: Path,
     key: str,
+    protected: bool = False,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """Load one local JSON projection without exposing its values on failure."""
     if not path.is_file():
@@ -1893,20 +1946,30 @@ def _read_local_server_mapping(
         return None, f"invalid_json: {relative.as_posix()}"
     if not isinstance(payload, dict) or not isinstance(payload.get(key), dict):
         return None, f"invalid_mapping: {relative.as_posix()} key={key}"
+    if protected and payload.keys() != {key}:
+        return None, f"stale: {relative.as_posix()}; top_level_drift"
     return payload[key], None
 
 
 def _check_local_surfaces(
     output_root: Path,
     surfaces: tuple[tuple[Path, str, dict[str, Any]], ...],
+    *,
+    protected: bool = False,
 ) -> tuple[list[str], list[Path]]:
     mismatches: list[str] = []
     checked: list[Path] = []
     for relative, key, expected in surfaces:
+        path = (
+            _protected_projection_path(output_root, relative)
+            if protected
+            else output_root / relative
+        )
         actual, load_error = _read_local_server_mapping(
-            output_root / relative,
+            path,
             relative=relative,
             key=key,
+            protected=protected,
         )
         if load_error is not None:
             mismatches.append(load_error)
@@ -1917,10 +1980,238 @@ def _check_local_surfaces(
             relative=relative,
             actual=actual,
             expected=expected,
+            protected=protected,
         )
         if mismatch is not None:
             mismatches.append(mismatch)
     return mismatches, checked
+
+
+def _protected_shared_servers(
+    servers: dict[str, dict[str, Any]], name: str, **auth: dict[str, str]
+) -> dict[str, dict[str, Any]]:
+    endpoint = MCP_SHARED_SERVER_ENDPOINTS.get(name, "")
+    port = urlsplit(endpoint).port
+    entry = servers.get(name, {})
+    if (
+        not port
+        or endpoint != urlunsplit(("http", f"127.0.0.1:{port}", "/mcp", "", ""))
+        or entry.get("type") != "http"
+        or entry.get("url") != endpoint
+    ):
+        raise ValueError(
+            "--shared-auth-server requires a selected catalog loopback route"
+        )
+    return {**servers, name: {**entry, **auth}}
+
+
+def _native_pilot_user_policy(
+    server: str, alias: str, managed_names: set[str]
+) -> dict[str, Any]:
+    """Read the active native route policy without projecting transport or credentials."""
+    from scripts.ai.codex.native_session import physical
+
+    codex_home = Path(os.environ.get("CODEX_HOME", str(Path.home() / CODEX_DIRNAME)))
+    try:
+        content = physical(codex_home / "config.toml").read_text(encoding="utf-8")
+        existing = tomllib.loads(content).get("mcp_servers", {})
+        source = existing.get(server) if isinstance(existing, dict) else None
+        if (
+            not isinstance(source, dict)
+            or "url" in source
+            or not isinstance(command := source.get("command"), str)
+            or not command.strip()
+        ):
+            raise ValueError("Missing active native stdio route")
+        policies = _retained_codex_policies(content, {server: source}, managed_names)
+    except (OSError, TypeError, ValueError):
+        raise ValueError(
+            "Cannot verify the active Codex route policy for pilot alias"
+        ) from None
+    if alias in existing:
+        raise ValueError("--native-pilot-alias conflicts with an existing route name")
+    return policies.get(server, {})
+
+
+def _protected_codex_servers(
+    codex: dict[str, dict[str, Any]],
+    portable: dict[str, dict[str, Any]],
+    workspace_root: Path,
+    *,
+    server: str,
+    alias: str | None,
+) -> dict[str, dict[str, Any]]:
+    original = codex.get(server, {})
+    auth = {"X-API-Key": SHARED_API_KEY_ENV_VAR}
+    if alias is None:
+        if original.get("url") != portable[server]["url"]:
+            raise ValueError("A native Codex transport binding owns the selected route")
+        return _protected_shared_servers(codex, server, env_http_headers=auth)
+
+    # A shared candidate can be stdio here only through the registered native binding.
+    if not original.get("command") or "url" in original:
+        raise ValueError(
+            "--native-pilot-alias requires a registered native stdio route"
+        )
+    managed_names = set(_canonical_servers(workspace_root)) | set(
+        REMOVED_MCP_SERVER_NAMES
+    )
+    if alias in codex or alias in managed_names:
+        raise ValueError("--native-pilot-alias conflicts with an existing route name")
+    policies = {
+        key: deepcopy(original[key]) for key in CODEX_POLICY_FIELDS if key in original
+    }
+    policies.update(_native_pilot_user_policy(server, alias, managed_names))
+    candidate = {**portable[server], **policies, "env_http_headers": auth}
+    return {**codex, alias: candidate}
+
+
+def _local_profile_surfaces(
+    workspace_root: Path,
+    *,
+    profile: str,
+    transport_mode: str,
+    shared_auth_server: str | None = None,
+    native_pilot_alias: str | None = None,
+) -> tuple[tuple[Path, str, dict[str, dict[str, Any]]], ...]:
+    portable = _apply_shared_transport(
+        _canonical_servers(
+            workspace_root, portable_workspace_paths=True, profile=profile
+        ),
+        transport_mode=transport_mode,
+    )
+    codex = _codex_runtime_servers(
+        workspace_root, profile=profile, transport_mode=transport_mode
+    )
+    editors = qodo = portable
+    if shared_auth_server is not None:
+        editors = _protected_shared_servers(
+            portable,
+            shared_auth_server,
+            headers={"X-API-Key": "${env:" + SHARED_API_KEY_ENV_VAR + "}"},
+        )
+        codex = _protected_codex_servers(
+            codex,
+            portable,
+            workspace_root,
+            server=shared_auth_server,
+            alias=native_pilot_alias,
+        )
+        qodo = _protected_shared_servers(
+            portable,
+            shared_auth_server,
+            headers={"X-API-Key": "${" + SHARED_API_KEY_ENV_VAR + "}"},
+        )
+    return (
+        (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers", codex),
+        (Path(".vscode/mcp.json"), "servers", editors),
+        (Path(".cursor/mcp.json"), "mcpServers", editors),
+        (Path(".qodo/mcp.json"), "mcpServers", qodo),
+    )
+
+
+def _protected_projection_path(output_root: Path, relative: Path) -> Path:
+    path = output_root / relative
+    if any(part.is_symlink() or part.is_junction() for part in (path, *path.parents)):
+        raise ValueError(f"Linked protected projection path: {relative.as_posix()}")
+    resolved = ensure_path_within_root(path, output_root)
+    if resolved != path:
+        raise ValueError(f"Unexpected protected projection path: {relative.as_posix()}")
+    if path.is_file() and path.stat().st_nlink != 1:
+        raise ValueError(f"Linked protected projection file: {relative.as_posix()}")
+    return resolved
+
+
+def _stage_protected_projections(
+    output_root: Path,
+    surfaces: tuple[tuple[Path, str, dict[str, Any]], ...],
+) -> int:
+    if output_root.exists() and (
+        not output_root.is_dir() or next(output_root.iterdir(), None) is not None
+    ):
+        raise ValueError("--shared-auth-server staging requires a new or empty --root")
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    for relative, key, servers in surfaces:
+        path = _protected_projection_path(output_root, relative)
+        path.parent.mkdir()
+        _write_json(path, {key: servers}, allowed_root=output_root, exclusive=True)
+        print(f"Wrote {path}")
+    return 0
+
+
+def _run_protected_projection_mode(
+    args: argparse.Namespace,
+    raw_argv: Sequence[str],
+    parser: argparse.ArgumentParser,
+    output_root: Path,
+    workspace_root: Path,
+) -> int:
+    if len(args.shared_auth_server) != 1:
+        parser.error("--shared-auth-server must select exactly one route")
+    aliases = args.native_pilot_alias or []
+    if len(aliases) > 1 or (
+        aliases and not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", aliases[0])
+    ):
+        parser.error("--native-pilot-alias requires a single valid Codex route name")
+    if any(
+        (
+            args.check,
+            args.codex_only,
+            args.qodo_only,
+            args.persist_local_profile,
+            args.stage_codex_config,
+        )
+    ):
+        parser.error(
+            "--shared-auth-server applies only to local candidate staging or --check-local"
+        )
+
+    try:
+        output_root = _protected_projection_path(output_root, Path())
+        profile, transport_mode = args.profile, args.transport_mode
+        if args.check_local:
+            _protected_projection_path(
+                output_root, Path(CODEX_DIRNAME) / CODEX_PROFILE_FILENAME
+            )
+            profile, transport_mode = _resolve_local_check_selection(
+                output_root,
+                profile=profile,
+                transport_mode=transport_mode,
+                profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
+                transport_explicit=_cli_option_was_provided(
+                    raw_argv, "--transport-mode"
+                ),
+            )
+        elif not _cli_option_was_provided(raw_argv, "--root") or (
+            output_root in {workspace_root.resolve(), REPO_ROOT}
+        ):
+            parser.error(
+                "--shared-auth-server staging requires a separate --root directory"
+            )
+
+        surfaces = _local_profile_surfaces(
+            workspace_root,
+            profile=profile,
+            transport_mode=transport_mode,
+            shared_auth_server=args.shared_auth_server[0],
+            native_pilot_alias=aliases[0] if aliases else None,
+        )
+        if not args.check_local:
+            return _stage_protected_projections(output_root, surfaces)
+        mismatches, checked = _check_local_surfaces(
+            output_root, surfaces, protected=True
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
+
+    return _report_local_profile_result(
+        profile=profile,
+        transport_mode=transport_mode,
+        mismatches=mismatches,
+        checked=checked,
+        protected=True,
+    )
 
 
 def _check_optional_gemini_surface(
@@ -1956,6 +2247,7 @@ def _report_local_profile_result(
     transport_mode: str,
     mismatches: list[str],
     checked: list[Path],
+    protected: bool = False,
 ) -> int:
     selection = f"{profile}/{transport_mode}"
     if not mismatches:
@@ -1969,10 +2261,17 @@ def _report_local_profile_result(
     )
     for item in mismatches[:12]:
         print(f"  - {item}")
-    print(
-        "Recovery: re-run setup_mcp.py with the persisted --profile and "
-        "--transport-mode, then restart clients that cache MCP configuration"
-    )
+    if protected:
+        print(
+            "Recovery: stage into a new or empty --root with the same --workspace-root, "
+            "--shared-auth-server, --native-pilot-alias (if supplied), --profile and "
+            "--transport-mode. Then re-run --check-local against that stage."
+        )
+    else:
+        print(
+            "Recovery: re-run setup_mcp.py with the persisted --profile and "
+            "--transport-mode, then restart clients that cache MCP configuration"
+        )
     return 1
 
 
@@ -1984,15 +2283,7 @@ def _check_local_profile_projections(
     transport_mode: str,
 ) -> int:
     """Check exact local profile/transport parity without writes or startup."""
-    portable_expected = _apply_shared_transport(
-        _canonical_servers(
-            workspace_root,
-            portable_workspace_paths=True,
-            profile=profile,
-        ),
-        transport_mode=transport_mode,
-    )
-    codex_expected = _codex_runtime_servers(
+    surfaces = _local_profile_surfaces(
         workspace_root,
         profile=profile,
         transport_mode=transport_mode,
@@ -2008,16 +2299,6 @@ def _check_local_profile_projections(
         _canonical_servers(workspace_root, profile="full")
     ) | set(REMOVED_MCP_SERVER_NAMES)
 
-    surfaces = (
-        (
-            Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME,
-            "mcpServers",
-            codex_expected,
-        ),
-        (Path(".vscode/mcp.json"), "servers", portable_expected),
-        (Path(".cursor/mcp.json"), "mcpServers", portable_expected),
-        (Path(".qodo/mcp.json"), "mcpServers", portable_expected),
-    )
     mismatches, checked = _check_local_surfaces(output_root, surfaces)
     gemini_mismatch, gemini_relative = _check_optional_gemini_surface(
         output_root,
