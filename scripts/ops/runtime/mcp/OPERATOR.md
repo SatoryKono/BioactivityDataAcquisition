@@ -92,6 +92,34 @@ Catalog SSOT: `scripts/ops/runtime/mcp/shared-servers.json` (`daily: false` = op
 - Default settle ≈25s host / 45s docker-backed; retries **never** double-bind (kill tree + wait free, or accept already-ready).
 - Idempotent re-run: already-ready servers report `already_up` and exit 0 when all selected are healthy.
 
+### RF-001: Windows baseline and rollback inputs
+
+On the checkout owner's Windows session, record the UTC timestamp, branch,
+HEAD, local `origin/main`, and `git status --short`. Report any inaccessible
+paths. Read the saved profile and transport from `.codex/mcp-profile.json`.
+Copy `.codex/settings.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, and
+`.qodo/mcp.json` to an access-controlled location outside the tracked tree.
+Verify each copy is readable and matches the original by SHA-256. Keep the
+original-to-copy map and checksums with the private copies.
+
+Save the outputs and exit codes of `setup_mcp.py --check`, `setup_mcp.py
+--check-local`, and `doctor.py transport --no-write --json --timeout 2
+--overall-timeout 20` under `logs/`. Preserve drift, timeouts and auth
+rejections as baseline observations. For each occupied catalog port record
+the owning PID, account and process start time. Identify the configured
+shared watchdog through Task Scheduler, observation of the Windows process
+and any existing watchdog report. Collect its status without running it.
+Keep process arguments, private backup hashes, and config contents out of
+the issue and PR. A port and its owner account establish a socket binding.
+Confirm the expected launcher and route before any authenticated probe.
+
+Record the single route and client selected for RF-000, its key limits, its
+stop conditions, and the selected rollback. Record the planned Proof-or-Stop
+producers `test_health`, `pretest_guardrails`, `docs_runtime_checks`, and
+`debt_governance_gates` for `done`. Bind their receipts to the same task,
+source, policy and command set. The `local_single_host` trust tier has a
+maximum outcome of `DEGRADED`.
+
 ### Authenticated pilot: blocked pending RF-001
 
 Do not run the RF-000 authenticated pilot until #13493 is accepted and the
