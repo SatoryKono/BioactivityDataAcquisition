@@ -479,6 +479,23 @@ class TestRunCompositeCommand:
         assert "Dry-run mode: no data will be written" in result.output
         assert result.exit_code == ExitCode.OK.value
 
+    @pytest.mark.parametrize("debug,level", [(False, "INFO"), (True, "DEBUG")])
+    def test_debug_controls_runtime_log_level(
+        self, cli_runner: CliRunner, debug: bool, level: str
+    ) -> None:
+        """The public flag reaches the composite runtime configuration."""
+        args = ["run-composite", "--composite", "publication", "--dry-run"]
+        if debug:
+            args.append("--debug")
+        with patch(
+            "bioetl.interfaces.cli.commands.run_composite._run_composite_with_cli_policy",
+            return_value=(True, None),
+        ) as run:
+            result = cli_runner.invoke(cli, args)
+
+        assert result.exit_code == ExitCode.OK.value
+        assert run.call_args.kwargs["runtime"].log_level == level
+
     def test_resume_mode(self, cli_runner: CliRunner) -> None:
         """Test resume mode displays info message."""
         with mock_asyncio_run(return_value=(True, None)):
