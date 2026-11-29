@@ -187,9 +187,12 @@ async def _run_execution_cycle_stages(
     context: _ExecutionCycleContext,
 ) -> None:
     """Execute canonical extract/postrun/checkpoint stages from one context."""
-    await _run_tracked_stages(
-        host, _execution_cycle_stages(host, offset=context.offset)
-    )
+    for stage in _execution_cycle_stages(host, offset=context.offset):
+        if host._shutdown_signal.is_requested:
+            raise PipelineShutdownError(reason=host._shutdown_signal.reason)
+        await _run_tracked_stage(host, stage.name, stage.operation)
+        if host._shutdown_signal.is_requested:
+            raise PipelineShutdownError(reason=host._shutdown_signal.reason)
 
 
 async def run_managed_pipeline(host: _PipelineRunnerExecutionHostProtocol) -> None:

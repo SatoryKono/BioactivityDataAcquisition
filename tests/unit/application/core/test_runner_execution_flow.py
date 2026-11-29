@@ -278,6 +278,36 @@ async def test_shutdown_during_preflight_guards_medallion_preparation(
 
 @pytest.mark.unit
 @pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["postrun", "checkpoint_finalize"])
+@pytest.mark.parametrize(
+    "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+)
+async def test_late_shutdown_propagates_without_claiming_checkpoint(
+    phase: str, reason: ShutdownReason, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = _ExecutionHost()
+
+    async def request_shutdown(*args: object, **kwargs: object) -> None:
+        host._shutdown_signal.request(reason=reason)
+
+    if phase == "postrun":
+        monkeypatch.setattr(
+            runner_execution_flow, "run_postrun_phase", request_shutdown
+        )
+    else:
+        host._checkpoint_manager.delete_checkpoint = request_shutdown
+
+    with pytest.raises(PipelineShutdownError) as caught:
+        await runner_execution_flow.run_execution_cycle(cast(Any, host))
+
+    assert type(caught.value) is PipelineShutdownError
+    assert caught.value.reason is reason
+    if phase == "postrun":
+        assert "checkpoint_finalize" not in host.started
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
 async def test_run_managed_pipeline_preserves_canonical_stage_order() -> None:
     host = _ExecutionHost()
 

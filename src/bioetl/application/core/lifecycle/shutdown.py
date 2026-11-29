@@ -134,38 +134,39 @@ _active_shutdown_signals: list[ShutdownSignal] = []
 _previous_signal_handlers: dict[
     signal.Signals, Callable[[int, FrameType | None], object] | int | None
 ] = {}
-_signal_received = False
+_received_signal_reason: ShutdownReason | None = None
 
 
 def _handle_shutdown_signal(signum: int, frame: object) -> None:
-    global _signal_received
-    if _signal_received:
+    global _received_signal_reason
+    if _received_signal_reason is not None:
         raise KeyboardInterrupt
-    _signal_received = True
-    reason = (
+    _received_signal_reason = (
         ShutdownReason.SIGNAL_SIGINT
         if signum == signal.SIGINT
         else ShutdownReason.SIGNAL_SIGTERM
     )
     for shutdown_signal in tuple(_active_shutdown_signals):
-        shutdown_signal.request(reason=reason)
+        shutdown_signal.request(reason=_received_signal_reason)
 
 
 @contextmanager
 def shutdown_handlers(shutdown_signal: ShutdownSignal) -> Generator[None, None, None]:
     """Translate process signals into shutdown requests for active runners."""
-    global _signal_received
+    global _received_signal_reason
     if threading.current_thread() is not threading.main_thread():
         yield
         return
     first = not _active_shutdown_signals
     try:
         if first:
-            _signal_received = False
+            _received_signal_reason = None
             for sig in (signal.SIGINT, signal.SIGTERM):
                 _previous_signal_handlers[sig] = signal.getsignal(sig)
                 signal.signal(sig, _handle_shutdown_signal)
         _active_shutdown_signals.append(shutdown_signal)
+        if _received_signal_reason is not None:
+            shutdown_signal.request(reason=_received_signal_reason)
         yield
     finally:
         if shutdown_signal in _active_shutdown_signals:
