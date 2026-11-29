@@ -306,7 +306,7 @@ filterwarnings = [
     # Keep the supported PyArrow read semantics on Delta Lake 1.7.
     # Report these upstream messages without changing the default error policy.
     'default:^The pyarrow engine of (to_pyarrow_table|to_pandas) is deprecated and will be removed in a future release; pass engine="datafusion"[.]:DeprecationWarning',
-    'default:^`partitions` is deprecated; pass the filters to `file_pruning_predicate` instead$:DeprecationWarning',
+    'default:^`partitions` is deprecated; (pass the filters to `file_pruning_predicate` instead|use `filters` instead)$:DeprecationWarning',
     # NoOpMetrics warns when metrics are disabled (expected in tests)
     "ignore:NoOpMetrics is being used:UserWarning",
     # Explicit norecursedirs is intentional to avoid mixed Windows/WSL venv traversal.
