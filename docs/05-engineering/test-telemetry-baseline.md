@@ -7,7 +7,7 @@ Owner: BioETL Team
 Reviewers:
 
 - BioETL Team
-  Last verified: '2026-11-23'
+  Last verified: '2026-11-29'
 
 ______________________________________________________________________
 
@@ -27,14 +27,14 @@ trend evidence only.
 
 ## Baseline Snapshot
 
-- Source branch: `fix/13261-workflow-examples`
-- Source commit: `9fa0d1a28f40c25e04a0822ea1eef826ae6d60f2`
-- Source run id: `45131874734`
-- Source event: `workflow_dispatch`
-- Source run URL: `https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/45131874734`
-- Source tree sha256: `ddde16221be6a81cccacbdd170a6292b86b34d5af77603e9fe38ffbee7e176a7`
+- Source branch: `fix/13483-test-telemetry`
+- Source commit: `854c924a1a7e278302a8784ad7636e2cf7e3cd50`
+- Source run id: `local-issue-13483-local-coverage`
+- Source event: `local_coverage_verify`
+- Source run URL: `pending`
+- Source tree sha256: `ea4e6bcc48fc4d3b2dd1d82f9f1fb697922a8f7d15ea4a4c2f4d97194cfbd70f`
 - Refresh status: `captured`
-- Refreshed at (UTC): `2026-11-23T07:47:36.206000+00:00`
+- Refreshed at (UTC): `2026-11-29T12:43:52.392187+00:00`
 
 ## Branch-accurate provenance (#5729)
 
@@ -102,12 +102,12 @@ trend evidence only.
 ## Coverage
 
 - Hard threshold: `85.0%`
-- Actual coverage: `99.51%`
+- Actual coverage: `99.33%`
 - Threshold satisfied: `True`
 
 ## Duration Telemetry
 
-- Total executed test cases: `69991`
+- Total executed test cases: `42299`
 - Executed means observed non-skipped JUnit testcase records, not
   collection count or distinct logical tests. Error records can describe
   setup or collection failures rather than a test body run.
@@ -119,31 +119,31 @@ trend evidence only.
 
 | Rank | Duration (s) | Test | Source |
 |---:|---:|---|---|
-| 1 | `19.017` | `tests.unit.repo_backed.scripts.ai.mcp.test_host_transport_dispatch::test_host_transport_behavior` | `junit-repo-backed-unit.tooling.xml` |
-| 2 | `18.795` | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes::test_runtime_evidence_selects_owning_contract[tests/helpers/runtime_acceptance_12553.py]` | `junit-unit-scripts-tooling.other.xml` |
-| 3 | `15.632` | `tests.unit.scripts.engineering.ci.test_pytest_receipts::test_xdist_waits_for_slow_worker_receipt_finalization` | `junit-unit-scripts-tooling.other.xml` |
-| 4 | `12.383` | `tests.unit.scripts.engineering.ci.test_generated_artifact_selection::test_real_pytest_partition_and_daily_missing_node_fail_closed` | `junit-unit-scripts-tooling.other.xml` |
-| 5 | `11.021` | `tests.unit.repo_backed.scripts.ops.docker.test_restart_docker_recovery::test_last_resort_requires_switch_and_should_process_confirmation` | `junit-repo-backed-unit.ops.xml` |
-| 6 | `10.882` | `tests.unit.scripts.qa.test_check_quality_exemptions::test_check_quality_exemptions_passes_current_zero_budget_registry` | `junit-unit-scripts-tooling.other.xml` |
-| 7 | `10.45` | `tests.integration.pipelines.test_chembl_activity.TestChemblActivityPipeline::test_chembl_activity_happy_path` | `junit.integration.xml` |
-| 8 | `10.437` | `tests.integration.pipelines.test_chembl_target_component.TestChemblTargetComponentPipeline::test_chembl_target_component_happy_path` | `junit.integration.xml` |
-| 9 | `10.313` | `tests.integration.pipelines.test_chembl_cell_line.TestChemblCellLinePipeline::test_chembl_cell_line_source_fields` | `junit.integration.xml` |
-| 10 | `10.24` | `tests.performance.test_measure_merger_input::test_measurement_harness_smoke` | `junit-serial-coverage.xml` |
+| 1 | `17.145` | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes::test_runtime_evidence_selects_owning_contract[tests/helpers/runtime_acceptance_12553.py]` | `unit-scripts-tooling-other.xml` |
+| 2 | `16.704` | `tests.unit.scripts.qa.test_report_debt_governance_gates::test_build_payload__missing_flaky_review__fails_gate_without_crashing` | `unit-scripts-tooling-debt-governance.xml` |
+| 3 | `15.654` | `tests.integration.composite.test_assay_snapshot_merge_replay::test_other_composite_families_replay_physical_outputs[relative-replay-target]` | `integration.xml` |
+| 4 | `15.37` | `tests.integration.composite.test_assay_snapshot_merge_replay::test_other_composite_families_replay_physical_outputs[relative-both-target]` | `integration.xml` |
+| 5 | `14.853` | `tests.integration.composite.test_assay_snapshot_merge_replay::test_other_composite_families_replay_physical_outputs[relative-capture-target]` | `integration.xml` |
+| 6 | `12.64` | `tests.unit.scripts.engineering.ci.test_pytest_receipts::test_xdist_waits_for_slow_worker_receipt_finalization` | `unit-scripts-tooling-other.xml` |
+| 7 | `10.904` | `tests.integration.pipelines.test_chembl_activity.TestChemblActivityPipeline::test_chembl_activity_happy_path` | `integration.xml` |
+| 8 | `10.782` | `tests.integration.pipelines.test_chembl_target_component.TestChemblTargetComponentPipeline::test_chembl_target_component_happy_path` | `integration.xml` |
+| 9 | `10.743` | `tests.unit.scripts.qa.test_report_debt_governance_gates::test_build_payload_fails_release_when_module_coverage_inventory_hash_is_stale` | `unit-scripts-tooling-debt-governance.xml` |
+| 10 | `10.537` | `tests.integration.pipelines.test_chembl_cell_line.TestChemblCellLinePipeline::test_chembl_cell_line_source_fields` | `integration.xml` |
 
 ### Top Slow Zones
 
 | Rank | Zone | Tests | Total Duration (s) | Max Duration (s) |
 |---:|---|---:|---:|---:|
-| 1 | `tests.unit.repo_backed.scripts.ops.docker.test_restart_docker_recovery` | 2 | 20.648 | 11.021 |
-| 2 | `tests.integration.pipelines.test_chembl_cell_line.TestChemblCellLinePipeline` | 2 | 20.553 | 10.313 |
-| 3 | `tests.unit.iuphar_target_class.test_acceptance` | 3 | 19.579 | 6.944 |
-| 4 | `tests.unit.repo_backed.scripts.ai.mcp.test_host_transport_dispatch` | 1 | 19.017 | 19.017 |
-| 5 | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes` | 1 | 18.795 | 18.795 |
-| 6 | `tests.unit.scripts.engineering.ci.test_pytest_receipts` | 1 | 15.632 | 15.632 |
-| 7 | `tests.unit.iuphar_target_class.test_normalization` | 2 | 14.962 | 8.533 |
-| 8 | `tests.unit.scripts.engineering.ci.test_generated_artifact_selection` | 1 | 12.383 | 12.383 |
-| 9 | `tests.unit.scripts.qa.test_check_quality_exemptions` | 1 | 10.882 | 10.882 |
-| 10 | `tests.integration.pipelines.test_chembl_activity.TestChemblActivityPipeline` | 1 | 10.45 | 10.45 |
+| 1 | `tests.integration.composite.test_assay_snapshot_merge_replay` | 4 | 54.617 | 15.654 |
+| 2 | `tests.unit.scripts.qa.test_report_debt_governance_gates` | 3 | 37.268 | 16.704 |
+| 3 | `tests.integration.pipelines.test_chembl_cell_line.TestChemblCellLinePipeline` | 2 | 20.962 | 10.537 |
+| 4 | `tests.unit.scripts.engineering.ci.test_pr_lane_results_runtime_acceptance_routes` | 1 | 17.145 | 17.145 |
+| 5 | `tests.unit.scripts.engineering.ci.test_pytest_receipts` | 1 | 12.64 | 12.64 |
+| 6 | `tests.integration.pipelines.test_chembl_activity.TestChemblActivityPipeline` | 1 | 10.904 | 10.904 |
+| 7 | `tests.integration.pipelines.test_chembl_target_component.TestChemblTargetComponentPipeline` | 1 | 10.782 | 10.782 |
+| 8 | `tests.integration.pipelines.test_chembl_compound_record.TestChemblCompoundRecordPipeline` | 1 | 10.378 | 10.378 |
+| 9 | `tests.unit.scripts.ops.observability.test_overview_global_alerts` | 1 | 8.903 | 8.903 |
+| 10 | `tests.unit.scripts.qa.test_check_quality_exemptions` | 1 | 8.893 | 8.893 |
 
 ## Refresh Procedure
 
