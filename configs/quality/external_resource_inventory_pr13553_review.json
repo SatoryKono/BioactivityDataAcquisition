@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e714019a2cc7b72cd0c5c7cc7092a7e753252030",
+  "source_ref": "46c97a69e13a1b4590253ab184c2ed0a43eaae57",
+  "source_reviews": {
+    "src/bioetl/application/services/quality/_quarantine_service_status_sync.py": "Pass the optional pipeline to the existing quarantine port update; no new resource ownership.",
+    "src/bioetl/application/services/quality/_quarantine_service_sync_support.py": "Add a pipeline argument to a protocol; no resource acquisition.",
+    "src/bioetl/domain/ports/quality/quarantine.py": "Extend the quarantine port status update with an optional pipeline; no resource acquisition.",
+    "src/bioetl/infrastructure/quarantine/status_events.py": "Add pipeline to status events and merge the existing Delta event schema; the same Delta writes and reads retain their ownership and lifetime.",
+    "src/bioetl/infrastructure/quarantine/unified.py": "Filter status selection by pipeline and forward it to the existing status event writer; the same Delta reads retain their ownership and lifetime.",
+    "src/bioetl/interfaces/cli/commands/domains/quarantine/support.py": "Pass pipeline to the service and identify it in not-found errors; no new resource ownership."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/quarantine/status_events.py": {
+      "write_deltalake(table_or_uri=event_path, data=arrow_reader, mode='append', storage_options=storage_options)": "write_deltalake(table_or_uri=event_path, data=arrow_reader, mode='append', schema_mode='merge', storage_options=storage_options)"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/quarantine/status_events.py": {
+      "80": 83,
+      "90": 94
+    }
+  }
+}
