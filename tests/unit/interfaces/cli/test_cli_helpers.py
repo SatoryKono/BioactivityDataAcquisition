@@ -571,7 +571,7 @@ class TestCliCommands:
                     "--pipeline",
                     "chembl_activity",
                     "--resume-run-id",
-                    "run-123",
+                    "12345678-1234-5678-1234-567812345678",
                     "--no-health-server",
                 ],
             )
@@ -582,7 +582,7 @@ class TestCliCommands:
         options = call_args[1]["options"]
         assert isinstance(options, RunOptions)
         assert options.resume is True
-        assert options.resume_run_id == "run-123"
+        assert options.resume_run_id == "12345678-1234-5678-1234-567812345678"
 
     @patch("bioetl.interfaces.cli.main.register_all_pipelines")
     @patch("bioetl.interfaces.cli.commands.run.asyncio.run")

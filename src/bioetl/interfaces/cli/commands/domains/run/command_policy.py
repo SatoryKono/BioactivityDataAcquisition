@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, NoReturn, Protocol
+from uuid import UUID
 
 import click
 
@@ -103,7 +104,7 @@ class RunCommandInput:
     cached_bronze_path: str | None
     replay_of_run_id: str | None = None
     replay_of_manifest_id: str | None = None
-    resume_run_id: str | None = None
+    resume_run_id: UUID | None = None
     resume_manifest_id: str | None = None
     exact_replay: bool = False
     required_persistence_profile: str | None = None
@@ -145,7 +146,11 @@ def prepare_run_request(
                 cached_bronze_path=command_input.cached_bronze_path,
                 replay_of_run_id=command_input.replay_of_run_id,
                 replay_of_manifest_id=command_input.replay_of_manifest_id,
-                resume_run_id=command_input.resume_run_id,
+                resume_run_id=(
+                    str(command_input.resume_run_id)
+                    if command_input.resume_run_id is not None
+                    else None
+                ),
                 resume_manifest_id=command_input.resume_manifest_id,
                 exact_replay=command_input.exact_replay,
                 required_persistence_profile=(
