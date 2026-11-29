@@ -77,6 +77,9 @@ def validate_acceptance_receipt(
 ) -> None:
     """Require executed, source-bound acceptance; hashes alone are not a waiver."""
     header(document, "bioetl_iuphar_acceptance", versions=(1, 2))
+    receipt_version = document.get("schema_version")
+    if not isinstance(receipt_version, int):
+        raise ValueError("unsupported IUPHAR artifact schema")
     if (
         document.get("scope") != "offline_target_integration"
         or document.get("status") != "PASS"
@@ -93,14 +96,14 @@ def validate_acceptance_receipt(
             text(document, "classification_schema_version"),
             text(document, "matching_policy_version"),
         )
-        contract = acceptance_contract(document["schema_version"], versions)
+        contract = acceptance_contract(receipt_version, versions)
     except ValueError as exc:
         raise ValueError(
             "acceptance versions differ from the executing adapter"
         ) from exc
     _executed_checks(document.get("checks"), contract)
     _bound_acceptance_outputs(document, contract)
-    if document["schema_version"] == 2:
+    if receipt_version == 2:
         from iuphar_target_class.reference_coverage import (
             validate_reference_coverage_receipt,
         )
