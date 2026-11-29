@@ -120,16 +120,20 @@ producers `test_health`, `pretest_guardrails`, `docs_runtime_checks`, and
 source, policy and command set. The `local_single_host` trust tier has a
 maximum outcome of `DEGRADED`.
 
-### Authenticated pilot: blocked pending RF-001
+### RF-000: authenticated pilot
 
 Do not run the RF-000 authenticated pilot until #13493 is accepted and the
-launcher and active watchdog path have been fixed and verified. The Windows
-readiness probes are unauthenticated and disallow redirects. A loopback port
-alone does not verify the listener's owner. The current `-DryRun` exits before
-constructing the proxy command. On older launchers, avoid `-DryRun` with
-`BIOETL_MCP_SHARED_API_KEY` set because the command could expose the key.
-HTTP 401/403 is an authentication rejection. Verify that an active watchdog
-does not request recovery of a known live listener in this state.
+launcher, active watchdog path and client matrix have been verified. The
+Windows launcher uses `-AuthenticatedPilot` for one explicit `-Servers`
+selection bound to `127.0.0.1`. Pre-launch probes stay unauthenticated. The
+launcher verifies ownership of the connected socket before submitting an
+authenticated readiness request. It sends that request over the same socket
+without a proxy or redirects. The pinned proxy serves `/ping` before its
+authentication middleware, so the authenticated readiness request initializes
+the MCP protocol on `/mcp`. `-DryRun` rejects a loaded
+`BIOETL_MCP_SHARED_API_KEY`. HTTP 401/403 is an authentication rejection.
+Verify that an active watchdog leaves a known live listener in this state
+for operator review.
 
 The exception under consideration is limited to one proxy and one actually
 loaded client on a single-user host, bound to loopback. Passing the temporary
@@ -137,6 +141,10 @@ key with `--apiKey` exposes it in process arguments; never put it in output,
 logs, reports, Git configs, or fixtures. A multi-user host or non-loopback
 access requires a separate env-only solution, not this exception. A successful
 pilot does not authorize additional `--apiKey` launches.
+
+Confirm the pinned proxy and its local package cache are controlled by the
+authorized owner before loading the temporary key. The pilot launches the
+cached entry directly to keep the key out of npm diagnostics.
 
 Before proceeding, verify the listener belongs to the launched process or its
 expected proxy before sending any key, and prohibit redirects for authenticated
@@ -151,6 +159,24 @@ after the pilot restore it from that backup, or record the explicitly agreed
 comparison point for RF-003. Confirm the loaded client's request and proxy
 readiness without printing the key. If a stop condition occurs, stop the pilot,
 restore the projection, and leave RF-002 and RF-003 blocked.
+
+Use a new or empty staging directory with `setup_mcp.py --root <staging>
+--workspace-root <checkout> --profile
+stable --transport-mode shared --shared-auth-server <server>` to render
+four local candidates for one selected route. Repeat with `--check-local`
+and the same inputs to check exact parity. Inspect the distinct client
+formats before considering a rollout.
+
+| Projection | Key reference |
+| --- | --- |
+| `.vscode/mcp.json` and `.cursor/mcp.json` | `headers` with `${env:BIOETL_MCP_SHARED_API_KEY}` |
+| `.qodo/mcp.json` | `headers` with `${BIOETL_MCP_SHARED_API_KEY}` and `--mcp-file` in the CLI |
+| `.codex/settings.json` | `env_http_headers` with the environment variable name |
+
+The generator rejects the candidate when a registered native Codex binding
+owns the selected route over stdio. Record the effective native source with
+`doctor.py routes` before deciding how to activate any candidate. The generated
+JSON and the native effective route require separate verification.
 
 ### RF-002: eight-route recovery evidence
 

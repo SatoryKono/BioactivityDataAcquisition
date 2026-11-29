@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T15:57:50.609852+00:00",
+  "generated_at": "2026-11-29T17:34:56.990945+00:00",
   "summary": {
-    "total_scripts": 780,
+    "total_scripts": 781,
     "status_counts": {
-      "active": 335,
+      "active": 336,
       "supporting": 443,
       "temporary_diagnostic": 2
     },
@@ -14,7 +14,7 @@
       "ci": 73,
       "docs": 312,
       "other": 22,
-      "scripts": 676,
+      "scripts": 677,
       "skills": 13,
       "tests": 599
     }
@@ -302,7 +302,7 @@
       "agent_usage": [
         "CODEX-RUNTIME"
       ],
-      "reference_count": 34,
+      "reference_count": 36,
       "references": [
         {
           "path": ".codex/agents/CODEX-RUNTIME.md",
@@ -2012,7 +2012,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 74,
+      "reference_count": 76,
       "references": [
         {
           "path": "Makefile",
@@ -4454,7 +4454,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 1160,
+          "line": 1416,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
         }
@@ -13046,7 +13046,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 328,
+      "reference_count": 329,
       "references": [
         {
           "path": "docs/00-project/ai/skills/_references/local/gh-fix-ci/scripts/inspect_pr_checks.py",
@@ -29093,7 +29093,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 155,
+          "line": 209,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29171,6 +29171,21 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-09-30",
       "next_step": "Retain as the Linux/WSL companion health probe for the shared MCP runtime plane while the governed PowerShell launcher surface remains active; remove it if cross-platform shared-plane support is retired."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared-auth-probe.ps1",
+      "type": "ps1",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "scripts/ops/runtime/mcp/start-shared.ps1",
+          "line": 87,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')"
+        }
+      ]
     },
     {
       "path": "scripts/ops/runtime/mcp/start-shared.ps1",
@@ -29320,7 +29335,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 181,
+          "line": 235,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },

@@ -29,6 +29,7 @@ if _REPO_ROOT_STR not in sys.path:
 from scripts.ai.mcp.wrappers import load_wrapper_specs
 from scripts.ai.codex.local_mcp_routes import apply_local_routes
 from scripts.engineering.common.platform import detect_platform
+from scripts.engineering.common.repo_paths import ensure_path_within_root
 
 MANAGED_BLOCK_BEGIN = "# === BEGIN MANAGED MCP SERVERS ==="
 MANAGED_BLOCK_END = "# === END MANAGED MCP SERVERS ==="
@@ -60,6 +61,19 @@ CODEX_RUNTIME_CACHE_DIR_NAME = "bioetl-mcp"
 DEEPWIKI_API_KEY_ENV_VAR = "DEEPWIKI_API_KEY"
 DEEPWIKI_ORGANISATION_ID_ENV_VAR = "DEEPWIKI_ORGANISATION_ID"
 REF_API_KEY_ENV_VAR = "REF_TOOL_API_KEY"
+SHARED_API_KEY_ENV_VAR = "BIOETL_MCP_SHARED_API_KEY"
+SHARED_AUTH_PILOT_SERVERS = frozenset(
+    {
+        "filesystem",
+        "fetch",
+        "github",
+        "context7",
+        "ast-grep",
+        "deja",
+        "adr-analysis",
+        "code-analyzer",
+    }
+)
 REMOVED_MCP_SERVER_NAMES = frozenset(
     {
         "sonarqube",
@@ -646,16 +660,14 @@ def _write_json(
     payload: dict[str, Any],
     *,
     allowed_root: Path | None = None,
+    exclusive: bool = False,
 ) -> None:
     """Write JSON under ``allowed_root`` (defaults to the repository root).
 
     Tests and ``--root`` projections may intentionally target an output
     directory outside the checkout; pass that directory as ``allowed_root``.
     """
-    from scripts.engineering.common.repo_paths import (
-        REPO_ROOT,
-        ensure_path_within_root,
-    )
+    from scripts.engineering.common.repo_paths import REPO_ROOT
 
     safe_root = (allowed_root or REPO_ROOT).expanduser().resolve(strict=False)
     confined_path = ensure_path_within_root(path, safe_root)
@@ -663,7 +675,8 @@ def _write_json(
     safe_path = safe_root.joinpath(*relative_path.parts)
     safe_path.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(payload, indent=2, ensure_ascii=True) + "\n"
-    safe_path.write_text(rendered, encoding="utf-8")
+    with safe_path.open("x" if exclusive else "w", encoding="utf-8") as stream:
+        stream.write(rendered)
 
 
 def _load_existing_json_object(path: Path, *, label: str) -> dict[str, Any]:
@@ -1440,12 +1453,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             "and performs no writes or service startup."
         ),
     )
+    parser.add_argument(
+        "--shared-auth-server",
+        action="append",
+        choices=sorted(SHARED_AUTH_PILOT_SERVERS),
+        metavar="SERVER",
+        help=(
+            "Stage only the four local client projections with an API-key "
+            "environment reference for one shared loopback server. Stage in a "
+            "new or empty --root distinct from --workspace-root. Pass the same "
+            "server to --check-local for exact parity. Does not read the key."
+        ),
+    )
     args = parser.parse_args(raw_argv)
     if args.stage_codex_config:
         args.skip_codex_validation = True
     _apply_setup_mcp_flag_shortcuts(args)
     output_root = args.root.absolute()
     workspace_root = args.workspace_root.absolute()
+    if args.shared_auth_server:
+        return _run_protected_projection_mode(
+            args, raw_argv, parser, output_root, workspace_root
+        )
     return _dispatch_setup_mcp(args, raw_argv, parser, output_root, workspace_root)
 
 
@@ -1899,12 +1928,19 @@ def _read_local_server_mapping(
 def _check_local_surfaces(
     output_root: Path,
     surfaces: tuple[tuple[Path, str, dict[str, Any]], ...],
+    *,
+    protected: bool = False,
 ) -> tuple[list[str], list[Path]]:
     mismatches: list[str] = []
     checked: list[Path] = []
     for relative, key, expected in surfaces:
+        path = (
+            _protected_projection_path(output_root, relative)
+            if protected
+            else output_root / relative
+        )
         actual, load_error = _read_local_server_mapping(
-            output_root / relative,
+            path,
             relative=relative,
             key=key,
         )
@@ -1921,6 +1957,167 @@ def _check_local_surfaces(
         if mismatch is not None:
             mismatches.append(mismatch)
     return mismatches, checked
+
+
+def _protected_shared_servers(
+    servers: dict[str, dict[str, Any]], name: str, **auth: dict[str, str]
+) -> dict[str, dict[str, Any]]:
+    endpoint = MCP_SHARED_SERVER_ENDPOINTS.get(name, "")
+    port = re.fullmatch(r"http://127\.0\.0\.1:([1-9]\d{0,4})/mcp", endpoint)
+    entry = servers.get(name, {})
+    if (
+        port is None
+        or int(port[1]) > 65535
+        or entry.get("type") != "http"
+        or entry.get("url") != endpoint
+    ):
+        raise ValueError(
+            "--shared-auth-server requires a selected catalog loopback route"
+        )
+    return {**servers, name: {**entry, **auth}}
+
+
+def _local_profile_surfaces(
+    workspace_root: Path,
+    *,
+    profile: str,
+    transport_mode: str,
+    shared_auth_server: str | None = None,
+) -> tuple[tuple[Path, str, dict[str, dict[str, Any]]], ...]:
+    portable = _apply_shared_transport(
+        _canonical_servers(
+            workspace_root, portable_workspace_paths=True, profile=profile
+        ),
+        transport_mode=transport_mode,
+    )
+    codex = _codex_runtime_servers(
+        workspace_root, profile=profile, transport_mode=transport_mode
+    )
+    editors = qodo = portable
+    if shared_auth_server is not None:
+        editors = _protected_shared_servers(
+            portable,
+            shared_auth_server,
+            headers={"X-API-Key": "${env:" + SHARED_API_KEY_ENV_VAR + "}"},
+        )
+        if (
+            codex.get(shared_auth_server, {}).get("url")
+            != portable[shared_auth_server]["url"]
+        ):
+            raise ValueError("A native Codex transport binding owns the selected route")
+        codex = _protected_shared_servers(
+            codex,
+            shared_auth_server,
+            env_http_headers={"X-API-Key": SHARED_API_KEY_ENV_VAR},
+        )
+        qodo = _protected_shared_servers(
+            portable,
+            shared_auth_server,
+            headers={"X-API-Key": "${" + SHARED_API_KEY_ENV_VAR + "}"},
+        )
+    return (
+        (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers", codex),
+        (Path(".vscode/mcp.json"), "servers", editors),
+        (Path(".cursor/mcp.json"), "mcpServers", editors),
+        (Path(".qodo/mcp.json"), "mcpServers", qodo),
+    )
+
+
+def _protected_projection_path(output_root: Path, relative: Path) -> Path:
+    path = output_root / relative
+    if any(part.is_symlink() or part.is_junction() for part in (path, *path.parents)):
+        raise ValueError(f"Linked protected projection path: {relative.as_posix()}")
+    resolved = ensure_path_within_root(path, output_root)
+    if resolved != path:
+        raise ValueError(f"Unexpected protected projection path: {relative.as_posix()}")
+    if path.is_file() and path.stat().st_nlink != 1:
+        raise ValueError(f"Linked protected projection file: {relative.as_posix()}")
+    return resolved
+
+
+def _stage_protected_projections(
+    output_root: Path,
+    surfaces: tuple[tuple[Path, str, dict[str, Any]], ...],
+) -> int:
+    if output_root.exists() and (
+        not output_root.is_dir() or next(output_root.iterdir(), None) is not None
+    ):
+        raise ValueError("--shared-auth-server staging requires a new or empty --root")
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    for relative, key, servers in surfaces:
+        path = _protected_projection_path(output_root, relative)
+        path.parent.mkdir()
+        _write_json(path, {key: servers}, allowed_root=output_root, exclusive=True)
+        print(f"Wrote {path}")
+    return 0
+
+
+def _run_protected_projection_mode(
+    args: argparse.Namespace,
+    raw_argv: Sequence[str],
+    parser: argparse.ArgumentParser,
+    output_root: Path,
+    workspace_root: Path,
+) -> int:
+    if len(args.shared_auth_server) != 1:
+        parser.error("--shared-auth-server must select exactly one route")
+    if any(
+        (
+            args.check,
+            args.codex_only,
+            args.qodo_only,
+            args.persist_local_profile,
+            args.stage_codex_config,
+        )
+    ):
+        parser.error(
+            "--shared-auth-server applies only to local candidate staging or --check-local"
+        )
+
+    try:
+        output_root = _protected_projection_path(output_root, Path())
+        profile, transport_mode = args.profile, args.transport_mode
+        if args.check_local:
+            _protected_projection_path(
+                output_root, Path(CODEX_DIRNAME) / "mcp-profile.json"
+            )
+            profile, transport_mode = _resolve_local_check_selection(
+                output_root,
+                profile=profile,
+                transport_mode=transport_mode,
+                profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
+                transport_explicit=_cli_option_was_provided(
+                    raw_argv, "--transport-mode"
+                ),
+            )
+        elif not _cli_option_was_provided(raw_argv, "--root") or (
+            output_root in {workspace_root.resolve(), REPO_ROOT}
+        ):
+            parser.error(
+                "--shared-auth-server staging requires a separate --root directory"
+            )
+
+        surfaces = _local_profile_surfaces(
+            workspace_root,
+            profile=profile,
+            transport_mode=transport_mode,
+            shared_auth_server=args.shared_auth_server[0],
+        )
+        if not args.check_local:
+            return _stage_protected_projections(output_root, surfaces)
+        mismatches, checked = _check_local_surfaces(
+            output_root, surfaces, protected=True
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
+
+    return _report_local_profile_result(
+        profile=profile,
+        transport_mode=transport_mode,
+        mismatches=mismatches,
+        checked=checked,
+    )
 
 
 def _check_optional_gemini_surface(
@@ -1984,15 +2181,7 @@ def _check_local_profile_projections(
     transport_mode: str,
 ) -> int:
     """Check exact local profile/transport parity without writes or startup."""
-    portable_expected = _apply_shared_transport(
-        _canonical_servers(
-            workspace_root,
-            portable_workspace_paths=True,
-            profile=profile,
-        ),
-        transport_mode=transport_mode,
-    )
-    codex_expected = _codex_runtime_servers(
+    surfaces = _local_profile_surfaces(
         workspace_root,
         profile=profile,
         transport_mode=transport_mode,
@@ -2008,16 +2197,6 @@ def _check_local_profile_projections(
         _canonical_servers(workspace_root, profile="full")
     ) | set(REMOVED_MCP_SERVER_NAMES)
 
-    surfaces = (
-        (
-            Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME,
-            "mcpServers",
-            codex_expected,
-        ),
-        (Path(".vscode/mcp.json"), "servers", portable_expected),
-        (Path(".cursor/mcp.json"), "mcpServers", portable_expected),
-        (Path(".qodo/mcp.json"), "mcpServers", portable_expected),
-    )
     mismatches, checked = _check_local_surfaces(output_root, surfaces)
     gemini_mismatch, gemini_relative = _check_optional_gemini_surface(
         output_root,

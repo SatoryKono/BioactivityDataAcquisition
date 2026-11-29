@@ -1050,6 +1050,262 @@ def test_local_check_enforces_persisted_stable_shared_across_surfaces(
     assert "example-secret-must-not-render" not in "\n".join(before.values())
 
 
+def test_protected_shared_staging_and_exact_local_parity(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    workspace = tmp_path / "workspace"
+    stage = tmp_path / "stage"
+    home = tmp_path / "home"
+    workspace.mkdir()
+    monkeypatch.setattr(setup_mcp.Path, "home", lambda: home)
+    monkeypatch.delenv("BIOETL_CODEX_ROUTES_FILE", raising=False)
+    monkeypatch.setenv(setup_mcp.SHARED_API_KEY_ENV_VAR, "fixture-no-render")
+    projection_args = [
+        "--workspace-root",
+        str(workspace),
+        "--profile",
+        "stable",
+        "--transport-mode",
+        "shared",
+    ]
+    assert (
+        setup_mcp.main(["--root", str(workspace), "--skip-codex", *projection_args])
+        == 0
+    )
+    originals = {path: path.read_bytes() for path in workspace.rglob("*.json")}
+    stage_args = ["--root", str(stage), *projection_args]
+    auth_args = ["--shared-auth-server", "filesystem"]
+    assert setup_mcp.main([*stage_args, *auth_args]) == 0
+
+    projections = (
+        (
+            ".codex/settings.json",
+            "mcpServers",
+            "env_http_headers",
+            "BIOETL_MCP_SHARED_API_KEY",
+        ),
+        (".vscode/mcp.json", "servers", "headers", "${env:BIOETL_MCP_SHARED_API_KEY}"),
+        (
+            ".cursor/mcp.json",
+            "mcpServers",
+            "headers",
+            "${env:BIOETL_MCP_SHARED_API_KEY}",
+        ),
+        (".qodo/mcp.json", "mcpServers", "headers", "${BIOETL_MCP_SHARED_API_KEY}"),
+    )
+    assert {path.relative_to(stage).as_posix() for path in stage.rglob("*.json")} == {
+        relative for relative, _, _, _ in projections
+    }
+    assert {path: path.read_bytes() for path in workspace.rglob("*.json")} == originals
+    assert not home.exists()
+    for relative, key, field, reference in projections:
+        raw = (stage / relative).read_text(encoding="utf-8")
+        assert "fixture-no-render" not in raw
+        candidate = json.loads(raw)[key]
+        original = json.loads(originals[workspace / relative])[key]
+        assert candidate["filesystem"].pop(field) == {"X-API-Key": reference}
+        assert candidate == original
+
+    assert setup_mcp.main([*stage_args, *auth_args, "--check-local"]) == 0
+    assert setup_mcp.main([*stage_args, "--check-local"]) == 1
+    assert setup_mcp.main(["--root", str(workspace), *projection_args, "--check"]) == 0
+
+    qodo_path = stage / ".qodo/mcp.json"
+    qodo = json.loads(qodo_path.read_text(encoding="utf-8"))
+    qodo["mcpServers"]["filesystem"].pop("headers")
+    qodo_path.write_text(json.dumps(qodo), encoding="utf-8")
+    capsys.readouterr()
+    assert setup_mcp.main([*stage_args, *auth_args, "--check-local"]) == 1
+    assert ".qodo/mcp.json; server_drift=['filesystem']" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["--shared-auth-server", "ref"],
+        ["--shared-auth-server", "docker"],
+        ["--shared-auth-server", "memory"],
+        ["--shared-auth-server", "filesystem", "--transport-mode", "stdio"],
+        ["--shared-auth-server", "filesystem", "--shared-auth-server", "fetch"],
+        ["--shared-auth-server", "filesystem", "--check"],
+    ],
+)
+def test_protected_shared_staging_rejects_invalid_scope(
+    tmp_path: Path, arguments: list[str]
+) -> None:
+    stage = tmp_path / "stage"
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(["--root", str(stage), *arguments])
+    assert not stage.exists()
+
+
+def test_protected_shared_staging_rejects_workspace_root(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(tmp_path),
+                "--workspace-root",
+                str(tmp_path),
+                "--shared-auth-server",
+                "filesystem",
+            ]
+        )
+    assert not any(tmp_path.iterdir())
+
+
+def test_protected_shared_staging_leaves_occupied_root_untouched(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    stage = tmp_path / "occupied-stage"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    source = tmp_path / "original.json"
+    source.write_text('{"keep": true}', encoding="utf-8")
+    candidate = stage / ".vscode/mcp.json"
+    candidate.parent.mkdir(parents=True)
+    candidate.hardlink_to(source)
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(stage),
+                "--workspace-root",
+                str(workspace),
+                "--shared-auth-server",
+                "filesystem",
+            ]
+        )
+
+    assert "requires a new or empty --root" in capsys.readouterr().err
+    assert source.read_text(encoding="utf-8") == '{"keep": true}'
+    assert candidate.read_bytes() == source.read_bytes()
+    assert list(stage.rglob("*.json")) == [candidate]
+
+
+def test_protected_shared_staging_refuses_symlinked_root(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    target = tmp_path / "target"
+    stage = tmp_path / "stage"
+    target.mkdir()
+    try:
+        stage.symlink_to(target, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"Directory symlinks unavailable: {exc}")
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(["--root", str(stage), "--shared-auth-server", "filesystem"])
+
+    assert "Linked protected projection path" in capsys.readouterr().err
+    assert not any(target.iterdir())
+
+
+@pytest.mark.parametrize("link_type", ["hardlink", "symlink", "parent_symlink"])
+def test_protected_local_check_refuses_linked_candidates(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], link_type: str
+) -> None:
+    stage = tmp_path / "stage"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    stage.mkdir()
+    args = [
+        "--root",
+        str(stage),
+        "--workspace-root",
+        str(workspace),
+        "--shared-auth-server",
+        "filesystem",
+    ]
+    assert setup_mcp.main(args) == 0
+    candidate = stage / ".vscode/mcp.json"
+    original = candidate.read_bytes()
+    outside = tmp_path / "other-projection"
+    outside.mkdir()
+    target = outside / candidate.name
+    target.write_bytes(original)
+    if link_type == "parent_symlink":
+        candidate.unlink()
+        candidate.parent.rmdir()
+        try:
+            candidate.parent.symlink_to(outside, target_is_directory=True)
+        except OSError as exc:
+            pytest.skip(f"Directory symlinks unavailable: {exc}")
+    else:
+        candidate.unlink()
+        if link_type == "hardlink":
+            candidate.hardlink_to(target)
+        else:
+            try:
+                candidate.symlink_to(target)
+            except OSError as exc:
+                pytest.skip(f"File symlinks unavailable: {exc}")
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main([*args, "--check-local"])
+
+    assert "Linked protected projection" in capsys.readouterr().err
+    assert target.read_bytes() == original
+    assert candidate.read_bytes() == original
+
+
+def test_protected_shared_staging_rejects_native_stdio_binding(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    workspace = tmp_path / "workspace"
+    git_dir = workspace / ".git"
+    stage = tmp_path / "stage"
+    git_dir.mkdir(parents=True)
+    manifest = tmp_path / "native-routes.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "schema": 1,
+                "git_common": str(git_dir),
+                "entries": {"filesystem": {"command": "local-owner", "args": []}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("BIOETL_CODEX_ROUTES_FILE", str(manifest))
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(stage),
+                "--workspace-root",
+                str(workspace),
+                "--shared-auth-server",
+                "filesystem",
+            ]
+        )
+    assert not stage.exists()
+    assert "A native Codex transport binding owns the selected route" in (
+        capsys.readouterr().err
+    )
+
+
+def test_protected_shared_staging_rejects_noncanonical_catalog_url(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stage = tmp_path / "stage"
+    monkeypatch.setitem(
+        setup_mcp.MCP_SHARED_SERVER_ENDPOINTS,
+        "filesystem",
+        "http://127.0.0.1:8827/mcp?alternate=yes",
+    )
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(["--root", str(stage), "--shared-auth-server", "filesystem"])
+    assert not stage.exists()
+
+
 def test_local_check_reports_membership_and_transport_drift(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
