@@ -27,6 +27,7 @@ from bioetl.infrastructure.quarantine.filtered_read_support import (
     _row_matches_time_bounds,
     _single_filter_value,
 )
+from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 
 __all__ = [
     "_build_reason_field_signature",
@@ -62,17 +63,31 @@ def _load_scoped_pyarrow_table(
     columns: list[str] | None = None,
 ) -> pa.Table:
     """Read rows scoped by pipeline for partitioned and legacy non-partitioned tables."""
-    if "pipeline" in _delta_partition_columns(dt):
+    pipeline_filter = ("pipeline", "=", pipeline_single)
+    partitioned = "pipeline" in _delta_partition_columns(dt)
+    partitions = [pipeline_filter] if partitioned else None
+    row_filters = filters if partitioned else [*(filters or []), pipeline_filter]
+    try:
         return dt.to_pyarrow_table(
-            partitions=[("pipeline", "=", pipeline_single)],
-            filters=filters or None,
+            partitions=partitions,
+            filters=row_filters or None,
             columns=columns,
         )
-    return dt.to_pyarrow_table(
-        partitions=None,
-        filters=[*(filters or []), ("pipeline", "=", pipeline_single)],
-        columns=columns,
-    )
+    except pa.ArrowNotImplementedError as exc:
+        if "string_view" not in str(exc):
+            raise
+        # Delta deletes can rewrite old files with a different Arrow string type.
+        # Read with Delta's native engine to reconcile those files before filtering.
+        table = dt.to_pyarrow_table(
+            filters=[*(filters or []), pipeline_filter],
+            columns=columns,
+            engine="datafusion",
+        )
+        schema = delta_schema_to_pyarrow(dt.schema())
+        projected_schema = pa.schema(
+            [schema.field(name) for name in table.column_names]
+        )
+        return table.cast(projected_schema)
 
 
 def _time_filter_expression(
