@@ -85,6 +85,38 @@ Catalog SSOT: `scripts/ops/runtime/mcp/shared-servers.json` (`daily: false` = op
 - Default settle ≈25s host / 45s docker-backed; retries **never** double-bind (kill tree + wait free, or accept already-ready).
 - Idempotent re-run: already-ready servers report `already_up` and exit 0 when all selected are healthy.
 
+### Authenticated pilot: blocked pending RF-001
+
+Do not run the RF-000 authenticated pilot until #13493 is accepted and the
+launcher and active watchdog path have been fixed and verified. The current
+Windows launcher sends no API key in its `/ping` probe, does not verify the
+listener's owner, and may follow redirects. With `BIOETL_MCP_SHARED_API_KEY`
+set, `-DryRun` prints the proxy command containing the key: never use that
+combination. HTTP 401/403 can cause the health script to report a live listener
+as down and the watchdog to request recovery. Watchdog activity on the owner's
+Windows host is not established by this repository inspection.
+
+The exception under consideration is limited to one proxy and one actually
+loaded client on a single-user host, bound to loopback. Passing the temporary
+key with `--apiKey` exposes it in process arguments; never put it in output,
+logs, reports, Git configs, or fixtures. A multi-user host or non-loopback
+access requires a separate env-only solution, not this exception. A successful
+pilot does not authorize additional `--apiKey` launches.
+
+Before proceeding, verify the listener belongs to the launched process or its
+expected proxy before sending any key, and prohibit redirects for authenticated
+probes. Test correct and incorrect keys, the no-key behavior, a foreign listener
+receiving no header, and a redirect that is not followed. If the watchdog is
+active, also test that a known live listener returning 401/403 does not trigger
+repeated recovery and that an absent listener follows the existing recovery
+policy. Stop on a key leak, recovery loop, or incompatible client projection.
+
+Back up the single chosen client projection before temporarily changing it;
+after the pilot restore it from that backup, or record the explicitly agreed
+comparison point for RF-003. Confirm the loaded client's request and proxy
+readiness without printing the key. If a stop condition occurs, stop the pilot,
+restore the projection, and leave RF-002 and RF-003 blocked.
+
 ## Toolkit / gateway
 
 - Do **not** enable Docker Desktop MCP Toolkit full catalog / `MCP_DOCKER --profile default`.
