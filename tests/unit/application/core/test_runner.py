@@ -613,6 +613,25 @@ class TestPipelineRunnerRun:
         mock_logger.warning.assert_called()
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
+    async def test_signal_during_postrun_is_not_recorded_as_success(
+        self, runner, mock_checkpoint_manager, signum
+    ):
+        async def postrun(*args, **kwargs):
+            handler = signal.getsignal(signum)
+            assert callable(handler)
+            handler(signum, None)
+            return MagicMock()
+
+        runner._postrun_service.run.side_effect = postrun
+        runner._record_successful_completion = MagicMock()
+        with pytest.raises(PipelineShutdownError) as caught:
+            await runner.run()
+        assert caught.value.reason.value == signal.Signals(signum).name
+        runner._record_successful_completion.assert_not_called()
+        mock_checkpoint_manager.delete_checkpoint.assert_not_awaited()
+
+    @pytest.mark.asyncio
     async def test_run_raises_general_exception(
         self, runner, mock_executor, mock_logger
     ):
