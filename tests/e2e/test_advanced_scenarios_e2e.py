@@ -430,7 +430,7 @@ async def test_vacuum_runs_after_successful_pipeline(e2e_data_dir: Path):
     dt = DeltaTable(str(table_path))
 
     # VACUUM should have executed - verify via history
-    history = dt.history(limit=5)
+    history = list(dt.history(limit=1))
     # At minimum, there should be a write operation
     assert len(history) >= 1
 
@@ -465,7 +465,7 @@ async def test_vacuum_respects_retention_days(
     dt = DeltaTable(str(table_path))
 
     # Check history - should have multiple operations
-    history = dt.history()
+    history = list(dt.history(limit=2))
     assert len(history) >= 2, "Expected multiple operations in history"
 
 
