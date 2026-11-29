@@ -45,6 +45,34 @@
         }
       },
       {
+        "block_path": "excluded_targets",
+        "fingerprint": "ebf616ded643",
+        "governance": {
+          "decision": "review_required",
+          "linked_issue": "#5568",
+          "owner": "@bioetl-architecture",
+          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
+          "review_date": "2026-09-30"
+        },
+        "occurrence_count": 2,
+        "occurrences": [
+          {
+            "block_path": "excluded_targets",
+            "path": "configs/reference/iuphar/2026.3.1/projection-audit.json",
+            "surface_kind": "other_config"
+          },
+          {
+            "block_path": "scope.excluded_targets",
+            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
+            "surface_kind": "other_config"
+          }
+        ],
+        "serialized_bytes": 18963,
+        "surface_kind_counts": {
+          "other_config": 2
+        }
+      },
+      {
         "block_path": "composite.merge.column_groups",
         "fingerprint": "95c73d2be0f4",
         "governance": {
@@ -202,8 +230,7 @@
     ],
     "scope": {
       "excluded_generated_files": [
-        "configs/quality/test_telemetry_baseline.yaml",
-        "configs/reference/iuphar/2026.3.1/projection-audit.json"
+        "configs/quality/test_telemetry_baseline.yaml"
       ],
       "excluded_generated_roots": [
         "configs/_schema"
@@ -233,7 +260,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 287,
+      "files_scanned": 288,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",
@@ -245,10 +272,10 @@
       "structured_block_min_bytes": 200
     },
     "summary": {
-      "affected_file_count": 10,
-      "duplicate_cluster_count": 6,
-      "duplicate_occurrence_count": 15,
-      "reported_cluster_count": 6
+      "affected_file_count": 12,
+      "duplicate_cluster_count": 7,
+      "duplicate_occurrence_count": 17,
+      "reported_cluster_count": 7
     }
   },
   "entity_effective": {
@@ -284,5 +311,5 @@
     "composite_runtime family is at zero inconsistent keys as of Stream B plateau.",
     "Residual entity drift is limited to intentional entity-specific filters, metadata policy blocks, schema field-alias surfaces, and pipeline overrides."
   ],
-  "snapshot_date": "2026-11-28"
+  "snapshot_date": "2026-11-29"
 }
