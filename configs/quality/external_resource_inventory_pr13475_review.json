@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a1a42f499ff7548d4f6d56ebb4ca23370a11f545",
+  "source_ref": "290ceaa78aed73c8d40acc1a01947dfc3639ea84",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/delta/table_ops.py": "Align partition metadata, URI paths, nullability and Arrow logical types for Delta Lake 1.7. Preserve ownership and acquisition expressions for Delta tables, Parquet reads and cleanup.",
+    "src/bioetl/infrastructure/quarantine/filtered_reads.py": "Preserve pipeline-scoped reads after Delta deletes rewrite legacy Parquet string columns. Retry the acquisition with the native engine and restore the existing logical schema."
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/delta/table_ops.py": {
+      "250": 269
+    }
+  }
+}

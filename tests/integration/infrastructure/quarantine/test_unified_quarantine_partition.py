@@ -111,10 +111,11 @@ async def test_replay_and_purge_on_legacy_nonpartitioned_table(tmp_path) -> None
     """replay/purge must not crash on legacy tables without partitions."""
     base_path = str(tmp_path / "quarantine")
     old_ts = INGESTION_TS - timedelta(days=60)
+    run_id = UUID("12345678-1234-5678-1234-567812345679")
     _write_legacy_nonpartitioned(
         base_path,
         [
-            _request("pipe_a", 1),
+            _request("pipe_a", 1, run_id=run_id),
             _request("pipe_a", 2, ingestion_ts=old_ts),
             _request("pipe_b", 3, ingestion_ts=old_ts),
         ],
@@ -128,8 +129,10 @@ async def test_replay_and_purge_on_legacy_nonpartitioned_table(tmp_path) -> None
     purged = adapter.purge("pipe_a", older_than_days=30, now=INGESTION_TS)
     assert purged == 1
 
-    stats = await adapter.get_stats("pipe_a")
+    stats = await adapter.get_stats("pipe_a", run_id=str(run_id))
     assert stats["total_records"] == 1
+    other_stats = await adapter.get_stats("pipe_b", run_id=str(run_id))
+    assert other_stats["total_records"] == 0
 
     remaining = await adapter.inspect(pipeline="pipe_b")
     assert len(remaining) == 1
