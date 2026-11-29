@@ -396,6 +396,8 @@ bioetl run-all [OPTIONS]
 ```
 
 Последовательно выполняет все пайплайны для указанного провайдера.
+Для пакетного запуска с проверкой каждого Run ID в Run Explorer используйте
+[launcher кампаний](../05-operations/runbooks/observability-checklist.md#publish-isolated-campaign-runs-to-run-explorer).
 
 **Синтаксис:**
 

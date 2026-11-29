@@ -92,31 +92,46 @@ evidence is recovered; a full dashboard profile does not resolve those alerts.
 
 ### Publish isolated campaign runs to Run Explorer
 
-Launch each campaign attempt through `python -m scripts.ops run-report-campaign`.
-Choose `--mode isolated` for local evidence or `--mode publish` when the run must
-be visible in the live stack. Prepare a dedicated data directory, including any
-required inputs, before launch. Publish mode requires that directory to be beneath
-`BIOETL_DASHBOARD_DATA_ROOT` (default `data`). Give each attempt a fresh output
-directory outside the dashboard report tree. Arguments after `--` go to the
-selected BioETL command, with the owner, backend and output paths controlled
-by the campaign launcher.
+Launch each operator campaign attempt through
+`python -m scripts.ops run-report-campaign run`. The launcher supports
+`pipeline` and `workflow`, and defaults to `publish`. An explicit
+`--mode publish` selects the same behavior.
+
+Prepare a data directory with the required inputs beneath the active
+`BIOETL_DASHBOARD_DATA_ROOT` mount (default `data`). Related pipelines can
+share that directory. Give each attempt a fresh output directory outside the
+data directory and the dashboard report tree. Arguments after `--` go to
+the selected BioETL command, with the owner, backend and output paths
+controlled by the launcher.
 
 ```powershell
-.\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign run workflow chembl_assay --mode publish --data-root data/campaigns/assay-01 --output reports/local/assay-01 -- --limit 1000
+.\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign run workflow chembl_assay --data-root data/campaigns/assay-01 --output reports/local/assay-01 -- --limit 1000
 ```
 
-The launcher checks report-root identity and executes the Run Explorer query
-through Grafana before starting BioETL. On success it publishes workflow and
-pipeline reports, status revisions and evidence locators into `run-reports` under
-the configured dashboard reports mount. Keep the isolated data directory
-available to Ops HTTP. Publication preserves the source reports and the
-attempt's archive.
+The launcher requires `filelock` in publish mode. Before ETL it checks the
+report-root identity and runs the Run Explorer query through the existing
+Grafana and Ops HTTP services. A failed preflight stops the attempt before
+ETL. Resolve the preflight error before trying again.
+
+After successful ETL the launcher publishes the reports, status revisions
+and evidence locators into `run-reports` under the dashboard reports mount.
+Keep the attempt's data available to Ops HTTP. Publication preserves the
+source reports and the attempt's archive.
+
+To keep an approved attempt local, explicitly select `--mode isolated` and
+enter `y` or `yes` at the interactive terminal prompt. An unconfirmed
+attempt, including piped or noninteractive input, stops before ETL and
+before creating the attempt output. The child command's `--yes` option
+after `--` applies only to ETL prompts. Confirmed isolated attempts keep
+their reports in the attempt output and record `publication_status=not_requested`.
 
 Read `publication.json` in the attempt output for execution status, publication
 status and missing run IDs. `verified` requires the exact workflow IDs in Ops HTTP
 and the exact pipeline IDs in Ops HTTP and Run Explorer. An unverified publication
-returns a nonzero exit code even when BioETL succeeded. Retry publication after
-resolving the error, using the same dashboard source and output directory:
+returns a nonzero exit code even when BioETL succeeded. Use exact Run ID
+lookup to verify older runs that have left the recent list. If ETL succeeded
+and publication failed, resolve the error and retry with the same dashboard
+source and output directory:
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign publish --output reports/local/assay-01
