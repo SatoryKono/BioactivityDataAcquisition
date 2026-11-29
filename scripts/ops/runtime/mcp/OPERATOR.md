@@ -116,6 +116,42 @@ comparison point for RF-003. Confirm the loaded client's request and proxy
 readiness without printing the key. If a stop condition occurs, stop the pilot,
 restore the projection, and leave RF-002 and RF-003 blocked.
 
+### RF-002: eight-route recovery evidence
+
+Repository work may proceed independently of the RF-000 and RF-001 issue
+states, but do not perform the live recovery until the RF-000 pilot has passed
+and its launcher and active watchdog path have been verified. A successful
+pilot alone does not authorize another `--apiKey` launch. Obtain a separate
+owner decision before any additional launch with a key.
+
+On the owner's Windows host, compare the catalog entries for `filesystem`,
+`fetch`, `github`, `context7`, `ast-grep`, `deja`, `adr-analysis`, and
+`code-analyzer` with the actual loaded profile and workspace. Record the
+address, port, PID, process start time, and evidence that the listener's
+server, workspace, and profile match the intended route. Mask secrets, including
+process arguments, in all evidence. A port, PID file, HTTP response, or old
+status report alone does not establish ownership.
+
+Capture bounded transport diagnostics with `doctor.py transport --no-write
+--json` on that host and record the result for each route, including the six
+historical timeouts. Distinguish connection refusal, HTTP 401/403, and
+transport or readiness timeout; a transport response is not proof of MCP
+protocol readiness or authorized readiness. Record the reason for each proposed
+start. Confirm already-running routes in place, without restarting them.
+
+Use the verified RF-000 mechanism only for absent listeners. Never send a key
+to an unverified listener or follow redirects with a key. Stop on unknown
+ownership, repeated 401/403, or unavailability after an authorized attempt;
+do not switch clients. Record protected routes separately, including the
+authorized readiness result and the decision authorizing each keyed launch.
+Run `health-shared.ps1` for the selected routes, but do not treat its TCP and
+`/ping` result as owner or authorization evidence. Operational writes are
+limited to `logs/mcp-shared/health.json`, `status.json`, PID files and logs
+under `logs/mcp-shared/`, plus npm cache warming during an authorized start.
+Keep `memory` outside this recovery without explicit read-write permission;
+verify remote `ref` separately. Mark all host-only observations not actually
+performed as `NOT_PROVEN`.
+
 ## Toolkit / gateway
 
 - Do **not** enable Docker Desktop MCP Toolkit full catalog / `MCP_DOCKER --profile default`.
