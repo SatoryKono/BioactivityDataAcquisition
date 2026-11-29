@@ -1,24 +1,24 @@
 {
   "summary": {
     "scanned_modules": 2673,
-    "total_internal_imports": 8879,
+    "total_internal_imports": 8881,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "a4b835dc186f5f161f29e9c291efdb28b1ed3986fe545300b976470efa79da4f"
+    "source_fingerprint": "1f90649215128ed982c170bbea94fb19765dde2d78cd368414f179b164e42bf9"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1701,
+      "imports": 1700,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1167,
+      "imports": 1170,
       "allowed": true
     },
     {
@@ -281,6 +281,11 @@
     },
     {
       "source": "application.core",
+      "target": "domain.exceptions",
+      "imports": 22
+    },
+    {
+      "source": "application.core",
       "target": "domain.normalization",
       "imports": 22
     },
@@ -313,11 +318,6 @@
       "source": "composition.runtime_builders",
       "target": "application.services",
       "imports": 20
-    },
-    {
-      "source": "application.core",
-      "target": "domain.exceptions",
-      "imports": 19
     },
     {
       "source": "infrastructure.schemas",

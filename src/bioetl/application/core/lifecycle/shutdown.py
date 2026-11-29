@@ -10,7 +10,12 @@ See ADR-008 for graceful shutdown strategy details.
 from __future__ import annotations
 
 import asyncio
+import signal
+import threading
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from types import FrameType
 from typing import TYPE_CHECKING
 
 # Re-export from new location for backward compatibility
@@ -125,6 +130,52 @@ class ShutdownSignal:
         self._signal_reason = ShutdownReason.UNKNOWN
 
 
+_active_shutdown_signals: list[ShutdownSignal] = []
+_previous_signal_handlers: dict[
+    signal.Signals, Callable[[int, FrameType | None], object] | int | None
+] = {}
+_signal_received = False
+
+
+def _handle_shutdown_signal(signum: int, frame: object) -> None:
+    global _signal_received
+    if _signal_received:
+        raise KeyboardInterrupt
+    _signal_received = True
+    reason = (
+        ShutdownReason.SIGNAL_SIGINT
+        if signum == signal.SIGINT
+        else ShutdownReason.SIGNAL_SIGTERM
+    )
+    for shutdown_signal in tuple(_active_shutdown_signals):
+        shutdown_signal.request(reason=reason)
+
+
+@contextmanager
+def shutdown_handlers(shutdown_signal: ShutdownSignal) -> Generator[None, None, None]:
+    """Translate process signals into shutdown requests for active runners."""
+    global _signal_received
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    first = not _active_shutdown_signals
+    try:
+        if first:
+            _signal_received = False
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                _previous_signal_handlers[sig] = signal.getsignal(sig)
+                signal.signal(sig, _handle_shutdown_signal)
+        _active_shutdown_signals.append(shutdown_signal)
+        yield
+    finally:
+        if shutdown_signal in _active_shutdown_signals:
+            _active_shutdown_signals.remove(shutdown_signal)
+        if not _active_shutdown_signals:
+            for sig, handler in _previous_signal_handlers.items():
+                signal.signal(sig, handler)
+            _previous_signal_handlers.clear()
+
+
 def create_shutdown_service(
     logger: LoggerPort,
     metrics: MetricsPort | None = None,
@@ -147,4 +198,5 @@ __all__ = [
     "ShutdownService",
     "ShutdownSignal",
     "create_shutdown_service",
+    "shutdown_handlers",
 ]

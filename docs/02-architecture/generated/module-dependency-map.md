@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2673`
-- Internal import edges (raw): `8879`
+- Internal import edges (raw): `8881`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,8 +21,8 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1701 OK| application
-    application -->|1167 OK| domain
+    application -->|1700 OK| application
+    application -->|1170 OK| domain
     composition -->|256 OK| application
     composition -->|693 OK| composition
     composition -->|337 OK| domain
@@ -40,8 +40,8 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1701 | allowed |
-| `application`    | `domain`         |    1167 | allowed |
+| `application`    | `application`    |    1700 | allowed |
+| `application`    | `domain`         |    1170 | allowed |
 | `composition`    | `application`    |     256 | allowed |
 | `composition`    | `composition`    |     693 | allowed |
 | `composition`    | `domain`         |     337 | allowed |
@@ -96,6 +96,7 @@ flowchart LR
 | `application.services`         | `domain.exceptions`            |      23 |
 | `composition.bootstrap`        | `application.composite`        |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |
+| `application.core`             | `domain.exceptions`            |      22 |
 | `application.core`             | `domain.normalization`         |      22 |
 | `application.services`         | `domain.normalization`         |      22 |
 | `composition.factories`        | `domain.schemas`               |      22 |
@@ -103,7 +104,6 @@ flowchart LR
 | `composition.factories`        | `application.services`         |      21 |
 | `composition.factories`        | `domain.types`                 |      20 |
 | `composition.runtime_builders` | `application.services`         |      20 |
-| `application.core`             | `domain.exceptions`            |      19 |
 | `infrastructure.schemas`       | `domain.config`                |      19 |
 | `application.observability`    | `domain.control_plane`         |      17 |
 | `application.pipelines`        | `domain.value_objects`         |      17 |
