@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T10:20:36.648352+00:00",
+  "generated_at": "2026-11-29T10:27:38.095728+00:00",
   "summary": {
     "total_scripts": 780,
     "status_counts": {
@@ -29308,7 +29308,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 106,
+          "line": 138,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
