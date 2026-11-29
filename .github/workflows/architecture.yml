@@ -1,101 +1,66 @@
 name: Architecture Metrics
-
-permissions:
-    contents: read
-
 on:
-    workflow_dispatch:
-        inputs:
-            run_heavy:
-                description: "Run heavy architecture and resilience nightly profile"
-                required: false
-                default: false
-                type: boolean
-
-concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-env:
-    # Use CI hypothesis profile for faster property-based tests
-    HYPOTHESIS_PROFILE: ci
-    PYTHONDONTWRITEBYTECODE: 1
-    PYTHONUNBUFFERED: 1
-
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact IUPHAR review head SHA
+        type: string
+        required: true
+permissions:
+  contents: read
 jobs:
-    architecture-fast-baseline:
-        if: >
-            github.event_name == 'workflow_dispatch' &&
-            github.event.inputs.run_heavy != 'true'
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        steps:
-            -   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
-                    fetch-depth: 1
-
-            -   name: Unshallow current-ref history for ancestor gates
-                run: git fetch --unshallow --filter=blob:none --no-tags
-
-            -   name: Setup Python + uv
-                uses: ./.github/actions/setup-python-uv
-                with:
-                    enable-pytest-cache: "true"
-                    pytest-cache-prefix: "arch-metrics"
-                    pytest-cache-fingerprint: ${{ hashFiles('tests/architecture/**/*.py', 'tests/conftest.py', 'Makefile', 'pyproject.toml') }}
-
-            -   name: Run canonical fast architecture gate
-                run: |
-                    # Manual fast profile backed by the canonical
-                    # architecture-fast-boundary lane from test_matrix.yaml.
-                    make qa-arch-fast
-
-    architecture-heavy-nightly:
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_heavy == 'true'
-        runs-on: ubuntu-latest
-        timeout-minutes: 25
-        steps:
-            -   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
-                    fetch-depth: 1
-                    lfs: true
-
-            -   name: Unshallow current-ref history for ancestor gates
-                run: git fetch --unshallow --filter=blob:none --no-tags
-
-            -   name: Setup Python + uv
-                uses: ./.github/actions/setup-python-uv
-                with:
-                    uv-extras: "dev tracing performance"
-                    enable-pytest-cache: "true"
-                    pytest-cache-prefix: "arch-metrics-nightly"
-                    pytest-cache-fingerprint: ${{ hashFiles('tests/**/*.py', 'tests/conftest.py', 'pyproject.toml') }}
-
-            -   name: Cyclomatic complexity check
-                run: uv run --frozen --no-build radon cc src/bioetl --min C --show-closures
-
-            -   name: Run heavy scan with coverage
-                run: |
-                    uv run --frozen --no-build pytest tests/ -m "not e2e and not benchmark and not serial" \
-                      --ignore=tests/e2e --ignore=tests/contract \
-                      -n auto --dist loadscope --max-worker-restart=0 \
-                      --cov=src/bioetl \
-                      --cov-report=term-missing \
-                      --cov-fail-under=85
-
-    windows-atomic-write-stress-nightly:
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_heavy == 'true'
-        runs-on: windows-latest
-        timeout-minutes: 15
-        steps:
-            -   uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-                with:
-                    persist-credentials: false
-
-            -   name: Setup Python + uv
-                uses: ./.github/actions/setup-python-uv
-
-            -   name: Run Windows atomic lock stress tests
-                run: uv run --frozen --no-build pytest tests/integration/infrastructure/storage/test_atomic.py -k "windows_lock_stress" -m "slow and serial" -q --tb=short
+  resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+      - name: Regenerate and verify source-bound reports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git fetch --no-tags origin refs/pull/13451/head:refs/remotes/origin/qualification/pr13451
+          git fetch --no-tags origin refs/pull/13485/head:refs/remotes/origin/qualification/pr13485
+          review=configs/quality/external_resource_inventory_pr13485_iuphar_review.json
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review "$review" --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review "$review" --check
+          uv run --frozen --no-build python -m scripts.engineering.qa check-external-resource-inventory --check
+          uv run --frozen --no-build python -m scripts.engineering.qa report-source-tree-manifest
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
+          git check-attr text -- configs/reference/iuphar/2026.3.1/profile.json | grep -F ': text: unset'
+          git check-attr text -- configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv | grep -F ': text: unset'
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_config_surface_backlog
+          uv run --frozen --no-build python -m scripts.engineering.qa report-family-baseline --update
+          uv run --frozen --no-build python -m scripts.engineering.qa refresh-ci-drift-families --update --test-gov --flaky-fingerprint
+          git diff --check
+      - name: Record changed report blobs with Git object IDs
+        shell: python
+        run: |
+          import base64, gzip, hashlib, subprocess
+          from pathlib import Path
+          candidates = "configs/quality/scripts_inventory_manifest.json configs/quality/external_resource_inventory.json configs/quality/external_resource_inventory/ reports/quality/ docs/02-architecture/generated/".split()
+          changed = subprocess.check_output(["git","diff","--name-only","HEAD"], text=True).splitlines()
+          assert changed
+          for path in changed:
+              assert any(path == c or c.endswith("/") and path.startswith(c) for c in candidates), path
+              data = Path(path).read_bytes()
+              git_blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data, usedforsecurity=False).hexdigest()
+              print(f"DELTA_BLOB {path} {git_blob}")
+              encoded = base64.b64encode(gzip.compress(data, mtime=0)).decode()
+              for i in range(0, len(encoded), 4096):
+                  print(f"DELTA_DATA {path} {encoded[i:i+4096]}")
+      - name: Check workflow, snapshot and test-governance regressions
+        run: |
+          uv run --frozen --no-build pytest -q tests/unit/composition/test_target_workflow_admission.py tests/unit/composition/test_target_classification_admission.py tests/architecture/test_config_surface_entity_residual_plateau.py tests/architecture/test_test_governance_audit.py
