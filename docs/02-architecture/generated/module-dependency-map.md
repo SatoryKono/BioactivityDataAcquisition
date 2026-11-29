@@ -24,12 +24,12 @@ flowchart LR
     application -->|1701 OK| application
     application -->|1167 OK| domain
     composition -->|256 OK| application
-    composition -->|692 OK| composition
+    composition -->|693 OK| composition
     composition -->|337 OK| domain
     composition -->|364 OK| infrastructure
     domain -->|1337 OK| domain
     infrastructure -->|834 OK| domain
-    infrastructure -->|1437 OK| infrastructure
+    infrastructure -->|1436 OK| infrastructure
     interfaces -->|86 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|100 OK| domain
@@ -43,12 +43,12 @@ flowchart LR
 | `application`    | `application`    |    1701 | allowed |
 | `application`    | `domain`         |    1167 | allowed |
 | `composition`    | `application`    |     256 | allowed |
-| `composition`    | `composition`    |     692 | allowed |
+| `composition`    | `composition`    |     693 | allowed |
 | `composition`    | `domain`         |     337 | allowed |
 | `composition`    | `infrastructure` |     364 | allowed |
 | `domain`         | `domain`         |    1337 | allowed |
 | `infrastructure` | `domain`         |     834 | allowed |
-| `infrastructure` | `infrastructure` |    1437 | allowed |
+| `infrastructure` | `infrastructure` |    1436 | allowed |
 | `interfaces`     | `application`    |      86 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     100 | allowed |

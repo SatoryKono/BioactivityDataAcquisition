@@ -6,7 +6,7 @@
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "2fe386c55d50d283a5633a681dd2cfb0f32f3e580d21efc3cd21aaf82b0af7fb"
+    "source_fingerprint": "93cffe8ab909ccd6dc085234e67edc7c0386cd8d3a2f924e5ff3f4009a2a2d26"
   },
   "layer_edges": [
     {
@@ -30,7 +30,7 @@
     {
       "source": "composition",
       "target": "composition",
-      "imports": 692,
+      "imports": 693,
       "allowed": true
     },
     {
@@ -60,7 +60,7 @@
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1437,
+      "imports": 1436,
       "allowed": true
     },
     {
