@@ -185,7 +185,9 @@ When a registered native Codex binding owns the selected route over stdio,
 pass the owner-approved `--native-pilot-alias <alias>` to both staging and
 `--check-local`. Keep the original stdio entry and use a distinct native
 `--config mcp_servers.<alias>=<table>` override for the alias. Preserve the
-original tool restrictions. If another client runs the live pilot, inspect
+original tool restrictions and verify them in native `config/read` before
+making any request. Keep a disabled source route disabled for the alias.
+If another client runs the live pilot, inspect
 the Codex alias with `enabled = false` and keep the temporary key out of the
 Codex process. Verify that the original native routes resolve unchanged.
 

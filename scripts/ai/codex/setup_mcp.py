@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 # ``python scripts/ai/codex/setup_mcp.py`` (Zed task) does not put the repo root
@@ -54,6 +55,7 @@ MCP_JSON_FILENAME = "mcp.json"
 DOT_MCP_JSON_FILENAME = ".mcp.json"
 SETTINGS_JSON_FILENAME = "settings.json"
 CODEX_DIRNAME = ".codex"
+CODEX_PROFILE_FILENAME = "mcp-profile.json"
 DEVIN_DIRNAME = ".devin"
 DEVIN_MCP_CONFIG_FILENAME = "mcp_config.json"
 CACHE_DIR_NAME = ".cache"
@@ -722,7 +724,7 @@ def _write_local_profile_state(
     transport_mode: str,
 ) -> Path:
     """Persist the selected machine-local profile for idempotent ensure runs."""
-    state_path = output_root / CODEX_DIRNAME / "mcp-profile.json"
+    state_path = output_root / CODEX_DIRNAME / CODEX_PROFILE_FILENAME
     _write_json(
         state_path,
         {"profile": profile, "transport_mode": transport_mode},
@@ -1642,7 +1644,7 @@ def _resolve_local_check_selection(
     transport_explicit: bool,
 ) -> tuple[str, str]:
     """Resolve check selection from explicit flags, then persisted local state."""
-    state_path = output_root / CODEX_DIRNAME / "mcp-profile.json"
+    state_path = output_root / CODEX_DIRNAME / CODEX_PROFILE_FILENAME
     if (profile_explicit and transport_explicit) or not state_path.is_file():
         return profile, transport_mode
 
@@ -1975,11 +1977,11 @@ def _protected_shared_servers(
     servers: dict[str, dict[str, Any]], name: str, **auth: dict[str, str]
 ) -> dict[str, dict[str, Any]]:
     endpoint = MCP_SHARED_SERVER_ENDPOINTS.get(name, "")
-    port = re.fullmatch(r"http://127\.0\.0\.1:([1-9]\d{0,4})/mcp", endpoint)
+    port = urlsplit(endpoint).port
     entry = servers.get(name, {})
     if (
-        port is None
-        or int(port[1]) > 65535
+        not port
+        or endpoint != urlunsplit(("http", f"127.0.0.1:{port}", "/mcp", "", ""))
         or entry.get("type") != "http"
         or entry.get("url") != endpoint
     ):
@@ -1987,6 +1989,30 @@ def _protected_shared_servers(
             "--shared-auth-server requires a selected catalog loopback route"
         )
     return {**servers, name: {**entry, **auth}}
+
+
+def _native_pilot_user_policy(
+    server: str, alias: str, managed_names: set[str]
+) -> dict[str, Any]:
+    """Read the active native route policy without projecting transport or credentials."""
+    from scripts.ai.codex.native_session import physical
+
+    codex_home = Path(os.environ.get("CODEX_HOME", str(Path.home() / CODEX_DIRNAME)))
+    try:
+        content = physical(codex_home / "config.toml").read_text(encoding="utf-8")
+        existing = tomllib.loads(content).get("mcp_servers", {})
+        if not isinstance(existing, dict) or server not in existing:
+            raise ValueError("Missing active native route")
+        policies = _retained_codex_policies(
+            content, {server: existing[server]}, managed_names
+        )
+    except (OSError, TypeError, ValueError):
+        raise ValueError(
+            "Cannot verify the active Codex route policy for pilot alias"
+        ) from None
+    if alias in existing:
+        raise ValueError("--native-pilot-alias conflicts with an existing route name")
+    return policies.get(server, {})
 
 
 def _protected_codex_servers(
@@ -2009,15 +2035,15 @@ def _protected_codex_servers(
         raise ValueError(
             "--native-pilot-alias requires a registered native stdio route"
         )
-    if (
-        alias in codex
-        or alias in REMOVED_MCP_SERVER_NAMES
-        or alias in _canonical_servers(workspace_root)
-    ):
+    managed_names = set(_canonical_servers(workspace_root)) | set(
+        REMOVED_MCP_SERVER_NAMES
+    )
+    if alias in codex or alias in managed_names:
         raise ValueError("--native-pilot-alias conflicts with an existing route name")
     policies = {
         key: deepcopy(original[key]) for key in CODEX_POLICY_FIELDS if key in original
     }
+    policies.update(_native_pilot_user_policy(server, alias, managed_names))
     candidate = {**portable[server], **policies, "env_http_headers": auth}
     return {**codex, alias: candidate}
 
@@ -2128,7 +2154,7 @@ def _run_protected_projection_mode(
         profile, transport_mode = args.profile, args.transport_mode
         if args.check_local:
             _protected_projection_path(
-                output_root, Path(CODEX_DIRNAME) / "mcp-profile.json"
+                output_root, Path(CODEX_DIRNAME) / CODEX_PROFILE_FILENAME
             )
             profile, transport_mode = _resolve_local_check_selection(
                 output_root,

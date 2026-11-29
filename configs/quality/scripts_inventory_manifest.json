@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T19:16:44.611825+00:00",
+  "generated_at": "2026-11-29T19:39:05.699924+00:00",
   "summary": {
     "total_scripts": 781,
     "status_counts": {
@@ -1183,7 +1183,7 @@
         },
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 30,
+          "line": 31,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.local_mcp_routes import apply_local_routes"
         },
@@ -1610,8 +1610,14 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 4,
       "references": [
+        {
+          "path": "scripts/ai/codex/setup_mcp.py",
+          "line": 1998,
+          "source_group": "scripts",
+          "text": "from scripts.ai.codex.native_session import physical"
+        },
         {
           "path": "scripts/ai/mcp/__main__.py",
           "line": 38,
@@ -4454,7 +4460,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 1549,
+          "line": 1635,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
         }
@@ -6427,7 +6433,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 29,
+          "line": 30,
           "source_group": "scripts",
           "text": "from scripts.ai.mcp.wrappers import load_wrapper_specs"
         },
@@ -12995,7 +13001,7 @@
         },
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 31,
+          "line": 32,
           "source_group": "scripts",
           "text": "from scripts.engineering.common.platform import detect_platform"
         },
@@ -29093,7 +29099,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 220,
+          "line": 222,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29347,7 +29353,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 246,
+          "line": 248,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },

@@ -1314,6 +1314,29 @@ def test_protected_shared_staging_preserves_native_binding_with_alias(
 ) -> None:
     stage = tmp_path / "stage"
     alias = "bioetl_filesystem_pilot"
+    home = tmp_path / "codex-home"
+    home.mkdir()
+    native_config = home / "config.toml"
+    native_toml = (
+        f"{setup_mcp.MANAGED_BLOCK_BEGIN}\n"
+        f'{setup_mcp.CODEX_POLICY_ARCHIVE}{{"schema":1,"servers":'
+        '{"docker":{"enabled":false}}}\n'
+        "[mcp_servers.filesystem]\n"
+        'command = "local-owner"\n'
+        "args = []\n"
+        "enabled = false\n"
+        'enabled_tools = ["read_text_file"]\n'
+        'disabled_tools = ["write_file"]\n'
+        'tools = { read_text_file = { approval_mode = "prompt" } }\n'
+        "startup_timeout_sec = 19\n"
+        "tool_timeout_sec = 6\n"
+        "[mcp_servers.filesystem.env]\n"
+        'UNRELATED_TOKEN = "fixture-native-secret"\n'
+        f"{setup_mcp.MANAGED_BLOCK_END}\n"
+    )
+    native_config.write_text(native_toml, encoding="utf-8")
+    original_config = native_config.read_bytes()
+    monkeypatch.setenv("CODEX_HOME", str(home))
     ordinary = setup_mcp._codex_runtime_servers(
         native_pilot_workspace, profile="stable", transport_mode="shared"
     )
@@ -1325,11 +1348,7 @@ def test_protected_shared_staging_preserves_native_binding_with_alias(
         "startup_timeout_sec": 19,
         "tool_timeout_sec": 6,
     }
-    ordinary["filesystem"].update(policy)
     baseline = json.dumps(ordinary)
-    monkeypatch.setattr(
-        setup_mcp, "_codex_runtime_servers", lambda *_a, **_kw: ordinary
-    )
     monkeypatch.setenv(setup_mcp.SHARED_API_KEY_ENV_VAR, "fixture-do-not-render")
     args = [
         "--root",
@@ -1355,6 +1374,8 @@ def test_protected_shared_staging_preserves_native_binding_with_alias(
     assert json.dumps({k: v for k, v in codex.items() if k != alias}) == baseline
     assert json.dumps(ordinary) == baseline
     assert "fixture-do-not-render" not in raw
+    assert "fixture-native-secret" not in raw and "UNRELATED_TOKEN" not in raw
+    assert native_config.read_bytes() == original_config
     assert not (native_pilot_workspace / ".codex").exists()
 
     for relative, key in (
@@ -1367,6 +1388,16 @@ def test_protected_shared_staging_preserves_native_binding_with_alias(
         assert "X-API-Key" in editor["filesystem"]["headers"]
 
     assert setup_mcp.main([*args, "--check-local"]) == 0
+    native_config.write_text(
+        native_toml.replace(
+            'disabled_tools = ["write_file"]', 'disabled_tools = ["read_text_file"]'
+        ),
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+    assert setup_mcp.main([*args, "--check-local"]) == 1
+    assert f"server_drift=['{alias}']" in capsys.readouterr().out
+    native_config.write_bytes(original_config)
     codex[alias].pop("enabled_tools")
     candidate.write_text(json.dumps({"mcpServers": codex}), encoding="utf-8")
     capsys.readouterr()
@@ -1399,6 +1430,51 @@ def test_native_pilot_alias_rejects_reserved_names(
     assert not stage.exists()
 
 
+@pytest.mark.parametrize(
+    ("toml", "error"),
+    [
+        (
+            "[mcp_servers.unrelated]\nenabled = false\n",
+            "Cannot verify the active Codex route policy",
+        ),
+        (
+            '[mcp_servers.filesystem]\ncommand = "local-owner"\n'
+            '[mcp_servers.bioetl_filesystem_pilot]\ncommand = "other-owner"\n',
+            "conflicts with an existing route name",
+        ),
+    ],
+)
+def test_native_pilot_alias_rejects_unverified_user_config(
+    tmp_path: Path,
+    native_pilot_workspace: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    toml: str,
+    error: str,
+) -> None:
+    stage = tmp_path / "stage"
+    home = tmp_path / "codex-home"
+    home.mkdir()
+    (home / "config.toml").write_text(toml, encoding="utf-8")
+    monkeypatch.setenv("CODEX_HOME", str(home))
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(stage),
+                "--workspace-root",
+                str(native_pilot_workspace),
+                "--shared-auth-server",
+                "filesystem",
+                "--native-pilot-alias",
+                "bioetl_filesystem_pilot",
+            ]
+        )
+    assert error in capsys.readouterr().err
+    assert not stage.exists()
+
+
 def test_native_pilot_alias_requires_registered_stdio(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1424,14 +1500,24 @@ def test_native_pilot_alias_requires_registered_stdio(
     assert not stage.exists()
 
 
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "http://127.0.0.1:8827/mcp?alternate=yes",
+        "http://127.0.0.1:8827/mcp?",
+        "http://127.0.0.1:8827/mcp#",
+        "http://127.0.0.1:08827/mcp",
+        "http://user@127.0.0.1:8827/mcp",
+    ],
+)
 def test_protected_shared_staging_rejects_noncanonical_catalog_url(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, endpoint: str
 ) -> None:
     stage = tmp_path / "stage"
     monkeypatch.setitem(
         setup_mcp.MCP_SHARED_SERVER_ENDPOINTS,
         "filesystem",
-        "http://127.0.0.1:8827/mcp?alternate=yes",
+        endpoint,
     )
 
     with pytest.raises(SystemExit, match="2"):

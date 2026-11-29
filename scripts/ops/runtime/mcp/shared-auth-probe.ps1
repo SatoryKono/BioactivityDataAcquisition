@@ -78,6 +78,24 @@ function Get-McpPilotNodePath {
     return $node.FullName
 }
 
+function Get-McpCachedProxyCandidate([IO.DirectoryInfo]$Folder, [string]$Version) {
+    $packageRoot = Join-Path $Folder.FullName 'node_modules\mcp-proxy'
+    $manifest = Join-Path $packageRoot 'package.json'
+    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { return }
+    try {
+        $packageInfo = Get-Content -LiteralPath $manifest -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+    } catch {
+        throw 'Could not verify a cached mcp-proxy manifest.'
+    }
+    if ($packageInfo.name -cne 'mcp-proxy' -or $packageInfo.version -cne $Version) { return }
+    if ($packageInfo.bin.'mcp-proxy' -cne 'dist/bin/mcp-proxy.mjs') {
+        throw 'Unexpected executable entry in the cached mcp-proxy manifest.'
+    }
+    $executable = Get-Item -LiteralPath (Join-Path $packageRoot 'dist\bin\mcp-proxy.mjs') -ErrorAction Stop
+    if ($executable -isnot [IO.FileInfo]) { throw 'Unexpected cached mcp-proxy executable type.' }
+    return $executable.FullName
+}
+
 function Get-McpPilotProxyPath {
     param([string]$CacheDirectory, [string]$Package)
 
@@ -103,21 +121,7 @@ function Get-McpPilotProxyPath {
     if ($cacheRoot -isnot [IO.DirectoryInfo]) { throw 'The authenticated pilot cache has no package directory.' }
     Assert-McpPilotCacheTree -Root $cacheRoot -TrustedSids $trusted
     $paths = @(foreach ($folder in (Get-ChildItem -LiteralPath $cacheRoot.FullName -Directory -Force -ErrorAction Stop)) {
-        $packageRoot = Join-Path $folder.FullName 'node_modules\mcp-proxy'
-        $manifest = Join-Path $packageRoot 'package.json'
-        if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { continue }
-        try {
-            $packageInfo = Get-Content -LiteralPath $manifest -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-        } catch {
-            throw 'Could not verify a cached mcp-proxy manifest.'
-        }
-        if ($packageInfo.name -cne 'mcp-proxy' -or $packageInfo.version -cne $version) { continue }
-        if ($packageInfo.bin.'mcp-proxy' -cne 'dist/bin/mcp-proxy.mjs') {
-            throw 'Unexpected executable entry in the cached mcp-proxy manifest.'
-        }
-        $executable = Get-Item -LiteralPath (Join-Path $packageRoot 'dist\bin\mcp-proxy.mjs') -ErrorAction Stop
-        if ($executable -isnot [IO.FileInfo]) { throw 'Unexpected cached mcp-proxy executable type.' }
-        $executable.FullName
+        Get-McpCachedProxyCandidate -Folder $folder -Version $version
     })
     if ($paths.Count -ne 1) {
         throw 'Prepare one unambiguous cached copy of the pinned mcp-proxy before loading the temporary key.'
@@ -143,6 +147,30 @@ function Test-McpConnectionOwner {
     } catch {
         return $false
     }
+}
+
+function Read-McpReadinessStatusLine([IO.Stream]$Stream, [Diagnostics.Stopwatch]$Timer, [int]$TimeoutMs) {
+    $buffer = [byte[]]::new(256)
+    $count = 0
+    while ($count -lt $buffer.Length) {
+        $remaining = $TimeoutMs - [int]$Timer.ElapsedMilliseconds
+        if ($remaining -le 0) { return }
+        $Stream.ReadTimeout = $remaining
+        $read = $Stream.Read($buffer, $count, $buffer.Length - $count)
+        if ($read -eq 0) { return }
+        $count += $read
+        $newline = [Array]::IndexOf($buffer, [byte]10, 0, $count)
+        if ($newline -ge 0) { return [System.Text.Encoding]::ASCII.GetString($buffer, 0, $newline) }
+    }
+}
+
+function Get-McpReadinessStatus([string]$StatusLine) {
+    if ($StatusLine -notmatch '^HTTP/1\.[01] ([1-5][0-9]{2})(?:[ \r]|$)') { return 'not_ready' }
+    $status = [int]$Matches[1]
+    if ($status -ge 200 -and $status -lt 300) { return 'started' }
+    if ($status -in @(401, 403)) { return 'auth_rejected' }
+    if ($status -ge 300 -and $status -lt 400) { return 'redirect_rejected' }
+    return 'not_ready'
 }
 
 function Get-McpAuthenticatedReadiness {
@@ -183,29 +211,11 @@ function Get-McpAuthenticatedReadiness {
         $request = ($headers -join "`r`n") + "`r`n`r`n" + $body
         $bytes = [System.Text.Encoding]::ASCII.GetBytes($request)
         $stream.Write($bytes, 0, $bytes.Length)
-        $buffer = [byte[]]::new(256)
-        $count = 0
-        while ($count -lt $buffer.Length) {
-            $remaining = $TimeoutMs - [int]$timer.ElapsedMilliseconds
-            if ($remaining -le 0) { return 'not_ready' }
-            $stream.ReadTimeout = $remaining
-            $read = $stream.Read($buffer, $count, $buffer.Length - $count)
-            if ($read -eq 0) { return 'not_ready' }
-            $count += $read
-            $newline = [Array]::IndexOf($buffer, [byte]10, 0, $count)
-            if ($newline -lt 0) { continue }
-            $line = [System.Text.Encoding]::ASCII.GetString($buffer, 0, $newline)
-            if ($line -notmatch '^HTTP/1\.[01] ([1-5][0-9]{2})(?:[ \r]|$)') { return 'not_ready' }
-            $status = [int]$Matches[1]
-            if ($status -ge 200 -and $status -lt 300) { return 'started' }
-            if ($status -in @(401, 403)) { return 'auth_rejected' }
-            if ($status -ge 300 -and $status -lt 400) { return 'redirect_rejected' }
-            return 'not_ready'
-        }
+        $statusLine = Read-McpReadinessStatusLine -Stream $stream -Timer $timer -TimeoutMs $TimeoutMs
+        return Get-McpReadinessStatus -StatusLine $statusLine
     } catch {
         return 'not_ready'
     } finally {
         $client.Dispose()
     }
-    return 'not_ready'
 }
