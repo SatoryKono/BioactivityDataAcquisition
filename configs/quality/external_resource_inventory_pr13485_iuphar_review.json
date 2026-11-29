@@ -1,14 +1,112 @@
 {
   "schema_version": 1,
   "catalog_ref": "0946083e1bea0325de3d992cd24733bff8d6895b",
-  "source_ref": "8663c9340e7c7c84458193dfb37eec6999f44e32",
+  "source_ref": "e007694247864dd47a088b7e1c09826c9ce17347",
   "source_reviews": {
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Always resolve target identity from the selected configuration. Existing pinned configuration resolution retains its resource ownership.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Ordinary writers validate their active profile. Exact replay restores the pinned configuration. A context variable binds only the isolated V30 repair configuration during factory and preflight, and restores the previous binding on exit. Existing profile loads retain their ownership.",
     "src/bioetl/composition/bootstrap/cli/lineage.py": "The V30 repair binds its prevalidated, isolated configuration around runner creation and execution. Frozen source reads, isolated writes, and cleanup retain the same owners and lifetime.",
-    "src/bioetl/composition/bootstrap/cli/lock.py": "Require active classification for target writes without historical replay. Existing lock, pipeline configuration and admission calls keep their resource ownership.",
+    "src/bioetl/composition/bootstrap/cli/lock.py": "Require active classification for target writes without historical replay. Existing lock, pipeline configuration and admission calls keep their resource ownership. Admit pending ordinary target mutations after profile checks; completed V30 steps and explicitly exact replay retain existing resource ownership.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Carry the historical replay marker even when a pinned target configuration is present. Existing replay wiring and table reads keep the same acquisition expressions and owners.",
     "src/bioetl/domain/config/target_classification.py": "Add pure validation of the target classification mode without any resource acquisition.",
     "src/bioetl/infrastructure/schemas/target_classification_config.py": "Clarify the JSON schema default comment without changing schema execution or resource acquisition."
-  }
+  },
+  "reference_moves": [
+    {
+      "identity": "asyncio.default-executor",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    },
+    {
+      "identity": "infrastructure.export.csv_exporter.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    },
+    {
+      "identity": "infrastructure.storage.bronze.read_cleanup_mixin.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    },
+    {
+      "identity": "interfaces.http._control_plane_selector_records._read_selector_records.executor",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    },
+    {
+      "identity": "interfaces.http._health_server_routing_support._filter_options_payload.task",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    },
+    {
+      "identity": "interfaces.http._report_selector_options.load_report_selector_entries.executor",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "line": 135,
+        "source_segment": "lambda: _filter_options_payload(host, query, deadline=deadline),"
+      },
+      "to": {
+        "file": "src/bioetl/interfaces/http/_health_server_routing_support.py",
+        "scope": "prewarm_selector_options",
+        "segment": "lambda: _filter_options_payload(host, query),"
+      }
+    }
+  ]
 }
