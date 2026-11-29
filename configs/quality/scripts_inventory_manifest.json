@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T17:34:56.990945+00:00",
+  "generated_at": "2026-11-29T19:02:30.611724+00:00",
   "summary": {
     "total_scripts": 781,
     "status_counts": {
@@ -3357,7 +3357,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2322,
+          "line": 2323,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4275,7 +4275,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2312,
+          "line": 2313,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4330,7 +4330,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2311,
+          "line": 2312,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4375,7 +4375,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2310,
+          "line": 2311,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4430,7 +4430,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2309,
+          "line": 2310,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5573,7 +5573,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2318,
+          "line": 2319,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -6133,7 +6133,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2314,
+          "line": 2315,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6290,7 +6290,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2313,
+          "line": 2314,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -11887,7 +11887,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2299,
+          "line": 2300,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12058,7 +12058,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2169,
+          "line": 2170,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12101,7 +12101,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2341,
+          "line": 2342,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -22562,7 +22562,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2482,
+          "line": 2483,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -26764,7 +26764,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2728,
+          "line": 2729,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28366,7 +28366,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2755,
+          "line": 2756,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29077,7 +29077,7 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 6,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
@@ -29102,6 +29102,12 @@
           "line": 63,
           "source_group": "scripts",
           "text": "`health-shared.ps1`; `apply-shared-to-grok.ps1` remains the explicit Grok"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
+          "line": 147,
+          "source_group": "scripts",
+          "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
         {
           "path": "scripts/ops/runtime/mcp/watchdog-shared.ps1",
@@ -29177,13 +29183,19 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 1,
+      "reference_count": 2,
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/start-shared.ps1",
           "line": 87,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
+          "line": 5,
+          "source_group": "scripts",
+          "text": ". (Join-Path $mcpDir 'shared-auth-probe.ps1')"
         }
       ]
     },
@@ -29192,7 +29204,7 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 15,
+      "reference_count": 17,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
@@ -29356,7 +29368,7 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 4,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
@@ -29369,6 +29381,18 @@
           "line": 64,
           "source_group": "scripts",
           "text": "projection path. Run `scripts/ops/runtime/mcp/watchdog-shared.ps1 -Daily` for"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
+          "line": 147,
+          "source_group": "scripts",
+          "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
+          "line": 159,
+          "source_group": "scripts",
+          "text": "$watchdog = Join-Path $runtime 'watchdog-shared.ps1'"
         }
       ]
     },
