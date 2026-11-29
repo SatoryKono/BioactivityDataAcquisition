@@ -25,6 +25,7 @@ from bioetl.composition.bootstrap.assembly.storage import (
     preflight_workflow_target_dependencies,
 )
 from bioetl.composition.bootstrap.cli.lock import (
+    resolve_workflow_target_replay_config,
     validate_workflow_target_mutations,
 )
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
@@ -284,6 +285,87 @@ def test_completed_destructive_steps_do_not_block_readonly_resume(physical_targe
             build_workflow_mutation_plan(config, state, force_steps=("assay",)),
             load_pipeline_config,
         )
+
+
+@pytest.fixture
+def legacy_target(tmp_path):
+    settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
+    for root in (settings.silver_path, settings.gold_path):
+        write_deltalake(
+            str(root / "chembl/target"), pa.table({"target_id": ["CHEMBL1"]})
+        )
+    return settings
+
+
+def test_completed_v30_target_can_resume_without_admitting_a_write(legacy_target):
+    config = WorkflowConfig(
+        "resume",
+        steps=(
+            WorkflowStepConfig("target", "chembl_target"),
+            TransformStepConfig(
+                "summary", "summarize_upstream_outputs", depends_on=("target",)
+            ),
+        ),
+    )
+    state = _state(config, successful=("target",))
+    stored = _target_config()
+    target = resolve_workflow_target_replay_config(
+        config,
+        stored,
+        legacy_target,
+        load_parent=MagicMock(side_effect=AssertionError("unexpected replay lookup")),
+        hydrate_config=MagicMock(side_effect=AssertionError("unexpected hydration")),
+    )
+    before = _physical_hashes(legacy_target)
+    admission = validate_workflow_target_mutations(
+        config,
+        target,
+        legacy_target,
+        build_workflow_mutation_plan(config, state),
+        load_pipeline_config,
+    )
+    assert admission.required and not admission.pending_writes
+    with pytest.raises(ValueError, match="off requires exact replay"):
+        validate_workflow_target_mutations(
+            config,
+            target,
+            legacy_target,
+            build_workflow_mutation_plan(config, state, force_steps=("target",)),
+            load_pipeline_config,
+        )
+    assert _physical_hashes(legacy_target) == before
+
+
+@pytest.mark.parametrize("closed", [False, True])
+def test_completed_v30_replay_cannot_authorize_followup_writes(legacy_target, closed):
+    config = WorkflowConfig(
+        "replay",
+        steps=(
+            WorkflowStepConfig(
+                "target",
+                "chembl_target",
+                run_options=WorkflowRunOptionsConfig(
+                    exact_replay=True, replay_of_manifest_id="parent"
+                ),
+            ),
+            _fk(closed=closed, depends_on=("target",)),
+        ),
+    )
+    state = _state(config, successful=("target",))
+    args = (
+        config,
+        _target_config(),
+        legacy_target,
+        build_workflow_mutation_plan(config, state),
+        load_pipeline_config,
+    )
+    before = _physical_hashes(legacy_target)
+    if closed:
+        assert not validate_workflow_target_mutations(*args).pending_writes
+    else:
+        with pytest.raises(ValueError, match="off requires exact replay"):
+            validate_workflow_target_mutations(*args)
+    assert _physical_hashes(legacy_target) == before
 
 
 def test_fk_reference_read_and_closed_cohort_verification_are_legal(physical_target):
