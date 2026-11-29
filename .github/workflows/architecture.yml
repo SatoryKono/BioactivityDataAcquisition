@@ -38,13 +38,14 @@ jobs:
           uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update --check
           git diff --check
       - name: Record changed report blobs with Git object IDs
         shell: python
         run: |
           import base64, gzip, hashlib, subprocess
           from pathlib import Path
-          candidates = "configs/quality/external_resource_inventory.json configs/quality/external_resource_inventory/ reports/quality/ docs/02-architecture/generated/".split()
+          candidates = "configs/quality/scripts_inventory_manifest.json configs/quality/external_resource_inventory.json configs/quality/external_resource_inventory/ reports/quality/ docs/02-architecture/generated/".split()
           changed = subprocess.check_output(["git","diff","--name-only","HEAD"], text=True).splitlines()
           assert changed
           for path in changed:
