@@ -89,4 +89,5 @@ def prepare_runner_inputs(
         runtime_config=derived_inputs.runtime_config,
         filter_config=derived_inputs.filter_config,
         cached_bronze=cached_bronze,
+        replay_parent=prepared.replay_parent,
     )
