@@ -43,15 +43,46 @@ Write-Host "=== apply-docker-stable-mcp profile=$McpProfile transport=$Transport
 if ($WithSharedMcp) {
     $startShared = Join-Path $Root 'scripts\ops\runtime\mcp\start-shared.ps1'
     if (Test-Path $startShared) {
-        $selectShared = 'import sys; from scripts.ai.codex.setup_mcp import MCP_PROFILES, MCP_SHARED_SERVER_ENDPOINTS; profile = MCP_PROFILES[sys.argv[1]]; print(",".join(server for server in MCP_SHARED_SERVER_ENDPOINTS if profile is None or server in profile))'
-        $servers = $selectShared | & python - $McpProfile
-        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($servers)) {
+        $selectShared = @'
+import json
+import sys
+
+from scripts.ai.codex.setup_mcp import (
+    MCP_PROFILES,
+    MCP_SHARED_SERVER_ENDPOINTS,
+    mcp_profile_requirements,
+)
+
+profile = sys.argv[1]
+selected = MCP_PROFILES[profile]
+required, optional = mcp_profile_requirements(
+    profile, selected if selected is not None else tuple(MCP_SHARED_SERVER_ENDPOINTS)
+)
+print(json.dumps({
+    "required": ",".join(name for name in required if name in MCP_SHARED_SERVER_ENDPOINTS),
+    "optional": ",".join(name for name in optional if name in MCP_SHARED_SERVER_ENDPOINTS),
+}))
+'@
+        $serverPlan = $selectShared | & python - $McpProfile
+        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($serverPlan)) {
             throw "Cannot select shared MCP servers for profile '$McpProfile'."
         }
-        Write-Host "Starting shared MCP plane for profile '$McpProfile'..."
-        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $startShared -Servers $servers 2>&1 | ForEach-Object { Write-Host $_ }
-        if ($LASTEXITCODE -ne 0) {
-            throw "Shared MCP startup failed for profile '$McpProfile' (exit code $LASTEXITCODE)."
+        $groups = $serverPlan | ConvertFrom-Json -ErrorAction Stop
+        if (-not $groups.required -and -not $groups.optional) {
+            throw "Profile '$McpProfile' has no shared MCP servers."
+        }
+        foreach ($group in @('required', 'optional')) {
+            $servers = $groups.$group
+            if (-not $servers) { continue }
+            $startArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $startShared, '-Servers', $servers)
+            if ($group -eq 'optional' -and $groups.required) { $startArgs += '-SkipPrewarm' }
+            Write-Host "Starting $group shared MCP servers for profile '$McpProfile'..."
+            & powershell.exe @startArgs 2>&1 | ForEach-Object { Write-Host $_ }
+            $startExit = $LASTEXITCODE
+            if ($startExit -eq 0) { continue }
+            $failure = "Startup failed for $group shared MCP servers in profile '$McpProfile' (exit code $startExit)."
+            if ($group -eq 'required') { throw $failure }
+            Write-Warning $failure
         }
     } else {
         Write-Warning "start-shared.ps1 not found: $startShared"
