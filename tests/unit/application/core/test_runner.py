@@ -39,6 +39,7 @@ import pytest
 from bioetl.application.core.lifecycle.checkpoint_manager import (
     CheckpointRuntimeService,
 )
+from bioetl.application.core.config import LockConfig
 from bioetl.application.core.lifecycle.lock_runtime_service import (
     LockRuntimeService,
 )
@@ -603,8 +604,8 @@ class TestPipelineRunnerRun:
         """Test run handles PipelineShutdownError gracefully."""
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown requested")
 
-        # Should not raise - shutdown error is handled gracefully
-        await runner.run()
+        with pytest.raises(PipelineShutdownError, match="Shutdown requested"):
+            await runner.run()
 
         mock_logger.warning.assert_called()
 
@@ -664,7 +665,8 @@ class TestPipelineRunnerRun:
         """Test metrics are recorded with shutdown status."""
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown")
 
-        await runner.run()
+        with pytest.raises(PipelineShutdownError):
+            await runner.run()
 
         call_args = mock_services.metrics.observe_histogram.call_args
         labels = call_args[1].get("labels") or call_args[0][2]
@@ -680,6 +682,40 @@ class TestPipelineRunnerRun:
         # Lock manager should be used as async context manager
         runner._lock_runtime_service.__aenter__.assert_called_once()
         runner._lock_runtime_service.__aexit__.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_lock_refusal_reports_shutdown_after_cleanup(
+        self, runner, mock_services, mock_executor, mock_logger
+    ):
+        from bioetl.application.services.execution.pipeline_run_execution_service import (
+            PipelineRunExecutionService,
+        )
+        from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
+            SystemClock,
+        )
+
+        mock_services.lock.acquire.return_value = None
+        runner._lock_runtime_service = LockRuntimeService(
+            lock_port=mock_services.lock,
+            run_id=runner._context.run_id,
+            config=LockConfig(lock_key="test:lock"),
+            logger=mock_logger,
+            shutdown_signal=runner.shutdown_signal,
+        )
+        ledger = MagicMock(spec=RunLedgerService)
+        runner.attach_run_ledger_service(ledger)
+        extractor = MagicMock()
+        extractor.extract_metrics.return_value = {}
+        result = await PipelineRunExecutionService(clock=SystemClock()).execute(
+            runner=runner, run_logger=mock_logger, metrics_extractor=extractor
+        )
+        assert result.status == "shutdown"
+
+        mock_executor.execute.assert_not_awaited()
+        mock_services.lock.release.assert_not_awaited()
+        ledger.record_run_shutdown.assert_called_once()
+        ledger.record_run_finished.assert_not_called()
+        runner._postrun_service.cleanup.assert_awaited_once()
 
     @pytest.mark.asyncio
     async def test_run_records_run_ledger_success(self, runner) -> None:
@@ -757,12 +793,13 @@ class TestPipelineRunnerRun:
 
     @pytest.mark.asyncio
     async def test_run_records_run_ledger_shutdown(self, runner, mock_executor) -> None:
-        """Shutdown runs should append shutdown event even when observer suppresses."""
+        """Shutdown runs append a shutdown event and propagate the outcome."""
         ledger_service = MagicMock(spec=RunLedgerService)
         runner.attach_run_ledger_service(ledger_service)
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown")
 
-        await runner.run()
+        with pytest.raises(PipelineShutdownError):
+            await runner.run()
 
         ledger_service.record_run_started.assert_called_once_with()
         assert [
