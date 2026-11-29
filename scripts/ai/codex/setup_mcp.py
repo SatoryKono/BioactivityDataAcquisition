@@ -1465,7 +1465,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             "server to --check-local for exact parity. Does not read the key."
         ),
     )
+    parser.add_argument(
+        "--native-pilot-alias",
+        action="append",
+        metavar="NAME",
+        help=(
+            "Use a separate Codex route name with --shared-auth-server, "
+            "preserving the registered native stdio route. Pass the same "
+            "name to --check-local. The candidate is for a temporary --config."
+        ),
+    )
     args = parser.parse_args(raw_argv)
+    if args.native_pilot_alias and not args.shared_auth_server:
+        parser.error("--native-pilot-alias requires --shared-auth-server")
     if args.stage_codex_config:
         args.skip_codex_validation = True
     _apply_setup_mcp_flag_shortcuts(args)
@@ -1977,12 +1989,46 @@ def _protected_shared_servers(
     return {**servers, name: {**entry, **auth}}
 
 
+def _protected_codex_servers(
+    codex: dict[str, dict[str, Any]],
+    portable: dict[str, dict[str, Any]],
+    workspace_root: Path,
+    *,
+    server: str,
+    alias: str | None,
+) -> dict[str, dict[str, Any]]:
+    original = codex.get(server, {})
+    auth = {"X-API-Key": SHARED_API_KEY_ENV_VAR}
+    if alias is None:
+        if original.get("url") != portable[server]["url"]:
+            raise ValueError("A native Codex transport binding owns the selected route")
+        return _protected_shared_servers(codex, server, env_http_headers=auth)
+
+    # A shared candidate can be stdio here only through the registered native binding.
+    if not original.get("command") or "url" in original:
+        raise ValueError(
+            "--native-pilot-alias requires a registered native stdio route"
+        )
+    if (
+        alias in codex
+        or alias in REMOVED_MCP_SERVER_NAMES
+        or alias in _canonical_servers(workspace_root)
+    ):
+        raise ValueError("--native-pilot-alias conflicts with an existing route name")
+    policies = {
+        key: deepcopy(original[key]) for key in CODEX_POLICY_FIELDS if key in original
+    }
+    candidate = {**portable[server], **policies, "env_http_headers": auth}
+    return {**codex, alias: candidate}
+
+
 def _local_profile_surfaces(
     workspace_root: Path,
     *,
     profile: str,
     transport_mode: str,
     shared_auth_server: str | None = None,
+    native_pilot_alias: str | None = None,
 ) -> tuple[tuple[Path, str, dict[str, dict[str, Any]]], ...]:
     portable = _apply_shared_transport(
         _canonical_servers(
@@ -2000,15 +2046,12 @@ def _local_profile_surfaces(
             shared_auth_server,
             headers={"X-API-Key": "${env:" + SHARED_API_KEY_ENV_VAR + "}"},
         )
-        if (
-            codex.get(shared_auth_server, {}).get("url")
-            != portable[shared_auth_server]["url"]
-        ):
-            raise ValueError("A native Codex transport binding owns the selected route")
-        codex = _protected_shared_servers(
+        codex = _protected_codex_servers(
             codex,
-            shared_auth_server,
-            env_http_headers={"X-API-Key": SHARED_API_KEY_ENV_VAR},
+            portable,
+            workspace_root,
+            server=shared_auth_server,
+            alias=native_pilot_alias,
         )
         qodo = _protected_shared_servers(
             portable,
@@ -2062,6 +2105,11 @@ def _run_protected_projection_mode(
 ) -> int:
     if len(args.shared_auth_server) != 1:
         parser.error("--shared-auth-server must select exactly one route")
+    aliases = args.native_pilot_alias or []
+    if len(aliases) > 1 or (
+        aliases and not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", aliases[0])
+    ):
+        parser.error("--native-pilot-alias requires a single valid Codex route name")
     if any(
         (
             args.check,
@@ -2103,6 +2151,7 @@ def _run_protected_projection_mode(
             profile=profile,
             transport_mode=transport_mode,
             shared_auth_server=args.shared_auth_server[0],
+            native_pilot_alias=aliases[0] if aliases else None,
         )
         if not args.check_local:
             return _stage_protected_projections(output_root, surfaces)

@@ -84,6 +84,33 @@ function Assert-Equal($Actual, $Expected, [string]$Case) {
     if ($Actual -ne $Expected) { throw "$Case expected $Expected, got $Actual" }
 }
 
+function Assert-PrivateCacheFixture([string]$ScratchRoot) {
+    $cache = [IO.Directory]::CreateDirectory((Join-Path $ScratchRoot 'private-cache'))
+    $trusted = Get-McpPilotTrustedSids
+    $acl = Get-Acl -LiteralPath $cache.FullName
+    $acl.SetAccessRuleProtection($true, $false)
+    $identity = [Security.Principal.SecurityIdentifier]::new($trusted[0])
+    $rule = [Security.AccessControl.FileSystemAccessRule]::new($identity, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow')
+    $acl.SetAccessRule($rule)
+    Set-Acl -LiteralPath $cache.FullName -AclObject $acl
+    $module = Join-Path $cache.FullName 'fixture.mjs'
+    [IO.File]::WriteAllText($module, '// fixture')
+    Assert-McpPilotPathAcl -Item $cache -TrustedSids $trusted -ForbiddenRights FullControl -RequireProtectedAcl
+    Assert-McpPilotCacheTree -Root $cache -TrustedSids $trusted
+
+    $moduleAcl = Get-Acl -LiteralPath $module
+    $users = [Security.Principal.SecurityIdentifier]::new('S-1-5-32-545')
+    $moduleAcl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($users, 'WriteData,Delete', 'Allow'))
+    Set-Acl -LiteralPath $module -AclObject $moduleAcl
+    $rejected = $false
+    try {
+        Assert-McpPilotCacheTree -Root $cache -TrustedSids $trusted
+    } catch {
+        $rejected = $_.Exception.Message -like '*untrusted principal*'
+    }
+    Assert-Equal $rejected $true 'package file writable by other users was rejected'
+}
+
 function Invoke-LauncherFixture([string[]]$Arguments) {
     # Windows PowerShell writes native stderr as error records even with 2>&1.
     $ErrorActionPreference = 'Continue'
@@ -95,6 +122,7 @@ $ports = @()
 $foreignProcess = $null
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('bioetl-auth-fixture-' + [guid]::NewGuid())
 try {
+    Assert-PrivateCacheFixture -ScratchRoot $scratch
     $owned = Get-Process -Id $PID
     $auth = [BioETLAuthFixture]::new(401, 0)
     $ports += $auth
@@ -135,7 +163,15 @@ try {
     Assert-Equal $result.Code 1 'pilot rejected two routes'
     $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'memory')
     Assert-Equal $result.Code 1 'pilot rejected a route outside its approved scope'
+    $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'filesystem')
+    Assert-Equal $result.Code 1 'pilot requires explicit cache'
+    Assert-Equal ($result.Output -match 'requires an explicit -PilotProxyCache') $true 'missing cache rejected before launch'
+    $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'filesystem', '-PilotProxyCache', 'relative-cache')
+    Assert-Equal $result.Code 1 'relative cache rejected'
+    Assert-Equal ($result.Output -match 'absolute local directory') $true 'relative cache rejected before launch'
     Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
+    $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem', '-PilotProxyCache', $scratch)
+    Assert-Equal $result.Code 1 'no-key command rejects pilot-only cache'
     $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem')
     Assert-Equal $result.Code 0 'no-key dry run succeeds'
     Assert-Equal $result.Output 'filesystem' 'no-key dry run selects the explicit route'

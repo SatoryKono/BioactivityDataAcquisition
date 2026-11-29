@@ -26,7 +26,7 @@
   .\scripts\ops\runtime\mcp\start-shared.ps1 -Servers adr-analysis,deja
 
   Authenticated pilot on an approved single-user host (clients send X-API-Key):
-    .\scripts\ops\runtime\mcp\start-shared.ps1 -Servers filesystem -AuthenticatedPilot
+    .\scripts\ops\runtime\mcp\start-shared.ps1 -Servers filesystem -AuthenticatedPilot -PilotProxyCache $privateCache
 #>
 [CmdletBinding()]
 param(
@@ -43,7 +43,9 @@ param(
     [switch]$SkipPrewarm,
     # Bind host for mcp-proxy (default loopback only).
     [ValidateSet('127.0.0.1', 'localhost')]
-    [string]$BindHost = '127.0.0.1'
+    [string]$BindHost = '127.0.0.1',
+    # Dedicated private cache with the pinned package installed without a key.
+    [string]$PilotProxyCache
 )
 
 $ErrorActionPreference = 'Stop'
@@ -84,7 +86,12 @@ if ($AuthenticatedPilot) {
     if ($apiKey -cnotmatch '\A[A-Za-z0-9_-]+\z') {
         throw 'The authenticated pilot requires a nonempty temporary base64url key.'
     }
+    if ([string]::IsNullOrWhiteSpace($PilotProxyCache)) {
+        throw '-AuthenticatedPilot requires an explicit -PilotProxyCache.'
+    }
     . (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')
+} elseif ($PSBoundParameters.ContainsKey('PilotProxyCache')) {
+    throw '-PilotProxyCache is only available for -AuthenticatedPilot.'
 } elseif (-not [string]::IsNullOrWhiteSpace($apiKey)) {
     throw 'A shared MCP API key requires an explicit -AuthenticatedPilot launch.'
 }
@@ -112,11 +119,18 @@ $proxyPkg = [string]$catalog.proxy_package
 if ([string]::IsNullOrWhiteSpace($proxyPkg)) { $proxyPkg = 'mcp-proxy@6.5.4' }
 
 $logDir = Join-Path $Root 'logs\mcp-shared'
+$npmCache = Join-Path $logDir 'npm-cache'
+if ($AuthenticatedPilot) {
+    # npm diagnostics can record child argv. Qualify the installed package and
+    # its Node executable before starting a process that receives the key.
+    $pilotProxy = Get-McpPilotProxyPath -CacheDirectory $PilotProxyCache -Package $proxyPkg
+    $launchExecutable = Get-McpPilotNodePath
+    $npmCache = (Get-Item -LiteralPath $PilotProxyCache).FullName
+}
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $pidDir = Join-Path $logDir 'pids'
 New-Item -ItemType Directory -Force -Path $pidDir | Out-Null
-$npmCache = Join-Path $logDir 'npm-cache'
-New-Item -ItemType Directory -Force -Path $npmCache | Out-Null
+if (-not $AuthenticatedPilot) { New-Item -ItemType Directory -Force -Path $npmCache | Out-Null }
 $launcherMutex = New-Object System.Threading.Mutex($false, 'Local\BioETL-MCP-Shared-Launcher')
 if (-not $launcherMutex.WaitOne([TimeSpan]::FromMinutes(15))) {
     Write-Error 'Timed out waiting for the shared MCP launcher singleton lock.'
@@ -216,12 +230,7 @@ function Wait-PortFreeOrReady {
     return 'busy'
 }
 
-if ($AuthenticatedPilot) {
-    # Run the already-installed pinned package directly. npm diagnostics can
-    # record child argv, so npm/npx must never receive the temporary key.
-    $launchExecutable = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
-    $pilotProxy = Get-McpPilotProxyPath -CacheDirectory $npmCache -Package $proxyPkg
-} else {
+if (-not $AuthenticatedPilot) {
     if (-not (Get-Command npx -ErrorAction SilentlyContinue)) {
         Write-Error 'npx not found on PATH (required for mcp-proxy).'
         exit 1
@@ -443,8 +452,17 @@ foreach ($name in $selected) {
         if ($name -eq 'memory') {
             $env:BIOETL_AI_MEMORY_MODE = 'read-write'
         }
+        $nodeEnvironment = @{}
         try {
-            if ($AuthenticatedPilot) { Remove-Item Env:BIOETL_MCP_SHARED_API_KEY }
+            if ($AuthenticatedPilot) {
+                Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
+                # Omit external Node startup hooks and alternate module paths
+                # from the keyed child process environment.
+                foreach ($variable in 'NODE_OPTIONS', 'NODE_PATH') {
+                    $nodeEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
+                    [Environment]::SetEnvironmentVariable($variable, $null, 'Process')
+                }
+            }
             $proc = Start-Process @start
         } catch {
             if ($AuthenticatedPilot) {
@@ -459,7 +477,12 @@ foreach ($name in $selected) {
             }
             break
         } finally {
-            if ($AuthenticatedPilot) { $env:BIOETL_MCP_SHARED_API_KEY = $apiKey }
+            if ($AuthenticatedPilot) {
+                $env:BIOETL_MCP_SHARED_API_KEY = $apiKey
+                foreach ($variable in $nodeEnvironment.Keys) {
+                    [Environment]::SetEnvironmentVariable($variable, $nodeEnvironment[$variable], 'Process')
+                }
+            }
             if ($null -eq $savedSharedFlag) {
                 Remove-Item Env:BIOETL_MCP_SHARED -ErrorAction SilentlyContinue
             } else {

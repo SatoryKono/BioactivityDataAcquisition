@@ -122,9 +122,11 @@ maximum outcome of `DEGRADED`.
 
 ### RF-000: authenticated pilot
 
-Do not run the RF-000 authenticated pilot until #13493 is accepted and the
-launcher, active watchdog path and client matrix have been verified. The
-Windows launcher uses `-AuthenticatedPilot` for one explicit `-Servers`
+Run the RF-000 authenticated pilot after the owner accepts the #13493
+baseline and the launcher, active watchdog path and client matrix are
+verified. The owner may grant that approval while #13493 remains open for
+the pilot result. The Windows launcher uses `-AuthenticatedPilot` for one
+explicit `-Servers`
 selection bound to `127.0.0.1`. Pre-launch probes stay unauthenticated. The
 launcher verifies ownership of the connected socket before submitting an
 authenticated readiness request. It sends that request over the same socket
@@ -142,9 +144,11 @@ logs, reports, Git configs, or fixtures. A multi-user host or non-loopback
 access requires a separate env-only solution, not this exception. A successful
 pilot does not authorize additional `--apiKey` launches.
 
-Confirm the pinned proxy and its local package cache are controlled by the
-authorized owner before loading the temporary key. The pilot launches the
-cached entry directly to keep the key out of npm diagnostics.
+Prepare the pinned proxy in an owner-controlled local cache before loading
+the temporary key. Install without package scripts or the temporary key,
+and verify the registry integrity. Pass the qualified private cache with
+`-PilotProxyCache`. The launcher checks access, path ancestry and the Node.js
+signature, then invokes the pinned entry directly.
 
 Before proceeding, verify the listener belongs to the launched process or its
 expected proxy before sending any key, and prohibit redirects for authenticated
@@ -160,6 +164,10 @@ comparison point for RF-003. Confirm the loaded client's request and proxy
 readiness without printing the key. If a stop condition occurs, stop the pilot,
 restore the projection, and leave RF-002 and RF-003 blocked.
 
+For a VS Code pilot, use a dedicated profile with MCP autostart disabled.
+Approve trust only for the selected workspace and server. Verify the client
+loaded the intended workspace entry before requesting the bounded read.
+
 Use a new or empty staging directory with `setup_mcp.py --root <staging>
 --workspace-root <checkout> --profile
 stable --transport-mode shared --shared-auth-server <server>` to render
@@ -173,10 +181,13 @@ formats before considering a rollout.
 | `.qodo/mcp.json` | `headers` with `${BIOETL_MCP_SHARED_API_KEY}` and `--mcp-file` in the CLI |
 | `.codex/settings.json` | `env_http_headers` with the environment variable name |
 
-The generator rejects the candidate when a registered native Codex binding
-owns the selected route over stdio. Record the effective native source with
-`doctor.py routes` before deciding how to activate any candidate. The generated
-JSON and the native effective route require separate verification.
+When a registered native Codex binding owns the selected route over stdio,
+pass the owner-approved `--native-pilot-alias <alias>` to both staging and
+`--check-local`. Keep the original stdio entry and use a distinct native
+`--config mcp_servers.<alias>=<table>` override for the alias. Preserve the
+original tool restrictions. If another client runs the live pilot, inspect
+the Codex alias with `enabled = false` and keep the temporary key out of the
+Codex process. Verify that the original native routes resolve unchanged.
 
 ### RF-002: eight-route recovery evidence
 

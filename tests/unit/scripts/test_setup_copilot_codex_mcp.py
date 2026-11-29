@@ -1130,6 +1130,16 @@ def test_protected_shared_staging_and_exact_local_parity(
         ["--shared-auth-server", "filesystem", "--transport-mode", "stdio"],
         ["--shared-auth-server", "filesystem", "--shared-auth-server", "fetch"],
         ["--shared-auth-server", "filesystem", "--check"],
+        ["--native-pilot-alias", "bioetl_filesystem_pilot"],
+        ["--shared-auth-server", "filesystem", "--native-pilot-alias", "mcp.alias"],
+        [
+            "--shared-auth-server",
+            "filesystem",
+            "--native-pilot-alias",
+            "first_pilot",
+            "--native-pilot-alias",
+            "second_pilot",
+        ],
     ],
 )
 def test_protected_shared_staging_rejects_invalid_scope(
@@ -1252,14 +1262,10 @@ def test_protected_local_check_refuses_linked_candidates(
     assert candidate.read_bytes() == original
 
 
-def test_protected_shared_staging_rejects_native_stdio_binding(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+@pytest.fixture
+def native_pilot_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     workspace = tmp_path / "workspace"
     git_dir = workspace / ".git"
-    stage = tmp_path / "stage"
     git_dir.mkdir(parents=True)
     manifest = tmp_path / "native-routes.json"
     manifest.write_text(
@@ -1273,7 +1279,134 @@ def test_protected_shared_staging_rejects_native_stdio_binding(
         encoding="utf-8",
     )
     monkeypatch.setenv("BIOETL_CODEX_ROUTES_FILE", str(manifest))
+    return workspace
 
+
+def test_protected_shared_staging_rejects_native_stdio_binding(
+    tmp_path: Path,
+    native_pilot_workspace: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    stage = tmp_path / "stage"
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(stage),
+                "--workspace-root",
+                str(native_pilot_workspace),
+                "--shared-auth-server",
+                "filesystem",
+            ]
+        )
+    assert not stage.exists()
+    assert "A native Codex transport binding owns the selected route" in (
+        capsys.readouterr().err
+    )
+
+
+def test_protected_shared_staging_preserves_native_binding_with_alias(
+    tmp_path: Path,
+    native_pilot_workspace: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    stage = tmp_path / "stage"
+    alias = "bioetl_filesystem_pilot"
+    ordinary = setup_mcp._codex_runtime_servers(
+        native_pilot_workspace, profile="stable", transport_mode="shared"
+    )
+    policy = {
+        "enabled": False,
+        "enabled_tools": ["read_text_file"],
+        "disabled_tools": ["write_file"],
+        "tools": {"read_text_file": {"approval_mode": "prompt"}},
+        "startup_timeout_sec": 19,
+        "tool_timeout_sec": 6,
+    }
+    ordinary["filesystem"].update(policy)
+    baseline = json.dumps(ordinary)
+    monkeypatch.setattr(
+        setup_mcp, "_codex_runtime_servers", lambda *_a, **_kw: ordinary
+    )
+    monkeypatch.setenv(setup_mcp.SHARED_API_KEY_ENV_VAR, "fixture-do-not-render")
+    args = [
+        "--root",
+        str(stage),
+        "--workspace-root",
+        str(native_pilot_workspace),
+        "--shared-auth-server",
+        "filesystem",
+        "--native-pilot-alias",
+        alias,
+    ]
+
+    assert setup_mcp.main(args) == 0
+    candidate = stage / ".codex/settings.json"
+    raw = candidate.read_text(encoding="utf-8")
+    codex = json.loads(raw)["mcpServers"]
+    assert codex[alias] == {
+        "type": "http",
+        "url": setup_mcp.MCP_SHARED_SERVER_ENDPOINTS["filesystem"],
+        **policy,
+        "env_http_headers": {"X-API-Key": setup_mcp.SHARED_API_KEY_ENV_VAR},
+    }
+    assert json.dumps({k: v for k, v in codex.items() if k != alias}) == baseline
+    assert json.dumps(ordinary) == baseline
+    assert "fixture-do-not-render" not in raw
+    assert not (native_pilot_workspace / ".codex").exists()
+
+    for relative, key in (
+        (".vscode/mcp.json", "servers"),
+        (".cursor/mcp.json", "mcpServers"),
+        (".qodo/mcp.json", "mcpServers"),
+    ):
+        editor = json.loads((stage / relative).read_text(encoding="utf-8"))[key]
+        assert alias not in editor
+        assert "X-API-Key" in editor["filesystem"]["headers"]
+
+    assert setup_mcp.main([*args, "--check-local"]) == 0
+    codex[alias].pop("enabled_tools")
+    candidate.write_text(json.dumps({"mcpServers": codex}), encoding="utf-8")
+    capsys.readouterr()
+    assert setup_mcp.main([*args, "--check-local"]) == 1
+    assert f"server_drift=['{alias}']" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("alias", ["filesystem", "prometheus", "sonarqube"])
+def test_native_pilot_alias_rejects_reserved_names(
+    tmp_path: Path,
+    native_pilot_workspace: Path,
+    capsys: pytest.CaptureFixture[str],
+    alias: str,
+) -> None:
+    stage = tmp_path / "stage"
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(
+            [
+                "--root",
+                str(stage),
+                "--workspace-root",
+                str(native_pilot_workspace),
+                "--shared-auth-server",
+                "filesystem",
+                "--native-pilot-alias",
+                alias,
+            ]
+        )
+    assert "conflicts with an existing route name" in capsys.readouterr().err
+    assert not stage.exists()
+
+
+def test_native_pilot_alias_requires_registered_stdio(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    stage = tmp_path / "stage"
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    monkeypatch.setattr(setup_mcp.Path, "home", lambda: tmp_path / "home")
+    monkeypatch.delenv("BIOETL_CODEX_ROUTES_FILE", raising=False)
     with pytest.raises(SystemExit, match="2"):
         setup_mcp.main(
             [
@@ -1283,12 +1416,12 @@ def test_protected_shared_staging_rejects_native_stdio_binding(
                 str(workspace),
                 "--shared-auth-server",
                 "filesystem",
+                "--native-pilot-alias",
+                "bioetl_filesystem_pilot",
             ]
         )
+    assert "requires a registered native stdio route" in capsys.readouterr().err
     assert not stage.exists()
-    assert "A native Codex transport binding owns the selected route" in (
-        capsys.readouterr().err
-    )
 
 
 def test_protected_shared_staging_rejects_noncanonical_catalog_url(

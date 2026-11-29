@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T19:02:30.611724+00:00",
+  "generated_at": "2026-11-29T19:16:44.611825+00:00",
   "summary": {
     "total_scripts": 781,
     "status_counts": {
@@ -302,7 +302,7 @@
       "agent_usage": [
         "CODEX-RUNTIME"
       ],
-      "reference_count": 36,
+      "reference_count": 35,
       "references": [
         {
           "path": ".codex/agents/CODEX-RUNTIME.md",
@@ -4454,7 +4454,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 1416,
+          "line": 1549,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
         }
@@ -29093,7 +29093,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 209,
+          "line": 220,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29105,7 +29105,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 147,
+          "line": 183,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
@@ -29187,7 +29187,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/start-shared.ps1",
-          "line": 87,
+          "line": 92,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')"
         },
@@ -29347,7 +29347,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 235,
+          "line": 246,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
@@ -29384,13 +29384,13 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 147,
+          "line": 183,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 159,
+          "line": 195,
           "source_group": "scripts",
           "text": "$watchdog = Join-Path $runtime 'watchdog-shared.ps1'"
         }
