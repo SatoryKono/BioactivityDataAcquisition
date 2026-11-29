@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T08:23:23.569709+00:00",
+  "generated_at": "2026-11-29T10:02:33.775347+00:00",
   "summary": {
     "total_scripts": 780,
     "status_counts": {
@@ -14512,7 +14512,7 @@
       "references": [
         {
           "path": "pyproject.toml",
-          "line": 371,
+          "line": 375,
           "source_group": "build",
           "text": "# (type-checking.yml / run_mypy.* / Zed Type check / zed_mypy.py); memory"
         },
