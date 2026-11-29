@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from dataclasses import fields
 from typing import cast
 
-from .models import ClassificationResult, RunProvenance
+from .models import EXTENDED_RESULT_FIELDS, ClassificationResult, RunProvenance
 
 _CLASSIFICATION_JSON = "classification.json"
 _METRICS_JSON = "metrics.json"
@@ -129,7 +129,10 @@ def _check_classification_provenance(
         if not row.get("reason"):
             raise ValueError("unclassified pipeline row has no reason")
         return
-    if not {field.name for field in fields(ClassificationResult)}.issubset(row):
+    legacy_fields = {
+        field.name for field in fields(ClassificationResult)
+    } - EXTENDED_RESULT_FIELDS
+    if not legacy_fields.issubset(row):
         raise ValueError("incomplete pipeline classification result schema")
     require_values(
         mapping(row.get("provenance")),

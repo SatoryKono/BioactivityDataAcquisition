@@ -348,6 +348,25 @@ def test_invalid_evidence_identity_cannot_publish_derived_fields(identity):
     assert row["raw_fields"] == raw
 
 
+def test_legacy_render_excludes_unadmitted_extended_result_fields():
+    batch = _run(
+        RawTargetRow("row", {"target_id": "1", "organism": "Human"}, "protein")
+    )
+    row = json.loads(render_batch(batch)["classification.json"])[0]
+    assert (
+        not {
+            "iuphar_family_name",
+            "iuphar_family_id",
+            "iuphar_type_name",
+            "iuphar_type_index",
+            "family_scope",
+            "type_scope",
+            "accepted_annotation_ids",
+        }
+        & row.keys()
+    )
+
+
 def test_auxiliary_xref_divergence_survives_primary_shortlist():
     """RF-002 / Codex P2: auxiliary hits outside the primary shortlist still diverge.
 
