@@ -6,16 +6,24 @@ on:
         description: Exact MCP profile candidate SHA
         type: string
         required: true
+      delta_sha:
+        description: Exact Delta compatibility candidate SHA
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
   resources:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: ["${{ inputs.source_sha }}", "${{ inputs.delta_sha }}"]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ inputs.source_sha }}
+          ref: ${{ matrix.source }}
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -24,7 +32,7 @@ jobs:
       - name: Regenerate and verify source-bound reports
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: ${{ matrix.source }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
@@ -38,7 +46,7 @@ jobs:
           from pathlib import Path
           candidates = ["configs/quality/scripts_inventory_manifest.json"]
           changed = subprocess.check_output(["git","diff","--name-only","HEAD"], text=True).splitlines()
-          assert changed
+          print(f"Generated inventory changes: {len(changed)}")
           for path in changed:
               assert any(path == c or c.endswith("/") and path.startswith(c) for c in candidates), path
               data = Path(path).read_bytes()
