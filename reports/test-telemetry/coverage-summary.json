@@ -1,16 +1,169 @@
 {
-  "source_branch": "fix/13261-workflow-examples",
-  "source_commit": "9fa0d1a28f40c25e04a0822ea1eef826ae6d60f2",
-  "source_run_id": "45131874734",
-  "source_event": "workflow_dispatch",
-  "source_run_url": "https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/45131874734",
-  "source_tree_sha256": "ddde16221be6a81cccacbdd170a6292b86b34d5af77603e9fe38ffbee7e176a7",
-  "refreshed_at_utc": "2026-11-23T07:47:36.206000+00:00",
+  "source_branch": "fix/13483-test-telemetry",
+  "source_commit": "854c924a1a7e278302a8784ad7636e2cf7e3cd50",
+  "source_run_id": "local-issue-13483-local-coverage",
+  "source_event": "local_coverage_verify",
+  "source_run_url": null,
+  "source_tree_sha256": "ea4e6bcc48fc4d3b2dd1d82f9f1fb697922a8f7d15ea4a4c2f4d97194cfbd70f",
+  "refreshed_at_utc": "2026-11-29T12:43:52.392187+00:00",
   "refresh_status": "captured",
-  "coverage_percent": 99.51,
+  "coverage_percent": 99.33,
   "coverage": {
     "threshold_percent": 85.0,
-    "actual_percent": 99.51,
+    "actual_percent": 99.33,
     "threshold_satisfied": true
+  },
+  "measurement_provenance": {
+    "producer": "run_local_coverage_verify.py",
+    "trust_tier": "local_single_host",
+    "ci_status": "BLOCKED_EXTERNAL_PERMANENT",
+    "complete": true,
+    "manifest_sha256": "9e27231b9a0970d814ffc6cabe0a687f5aed71ef8db07751caf7b553cf4211eb",
+    "coverage_xml_sha256": "e7b6854b49ebe18e81d01c290e3d3623124bc3e748a34d5e97f0356563bb3ffc",
+    "source_tree_sha256": "341e5259db856dfd01f8121513fe7e51b0853a21cb86b262a856b8ecdd159149",
+    "test_tree_sha256": "ea4e6bcc48fc4d3b2dd1d82f9f1fb697922a8f7d15ea4a4c2f4d97194cfbd70f",
+    "head": "854c924a1a7e278302a8784ad7636e2cf7e3cd50",
+    "required_shards": [
+      "smoke",
+      "contract-confidence",
+      "repo-backed-unit-product",
+      "repo-backed-unit-tooling",
+      "repo-backed-unit-ops",
+      "unit-scripts-tooling-passport",
+      "unit-scripts-tooling-debt-governance",
+      "unit-scripts-tooling-other",
+      "unit-filesystem-contracts",
+      "unit-subprocess-backed",
+      "unit-domain",
+      "unit-application",
+      "unit-infrastructure",
+      "unit-other",
+      "integration",
+      "security",
+      "serial"
+    ],
+    "started_at_utc": "2026-11-29T12:06:38.154421+00:00",
+    "finished_at_utc": "2026-11-29T12:43:52.392187+00:00",
+    "shards": [
+      {
+        "name": "smoke",
+        "exit_code": 0,
+        "seconds": 17.83,
+        "coverage_sha256": "c41ae6c33120cee837788eba3088cee36610dbd10edee331c7b4167facf491ea",
+        "junit_telemetry_sha256": "b4a34ef727091e57644c8081222feb5dd6594b48264f0fff120b2271589ca5eb"
+      },
+      {
+        "name": "contract-confidence",
+        "exit_code": 0,
+        "seconds": 79.37,
+        "coverage_sha256": "e905faadc2f7ef55b5826a063b39edc83f65a1c604fcb5d1a7a6313e8312d2d0",
+        "junit_telemetry_sha256": "56b198fe6b50dfd911b83af578a6af73e45641a2a48fa05ac2c99e434decbdc1"
+      },
+      {
+        "name": "repo-backed-unit-product",
+        "exit_code": 0,
+        "seconds": 35.81,
+        "coverage_sha256": "6f0527ac206723926c4812085ef1f7c09f187272a44a74eecb29af4390e1cdb9",
+        "junit_telemetry_sha256": "eb9a330ecb5d4700d9021b24637f11f1a236d6683328ba5cd81732ecace261a2"
+      },
+      {
+        "name": "repo-backed-unit-tooling",
+        "exit_code": 0,
+        "seconds": 104.61,
+        "coverage_sha256": "4a09dfad54312d4138697387931e200b69f2a430bb8f174e7df5f5ee969e1d83",
+        "junit_telemetry_sha256": "c2ad771aec21a384bf2c56e9649f851e14c6534e5d6e1f8c82522f73daf5dc8b"
+      },
+      {
+        "name": "repo-backed-unit-ops",
+        "exit_code": 0,
+        "seconds": 12.35,
+        "coverage_sha256": "7415b216254c4757f7b8a1686967c7539bd1bfab6291167ee7e48668ae49beed",
+        "junit_telemetry_sha256": "2b042cb2ad25fd7ebccbd2f0f7bfade6132b01e24518959bbb9bb36d95aa8b51"
+      },
+      {
+        "name": "unit-scripts-tooling-passport",
+        "exit_code": 0,
+        "seconds": 14.56,
+        "coverage_sha256": "d4dfe447bb15275bbcfe5113d3e3aeeffc6c7bb6da62515ff47bb70af858cb42",
+        "junit_telemetry_sha256": "79dba0951eb2facbabb584ac715f824998a81afd0eb51de97c853196735e1799"
+      },
+      {
+        "name": "unit-scripts-tooling-debt-governance",
+        "exit_code": 0,
+        "seconds": 43.85,
+        "coverage_sha256": "ecae818deb2a03d535e67a7f3e06b84396c9f59b7e90eebc3e4dc6ff862ddd77",
+        "junit_telemetry_sha256": "21cd74347ab36dee1578a29f3d5c19ae32c2478d2fe694d8be1063fc7cc9c11d"
+      },
+      {
+        "name": "unit-scripts-tooling-other",
+        "exit_code": 0,
+        "seconds": 565.19,
+        "coverage_sha256": "88b6646291878ba1fa4367176d89d92ec434c8a0e843b80f68fbabad26c59804",
+        "junit_telemetry_sha256": "77787fdd6d1764e3a99f580217feddf72b28341a061ba0f5c51041fe6dd00b18"
+      },
+      {
+        "name": "unit-filesystem-contracts",
+        "exit_code": 0,
+        "seconds": 146.18,
+        "coverage_sha256": "753b339ac7a9bcd87373f73f8e6a76b0ca9453000177fbc23491a5872b20fdb0",
+        "junit_telemetry_sha256": "c9605359601b6bc009225eb41aaa0514b4f7df4bea7cae1453933e054ffb9f6d"
+      },
+      {
+        "name": "unit-subprocess-backed",
+        "exit_code": 0,
+        "seconds": 53.45,
+        "coverage_sha256": "fbfa1a7c3b503d6f1bff8a20285a834f457b9d815f81aa742efdcb6faa3b2599",
+        "junit_telemetry_sha256": "a70902c825ae9a4f6826a8efc537f2a7b900666845bc97435b51ae817b12bf06"
+      },
+      {
+        "name": "unit-domain",
+        "exit_code": 0,
+        "seconds": 120.79,
+        "coverage_sha256": "e374a479f69a27a2cd91b325ac0282a82422fad0ce449bb224b9f40884612013",
+        "junit_telemetry_sha256": "31b53586f099582c6a4d7c485dd67ae75c748220c64ce09ce3374a22abeed672"
+      },
+      {
+        "name": "unit-application",
+        "exit_code": 0,
+        "seconds": 100.22,
+        "coverage_sha256": "5893e94f9e6947593d1a92bc82390a222b762237e78c23c2c5a91dd1b86b3945",
+        "junit_telemetry_sha256": "0d91e286ecca34e0012735ce11a1ac2a9f27f06e8dab396e42d09562805efd35"
+      },
+      {
+        "name": "unit-infrastructure",
+        "exit_code": 0,
+        "seconds": 138.96,
+        "coverage_sha256": "db53fc1c8366ccf5d1a138d7c076a6740b35630a10fe2eb3a077057586daa81c",
+        "junit_telemetry_sha256": "50f3e944cece24abd21c209dd2efac59cb34de20b6f8682b56a795064c0992ce"
+      },
+      {
+        "name": "unit-other",
+        "exit_code": 0,
+        "seconds": 200.13,
+        "coverage_sha256": "28f6a65efbf73b68248020abb137508ea0541fd8ae32b22b421856f83171765a",
+        "junit_telemetry_sha256": "bd2851a975c8666ecfe17a4f10c8565337a50dc3329e956283d71c6109c5eb7e"
+      },
+      {
+        "name": "integration",
+        "exit_code": 0,
+        "seconds": 411.21,
+        "coverage_sha256": "0d9c95ec5173735fbde7f8aaf50f93c39af8a754764972840fd81774c49a7d22",
+        "junit_telemetry_sha256": "0e28e141c08f69ad6be75e8940a0042cffbd46014ce94a0b085de7e25368a96f"
+      },
+      {
+        "name": "security",
+        "exit_code": 0,
+        "seconds": 28.49,
+        "coverage_sha256": "515ca4d3cbe1b62410f62ee0a76f040ac189ccff802ee0b1c173b769d4d9dcb0",
+        "junit_telemetry_sha256": "997041bfc821bf21a070ef0fa2cc43a5daba10164849b8c1dfcea94c9e03fc0b"
+      },
+      {
+        "name": "serial",
+        "exit_code": 0,
+        "seconds": 128.87,
+        "coverage_sha256": "4b85c5c7b85aecf61ef4f92315e1f947cd736735e4e349568d25344c50add5c1",
+        "junit_telemetry_sha256": "e46f866b12e292eed5b592d75f73efea82bdd06dfa5c433ac347e16be781da36"
+      }
+    ]
   }
 }
