@@ -44,6 +44,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($DryRun -and -not [string]::IsNullOrWhiteSpace($env:BIOETL_MCP_SHARED_API_KEY)) {
+    throw 'DryRun is forbidden when BIOETL_MCP_SHARED_API_KEY is set.'
+}
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
 Set-Location $Root
 

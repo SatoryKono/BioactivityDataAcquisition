@@ -85,14 +85,13 @@ Catalog SSOT: `scripts/ops/runtime/mcp/shared-servers.json` (`daily: false` = op
 - Default settle ≈25s host / 45s docker-backed; retries **never** double-bind (kill tree + wait free, or accept already-ready).
 - Idempotent re-run: already-ready servers report `already_up` and exit 0 when all selected are healthy.
 
-### Authenticated pilot: blocked pending RF-001
+### Authenticated pilot: implementation incomplete
 
-Do not run the RF-000 authenticated pilot until #13493 is accepted and the
-launcher and active watchdog path have been fixed and verified. The current
+Do not run the RF-000 authenticated pilot until the launcher and active watchdog
+path have been fixed and verified. The current
 Windows launcher sends no API key in its `/ping` probe, does not verify the
-listener's owner, and may follow redirects. With `BIOETL_MCP_SHARED_API_KEY`
-set, `-DryRun` prints the proxy command containing the key: never use that
-combination. HTTP 401/403 can cause the health script to report a live listener
+listener's owner, and may follow redirects. The launcher rejects `-DryRun` when
+`BIOETL_MCP_SHARED_API_KEY` is set. HTTP 401/403 can cause the health script to report a live listener
 as down and the watchdog to request recovery. Watchdog activity on the owner's
 Windows host is not established by this repository inspection.
 
