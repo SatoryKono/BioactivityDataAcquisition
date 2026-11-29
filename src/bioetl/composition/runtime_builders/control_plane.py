@@ -16,6 +16,9 @@ from bioetl.composition.runtime_builders._run_manifest_context_updates import (
     extract_optional_updates_from_refs,
     iter_optional_control_plane_updates_from_mapping,
 )
+from bioetl.composition.runtime_builders._run_manifest_creation_support_helpers import (
+    build_manifest_source_refs,
+)
 from bioetl.composition.runtime_builders.effective_config_artifact_builder import (
     create_and_persist_effective_config_artifact,
 )
@@ -111,12 +114,24 @@ def create_run_manifest_with_effective_config(
     publication_context = resolve_manifest_publication_context(ctx=ctx, inputs=inputs)
     provider = publication_context.provider
     entity = publication_context.entity
-    _preflight_pipeline_input_snapshots(
-        ctx=ctx,
-        inputs=inputs,
-        provider=provider,
-        entity=entity,
-    )
+    if getattr(inputs, "replay_parent", None) is not None:
+        source_refs = build_manifest_source_refs(
+            ctx=ctx,
+            inputs=inputs,
+            provider=provider,
+            entity=entity,
+            required_persistence_profile=(
+                publication_context.reproducibility_context.required_persistence_profile
+            ),
+        )
+        inputs = replace(inputs, preflight_source_refs=source_refs)
+    else:
+        _preflight_pipeline_input_snapshots(
+            ctx=ctx,
+            inputs=inputs,
+            provider=provider,
+            entity=entity,
+        )
     provenance = build_run_manifest_provenance_bundle(
         create_and_persist_effective_config_artifact(
             **build_effective_config_artifact_kwargs(

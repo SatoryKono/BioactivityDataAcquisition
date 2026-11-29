@@ -181,6 +181,8 @@ def _require_cached_bronze_snapshots(
     inputs: RunnerInputs,
     manifest_context: ResolvedManifestPublicationContext,
 ) -> None:
+    if getattr(inputs, "preflight_source_refs", None) is not None:
+        return
     resolve_cached_bronze_input_snapshot_refs(
         cached_bronze=inputs.cached_bronze,
         settings=inputs.settings,
