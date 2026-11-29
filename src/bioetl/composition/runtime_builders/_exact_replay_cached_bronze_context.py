@@ -45,6 +45,17 @@ def resolve_replay_parent_manifest(
                 "Exact replay parent manifest could not be loaded for "
                 f"manifest_id '{replay_of_manifest_id}'"
             )
+        if replay_of_run_id is not None:
+            try:
+                requested_run_id = UUID(replay_of_run_id)
+            except ValueError as exc:
+                raise RuntimeError(
+                    "Exact replay parent run_id must be a valid UUID"
+                ) from exc
+            if requested_run_id != manifest.run_id:
+                raise RuntimeError(
+                    "Exact replay parent run_id and manifest_id refer to different runs"
+                )
         return manifest
 
     if replay_of_run_id is None:
@@ -73,6 +84,7 @@ def resolve_exact_replay_cached_bronze_context(
     ctx: PipelineRunContext,
     settings: Settings,
     cached_bronze: CachedBronzeContext,
+    parent_manifest: RunManifest | None = None,
 ) -> CachedBronzeContext:
     """Resolve cached Bronze replay context from parent run evidence when needed."""
     if not bool(getattr(ctx, "exact_replay", False)):
@@ -80,7 +92,9 @@ def resolve_exact_replay_cached_bronze_context(
     if bool(getattr(cached_bronze, "enabled", False)):
         return cached_bronze
 
-    parent_manifest = resolve_replay_parent_manifest(ctx=ctx, settings=settings)
+    parent_manifest = parent_manifest or resolve_replay_parent_manifest(
+        ctx=ctx, settings=settings
+    )
     provider = str(parent_manifest.provider).strip()
     entity = str(parent_manifest.entity).strip()
     if parent_manifest.pipeline_name != ctx.pipeline_name:
