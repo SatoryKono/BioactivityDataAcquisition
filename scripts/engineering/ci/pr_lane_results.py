@@ -2743,6 +2743,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         MCP_SETUP_COPILOT_CODEX_TEST,
         "tests/unit/scripts/test_ensure_mcp.py",
     ),
+    "scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1": (
+        MCP_SETUP_COPILOT_CODEX_TEST,
+        "tests/unit/scripts/test_ensure_mcp.py",
+    ),
 }
 
 FAST_GOVERNANCE = "fast-governance"
