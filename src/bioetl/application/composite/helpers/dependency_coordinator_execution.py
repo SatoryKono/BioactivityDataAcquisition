@@ -20,6 +20,7 @@ from bioetl.application.runtime_timestamps import (
 )
 from bioetl.domain.composite import DependencyConfig
 from bioetl.domain.composite.result import DependencyResult
+from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
 from bioetl.domain.ports import ClockPort, ExecutionMetricsRunnerPort, LoggerPort
 
 __all__ = [
@@ -96,6 +97,8 @@ async def run_single_dependency(
             keys=keys,
             runner_factory=runner_factory,
         )
+    except PipelineShutdownError:
+        raise
     except TimeoutError:
         completed_at, duration_seconds = derive_completion_timestamp(
             started_at=started_at,
