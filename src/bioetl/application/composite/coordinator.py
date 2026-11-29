@@ -90,6 +90,33 @@ def _confirmed_enricher_shutdown(
     return confirmed
 
 
+async def _drain_enrichers_after_shutdown(
+    tasks: list[asyncio.Task[EnrichmentResult]],
+    started_tasks: set[asyncio.Task[object]],
+    shutdown: ShutdownSignal,
+    exc: PipelineShutdownError,
+) -> None:
+    """Drain active runners and preserve any unconfirmed failure."""
+    if exc.reason in (ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM):
+        shutdown.request(reason=exc.reason)
+    if not shutdown.is_requested:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        return
+    outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+    confirmed = _confirmed_enricher_shutdown(
+        [
+            outcome
+            for task, outcome in zip(tasks, outcomes, strict=True)
+            if task in started_tasks
+        ],
+        shutdown.reason,
+    )
+    if confirmed is not None and confirmed is not exc:
+        raise confirmed from exc
+
+
 class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
     """Coordinates parallel enrichment pipeline execution."""
 
@@ -177,27 +204,9 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
             try:
                 results = await asyncio.gather(*tasks)
             except PipelineShutdownError as exc:
-                if exc.reason in (
-                    ShutdownReason.SIGNAL_SIGINT,
-                    ShutdownReason.SIGNAL_SIGTERM,
-                ):
-                    shutdown.request(reason=exc.reason)
-                if not shutdown.is_requested:
-                    for task in tasks:
-                        task.cancel()
-                    await asyncio.gather(*tasks, return_exceptions=True)
-                    raise
-                outcomes = await asyncio.gather(*tasks, return_exceptions=True)
-                confirmed = _confirmed_enricher_shutdown(
-                    [
-                        outcome
-                        for task, outcome in zip(tasks, outcomes, strict=True)
-                        if task in started_tasks
-                    ],
-                    shutdown.reason,
+                await _drain_enrichers_after_shutdown(
+                    tasks, started_tasks, shutdown, exc
                 )
-                if confirmed is not None and confirmed is not exc:
-                    raise confirmed from exc
                 raise
             if shutdown.is_requested:
                 raise PipelineShutdownError(reason=shutdown.reason)
