@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T19:55:34.332627+00:00",
+  "generated_at": "2026-11-29T20:14:00.737139+00:00",
   "summary": {
     "total_scripts": 781,
     "status_counts": {
@@ -1614,7 +1614,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 1998,
+          "line": 2012,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.native_session import physical"
         },
@@ -4460,7 +4460,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 1635,
+          "line": 1703,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
         }
@@ -29111,7 +29111,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 183,
+          "line": 208,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
@@ -29394,13 +29394,13 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 183,
+          "line": 208,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 195,
+          "line": 220,
           "source_group": "scripts",
           "text": "$watchdog = Join-Path $runtime 'watchdog-shared.ps1'"
         }

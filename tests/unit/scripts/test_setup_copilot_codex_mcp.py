@@ -1114,11 +1114,59 @@ def test_protected_shared_staging_and_exact_local_parity(
 
     qodo_path = stage / ".qodo/mcp.json"
     qodo = json.loads(qodo_path.read_text(encoding="utf-8"))
+    qodo_path.write_text(json.dumps(qodo, sort_keys=True), encoding="utf-8")
+    assert setup_mcp.main([*stage_args, *auth_args, "--check-local"]) == 0
+
+    qodo_path.write_text(json.dumps({**qodo, "unmanaged": True}), encoding="utf-8")
+    capsys.readouterr()
+    assert setup_mcp.main([*stage_args, *auth_args, "--check-local"]) == 1
+    drift = capsys.readouterr().out
+    assert ".qodo/mcp.json; top_level_drift" in drift
+    assert "new or empty --root" in drift
+    assert (
+        "--shared-auth-server, --native-pilot-alias (if supplied), --profile" in drift
+    )
+    assert "--transport-mode. Then re-run --check-local" in drift
+
+    ordinary_qodo_path = workspace / ".qodo/mcp.json"
+    ordinary_qodo = json.loads(ordinary_qodo_path.read_text(encoding="utf-8"))
+    ordinary_qodo_path.write_text(
+        json.dumps({**ordinary_qodo, "unmanaged": True}), encoding="utf-8"
+    )
+    assert (
+        setup_mcp.main(["--root", str(workspace), *projection_args, "--check-local"])
+        == 0
+    )
+
     qodo["mcpServers"]["filesystem"].pop("headers")
     qodo_path.write_text(json.dumps(qodo), encoding="utf-8")
     capsys.readouterr()
     assert setup_mcp.main([*stage_args, *auth_args, "--check-local"]) == 1
     assert ".qodo/mcp.json; server_drift=['filesystem']" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("key", "value", "label"),
+    [("profile", [], "profile"), ("transport_mode", {}, "transport")],
+)
+@pytest.mark.parametrize("protected", [False, True])
+def test_local_check_reports_invalid_persisted_selection_types(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    key: str,
+    value: list | dict,
+    label: str,
+    protected: bool,
+) -> None:
+    state = tmp_path / ".codex" / "mcp-profile.json"
+    state.parent.mkdir()
+    state.write_text(json.dumps({key: value}), encoding="utf-8")
+    auth = ["--shared-auth-server", "filesystem"] if protected else []
+
+    with pytest.raises(SystemExit, match="2"):
+        setup_mcp.main(["--root", str(tmp_path), "--check-local", *auth])
+
+    assert f"Invalid persisted MCP {label}:" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -1388,6 +1436,14 @@ def test_protected_shared_staging_preserves_native_binding_with_alias(
         assert "X-API-Key" in editor["filesystem"]["headers"]
 
     assert setup_mcp.main([*args, "--check-local"]) == 0
+    numeric_alias = {**codex[alias], "enabled": 0}
+    candidate.write_text(
+        json.dumps({"mcpServers": {**codex, alias: numeric_alias}}), encoding="utf-8"
+    )
+    capsys.readouterr()
+    assert setup_mcp.main([*args, "--check-local"]) == 1
+    assert f"server_drift=['{alias}']" in capsys.readouterr().out
+    candidate.write_text(raw, encoding="utf-8")
     native_config.write_text(
         native_toml.replace(
             'disabled_tools = ["write_file"]', 'disabled_tools = ["read_text_file"]'
@@ -1435,6 +1491,18 @@ def test_native_pilot_alias_rejects_reserved_names(
     [
         (
             "[mcp_servers.unrelated]\nenabled = false\n",
+            "Cannot verify the active Codex route policy",
+        ),
+        (
+            '[mcp_servers.filesystem]\ncommand = "  "\n',
+            "Cannot verify the active Codex route policy",
+        ),
+        (
+            '[mcp_servers.filesystem]\nurl = "https://localhost/mcp"\n',
+            "Cannot verify the active Codex route policy",
+        ),
+        (
+            '[mcp_servers.filesystem]\ncommand = "local-owner"\nurl = "https://localhost/mcp"\n',
             "Cannot verify the active Codex route policy",
         ),
         (

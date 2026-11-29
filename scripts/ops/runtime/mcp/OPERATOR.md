@@ -148,7 +148,7 @@ Prepare the pinned proxy in an owner-controlled local cache before loading
 the temporary key. Install without package scripts or the temporary key,
 and verify the registry integrity. Pass the qualified private cache with
 `-PilotProxyCache`. The launcher checks access, path ancestry and the Node.js
-signature, then invokes the pinned entry directly.
+signature, then invokes the pinned entry directly with tunnelling disabled.
 
 Before proceeding, verify the listener belongs to the launched process or its
 expected proxy before sending any key, and prohibit redirects for authenticated

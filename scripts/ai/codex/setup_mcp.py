@@ -1535,13 +1535,16 @@ def _run_local_check_mode(
             "--check-local cannot be combined with --qodo-only or "
             "--persist-local-profile"
         )
-    profile, transport_mode = _resolve_local_check_selection(
-        output_root,
-        profile=args.profile,
-        transport_mode=args.transport_mode,
-        profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
-        transport_explicit=_cli_option_was_provided(raw_argv, "--transport-mode"),
-    )
+    try:
+        profile, transport_mode = _resolve_local_check_selection(
+            output_root,
+            profile=args.profile,
+            transport_mode=args.transport_mode,
+            profile_explicit=_cli_option_was_provided(raw_argv, "--profile"),
+            transport_explicit=_cli_option_was_provided(raw_argv, "--transport-mode"),
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
     return _check_local_profile_projections(
         output_root,
         workspace_root,
@@ -1661,15 +1664,14 @@ def _resolve_local_check_selection(
         if transport_explicit
         else payload.get("transport_mode", transport_mode)
     )
-    if resolved_profile not in MCP_PROFILES:
-        raise ValueError(
-            f"Invalid persisted MCP profile {resolved_profile!r}: {state_path}"
-        )
-    if resolved_transport not in TRANSPORT_MODES:
-        raise ValueError(
-            f"Invalid persisted MCP transport {resolved_transport!r}: {state_path}"
-        )
-    return str(resolved_profile), str(resolved_transport)
+    if not isinstance(resolved_profile, str) or resolved_profile not in MCP_PROFILES:
+        raise ValueError(f"Invalid persisted MCP profile: {state_path}")
+    if (
+        not isinstance(resolved_transport, str)
+        or resolved_transport not in TRANSPORT_MODES
+    ):
+        raise ValueError(f"Invalid persisted MCP transport: {state_path}")
+    return resolved_profile, resolved_transport
 
 
 def _render_portable_mcp_payload(workspace_root: Path) -> dict[str, Any]:
@@ -1882,6 +1884,7 @@ def _local_surface_mismatch(
     expected: dict[str, Any],
     gemini: bool = False,
     managed_names: set[str] | None = None,
+    protected: bool = False,
 ) -> str | None:
     """Return a bounded membership/transport delta for one local surface."""
     compared_actual = actual
@@ -1904,7 +1907,13 @@ def _local_surface_mismatch(
     server_drift = sorted(
         name
         for name in shared_names
-        if compared_actual[name] != expected[name] and name not in transport_drift
+        if name not in transport_drift
+        and (
+            json.dumps(compared_actual[name], sort_keys=True)
+            != json.dumps(expected[name], sort_keys=True)
+            if protected
+            else compared_actual[name] != expected[name]
+        )
     )
     if not (missing or extra or transport_drift or server_drift):
         return None
@@ -1926,6 +1935,7 @@ def _read_local_server_mapping(
     *,
     relative: Path,
     key: str,
+    protected: bool = False,
 ) -> tuple[dict[str, Any] | None, str | None]:
     """Load one local JSON projection without exposing its values on failure."""
     if not path.is_file():
@@ -1936,6 +1946,8 @@ def _read_local_server_mapping(
         return None, f"invalid_json: {relative.as_posix()}"
     if not isinstance(payload, dict) or not isinstance(payload.get(key), dict):
         return None, f"invalid_mapping: {relative.as_posix()} key={key}"
+    if protected and payload.keys() != {key}:
+        return None, f"stale: {relative.as_posix()}; top_level_drift"
     return payload[key], None
 
 
@@ -1957,6 +1969,7 @@ def _check_local_surfaces(
             path,
             relative=relative,
             key=key,
+            protected=protected,
         )
         if load_error is not None:
             mismatches.append(load_error)
@@ -1967,6 +1980,7 @@ def _check_local_surfaces(
             relative=relative,
             actual=actual,
             expected=expected,
+            protected=protected,
         )
         if mismatch is not None:
             mismatches.append(mismatch)
@@ -2001,11 +2015,15 @@ def _native_pilot_user_policy(
     try:
         content = physical(codex_home / "config.toml").read_text(encoding="utf-8")
         existing = tomllib.loads(content).get("mcp_servers", {})
-        if not isinstance(existing, dict) or server not in existing:
-            raise ValueError("Missing active native route")
-        policies = _retained_codex_policies(
-            content, {server: existing[server]}, managed_names
-        )
+        source = existing.get(server) if isinstance(existing, dict) else None
+        if (
+            not isinstance(source, dict)
+            or "url" in source
+            or not isinstance(command := source.get("command"), str)
+            or not command.strip()
+        ):
+            raise ValueError("Missing active native stdio route")
+        policies = _retained_codex_policies(content, {server: source}, managed_names)
     except (OSError, TypeError, ValueError):
         raise ValueError(
             "Cannot verify the active Codex route policy for pilot alias"
@@ -2192,6 +2210,7 @@ def _run_protected_projection_mode(
         transport_mode=transport_mode,
         mismatches=mismatches,
         checked=checked,
+        protected=True,
     )
 
 
@@ -2228,6 +2247,7 @@ def _report_local_profile_result(
     transport_mode: str,
     mismatches: list[str],
     checked: list[Path],
+    protected: bool = False,
 ) -> int:
     selection = f"{profile}/{transport_mode}"
     if not mismatches:
@@ -2241,10 +2261,17 @@ def _report_local_profile_result(
     )
     for item in mismatches[:12]:
         print(f"  - {item}")
-    print(
-        "Recovery: re-run setup_mcp.py with the persisted --profile and "
-        "--transport-mode, then restart clients that cache MCP configuration"
-    )
+    if protected:
+        print(
+            "Recovery: stage into a new or empty --root with the same --workspace-root, "
+            "--shared-auth-server, --native-pilot-alias (if supplied), --profile and "
+            "--transport-mode. Then re-run --check-local against that stage."
+        )
+    else:
+        print(
+            "Recovery: re-run setup_mcp.py with the persisted --profile and "
+            "--transport-mode, then restart clients that cache MCP configuration"
+        )
     return 1
 
 

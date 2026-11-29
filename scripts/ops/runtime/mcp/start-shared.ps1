@@ -376,7 +376,7 @@ foreach ($name in $selected) {
     } else { 300000 }
     $proxyFlags = "--host $BindHost --port $port --server stream --connectionTimeout $connectionTimeoutMs --requestTimeout $requestTimeoutMs"
     if ($AuthenticatedPilot) {
-        $launchArgs = "`"$pilotProxy`" --apiKey=$apiKey $proxyFlags -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
+        $launchArgs = "`"$pilotProxy`" --apiKey=$apiKey --tunnel=false $proxyFlags -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$wrapper`""
     } elseif ([string]$entry.launch_mode -eq 'windows_docker_streaming') {
         $launchArgs = "/d /c docker mcp gateway run --servers $name --transport streaming --host $BindHost --port $port --allow-unauthenticated"
     } elseif ([string]$entry.launch_mode -eq 'windows_npx_streaming') {
@@ -456,9 +456,9 @@ foreach ($name in $selected) {
         try {
             if ($AuthenticatedPilot) {
                 Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
-                # Omit external Node startup hooks and alternate module paths
+                # Omit Node startup overrides and inherited tunnel settings
                 # from the keyed child process environment.
-                foreach ($variable in 'NODE_OPTIONS', 'NODE_PATH') {
+                foreach ($variable in 'NODE_OPTIONS', 'NODE_PATH', 'MCP_PROXY_TUNNEL') {
                     $nodeEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable, 'Process')
                     [Environment]::SetEnvironmentVariable($variable, $null, 'Process')
                 }

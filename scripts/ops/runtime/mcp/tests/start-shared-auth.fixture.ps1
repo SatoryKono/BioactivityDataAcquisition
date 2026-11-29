@@ -84,6 +84,30 @@ function Assert-Equal($Actual, $Expected, [string]$Case) {
     if ($Actual -ne $Expected) { throw "$Case expected $Expected, got $Actual" }
 }
 
+function Assert-PilotLaunchArgsFixture([System.Management.Automation.Language.ScriptBlockAst]$LauncherAst) {
+    $selection = $LauncherAst.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.IfStatementAst] -and
+            $node.Clauses[0].Item1.Extent.Text -eq '$AuthenticatedPilot' -and
+            $node.Clauses[0].Item2.Extent.Text -match '\$launchArgs\s*='
+    }, $true)
+    $configure = [scriptblock]::Create($selection.Extent.Text)
+    $pilotProxy = 'fixture-proxy.mjs'
+    $apiKey = 'fixture_allow'
+    $proxyFlags = '--host 127.0.0.1 --port 12345'
+    $wrapper = 'fixture-wrapper.ps1'
+    $entry = @{ launch_mode = 'fixture' }
+    $npmCache = 'fixture-cache'
+    $proxyPkg = 'mcp-proxy@6.5.4'
+
+    $AuthenticatedPilot = $true
+    . $configure
+    Assert-Equal ($launchArgs -match '\s--tunnel=false\s') $true 'authenticated pilot disables the tunnel explicitly'
+    $AuthenticatedPilot = $false
+    . $configure
+    Assert-Equal ($launchArgs -match '\s--tunnel') $false 'no-key launch leaves tunnel settings unchanged'
+}
+
 function Assert-PrivateCacheFixture([string]$ScratchRoot) {
     $cache = [IO.Directory]::CreateDirectory((Join-Path $ScratchRoot 'private-cache'))
     $trusted = Get-McpPilotTrustedSids
@@ -122,6 +146,8 @@ $ports = @()
 $foreignProcess = $null
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('bioetl-auth-fixture-' + [guid]::NewGuid())
 try {
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$null, [ref]$null)
+    Assert-PilotLaunchArgsFixture -LauncherAst $ast
     Assert-PrivateCacheFixture -ScratchRoot $scratch
     $owned = Get-Process -Id $PID
     $auth = [BioETLAuthFixture]::new(401, 0)
@@ -143,7 +169,6 @@ try {
     Assert-Equal $redirectTarget.Requests 0 'redirect destination was never contacted'
 
     # Extract the production no-key probe without launching a catalog server.
-    $ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$null, [ref]$null)
     $ping = $ast.Find({
         param($node)
         $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-McpPing'
