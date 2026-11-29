@@ -46,6 +46,7 @@ from bioetl.domain.exceptions import (
     StorageError,
 )
 from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
     PipelineShutdownError,
     ShutdownReason,
 )
@@ -68,6 +69,25 @@ _ENRICHER_EXECUTION_ERRORS = (
 )
 
 __all__ = ["EnrichmentCoordinatorService"]
+
+
+def _confirmed_enricher_shutdown(
+    outcomes: Sequence[EnrichmentResult | BaseException],
+    reason: ShutdownReason,
+) -> CheckpointedShutdownError | None:
+    """Preserve failures from any runner that started before shutdown."""
+    confirmed = None
+    for outcome in outcomes:
+        if isinstance(outcome, CheckpointedShutdownError):
+            confirmed = confirmed or outcome
+        elif isinstance(outcome, BaseException):
+            raise outcome
+        elif not outcome.is_success:
+            raise PipelineShutdownError(
+                f"{outcome.enricher_name}: {outcome.error_message or outcome.status}",
+                reason=reason,
+            )
+    return confirmed
 
 
 class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
@@ -124,12 +144,16 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
             skipped, failed, partial, and successful outcomes.
         """
         shutdown = ShutdownSignal()
+        started_tasks: set[asyncio.Task[object]] = set()
 
         def start_runner(
             pipeline: str, runner_keys: pl.DataFrame
         ) -> ExecutionMetricsRunnerPort:
             if shutdown.is_requested:
                 raise PipelineShutdownError(reason=shutdown.reason)
+            task = asyncio.current_task()
+            if task is not None:
+                started_tasks.add(task)
             return runner_factory(pipeline, runner_keys)
 
         with shutdown_handlers(shutdown):
@@ -161,7 +185,19 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
                 if not shutdown.is_requested:
                     for task in tasks:
                         task.cancel()
-                await asyncio.gather(*tasks, return_exceptions=True)
+                    await asyncio.gather(*tasks, return_exceptions=True)
+                    raise
+                outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+                confirmed = _confirmed_enricher_shutdown(
+                    [
+                        outcome
+                        for task, outcome in zip(tasks, outcomes, strict=True)
+                        if task in started_tasks
+                    ],
+                    shutdown.reason,
+                )
+                if confirmed is not None and confirmed is not exc:
+                    raise confirmed from exc
                 raise
             if shutdown.is_requested:
                 raise PipelineShutdownError(reason=shutdown.reason)

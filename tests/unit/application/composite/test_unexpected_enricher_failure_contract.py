@@ -45,25 +45,44 @@ async def test_shutdown_propagates_from_public_run_enrichers(required):
 
 
 @pytest.mark.asyncio
-async def test_signal_drains_active_enricher_and_does_not_start_waiting_enricher():
+@pytest.mark.parametrize(
+    ("outcome", "simultaneous"),
+    [
+        ("checkpointed", False),
+        ("lock-lost", False),
+        ("provider-error", False),
+        ("lock-lost", True),
+    ],
+)
+async def test_signal_drains_active_enricher_and_does_not_start_waiting_enricher(
+    outcome,
+    simultaneous,
+):
     active = asyncio.Event()
     notified = asyncio.Event()
     finish = asyncio.Event()
     first = Mock()
     second = Mock()
     error = CheckpointedShutdownError(reason=ShutdownReason.SIGNAL_SIGINT)
+    lock_lost = PipelineShutdownError("lock lost", reason=ShutdownReason.LOCK_LOST)
 
     async def first_run() -> None:
         await active.wait()
         handler = signal.getsignal(signal.SIGINT)
         assert callable(handler)
         handler(signal.SIGINT, None)
+        if simultaneous:
+            finish.set()
         notified.set()
         raise error
 
     async def second_run() -> None:
         active.set()
         await finish.wait()
+        if outcome == "lock-lost":
+            raise lock_lost
+        if outcome == "provider-error":
+            raise RuntimeError("provider write failed")
         raise CheckpointedShutdownError(reason=ShutdownReason.SIGNAL_SIGINT)
 
     first.run = AsyncMock(side_effect=first_run)
@@ -98,14 +117,21 @@ async def test_signal_drains_active_enricher_and_does_not_start_waiting_enricher
     )
     try:
         await asyncio.wait_for(notified.wait(), timeout=2)
-        with pytest.raises(TimeoutError):
-            await asyncio.wait_for(asyncio.shield(run), timeout=0.05)
+        if not simultaneous:
+            with pytest.raises(TimeoutError):
+                await asyncio.wait_for(asyncio.shield(run), timeout=0.05)
     finally:
         finish.set()
 
-    with pytest.raises(CheckpointedShutdownError) as caught:
+    with pytest.raises(PipelineShutdownError) as caught:
         await asyncio.wait_for(run, timeout=2)
-    assert caught.value is error
+    if outcome == "checkpointed":
+        assert caught.value is error
+    elif outcome == "lock-lost":
+        assert caught.value is lock_lost
+    else:
+        assert type(caught.value) is PipelineShutdownError
+        assert "provider write failed" in str(caught.value)
     assert factory.call_count == 2
 
 
