@@ -118,12 +118,19 @@ def _bind_resolved_cached_bronze_context[T](
     """Propagate resolved cached Bronze replay context back into the run context."""
     current = getattr(ctx, "cached_bronze", None)
     resolved = inputs.cached_bronze
-    if current == resolved:
+    parent = getattr(inputs, "replay_parent", None)
+    if current == resolved and parent is None:
         return ctx
+    updates: dict[str, object] = {"cached_bronze": resolved}
+    if parent is not None:
+        updates.update(
+            replay_of_run_id=str(parent.run_id),
+            replay_of_manifest_id=parent.manifest_id,
+        )
     if is_dataclass(ctx):
-        return cast("T", replace(cast(Any, ctx), cached_bronze=resolved))  # Any:
+        return cast("T", replace(cast(Any, ctx), **updates))  # Any:
     payload = dict(vars(ctx))
-    payload["cached_bronze"] = resolved
+    payload.update(updates)
     return cast("T", SimpleNamespace(**payload))
 
 
