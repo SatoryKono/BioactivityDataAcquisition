@@ -1,5 +1,7 @@
 """Admission of the shipped IUPHAR profile at the three target writer entry points."""
 
+from __future__ import annotations
+
 from pathlib import Path
 from shutil import copytree
 from types import SimpleNamespace

@@ -33,14 +33,14 @@
 *.zip binary
 *.zst binary
 
-# Preserve the approved hashes across Windows, Linux and Docker checkouts.
-configs/reference/iuphar/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
-
 # Jupyter notebooks
 *.ipynb text eol=lf
 
 # VCR cassettes
 *.json text eol=lf
+
+# Preserve the approved hashes across Windows, Linux and Docker checkouts.
+configs/reference/iuphar/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 
 # VCR cassettes and metadata sidecars live in git. GitHub LFS quota is
 # exhausted and will not be increased; pointer files would make replay CI
