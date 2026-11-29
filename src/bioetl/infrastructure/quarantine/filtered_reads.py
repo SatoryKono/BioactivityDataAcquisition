@@ -9,7 +9,6 @@ import pyarrow as pa
 import pyarrow.dataset as ds
 from deltalake import DeltaTable
 from deltalake.exceptions import TableNotFoundError
-from pyarrow.parquet import filters_to_expression
 
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.quarantine.filtered_manifest_support import (
@@ -28,7 +27,6 @@ from bioetl.infrastructure.quarantine.filtered_read_support import (
     _row_matches_time_bounds,
     _single_filter_value,
 )
-from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 
 __all__ = [
     "_build_reason_field_signature",
@@ -78,12 +76,12 @@ def _load_scoped_pyarrow_table(
         if "string_view" not in str(exc):
             raise
         # Delta deletes can rewrite old files with a different Arrow string type.
-        # Apply the logical Delta schema before filtering mixed physical files.
-        dataset = dt.to_pyarrow_dataset(
-            partitions=partitions, schema=delta_schema_to_pyarrow(dt.schema())
+        # Read with Delta's native engine to reconcile those files before filtering.
+        return dt.to_pyarrow_table(
+            filters=[*(filters or []), pipeline_filter],
+            columns=columns,
+            engine="datafusion",
         )
-        predicate = filters_to_expression([*(filters or []), pipeline_filter])
-        return dataset.to_table(columns=columns, filter=predicate)
 
 
 def _time_filter_expression(
