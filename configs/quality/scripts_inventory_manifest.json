@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T10:27:38.095728+00:00",
+  "generated_at": "2026-11-29T11:19:48.964108+00:00",
   "summary": {
     "total_scripts": 780,
     "status_counts": {
@@ -14,7 +14,7 @@
       "ci": 73,
       "docs": 312,
       "other": 22,
-      "scripts": 675,
+      "scripts": 676,
       "skills": 13,
       "tests": 599
     }
@@ -28338,7 +28338,7 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 5,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
@@ -28363,6 +28363,12 @@
           "line": 402,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\docker\\apply-docker-stable-mcp.ps1 -Profile shared -TransportMode shared -WithSharedMcp -SkipEnsureStable"
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 2746,
+          "source_group": "scripts",
+          "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
       ],
       "owner": "@bioetl-platform",
@@ -28446,7 +28452,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1",
-          "line": 81,
+          "line": 120,
           "source_group": "scripts",
           "text": "$cleanup = Join-Path $PSScriptRoot 'cleanup-mcp-orphans.ps1'"
         },
@@ -29165,7 +29171,7 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 14,
+      "reference_count": 15,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
@@ -29193,7 +29199,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1",
-          "line": 49,
+          "line": 88,
           "source_group": "scripts",
           "text": "Write-Warning \"start-shared.ps1 not found: $startShared\""
         },
@@ -29204,16 +29210,16 @@
           "text": ".\\scripts\\ops\\runtime\\mcp\\start-shared.ps1"
         },
         {
+          "path": "scripts/ops/runtime/mcp/OPERATOR.md",
+          "line": 47,
+          "source_group": "scripts",
+          "text": "On Windows, run `start-shared.ps1` for the same daily selection, `start-shared.ps1"
+        },
+        {
           "path": "scripts/ops/runtime/mcp/README.md",
           "line": 62,
           "source_group": "scripts",
           "text": "For Windows-native optional/heavy profiles, use `start-shared.ps1` and"
-        },
-        {
-          "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 80,
-          "source_group": "scripts",
-          "text": ".\\scripts\\ops\\runtime\\mcp\\start-shared.ps1 -Servers adr-analysis,deja,context7"
         }
       ]
     },
@@ -29222,7 +29228,7 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 16,
+      "reference_count": 15,
       "references": [
         {
           "path": "Makefile",
@@ -29308,7 +29314,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 138,
+          "line": 145,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
