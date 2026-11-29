@@ -296,6 +296,7 @@ class UnifiedQuarantineAdapter(UnifiedQuarantineFilteredMixin):
         older_than_days: int = 30,
         *,
         now: datetime,
+        dry_run: bool = False,
     ) -> int:
         """Purge old quarantine records.
 
@@ -308,7 +309,9 @@ class UnifiedQuarantineAdapter(UnifiedQuarantineFilteredMixin):
         Returns:
             Count of deleted records.
         """
-        return purge_records(self.base_path, None, pipeline, older_than_days, now=now)
+        return purge_records(
+            self.base_path, None, pipeline, older_than_days, now=now, dry_run=dry_run
+        )
 
     def update_status(
         self, payload_hash: str, new_status: QuarantineRecordStatus

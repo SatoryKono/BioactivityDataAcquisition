@@ -238,6 +238,7 @@ class QuarantinePort(Protocol):
         older_than_days: int = 30,
         *,
         now: datetime,
+        dry_run: bool = False,
     ) -> int:
         """Purge old quarantine records.
 

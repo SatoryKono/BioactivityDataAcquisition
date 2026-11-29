@@ -82,6 +82,7 @@ def purge_records(
     older_than_days: int = 30,
     *,
     now: datetime,
+    dry_run: bool = False,
 ) -> int:
     """Purge old quarantine records, returns count of deleted records.
 
@@ -115,7 +116,7 @@ def purge_records(
     )
     count_before = len(arrow_table)
 
-    if count_before > 0:
+    if count_before > 0 and not dry_run:
         dt.delete(predicate)
 
     return count_before
