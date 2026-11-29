@@ -376,6 +376,18 @@ def universe_report_command(
             external_records=external_records,
         )
         payload = report.to_dict()
+        if require_universal_claim and not _has_required_universal_exact_replay_claim(
+            report
+        ):
+            raise click.ClickException(
+                "Authoritative historical replay universe claim is not satisfied."
+            )
+        if require_durable_evidence_coverage and not bool(
+            report.durable_evidence_coverage_claim.get("claimed", False)
+        ):
+            raise click.ClickException(
+                "Durable evidence coverage claim is not satisfied."
+            )
         if write_artifact:
             from bioetl.composition.control_plane_service_access import (
                 persist_historical_replay_universe_report,
@@ -386,16 +398,6 @@ def universe_report_command(
     except (OSError, TypeError, ValueError, json.JSONDecodeError) as exc:
         echo_error("Historical replay universe report failed", str(exc))
         raise click.exceptions.Exit(ExitCode.FAIL) from exc
-    if require_universal_claim and not _has_required_universal_exact_replay_claim(
-        report
-    ):
-        raise click.ClickException(
-            "Authoritative historical replay universe claim is not satisfied."
-        )
-    if require_durable_evidence_coverage and not bool(
-        report.durable_evidence_coverage_claim.get("claimed", False)
-    ):
-        raise click.ClickException("Durable evidence coverage claim is not satisfied.")
     _emit_payload(payload, output_format)
 
 
