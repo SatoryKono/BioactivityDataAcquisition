@@ -21,10 +21,10 @@ from .snapshot_loader import load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
     NORMALIZATION_VERSION,
-    OUTPUT_NAMES,
-    REQUIRED_ACCEPTANCE_CHECKS,
+    AcceptanceContract,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
+    acceptance_contract,
 )
 
 _ADAPTER_VERSIONS = (
@@ -86,11 +86,20 @@ def validate_acceptance_receipt(
         raise ValueError("acceptance belongs to a different IUPHAR snapshot")
     if document.get("reference_cases_accepted") is not True:
         raise ValueError("independent IUPHAR reference cases are not accepted")
-    versions = tuple(document.get(key) for key in _VERSION_KEYS)
-    if versions not in _ADMITTED_PROFILE_VERSIONS:
-        raise ValueError("acceptance versions differ from the executing adapter")
-    _executed_checks(document.get("checks"))
-    _bound_acceptance_outputs(document)
+    try:
+        versions = (
+            text(document, "normalization_version"),
+            text(document, "rules_version"),
+            text(document, "classification_schema_version"),
+            text(document, "matching_policy_version"),
+        )
+        contract = acceptance_contract(document["schema_version"], versions)
+    except ValueError as exc:
+        raise ValueError(
+            "acceptance versions differ from the executing adapter"
+        ) from exc
+    _executed_checks(document.get("checks"), contract)
+    _bound_acceptance_outputs(document, contract)
     if document["schema_version"] == 2:
         from iuphar_target_class.reference_coverage import (
             validate_reference_coverage_receipt,
@@ -101,18 +110,20 @@ def validate_acceptance_receipt(
     text(document, "reviewer_reference")
 
 
-def _executed_checks(checks: object) -> None:
+def _executed_checks(checks: object, contract: AcceptanceContract) -> None:
     if not isinstance(checks, dict) or any(
-        checks.get(name) != "PASS" for name in REQUIRED_ACCEPTANCE_CHECKS
+        checks.get(name) != "PASS" for name in contract.required_checks
     ):
         raise ValueError("missing executed IUPHAR acceptance checks")
 
 
-def _bound_acceptance_outputs(document: Mapping[str, object]) -> None:
+def _bound_acceptance_outputs(
+    document: Mapping[str, object], contract: AcceptanceContract
+) -> None:
     for key in ("stage0_manifest_sha256", "expected_labels_sha256"):
         require_sha256(document.get(key))
     outputs = document.get("output_sha256")
-    if not isinstance(outputs, dict) or set(outputs) != OUTPUT_NAMES:
+    if not isinstance(outputs, dict) or set(outputs) != contract.output_names:
         raise ValueError("acceptance does not bind all six classification outputs")
     for digest in outputs.values():
         require_sha256(digest)

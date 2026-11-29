@@ -4,8 +4,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 
+from iuphar_target_class.identifier_roles import (
+    ANCHOR_PRIORITY_POLICIES,
+    MATCHING_POLICY_VERSION,
+)
 from iuphar_target_class.pipeline import IndexedSnapshot
+from iuphar_target_class.policy import (
+    LOCAL_CATALOG_VERSION,
+    LOCAL_RULE_CATALOG_VERSION,
+    PLAN_VERSION,
+)
 from iuphar_target_class.snapshot import Completeness
 
 REQUIRED_ACCEPTANCE_CHECKS = frozenset(
@@ -29,6 +39,67 @@ OUTPUT_NAMES = frozenset(
 )
 NORMALIZATION_VERSION = "bioetl-iuphar-input-v1"
 CLASSIFICATION_SCHEMA_VERSION = "3.1.0"
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptanceContract:
+    """Requirements for one admitted receipt and computational tuple."""
+
+    required_checks: frozenset[str]
+    output_names: frozenset[str]
+
+
+_HISTORICAL_CONTRACT = AcceptanceContract(REQUIRED_ACCEPTANCE_CHECKS, OUTPUT_NAMES)
+_PROFILE_VERSIONS = frozenset(
+    {
+        (
+            NORMALIZATION_VERSION,
+            PLAN_VERSION,
+            CLASSIFICATION_SCHEMA_VERSION,
+            MATCHING_POLICY_VERSION,
+        ),
+        (
+            NORMALIZATION_VERSION,
+            LOCAL_CATALOG_VERSION,
+            CLASSIFICATION_SCHEMA_VERSION,
+            MATCHING_POLICY_VERSION,
+        ),
+        *(
+            (
+                NORMALIZATION_VERSION,
+                LOCAL_CATALOG_VERSION,
+                CLASSIFICATION_SCHEMA_VERSION,
+                policy,
+            )
+            for policy in ANCHOR_PRIORITY_POLICIES
+        ),
+        (
+            NORMALIZATION_VERSION,
+            LOCAL_RULE_CATALOG_VERSION,
+            "3.2.0",
+            MATCHING_POLICY_VERSION,
+        ),
+    }
+)
+ACCEPTANCE_CONTRACTS = MappingProxyType(
+    {
+        (receipt, *versions): _HISTORICAL_CONTRACT
+        for receipt in (1, 2)
+        for versions in _PROFILE_VERSIONS
+    }
+)
+
+
+def acceptance_contract(
+    receipt_version: int, versions: tuple[str, str, str, str]
+) -> AcceptanceContract:
+    """Select explicitly admitted requirements; unknown combinations fail closed."""
+    if type(receipt_version) is not int:
+        raise ValueError("unsupported IUPHAR acceptance version combination")
+    try:
+        return ACCEPTANCE_CONTRACTS[(receipt_version, *versions)]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("unsupported IUPHAR acceptance version combination") from exc
 
 
 @dataclass(frozen=True, slots=True)
