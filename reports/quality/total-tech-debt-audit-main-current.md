@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `077edf60d5b34542b2f0215186159788b00989ce6a4cae9365e511576435a03c`
+Evidence surface SHA-256: `a4a1cd63f3b3f785ad19473105c50a18fea095beef0e58643c34dd5cec45d489`
 
 ## Current evidence summary
 
@@ -24,10 +24,9 @@ This is a metadata rebind, not a new repository-wide audit. The audited SHA
 and audit date above remain historical. Earlier conflicting headline values
 are retained in Git history, not presented as current conclusions here.
 
-Current result: debt-governance gates are failing, as shown in the generated summary
-below. The earlier statement "debt-governance gates passing" no longer applies.
-The current architecture score `10.00` replaces the historical score `9.47`;
-the audited SHA and date remain historical.
+Current result: debt-governance gates passing. The current architecture score `9.89`
+is reported in the generated summary below. The audited SHA, date, and historical
+score `9.47` remain part of the original audit.
 
 Coverage measurements require the complete local 17-shard producer (#11745).
 A hash-only refresh preserves historical measurements and cannot prove full
@@ -39,7 +38,7 @@ reported separately in the issue closeout evidence.
 
 Debt-governance gates: **47 pass / 0 fail**
 
-Architecture quality integral score: **10.0** (`excellent`)
+Architecture quality integral score: **9.89** (`excellent`)
 
 source_module_count: **2675**
 
@@ -73,9 +72,9 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "077edf60d5b34542b2f0215186159788b00989ce6a4cae9365e511576435a03c",
+  "evidence_surface_sha256": "a4a1cd63f3b3f785ad19473105c50a18fea095beef0e58643c34dd5cec45d489",
   "metrics": {
-    "architecture_integral_score": 10.0,
+    "architecture_integral_score": 9.89,
     "architecture_interpretation": "excellent",
     "constructor_waiver_count": 1,
     "contract_coverage_schema": "contract-coverage-matrix-v3",

@@ -28,7 +28,7 @@ Stable commands:
     archive-control-plane
                        Create or verify a local control-plane archive copy
     run-report-campaign
-                       Run an isolated attempt and optionally verify dashboard publication
+                       Publish by default; confirm isolated mode in an interactive terminal
     ensure-quarantine-explorer
                        REMOVED stub (exit 2): Quarantine Explorer UI no longer shipped
     run-grafana-audit-cycle
