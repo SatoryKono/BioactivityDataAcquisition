@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import asyncio
+import signal
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
 from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
@@ -47,6 +48,7 @@ from bioetl.application.core.postrun.service import PostrunService
 from bioetl.application.core.preflight.service import PreflightService
 from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
+    ShutdownReason,
     ShutdownSignal,
 )
 from bioetl.application.observability.observer import PipelineObserver
@@ -62,6 +64,7 @@ from bioetl.domain.config import PipelineConfig, RuntimeConfig, TableConfig
 from bioetl.domain.context import PipelineContext
 from bioetl.domain.control_plane.run_ledger import ORDINARY_RUN_LEDGER_STAGE_NAMES
 from bioetl.domain.exceptions.data_quality import DataQualityThresholdError
+from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
 from bioetl.domain.ports.noop import NoOpTracing
 from bioetl.domain.locking import FencingToken
 from bioetl.domain.types import RunID, RunType
@@ -600,11 +603,11 @@ class TestPipelineRunnerRun:
 
     @pytest.mark.asyncio
     async def test_run_handles_shutdown_error(self, runner, mock_executor, mock_logger):
-        """Test run handles PipelineShutdownError gracefully."""
+        """Shutdown propagates after the observer records it."""
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown requested")
 
-        # Should not raise - shutdown error is handled gracefully
-        await runner.run()
+        with pytest.raises(PipelineShutdownError, match="Shutdown requested"):
+            await runner.run()
 
         mock_logger.warning.assert_called()
 
@@ -664,7 +667,8 @@ class TestPipelineRunnerRun:
         """Test metrics are recorded with shutdown status."""
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown")
 
-        await runner.run()
+        with pytest.raises(PipelineShutdownError, match="Shutdown"):
+            await runner.run()
 
         call_args = mock_services.metrics.observe_histogram.call_args
         labels = call_args[1].get("labels") or call_args[0][2]
@@ -757,12 +761,13 @@ class TestPipelineRunnerRun:
 
     @pytest.mark.asyncio
     async def test_run_records_run_ledger_shutdown(self, runner, mock_executor) -> None:
-        """Shutdown runs should append shutdown event even when observer suppresses."""
+        """Shutdown runs append the terminal event before propagating."""
         ledger_service = MagicMock(spec=RunLedgerService)
         runner.attach_run_ledger_service(ledger_service)
         mock_executor.execute.side_effect = PipelineShutdownError("Shutdown")
 
-        await runner.run()
+        with pytest.raises(PipelineShutdownError, match="Shutdown"):
+            await runner.run()
 
         ledger_service.record_run_started.assert_called_once_with()
         assert [
@@ -780,6 +785,53 @@ class TestPipelineRunnerRun:
         ledger_service.record_run_exception.assert_not_called()
         ledger_service.record_run_finished.assert_not_called()
         ledger_service.record_run_failed.assert_not_called()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("signum", "reason", "checkpointed"),
+        [
+            (signal.SIGINT, ShutdownReason.SIGNAL_SIGINT, True),
+            (signal.SIGTERM, ShutdownReason.SIGNAL_SIGTERM, True),
+            (signal.SIGINT, ShutdownReason.SIGNAL_SIGINT, False),
+            (signal.SIGTERM, ShutdownReason.SIGNAL_SIGTERM, False),
+            (None, ShutdownReason.UNKNOWN, True),
+        ],
+    )
+    async def test_run_shutdown_signal_and_checkpoint_confirmation(
+        self, runner, mock_executor, mock_lock_manager, signum, reason, checkpointed
+    ) -> None:
+        """Only signal-triggered, checkpointed shutdown retains its subtype."""
+        previous = {
+            sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)
+        }
+        ledger_service = MagicMock(spec=RunLedgerService)
+        runner.attach_run_ledger_service(ledger_service)
+        error_type = (
+            CheckpointedShutdownError if checkpointed else PipelineShutdownError
+        )
+        failure = error_type("Shutdown", reason=reason)
+
+        async def execute(**kwargs):
+            if signum is not None:
+                handler = signal.getsignal(signum)
+                assert callable(handler)
+                handler(signum, None)
+            raise failure
+
+        mock_executor.execute.side_effect = execute
+        expected_type = (
+            CheckpointedShutdownError
+            if signum is not None and checkpointed
+            else PipelineShutdownError
+        )
+        with pytest.raises(expected_type, match="Shutdown") as caught:
+            await runner.run()
+
+        assert type(caught.value) is expected_type
+        assert runner.shutdown_signal.reason is reason
+        ledger_service.record_run_shutdown.assert_called_once()
+        mock_lock_manager.__aexit__.assert_awaited_once()
+        assert {sig: signal.getsignal(sig) for sig in previous} == previous
 
     @pytest.mark.asyncio
     async def test_run_publishes_debug_export_with_dataset_ref(self, runner) -> None:

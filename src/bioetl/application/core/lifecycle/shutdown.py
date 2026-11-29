@@ -46,6 +46,12 @@ class ShutdownSignal:
     _event: asyncio.Event = field(default_factory=asyncio.Event, init=False)
     _completion_event: asyncio.Event = field(default_factory=asyncio.Event, init=False)
     _reason: str = field(default="", init=False)
+    _signal_reason: ShutdownReason = field(default=ShutdownReason.UNKNOWN, init=False)
+
+    @property
+    def reason(self) -> ShutdownReason:
+        """Return the origin of the first shutdown request."""
+        return self._signal_reason
 
     @property
     def is_requested(self) -> bool:
@@ -59,14 +65,17 @@ class ShutdownSignal:
         """
         return self._requested
 
-    def request(self) -> None:
+    def request(self, *, reason: ShutdownReason = ShutdownReason.UNKNOWN) -> None:
         """Request graceful shutdown.
         All components watching this signal will be notified.
         This method is idempotent - multiple calls have no additional effect.
         """
         if not self._requested:
             self._requested = True
+            self._signal_reason = reason
             self._event.set()
+        elif reason == ShutdownReason.LOCK_LOST:
+            self._signal_reason = reason
 
     async def initiate_shutdown(self, reason: str) -> None:
         """Initiate graceful shutdown (ShutdownPort compatible).
@@ -113,6 +122,7 @@ class ShutdownSignal:
         self._event.clear()
         self._completion_event.clear()
         self._reason = ""
+        self._signal_reason = ShutdownReason.UNKNOWN
 
 
 def create_shutdown_service(

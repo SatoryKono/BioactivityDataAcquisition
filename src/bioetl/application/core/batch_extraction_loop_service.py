@@ -10,10 +10,12 @@ from bioetl.application.core.batch_execution import BatchExecutionContext
 from bioetl.application.core.batch_executor_loop_helpers import (
     BatchExtractionIterationContext,
     create_batch_extraction_loop_state,
+    ensure_extraction_not_shutdown,
     flush_remaining_batch,
     process_extracted_record_iteration,
     save_periodic_checkpoint_for_loop,
 )
+from bioetl.domain.exceptions.pipeline_shutdown import ShutdownReason
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable
@@ -118,6 +120,19 @@ class BatchExtractionLoopService:
         )
         try:
             async for raw_record in records:
+                if (
+                    self._shutdown_signal.is_requested
+                    and self._shutdown_signal.reason
+                    in (
+                        ShutdownReason.SIGNAL_SIGINT,
+                        ShutdownReason.SIGNAL_SIGTERM,
+                    )
+                ):
+                    await flush_remaining_batch(
+                        loop_state=loop_state,
+                        records_fetched=progress_state.records_fetched,
+                        process_batch=process_batch,
+                    )
                 progress_state.records_fetched = (
                     await process_extracted_record_iteration(
                         loop_state=loop_state,
@@ -135,11 +150,27 @@ class BatchExtractionLoopService:
 
                 aclose_fn = cast(Callable[[], Awaitable[object]], aclose)
                 await aclose_fn()
+        if self._shutdown_signal.reason not in (
+            ShutdownReason.SIGNAL_SIGINT,
+            ShutdownReason.SIGNAL_SIGTERM,
+        ):
+            await ensure_extraction_not_shutdown(
+                shutdown_requested=self._shutdown_signal.is_requested,
+                checkpoint_recovery_service=self._checkpoint_recovery_service,
+                records_fetched=progress_state.records_bronze,
+                resume_offset=execution_context.resume_offset,
+            )
         had_remaining = bool(loop_state.batch)
         await flush_remaining_batch(
             loop_state=loop_state,
             records_fetched=progress_state.records_fetched,
             process_batch=process_batch,
+        )
+        await ensure_extraction_not_shutdown(
+            shutdown_requested=self._shutdown_signal.is_requested,
+            checkpoint_recovery_service=self._checkpoint_recovery_service,
+            records_fetched=progress_state.records_bronze,
+            resume_offset=execution_context.resume_offset,
         )
         # Remaining flush also confirms Bronze; allow interval checkpoints (#11221).
         if had_remaining and progress_state.records_bronze > 0:

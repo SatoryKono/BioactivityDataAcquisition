@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import signal
+import threading
 from asyncio import CancelledError
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
+from types import FrameType
 from typing import TYPE_CHECKING, cast
 
 from bioetl.application.core._runner_dependency_support import (
@@ -12,7 +15,10 @@ from bioetl.application.core._runner_dependency_support import (
 )
 from bioetl.application.core._runner_finalize import _RUN_FAILURE_EXCEPTIONS
 from bioetl.application.core._runner_support import PipelineRunnerSupportMixin
-from bioetl.application.core.lifecycle.shutdown import PipelineShutdownError
+from bioetl.application.core.lifecycle.shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from bioetl.application.core.pipeline_span_lifecycle import (
     _TracingProvider,
     build_pipeline_span_attributes,
@@ -25,6 +31,7 @@ from bioetl.application.services.export_lineage.debug_export_service import (
 from bioetl.application.services.lineage.manifest_successor import (
     bind_manifest_successor_observer,
 )
+from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
 from bioetl.domain.run_reports.context import get_stage_accounting
 from bioetl.domain.types import JsonDict
 
@@ -48,6 +55,26 @@ if TYPE_CHECKING:
     )
 
 __all__ = ["PipelineRunner", "PipelineRunnerDependencies"]
+
+_active_shutdown_signals: list[ShutdownSignal] = []
+_previous_signal_handlers: dict[
+    signal.Signals, Callable[[int, FrameType | None], object] | int | None
+] = {}
+_signal_received = False
+
+
+def _handle_shutdown_signal(signum: int, frame: object) -> None:
+    global _signal_received
+    if _signal_received:
+        raise KeyboardInterrupt
+    _signal_received = True
+    reason = (
+        ShutdownReason.SIGNAL_SIGINT
+        if signum == signal.SIGINT
+        else ShutdownReason.SIGNAL_SIGTERM
+    )
+    for shutdown_signal in tuple(_active_shutdown_signals):
+        shutdown_signal.request(reason=reason)
 
 
 class PipelineRunner(PipelineRunnerSupportMixin):
@@ -187,6 +214,34 @@ class PipelineRunner(PipelineRunnerSupportMixin):
 
     async def run(self) -> None:
         """Execute the pipeline and always finalize shutdown/telemetry cleanup."""
+        with self._shutdown_handlers():
+            await self._run_with_cleanup()
+
+    @contextmanager
+    def _shutdown_handlers(self) -> Generator[None, None, None]:
+        """Temporarily translate process signals into a graceful stop request."""
+        global _signal_received
+        if threading.current_thread() is not threading.main_thread():
+            yield
+            return
+        first = not _active_shutdown_signals
+        try:
+            if first:
+                _signal_received = False
+                for sig in (signal.SIGINT, signal.SIGTERM):
+                    _previous_signal_handlers[sig] = signal.getsignal(sig)
+                    signal.signal(sig, _handle_shutdown_signal)
+            _active_shutdown_signals.append(self._shutdown_signal)
+            yield
+        finally:
+            if self._shutdown_signal in _active_shutdown_signals:
+                _active_shutdown_signals.remove(self._shutdown_signal)
+            if not _active_shutdown_signals:
+                for sig, handler in _previous_signal_handlers.items():
+                    signal.signal(sig, handler)
+                _previous_signal_handlers.clear()
+
+    async def _run_with_cleanup(self) -> None:
         record_run_started(self)
         debug_export_status = "success"
         try:
@@ -194,8 +249,14 @@ class PipelineRunner(PipelineRunnerSupportMixin):
         except (PipelineShutdownError, CancelledError) as exc:
             debug_export_status = "shutdown"
             self._record_terminal_shutdown()
-            if isinstance(exc, CancelledError):
-                raise
+            if isinstance(
+                exc, CheckpointedShutdownError
+            ) and self._shutdown_signal.reason not in (
+                ShutdownReason.SIGNAL_SIGINT,
+                ShutdownReason.SIGNAL_SIGTERM,
+            ):
+                raise PipelineShutdownError(str(exc), reason=exc.reason) from exc
+            raise
         except _RUN_FAILURE_EXCEPTIONS as exc:
             debug_export_status = "failed"
             record_run_failed(self, exc)

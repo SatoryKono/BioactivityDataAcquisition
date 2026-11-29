@@ -17,7 +17,7 @@ __all__ = [
 from collections.abc import Awaitable
 from typing import Protocol
 
-from bioetl.application.core.lifecycle.shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
 
 
 class _BatchProgressReporterProtocol(Protocol):
@@ -120,7 +120,7 @@ async def ensure_extraction_not_shutdown(
             resume_offset=resume_offset,
         )
     )
-    raise PipelineShutdownError("Shutdown during extraction")
+    raise CheckpointedShutdownError("Shutdown during extraction")
 
 
 def build_periodic_checkpoint_payload(
