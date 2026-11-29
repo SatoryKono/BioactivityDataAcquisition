@@ -2539,6 +2539,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
+    "scripts/ops/runtime/mcp/shared-auth-probe.ps1": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the dot-sourced cache and authenticated readiness functions behind start-shared.ps1 and its PowerShell fixture. The module defines functions and exposes no standalone operator command.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
     "scripts/ops/runtime/mcp/start-shared.sh": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the Linux/WSL companion launcher for the shared MCP runtime plane while cross-platform local tooling depends on it; keep it supporting until it gains a governed direct caller or is retired with the shared-plane workflow.",
