@@ -22,6 +22,7 @@ import polars as pl
 from bioetl.application.composite.coordinator_planning import (
     apply_enricher_filter,
     build_enricher_tasks,
+    drain_enrichers_after_shutdown,
     find_column_case_insensitive,
 )
 from bioetl.application.composite.coordinator_result_mixin import (
@@ -45,11 +46,7 @@ from bioetl.domain.exceptions import (
     NetworkError,
     StorageError,
 )
-from bioetl.domain.exceptions.pipeline_shutdown import (
-    CheckpointedShutdownError,
-    PipelineShutdownError,
-    ShutdownReason,
-)
+from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
 from bioetl.domain.ports import ClockPort, ExecutionMetricsRunnerPort, LoggerPort
 
 _FILTER_CONDITION_ERRORS = (
@@ -69,52 +66,6 @@ _ENRICHER_EXECUTION_ERRORS = (
 )
 
 __all__ = ["EnrichmentCoordinatorService"]
-
-
-def _confirmed_enricher_shutdown(
-    outcomes: Sequence[EnrichmentResult | BaseException],
-    reason: ShutdownReason,
-) -> CheckpointedShutdownError | None:
-    """Preserve failures from any runner that started before shutdown."""
-    confirmed = None
-    for outcome in outcomes:
-        if isinstance(outcome, CheckpointedShutdownError):
-            confirmed = confirmed or outcome
-        elif isinstance(outcome, BaseException):
-            raise outcome
-        elif not outcome.is_success:
-            raise PipelineShutdownError(
-                f"{outcome.enricher_name}: {outcome.error_message or outcome.status}",
-                reason=reason,
-            )
-    return confirmed
-
-
-async def _drain_enrichers_after_shutdown(
-    tasks: list[asyncio.Task[EnrichmentResult]],
-    started_tasks: set[asyncio.Task[object]],
-    shutdown: ShutdownSignal,
-    exc: PipelineShutdownError,
-) -> None:
-    """Drain active runners and preserve any unconfirmed failure."""
-    if exc.reason in (ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM):
-        shutdown.request(reason=exc.reason)
-    if not shutdown.is_requested:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        return
-    outcomes = await asyncio.gather(*tasks, return_exceptions=True)
-    confirmed = _confirmed_enricher_shutdown(
-        [
-            outcome
-            for task, outcome in zip(tasks, outcomes, strict=True)
-            if task in started_tasks
-        ],
-        shutdown.reason,
-    )
-    if confirmed is not None and confirmed is not exc:
-        raise confirmed from exc
 
 
 class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
@@ -204,7 +155,7 @@ class EnrichmentCoordinatorService(EnrichmentCoordinatorResultMixin):
             try:
                 results = await asyncio.gather(*tasks)
             except PipelineShutdownError as exc:
-                await _drain_enrichers_after_shutdown(
+                await drain_enrichers_after_shutdown(
                     tasks, started_tasks, shutdown, exc
                 )
                 raise
