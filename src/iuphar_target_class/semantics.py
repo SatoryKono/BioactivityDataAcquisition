@@ -41,8 +41,34 @@ RF001_EPIC = "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13
 NORMALIZATION_VERSION_APPROVED = None  # missing_markers version still unset
 CLASSIFICATION_SCHEMA_V30 = "3.0.0"
 CLASSIFICATION_SCHEMA_V31 = "3.1.0"
+CLASSIFICATION_SCHEMA_V33 = "3.3.0"
 TABLE_CONTRACT_V30 = "chembl_target_v3.0"
 TABLE_CONTRACT_V31 = "chembl_target_v3.1"
+
+# Proposed extended vocabulary is separate from the historical RF-001 document.
+# These reasons are diagnostics, not new public match statuses.
+EXTENDED_DIAGNOSTIC_REASONS: Mapping[str, str] = MappingProxyType(
+    {
+        "text_conflict": "Independent text contradicts an otherwise strong identity",
+        "resource_limit": "A bounded search could not establish a complete result",
+        "symbol_conflict": "An independent approved symbol contradicts a strong identity",
+    }
+)
+EXTENDED_SCALAR_FIELDS: tuple[str, ...] = (
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+)
+EXTENDED_IDENTITY_POLICY: Mapping[str, str] = MappingProxyType(
+    {
+        "alternatives": "OR within alternatives of one object; AND across independent required groups",
+        "complex": "Components of a complex are not aliases of the whole target",
+        "matched": "One admissible IUPHAR target with an ID; a second identifier is not mandatory",
+        "strong_conflict": "Disjoint stable identities conflict; text cannot replace a strong identity",
+        "annotation": "Family and type pairs are atomic and independent of direct annotation status",
+    }
+)
 
 FIELD_LAYERS: Mapping[str, Mapping[str, str]] = MappingProxyType(
     {

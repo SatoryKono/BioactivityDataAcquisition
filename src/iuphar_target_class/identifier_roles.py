@@ -21,6 +21,38 @@ CHANNEL_EC_POLICY_VERSION = "hgnc-uniprot-channel-ec-v1"
 RANKED_CLASS_POLICY_VERSION = "hgnc-uniprot-name-ec-keyword-v1"
 TRANSCRIPTION_FACTOR_POLICY_VERSION = "hgnc-uniprot-name-ec-keyword-tf-v1"
 REVIEWED_CLASS_POLICY_VERSION = "hgnc-uniprot-reviewed-target-class-v1"
+# Contract only: existing selectors, receipts and defaults do not activate it.
+EXTENDED_POLICY_VERSION = "hgnc-uniprot-extended-target-class-v1"
+EXTENDED_POLICY_CAPABILITIES = frozenset(
+    {"stable_gene_ids", "approved_symbol", "text_only", "reviewed_class"}
+)
+EXTENDED_IDENTIFIER_ROLES: Mapping[str, str] = MappingProxyType(
+    {
+        "hgnc_id": "Stable HGNC identifier; numeric lookup key, raw prefix retained.",
+        "ensembl_gene_id": "Stable Ensembl gene identifier, separate namespace.",
+        "entrez_gene_id": "Stable Entrez GeneID, separate namespace.",
+        "approved_symbol": "Approved human HGNC symbol; not an HGNC full name or stable ID.",
+        "gene_name": "Gene name text, not a stable identifier or approved symbol.",
+        "synonym": "Synonym text, not a stable identifier.",
+    }
+)
+EXTENDED_MATCHING_RULES: Mapping[str, str] = MappingProxyType(
+    {
+        "gene_only": "A unique eligible target with an IUPHAR ID may match on a gene identifier alone.",
+        "synonym_only": "A unique eligible target with an IUPHAR ID may match on synonym text alone.",
+        "groups": (
+            "OR within accepted alternatives of one object; AND across independent "
+            "required groups. Complex components are not aliases."
+        ),
+        "conflict": (
+            "Disjoint stable identifiers cause identity_conflict; a conflicting independent "
+            "symbol requires review, not replacement of a strong match."
+        ),
+        "reviewed_class": (
+            "Reviewed class capability requires explicit extended policy selection and separate admission."
+        ),
+    }
+)
 RANKED_CLASS_POLICIES = frozenset(
     {
         RANKED_CLASS_POLICY_VERSION,
@@ -42,6 +74,14 @@ def normalize_hgnc_ids(value: str | None) -> tuple[str, ...]:
         for token in re.split(r"[|,;]", value or "")
     )
     return tuple(dict.fromkeys(match[1] for match in identifiers if match))
+
+
+def parse_hgnc_id_with_prefix(value: str) -> tuple[str, str | None] | None:
+    """Return the legacy numeric lookup key and the original HGNC prefix, if any."""
+    match = re.fullmatch(
+        r"(?:(HGNC:)\s*)?((?a:[1-9]\d*))", value.strip(), re.IGNORECASE
+    )
+    return (match[2], match[1]) if match else None
 
 
 # Profiles / receipts recorded under the pre-RF-002 merge of component + xref
@@ -86,6 +126,8 @@ IDENTIFIER_ROLES: Mapping[str, Mapping[str, str]] = MappingProxyType(
     }
 )
 
+# This historical RF-002 document describes MATCHING_POLICY_VERSION only;
+# its byte-stable name-only statement is not the extended policy contract.
 COMPONENT_SCOPE_POLICY: Mapping[str, str] = MappingProxyType(
     {
         "single_protein": (
@@ -149,6 +191,10 @@ def identifier_roles_document() -> dict[str, object]:
 __all__ = [
     "COMPONENT_SCOPE_POLICY",
     "DIAGNOSTIC_CODES",
+    "EXTENDED_IDENTIFIER_ROLES",
+    "EXTENDED_MATCHING_RULES",
+    "EXTENDED_POLICY_CAPABILITIES",
+    "EXTENDED_POLICY_VERSION",
     "IDENTIFIER_ROLES",
     "LEGACY_MATCHING_POLICY_VERSION",
     "MATCHING_POLICY_VERSION",
@@ -156,4 +202,5 @@ __all__ = [
     "RF002_EPIC",
     "RF002_ISSUE",
     "identifier_roles_document",
+    "parse_hgnc_id_with_prefix",
 ]

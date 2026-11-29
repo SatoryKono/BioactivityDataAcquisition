@@ -10,6 +10,18 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+EXTENDED_RESULT_FIELDS = frozenset(
+    {
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+        "family_scope",
+        "type_scope",
+        "accepted_annotation_ids",
+    }
+)
+
 
 @dataclass(frozen=True, slots=True)
 class Diagnostic:
@@ -66,6 +78,19 @@ class GlueFixture:
 
 
 @dataclass(frozen=True, slots=True)
+class ScopedIdentifier:
+    """An input token and its source-defined scope, without inferred aliases."""
+
+    raw_token: str
+    namespace: str
+    origin_group: str
+    multiplicity_role: str
+    species_scope: str | None = None
+    entity_scope: str | None = None
+    component_scope: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ValidatedInput:
     """Normalization output. Original text stays beside the normalized value."""
 
@@ -97,6 +122,11 @@ class ValidatedInput:
     # RF-002: diagnostic-only UniProt xrefs; defaults keep legacy call sites valid.
     auxiliary_uniprot_accessions: tuple[str, ...] = ()
     equivalent_uniprot_accessions: tuple[str, ...] = ()
+    ensembl_gene_ids: tuple[str, ...] = ()
+    entrez_gene_ids: tuple[str, ...] = ()
+    approved_hgnc_symbols: tuple[str, ...] = ()
+    gene_names: tuple[str, ...] = ()
+    scoped_identifiers: tuple[ScopedIdentifier, ...] = ()
 
     def __post_init__(self) -> None:
         """Detach read-only field snapshots from caller-owned dictionaries."""
@@ -104,6 +134,14 @@ class ValidatedInput:
         object.__setattr__(
             self, "normalized_fields", MappingProxyType(dict(self.normalized_fields))
         )
+        for name in (
+            "ensembl_gene_ids",
+            "entrez_gene_ids",
+            "approved_hgnc_symbols",
+            "gene_names",
+            "scoped_identifiers",
+        ):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +166,12 @@ class MatchResult:
     match_method: tuple[str, ...]
     match_evidence_ids: tuple[str, ...]
     diagnostics: tuple[Diagnostic, ...] = ()
+    accepted_annotation_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "accepted_annotation_ids", tuple(self.accepted_annotation_ids)
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,6 +184,18 @@ class ProviderAnnotation:
     payload_sha256: str | None
     taxon: str | None
     raw_payload: str | None
+    iuphar_family_name: str | None = None
+    iuphar_family_id: str | None = None
+    iuphar_type_name: str | None = None
+    iuphar_type_index: str | None = None
+    family_scope: str | None = None
+    type_scope: str | None = None
+    accepted_annotation_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "accepted_annotation_ids", tuple(self.accepted_annotation_ids)
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,3 +247,15 @@ class ClassificationResult:
     row_sha256: str
     provenance: RunProvenance
     diagnostics: tuple[Diagnostic, ...] = ()
+    iuphar_family_name: str | None = None
+    iuphar_family_id: str | None = None
+    iuphar_type_name: str | None = None
+    iuphar_type_index: str | None = None
+    family_scope: str | None = None
+    type_scope: str | None = None
+    accepted_annotation_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "accepted_annotation_ids", tuple(self.accepted_annotation_ids)
+        )

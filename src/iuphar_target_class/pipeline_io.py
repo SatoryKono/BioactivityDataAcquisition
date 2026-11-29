@@ -18,7 +18,7 @@ from .comparison import (
 )
 from .csv_io import read_csv_records
 from .delivery import _create_new, _path_inside_root, result_names
-from .models import RawTargetRow, RunProvenance
+from .models import EXTENDED_RESULT_FIELDS, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, RowResult, classify_batch
 from .stage0.io import canonical_json_bytes
 
@@ -230,6 +230,9 @@ def _classification_context_fields(
 def _classification_row(output: RowResult) -> dict[str, object]:
     """Keep the computed row projection separate from child-table rendering."""
     entry = asdict(output.result)
+    # The extended serializer is not admitted yet; preserve historical bytes.
+    for field in EXTENDED_RESULT_FIELDS:
+        del entry[field]
     raw = output.validated.raw_fields
     legacy_class = (
         raw.get("legacy_iuphar_class")

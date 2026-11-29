@@ -35,6 +35,21 @@ FIELD_LAYER_BY_NAME: dict[str, str] = {
     "effective_source": "effective",
     "decision_status": "effective",
     "target_class_profile_sha256": "effective",
+    "iuphar_type_raw": "iuphar_reference",
+    "iuphar_source_completeness": "iuphar_reference",
+    "iuphar_family_ids": "iuphar_reference",
+    "iuphar_subclasses": "iuphar_reference",
+    "iuphar_family_paths": "iuphar_reference",
+    "local_status": "local_rules",
+    "local_subclasses": "local_rules",
+    "local_rule_ids": "local_rules",
+    "effective_subclasses": "effective",
+    "conflict_codes": "effective",
+    "classification_evidence_refs": "effective",
+    "iuphar_family_name": "iuphar_reference",
+    "iuphar_family_id": "iuphar_reference",
+    "iuphar_type_name": "iuphar_reference",
+    "iuphar_type_index": "iuphar_reference",
 }
 
 
@@ -131,6 +146,31 @@ TARGET_CLASSIFICATION_DETAIL_FIELDS: tuple[str, ...] = (
     "classification_evidence_refs",
 )
 
+# Proposed 3.3.0 reference annotations; legacy tuples remain unchanged.
+TARGET_CLASSIFICATION_V33_FIELDS: tuple[str, ...] = (
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+)
+
+
+def target_classification_fields_for_version(version: str) -> tuple[str, ...]:
+    """Return standalone classification fields for an exact physical version."""
+    if version == "3.0.0":
+        return ()
+    if version == "3.1.0":
+        return TARGET_CLASSIFICATION_FIELDS
+    if version == "3.2.0":
+        return (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+    if version == "3.3.0":
+        return (
+            *TARGET_CLASSIFICATION_FIELDS,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            *TARGET_CLASSIFICATION_V33_FIELDS,
+        )
+    raise ValueError(f"unknown target table contract: {version}")
+
 
 @dataclass(frozen=True, slots=True)
 class TargetClassificationConfig:
@@ -182,8 +222,10 @@ __all__ = [
     "RF001_SEMANTICS_CONTRACT",
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
+    "TARGET_CLASSIFICATION_V33_FIELDS",
     "TargetClassificationConfig",
     "TargetClassificationMode",
     "TargetTableContract",
     "resolve_physical_table_contract",
+    "target_classification_fields_for_version",
 ]
