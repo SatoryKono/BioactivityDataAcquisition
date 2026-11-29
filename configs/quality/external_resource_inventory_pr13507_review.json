@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "catalog_ref": "854c924a1a7e278302a8784ad7636e2cf7e3cd50",
-  "source_ref": "ae3930a1bdf65221dfa9e899fd374bc1500fb0bd",
-  "source_reviews": {
-    "src/bioetl/composition/factories/datasource/http_client.py": "Clamp the active HTTP strategy attempt budget to one when configured retries are zero. The existing resource resolution and UnifiedHTTPClient acquisition calls retain their original expressions and ownership."
-  }
-}
