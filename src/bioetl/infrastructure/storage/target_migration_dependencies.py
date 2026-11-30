@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,22 +12,16 @@ import yaml
 
 from bioetl.infrastructure.adapters.iuphar import decode_json, load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import OUTPUT_NAMES
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    CandidateDependencyHandlers,
+    _digest,
+    _header,
+    _mapping,
+)
 
 
 def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
-
-
-def _digest(value: object) -> str:
-    if not isinstance(value, str) or re.fullmatch(r"[a-f0-9]{64}", value) is None:
-        raise ValueError("target dependency needs a lowercase SHA256")
-    return value
-
-
-def _mapping(value: object) -> Mapping[str, object]:
-    if not isinstance(value, dict):
-        raise ValueError("target dependency needs an object")
-    return value
 
 
 def _text(value: object) -> str:
@@ -94,7 +87,7 @@ def _dependency_document(raw: bytes) -> Mapping[str, object]:
         raise
 
 
-class _DependencyCollector:
+class _DependencyCollector(CandidateDependencyHandlers):
     def __init__(
         self,
         workspace: Path,
@@ -167,42 +160,6 @@ class _DependencyCollector:
         self.reference(path.parent, document.get("snapshot"), "snapshot")
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
-
-    def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_extended_candidate_profile", (1,))
-        if (
-            set(document) != {"artifact", "schema_version", "snapshot", "acceptance"}
-            or document["acceptance"] is not None
-        ):
-            raise ValueError("unsupported extended candidate profile")
-        self.reference(path.parent, document["snapshot"], "candidate_snapshot")
-
-    def candidate_snapshot(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_extended_snapshot_candidate", (1,))
-        if (
-            set(document)
-            != {
-                "artifact",
-                "schema_version",
-                "format",
-                "base_snapshot",
-                "reviewed_inputs",
-                "admission_policy",
-                "supplemental_csvs",
-                "normalization_sha256",
-            }
-            or document["format"] != "gtopdb_extended_candidate_v1"
-        ):
-            raise ValueError("unsupported extended candidate snapshot")
-        _digest(document["normalization_sha256"])
-        self.reference(path.parent, document["base_snapshot"], "snapshot")
-        self.reference(path.parent, document["reviewed_inputs"])
-        self.reference(path.parent, document["admission_policy"])
-        sources = _mapping(document["supplemental_csvs"])
-        if set(sources) != {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}:
-            raise ValueError("unsupported extended candidate sources")
-        for reference in sources.values():
-            self.reference(path.parent, reference)
 
     def snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_snapshot", (1, 2))
@@ -324,18 +281,6 @@ class _DependencyCollector:
                 else None
             )
             self.reference(root, {"path": name, "sha256": digest}, kind)
-
-
-def _header(
-    document: Mapping[str, object], artifact: str, versions: tuple[int, ...]
-) -> None:
-    if (
-        document.get("artifact") != artifact
-        or type(document.get("schema_version")) is not int
-    ):
-        raise ValueError("unsupported typed target dependency")
-    if document["schema_version"] not in versions:
-        raise ValueError("unsupported target dependency version")
 
 
 def _acceptance_kind(value: object) -> str:
