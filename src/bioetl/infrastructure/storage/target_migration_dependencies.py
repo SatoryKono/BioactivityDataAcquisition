@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,22 +12,16 @@ import yaml
 
 from bioetl.infrastructure.adapters.iuphar import decode_json, load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import OUTPUT_NAMES
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    CandidateDependencyHandlers,
+    _digest,
+    _header,
+    _mapping,
+)
 
 
 def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
-
-
-def _digest(value: object) -> str:
-    if not isinstance(value, str) or re.fullmatch(r"[a-f0-9]{64}", value) is None:
-        raise ValueError("target dependency needs a lowercase SHA256")
-    return value
-
-
-def _mapping(value: object) -> Mapping[str, object]:
-    if not isinstance(value, dict):
-        raise ValueError("target dependency needs an object")
-    return value
 
 
 def _text(value: object) -> str:
@@ -94,7 +87,7 @@ def _dependency_document(raw: bytes) -> Mapping[str, object]:
         raise
 
 
-class _DependencyCollector:
+class _DependencyCollector(CandidateDependencyHandlers):
     def __init__(
         self,
         workspace: Path,
@@ -136,6 +129,8 @@ class _DependencyCollector:
         handlers = {
             "profile": self.profile,
             "snapshot": self.snapshot,
+            "candidate_profile": self.candidate_profile,
+            "candidate_snapshot": self.candidate_snapshot,
             "acquisition": self.acquisition,
             "coverage": self.coverage,
             "scope_review": self.scope_review,
@@ -288,18 +283,6 @@ class _DependencyCollector:
             self.reference(root, {"path": name, "sha256": digest}, kind)
 
 
-def _header(
-    document: Mapping[str, object], artifact: str, versions: tuple[int, ...]
-) -> None:
-    if (
-        document.get("artifact") != artifact
-        or type(document.get("schema_version")) is not int
-    ):
-        raise ValueError("unsupported typed target dependency")
-    if document["schema_version"] not in versions:
-        raise ValueError("unsupported target dependency version")
-
-
 def _acceptance_kind(value: object) -> str:
     kind = _text(value)
     known = {
@@ -348,6 +331,19 @@ def collect_target_dependencies(
         profiles.append((path, digest, mode == "enrich"))
     for path, digest, required in profiles:
         load_profile(path, digest, require_acceptance=required)
+    return dict(sorted(collector.dependencies.items()))
+
+
+def collect_target_candidate_dependencies(
+    *, workspace: Path, profile: Path, profile_sha256: str
+) -> dict[str, str]:
+    """Collect a pinned experimental candidate without admitting it for runtime use."""
+    collector = _DependencyCollector(_workspace(workspace))
+    collector.document(
+        _safe_path(collector.workspace, profile),
+        "candidate_profile",
+        _digest(profile_sha256),
+    )
     return dict(sorted(collector.dependencies.items()))
 
 
@@ -416,6 +412,7 @@ def _copy_verified(
 
 __all__ = [
     "backup_target_dependencies",
+    "collect_target_candidate_dependencies",
     "collect_target_dependencies",
     "verify_target_dependencies",
 ]
