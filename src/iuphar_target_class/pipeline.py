@@ -80,6 +80,11 @@ from .policy import (
     local_rules,
     validate_rules,
 )
+from .reference_annotations import (
+    AcceptedReference,
+    resolve_reference_projection,
+    validate_reference_projection,
+)
 from .resolution import Resolution, ResolutionInput, select_effective_class
 from .reviewed_classes import ReviewedClass, ReviewKey
 
@@ -645,10 +650,21 @@ def classify_target(
     *,
     snapshot: IndexedSnapshot,
     run_id: str,
+    extended_reference: AcceptedReference | None = None,
+    require_extended_reference: bool = False,
 ) -> RowResult:
     """Orchestrate one normalized row without turning component errors into absence."""
     if row.provenance.snapshot_id != snapshot.snapshot_id:
         raise ValueError("row provenance does not match snapshot")
+    if (
+        require_extended_reference or row.provenance.schema_version == "3.3.0"
+    ) and extended_reference is None:
+        raise ValueError("extended reference is required")
+    if (
+        extended_reference is not None
+        and extended_reference.snapshot_id != snapshot.snapshot_id
+    ):
+        raise ValueError("extended reference snapshot does not match")
     if row.input_validation_status == "invalid_input":
         return RowResult(
             row,
@@ -710,7 +726,29 @@ def classify_target(
     ):
         row = replace(row, taxon=annotation.taxon)
     direct = _direct(snapshot, annotation)
-    return _complete(row, snapshot, run_id, hits, match, annotation, direct)
+    output = _complete(row, snapshot, run_id, hits, match, annotation, direct)
+    if extended_reference is None:
+        return output
+    projection = resolve_reference_projection(
+        extended_reference,
+        target_id=match.matched_target_id if match.match_status == "matched" else None,
+        taxon=row.taxon,
+        entity=row.target_kind,
+    )
+    result = replace(
+        output.result,
+        iuphar_family_name=projection.family_name,
+        iuphar_family_id=projection.family_id,
+        iuphar_type_name=projection.type_name,
+        iuphar_type_index=projection.type_index,
+        family_scope=projection.family_scope,
+        type_scope=projection.type_scope,
+        accepted_annotation_ids=projection.accepted_annotation_ids,
+    )
+    validate_reference_projection(
+        result, extended_reference, taxon=row.taxon, entity=row.target_kind
+    )
+    return replace(output, result=result)
 
 
 def _source_business(row: ValidatedInput) -> Mapping[str, object]:
@@ -1333,10 +1371,21 @@ def classify_batch(
     provenance: RunProvenance,
     run_id: str,
     glue_fixtures: tuple[GlueFixture, ...] = (),
+    extended_reference: AcceptedReference | None = None,
+    require_extended_reference: bool = False,
 ) -> BatchResult:
     """Classify a stable order of unique input IDs and keep all row diagnostics."""
     if snapshot.snapshot_id != provenance.snapshot_id or not run_id.strip():
         raise ValueError("missing run ID or mismatched snapshot provenance")
+    if (
+        require_extended_reference or provenance.schema_version == "3.3.0"
+    ) and extended_reference is None:
+        raise ValueError("extended reference is required")
+    if (
+        extended_reference is not None
+        and extended_reference.snapshot_id != snapshot.snapshot_id
+    ):
+        raise ValueError("extended reference snapshot does not match")
     validate_rules(local_rules())
     identities = [row.input_row_id for row in rows]
     if len(identities) != len(set(identities)):
@@ -1349,7 +1398,15 @@ def classify_batch(
             glue_fixtures=glue_fixtures,
             catalog=snapshot.identifier_catalog,
         )
-        results.append(classify_target(v, snapshot=snapshot, run_id=run_id))
+        results.append(
+            classify_target(
+                v,
+                snapshot=snapshot,
+                run_id=run_id,
+                extended_reference=extended_reference,
+                require_extended_reference=require_extended_reference,
+            )
+        )
     invalid = sum(x.result.input_validation_status == "invalid_input" for x in results)
     metrics = _batch_metrics(results, invalid)
     diagnostics = _batch_diagnostics(results)

@@ -25,6 +25,7 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_FIELDS,
     composite_classification_row_id,
 )
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
 from bioetl.domain.types import JsonDict
 
 HASH_ANCHOR: Final = "1970-01-01T00:00:00+00:00"
@@ -62,7 +63,11 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
         df = df.with_columns(pl.col(seed_target_id).alias("target_id"))
     hidden = [
         column
-        for column in (*FRAME_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+        for column in (
+            *FRAME_FIELDS,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            *TARGET_CLASSIFICATION_V33_FIELDS,
+        )
         if column not in names and column in df.columns
     ]
     if not hidden:

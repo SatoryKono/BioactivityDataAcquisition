@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import datetime, UTC
+from types import SimpleNamespace
 
 import pytest
 
@@ -341,3 +343,152 @@ def test_interrupted_artifact_publication_leaves_no_final_partial_file(
     monkeypatch.setattr(atomic, "_publish_new_file_exclusive", publish)
     store.publish_result(result, run_id="run-a", batch_id="batch-1")
     assert list(root.rglob("row-manifest.json"))
+
+
+def test_detached_publication_failure_requires_repair_before_finalize(
+    classification_boundary, monkeypatch
+):
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier=classifier,
+        evidence=store,
+        mode="shadow",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+    )
+    session.classify_detached(
+        run_id="run-a",
+        batch_id="batch-1",
+        row_id=result.input_row_id,
+        business_data=business,
+        run_started_at="fixed",
+    )
+    write = evidence_store._write_same
+    calls = 0
+
+    def interrupted(path, payload):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("injected publication failure")
+        write(path, payload)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(evidence_store, "_write_same", interrupted)
+        with pytest.raises(OSError, match="injected publication failure"):
+            session.commit_detached("run-a")
+    assert not (root / "run-a/manifest.json").exists()
+    with pytest.raises(RuntimeError, match="repair before finalize"):
+        session.finalize_run_id("run-a")
+    first = session.commit_detached("run-a")
+    assert session.commit_detached("run-a") == first
+    assert len(list(root.rglob("row-manifest.json"))) == 1
+
+
+def test_standalone_failed_publication_survives_cleanup_and_can_retry(
+    classification_boundary, monkeypatch
+):
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, _, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier,
+        store,
+        "shadow",
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    context = SimpleNamespace(
+        run_id="run-a",
+        source_batch_id="batch-1",
+        replay_timestamp_anchor=None,
+        started_at=datetime(2026, 11, 16, tzinfo=UTC),
+    )
+    session.enrich(context, 0, business)
+    with pytest.raises(RuntimeError, match="repair before finalize"):
+        session.finalize(context)
+    session.discard(context, 0)
+    session.enrich(context, 0, business)
+    write = evidence_store._write_same
+    calls = 0
+
+    def interrupted(path, payload):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("injected publication failure")
+        write(path, payload)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(evidence_store, "_write_same", interrupted)
+        with pytest.raises(OSError, match="injected publication failure"):
+            try:
+                session.publish(context, 0)
+            finally:
+                session.discard(context, 0)
+    with pytest.raises(RuntimeError, match="repair before finalize"):
+        session.finalize(context)
+    with pytest.raises(RuntimeError, match="repair before reclassification"):
+        session.enrich(context, 0, business)
+    session.publish(context, 0)
+    session.publish(context, 0)
+    reference = session.finalize(context)
+    assert session.finalize(context) == reference
+    assert len(list(root.rglob("row-manifest.json"))) == 1
+
+
+def test_finalize_retry_after_manifest_write_interruption(
+    classification_boundary, monkeypatch
+):
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier,
+        store,
+        "shadow",
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    session.classify_detached(
+        run_id="run-a",
+        batch_id="batch-1",
+        row_id=result.input_row_id,
+        business_data=business,
+        run_started_at="fixed",
+    )
+    write = evidence_store._write_same
+
+    def interrupted(path, payload):
+        write(path, payload)
+        if path.name == "manifest.json":
+            raise OSError("injected finalize failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(evidence_store, "_write_same", interrupted)
+        with pytest.raises(OSError, match="injected finalize failure"):
+            session.commit_detached("run-a")
+    assert (root / "run-a/manifest.json").exists()
+    reference = session.commit_detached("run-a")
+    assert session.commit_detached("run-a") == reference
+    assert len(list(root.rglob("row-manifest.json"))) == 1

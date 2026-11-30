@@ -11,6 +11,7 @@ import pandas as pd
 import pandera.pandas as pa
 from pandera.typing import Series
 
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
 from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
     StrictGoldContractSchema,
@@ -281,6 +282,16 @@ ChEMBLTargetGoldSchemaV32 = build_target_classification_detail_model(
     __name__,
 )
 
+ChEMBLTargetGoldSchemaV33 = type(
+    "ChEMBLTargetGoldSchemaV33",
+    (ChEMBLTargetGoldSchemaV32,),
+    {
+        "__module__": __name__,
+        "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, Series[str]),
+        **{name: pa.Field(nullable=True) for name in TARGET_CLASSIFICATION_V33_FIELDS},
+    },
+)
+
 
 def target_v31_schema_hash() -> str:
     rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV31.to_json_schema)
@@ -292,14 +303,21 @@ def target_v32_schema_hash() -> str:
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
+def target_v33_schema_hash() -> str:
+    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV33.to_json_schema)
+    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+
+
 __all__ = [
     "ChEMBLSubcellularFractionGoldSchema",
     "ChEMBLTargetComponentGoldSchema",
     "ChEMBLTargetGoldSchema",
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
+    "ChEMBLTargetGoldSchemaV33",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
+    "target_v33_schema_hash",
 ]
