@@ -9,17 +9,70 @@ from typing import Protocol
 
 import polars as pl
 
+from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
 from bioetl.domain.composite import EnricherConfig
 from bioetl.domain.composite.result import EnrichmentResult
 from bioetl.domain.exceptions import BioETLError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from bioetl.domain.ports import ExecutionMetricsRunnerPort, LoggerPort
 
 __all__ = [
     "PlannedEnricherTask",
     "apply_enricher_filter",
     "build_enricher_tasks",
+    "drain_enrichers_after_shutdown",
     "find_column_case_insensitive",
 ]
+
+
+def _confirmed_enricher_shutdown(
+    outcomes: Sequence[EnrichmentResult | BaseException],
+    reason: ShutdownReason,
+) -> CheckpointedShutdownError | None:
+    """Preserve failures from any runner that started before shutdown."""
+    confirmed = None
+    for outcome in outcomes:
+        if isinstance(outcome, CheckpointedShutdownError):
+            confirmed = confirmed or outcome
+        elif isinstance(outcome, BaseException):
+            raise outcome
+        elif not outcome.is_success:
+            raise PipelineShutdownError(
+                f"{outcome.enricher_name}: {outcome.error_message or outcome.status}",
+                reason=reason,
+            )
+    return confirmed
+
+
+async def drain_enrichers_after_shutdown(
+    tasks: list[asyncio.Task[EnrichmentResult]],
+    started_tasks: set[asyncio.Task[object]],
+    shutdown: ShutdownSignal,
+    exc: PipelineShutdownError,
+) -> None:
+    """Drain active runners and preserve any unconfirmed failure."""
+    if exc.reason in (ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM):
+        shutdown.request(reason=exc.reason)
+    if not shutdown.is_requested:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        return
+    outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+    confirmed = _confirmed_enricher_shutdown(
+        [
+            outcome
+            for task, outcome in zip(tasks, outcomes, strict=True)
+            if task in started_tasks
+        ],
+        shutdown.reason,
+    )
+    if confirmed is not None and confirmed is not exc:
+        raise confirmed from exc
 
 
 @dataclass(frozen=True, slots=True)
