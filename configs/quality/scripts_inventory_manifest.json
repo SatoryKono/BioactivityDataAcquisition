@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T09:57:48.266953+00:00",
+  "generated_at": "2026-11-30T10:17:54.833783+00:00",
   "summary": {
     "total_scripts": 787,
     "status_counts": {
@@ -2018,7 +2018,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 77,
+      "reference_count": 78,
       "references": [
         {
           "path": "Makefile",
@@ -10024,7 +10024,7 @@
         },
         {
           "path": "tests/unit/scripts/test_cli_dispatch.py",
-          "line": 163,
+          "line": 165,
           "source_group": "tests",
           "text": "from scripts.docs.checks import report_docs_kpi, verify"
         },
@@ -10079,7 +10079,7 @@
         },
         {
           "path": "tests/unit/scripts/test_cli_dispatch.py",
-          "line": 163,
+          "line": 165,
           "source_group": "tests",
           "text": "from scripts.docs.checks import report_docs_kpi, verify"
         }
@@ -13100,7 +13100,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 329,
+      "reference_count": 331,
       "references": [
         {
           "path": "docs/00-project/ai/skills/_references/local/gh-fix-ci/scripts/inspect_pr_checks.py",
@@ -25085,7 +25085,7 @@
       "type": "sh",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 24,
+      "reference_count": 25,
       "references": [
         {
           "path": "Makefile",
@@ -29037,20 +29037,20 @@
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         },
         {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 2167,
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 297,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         },
         {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 2220,
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 350,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         },
         {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 2240,
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 370,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         }
