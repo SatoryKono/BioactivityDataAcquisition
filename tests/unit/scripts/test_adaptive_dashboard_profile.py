@@ -130,7 +130,17 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     assert native["type"] in {"stat", "table"}
     assert native["description"].startswith("TIME RANGE SNAPSHOT")
     assert "not live data" in native["description"]
-    assert "Snapshot" in native["title"] or "period end" in native["title"]
+    presentation = native["options"]["bioetlCurrentPresentation"]
+    # F-07 / 9605: CURRENT/SNAPSHOT stay in description, not the compact title.
+    if panel_id == 9605:
+        assert native["title"] == "Review Fleet Alerts"
+        assert presentation["title"] == "Review Fleet Alerts"
+        assert "CURRENT" not in native["title"] and "SNAPSHOT" not in native["title"]
+        assert "Snapshot" not in native["title"] and "Current" not in native["title"]
+        assert "CURRENT" in presentation["description"]
+        assert "SNAPSHOT" in native["description"]
+    else:
+        assert "Snapshot" in native["title"] or "period end" in native["title"]
     queries = deepcopy(native["targets"])
     # Marking the saved fallback repeatedly cannot accumulate prefixes or data.
     before = deepcopy(source)
@@ -145,6 +155,9 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
     assert not adaptive["description"].startswith("TIME RANGE SNAPSHOT")
     assert "independent clock" in adaptive["description"]
     assert "bioetlCurrentPresentation" not in json.dumps(adaptive)
+    if panel_id == 9605:
+        assert adaptive["title"] == "Review Fleet Alerts"
+        assert "CURRENT" in adaptive["description"]
 
 
 def test_projection_only_changes_renderer_and_keeps_native_fallback():
@@ -319,8 +332,8 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
         if before["id"] not in {9604, 9603, 9300}:
             position_changes = {"x", "w"}
             if before["id"] == 9002:
-                # F-05 subtitle panel 1001 keeps native table_h at 7 so
-                # first-window max(y+h)≤18; adaptive still pads domains to h=9.
+                # F-05/F-07: subtitle lives in nav chrome; native domains keep
+                # F-30 h=7 and first-window max(y+h)≤18; adaptive pads to h=9.
                 assert before["gridPos"]["h"] == 7
                 assert after["gridPos"]["h"] == 9
                 domain_pad_delta = after["gridPos"]["h"] - before["gridPos"]["h"]
