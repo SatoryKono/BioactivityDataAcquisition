@@ -28,6 +28,7 @@ from bioetl.domain.mixin_host import as_mixin_host
 from bioetl.domain.normalization import compute_input_snapshot_identity_fingerprint
 
 if TYPE_CHECKING:
+    from bioetl.application.core._runner_finalize import _RunnerFinalizeHost
     from bioetl.application.core.batch_executor import BatchExecutor
     from bioetl.application.core.pipeline_service_protocols import (
         PipelineRunnerServicesProtocol,
@@ -80,6 +81,17 @@ class PipelineRunnerSupportMixin:
     _logger: LoggerPort = cast(Any, None)  # Any: host attr default (PD3)
     _executor: BatchExecutor = cast(Any, None)  # Any: host attr default (PD3)
     _contract_evidence_context: PipelineRunContext | None = None
+
+    def _finalize_contract_evidence(self: _RunnerFinalizeHost) -> None:
+        """Write the immutable sidecar after lock acquire and before extract."""
+        from bioetl.application.core._runner_finalize import finalize_contract_evidence
+
+        finalize_contract_evidence(self)
+
+    async def _finalize_debug_export(self: _RunnerFinalizeHost, status: str) -> None:
+        from bioetl.application.core._runner_finalize import finalize_debug_export
+
+        await finalize_debug_export(self, status)
 
     def _update_manifest_context(
         self: _RunnerManifestContextHost,
