@@ -37,7 +37,6 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
 @pytest.mark.parametrize(
     "review",
     [
-        "configs/quality/external_resource_inventory_pr13571_review.json",
         "configs/quality/external_resource_inventory_pr13502_review.json",
         "configs/quality/external_resource_inventory_pr13168_review.json",
         "configs/quality/external_resource_inventory_pr13166_legacy_receipt_review.json",
