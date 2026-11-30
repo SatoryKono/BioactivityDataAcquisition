@@ -223,7 +223,7 @@ def test_v33_projection_has_exact_fields_and_explicit_nulls(tmp_path, changes):
 
 
 def test_v33_rejects_missing_projection_field(tmp_path, monkeypatch):
-    from bioetl.infrastructure.adapters.iuphar import adapter as module
+    from bioetl.infrastructure.adapters.iuphar import detail_projection as module
 
     original = module.detail_projection
 

@@ -67,5 +67,6 @@ def test_defaults_and_activation_unchanged() -> None:
     assert resolve_physical_table_contract("off", None) == "3.0.0"
     assert resolve_physical_table_contract("shadow", None) == "3.0.0"
     assert resolve_physical_table_contract("enrich", None) == "3.1.0"
+    assert resolve_physical_table_contract("enrich", "3.3.0") == "3.3.0"
     with pytest.raises(ValueError):
-        resolve_physical_table_contract("enrich", "3.3.0")
+        resolve_physical_table_contract("shadow", "3.3.0")

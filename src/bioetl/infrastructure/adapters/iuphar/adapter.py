@@ -14,34 +14,18 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
-from iuphar_target_class.bioetl_input import (
-    plain_target_value as _plain,
-)
-from iuphar_target_class.bioetl_input import (
-    project_target_fields as _raw_fields,
-)
-from iuphar_target_class.bioetl_input import (
-    target_input_eligibility as _eligibility,
-)
+from iuphar_target_class.bioetl_input import plain_target_value as _plain
+from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
+from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
-from iuphar_target_class.pipeline_io import render_batch
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
+from .detail_projection import FIELD_MAP as _FIELD_MAP
 from .detail_projection import detail_projection
+from .detail_projection import row_result as _row_result
 from .snapshot_loader import LoadedIupharProfile
-
-_FIELD_MAP = {
-    "iuphar_target_id": "matched_target_id",
-    "iuphar_class": "iuphar_class",
-    "iuphar_match_status": "match_status",
-    "iuphar_annotation_status": "iuphar_annotation_status",
-    "local_class": "local_class",
-    "effective_class": "effective_class",
-    "effective_source": "effective_source",
-    "decision_status": "decision_status",
-}
 
 
 def _unclassified(
@@ -83,41 +67,6 @@ def _unclassified(
             for name, value in payloads.items()
         ),
         (reason,),
-    )
-
-
-def _row_result(
-    batch: BatchResult,
-    profile_hash: str,
-    *,
-    include_detail: bool,
-    include_extended: bool = False,
-) -> TargetClassificationResult:
-    output = batch.rows[0]
-    projection = {
-        key: getattr(output.result, source) for key, source in _FIELD_MAP.items()
-    }
-    projection["target_class_profile_sha256"] = profile_hash
-    if include_detail:
-        projection.update(detail_projection(output, computed=True))
-    extended = {
-        key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
-    }
-    # Neither legacy output nor V33 may silently discard unvalidated values.
-    if any(value is not None for value in extended.values()):
-        raise ValueError("extended classification reference validation unavailable")
-    if include_extended:
-        projection.update(extended)
-    return TargetClassificationResult(
-        output.result.input_row_id,
-        projection,
-        tuple(
-            TargetClassificationArtifact(name, value)
-            for name, value in render_batch(batch).items()
-        ),
-        tuple(
-            dict.fromkeys(diagnostic.code for diagnostic in output.result.diagnostics)
-        ),
     )
 
 

@@ -8,26 +8,42 @@ from typing import Literal
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
     resolve_physical_table_contract,
 )
 
-_TargetProfile = Literal["empty", "V30", "V31", "V32"]
+_TargetProfile = Literal["empty", "V30", "V31", "V32", "V33"]
 _INCOMPLETE_TARGET_SCHEMA = "incomplete target classification schema; recovery required"
 
 TARGET_CLASSIFICATION_V32_FIELDS = TARGET_CLASSIFICATION_DETAIL_FIELDS
-_PROFILE_CONTRACT_VERSIONS = {"V30": "3.0.0", "V31": "3.1.0", "V32": "3.2.0"}
+_PROFILE_CONTRACT_VERSIONS = {
+    "V30": "3.0.0",
+    "V31": "3.1.0",
+    "V32": "3.2.0",
+    "V33": "3.3.0",
+}
 _INCOMPLETE_CLASSIFICATION = (
     "incomplete target classification schema; recovery required"
 )
 
 
-def classification_profile_name(fields: frozenset[str]) -> Literal["V30", "V31", "V32"]:
+def classification_profile_name(
+    fields: frozenset[str],
+) -> Literal["V30", "V31", "V32", "V33"]:
     """Name one physical table contract from its classification columns."""
     required = frozenset(TARGET_CLASSIFICATION_FIELDS)
     present = required.intersection(fields)
     if present and present != required:
         raise ValueError(_INCOMPLETE_CLASSIFICATION)
     v32 = frozenset(TARGET_CLASSIFICATION_V32_FIELDS)
+    v33 = frozenset(TARGET_CLASSIFICATION_V33_FIELDS)
+    v33_present = v33.intersection(fields)
+    if v33_present and (
+        v33_present != v33 or not v32.issubset(fields) or present != required
+    ):
+        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+    if v33_present == v33:
+        return "V33"
     if v32:
         v32_present = v32.intersection(fields)
         if v32_present and v32_present != v32:
@@ -69,6 +85,8 @@ def get_target_table_profile(*, silver_path: Path, gold_path: Path) -> _TargetPr
         return "V31"
     if found == "V32":
         return "V32"
+    if found == "V33":
+        return "V33"
     raise ValueError(_INCOMPLETE_TARGET_SCHEMA)
 
 
@@ -82,8 +100,7 @@ def assert_target_table_compatibility(
 ) -> None:
     """Check both existing tables before the runner can clear either one.
 
-    Empty candidate destinations are allowed. Enrich 3.1.0 against V30 requires
-    the explicit paired migration. Enrich 3.2.0 does not migrate V30 or V31.
+    Empty candidate destinations are allowed. Contract changes require migration.
     off/shadow against an enriched table requires a real rollback.
     """
     contract = resolve_physical_table_contract(mode, table_contract)
@@ -115,14 +132,23 @@ def _assert_target_schema_compatibility(
         )
     if table_contract == "3.1.0" and profile == "V30":
         raise ValueError("V30 target requires complete-cohort migration before enrich")
-    if table_contract == "3.1.0" and profile == "V32":
+    if table_contract == "3.1.0" and profile in {"V32", "V33"}:
         raise ValueError(
-            "physical table contract 3.1.0 cannot write an existing V32 target table"
+            f"physical table contract 3.1.0 cannot write an existing {profile} target table"
         )
     if table_contract == "3.2.0" and profile in {"V30", "V31"}:
         raise ValueError(
             "physical table contract 3.2.0 requires an empty destination or an existing "
             "V32 table; migration is a later task"
+        )
+    if table_contract == "3.2.0" and profile == "V33":
+        raise ValueError(
+            "physical table contract 3.2.0 cannot write an existing V33 target table"
+        )
+    if table_contract == "3.3.0" and profile != "V33":
+        raise ValueError(
+            "physical table contract 3.3.0 requires an empty destination or an existing "
+            "V33 table; migration is a later task"
         )
     if destructive and profile == "V31":
         raise ValueError(
@@ -131,6 +157,10 @@ def _assert_target_schema_compatibility(
     if destructive and profile == "V32":
         raise ValueError(
             "V32 target requires staged complete-cohort migration before destructive writes"
+        )
+    if destructive and profile == "V33":
+        raise ValueError(
+            "V33 target requires staged complete-cohort migration before destructive writes"
         )
 
 
