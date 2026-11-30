@@ -162,9 +162,7 @@ class ChEMBLTargetProteinClassificationGoldSchema(StrictGoldContractSchema):
     l5_name: Series[str] = pa.Field(nullable=True)
     l5_desc: Series[str] = pa.Field(nullable=True)
     canonical_l1: Series[str] = pa.Field(nullable=True)
-    l1_counts_for_target_type: Series[bool] = pa.Field(
-        nullable=True, coerce=True
-    )
+    l1_counts_for_target_type: Series[bool] = pa.Field(nullable=True, coerce=True)
     l1_mapping_version: Series[str] = pa.Field(nullable=True)
     target_type_rule_version: Series[str] = pa.Field(nullable=True)
     l1_normalization_status: Series[str] = pa.Field(
