@@ -80,9 +80,7 @@ def parse_draft_observations(
             or name not in parsed
             or type(number) is not int
             or not 1 <= number <= len(parsed[name].records)
-            or not isinstance(rules, list)
-            or not rules
-            or any(not isinstance(rule, str) or not rule.strip() for rule in rules)
+            or not _valid_draft_rules(rules)
             or row["decision"] != "unresolved"
         ):
             raise ValueError("invalid draft observation")
@@ -95,6 +93,14 @@ def parse_draft_observations(
         ):
             raise ValueError("draft observation digest mismatch")
     return ReferenceCatalog((), (), (), (), (), (), limits)
+
+
+def _valid_draft_rules(rules: object) -> bool:
+    return (
+        isinstance(rules, list)
+        and bool(rules)
+        and all(isinstance(rule, str) and rule.strip() for rule in rules)
+    )
 
 
 @dataclass(frozen=True, slots=True)

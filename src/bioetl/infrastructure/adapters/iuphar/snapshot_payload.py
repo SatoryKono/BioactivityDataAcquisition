@@ -40,6 +40,9 @@ from .supplemental_csv import parse_supplemental_csv
 
 SNAPSHOT_FORMAT = "gtopdb_target_species_payload_v2"
 _SNAPSHOT_JSON = "snapshot.json"
+_BASE_SNAPSHOT_JSON = "base-snapshot.json"
+_PROFILE_JSON = "profile.json"
+_REVIEWED_INPUTS_JSON = "reviewed-inputs.json"
 EXTENDED_SNAPSHOT_FORMAT = "gtopdb_extended_candidate_v1"
 _EXTENDED_SOURCES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
 
@@ -113,9 +116,9 @@ def compile_extended_snapshot_bundle(
         raise ValueError("draft policy cannot admit reviewed facts or coverage")
     base = compile_snapshot_bundle(evidence)
     files = dict(base.files)
-    files["base-snapshot.json"] = files.pop("snapshot.json")
-    files.pop("profile.json")
-    files["reviewed-inputs.json"] = reviewed_inputs
+    files[_BASE_SNAPSHOT_JSON] = files.pop(_SNAPSHOT_JSON)
+    files.pop(_PROFILE_JSON)
+    files[_REVIEWED_INPUTS_JSON] = reviewed_inputs
     files["admission-policy.json"] = admission_policy
     source_refs = {}
     for name, raw in sorted(supplemental_csvs.items()):
@@ -126,32 +129,32 @@ def compile_extended_snapshot_bundle(
         "artifact": "bioetl_iuphar_extended_snapshot_candidate",
         "schema_version": 1,
         "format": EXTENDED_SNAPSHOT_FORMAT,
-        "base_snapshot": _reference("base-snapshot.json", files["base-snapshot.json"]),
-        "reviewed_inputs": _reference("reviewed-inputs.json", reviewed_inputs),
+        "base_snapshot": _reference(_BASE_SNAPSHOT_JSON, files[_BASE_SNAPSHOT_JSON]),
+        "reviewed_inputs": _reference(_REVIEWED_INPUTS_JSON, reviewed_inputs),
         "admission_policy": _reference("admission-policy.json", admission_policy),
         "supplemental_csvs": source_refs,
         "normalization_sha256": normalization_sha256,
     }
-    files["snapshot.json"] = canonical_json_bytes(snapshot)
-    files["profile.json"] = canonical_json_bytes(
+    files[_SNAPSHOT_JSON] = canonical_json_bytes(snapshot)
+    files[_PROFILE_JSON] = canonical_json_bytes(
         {
             "artifact": "bioetl_iuphar_extended_candidate_profile",
             "schema_version": 1,
-            "snapshot": _reference("snapshot.json", files["snapshot.json"]),
+            "snapshot": _reference(_SNAPSHOT_JSON, files[_SNAPSHOT_JSON]),
             "acceptance": None,
         }
     )
     return SnapshotBundle(
         MappingProxyType(files),
-        sha256(files["snapshot.json"]),
-        sha256(files["profile.json"]),
+        sha256(files[_SNAPSHOT_JSON]),
+        sha256(files[_PROFILE_JSON]),
     )
 
 
 def verify_extended_snapshot_bundle(root: Path, profile_sha256: str) -> SnapshotBundle:
     """Reload and recompile every candidate dependency using an externally pinned profile."""
     root = root.resolve()
-    profile = object_document(checked_bytes(root / "profile.json", profile_sha256))
+    profile = object_document(checked_bytes(root / _PROFILE_JSON, profile_sha256))
     if (
         set(profile) != {"artifact", "schema_version", "snapshot", "acceptance"}
         or profile["artifact"] != "bioetl_iuphar_extended_candidate_profile"
@@ -267,7 +270,7 @@ def compile_snapshot_bundle(
             raise ValueError(
                 "supplemental CSV bytes differ from reviewed source digests"
             )
-        files["reviewed-inputs.json"] = reviewed_inputs
+        files[_REVIEWED_INPUTS_JSON] = reviewed_inputs
     elif reviewed_sources:
         raise ValueError("supplemental CSVs require reviewed inputs")
     identity = _snapshot_identity(evidence, projection.targets, reviewed_inputs)
@@ -289,9 +292,7 @@ def compile_snapshot_bundle(
         ),
     }
     if reviewed_inputs is not None:
-        snapshot["reviewed_inputs"] = _reference(
-            "reviewed-inputs.json", reviewed_inputs
-        )
+        snapshot["reviewed_inputs"] = _reference(_REVIEWED_INPUTS_JSON, reviewed_inputs)
         if reviewed_sources:
             references = {}
             for name, raw in sorted(reviewed_sources.items()):
@@ -310,11 +311,11 @@ def compile_snapshot_bundle(
         "classification_schema_version": "3.1.0",
         "matching_policy_version": matching_policy_version,
     }
-    files["profile.json"] = canonical_json_bytes(profile)
+    files[_PROFILE_JSON] = canonical_json_bytes(profile)
     return SnapshotBundle(
         MappingProxyType(files),
         sha256(files[_SNAPSHOT_JSON]),
-        sha256(files["profile.json"]),
+        sha256(files[_PROFILE_JSON]),
     )
 
 

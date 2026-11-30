@@ -100,6 +100,17 @@ def _list_tokens(value: str) -> tuple[str, ...]:
     return tuple(tokens)
 
 
+def _diagnostics(tokens: Mapping[str, tuple[str, ...]]) -> tuple[Diagnostic, ...]:
+    diagnostics = []
+    for token in tokens.get("entrez_gene", ()):
+        if token.strip() and not re.fullmatch(r"\d+", token.strip(), flags=re.ASCII):
+            diagnostics.append(Diagnostic("entrez_gene", token, "invalid_entrez_gene"))
+    for token in tokens.get("swissprot", ()):
+        if "_" in token.strip():
+            diagnostics.append(Diagnostic("swissprot", token, "uniprot_entry_name"))
+    return tuple(diagnostics)
+
+
 def parse_supplemental_csv(raw: bytes, source_name: str) -> SupplementalCsv:
     """Parse source bytes without IO, normalizing neither identities nor tokens."""
     if source_name not in _HEADERS:
@@ -129,17 +140,6 @@ def parse_supplemental_csv(raw: bytes, source_name: str) -> SupplementalCsv:
                 for name, value in fields.items()
                 if name in _LIST_FIELDS[source_name]
             }
-            diagnostics = []
-            for token in tokens.get("entrez_gene", ()):
-                if token.strip() and not re.fullmatch(r"[0-9]+", token.strip()):
-                    diagnostics.append(
-                        Diagnostic("entrez_gene", token, "invalid_entrez_gene")
-                    )
-            for token in tokens.get("swissprot", ()):
-                if "_" in token.strip():
-                    diagnostics.append(
-                        Diagnostic("swissprot", token, "uniprot_entry_name")
-                    )
             records.append(
                 SupplementalRecord(
                     number,
@@ -147,7 +147,7 @@ def parse_supplemental_csv(raw: bytes, source_name: str) -> SupplementalCsv:
                     hashlib.sha256(record_raw).hexdigest(),
                     MappingProxyType(fields),
                     MappingProxyType(tokens),
-                    tuple(diagnostics),
+                    _diagnostics(tokens),
                 )
             )
     except csv.Error as exc:

@@ -6,7 +6,6 @@ that the policy was fixed before qualification.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -46,7 +45,7 @@ def _text(value: object, label: str) -> str:
 def _probability(value: object, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{label} must be a finite number")
-    if not 0 < value < 1 or not math.isfinite(value):
+    if not 0 < value < 1:
         raise ValueError(f"{label} must be between 0 and 1, exclusive")
     return float(value)
 
@@ -81,7 +80,11 @@ def validate_admission_policy(document: Mapping[str, object]) -> AdmissionPolicy
     if type(max_records) is not int or type(max_candidates) is not int:
         raise ValueError("limits must be integers")
     limits = Limits(max_records, max_candidates)
-    raw_methods = root["methods"]
+    methods = _methods(root["methods"])
+    return AdmissionPolicy(reviewer, methods, limits, status)
+
+
+def _methods(raw_methods: object) -> tuple[AdmissionMethod, ...]:
     if not isinstance(raw_methods, list) or not raw_methods:
         raise ValueError("methods must be a nonempty list")
     methods = []
@@ -122,4 +125,4 @@ def validate_admission_policy(document: Mapping[str, object]) -> AdmissionPolicy
                 _text(item["statistical_method"], "statistical_method"),
             )
         )
-    return AdmissionPolicy(reviewer, tuple(methods), limits, status)
+    return tuple(methods)
