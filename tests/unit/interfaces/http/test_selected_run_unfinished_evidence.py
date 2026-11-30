@@ -60,6 +60,7 @@ def test_missing_finalization_preserves_provider_without_inventing_check():
         {
             "provider": "chembl",
             "check_result": "INCOMPLETE",
+            "check_result_display": "INCOMPLETE",
             "evidence": "finalization_missing",
             "observed_at": None,
         }
