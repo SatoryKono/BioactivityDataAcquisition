@@ -323,6 +323,7 @@ def validate_identity(
             query.ensembl_gene_ids,
             query.entrez_gene_ids,
             query.approved_hgnc_symbols,
+            query.hgnc_names,
             query.gene_names,
         )
     ):

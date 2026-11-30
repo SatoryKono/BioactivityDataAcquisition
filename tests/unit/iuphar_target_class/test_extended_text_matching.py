@@ -100,6 +100,16 @@ def test_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
     assert result.matched_target_id is None
 
 
+def test_legacy_hgnc_names_fail_closed_even_with_explicit_target():
+    target = CatalogTarget("1", (), None, None, "9606", (), ())
+    query = MatchQuery("1", (), None, None, "9606", None, (), hgnc_names=("OTHER",))
+
+    result = resolve_match(query, (target,), snapshot_complete=False)
+
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
 def test_extended_conflicting_uniprot_is_not_hidden_by_species_filter():
     catalog = (
         CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
