@@ -51,9 +51,10 @@ def compile_extended_snapshot_bundle(
 ) -> SnapshotBundle:
     """Compile an offline candidate, not an accepted or live-loadable profile."""
     require_sha256(normalization_sha256)
-    if set(supplemental_csvs) != _EXTENDED_SOURCES:
+    sources = dict(supplemental_csvs)
+    if set(sources) != _EXTENDED_SOURCES:
         raise ValueError("extended candidate requires the two supported source names")
-    for name, raw in supplemental_csvs.items():
+    for name, raw in sources.items():
         parse_supplemental_csv(raw, name)
     policy = validate_admission_policy(object_document(admission_policy))
     if (
@@ -63,11 +64,11 @@ def compile_extended_snapshot_bundle(
         if policy.status != "DRAFT":
             raise ValueError("draft observations require a draft policy")
         catalog = parse_draft_observations(
-            reviewed_inputs, sources=supplemental_csvs, limits=policy.limits
+            reviewed_inputs, sources=sources, limits=policy.limits
         )
     else:
         catalog = parse_extended_reviewed_inputs(
-            reviewed_inputs, sources=supplemental_csvs
+            reviewed_inputs, sources=sources
         )
     if catalog.limits != policy.limits:
         raise ValueError("reviewed catalog and admission policy limits differ")
@@ -87,7 +88,7 @@ def compile_extended_snapshot_bundle(
     files[_REVIEWED_INPUTS_JSON] = reviewed_inputs
     files["admission-policy.json"] = admission_policy
     source_refs = {}
-    for name, raw in sorted(supplemental_csvs.items()):
+    for name, raw in sorted(sources.items()):
         path = f"sources/reviewed/{name}"
         files[path] = raw
         source_refs[name] = _reference(path, raw)
@@ -149,10 +150,19 @@ def _validate_snapshot(snapshot: dict[str, object]) -> None:
         raise ValueError("unsupported extended candidate snapshot")
 
 
+def _checked_under_root(root: Path, relative: str, expected_sha256: str) -> bytes:
+    path = (root / relative).resolve()
+    if not path.is_relative_to(root) or path == root:
+        raise ValueError("IUPHAR artifact reference escapes its manifest directory")
+    return checked_bytes(path, expected_sha256)
+
+
 def verify_extended_snapshot_bundle(root: Path, profile_sha256: str) -> SnapshotBundle:
     """Reload and recompile every candidate dependency using an externally pinned profile."""
     root = root.resolve()
-    profile = object_document(checked_bytes(root / _PROFILE_JSON, profile_sha256))
+    profile = object_document(
+        _checked_under_root(root, _PROFILE_JSON, profile_sha256)
+    )
     _validate_profile(profile)
     path, digest = referenced_path(root, profile["snapshot"])
     snapshot = object_document(checked_bytes(path, digest))
@@ -176,8 +186,10 @@ def verify_extended_snapshot_bundle(root: Path, profile_sha256: str) -> Snapshot
         supplemental_csvs={name: read_ref(ref) for name, ref in refs.items()},
         normalization_sha256=require_sha256(snapshot["normalization_sha256"]),
     )
+    if bundle.profile_sha256 != profile_sha256:
+        raise ValueError("extended candidate profile differs from pinned profile")
     for name, content in bundle.files.items():
-        if checked_bytes(root / name, sha256(content)) != content:
+        if _checked_under_root(root, name, sha256(content)) != content:
             raise ValueError("extended candidate differs from recompiled bytes")
     return bundle
 

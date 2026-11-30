@@ -1,5 +1,7 @@
 """Synthetic v2 inputs are explicit and source bound."""
 
+from __future__ import annotations
+
 import copy
 import json
 
@@ -131,7 +133,9 @@ def test_rejects_unverified_source_bytes(document, sources):
 def test_rejects_invalid_review_or_schema(document, change):
     document = copy.deepcopy(document)
     if change in {"source", "source_hash", "decision_ref"}:
-        document["identity_edges"][0]["provenance"][change] = ""
+        edge = document["identity_edges"][0]
+        edge["provenance"] = dict(edge["provenance"])
+        edge["provenance"][change] = ""
     elif change == "complete":
         document["coverage"][0]["complete"] = 1
     else:

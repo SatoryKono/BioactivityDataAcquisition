@@ -1,5 +1,7 @@
 """Supplemental source facts are preserved, not treated as approvals."""
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import io
@@ -32,8 +34,11 @@ def test_records_preserve_raw_multiline_and_diagnostics():
     assert parsed.sha256 == hashlib.sha256(raw).hexdigest()
     assert [r.record_number for r in parsed.records] == [1, 2]
     record = parsed.records[0]
-    assert record.raw.endswith(b"\r\n")
-    assert record.sha256 == hashlib.sha256(record.raw).hexdigest()
+    header_line, first_record, _second_record = raw.split(b"\r\n", 2)
+    expected_raw = first_record + b"\r\n"
+    assert header_line  # header present before records
+    assert record.raw == expected_raw
+    assert record.sha256 == hashlib.sha256(expected_raw).hexdigest()
     assert record.fields["target_name"] == "line 1\nline 2"
     assert record.tokens["synonyms"] == ("alpha ", "beta", "alpha")
     assert [(d.code, d.token) for d in record.diagnostics] == [

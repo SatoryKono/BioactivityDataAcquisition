@@ -1,5 +1,7 @@
 """Admission policy validation is fail-closed and does not grant acceptance."""
 
+from __future__ import annotations
+
 import copy
 
 import pytest
@@ -45,6 +47,7 @@ def test_draft_is_explicit_and_needs_no_fictitious_reviewer(policy):
     assert result.status == "DRAFT"
     assert result.reviewer is None
     policy["status"] = "APPROVED"
+    policy["reviewer"] = "review-123"
     with pytest.raises(ValueError):
         validate_admission_policy(policy)
 
