@@ -451,6 +451,74 @@ class TestRunCompositeAsync:
 class TestRunCompositeCommand:
     """Test the run-composite CLI command."""
 
+    @pytest.mark.parametrize(
+        ("args", "enrichers", "dependencies"),
+        [
+            ([], False, False),
+            (["--use-cached-bronze"], True, False),
+            (["--cached-bronze-enrichers"], True, False),
+            (["--cached-bronze-dependencies"], False, True),
+            (
+                ["--use-cached-bronze", "--no-cached-bronze-enrichers"],
+                False,
+                False,
+            ),
+        ],
+    )
+    def test_cached_composite_phases_warn_about_ignored_key_filters(
+        self,
+        cli_runner: CliRunner,
+        args: list[str],
+        enrichers: bool,
+        dependencies: bool,
+    ) -> None:
+        with mock_asyncio_run(return_value=(True, None)):
+            result = cli_runner.invoke(
+                cli, ["run-composite", "--composite", "publication", *args]
+            )
+        assert result.exit_code == 0, result.output
+        assert ("Cached Bronze enrichers do not apply" in result.output) is enrichers
+        assert (
+            "Cached Bronze dependencies do not apply" in result.output
+        ) is dependencies
+
+    @pytest.mark.parametrize(
+        ("selected", "warns"), [("other", True), ("other, target", False)]
+    )
+    def test_force_enricher_excluded_by_selection(
+        self, cli_runner: CliRunner, selected: str, warns: bool
+    ) -> None:
+        from bioetl.application.composite.runner_pkg.runner_support_policy import (
+            can_run_enricher,
+        )
+
+        enricher = MagicMock(pipeline="target", required=True)
+        assert (
+            can_run_enricher(
+                enricher,
+                completed_enrichers={"target"},
+                required_only=False,
+                enrich_only=[item.strip() for item in selected.split(",")],
+                force_enricher="target",
+            )
+            is not warns
+        )
+        with mock_asyncio_run(return_value=(True, None)):
+            result = cli_runner.invoke(
+                cli,
+                [
+                    "run-composite",
+                    "--composite",
+                    "publication",
+                    "--force-enricher",
+                    "target",
+                    "--enrich-only",
+                    selected,
+                ],
+            )
+        assert result.exit_code == 0, result.output
+        assert ("--force-enricher target has no effect" in result.output) is warns
+
     def test_run_composite_ensures_observability_backend_with_catalog_probe(
         self, cli_runner: CliRunner
     ) -> None:
