@@ -1,0 +1,22 @@
+{
+  "limits": {
+    "max_candidates": 5,
+    "max_records": 100
+  },
+  "methods": [
+    {
+      "confidence": 0.95,
+      "max_error": 0.01,
+      "min_support": 300,
+      "name": "DRAFT-exact-identity",
+      "scopes": [
+        "DRAFT-all-scopes-unapproved"
+      ],
+      "statistical_method": "one-sided Clopper-Pearson upper confidence bound; DRAFT, unapproved"
+    }
+  ],
+  "reviewer": null,
+  "schema": "bioetl_iuphar_admission_policy",
+  "schema_version": 1,
+  "status": "DRAFT"
+}

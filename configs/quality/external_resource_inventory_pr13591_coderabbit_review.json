@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2df300161b5ff79358a07fa5be402108a3985fd2",
+  "source_ref": "648f139230cc3dff3fcc997334ba4476ddb456c2",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py": "CodeRabbit: copy supplemental_csvs once, pin profile_sha256 before file loop, confine verifier reads under candidate root. Existing local staging publish (mkdtemp/open/renameat2/rmtree) unchanged in ownership; no new external resource acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
