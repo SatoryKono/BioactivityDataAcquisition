@@ -70,6 +70,23 @@ after inspection. Retain no raw configuration values. Do not assume these
 experimental methods exist on another version or enable a daemon/MCP plane.
 Compare the selected schema with the [App Server contract](https://developers.openai.com/codex/app-server/).
 
+For a check of the current workspace using an installed Codex binary:
+
+```text
+python scripts/ai/codex/doctor.py skills --no-write --json --codex-executable <absolute-path>
+```
+
+This mode calls only `initialize` and `skills/list` on a short-lived local
+App Server. It lists declared project skills, enabled, disabled and
+undiscovered project entries, disabled external copies, and same-named
+enabled external entries. It omits external paths and raw metadata. An
+enabled duplicate merits checking the actual selected source. For mandatory
+clarification, follow the project file selected by `AGENTS.md` when a
+same-named personal skill is present. `ATTENTION` (exit 1) indicates a
+project discovery problem or an enabled duplicate, and `NOT_TESTED` (exit 2)
+indicates unavailable or invalid native evidence. Even `DISCOVERED`
+leaves selection and execution `NOT_PROVEN`.
+
 For Devin, inspect `rules list`, `rules show AGENTS` and `skills list --json`.
 Compare the resolved root body and restrict exported metadata to project paths.
 These commands establish resolver/discovery results, not child permissions or
