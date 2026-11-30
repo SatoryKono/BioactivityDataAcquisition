@@ -378,6 +378,65 @@ def _discover_profile_dashboard_paths() -> list[tuple[str, Path]]:
     return discovered
 
 
+_CONTAINER_GRAFANA_PREFIX = "/var/lib/grafana/"
+
+
+def _local_roots_for_provider_path(option_path: str) -> list[Path]:
+    """Map a Grafana provider path to candidate local repo directories/files."""
+    normalized = option_path.replace("\\", "/").rstrip("/")
+    path = Path(normalized)
+    candidates: list[Path] = []
+
+    def _add(candidate: Path) -> None:
+        if candidate not in candidates:
+            candidates.append(candidate)
+
+    if normalized.startswith(_CONTAINER_GRAFANA_PREFIX):
+        rel = normalized[len(_CONTAINER_GRAFANA_PREFIX) :]
+        if rel:
+            _add(Path("grafana") / rel)
+    for root in PROFILE_ROOTS.values():
+        root_posix = root.as_posix()
+        if normalized == root_posix or normalized.endswith("/" + root_posix):
+            _add(root)
+        if path.name == root.name:
+            _add(root)
+    _add(Path("grafana") / path.name)
+    if path.suffix.lower() == ".json":
+        _add(Path("grafana") / path.name)
+        parent_name = path.parent.name
+        if parent_name:
+            _add(Path("grafana") / parent_name / path.name)
+    return candidates
+
+
+def _dashboard_basenames_from_provider_path(option_path: str) -> set[str]:
+    """Resolve a provider options.path to provisioned dashboard JSON basenames.
+
+    File paths contribute their basename. Directory paths expand to ``*.json``
+    under the matching local ``grafana/`` tree (skipping non-dashboard
+    artifacts such as ``profile.json``).
+    """
+    path = Path(option_path.replace("\\", "/"))
+    if path.suffix.lower() == ".json":
+        return {path.name}
+
+    names: set[str] = set()
+    for local in _local_roots_for_provider_path(option_path):
+        if local.is_file() and local.suffix.lower() == ".json":
+            names.add(local.name)
+            continue
+        if not local.is_dir():
+            continue
+        for json_path in sorted(local.glob("*.json")):
+            if json_path.name in SKIP_INVENTORY_BASENAMES:
+                continue
+            names.add(json_path.name)
+        if names:
+            break
+    return names
+
+
 def _provisioned_dashboard_basenames() -> set[str]:
     """Basenames referenced by any Grafana dashboard provisioning provider."""
     names: set[str] = set()
@@ -398,7 +457,7 @@ def _provisioned_dashboard_basenames() -> set[str]:
                 continue
             option_path = options.get("path")
             if isinstance(option_path, str) and option_path:
-                names.add(Path(option_path).name)
+                names.update(_dashboard_basenames_from_provider_path(option_path))
     return names
 
 

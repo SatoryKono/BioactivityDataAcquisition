@@ -739,6 +739,68 @@ def test_all_profiles_check_rejects_not_provisioned_for_canonical_profile(
     )
 
 
+def test_provider_directory_path_expands_to_dashboard_basenames(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    names = inventory._dashboard_basenames_from_provider_path(
+        "/var/lib/grafana/service-dashboards"
+    )
+
+    assert names == {"prometheus-stats.json"}
+
+
+def test_all_profiles_check_detects_not_provisioned_via_directory_provider(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """Directory provider paths must expand so not_provisioned cannot hide."""
+    contract_path = _write_all_profiles_layout(tmp_path)
+    provisioning_path = (
+        tmp_path / "grafana" / "provisioning" / "dashboards" / "bioetl.yaml"
+    )
+    provisioning_payload = {
+        "apiVersion": 1,
+        "providers": [
+            {
+                "name": "BioETL",
+                "folderUid": "bioetl",
+                "type": "file",
+                "allowUiUpdates": False,
+                "updateIntervalSeconds": 30,
+                "options": {
+                    "path": "/var/lib/grafana/dashboards/bioetl-overview-v2.json"
+                },
+            },
+            {
+                "name": "ServiceDashboards",
+                "folderUid": "bioetl",
+                "type": "file",
+                "allowUiUpdates": False,
+                "updateIntervalSeconds": 30,
+                "options": {"path": "/var/lib/grafana/service-dashboards"},
+            },
+        ],
+    }
+    provisioning_path.write_text(
+        yaml.safe_dump(provisioning_payload, sort_keys=False), encoding="utf-8"
+    )
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, load_errors = inventory._load_all_profile_inventory()
+    errors = inventory._check_file_inventory_delivery(
+        rows, file_entries=file_entries, load_errors=load_errors
+    )
+
+    assert any(
+        "grafana/service-dashboards/prometheus-stats.json+service "
+        "status=not_provisioned but basename 'prometheus-stats.json' "
+        "is referenced by Grafana dashboard provisioning" in error
+        for error in errors
+    )
+
+
 def test_canonical_json_shape_omits_profile_fields_without_all_profiles(
     tmp_path: Path, monkeypatch
 ) -> None:
