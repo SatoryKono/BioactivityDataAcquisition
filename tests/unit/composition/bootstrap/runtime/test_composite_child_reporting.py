@@ -13,19 +13,28 @@ from bioetl.application.services.execution.pipeline_run_context_service import (
 from bioetl.application.services.execution.pipeline_run_execution_service import (
     PipelineRunExecutionService,
 )
-from bioetl.application.services.execution.pipeline_runner_models import RunOptions
+from bioetl.application.services.execution.pipeline_runner_models import (
+    PipelineRunResult,
+    RunOptions,
+    RunResult,
+)
 from bioetl.application.services.execution.pipeline_runner_service import (
     PipelineRunnerService,
 )
 from bioetl.application.services.run_reports.observations import record_run_observation
 from bioetl.composition.bootstrap.runtime.composite_child_runner import (
+    ReportedChildRunner,
     build_reported_child_runner,
 )
 from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
     build_pipeline_context,
 )
 from bioetl.composition.factories.pipeline.runner import create_metrics_extractor
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from bioetl.infrastructure.storage.run_report_store_adapter import (
     FileRunReportStoreAdapter,
 )
@@ -136,3 +145,72 @@ async def test_terminal_child_report_survives_all_outcomes(
     assert all(
         r["observations"]["Provider"]["reason"] == "constructor_probe" for r in reports
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("status", "error_type", "expected"),
+    [
+        (
+            PipelineRunResult.SHUTDOWN,
+            "CheckpointedShutdownError",
+            CheckpointedShutdownError,
+        ),
+        (PipelineRunResult.SHUTDOWN, None, PipelineShutdownError),
+        (PipelineRunResult.SHUTDOWN, "OtherError", PipelineShutdownError),
+        (PipelineRunResult.FAILED, "CheckpointedShutdownError", RuntimeError),
+    ],
+)
+async def test_child_shutdown_confirmation_only_for_matching_result(
+    monkeypatch, status, error_type, expected
+):
+    result = RunResult(
+        status=status,
+        pipeline_name="child",
+        run_id="id",
+        run_type="incremental",
+        error_type=error_type,
+    )
+    service = MagicMock()
+    service.run = AsyncMock(return_value=result)
+    context = MagicMock(pipeline_name="child", run_id="id")
+    record = MagicMock()
+    monkeypatch.setattr(
+        "bioetl.composition.bootstrap.runtime.composite_child_runner.record_composite_child",
+        record,
+    )
+    runner = ReportedChildRunner(context, RunOptions(), service, MagicMock())
+
+    with pytest.raises(expected) as caught:
+        await runner.run()
+
+    assert type(caught.value) is expected
+    if isinstance(caught.value, PipelineShutdownError):
+        assert caught.value.reason is ShutdownReason.UNKNOWN
+    record.assert_called_once_with(result)
+
+
+@pytest.mark.asyncio
+async def test_checkpointed_shutdown_does_not_hide_report_failure(monkeypatch):
+    result = RunResult(
+        status=PipelineRunResult.SHUTDOWN,
+        pipeline_name="child",
+        run_id="id",
+        run_type="incremental",
+        error_type="CheckpointedShutdownError",
+        run_report_error="write failed",
+    )
+    service = MagicMock()
+    service.run = AsyncMock(return_value=result)
+    monkeypatch.setattr(
+        "bioetl.composition.bootstrap.runtime.composite_child_runner.record_composite_child",
+        MagicMock(),
+    )
+    runner = ReportedChildRunner(
+        MagicMock(pipeline_name="child", run_id="id"),
+        RunOptions(),
+        service,
+        MagicMock(),
+    )
+    with pytest.raises(RuntimeError, match="write failed"):
+        await runner.run()

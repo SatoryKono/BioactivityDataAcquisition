@@ -116,6 +116,29 @@ class TestCliGracefulShutdownExitCode:
         """Register all pipelines before each test."""
         _register_all_pipelines()
 
+    def test_confirmed_checkpointed_shutdown_returns_zero(
+        self, cli_runner: CliRunner, temp_env: dict[str, str]
+    ):
+        """Only a confirmed checkpointed shutdown is a successful CLI exit."""
+        from bioetl.application.services.execution.pipeline_runner_models import (
+            PipelineRunResult,
+            RunResult,
+        )
+
+        with patch("bioetl.interfaces.cli.commands.run.asyncio.run") as run:
+            run.return_value = RunResult(
+                status=PipelineRunResult.SHUTDOWN,
+                pipeline_name="chembl_activity",
+                run_id="test-run-id",
+                run_type="incremental",
+                error_type="CheckpointedShutdownError",
+            )
+            result = cli_runner.invoke(
+                _get_cli(), ["run", "--pipeline", "chembl_activity"]
+            )
+
+        assert result.exit_code == 0
+
     def test_shutdown_error_returns_exit_code_130(
         self,
         cli_runner: CliRunner,

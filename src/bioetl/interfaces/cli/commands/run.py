@@ -17,6 +17,7 @@ from bioetl.interfaces.cli.commands._typed_option_values import (
     option_or_default,
     optional_option,
     require_option,
+    string_tuple_option,
 )
 from bioetl.interfaces.cli.commands.domains.health.metrics_publication_integration import (
     publish_metrics_safely,
@@ -87,7 +88,7 @@ from bioetl.interfaces.cli.commands.domains.shared.callback_dispatch import (
     dispatch_cli_callback,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
-from bioetl.interfaces.cli.formatters import echo_error, echo_warning
+from bioetl.interfaces.cli.formatters import echo_error
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.cli_run_orchestration_models import (
@@ -279,6 +280,9 @@ def _build_run_command_input_from_options(
         vacuum_after_run=optional_option(options, "vacuum_after_run", bool),
         vacuum_retention_days=optional_option(options, "vacuum_retention_days", int),
         debug=require_option(options, "debug", bool),
+        debug_export_enabled=require_option(options, "debug_export_enabled", bool),
+        debug_export_formats=string_tuple_option(options, "debug_export_formats"),
+        debug_export_dir=optional_option(options, "debug_export_dir", str),
         health_server=require_option(options, "health_server", bool),
         health_port=require_option(options, "health_port", int),
         ensure_observability_backend=backend_options.ensure_observability_backend,
@@ -304,10 +308,10 @@ def _build_run_command_input_from_options(
 def _run_callback(ctx: click.Context, /, **options: object) -> None:
     """Canonical callback implementation for the run Click command."""
     cli_input = _build_run_command_input_from_options(options)
-    if cli_input.exact_replay and not cli_input.use_cached_bronze:
-        echo_warning(
-            "Strict exact replay requires snapshot-backed cached Bronze inputs; "
-            "without --use-cached-bronze this run is outside the strict exact-replay boundary."
+    if cli_input.exact_replay:
+        raise click.UsageError(
+            "--exact-replay requires an explicit execution run_id, but the run "
+            "command cannot supply one; replay is not available through this CLI."
         )
 
     dispatch_cli_callback(
