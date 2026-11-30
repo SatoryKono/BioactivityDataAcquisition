@@ -33,6 +33,8 @@ primary_uids:
 - bioetl-control-plane-v1
 - bioetl-overview-v2
 - bioetl-dq-v2
+- bioetl-run-explorer-v1
+- bioetl-incident-v1
 retired_uids: []
 expr_length_exceptions:
 - bioetl-incident-v1
