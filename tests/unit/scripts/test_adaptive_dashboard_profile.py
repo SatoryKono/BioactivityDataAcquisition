@@ -79,9 +79,7 @@ def test_adaptive_profile_check_fails_each_provenance_field_separately(
         payload["module_sha256"] = "0" * 64
     else:
         payload["plugin_version"] = "0.0.0-drift"
-    profile_path.write_text(
-        json.dumps(payload, indent=2) + "\n", encoding="utf-8"
-    )
+    profile_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     assert generate_adaptive_profile(check=True, root=root) == 1
     err = capsys.readouterr().out
     assert f"{field}:grafana/dashboards-adaptive/profile.json" in err
@@ -103,7 +101,6 @@ def test_collect_adaptive_profile_drift_reports_derived_json(
     target.write_text(target.read_text(encoding="utf-8") + " \n", encoding="utf-8")
     drift = collect_adaptive_profile_drift(outputs, root=root)
     assert drift == ["content:grafana/dashboards-adaptive/bioetl-overview-v2.json"]
-
 
 
 @pytest.mark.parametrize(
