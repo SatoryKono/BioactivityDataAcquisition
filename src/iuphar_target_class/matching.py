@@ -185,6 +185,11 @@ def _identifier_candidates(
     return tuple(found)
 
 
+def _target_hgnc_name_values(target: CatalogTarget) -> tuple[str, ...]:
+    """Canonical catalog HGNC_NAME values: hgnc_names plus approved_hgnc_symbols."""
+    return _ids((*target.hgnc_names, *target.approved_hgnc_symbols))
+
+
 def _gene_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -192,6 +197,15 @@ def _gene_candidates(
         return ()
     targets = _species_targets(query, catalog)
     hgnc_ids = set(query.hgnc_ids) if query.organism == "9606" else set()
+    human = query.organism == "9606"
+    # EX-006: approved_hgnc_symbols alone (fail-closed until extended_policy).
+    # Extended: hgnc_names and approved_hgnc_symbols are one HGNC_NAME channel.
+    if query.extended_policy and human:
+        hgnc_name_query = _extended_hgnc_name_values(query)
+    elif human:
+        hgnc_name_query = query.approved_hgnc_symbols
+    else:
+        hgnc_name_query = ()
     return (
         *(
             Candidate(target.target_id, method)
@@ -202,8 +216,12 @@ def _gene_candidates(
                 (GENE_NAME, query.gene_names, target.gene_names),
                 (
                     HGNC_NAME,
-                    query.approved_hgnc_symbols if query.organism == "9606" else (),
-                    target.approved_hgnc_symbols,
+                    hgnc_name_query,
+                    (
+                        _target_hgnc_name_values(target)
+                        if query.extended_policy
+                        else target.approved_hgnc_symbols
+                    ),
                 ),
             )
             if set(supplied).intersection(recorded)
@@ -227,11 +245,6 @@ def _gene_candidates(
             Candidate(target.target_id, method)
             for target in targets
             for method, wanted, recorded in (
-                (
-                    HGNC_NAME,
-                    query.hgnc_names if query.organism == "9606" else (),
-                    target.hgnc_names,
-                ),
                 (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
                 (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
                 (GENE_NAME, query.gene_names, target.gene_names),
@@ -614,7 +627,7 @@ def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> b
     if method == GENE_NAME:
         return value in target.gene_names
     if method == HGNC_NAME:
-        return value in target.hgnc_names or value in target.approved_hgnc_symbols
+        return value in _target_hgnc_name_values(target)
     return False
 
 

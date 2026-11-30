@@ -11,6 +11,12 @@ from iuphar_target_class.matching import (
     collect_candidates,
     resolve_match,
 )
+from iuphar_target_class.reference_catalog import (
+    LedgerEntry,
+    Provenance,
+    Scope,
+    SearchResult,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -106,3 +112,70 @@ def test_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
         snapshot_complete=False,
     )
     assert via_hgnc_names.match_status == "source_unavailable"
+
+
+def test_extended_hgnc_name_unify_approved_and_hgnc_name_fields():
+    """Query hgnc_names must match catalog approved_hgnc_symbols (and reverse)."""
+    p = Provenance("fixture", "row", "hash", "accepted")
+    scope = Scope("hgnc", "name", "9606", "target")
+    ref = SearchResult(
+        status="matched",
+        candidates=("1",),
+        ledger=(LedgerEntry(scope, "GENE1", "1", "accepted", p, "admitted"),),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+
+    def with_ref(query: MatchQuery) -> MatchQuery:
+        return replace(
+            query,
+            reference_results=(("hgnc_name", "GENE1", ref),),
+        )
+
+    # Query via hgnc_names, catalog only on approved_hgnc_symbols.
+    target_approved = CatalogTarget(
+        "1", (), None, None, "9606", (), (), approved_hgnc_symbols=("GENE1",)
+    )
+    query_names = with_ref(
+        MatchQuery(
+            None,
+            (),
+            None,
+            None,
+            "9606",
+            None,
+            (),
+            extended_policy=True,
+            hgnc_names=("GENE1",),
+        )
+    )
+    assert collect_candidates(query_names, (target_approved,)) == (
+        Candidate("1", "hgnc_name"),
+    )
+    matched = resolve_match(query_names, (target_approved,), snapshot_complete=True)
+    assert matched.match_status == "matched"
+    assert matched.matched_target_id == "1"
+
+    # Reverse: query via approved_hgnc_symbols, catalog only on hgnc_names.
+    target_names = CatalogTarget(
+        "1", (), None, None, "9606", (), (), hgnc_names=("GENE1",)
+    )
+    query_approved = with_ref(
+        MatchQuery(
+            None,
+            (),
+            None,
+            None,
+            "9606",
+            None,
+            (),
+            extended_policy=True,
+            approved_hgnc_symbols=("GENE1",),
+        )
+    )
+    assert collect_candidates(query_approved, (target_names,)) == (
+        Candidate("1", "hgnc_name"),
+    )
+    reverse = resolve_match(query_approved, (target_names,), snapshot_complete=True)
+    assert reverse.match_status == "matched"
+    assert reverse.matched_target_id == "1"

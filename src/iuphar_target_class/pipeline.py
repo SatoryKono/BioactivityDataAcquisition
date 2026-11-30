@@ -63,6 +63,8 @@ from .matching import (
     Candidate,
     CatalogTarget,
     MatchQuery,
+    _extended_hgnc_name_values,
+    _target_hgnc_name_values,
     collect_candidates,
     validate_identity,
 )
@@ -467,7 +469,7 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
         *(("hgnc", value) for value in row.hgnc_ids),
-        *(("hgnc_name", value) for value in row.hgnc_names),
+        *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
         *(("gene_name", value) for value in row.gene_names),
@@ -481,6 +483,11 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
+    hgnc_name_keys = (
+        tuple(("hgnc_name", value) for value in _extended_hgnc_name_values(query))
+        if query.extended_policy
+        else ()
+    )
     keys = (
         ("id", query.target_id),
         ("gene_id", query.gene_id),
@@ -488,7 +495,7 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
         ("text", query.name),
         *(("uniprot", value) for value in query.uniprot_ids),
         *(("hgnc", value) for value in query.hgnc_ids),
-        *(("hgnc_name", value) for value in query.hgnc_names if query.extended_policy),
+        *hgnc_name_keys,
         *(
             ("ensembl_gene", value)
             for value in query.ensembl_gene_ids
