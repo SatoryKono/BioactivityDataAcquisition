@@ -63,6 +63,7 @@ def append_status_event(
     *,
     payload_hash: str,
     new_status: QuarantineRecordStatus,
+    pipeline: str | None = None,
 ) -> None:
     """Append one status transition without mutating the quarantined payload row."""
     row: JsonDict = {
@@ -72,6 +73,8 @@ def append_status_event(
             event_path, storage_options, payload_hash
         ),
     }
+    if pipeline is not None:
+        row["pipeline"] = pipeline
     arrow_table = pa.Table.from_pylist([row])
     arrow_reader = pa.RecordBatchReader.from_batches(
         arrow_table.schema, arrow_table.to_batches()
@@ -81,6 +84,7 @@ def append_status_event(
             table_or_uri=event_path,
             data=arrow_reader,
             mode="append",
+            schema_mode="merge",
             storage_options=storage_options,
         )
     except TableNotFoundError:
@@ -99,10 +103,9 @@ def _latest_status_by_payload_hash(
     event_path: str,
     storage_options: dict[str, str] | None,
     payload_hashes: set[str],
-) -> dict[str, str]:
-    latest_statuses: dict[str, str] = {}
-    latest_sequences: dict[str, int] = {}
-    for row in _load_status_events(event_path, storage_options):
+) -> dict[tuple[str, str | None], tuple[int, int, str]]:
+    latest_statuses: dict[tuple[str, str | None], tuple[int, int, str]] = {}
+    for index, row in enumerate(_load_status_events(event_path, storage_options)):
         payload_hash = str(row.get("payload_hash", ""))
         if not payload_hash or payload_hash not in payload_hashes:
             continue
@@ -114,9 +117,11 @@ def _latest_status_by_payload_hash(
             sequence = int(raw_sequence)
         except (TypeError, ValueError):
             sequence = 0
-        if sequence >= latest_sequences.get(payload_hash, -1):
-            latest_sequences[payload_hash] = sequence
-            latest_statuses[payload_hash] = dq_status
+        raw_pipeline = row.get("pipeline")
+        pipeline = str(raw_pipeline) if raw_pipeline is not None else None
+        key = (payload_hash, pipeline)
+        if sequence >= latest_statuses.get(key, (-1, -1, ""))[0]:
+            latest_statuses[key] = (sequence, index, dq_status)
     return latest_statuses
 
 
@@ -144,7 +149,20 @@ def apply_latest_statuses(
     for row in records:
         updated = dict(row)
         payload_hash = str(updated.get("payload_hash", ""))
-        if payload_hash in latest_statuses:
-            updated["dq_status"] = latest_statuses[payload_hash]
+        raw_pipeline = updated.get("pipeline")
+        pipeline = str(raw_pipeline) if raw_pipeline is not None else None
+        unscoped = latest_statuses.get((payload_hash, None))
+        scoped = (
+            latest_statuses.get((payload_hash, pipeline))
+            if pipeline is not None
+            else None
+        )
+        latest = max(
+            (event for event in (unscoped, scoped) if event is not None),
+            default=None,
+            key=lambda event: (event[0], event[1]),
+        )
+        if latest is not None:
+            updated["dq_status"] = latest[2]
         overlaid.append(updated)
     return overlaid

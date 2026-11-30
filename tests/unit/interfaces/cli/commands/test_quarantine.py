@@ -1211,7 +1211,7 @@ class TestQuarantineResolve:
         assert result.exit_code == 0
         assert "Record abc123def456 marked as IGNORED" in result.output
         mock_quarantine_service.update_status.assert_called_once_with(
-            "abc123def456", QuarantineRecordStatus.IGNORED
+            "abc123def456", QuarantineRecordStatus.IGNORED, pipeline="chembl_activity"
         )
 
     def test_resolve_with_reprocessed_status(
@@ -1243,7 +1243,7 @@ class TestQuarantineResolve:
         assert result.exit_code == 0
         assert "Record xyz789 marked as REPROCESSED" in result.output
         mock_quarantine_service.update_status.assert_called_once_with(
-            "xyz789", QuarantineRecordStatus.REPROCESSED
+            "xyz789", QuarantineRecordStatus.REPROCESSED, pipeline="chembl_activity"
         )
 
     def test_resolve_record_not_found(
@@ -1271,7 +1271,9 @@ class TestQuarantineResolve:
             )
 
         assert result.exit_code == ExitCode.FAIL.value
-        assert "Record not found: nonexistent" in result.output
+        assert (
+            "Record not found in pipeline chembl_activity: nonexistent" in result.output
+        )
 
     def test_resolve_invalid_status(self, cli_runner: CliRunner) -> None:
         """Test quarantine resolve with invalid status."""
