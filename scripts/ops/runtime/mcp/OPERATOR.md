@@ -219,6 +219,41 @@ to an unverified listener or follow redirects with a key. Stop on unknown
 ownership, repeated 401/403, or unavailability after an authorized attempt;
 do not switch clients. Record protected routes separately, including the
 authorized readiness result and the decision authorizing each keyed launch.
+
+The Windows launcher accepts one explicit catalog route with
+`-EnvironmentAuthenticated`. Supply its `BIOETL_MCP_SHARED_API_KEY` to that
+launcher process via an approved local credential handoff. The ingress
+receives the key in its environment. Its child command and stdio environment
+contain no key. The launcher probes authenticated `/mcp` initialization on
+the socket accepted by the verified ingress PID.
+
+- `filesystem` and `fetch` require `-PilotProxyCache` with pinned
+  `mcp-proxy@6.5.4` and the adjacent `@modelcontextprotocol/sdk@1.27.1`
+  from an owner-private dependency lock. The shared wrappers resolve their
+  registered read-only owners.
+  When the registered Fetch runtime is unavailable, `-QualifiedFetchRuntime`
+  selects an explicit owner-private Windows environment for Fetch only. The
+  adapter verifies the pinned Windows interpreter and package closure before
+  loading dependencies. The launcher leaves the native Fetch registration in
+  place, and each Fetch worker runs in a Windows job that is closed on exit.
+- `deja` uses the same cache. Its protected wrapper binds the existing
+  native Deja registration to the physical project checkout. It attaches to
+  the current read-only generation and stops serving requests on identity
+  change or loss of the owner.
+- `github`, `adr-analysis` and `code-analyzer` require
+  `-ManagedOwnerProfile <registered-id>`. Their ingress uses the live,
+  registered owner through its verified loopback socket. It runs with a
+  signed base Python whose files are under owner-controlled ACLs. Select it
+  explicitly with `-ManagedPythonPath` if the project venv points to a
+  broader installation. GitHub also requires an owner-approved association
+  in `github-project/workspace-bindings.json` under the registered state
+  directory. The version-1 record contains `workspaces` mapping the
+  physical checkout path to its registered profile ID.
+
+Validate the environment-authenticated launcher and its fake backend before
+deployment with `scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1`
+and `node --test scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs`.
+
 Run `health-shared.ps1` for the selected routes, but do not treat its TCP and
 `/ping` result as owner or authorization evidence. Operational writes are
 limited to `logs/mcp-shared/health.json`, `status.json`, PID files and logs

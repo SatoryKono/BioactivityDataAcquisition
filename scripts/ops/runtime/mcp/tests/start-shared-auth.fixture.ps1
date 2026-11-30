@@ -99,13 +99,32 @@ function Assert-PilotLaunchArgsFixture([System.Management.Automation.Language.Sc
     $entry = @{ launch_mode = 'fixture' }
     $npmCache = 'fixture-cache'
     $proxyPkg = 'mcp-proxy@6.5.4'
+    $port = 12345
+    $connectionTimeoutMs = 180000
+    $requestTimeoutMs = 300000
 
     $AuthenticatedPilot = $true
+    $EnvironmentAuthenticated = $false
+    $managedOwner = $false
     . $configure
     Assert-Equal ($launchArgs -match '\s--tunnel=false\s') $true 'authenticated pilot disables the tunnel explicitly'
     $AuthenticatedPilot = $false
     . $configure
     Assert-Equal ($launchArgs -match '\s--tunnel') $false 'no-key launch leaves tunnel settings unchanged'
+    $EnvironmentAuthenticated = $true
+    . $configure
+    Assert-Equal ($launchArgs -match 'shared_env_proxy\.mjs') $true 'environment launch selects isolated proxy'
+    Assert-Equal ($launchArgs -match '--apiKey|fixture_allow') $false 'environment launch never includes a key in argv'
+    $name = 'deja'
+    . $configure
+    Assert-Equal ($launchArgs -match '\strue$') $true 'protected Deja selects registered attachment'
+    $managedOwner = $true
+    $name = 'github'
+    $Root = 'C:\fixture workspace'
+    $ManagedOwnerProfile = 'a' * 64
+    . $configure
+    Assert-Equal ($launchArgs -match '^-I -S -B -c ') $true 'managed ingress uses isolated base Python'
+    Assert-Equal ($launchArgs -match '--apiKey|fixture_allow') $false 'managed ingress never includes a key in argv'
 }
 
 function Assert-PrivateCacheFixture([string]$ScratchRoot) {
@@ -186,6 +205,20 @@ try {
     Assert-Equal ($result.Output -match 'fixture_allow') $false 'implicit launch disclosed no key'
     $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'filesystem,fetch')
     Assert-Equal $result.Code 1 'pilot rejected two routes'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'filesystem,fetch')
+    Assert-Equal $result.Code 1 'environment launch rejected two routes'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'github')
+    Assert-Equal $result.Code 1 'environment stdio launch rejected unregistered wrapper'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'fetch', '-QualifiedFetchRuntime', 'relative-runtime')
+    Assert-Equal $result.Code 1 'qualified Fetch requires an absolute runtime'
+    Assert-Equal ($result.Output -match 'requires one environment-authenticated Fetch route') $true 'relative runtime rejected before launch'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'filesystem', '-QualifiedFetchRuntime', $scratch)
+    Assert-Equal $result.Code 1 'qualified Fetch runtime rejected for filesystem'
+    Assert-Equal ($result.Output -match 'requires one environment-authenticated Fetch route') $true 'runtime rejected before launch for a different route'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-AuthenticatedPilot', '-Servers', 'filesystem')
+    Assert-Equal $result.Code 1 'simultaneous authenticated modes rejected'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-ManagedOwnerProfile', ('a' * 64), '-Servers', 'filesystem')
+    Assert-Equal $result.Code 1 'managed HTTP profile rejected for filesystem'
     $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'memory')
     Assert-Equal $result.Code 1 'pilot rejected a route outside its approved scope'
     $result = Invoke-LauncherFixture @('-AuthenticatedPilot', '-Servers', 'filesystem')
@@ -195,6 +228,8 @@ try {
     Assert-Equal $result.Code 1 'relative cache rejected'
     Assert-Equal ($result.Output -match 'absolute local directory') $true 'relative cache rejected before launch'
     Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
+    $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'fetch', '-QualifiedFetchRuntime', $scratch)
+    Assert-Equal $result.Code 1 'no-key command rejects qualified Fetch runtime'
     $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem', '-PilotProxyCache', $scratch)
     Assert-Equal $result.Code 1 'no-key command rejects pilot-only cache'
     $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem')
