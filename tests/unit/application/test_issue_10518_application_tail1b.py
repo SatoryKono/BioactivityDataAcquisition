@@ -523,6 +523,7 @@ class TestQuarantineStatusSync:
                 host,
                 payload_hash="h",
                 new_status=QuarantineRecordStatus.IGNORED,
+                pipeline=None,
                 started_at=started_at,
                 started_monotonic=1.0,
             )
