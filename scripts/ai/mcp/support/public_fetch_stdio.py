@@ -1,4 +1,4 @@
-"""Bounded Linux stdio adapter for the isolated public-fetch-v1 runtime.
+"""Bounded stdio adapter for the isolated public-fetch-v1 runtime.
 
 Use the pinned environment's Python with -I -S -B. The official Fetch package
 provides its catalogue, argument validation, robots policy and extraction;
@@ -8,7 +8,7 @@ this adapter preserves the Windows owner's protocol and resource limits.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Awaitable, Mapping
 import importlib.metadata
 import ipaddress
 import json
@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     from mcp.server import MCPServer
+    from scripts.engineering.repo.process_deadline import _WindowsJob
 
 MAX_INPUT = 64 * 1024
 MAX_FRAME = 1024 * 1024
@@ -30,6 +31,8 @@ QUEUE_SECONDS = 4
 PROTOCOL = "2025-11-25"
 TOOLS_CALL = "tools/call"
 PROMPTS_GET = "prompts/get"
+_WINDOWS_WORKER_FLAGS = 0x00000004 | 0x08000000  # Suspended and no console window.
+_WINDOWS_PROCESS_SECONDS = 5
 
 
 def load_backend() -> MCPServer:
@@ -293,21 +296,47 @@ def minimal_environment(environ: Mapping[str, str]) -> dict[str, str]:
     return clean
 
 
-async def terminate_worker(process: asyncio.subprocess.Process) -> None:
+def _windows_worker_job() -> _WindowsJob | None:
+    if os.name != "nt":
+        return None
+    # Isolated stdio startup does not inherit a PYTHONPATH or repository cwd.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    try:
+        from scripts.engineering.repo.process_deadline import _WindowsJob
+    finally:
+        sys.path.pop(0)
+    return _WindowsJob()
+
+
+async def _finish_task[T](task: asyncio.Task[T]) -> tuple[T, bool]:
+    """Wait for process ownership or cleanup to settle across caller cancellation."""
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    return task.result(), cancelled
+
+
+async def _within_windows_deadline[T](operation: Awaitable[T]) -> T:
+    async with asyncio.timeout(_WINDOWS_PROCESS_SECONDS):
+        return await operation
+
+
+async def terminate_worker(
+    process: asyncio.subprocess.Process, *, windows_job: bool = False
+) -> None:
     """Keep the serial quota until the entire worker, including threads, exits."""
     if process.returncode is None:
         try:
             process.kill()
         except ProcessLookupError:
             pass
-    reaped = asyncio.create_task(process.wait())
-    cancelled = False
-    while not reaped.done():
-        try:
-            await asyncio.shield(reaped)
-        except asyncio.CancelledError:
-            cancelled = True
-    reaped.result()
+    wait = process.wait()
+    if windows_job:
+        wait = _within_windows_deadline(wait)
+    _, cancelled = await _finish_task(asyncio.create_task(wait))
     if cancelled:
         raise asyncio.CancelledError
 
@@ -320,11 +349,28 @@ class WorkerResult:
         return dict(self.payload)
 
 
+async def _exchange_worker(
+    process: asyncio.subprocess.Process, frame: bytes
+) -> WorkerResult:
+    assert process.stdin is not None and process.stdout is not None
+    process.stdin.write(frame + b"\n")
+    await process.stdin.drain()
+    process.stdin.close()
+    raw = await process.stdout.readuntil(b"\n")
+    if len(raw) > MAX_FRAME + 1 or await process.wait() != 0:
+        raise RuntimeError("Fetch worker failed")
+    reply = json.loads(raw)
+    if reply.get("id") != 1 or not isinstance(reply.get("result"), dict):
+        raise RuntimeError("Fetch worker refused the operation")
+    return WorkerResult(reply["result"])
+
+
 class WorkerBackend:
     """Run each SDK operation in a killable private process, never a thread."""
 
     def __init__(self, catalogue: MCPServer) -> None:
         self.catalogue = catalogue
+        self._windows_cleanup_failed = False
 
     async def list_tools(self) -> object:
         return await self.catalogue.list_tools()
@@ -339,6 +385,8 @@ class WorkerBackend:
         return await self.run(PROMPTS_GET, name, arguments)
 
     async def run(self, method: str, name: str, arguments: object) -> WorkerResult:
+        if self._windows_cleanup_failed:
+            raise RuntimeError("Fetch worker containment cleanup failed")
         frame = json.dumps(
             {
                 "jsonrpc": "2.0",
@@ -349,33 +397,61 @@ class WorkerBackend:
         ).encode()
         if len(frame) + 1 > MAX_INPUT:
             raise ValueError("Worker input exceeds the frame limit")
-        process = await asyncio.create_subprocess_exec(
-            sys.executable,
-            "-I",
-            "-S",
-            "-B",
-            str(Path(__file__).resolve()),
-            "--worker",
-            stdin=asyncio.subprocess.PIPE,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
-            limit=MAX_FRAME + 1,
-            env=minimal_environment(os.environ),
-        )
+        job = _windows_worker_job()
+        process = None
         try:
-            assert process.stdin is not None and process.stdout is not None
-            process.stdin.write(frame + b"\n")
-            await process.stdin.drain()
-            process.stdin.close()
-            raw = await process.stdout.readuntil(b"\n")
-            if len(raw) > MAX_FRAME + 1 or await process.wait() != 0:
-                raise RuntimeError("Fetch worker failed")
-            reply = json.loads(raw)
-            if reply.get("id") != 1 or not isinstance(reply.get("result"), dict):
-                raise RuntimeError("Fetch worker refused the operation")
-            return WorkerResult(reply["result"])
+            options = {"creationflags": _WINDOWS_WORKER_FLAGS} if job else {}
+            launch = asyncio.create_subprocess_exec(
+                sys.executable,
+                "-I",
+                "-S",
+                "-B",
+                str(Path(__file__).resolve()),
+                "--worker",
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.DEVNULL,
+                limit=MAX_FRAME + 1,
+                env=minimal_environment(os.environ),
+                **options,
+            )
+            if job is None:
+                process = await launch
+            else:
+                # Keep the suspended child under this call's custody if it is
+                # cancelled during pipe setup. A cancelled child is never resumed.
+                started = asyncio.create_task(_within_windows_deadline(launch))
+                process, cancelled = await _finish_task(started)
+                if cancelled:
+                    raise asyncio.CancelledError
+                job.assign_and_resume(process.pid)
+            return await _exchange_worker(process, frame)
         finally:
-            await terminate_worker(process)
+            if job is None:
+                if process is not None:
+                    await terminate_worker(process)
+            else:
+                await self._close_windows_worker(job, process)
+
+    async def _close_windows_worker(
+        self, job: _WindowsJob, process: asyncio.subprocess.Process | None
+    ) -> None:
+        closed = False
+        try:
+            closed = job.close()
+        finally:
+            if not closed:
+                self._windows_cleanup_failed = True
+            if process is not None:
+                try:
+                    # A venv redirector may already have exited while its
+                    # worker still owns a pipe. Close the tree before reaping.
+                    await terminate_worker(process, windows_job=True)
+                except (OSError, RuntimeError):
+                    self._windows_cleanup_failed = True
+                    raise
+        if not closed:
+            raise RuntimeError("Fetch worker containment cleanup failed")
 
 
 async def run_worker(instance: MCPServer, tool_error: type[Exception]) -> None:

@@ -1184,6 +1184,15 @@ def test_shadow_compare_routes_managed_filesystem_fetch_owners() -> None:
     assert report["activation"] == "not_applied"
 
 
+def test_shadow_compare_routes_deja_wrapper_to_owner_contract() -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["scripts/ai/mcp/mcp_deja_wrapper.ps1"], repo_root=repo_root
+    )
+    assert report["selected"] == ["tests/unit/scripts/test_shared_deja_owner.py"]
+    assert report["covers_full_suite"] is False
+
+
 def test_complete_suite_removes_nested_duplicates_after_required_validation(
     tmp_path: Path,
 ) -> None:
