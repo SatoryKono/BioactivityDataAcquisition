@@ -517,3 +517,261 @@ def test_inventory_counts_contextual_dashboard_destinations() -> None:
         ]
     }
     assert inventory._extract_link_uids(payload) == ["bioetl-dq-v2"]
+
+
+def _write_all_profiles_layout(tmp_path: Path) -> Path:
+    """Minimal multi-profile tree with one service JSON for F-13 checks."""
+    canonical = tmp_path / "grafana" / "dashboards"
+    adaptive = tmp_path / "grafana" / "dashboards-adaptive"
+    prometheus_only = tmp_path / "grafana" / "dashboards-prometheus-only"
+    service = tmp_path / "grafana" / "service-dashboards"
+    provisioning = tmp_path / "grafana" / "provisioning" / "dashboards"
+    contracts = tmp_path / "docs" / "03-guides" / "dashboards" / "contracts"
+    for directory in (
+        canonical,
+        adaptive,
+        prometheus_only,
+        service,
+        provisioning,
+        contracts,
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    shipped = {
+        "uid": "bioetl-overview-v2",
+        "title": "Overview",
+        "panels": [{"id": 1, "type": "text", "title": "Nav"}],
+    }
+    _write_json(canonical / "bioetl-overview-v2.json", shipped)
+    _write_json(adaptive / "bioetl-overview-v2.json", shipped)
+    _write_json(adaptive / "profile.json", {"profile": "adaptive-table-v1"})
+    _write_json(
+        prometheus_only / "bioetl-overview-v2.json",
+        {**shipped, "title": "Overview (prometheus_only)"},
+    )
+    _write_json(
+        service / "prometheus-stats.json",
+        {
+            "uid": "rpfmFFz7z",
+            "title": "Prometheus Stats (legacy)",
+            "panels": [{"id": 1, "type": "graph", "title": "Uptime"}],
+        },
+    )
+    provisioning_payload = {
+        "apiVersion": 1,
+        "providers": [
+            {
+                "name": "BioETL",
+                "folderUid": "bioetl",
+                "type": "file",
+                "allowUiUpdates": False,
+                "updateIntervalSeconds": 30,
+                "options": {
+                    "path": "/var/lib/grafana/dashboards/bioetl-overview-v2.json"
+                },
+            }
+        ],
+    }
+    (provisioning / "bioetl.yaml").write_text(
+        yaml.safe_dump(provisioning_payload, sort_keys=False), encoding="utf-8"
+    )
+    inventory_contract = {
+        "dashboards": [
+            {
+                "uid": "bioetl-overview-v2",
+                "title": "Overview",
+                "panel_count": 1,
+                "data_sources": [],
+                "key_panels": [],
+                "selector_variables": [],
+            }
+        ],
+        "file_inventory": [
+            {
+                "path": "grafana/service-dashboards/prometheus-stats.json",
+                "profile": "service",
+                "uid": "rpfmFFz7z",
+                "status": "not_provisioned",
+                "rationale": "Reference-only sample; outside BioETL provisioning.",
+            }
+        ],
+    }
+    (contracts / "dashboard-inventory.yaml").write_text(
+        yaml.safe_dump(inventory_contract, sort_keys=False), encoding="utf-8"
+    )
+    return contracts / "dashboard-inventory.yaml"
+
+
+def _patch_all_profile_roots(tmp_path: Path, monkeypatch, contract_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        inventory,
+        "DASHBOARDS_DIR",
+        Path("grafana/dashboards"),
+    )
+    monkeypatch.setattr(
+        inventory,
+        "PROFILE_ROOTS",
+        {
+            "canonical": Path("grafana/dashboards"),
+            "adaptive": Path("grafana/dashboards-adaptive"),
+            "prometheus_only": Path("grafana/dashboards-prometheus-only"),
+            "service": Path("grafana/service-dashboards"),
+        },
+    )
+    monkeypatch.setattr(inventory, "PROVISIONING_ROOT", Path("grafana/provisioning"))
+    monkeypatch.setattr(
+        inventory,
+        "PROVISIONING_CONFIG",
+        Path("grafana/provisioning/dashboards/bioetl.yaml"),
+    )
+    monkeypatch.setattr(inventory, "DASHBOARD_INVENTORY_CONTRACT", contract_path)
+
+
+def test_all_profiles_inventory_keys_path_and_profile(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, errors = inventory._load_all_profile_inventory()
+
+    assert errors == []
+    assert (
+        "grafana/service-dashboards/prometheus-stats.json",
+        "service",
+    ) in file_entries
+    by_key = {(row["path"], row["profile"]): row for row in rows}
+    assert by_key[("grafana/dashboards/bioetl-overview-v2.json", "canonical")][
+        "status"
+    ] == "provisioned"
+    assert by_key[
+        ("grafana/dashboards-adaptive/bioetl-overview-v2.json", "adaptive")
+    ]["status"] == "provisioned"
+    service_row = by_key[
+        ("grafana/service-dashboards/prometheus-stats.json", "service")
+    ]
+    assert service_row["status"] == "not_provisioned"
+    assert service_row["uid"] == "rpfmFFz7z"
+    assert "profile.json" not in {Path(row["path"]).name for row in rows}
+
+
+def test_all_profiles_check_passes_for_declared_not_provisioned(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, load_errors = inventory._load_all_profile_inventory()
+    errors = inventory._check_file_inventory_delivery(
+        rows, file_entries=file_entries, load_errors=load_errors
+    )
+
+    assert errors == []
+
+
+def test_all_profiles_check_fails_when_service_entry_missing(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    payload = yaml.safe_load(contract_path.read_text(encoding="utf-8"))
+    payload["file_inventory"] = []
+    contract_path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, load_errors = inventory._load_all_profile_inventory()
+    errors = inventory._check_file_inventory_delivery(
+        rows, file_entries=file_entries, load_errors=load_errors
+    )
+
+    assert any(
+        "missing file_inventory entry for grafana/service-dashboards/prometheus-stats.json+service"
+        in error
+        for error in errors
+    )
+
+
+def test_all_profiles_check_fails_when_not_provisioned_lacks_rationale(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    payload = yaml.safe_load(contract_path.read_text(encoding="utf-8"))
+    payload["file_inventory"][0].pop("rationale")
+    contract_path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, load_errors = inventory._load_all_profile_inventory()
+    errors = inventory._check_file_inventory_delivery(
+        rows, file_entries=file_entries, load_errors=load_errors
+    )
+
+    assert any("requires rationale" in error for error in errors)
+
+
+def test_all_profiles_check_rejects_not_provisioned_for_canonical_profile(
+    tmp_path: Path, monkeypatch
+) -> None:
+    contract_path = _write_all_profiles_layout(tmp_path)
+    payload = yaml.safe_load(contract_path.read_text(encoding="utf-8"))
+    payload["file_inventory"].append(
+        {
+            "path": "grafana/dashboards/bioetl-overview-v2.json",
+            "profile": "canonical",
+            "uid": "bioetl-overview-v2",
+            "status": "not_provisioned",
+            "rationale": "incorrect disposition for a shipped board",
+        }
+    )
+    contract_path.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+    _patch_all_profile_roots(tmp_path, monkeypatch, contract_path)
+
+    rows, file_entries, load_errors = inventory._load_all_profile_inventory()
+    errors = inventory._check_file_inventory_delivery(
+        rows, file_entries=file_entries, load_errors=load_errors
+    )
+
+    assert any(
+        "status=not_provisioned is invalid for profile canonical" in error
+        for error in errors
+    )
+    assert any(
+        "referenced by Grafana dashboard provisioning" in error for error in errors
+    )
+
+
+def test_canonical_json_shape_omits_profile_fields_without_all_profiles(
+    tmp_path: Path, monkeypatch
+) -> None:
+    dashboards_dir, docs_dir, contracts_dir, provisioning_path = (
+        _write_canonical_test_layout(tmp_path)
+    )
+    monkeypatch.setattr(inventory, "DASHBOARDS_DIR", dashboards_dir)
+    monkeypatch.setattr(inventory, "VARIABLES_GUIDE", docs_dir / "variables-guide.md")
+    monkeypatch.setattr(inventory, "MONITORING_INDEX", docs_dir / "monitoring-index.md")
+    monkeypatch.setattr(
+        inventory, "SELECTOR_CONTRACT", contracts_dir / "selector-contracts.yaml"
+    )
+    monkeypatch.setattr(
+        inventory,
+        "DASHBOARD_INVENTORY_CONTRACT",
+        contracts_dir / "dashboard-inventory.yaml",
+    )
+    monkeypatch.setattr(inventory, "PROVISIONING_CONFIG", provisioning_path)
+
+    result = run_main_in_process(inventory.main, "--json")
+
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert isinstance(payload, list)
+    assert payload
+    assert "profile" not in payload[0]
+    assert "path" not in payload[0]
+    assert "file" in payload[0]
+    assert "uid" in payload[0]
+
+
+def test_qa_cli_report_dashboard_inventory_help_mentions_all_profiles() -> None:
+    result = run_main_in_process(inventory.main, "--help")
+
+    assert result.returncode == 0
+    assert "--all-profiles" in result.stdout

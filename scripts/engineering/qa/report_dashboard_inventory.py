@@ -6,6 +6,11 @@ The command has three complementary modes:
 - inventory: shipped dashboard metadata (UID/title/variables/links/tags/root config)
 - parity / drift: docs parity plus provisioning and optional deployed snapshot drift
 - health summary: per-dashboard local health rollup over canonical contracts
+
+With ``--all-profiles``, inventory expands to canonical / adaptive /
+prometheus_only / service trees keyed by path+profile, and ``--check``
+verifies ``file_inventory`` delivery status (F-13). Default ``--json``
+without ``--all-profiles`` keeps the canonical list shape.
 """
 
 from __future__ import annotations
@@ -28,6 +33,7 @@ DASHBOARD_INVENTORY_CONTRACT = REPO_ROOT / Path(
     "docs/03-guides/dashboards/contracts/dashboard-inventory.yaml"
 )
 PROVISIONING_CONFIG = Path("grafana/provisioning/dashboards/bioetl.yaml")
+PROVISIONING_ROOT = Path("grafana/provisioning")
 VOLATILE_ROOT_KEYS = frozenset({"id", "version"})
 VOLATILE_PANEL_KEYS = frozenset({"pluginVersion"})
 _PANEL_COUNT_TEXT = re.compile(r"^\d+$", re.ASCII)
@@ -41,6 +47,18 @@ DATASOURCE_ORDER = {
     "Mixed": 5,
     "BioETL Ops HTTP": 6,
 }
+
+# Profile roots scanned by ``--all-profiles`` (path+profile inventory key).
+PROFILE_ROOTS: dict[str, Path] = {
+    "canonical": Path("grafana/dashboards"),
+    "adaptive": Path("grafana/dashboards-adaptive"),
+    "prometheus_only": Path("grafana/dashboards-prometheus-only"),
+    "service": Path("grafana/service-dashboards"),
+}
+PROFILE_ORDER = ("canonical", "adaptive", "prometheus_only", "service")
+SKIP_INVENTORY_BASENAMES = frozenset({"profile.json"})
+ALLOWED_DELIVERY_STATUSES = frozenset({"provisioned", "not_provisioned"})
+PROVISIONED_PROFILES = frozenset({"canonical", "adaptive", "prometheus_only"})
 
 MANDATORY_LINK_UIDS: dict[str, set[str]] = {
     "bioetl-overview-v2": {
@@ -77,6 +95,19 @@ class DashboardInventoryItem(TypedDict):
     data_sources: list[str]
     panel_count: int
     panel_plugin_versions: list[str]
+
+
+class ProfileInventoryItem(TypedDict):
+    """Path+profile inventory row used with ``--all-profiles``."""
+
+    path: str
+    profile: str
+    uid: object
+    title: object
+    status: str
+    rationale: str | None
+    panel_count: int
+    data_sources: list[str]
 
 
 class DashboardHealthItem(DashboardInventoryItem):
@@ -281,6 +312,240 @@ def _load_inventory() -> list[DashboardInventoryItem]:
             }
         )
     return inventory
+
+
+def _posix_relpath(path: Path) -> str:
+    return path.as_posix()
+
+
+def _load_file_inventory_entries() -> tuple[dict[tuple[str, str], dict[str, Any]], list[str]]:
+    """Load ``file_inventory`` keyed by (path, profile)."""
+    errors: list[str] = []
+    payload = yaml.safe_load(DASHBOARD_INVENTORY_CONTRACT.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        return {}, ["dashboard-inventory: contract root must be a mapping"]
+    raw = payload.get("file_inventory", [])
+    if raw is None:
+        raw = []
+    if not isinstance(raw, list):
+        return {}, ["dashboard-inventory: file_inventory must be a list"]
+
+    entries: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            errors.append("dashboard-inventory: file_inventory entry must be a mapping")
+            continue
+        path = item.get("path")
+        profile = item.get("profile")
+        status = item.get("status")
+        if not isinstance(path, str) or not path:
+            errors.append("dashboard-inventory: file_inventory entry missing path")
+            continue
+        if not isinstance(profile, str) or profile not in PROFILE_ROOTS:
+            errors.append(
+                "dashboard-inventory: file_inventory entry needs a known profile "
+                f"(got {profile!r})"
+            )
+            continue
+        if not isinstance(status, str) or status not in ALLOWED_DELIVERY_STATUSES:
+            errors.append(
+                "dashboard-inventory: file_inventory "
+                f"{path}+{profile} status must be one of "
+                f"{sorted(ALLOWED_DELIVERY_STATUSES)}"
+            )
+            continue
+        key = (path, profile)
+        if key in entries:
+            errors.append(
+                f"dashboard-inventory: duplicate file_inventory key {path}+{profile}"
+            )
+            continue
+        entries[key] = item
+    return entries, errors
+
+
+def _discover_profile_dashboard_paths() -> list[tuple[str, Path]]:
+    """Return (profile, path) pairs for dashboard JSON under profile roots."""
+    discovered: list[tuple[str, Path]] = []
+    for profile in PROFILE_ORDER:
+        root = PROFILE_ROOTS[profile]
+        if not root.is_dir():
+            continue
+        for path in sorted(root.glob("*.json")):
+            if path.name in SKIP_INVENTORY_BASENAMES:
+                continue
+            discovered.append((profile, path))
+    return discovered
+
+
+def _provisioned_dashboard_basenames() -> set[str]:
+    """Basenames referenced by any Grafana dashboard provisioning provider."""
+    names: set[str] = set()
+    if not PROVISIONING_ROOT.is_dir():
+        return names
+    for path in sorted(PROVISIONING_ROOT.rglob("*.y*ml")):
+        if "dashboards" not in path.as_posix():
+            continue
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+        providers = payload.get("providers", []) if isinstance(payload, dict) else []
+        if not isinstance(providers, list):
+            continue
+        for provider in providers:
+            if not isinstance(provider, dict):
+                continue
+            options = provider.get("options", {})
+            if not isinstance(options, dict):
+                continue
+            option_path = options.get("path")
+            if isinstance(option_path, str) and option_path:
+                names.add(Path(option_path).name)
+    return names
+
+
+def _default_delivery_status(profile: str) -> str:
+    if profile in PROVISIONED_PROFILES:
+        return "provisioned"
+    return "not_provisioned"
+
+
+def _normalize_rationale(value: object) -> str | None:
+    if value is None:
+        return None
+    normalized = " ".join(str(value).split())
+    return normalized or None
+
+
+def _load_all_profile_inventory() -> tuple[
+    list[ProfileInventoryItem],
+    dict[tuple[str, str], dict[str, Any]],
+    list[str],
+]:
+    """Build path+profile inventory across canonical/adaptive/prometheus_only/service."""
+    file_entries, load_errors = _load_file_inventory_entries()
+    rows: list[ProfileInventoryItem] = []
+    for profile, path in _discover_profile_dashboard_paths():
+        rel = _posix_relpath(path)
+        payload = cast(dict[str, Any], json.loads(path.read_text(encoding="utf-8")))
+        declared = file_entries.get((rel, profile))
+        if declared is not None:
+            status = str(declared["status"])
+            rationale = _normalize_rationale(declared.get("rationale"))
+        else:
+            status = _default_delivery_status(profile)
+            rationale = None
+        rows.append(
+            {
+                "path": rel,
+                "profile": profile,
+                "uid": payload.get("uid"),
+                "title": payload.get("title"),
+                "status": status,
+                "rationale": rationale,
+                "panel_count": len(_iter_panels(payload)),
+                "data_sources": _extract_datasources(payload),
+            }
+        )
+    rows.sort(key=lambda item: (PROFILE_ORDER.index(item["profile"]), item["path"]))
+    return rows, file_entries, load_errors
+
+
+def _file_inventory_entry_errors(
+    *,
+    path: str,
+    profile: str,
+    entry: dict[str, Any],
+    discovered_keys: set[tuple[str, str]],
+    provisioned: set[str],
+) -> list[str]:
+    errors: list[str] = []
+    key = (path, profile)
+    if key not in discovered_keys:
+        return [
+            "dashboard-inventory: file_inventory entry missing on disk: "
+            f"{path}+{profile}"
+        ]
+    status = entry.get("status")
+    basename = Path(path).name
+    if status == "not_provisioned" and profile in PROVISIONED_PROFILES:
+        errors.append(
+            "dashboard-inventory: "
+            f"{path}+{profile} status=not_provisioned is invalid for "
+            f"profile {profile}"
+        )
+    if status == "not_provisioned" and basename in provisioned:
+        errors.append(
+            "dashboard-inventory: "
+            f"{path}+{profile} status=not_provisioned but basename "
+            f"{basename!r} is referenced by Grafana dashboard provisioning"
+        )
+    if status == "provisioned" and profile == "service":
+        errors.append(
+            "dashboard-inventory: "
+            f"{path}+{profile} status=provisioned is invalid for service profile"
+        )
+    if status == "not_provisioned":
+        rationale = entry.get("rationale")
+        if not isinstance(rationale, str) or not rationale.strip():
+            errors.append(
+                "dashboard-inventory: "
+                f"{path}+{profile} status=not_provisioned requires rationale"
+            )
+    return errors
+
+
+def _check_file_inventory_delivery(
+    rows: list[ProfileInventoryItem],
+    *,
+    file_entries: dict[tuple[str, str], dict[str, Any]],
+    load_errors: list[str] | None = None,
+) -> list[str]:
+    """Verify every discovered JSON has a consistent delivery disposition (F-13)."""
+    errors = list(load_errors or [])
+    provisioned = _provisioned_dashboard_basenames()
+    discovered_keys = {(row["path"], row["profile"]) for row in rows}
+
+    for key, entry in sorted(file_entries.items()):
+        path, profile = key
+        errors.extend(
+            _file_inventory_entry_errors(
+                path=path,
+                profile=profile,
+                entry=entry,
+                discovered_keys=discovered_keys,
+                provisioned=provisioned,
+            )
+        )
+
+    for row in rows:
+        key = (row["path"], row["profile"])
+        if key in file_entries:
+            continue
+        if row["profile"] == "service":
+            errors.append(
+                "dashboard-inventory: missing file_inventory entry for "
+                f"{row['path']}+{row['profile']} "
+                "(service dashboards must declare delivery status)"
+            )
+            continue
+        expected = _default_delivery_status(row["profile"])
+        if row["status"] != expected:
+            errors.append(
+                "dashboard-inventory: "
+                f"{row['path']}+{row['profile']} status={row['status']!r} "
+                f"expected {expected!r}"
+            )
+    return errors
+
+
+def _render_profile_inventory(rows: list[ProfileInventoryItem]) -> str:
+    lines: list[str] = []
+    for item in rows:
+        rationale = f" rationale={item['rationale']!r}" if item["rationale"] else ""
+        lines.append(
+            f"{item['profile']}:{item['path']}: uid={item['uid']} "
+            f"title={item['title']!r} status={item['status']}{rationale}"
+        )
+    return "\n".join(lines)
 
 
 def _parse_variables_guide(text: str) -> dict[str, list[str]]:
@@ -1011,6 +1276,14 @@ def main(argv: list[str] | None = None) -> int:
         "--check", action="store_true", help="Fail on canonical parity mismatches"
     )
     parser.add_argument(
+        "--all-profiles",
+        action="store_true",
+        help=(
+            "Inventory canonical/adaptive/prometheus_only/service trees keyed by "
+            "path+profile; with --check also verify file_inventory delivery status"
+        ),
+    )
+    parser.add_argument(
         "--deployed-dir",
         type=Path,
         help=(
@@ -1032,6 +1305,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     inventory = _load_inventory()
+    profile_rows: list[ProfileInventoryItem] = []
+    file_entries: dict[tuple[str, str], dict[str, Any]] = {}
+    profile_load_errors: list[str] = []
+    if args.all_profiles:
+        profile_rows, file_entries, profile_load_errors = _load_all_profile_inventory()
+
     if args.sync_contract:
         try:
             sync_inventory_panel_counts(inventory)
@@ -1047,6 +1326,13 @@ def main(argv: list[str] | None = None) -> int:
             inventory,
             deployed_dir=args.deployed_dir,
         )
+    delivery_errors: list[str] = []
+    if args.all_profiles:
+        delivery_errors = _check_file_inventory_delivery(
+            profile_rows,
+            file_entries=file_entries,
+            load_errors=profile_load_errors,
+        )
 
     if args.health_summary:
         health_summary = _build_health_summary(
@@ -1061,7 +1347,13 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(health_summary, ensure_ascii=False, indent=2))
         else:
             print(_render_health_summary(health_summary))
+    elif args.all_profiles:
+        if args.json:
+            print(json.dumps(profile_rows, ensure_ascii=False, indent=2))
+        else:
+            print(_render_profile_inventory(profile_rows))
     elif args.json:
+        # Canonical-only JSON shape is preserved for callers that omit --all-profiles.
         print(json.dumps(inventory, ensure_ascii=False, indent=2))
     else:
         for item in inventory:
@@ -1073,7 +1365,12 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     if args.check:
-        errors = [*parity_errors, *provisioning_errors, *deployed_errors]
+        errors = [
+            *parity_errors,
+            *provisioning_errors,
+            *deployed_errors,
+            *delivery_errors,
+        ]
         if errors:
             print("\nDashboard inventory / drift check failed:")
             for error in errors:

@@ -266,7 +266,7 @@ Allowlist/operator-question contract: [requirement-gates.yaml](../03-guides/dash
 | Density, typography, and fill policy | `tests/integration/test_dashboard_presentation_requirements.py` |
 | Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |
 | State/threshold palette | `python -m scripts.engineering.qa check-dashboard-visual-semantics` |
-| Inventory and metadata | `python -m scripts.engineering.qa report-dashboard-inventory --check --json` |
+| Inventory and metadata | `python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles` |
 | Query scope and duplication | `report-dashboard-promql-scope --check`; `report-dashboard-query-duplicates --check` |
 | Performance | `python -m scripts.engineering.qa check-dashboard-performance-budgets` |
 | Full release render | `python -m scripts.ops run-grafana-audit-cycle` on the supported monitoring host |

@@ -225,6 +225,7 @@ python -m scripts.engineering.qa summarize-junit --suite unit-fast --junit-glob 
 python -m scripts.engineering.qa test-health --last 30 --markdown-out reports/quality/test-runs/rollup.md
 python -m scripts.engineering.qa test-health --suite coverage-verify --run-id coverage-verify-local --junit-glob 'reports/quality/test-runs/junit/*.xml' --last 30 --markdown-out reports/quality/test-runs/rollup.md
 python -m scripts.engineering.qa report-dashboard-inventory --health-summary --json
+python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 python -m scripts.engineering.qa report-dashboard-inventory --deployed-dir /path/to/grafana-exports --check --json
 python -m scripts.engineering.qa check-prometheus-rules
 python -m scripts.engineering.qa check-prometheus-rules --rules-file grafana/prometheus-rules/bioetl_control_plane_current_status.yml
