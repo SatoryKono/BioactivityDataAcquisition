@@ -89,7 +89,7 @@ from bioetl.interfaces.cli.commands.domains.shared.callback_dispatch import (
     dispatch_cli_callback,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
-from bioetl.interfaces.cli.formatters import echo_error
+from bioetl.interfaces.cli.formatters import echo_error, echo_warning
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.cli_run_orchestration_models import (
@@ -313,6 +313,34 @@ def _run_callback(ctx: click.Context, /, **options: object) -> None:
         raise click.UsageError(
             "--exact-replay requires an explicit execution run_id, but the run "
             "command cannot supply one; replay is not available through this CLI."
+        )
+
+    if not cli_input.input_csv:
+        for flag, value in (
+            ("--filter-column", cli_input.filter_column),
+            ("--filter-field", cli_input.filter_field),
+        ):
+            if value is not None:
+                echo_warning(f"{flag} is ignored without --input-csv.")
+    elif cli_input.use_cached_bronze:
+        echo_warning(
+            "--input-csv filtering is ignored with --use-cached-bronze; "
+            "omit --use-cached-bronze to apply the CSV filter."
+        )
+    if not cli_input.use_cached_bronze:
+        for flag, value in (
+            ("--cached-bronze-date", cli_input.cached_bronze_date),
+            ("--cached-bronze-path", cli_input.cached_bronze_path),
+        ):
+            if value is not None:
+                echo_warning(f"{flag} is ignored without --use-cached-bronze.")
+    if (
+        cli_input.vacuum_retention_days is not None
+        and cli_input.vacuum_after_run is None
+    ):
+        echo_warning(
+            "--vacuum-retention-days is ignored without --vacuum-after-run; "
+            "the YAML maintenance settings are used instead."
         )
 
     dispatch_cli_callback(
