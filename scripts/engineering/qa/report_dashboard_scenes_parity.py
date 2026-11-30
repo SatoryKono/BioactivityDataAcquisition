@@ -25,8 +25,8 @@ DEFAULT_MD = ROOT / "reports" / "observability" / "scenes-parity-ledger.md"
 
 
 def _sha256(path: Path) -> str:
-    """Hash UTF-8 text with platform-independent newline normalization."""
-    payload = path.read_text(encoding="utf-8").encode("utf-8")
+    """Hash file bytes with platform-independent LF newline normalization."""
+    payload = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -263,23 +263,38 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
-    args = _parser().parse_args()
+def main(argv: list[str] | None = None) -> int:
+    from scripts.engineering.common.repo_paths import (
+        REPO_ROOT,
+        confined_io_path,
+        read_text_confined,
+        write_text_confined,
+    )
+
+    args = _parser().parse_args(argv)
+    # Confine CLI/LLM path args under REPO_ROOT before any I/O (pythonsecurity:S8707).
+    json_out = confined_io_path(args.json_out, root=REPO_ROOT)
+    md_out = confined_io_path(args.md_out, root=REPO_ROOT)
     payload = build_payload()
     json_text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     md_text = _render_markdown(payload)
     if args.check:
         if (
-            not args.json_out.exists()
-            or args.json_out.read_text(encoding="utf-8") != json_text
-            or not args.md_out.exists()
-            or args.md_out.read_text(encoding="utf-8") != md_text
+            not json_out.exists()
+            or read_text_confined(json_out, root=REPO_ROOT) != json_text
+            or not md_out.exists()
+            or read_text_confined(md_out, root=REPO_ROOT) != md_text
         ):
             raise SystemExit("Scenes parity ledger is stale; rerun without --check")
+        summary = payload["summary"]
+        assert isinstance(summary, dict)
+        if summary.get("parity_status") != "pass":
+            raise SystemExit(
+                f"Scenes parity_status={summary.get('parity_status')!r}; expected 'pass'"
+            )
     else:
-        args.json_out.parent.mkdir(parents=True, exist_ok=True)
-        args.json_out.write_text(json_text, encoding="utf-8")
-        args.md_out.write_text(md_text, encoding="utf-8")
+        write_text_confined(json_out, json_text, root=REPO_ROOT)
+        write_text_confined(md_out, md_text, root=REPO_ROOT)
     return 0
 
 

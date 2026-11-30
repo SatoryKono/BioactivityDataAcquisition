@@ -1,0 +1,152 @@
+# F-01 / T-05: adaptive profile provenance + scenes-parity tracked ledger gate.
+# CI generates the gitignored reports copy and checks the tracked ledger without
+# rewriting grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.*.
+name: Dashboard adaptive profile
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "grafana/dashboards/**"
+      - "grafana/dashboards-adaptive/**"
+      - "grafana/provisioning/dashboards/bioetl.yaml"
+      - "grafana/provisioning/dashboards-adaptive/**"
+      - "scripts/ops/observability/grafana/render_nav_bus.py"
+      - "scripts/ops/observability/grafana/_audit_presentation.py"
+      - "scripts/engineering/qa/report_dashboard_scenes_parity.py"
+      - "grafana/plugins/bioetl-scenes-app/src/routes/routes.json"
+      - "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
+      - "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md"
+      - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/module.js"
+      - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/plugin.json"
+      - ".github/workflows/dashboard-adaptive-profile.yml"
+      - "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+      - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
+      - "tests/architecture/test_dashboard_scenes_contract.py"
+  pull_request:
+    paths:
+      - "grafana/dashboards/**"
+      - "grafana/dashboards-adaptive/**"
+      - "grafana/provisioning/dashboards/bioetl.yaml"
+      - "grafana/provisioning/dashboards-adaptive/**"
+      - "scripts/ops/observability/grafana/render_nav_bus.py"
+      - "scripts/ops/observability/grafana/_audit_presentation.py"
+      - "scripts/engineering/qa/report_dashboard_scenes_parity.py"
+      - "grafana/plugins/bioetl-scenes-app/src/routes/routes.json"
+      - "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
+      - "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md"
+      - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/module.js"
+      - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/plugin.json"
+      - ".github/workflows/dashboard-adaptive-profile.yml"
+      - "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+      - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
+      - "tests/architecture/test_dashboard_scenes_contract.py"
+  workflow_dispatch:
+
+jobs:
+  adaptive-profile-gate:
+    name: Adaptive profile + scenes parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python + uv
+        uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+
+      - name: Record tracked scenes-parity digests before generate
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          root = Path("reports/observability")
+          root.mkdir(parents=True, exist_ok=True)
+          manifest = root / "tracked-scenes-parity-before.sha256"
+          lines = []
+          for path in (
+              Path("grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"),
+              Path("grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md"),
+          ):
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              lines.append(f"{digest}  {path.as_posix()}")
+              print(lines[-1])
+          manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+      - name: Generate scenes-parity artifact under reports/observability
+        run: |
+          uv run --frozen --no-build python -m scripts.engineering.qa \
+            report-dashboard-scenes-parity
+
+      - name: Check scenes-parity reports copy
+        run: |
+          uv run --frozen --no-build python -m scripts.engineering.qa \
+            report-dashboard-scenes-parity --check
+
+      - name: Check tracked scenes-parity ledger without rewrite
+        run: |
+          uv run --frozen --no-build python -m scripts.engineering.qa \
+            report-dashboard-scenes-parity --check \
+            --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json \
+            --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
+
+      - name: Assert CI did not overwrite tracked scenes-parity ledger
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          before = {
+              line.split("  ", 1)[1]: line.split("  ", 1)[0]
+              for line in Path(
+                  "reports/observability/tracked-scenes-parity-before.sha256"
+              )
+              .read_text(encoding="utf-8")
+              .splitlines()
+              if line.strip()
+          }
+          for rel, expected in before.items():
+              path = Path(rel)
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(
+                      f"CI overwrote tracked ledger {path}: {expected} -> {actual}"
+                  )
+              print(f"tracked unchanged: {path}")
+          PY
+
+      - name: Check adaptive profile derivation
+        run: |
+          uv run --frozen --no-build python -m \
+            scripts.ops.observability.grafana.render_nav_bus --adaptive-profile --check
+
+      - name: Adaptive + scenes parity unit/architecture negatives
+        run: |
+          uv run --frozen --no-build pytest \
+            tests/unit/scripts/test_adaptive_dashboard_profile.py \
+            tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py \
+            tests/architecture/test_dashboard_scenes_contract.py::test_committed_scenes_parity_ledger_matches_live_dashboards \
+            -q --tb=short
+
+      - name: Upload scenes-parity reports artifact
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scenes-parity-ledger-reports
+          path: |
+            reports/observability/scenes-parity-ledger.json
+            reports/observability/scenes-parity-ledger.md
+          if-no-files-found: error
+          retention-days: 30
