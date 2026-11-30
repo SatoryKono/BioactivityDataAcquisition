@@ -548,7 +548,7 @@ def _extended_strong_decision(
     """Resolve strong identifier channels before considering text matches."""
     strong: list[tuple[str, tuple[str, ...]]] = [
         (method, _ids_of(candidates, method))
-        for method in (EXPLICIT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
+        for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE)
     ]
     # Each primary UniProt accession is its own exact channel; merging them
     # would let an explicit target mask a contradictory accession.

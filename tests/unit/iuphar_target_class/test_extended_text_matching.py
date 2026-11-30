@@ -87,6 +87,19 @@ def test_extended_primary_uniprot_accessions_are_independent_channels():
     assert extended.matched_target_id is None
 
 
+def test_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
+    catalog = (
+        CatalogTarget("1", (), None, "10", "9606", (), ()),
+        CatalogTarget("2", (), None, "20", "9606", (), ()),
+    )
+    query = MatchQuery("1", (), None, "20", "9606", None, (), extended_policy=True)
+
+    result = resolve_match(query, catalog, snapshot_complete=True)
+
+    assert result.match_status == "identity_conflict"
+    assert result.matched_target_id is None
+
+
 def test_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
     """approved_hgnc_symbols must not bypass HGNC_NAME evidence checks."""
     target = CatalogTarget(
