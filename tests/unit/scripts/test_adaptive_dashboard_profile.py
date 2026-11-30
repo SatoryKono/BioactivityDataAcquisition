@@ -2,15 +2,105 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
 from scripts.ops.observability.grafana._audit_presentation import (
     project_adaptive_dashboard as project,
 )
+from scripts.ops.observability.grafana.render_nav_bus import (
+    _lf_normalized_sha256,
+    build_adaptive_profile_outputs,
+    collect_adaptive_profile_drift,
+    generate_adaptive_profile,
+)
 
 pytestmark = pytest.mark.unit
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _seed_adaptive_tree(tmp_path: Path) -> Path:
+    """Copy the minimal surfaces generate_adaptive_profile reads and writes."""
+    for rel in (
+        "grafana/dashboards",
+        "grafana/dashboards-adaptive",
+        "grafana/provisioning/dashboards",
+        "grafana/provisioning/dashboards-adaptive",
+        "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive",
+    ):
+        src = _REPO_ROOT / rel
+        dst = tmp_path / rel
+        if src.is_dir():
+            shutil.copytree(src, dst)
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+    return tmp_path
+
+
+def test_lf_normalized_sha256_ignores_crlf() -> None:
+    lf = _REPO_ROOT / "grafana/dashboards/bioetl-overview-v2.json"
+    digest = _lf_normalized_sha256(lf)
+    # Same logical JSON with CRLF must hash identically (F-01).
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory() as raw:
+        crlf = Path(raw) / "crlf.json"
+        crlf.write_bytes(lf.read_bytes().replace(b"\n", b"\r\n"))
+        assert _lf_normalized_sha256(crlf) == digest
+
+
+def test_adaptive_profile_check_passes_on_fresh_tree(tmp_path: Path) -> None:
+    root = _seed_adaptive_tree(tmp_path)
+    assert generate_adaptive_profile(check=False, root=root) == 0
+    assert generate_adaptive_profile(check=True, root=root) == 0
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["canonical_sha256", "module_sha256", "plugin_version"],
+)
+def test_adaptive_profile_check_fails_each_provenance_field_separately(
+    tmp_path: Path, field: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = _seed_adaptive_tree(tmp_path)
+    assert generate_adaptive_profile(check=False, root=root) == 0
+    profile_path = root / "grafana/dashboards-adaptive/profile.json"
+    payload = json.loads(profile_path.read_text(encoding="utf-8"))
+    if field == "canonical_sha256":
+        first = next(iter(payload["canonical_sha256"]))
+        payload["canonical_sha256"][first] = "0" * 64
+    elif field == "module_sha256":
+        payload["module_sha256"] = "0" * 64
+    else:
+        payload["plugin_version"] = "0.0.0-drift"
+    profile_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    assert generate_adaptive_profile(check=True, root=root) == 1
+    err = capsys.readouterr().out
+    assert f"{field}:grafana/dashboards-adaptive/profile.json" in err
+    for other in ("canonical_sha256", "module_sha256", "plugin_version"):
+        if other == field:
+            continue
+        assert f"{other}:grafana/dashboards-adaptive/profile.json" not in err
+
+
+def test_collect_adaptive_profile_drift_reports_derived_json(
+    tmp_path: Path,
+) -> None:
+    root = _seed_adaptive_tree(tmp_path)
+    outputs = build_adaptive_profile_outputs(root)
+    for path, content in outputs.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    target = root / "grafana/dashboards-adaptive/bioetl-overview-v2.json"
+    target.write_text(target.read_text(encoding="utf-8") + " \n", encoding="utf-8")
+    drift = collect_adaptive_profile_drift(outputs, root=root)
+    assert drift == ["content:grafana/dashboards-adaptive/bioetl-overview-v2.json"]
 
 
 @pytest.mark.parametrize(

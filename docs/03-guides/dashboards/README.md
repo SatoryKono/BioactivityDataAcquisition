@@ -99,7 +99,11 @@ Build the adaptive bundle with
 `npm exec webpack -- -c webpack.adaptive.config.ts --env production` from
 `grafana/plugins/bioetl-selectorshell-panel`, then generate the profile with
 `python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`.
-The same generator accepts `--check`; build provenance records its compiler inputs.
+The same generator accepts `--check`; build provenance records
+`canonical_sha256` (LF-normalised native JSON), `module_sha256`, and
+`plugin_version`. CI workflow `dashboard-adaptive-profile.yml` regenerates the
+gitignored scenes-parity reports artifact, checks the tracked ledger without
+rewriting it, and fails closed on each provenance drift separately.
 Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`.
 The explicit profile binds source hashes, row expansion and containment checks to the adaptive JSON; the default profile is `native`.
 The immutable verifier uses the recorded profile and checks every shipped UID against its committed JSON.
