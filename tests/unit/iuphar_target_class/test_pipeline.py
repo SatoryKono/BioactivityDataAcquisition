@@ -415,6 +415,65 @@ def test_extended_incomplete_text_and_namespace_collision_do_not_match():
         assert result.matched_target_id is None
 
 
+def test_extended_symbol_conflict_keeps_match_but_requires_review():
+    """Independent gene_symbol conflict must not drop a strong match.
+
+    Codex P2 on #13592: matched target keeps its annotation, while
+    ``symbol_conflict`` elevates ``decision_status`` to ``requires_review``.
+    """
+    catalog = (
+        CatalogTarget("1", ("P12345",), "AAA", None, "9606", ("receptor",), ()),
+        CatalogTarget("2", ("Q12345",), "BBB", None, "9606", ("enzyme",), ()),
+    )
+    raw = '{"id":"1","type":"gpcr"}'
+    annotation = ProviderAnnotation(
+        "1",
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw.encode()).hexdigest(),
+        "9606",
+        raw,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=catalog,
+        annotations={"1": annotation},
+        family_nodes=(FamilyNode("family", (), "gpcr"),),
+        type_to_class={"gpcr": "Receptor"},
+        family_to_class={},
+    )
+    result = (
+        pipeline.classify_batch(
+            (
+                RawTargetRow(
+                    "x",
+                    {
+                        "target_id": "1",
+                        "gene_symbol": "BBB",
+                        "organism": "9606",
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=replace(
+                _provenance(), matching_policy_version=EXTENDED_POLICY_VERSION
+            ),
+            run_id="test",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert result.effective_class == "Receptor"
+    assert result.decision_status == "requires_review"
+    assert "symbol_conflict" in result.conflict_codes
+    assert "symbol_conflict" in {item.code for item in result.diagnostics}
+
+
 def test_reference_projection_is_opt_in_scoped_and_does_not_change_legacy():
     p = Provenance("fixture", "row", "hash", "accepted")
     reference = AcceptedReference(
