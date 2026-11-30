@@ -38,6 +38,7 @@ from unittest.mock import MagicMock
 
 from bioetl.composition.factories.observability_api import (
     _create_cached_bronze_data_source,
+    create_data_source_with_observability,
 )
 from bioetl.domain.context import CachedBronzeContext
 from bioetl.domain.ports import LoggerPort, MetricsPort
@@ -46,6 +47,27 @@ from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 
 pytestmark = pytest.mark.unit
+
+
+def test_cached_bronze_factory_bypasses_input_filter() -> None:
+    cache_factory = MagicMock()
+    live_factory = MagicMock()
+    filter_config = MagicMock()
+    result = create_data_source_with_observability(
+        create_data_source_fn=MagicMock(),
+        settings=MagicMock(),
+        pipeline_config=MagicMock(),
+        logger=MagicMock(),
+        filter_config=filter_config,
+        shared_metrics=MagicMock(),
+        pipeline_name="chembl_activity",
+        cached_bronze=CachedBronzeContext(enabled=True),
+        create_cached_bronze_data_source_fn=cache_factory,
+        create_data_source_impl_fn=live_factory,
+    )
+    assert result is cache_factory.return_value
+    assert "filter_config" not in cache_factory.call_args.kwargs
+    live_factory.assert_not_called()
 
 
 def test_cached_bronze_data_source_reuses_shared_metrics(
