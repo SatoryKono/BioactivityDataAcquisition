@@ -30,7 +30,7 @@ from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
 
 
-def _build_chembl_target_gold_schema_v33() -> type[Any]:
+def _build_chembl_target_gold_schema_v33() -> type[Any]:  # Any: dynamic Pandera model
     """Add additive 3.3.0 Gold columns after the V32 contract."""
     model = type(
         "ChEMBLTargetGoldSchemaV33",
@@ -58,7 +58,7 @@ ChEMBLTargetGoldSchemaV33 = _build_chembl_target_gold_schema_v33()
 def target_v33_schema_hash() -> str:
     rendered = cast(
         "Callable[[], JsonDict]",
-        cast(Any, ChEMBLTargetGoldSchemaV33).to_json_schema,
+        cast(Any, ChEMBLTargetGoldSchemaV33).to_json_schema,  # Any: dynamic schema
     )
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
