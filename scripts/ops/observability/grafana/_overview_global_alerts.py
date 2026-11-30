@@ -168,7 +168,8 @@ def build_fleet_alert_card():
     health = {
         "id": 9605,
         "type": "stat",
-        "title": "Review Current Fleet Alerts",
+        # Title stays compact for 900×768 (F-07): CURRENT/SNAPSHOT live in description only.
+        "title": "Review Fleet Alerts",
         "gridPos": {"x": 5, "y": 2, "w": 5, "h": 3},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": targets,

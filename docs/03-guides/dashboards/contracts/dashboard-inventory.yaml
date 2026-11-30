@@ -46,10 +46,7 @@ dashboards:
       - BioETL Ops HTTP
     panel_count: 15
     key_panels:
-      - id: 1001
-        title: ""
-        type: text
-        description: First-window subtitle separating saved-run and fleet alert evidence
+      # 1001 is untitled first-window subtitle chrome (T-07); not a key answer panel.
       - id: 9603
         title: Review Selected Run Status
         type: table
@@ -63,7 +60,7 @@ dashboards:
         type: table
         description: HTTP identity for the selected Run ID
       - id: 9605
-        title: Review Snapshot Fleet Alerts
+        title: Review Fleet Alerts
         type: stat
         description: Native selected-end FIRING/PENDING snapshot; adaptive CURRENT counts remain independent of the saved run
       - id: 9606

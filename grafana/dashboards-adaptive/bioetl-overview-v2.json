@@ -671,7 +671,7 @@
     {
       "id": 9605,
       "type": "bioetl-selectorshell-panel",
-      "title": "Review Current Fleet Alerts",
+      "title": "Review Fleet Alerts",
       "gridPos": {
         "x": 5,
         "y": 3,

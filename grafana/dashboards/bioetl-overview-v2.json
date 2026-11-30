@@ -671,7 +671,7 @@
     {
       "id": 9605,
       "type": "stat",
-      "title": "Review Snapshot Fleet Alerts",
+      "title": "Review Fleet Alerts",
       "gridPos": {
         "x": 5,
         "y": 3,
@@ -792,7 +792,7 @@
           "values": false
         },
         "bioetlCurrentPresentation": {
-          "title": "Review Current Fleet Alerts",
+          "title": "Review Fleet Alerts",
           "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
         }
       },
