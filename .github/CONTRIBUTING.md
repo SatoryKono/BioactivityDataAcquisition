@@ -169,11 +169,13 @@ Do not push or merge directly to `main`.
 
 <!-- policy-anchor:deployment-provider --> `deployment.provider` is `github_actions`. <!-- policy-anchor:ruleset-enforcement-mode --> Ruleset `13643213` is `enforcement: active` (GET 2026-11-06); rulesets `15730586` and `24517966` were deleted on 2026-11-02 (settings-audit phase 0). <!-- policy-anchor:stored-ruleset-contexts --> The active rule requires `pr-gate-complete` (GET 2026-11-06); the rule binds this context to GitHub Actions App 15368 (integration_id=15368). <!-- policy-anchor:target-gha-context --> Target `pr-gate-complete` is the context stored on ruleset `13643213` since 2026-11-02. <!-- policy-anchor:enforcement-verified-date --> Catalog `enforcement_verified_date` `2026-10-09` is not proof of active merge protection. <!-- policy-anchor:merge-block --> A successful `pr-gate-complete` does not by itself block merge; the active server rule requires it. An offline catalog match does not confirm live server rulesets. Positive/negative merge acceptance was not run in this audit.
 
-The coordinator job is `pr-gate-complete` (`.github/workflows/pr-required.yml`),
-a fail-closed aggregator required by active ruleset `13643213` in the
-2026-11-06 GET. The manual review checklist below remains an additional
-contributor requirement. Do not change server settings as part of this docs patch;
-positive/negative server acceptance is still NOT_RUN.
+The 2026-11-30 GitHub readback of active ruleset `13643213` shows two
+required contexts from GitHub Actions App `15368`, with strict up-to-date
+checks. `pr-gate-complete` is the fail-closed check run from
+`.github/workflows/pr-required.yml`. `bioetl/no-partial-tree` is a commit status
+published on the PR head by `.github/workflows/no-partial-tree-commits.yml`.
+Verify both against the current PR head SHA. The manual review checklist below
+remains an additional contributor requirement.
 
 Leaf jobs such as `checks-complete`, `coverage-verify`, `type-check`,
 schema governance, `detect-secrets`, and `root-hygiene` are consumed by the
@@ -181,8 +183,8 @@ aggregator. They are not independent GitHub-required contexts. Docs-only PRs
 still materialize `pr-gate-complete`; path-scoped owners emit SHA-bound N/A
 instead of leaving extra required checks Pending.
 
-`import-linter.yml` still emits `checks-complete` on coordinator-owned runs;
-that leaf name is not an independent required context.
+`import-linter.yml` emits `checks-complete` when its workflow runs, including
+when Nightly calls it.
 
 ### Import-linter local repro
 
@@ -205,13 +207,26 @@ must fail fast there instead of silently skipping.
 If many jobs fail quickly, inspect `dependency-preflight` first.
 Download and review `reports/ci/dependency-preflight.log` from its artifact and summary before debugging downstream jobs.
 
-### Triage rule for `checks-complete`
+### Final CI for related PRs
 
-- If `checks-complete` fails, **always** open job logs in this order first:
-  1. `lint`
-  2. `c901-governance`
-  3. `arch-tests`
-- `checks-complete` is an aggregate status and **must not be debugged separately**.
+Order related PRs by dependency and pick the next one ready for final CI.
+Update that PR from `main` just before its final checks. After a merge, use
+the new `main` tip for the next ready PR. Compare syncs, cancelled runs, and
+elapsed time to merge against the baseline for a comparable series.
+
+### Triage required PR checks
+
+- In the PR **Checks** tab, open `pr-gate-complete` for the current head SHA.
+  Follow the failed lane in that run and start with its first failed step.
+- If `bioetl/no-partial-tree` fails, follow its commit status details to the
+  **No partial-tree commits** run. If the status is missing, locate the run for
+  the PR and verify that it published a status on the current head SHA.
+- When triaging `checks-complete` in a run of `import-linter.yml`, read `lint`,
+  `c901-governance`, and `arch-tests` in that order.
+
+For a successful run, the optional `pr-gate-evidence-<head-sha>-<attempt>`
+artifact contains the decision matrix and aggregate results. Use the run and
+attempt for the current head. The manual merge checklist still applies.
 
 ## Pull Request Checklist
 
