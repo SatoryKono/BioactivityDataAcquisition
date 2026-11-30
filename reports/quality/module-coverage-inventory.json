@@ -53513,7 +53513,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "defabd5ef4fcc710cc4d2aefa80a26df27d0c2eca0fd5c8fecf160df25eaa6db",
+  "source_tree_sha256": "c2c714aa6f84a7bd307c04c4d5b92f081c14b09ef06f1a2ec98676c5a3a8bf71",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
