@@ -88,6 +88,44 @@ def _dictionary(
     return definitions, aliases
 
 
+def _family_ancestors(
+    node: str,
+    path: frozenset[str],
+    parents: dict[str, set[str]],
+    definitions: dict[str, set[str]],
+) -> set[str]:
+    # Reject cycles, dangling endpoints, and synthetic-to-official graph edges.
+    if node in path or node not in definitions or len(definitions[node]) != 1:
+        raise ValueError("invalid family graph")
+    result = {node}
+    for parent in parents.get(node, ()):
+        if not is_synthetic_local_family_id(node) and is_synthetic_local_family_id(
+            parent
+        ):
+            raise ValueError("synthetic parent of official family")
+        result.update(_family_ancestors(parent, path | {node}, parents, definitions))
+    return result
+
+
+def _candidate_family(
+    candidate: str,
+    base: _ProjectionScope,
+    catalog: ReferenceCatalog,
+    definitions: dict[str, set[str]],
+    aliases: dict[str, str],
+    parents: dict[str, set[str]],
+) -> str | None:
+    ids = {
+        aliases.get(m.family_id, m.family_id)
+        for m in catalog.memberships
+        if (m.target_id, m.taxon, m.entity, m.component)
+        == (candidate, base["taxon"], base["entity"], base["component"])
+    }
+    chains = {i: _family_ancestors(i, frozenset(), parents, definitions) for i in ids}
+    specific = [i for i in ids if all(other in chains[i] for other in ids)]
+    return specific[0] if len(specific) == 1 else None
+
+
 def _family_consensus(
     base: _ProjectionScope,
     catalog: ReferenceCatalog,
@@ -98,34 +136,14 @@ def _family_consensus(
     for edge in catalog.family_graph:
         parents.setdefault(edge.child_family_id, set()).add(edge.parent_family_id)
 
-    # Reject cycles, dangling endpoints, and synthetic-to-official graph edges.
-    def ancestors(node: str, path: frozenset[str]) -> set[str]:
-        if node in path or node not in definitions or len(definitions[node]) != 1:
-            raise ValueError("invalid family graph")
-        result = {node}
-        for parent in parents.get(node, ()):
-            if not is_synthetic_local_family_id(node) and is_synthetic_local_family_id(
-                parent
-            ):
-                raise ValueError("synthetic parent of official family")
-            result.update(ancestors(parent, path | {node}))
-        return result
-
     graph_invalid = False
     try:
         for node in parents:
-            ancestors(node, frozenset())
-        per_candidate = []
-        for candidate in base["candidate_ids"]:
-            ids = {
-                aliases.get(m.family_id, m.family_id)
-                for m in catalog.memberships
-                if (m.target_id, m.taxon, m.entity, m.component)
-                == (candidate, base["taxon"], base["entity"], base["component"])
-            }
-            chains = {i: ancestors(i, frozenset()) for i in ids}
-            specific = [i for i in ids if all(other in chains[i] for other in ids)]
-            per_candidate.append(specific[0] if len(specific) == 1 else None)
+            _family_ancestors(node, frozenset(), parents, definitions)
+        per_candidate = [
+            _candidate_family(candidate, base, catalog, definitions, aliases, parents)
+            for candidate in base["candidate_ids"]
+        ]
     except (ValueError, RecursionError):
         graph_invalid = True
         per_candidate = []

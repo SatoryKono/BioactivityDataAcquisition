@@ -906,7 +906,28 @@ def _publication_hits(
     """Expose the conflicting exact channels without confirming cross-species hits."""
     if match.match_status != "identity_conflict":
         return hits
-    unfiltered_query: MatchQuery = replace(query, organism=None)
+    unfiltered_query = MatchQuery(
+        target_id=query.target_id,
+        uniprot_ids=query.uniprot_ids,
+        gene_symbol=query.gene_symbol,
+        gene_id=query.gene_id,
+        organism=None,
+        name=query.name,
+        synonyms=query.synonyms,
+        auxiliary_uniprot_ids=query.auxiliary_uniprot_ids,
+        hgnc_ids=query.hgnc_ids,
+        prioritize_anchors=query.prioritize_anchors,
+        ranked_text=query.ranked_text,
+        use_synonyms=query.use_synonyms,
+        gene_aliases=query.gene_aliases,
+        require_known_species=query.require_known_species,
+        extended_policy=query.extended_policy,
+        hgnc_names=query.hgnc_names,
+        ensembl_gene_ids=query.ensembl_gene_ids,
+        entrez_gene_ids=query.entrez_gene_ids,
+        gene_names=query.gene_names,
+        reference_results=query.reference_results,
+    )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {
         hit

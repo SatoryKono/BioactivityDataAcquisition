@@ -463,25 +463,9 @@ def _extended_decide(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
 
-    strong = [
-        (method, _ids_of(candidates, method))
-        for method in (EXPLICIT, UNIPROT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
-    ]
-    strong = [(method, ids) for method, ids in strong if ids]
-    conflict = _identity_conflict(strong)
-    if conflict is not None:
-        return conflict
-    if strong:
-        shared = set.intersection(*(set(ids) for _, ids in strong))
-        if len(shared) == 1:
-            target = next(iter(shared))
-            symbol = set(_ids_of(candidates, HGNC_NAME, GENE_SYMBOL))
-            codes = ("symbol_conflict",) if symbol and target not in symbol else ()
-            return _result(
-                "matched", target, _ids(shared), _methods(candidates, shared), codes
-            )
-        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
-
+    strong_result = _extended_strong_decision(candidates, methods)
+    if strong_result is not None:
+        return strong_result
     text_result = _extended_text_decision(candidates, everyone, methods)
     if text_result is not None:
         return text_result
@@ -500,6 +484,31 @@ def _extended_decide(
     ):
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _extended_strong_decision(
+    candidates: tuple[Candidate, ...], methods: tuple[str, ...]
+) -> MatchResult | None:
+    """Resolve strong identifier channels before considering text matches."""
+    strong = [
+        (method, _ids_of(candidates, method))
+        for method in (EXPLICIT, UNIPROT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
+    ]
+    strong = [(method, ids) for method, ids in strong if ids]
+    conflict = _identity_conflict(strong)
+    if conflict is not None:
+        return conflict
+    if strong:
+        shared = set.intersection(*(set(ids) for _, ids in strong))
+        if len(shared) == 1:
+            target = next(iter(shared))
+            symbol = set(_ids_of(candidates, HGNC_NAME, GENE_SYMBOL))
+            codes = ("symbol_conflict",) if symbol and target not in symbol else ()
+            return _result(
+                "matched", target, _ids(shared), _methods(candidates, shared), codes
+            )
+        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+    return None
 
 
 def _extended_references_available(
