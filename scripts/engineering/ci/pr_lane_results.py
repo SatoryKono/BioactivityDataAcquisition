@@ -92,6 +92,9 @@ REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
 )
 DASHBOARD_SCENES_CONTRACT_TEST = "tests/architecture/test_dashboard_scenes_contract.py"
+ADAPTIVE_DASHBOARD_PROFILE_TEST = (
+    "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+)
 DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST = (
     "tests/integration/test_dashboard_first_window_noscroll.py"
 )
@@ -1718,6 +1721,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
+    ".github/workflows/dashboard-adaptive-profile.yml": (
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_CONTRACT_TEST,
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+    ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
@@ -2660,14 +2669,14 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Optional adaptive projection keeps the native dashboard contracts and its profile checks.
     "grafana/dashboards-adaptive/": (
-        "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
         GRAFANA_SELECTOR_CONTRACT_TEST,
         GRAFANA_VARIABLE_REFERENCE_TEST,
     ),
     "grafana/provisioning/dashboards-adaptive/": (
-        "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
     ),
     # Prometheus-only mirror: shipped dashboard owners plus its provisioning contract.
