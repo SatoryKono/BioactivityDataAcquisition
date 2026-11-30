@@ -45,7 +45,10 @@ from bioetl.application.pipelines.chembl.target_protein_classification_summary i
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+)
 from bioetl.domain.composite import MergeConfig
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
@@ -697,6 +700,18 @@ def test_enrich_v32_seals_detail_values_and_nulls() -> None:
     sealed = stage.seal_decision(coalesced).row(0, named=True)
     assert sealed["local_status"] == "resolved"
     assert sealed["local_rule_ids"] is None
+
+
+def test_enrich_v33_seals_new_fields_and_legacy_gold_hides_them() -> None:
+    stage, _classifier, _evidence = _stage(table_contract="3.3.0")
+    result = stage.apply(_joined_frame(), run_id="run-v33", started_at=_STARTED)
+    coalesced = result.with_columns(
+        *(pl.lit("stale").alias(field) for field in TARGET_CLASSIFICATION_V33_FIELDS)
+    )
+    sealed = stage.seal_decision(coalesced)
+    assert all(sealed[field][0] is None for field in TARGET_CLASSIFICATION_V33_FIELDS)
+    projected = project_gold_classification_frame(sealed, CompositeTargetGoldSchema)
+    assert not set(TARGET_CLASSIFICATION_V33_FIELDS).intersection(projected.columns)
 
 
 @pytest.mark.asyncio

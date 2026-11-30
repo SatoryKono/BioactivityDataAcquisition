@@ -9,21 +9,25 @@ import pyarrow as pa
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
-    TARGET_CLASSIFICATION_FIELDS,
     TargetClassificationConfig,
+    target_classification_fields_for_version,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchema,
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
+    ChEMBLTargetGoldSchemaV33,
     Target,
     TargetSchema,
     TargetSchemaV31,
     TargetSchemaV32,
+    TargetSchemaV33,
     TargetV31,
     TargetV32,
+    TargetV33,
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
@@ -33,6 +37,7 @@ from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEM
 from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V31,
     CHEMBL_TARGET_SCHEMA_V32,
+    CHEMBL_TARGET_SCHEMA_V33,
 )
 
 if TYPE_CHECKING:
@@ -81,9 +86,7 @@ class TargetClassificationSchemaProfile:
 
 
 def _business_fields(fields: tuple[str, ...], table_contract: str) -> tuple[str, ...]:
-    extra = TARGET_CLASSIFICATION_FIELDS
-    if table_contract == "3.2.0":
-        extra = (*extra, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+    extra = target_classification_fields_for_version(table_contract)
     return tuple(dict.fromkeys((*fields, *extra)))
 
 
@@ -112,12 +115,18 @@ def _extend_data_schema(
 
 
 def _accepted_source_versions(table_contract: str) -> frozenset[str]:
+    if table_contract == "3.3.0":
+        return frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
     if table_contract == "3.2.0":
         return frozenset({"3.0.0", "3.1.0", "3.2.0"})
-    return frozenset({"3.0.0", "3.1.0"})
+    if table_contract == "3.1.0":
+        return frozenset({"3.0.0", "3.1.0"})
+    raise ValueError(f"unknown enrich target table contract: {table_contract}")
 
 
 def _migration_note(table_contract: str) -> str:
+    if table_contract == "3.3.0":
+        return "Add nullable IUPHAR classification detail and reference annotations."
     if table_contract == "3.2.0":
         return (
             "Add nullable IUPHAR classification detail: source type, completeness, "
@@ -200,6 +209,13 @@ def _target_schemas(
     table_contract: str,
 ) -> tuple[type[Target], pa.Schema, type[TargetSchema], type[ChEMBLTargetGoldSchema]]:
     """Select all four schema representations as one coherent physical version."""
+    if table_contract == "3.3.0":
+        return (
+            TargetV33,
+            CHEMBL_TARGET_SCHEMA_V33,
+            cast(type[TargetSchema], TargetSchemaV33),
+            cast(type[ChEMBLTargetGoldSchema], ChEMBLTargetGoldSchemaV33),
+        )
     if table_contract == "3.2.0":
         return (
             TargetV32,
@@ -214,14 +230,16 @@ def _target_schemas(
             TargetSchemaV31,
             ChEMBLTargetGoldSchemaV31,
         )
-    return Target, CHEMBL_TARGET_SCHEMA, TargetSchema, ChEMBLTargetGoldSchema
+    if table_contract == "3.0.0":
+        return Target, CHEMBL_TARGET_SCHEMA, TargetSchema, ChEMBLTargetGoldSchema
+    raise ValueError(f"unknown target table contract: {table_contract}")
 
 
 def resolve_target_classification_profile(
     yaml_config: PipelineYamlConfig,
     contract_policy: PipelineContractPolicy | None = None,
 ) -> TargetClassificationSchemaProfile:
-    """Select V30, V31 or explicit V32 without reading files."""
+    """Select V30, V31, V32 or V33 without reading files."""
     if (yaml_config.provider, yaml_config.entity_type) != ("chembl", "target"):
         raise ValueError("target classification profiles require chembl_target")
     config = yaml_config.target_classification.to_domain()
@@ -272,8 +290,10 @@ __all__ = [
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
+    "ChEMBLTargetGoldSchemaV33",
     "TargetClassificationSchemaProfile",
     "resolve_target_classification_profile",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
+    "target_v33_schema_hash",
 ]

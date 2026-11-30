@@ -35,6 +35,9 @@ class TargetClassificationRunState:
     _pending: dict[tuple[str, str, int], TargetClassificationResult] = field(
         default_factory=dict, init=False
     )
+    _failed_publications: dict[tuple[str, str, int], TargetClassificationResult] = (
+        field(default_factory=dict, init=False)
+    )
     _detached: dict[tuple[str, str, str], TargetClassificationResult] = field(
         default_factory=dict, init=False
     )
@@ -49,6 +52,10 @@ class TargetClassificationRunState:
     ) -> JsonDict:
         """Classify in memory; shadow leaves the original business projection intact."""
         key = self._key(context, index)
+        if key in self._failed_publications:
+            raise RuntimeError(
+                "classification evidence requires repair before reclassification"
+            )
         target_id = business_data.get("target_id")
         row_id = f"chembl.target:{target_id}"
         anchor = context.replay_timestamp_anchor or context.started_at
@@ -105,11 +112,14 @@ class TargetClassificationRunState:
     def publish(self, context: PipelineContext, index: int) -> None:
         """Publish from the application finalizer, after successful row finalization."""
         key = self._key(context, index)
-        result = self._pending.pop(key, None)
+        result = self._failed_publications.get(key) or self._pending.pop(key, None)
         if result is None:
             return
+        # The caller's unconditional discard must not erase a failed publication.
+        self._failed_publications[key] = result
         self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
         self._published.setdefault(key[0], set()).add(result.input_row_id)
+        del self._failed_publications[key]
 
     def finalize(
         self, context: PipelineContext
@@ -119,6 +129,14 @@ class TargetClassificationRunState:
 
     def finalize_run_id(self, run_id: str) -> TargetClassificationArtifactReference:
         """Complete one run occurrence after its rows have been published."""
+        if any(
+            key[0] == run_id
+            for pending in (self._pending, self._detached, self._failed_publications)
+            for key in pending
+        ):
+            raise RuntimeError(
+                "classification evidence is pending; repair before finalize"
+            )
         expected = tuple(sorted(self._published.get(run_id, set())))
         reference = self.evidence.finalize_run(run_id=run_id, expected_row_ids=expected)
         record_run_observation(

@@ -23,9 +23,9 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
-    TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     composite_classification_run_id,
+    target_classification_fields_for_version,
 )
 from bioetl.domain.types import JsonDict
 
@@ -37,9 +37,8 @@ class CompositeTargetClassification:
         self, session: TargetClassificationRunState, *, table_contract: str = "3.1.0"
     ) -> None:
         self._session = session
-        fields = TARGET_CLASSIFICATION_FIELDS if session.mode == "enrich" else ()
-        if fields and table_contract == "3.2.0":
-            fields = (*fields, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+        selected_fields = target_classification_fields_for_version(table_contract)
+        fields = selected_fields if session.mode == "enrich" else ()
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._hash_fields = tuple(
