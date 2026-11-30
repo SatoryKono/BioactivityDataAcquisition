@@ -288,17 +288,17 @@ ChEMBLTargetGoldSchemaV33 = build_target_classification_scalar_model(
 
 
 def target_v31_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV31.to_json_schema)
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV31.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
 def target_v32_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV32.to_json_schema)
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV32.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
 def target_v33_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV33.to_json_schema)
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV33.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
