@@ -490,6 +490,40 @@ class TestDependencyExecution:
         mock_logger.debug.assert_called()
 
     @pytest.mark.asyncio
+    async def test_optional_dependency_shutdown_stops_remaining_dependencies(
+        self, mock_logger: LoggerPort, seed_keys: pl.DataFrame
+    ) -> None:
+        from bioetl.domain.exceptions.pipeline_shutdown import (
+            CheckpointedShutdownError,
+            ShutdownReason,
+        )
+
+        coordinator = _make_coordinator(mock_logger)
+        dependencies = [
+            DependencyConfig(
+                pipeline=pipeline,
+                join_keys=("document_chembl_id",),
+                required=False,
+            )
+            for pipeline in ("chembl_publication_term", "chembl_publication")
+        ]
+        error = CheckpointedShutdownError(reason=ShutdownReason.SIGNAL_SIGINT)
+        runner = MagicMock()
+        runner.run = AsyncMock(side_effect=error)
+        factory = MagicMock(return_value=runner)
+
+        with pytest.raises(CheckpointedShutdownError) as caught:
+            await coordinator.run_dependencies(
+                keys=seed_keys,
+                dependencies=dependencies,
+                completed=frozenset(),
+                runner_factory=factory,
+            )
+
+        assert caught.value is error
+        assert factory.call_count == 1
+
+    @pytest.mark.asyncio
     async def test_run_dependencies_marks_completed_dependency_as_skipped(
         self,
         mock_logger: LoggerPort,

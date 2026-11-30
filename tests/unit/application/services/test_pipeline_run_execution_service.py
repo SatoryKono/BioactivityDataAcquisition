@@ -38,7 +38,10 @@ from bioetl.application.services.execution.pipeline_run_execution_service import
     PipelineExecutionResult,
     PipelineRunExecutionService,
 )
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+)
 from tests.helpers.clock import FixedClock
 
 
@@ -148,6 +151,19 @@ class TestPipelineRunExecutionService:
         assert result.error_type is None
         metrics_extractor.extract_metrics.assert_called_once_with(runner)
         run_logger.warning.assert_called_once_with("Pipeline was gracefully shut down")
+
+    @pytest.mark.asyncio
+    async def test_checkpointed_shutdown_preserves_confirmation(
+        self, service, runner, run_logger, metrics_extractor
+    ) -> None:
+        runner.run.side_effect = CheckpointedShutdownError("stop")
+
+        result = await service.execute(
+            runner=runner, run_logger=run_logger, metrics_extractor=metrics_extractor
+        )
+
+        assert result.status == "shutdown"
+        assert result.error_type == "CheckpointedShutdownError"
 
     @pytest.mark.asyncio
     async def test_expected_runtime_error_is_captured_and_logged(

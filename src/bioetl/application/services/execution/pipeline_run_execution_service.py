@@ -11,7 +11,10 @@ from bioetl.application.runtime_timestamps import (
     derive_completion_timestamp,
 )
 from bioetl.domain.exceptions.base import BioETLError
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+)
 from bioetl.domain.types import JsonDict
 
 __all__ = [
@@ -102,8 +105,10 @@ class PipelineRunExecutionService:
         try:
             await runner.run()
             run_logger.info("Pipeline completed successfully")
-        except PipelineShutdownError:
+        except PipelineShutdownError as exc:
             status = "shutdown"
+            if isinstance(exc, CheckpointedShutdownError):
+                error_type = type(exc).__name__
             run_logger.warning("Pipeline was gracefully shut down")
         except _PIPELINE_RUN_ERRORS as exc:
             status = "failed"
