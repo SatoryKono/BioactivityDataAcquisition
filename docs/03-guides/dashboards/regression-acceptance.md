@@ -38,6 +38,15 @@ an explicit `variable_matrix`, `viewports` including 1366×768 and 900×768,
 `baseline` and `artifacts`. Every descriptor is `{path, sha256}`, relative to the
 bundle directory. Paths outside the bundle, absent files and hash mismatches fail.
 
+The capture matrix (`python -m scripts.ops render-grafana-matrix`) and
+`capture_acceptance.matrix_coverage` require the narrow first-screen profiles
+`900x768-dark` and `900x768-light` (viewport capture only, both themes) in
+addition to the existing 1366×768 / 1440×900 / 1920×1080 full and 1366×768
+viewport/zoom groups. At 900×768 the assembler rejects a missing theme, a
+missing shipped UID among the five portfolio dashboards, or page-level
+horizontal overflow when `layoutGeometry` is present. Pass
+`--dashboard-profile native|adaptive` through the matrix (default `native`).
+
 The immutable baseline records `baseline_ref`, `approved_by`, `findings` and
 `required_measurements`. Include F01–F20, all 28 G/T/O/R/P/D/I/E observations and
 any additional applicable P0/P1 findings. Every finding preserves `id`, `severity`,

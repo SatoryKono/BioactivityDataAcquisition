@@ -141,7 +141,10 @@ def test_layout_expanded_requires_rows_and_observed_descendants(defect: str) -> 
 def test_selected_layout_matrix_binds_immutable_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, write_manifest: bool
 ) -> None:
+    captured: list[list[str]] = []
+
     def render(argv: list[str]) -> int:
+        captured.append(list(argv))
         if write_manifest:
             root = Path(argv[argv.index("--output-dir") + 1])
             root.mkdir(parents=True)
@@ -163,12 +166,17 @@ def test_selected_layout_matrix_binds_immutable_manifest(
             "--profiles",
             "1366x768-dark",
             "--no-include-kiosk",
+            "--dashboard-profile",
+            "adaptive",
         ]
     )
     manifest = json.loads((tmp_path / "matrix-manifest.json").read_text())
     assert result == (0 if write_manifest else 1)
     assert manifest["scope"] == "selected-profiles"
+    assert manifest["dashboard_profile"] == "adaptive"
     assert manifest["consistency"]["status"] == "not-applicable"
+    assert captured
+    assert captured[0][captured[0].index("--dashboard-profile") + 1] == "adaptive"
     if write_manifest:
         profile = manifest["profiles"][0]
         assert (
@@ -564,6 +572,8 @@ def test_render_matrix_covers_standard_full_repeat_and_kiosk_profiles() -> None:
     names = {profile.name for profile in render_matrix.build_profiles()}
 
     assert names == {
+        "900x768-dark",
+        "900x768-light",
         "1366x768-dark",
         "1366x768-light",
         "1440x900-dark",
@@ -584,6 +594,15 @@ def test_render_matrix_covers_standard_full_repeat_and_kiosk_profiles() -> None:
         "3840x2160-dark-kiosk",
         "3840x2160-light-kiosk",
     }
+    narrow = {
+        profile.name: profile
+        for profile in render_matrix.build_profiles()
+        if profile.name in {"900x768-dark", "900x768-light"}
+    }
+    assert narrow["900x768-dark"].capture_surface == "viewport"
+    assert narrow["900x768-light"].capture_surface == "viewport"
+    assert narrow["900x768-dark"].width == 900
+    assert narrow["900x768-dark"].height == 768
 
 
 def test_render_contract_rejects_missing_typography_evidence() -> None:
