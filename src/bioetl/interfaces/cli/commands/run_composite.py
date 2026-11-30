@@ -344,6 +344,30 @@ def run_composite(**options: object) -> None:
         health_port: TCP port for the HTTP health server.
     """
     cli_input = build_composite_run_command_input(options)
+    selected = cli_input.runtime.enrich_only
+    forced = cli_input.runtime.force_enricher
+    if (
+        selected
+        and forced
+        and forced not in {item.strip() for item in selected.split(",")}
+    ):
+        echo_warning(
+            f"--force-enricher {forced} has no effect because --enrich-only "
+            "excludes it; include it in --enrich-only to force its rerun."
+        )
+    if cli_input.runtime.cached_bronze_enrichers is True or (
+        cli_input.runtime.use_cached_bronze
+        and cli_input.runtime.cached_bronze_enrichers is None
+    ):
+        echo_warning(
+            "Cached Bronze enrichers do not apply input-key filters; "
+            "use --no-cached-bronze-enrichers to fetch by key."
+        )
+    if cli_input.runtime.cached_bronze_dependencies:
+        echo_warning(
+            "Cached Bronze dependencies do not apply input-key filters; "
+            "use --no-cached-bronze-dependencies to fetch by key."
+        )
     backend_result = ensure_observability_backend_started(
         enabled=cli_input.ensure_observability_backend,
         port=cli_input.observability_backend_port,
