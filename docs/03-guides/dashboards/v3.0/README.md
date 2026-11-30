@@ -92,7 +92,7 @@ Future gated mode:
 When v3.0 docs change, validate against the current dashboard policy surfaces:
 
 ```bash
-uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json
+uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 uv run python -m scripts.engineering.qa check-dashboard-visual-semantics
 uv run python -m pytest -q tests/integration/test_grafana_selector_contract.py tests/integration/test_grafana_dashboard_links.py tests/integration/test_grafana_variable_reference.py
 ```
