@@ -105,7 +105,12 @@ let actual = canonical;
 const nav = {querySelectorAll:() => actual,querySelector:() => actual[0],getBoundingClientRect:() => rect};
 const panel = {querySelector:selector => selector === '.bioetl-nav' ? nav : null,
   getBoundingClientRect:() => panelRect};
-global.document = {querySelector:() => panel,activeElement:null,
+global.document = {querySelector:selector => {
+    const key = String(selector || '');
+    // Overview subtitle panel 1001 is absent in this geometry fixture.
+    if (key.includes('1001') || key.includes('bioetl-nav-subtitle')) return null;
+    return panel;
+  },activeElement:null,
   createElement:() => ({set innerHTML(value) {this.html = value;},
     querySelector() {return this.html ? {querySelectorAll:() => canonical} : null;}})};
 global.getComputedStyle = () => ({outlineStyle:'solid',outlineWidth:'2px',
