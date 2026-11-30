@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO
+from typing import IO, TYPE_CHECKING
 
 _TOOLKIT_PILOT = os.environ.get("BIOETL_RF002_TOOLKIT") == "1"
 
@@ -209,9 +209,7 @@ def stage_text_confined(
         path, root=root, allow_external_absolute=allow_external_absolute
     )
     if _TOOLKIT_PILOT:
-        from research_devkit.paths import stage_text_confined as toolkit_stage
-
-        with toolkit_stage(
+        with _toolkit_stage_text(
             resolved, data, root=resolved.parent, encoding=encoding
         ) as staged:
             yield staged
@@ -282,9 +280,7 @@ def write_bytes_confined(
         path, root=root, allow_external_absolute=allow_external_absolute
     )
     if _TOOLKIT_PILOT:
-        from research_devkit.paths import write_bytes_confined as toolkit_write
-
-        return toolkit_write(resolved, data, root=resolved.parent)
+        return _toolkit_write_bytes(resolved, data, root=resolved.parent)
     resolved.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR - confined path
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=".bioetl-", suffix=".tmp", dir=resolved.parent
@@ -407,10 +403,16 @@ def confine_cli_paths(
     return namespace
 
 
-if _TOOLKIT_PILOT:
+if TYPE_CHECKING:
+    # Both backends accept the arguments used by the two I/O adapters above.
+    _toolkit_stage_text = stage_text_confined
+    _toolkit_write_bytes = write_bytes_confined
+elif _TOOLKIT_PILOT:
     from research_devkit.paths import (
         StagedTextOutput as StagedTextOutput,
         ensure_safe_cli_argv as ensure_safe_cli_argv,
         ensure_path_within_root as ensure_path_within_root,
         rebuild_confined_path as rebuild_confined_path,
+        stage_text_confined as _toolkit_stage_text,
+        write_bytes_confined as _toolkit_write_bytes,
     )
