@@ -270,8 +270,11 @@ at those copies, `--profile stable`, and `--transport-mode shared`. Set
 `--workspace-root` to the actual workspace and `--root` to a new staging
 directory.
 
-The candidate contains four project files for Codex, VS Code, Cursor, and
-Qodo. It retains the baseline's unrelated routes and top-level settings.
+The candidate contains three project files for Codex, VS Code, and Cursor.
+It retains the baseline's unrelated routes and top-level settings.
+An empty server map in the local Qodo projection disables its MCP routes.
+Routine setup and the shared HTTP materializer preserve that choice.
+Run the explicit Qodo-only setup command to restore its routes.
 The six protected shared routes reference `BIOETL_MCP_SHARED_API_KEY`.
 Context7 and ast-grep reference their own bearer credentials through
 `BIOETL_MCP_CONTEXT7_BEARER_TOKEN` and `BIOETL_MCP_AST_GREP_BEARER_TOKEN`.

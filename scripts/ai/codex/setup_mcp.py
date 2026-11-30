@@ -80,11 +80,12 @@ SHARED_RECOVERY_BEARER_ENV = {
     "context7": "BIOETL_MCP_CONTEXT7_BEARER_TOKEN",
     "ast-grep": "BIOETL_MCP_AST_GREP_BEARER_TOKEN",
 }
+QODO_PROJECTION_PATH = Path(".qodo") / MCP_JSON_FILENAME
 LOCAL_PROJECTION_LAYOUT = (
     (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers"),
     (Path(".vscode/mcp.json"), "servers"),
     (Path(".cursor/mcp.json"), "mcpServers"),
-    (Path(".qodo/mcp.json"), "mcpServers"),
+    (QODO_PROJECTION_PATH, "mcpServers"),
 )
 REMOVED_MCP_SERVER_NAMES = frozenset(
     {
@@ -783,6 +784,15 @@ def _write_devin_config(
     return settings_path
 
 
+def _qodo_projection_disabled(path: Path) -> bool:
+    try:
+        return (
+            _load_existing_json_object(path, label="Qodo MCP").get("mcpServers") == {}
+        )
+    except (OSError, ValueError):
+        return False
+
+
 def _write_configs(
     output_root: Path,
     workspace_root: Path,
@@ -791,7 +801,13 @@ def _write_configs(
     profile: str = "full",
     transport_mode: str = "stdio",
 ) -> tuple[
-    Path | None, Path | None, Path | None, Path, Path | None, Path | None, Path | None
+    Path | None,
+    Path | None,
+    Path | None,
+    Path | None,
+    Path | None,
+    Path | None,
+    Path | None,
 ]:
     # Tracked portable SSOT stays full stdio with POSIX wrappers so Windows and
     # Linux checkouts share one deterministic inventory (bash + .sh).
@@ -825,7 +841,7 @@ def _write_configs(
     scripts_ai_mcp_path = output_root / "scripts" / "ai" / DOT_MCP_JSON_FILENAME
     vscode_path = output_root / ".vscode" / MCP_JSON_FILENAME
     cursor_path = output_root / ".cursor" / MCP_JSON_FILENAME
-    qodo_path = output_root / ".qodo" / MCP_JSON_FILENAME
+    qodo_path = output_root / QODO_PROJECTION_PATH
     zed_path = output_root / ".zed" / MCP_JSON_FILENAME
     codex_settings_path: Path | None = None
     devin_config_path: Path | None = None
@@ -848,12 +864,14 @@ def _write_configs(
         _write_json(vscode_path, vscode_payload, allowed_root=output_root)
         _write_json(cursor_path, cursor_payload, allowed_root=output_root)
         _write_json(zed_path, zed_payload, allowed_root=output_root)
-    _write_json(qodo_path, qodo_payload, allowed_root=output_root)
+    write_qodo = qodo_only or not _qodo_projection_disabled(qodo_path)
+    if write_qodo:
+        _write_json(qodo_path, qodo_payload, allowed_root=output_root)
     return (
         mcp_path,
         vscode_path,
         cursor_path,
-        qodo_path,
+        qodo_path if write_qodo else None,
         zed_path,
         codex_settings_path,
         devin_config_path,
@@ -1408,7 +1426,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--qodo-only",
         action="store_true",
-        help="Write only .qodo/mcp.json and skip Codex/Gemini side effects.",
+        help="Explicitly write or re-enable only .qodo/mcp.json.",
     )
     parser.add_argument(
         "--profile",
@@ -1491,7 +1509,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--shared-recovery",
         action="store_true",
         help=(
-            "Stage the eight shared routes in four local projections, preserving "
+            "Stage the eight shared routes for Codex, VS Code and Cursor, preserving "
             "the supplied baseline. Use with --recovery-baseline and stable/shared."
         ),
     )
@@ -2259,7 +2277,7 @@ def _shared_recovery_auth(relative: Path, server: str) -> dict[str, Any]:
             return {"bearer_token_env_var": bearer_env}
         return {"env_http_headers": {"X-API-Key": SHARED_API_KEY_ENV_VAR}}
 
-    prefix = "${" if relative.parts[0] == ".qodo" else "${env:"
+    prefix = "${env:"
     if bearer_env:
         return {"headers": {"Authorization": f"Bearer {prefix}{bearer_env}}}"}}
     return {"headers": {"X-API-Key": f"{prefix}{SHARED_API_KEY_ENV_VAR}}}"}}
@@ -2268,6 +2286,8 @@ def _shared_recovery_auth(relative: Path, server: str) -> dict[str, Any]:
 def _recovery_documents(baseline: Path) -> tuple[tuple[Path, dict[str, Any]], ...]:
     documents = []
     for relative, key in LOCAL_PROJECTION_LAYOUT:
+        if relative == QODO_PROJECTION_PATH:
+            continue
         path = _protected_projection_path(baseline, relative)
         payload = _load_existing_json_object(path, label=relative.as_posix())
         servers = payload.get(key)
@@ -2452,6 +2472,10 @@ def _check_local_profile_projections(
         _canonical_servers(workspace_root, profile="full")
     ) | set(REMOVED_MCP_SERVER_NAMES)
 
+    if _qodo_projection_disabled(output_root / QODO_PROJECTION_PATH):
+        surfaces = tuple(
+            surface for surface in surfaces if surface[0] != QODO_PROJECTION_PATH
+        )
     mismatches, checked = _check_local_surfaces(output_root, surfaces)
     gemini_mismatch, gemini_relative = _check_optional_gemini_surface(
         output_root,
@@ -2496,7 +2520,8 @@ def _print_written_mcp_paths(
                 print(f"Wrote {path}")
         if devin_config_path is not None:
             print(f"Wrote {devin_config_path.with_name(DEVIN_MCP_CONFIG_FILENAME)}")
-    print(f"Wrote {qodo_path}")
+    if qodo_path is not None:
+        print(f"Wrote {qodo_path}")
 
 
 def _write_optional_side_configs(

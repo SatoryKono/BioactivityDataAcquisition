@@ -1887,7 +1887,6 @@ _SHARED_RECOVERY_SURFACES = (
     (".codex/settings.json", "mcpServers", "codex"),
     (".vscode/mcp.json", "servers", "editor"),
     (".cursor/mcp.json", "mcpServers", "editor"),
-    (".qodo/mcp.json", "mcpServers", "qodo"),
 )
 _SHARED_RECOVERY_ROUTES = {
     "filesystem": 8827,
@@ -1989,8 +1988,7 @@ def _shared_recovery_auth(route: str, client: str) -> dict[str, object]:
             return {"bearer_token_env_var": bearer_variable}
         return {"env_http_headers": {"X-API-Key": _SHARED_RECOVERY_KEY}}
     variable = bearer_variable or _SHARED_RECOVERY_KEY
-    namespace = "env:" if client == "editor" else ""
-    reference = "$" + "{" + namespace + variable + "}"
+    reference = "$" + "{env:" + variable + "}"
     return {
         "headers": {
             ("Authorization" if bearer_variable else "X-API-Key"): (
@@ -2000,7 +1998,7 @@ def _shared_recovery_auth(route: str, client: str) -> dict[str, object]:
     }
 
 
-def test_shared_recovery_stages_exactly_four_full_projections(
+def test_shared_recovery_stages_exactly_three_full_projections(
     shared_recovery_case, capsys: pytest.CaptureFixture[str]
 ) -> None:
     workspace, baseline, stage, home, before, args = shared_recovery_case
@@ -2008,6 +2006,7 @@ def test_shared_recovery_stages_exactly_four_full_projections(
     assert {
         p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()
     } == {relative for relative, _, _ in _SHARED_RECOVERY_SURFACES}
+    assert not (stage / ".qodo").exists()
     for relative, key, client in _SHARED_RECOVERY_SURFACES:
         source = json.loads(before[baseline / relative])
         raw = (stage / relative).read_text(encoding="utf-8")
@@ -2114,7 +2113,7 @@ def test_shared_recovery_rejects_unsafe_paths_before_writing(
         occupied.write_bytes(b"leave unchanged")
         before[occupied] = occupied.read_bytes()
     else:
-        path = baseline / ".qodo/mcp.json"
+        path = baseline / ".cursor/mcp.json"
         outside = tmp_path / "out-of-baseline.json"
         outside.write_bytes(path.read_bytes())
         path.unlink()
@@ -2128,3 +2127,54 @@ def test_shared_recovery_rejects_unsafe_paths_before_writing(
     if target != "occupied":
         assert not stage.exists()
     assert {p: p.read_bytes() for p in before} == before
+
+
+def test_ordinary_setup_and_check_preserve_explicit_qodo_opt_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "workspace"
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setattr(setup_mcp.Path, "home", lambda: home)
+    monkeypatch.delenv("BIOETL_CODEX_ROUTES_FILE", raising=False)
+    monkeypatch.setenv("CODEX_HOME", str(home / ".codex"))
+    qodo = workspace / ".qodo/mcp.json"
+    qodo.parent.mkdir(parents=True)
+    opt_out = b'{ "mcpServers": {}, "other-settings": "keep exactly" }\n'
+    qodo.write_bytes(opt_out)
+    roots = ["--root", str(workspace), "--workspace-root", str(workspace)]
+    options = [
+        *roots,
+        "--profile",
+        "stable",
+        "--transport-mode",
+        "shared",
+        "--skip-codex",
+        "--skip-gemini-settings",
+    ]
+    assert setup_mcp.main(options) == 0
+    assert qodo.read_bytes() == opt_out
+    assert setup_mcp.main([*options, "--check-local"]) == 0
+    assert qodo.read_bytes() == opt_out
+    assert setup_mcp.main([*options, "--qodo-only"]) == 0
+    restored = json.loads(qodo.read_bytes())["mcpServers"]
+    assert set(restored) == set(setup_mcp.MCP_PROFILE_STABLE)
+
+
+def test_shared_materializer_preserves_explicit_qodo_opt_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize
+
+    qodo = tmp_path / ".qodo/mcp.json"
+    cursor = tmp_path / ".cursor/mcp.json"
+    qodo.parent.mkdir()
+    cursor.parent.mkdir()
+    opt_out = b'{ "mcpServers": {}, "other-settings": "keep exactly" }\n'
+    qodo.write_bytes(opt_out)
+    monkeypatch.setattr(materialize, "ROOT", tmp_path)
+    monkeypatch.setattr(materialize, "TARGETS", (qodo, cursor))
+    servers = {"filesystem": {"type": "http", "url": "http://127.0.0.1:8827/mcp"}}
+    materialize._write_targets(servers, server_count=len(servers))
+    assert qodo.read_bytes() == opt_out
+    assert json.loads(cursor.read_bytes()) == {"mcpServers": servers}

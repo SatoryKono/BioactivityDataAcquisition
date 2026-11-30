@@ -108,13 +108,23 @@ def _payload_for_target(
     return {key: servers}
 
 
+def _qodo_projection_disabled(target: Path) -> bool:
+    if target.parent.name != ".qodo" or not target.is_file():
+        return False
+    try:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, dict) and payload.get("mcpServers") == {}
+
+
 def _write_targets(
     servers: dict[str, dict[str, object]],
     *,
     server_count: int,
 ) -> None:
     for target in TARGETS:
-        if not target.parent.is_dir():
+        if not target.parent.is_dir() or _qodo_projection_disabled(target):
             continue
         payload = _payload_for_target(target, servers)
         text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
