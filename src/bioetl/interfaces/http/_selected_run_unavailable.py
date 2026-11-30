@@ -177,7 +177,7 @@ def unavailable_status(
         }
         for domain in DOMAINS
     ]
-    summary = {
+    summary: dict[str, object] = {
         "pipeline": pipeline,
         "run_id": run_id,
         "verdict": state,
