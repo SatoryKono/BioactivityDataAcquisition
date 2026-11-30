@@ -22,14 +22,16 @@ from scripts.engineering.qa.report_dashboard_scenes_parity import _sha256
 
 pytestmark = pytest.mark.unit
 
+_REPO_ROOT = Path(__file__).resolve().parents[4]
 _TRACKED_JSON = (
-    Path(__file__).resolve().parents[4]
-    / "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
+    _REPO_ROOT / "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json"
 )
 _TRACKED_MD = (
-    Path(__file__).resolve().parents[4]
-    / "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md"
+    _REPO_ROOT / "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md"
 )
+# Gitignored under reports/observability — stays inside REPO_ROOT for S8707.
+_TEST_JSON = "reports/observability/_pytest_scenes-parity-ledger.json"
+_TEST_MD = "reports/observability/_pytest_scenes-parity-ledger.md"
 
 
 def test_sha256_normalizes_json_line_endings(tmp_path: Path) -> None:
@@ -41,14 +43,12 @@ def test_sha256_normalizes_json_line_endings(tmp_path: Path) -> None:
     assert _sha256(lf_path) == _sha256(crlf_path)
 
 
-def test_check_passes_for_fresh_reports_and_tracked_copies(tmp_path: Path) -> None:
-    json_out = tmp_path / "scenes-parity-ledger.json"
-    md_out = tmp_path / "scenes-parity-ledger.md"
+def test_check_passes_for_fresh_reports_and_tracked_copies() -> None:
     assert (
         subject.main(
             [
-                f"--json-out={json_out}",
-                f"--md-out={md_out}",
+                f"--json-out={_TEST_JSON}",
+                f"--md-out={_TEST_MD}",
             ]
         )
         == 0
@@ -57,8 +57,8 @@ def test_check_passes_for_fresh_reports_and_tracked_copies(tmp_path: Path) -> No
         subject.main(
             [
                 "--check",
-                f"--json-out={json_out}",
-                f"--md-out={md_out}",
+                f"--json-out={_TEST_JSON}",
+                f"--md-out={_TEST_MD}",
             ]
         )
         == 0
@@ -73,27 +73,26 @@ def test_check_passes_for_fresh_reports_and_tracked_copies(tmp_path: Path) -> No
         )
         == 0
     )
-    payload = json.loads(json_out.read_text(encoding="utf-8"))
+    payload = json.loads((_REPO_ROOT / _TEST_JSON).read_text(encoding="utf-8"))
     assert payload["summary"]["parity_status"] == "pass"
 
 
-def test_check_fails_on_tracked_ledger_hash_drift(tmp_path: Path) -> None:
-    json_out = tmp_path / "scenes-parity-ledger.json"
-    md_out = tmp_path / "scenes-parity-ledger.md"
+def test_check_fails_on_tracked_ledger_hash_drift() -> None:
     assert (
         subject.main(
             [
-                f"--json-out={json_out}",
-                f"--md-out={md_out}",
+                f"--json-out={_TEST_JSON}",
+                f"--md-out={_TEST_MD}",
             ]
         )
         == 0
     )
-    payload = json.loads(json_out.read_text(encoding="utf-8"))
+    json_path = _REPO_ROOT / _TEST_JSON
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
     # Distinct tracked-ledger drift: mutate one dashboard digest only.
     first_uid = next(iter(payload["dashboard_sha256"]))
     payload["dashboard_sha256"][first_uid] = "0" * 64
-    json_out.write_text(
+    json_path.write_text(
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
@@ -101,7 +100,19 @@ def test_check_fails_on_tracked_ledger_hash_drift(tmp_path: Path) -> None:
         subject.main(
             [
                 "--check",
-                f"--json-out={json_out}",
-                f"--md-out={md_out}",
+                f"--json-out={_TEST_JSON}",
+                f"--md-out={_TEST_MD}",
+            ]
+        )
+
+
+def test_cli_rejects_ledger_paths_outside_repo_root(tmp_path: Path) -> None:
+    outside_json = tmp_path / "outside.json"
+    outside_md = tmp_path / "outside.md"
+    with pytest.raises(ValueError, match="refusing path outside"):
+        subject.main(
+            [
+                f"--json-out={outside_json}",
+                f"--md-out={outside_md}",
             ]
         )
