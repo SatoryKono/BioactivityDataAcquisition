@@ -502,13 +502,25 @@ def _extended_strong_decision(
         shared = set.intersection(*(set(ids) for _, ids in strong))
         if len(shared) == 1:
             target = next(iter(shared))
-            symbol = set(_ids_of(candidates, HGNC_NAME, GENE_SYMBOL))
-            codes = ("symbol_conflict",) if symbol and target not in symbol else ()
+            # Independent symbol channels must each allow the strong target;
+            # agreement in one channel must not hide a conflict in another.
+            codes = _independent_symbol_conflict_codes(candidates, target)
             return _result(
                 "matched", target, _ids(shared), _methods(candidates, shared), codes
             )
         return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
     return None
+
+
+def _independent_symbol_conflict_codes(
+    candidates: tuple[Candidate, ...], target: str
+) -> tuple[str, ...]:
+    """Return symbol_conflict when any nonempty independent channel excludes target."""
+    for method in (HGNC_NAME, GENE_SYMBOL):
+        ids = set(_ids_of(candidates, method))
+        if ids and target not in ids:
+            return ("symbol_conflict",)
+    return ()
 
 
 def _extended_references_available(
