@@ -91,6 +91,27 @@ class TestMergeOptions:
 class TestBuildContext:
     """Direct coverage for PipelineRunContext assembly branches."""
 
+    def test_unused_cli_filter_and_cache_details_are_dropped(self) -> None:
+        context = PipelineRunContextService().build_context(
+            pipeline_name="chembl_activity",
+            run_id=deterministic_run_uuid_from_callsite(
+                "test_pipeline_run_context_service"
+            ),
+            options=RunOptions(
+                filter_column="compound_id",
+                filter_field="molecule_chembl_id",
+                cached_bronze_date="2026-03-18",
+                cached_bronze_path="bronze/cache",
+            ),
+            started_at=FIXED_STARTED_AT,
+        )
+        assert context.has_input_filter is False
+        assert context.input_filter.column_name == ""
+        assert context.input_filter.filter_field == ""
+        assert context.has_cached_bronze is False
+        assert context.cached_bronze.bronze_date is None
+        assert context.cached_bronze.bronze_path is None
+
     def test_build_context_preserves_typed_workflow_correlation(self) -> None:
         service = PipelineRunContextService()
 

@@ -282,6 +282,53 @@ class TestGetRunnerLogger:
 class TestCliCommands:
     """Tests for Click CLI commands using CliRunner."""
 
+    @pytest.mark.parametrize(
+        ("flag", "value", "companion"),
+        [
+            ("--filter-column", "id", "--input-csv"),
+            ("--filter-field", "id", "--input-csv"),
+            ("--cached-bronze-date", "2026-01-01", "--use-cached-bronze"),
+            ("--cached-bronze-path", ".", "--use-cached-bronze"),
+            ("--vacuum-retention-days", "3", "--vacuum-after-run"),
+        ],
+    )
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_run_warns_for_ignored_options(
+        self, cli_runner, mock_registry, tmp_path, flag, value, companion, enabled
+    ):
+        csv = tmp_path / "input.csv"
+        csv.write_text("id\n1\n")
+        args = ["run", "--pipeline", "chembl_activity", flag, value]
+        if enabled:
+            args.append(companion)
+            if companion == "--input-csv":
+                args.append(str(csv))
+        with (
+            patch("bioetl.interfaces.cli.main.register_all_pipelines"),
+            patch("bioetl.interfaces.cli.commands.run.dispatch_cli_callback"),
+        ):
+            result = cli_runner.invoke(cli, args)
+        assert result.exit_code == 0, result.output
+        warning = f"{flag} is ignored without {companion}"
+        assert (warning in result.output) is not enabled
+
+    @pytest.mark.parametrize("cached", [False, True])
+    def test_run_warns_when_cached_bronze_bypasses_csv_filter(
+        self, cli_runner, mock_registry, tmp_path, cached
+    ):
+        csv = tmp_path / "input.csv"
+        csv.write_text("id\n1\n")
+        args = ["run", "--pipeline", "chembl_activity", "--input-csv", str(csv)]
+        if cached:
+            args.append("--use-cached-bronze")
+        with (
+            patch("bioetl.interfaces.cli.main.register_all_pipelines"),
+            patch("bioetl.interfaces.cli.commands.run.dispatch_cli_callback"),
+        ):
+            result = cli_runner.invoke(cli, args)
+        assert result.exit_code == 0, result.output
+        assert ("--input-csv filtering is ignored" in result.output) is cached
+
     def test_cli_shows_help(self, cli_runner):
         """Test that CLI --help works."""
         result = cli_runner.invoke(cli, ["--help"])
