@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "205c564a850e8d8e39112b741216d34c25b8409c",
-  "source_ref": "44e122150423021a24e81affa05d1e9e8196486a",
+  "catalog_ref": "2995e887ae4718a721328d0ef5b51069b9b21f8a",
+  "source_ref": "939aefbdfd024ecd3eca76cefa8c95e1bc92a213",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports candidate APIs; no direct acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_snapshot_draft_review.py": "Validates supplied draft observations in memory; no external resource acquisition.",
