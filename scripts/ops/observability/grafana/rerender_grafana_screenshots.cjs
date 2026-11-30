@@ -1853,6 +1853,19 @@ async function collectPanelContainment(page, dashboard) {
   });
 }
 
+function probeEllipsisReason({
+  ellipsisStyle,
+  horizontalOverflow,
+  verticalOverflow,
+}) {
+  if (ellipsisStyle) return "text-overflow-ellipsis";
+  if (horizontalOverflow) return "scrollWidth";
+  if (verticalOverflow) return "scrollHeight";
+  return null;
+}
+
+// Node/unit-test helper. Live Playwright capture must use the inlined copy
+// inside navigationValidationFromDom — page.evaluate does not close over this.
 function probeEllipsis(element, {tolerance = 2} = {}) {
   if (!element) {
     return {
@@ -1885,13 +1898,11 @@ function probeEllipsis(element, {tolerance = 2} = {}) {
     (horizontalOverflow || overflowX === "hidden" || overflowX === "clip");
   return {
     truncated: Boolean(ellipsisStyle || horizontalOverflow),
-    reason: ellipsisStyle
-      ? "text-overflow-ellipsis"
-      : horizontalOverflow
-        ? "scrollWidth"
-        : verticalOverflow
-          ? "scrollHeight"
-          : null,
+    reason: probeEllipsisReason({
+      ellipsisStyle,
+      horizontalOverflow,
+      verticalOverflow,
+    }),
     textOverflow,
     overflowX,
     scrollWidth,
@@ -1904,6 +1915,55 @@ function probeEllipsis(element, {tolerance = 2} = {}) {
 }
 
 function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkCount} = {}) {
+    // Inlined for page.evaluate browser context (Codex P2 / F-05). Keep in sync
+    // with module-level probeEllipsis used by Node unit tests.
+    function probeEllipsis(element, {tolerance = 2} = {}) {
+      if (!element) {
+        return {
+          truncated: true,
+          reason: "missing-element",
+          textOverflow: null,
+          scrollWidth: null,
+          clientWidth: null,
+          scrollHeight: null,
+          clientHeight: null,
+        };
+      }
+      const style = getComputedStyle(element);
+      const textOverflow = (style.textOverflow || "").toLowerCase();
+      const overflowX = (style.overflowX || "").toLowerCase();
+      const scrollWidth = element.scrollWidth;
+      const clientWidth = element.clientWidth;
+      const scrollHeight = element.scrollHeight;
+      const clientHeight = element.clientHeight;
+      const horizontalOverflow =
+        Number.isFinite(scrollWidth) &&
+        Number.isFinite(clientWidth) &&
+        scrollWidth > clientWidth + tolerance;
+      const verticalOverflow =
+        Number.isFinite(scrollHeight) &&
+        Number.isFinite(clientHeight) &&
+        scrollHeight > clientHeight + tolerance;
+      const ellipsisStyle =
+        textOverflow.includes("ellipsis") &&
+        (horizontalOverflow || overflowX === "hidden" || overflowX === "clip");
+      let reason = null;
+      if (ellipsisStyle) reason = "text-overflow-ellipsis";
+      else if (horizontalOverflow) reason = "scrollWidth";
+      else if (verticalOverflow) reason = "scrollHeight";
+      return {
+        truncated: Boolean(ellipsisStyle || horizontalOverflow),
+        reason,
+        textOverflow,
+        overflowX,
+        scrollWidth,
+        clientWidth,
+        scrollHeight,
+        clientHeight,
+        horizontalOverflow,
+        verticalOverflow,
+      };
+    }
     const panel =
       document.querySelector('[data-panelid="1000"]') ||
       document.querySelector('[data-viz-panel-key="panel-1000"]') ||

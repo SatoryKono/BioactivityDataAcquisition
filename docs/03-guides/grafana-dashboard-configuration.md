@@ -42,11 +42,9 @@ boards 3/4):
 | `bioetl-run-explorer-v1.json` | `bioetl-run-explorer-v1` | Run Explorer |
 
 Each board carries navigation panel `id=1000` (`Navigate Dashboards`): five
-flex-wrap chips (`flex:1 1 9.5rem`) that reflow without horizontal clipping at
-narrow and 200% CSS budgets; the current board is a
-`<span class="bioetl-nav-current">`, not a link. On Run Overview the fleet/saved
-subtitle lives on panel `id=1001`, not inside the bus. Runtime / Provider Health
-JSON were retired; their evidence lives on Overview / Incident.
+chips at 19.5% width; the current board is a `<span class="bioetl-nav-current">`,
+not a link. Runtime / Provider Health JSON were retired; their evidence lives on
+Overview / Incident.
 
 See [dashboard-guide.md](dashboard-guide.md) and `dashboards/README.md`.
 

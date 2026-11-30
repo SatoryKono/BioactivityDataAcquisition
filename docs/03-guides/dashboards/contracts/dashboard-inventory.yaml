@@ -44,8 +44,12 @@ dashboards:
       - Prometheus
       - Grafana
       - BioETL Ops HTTP
-    panel_count: 14
+    panel_count: 15
     key_panels:
+      - id: 1001
+        title: ""
+        type: text
+        description: First-window subtitle separating saved-run and fleet alert evidence
       - id: 9603
         title: Review Selected Run Status
         type: table
