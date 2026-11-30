@@ -415,6 +415,56 @@ def test_extended_incomplete_text_and_namespace_collision_do_not_match():
         assert result.matched_target_id is None
 
 
+@pytest.mark.parametrize("marker", ("n/a", "#n/a", "N/A"))
+def test_extended_missing_markers_do_not_block_confirmed_identity(marker):
+    """BASE_MISSING_MARKERS in extended fields must not become reference IDs."""
+    p = Provenance("fixture", "row", "hash", "accepted")
+    target = CatalogTarget("1", ("P12345",), None, None, "9606", (), ())
+    raw = '{"id":"1","type":"gpcr"}'
+    annotation = ProviderAnnotation(
+        "1",
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw.encode()).hexdigest(),
+        "9606",
+        raw,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={"1": annotation},
+        family_nodes=(FamilyNode("family", (), "gpcr"),),
+        type_to_class={"gpcr": "Receptor"},
+        family_to_class={},
+    )
+    # Empty reference catalog is fine: missing markers must not open a channel.
+    snapshot = replace(
+        snapshot,
+        reference_catalog=ReferenceCatalog((), (), (), (), (), (), Limits(10, 10)),
+    )
+    provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
+    result = pipeline.classify_batch(
+        (
+            RawTargetRow(
+                "x",
+                {
+                    "target_id": "1",
+                    "organism": "9606",
+                    "ensembl_gene_id": marker,
+                },
+                "protein",
+            ),
+        ),
+        snapshot=snapshot,
+        provenance=provenance,
+        run_id="test",
+    ).rows[0]
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+
+
 def test_extended_symbol_conflict_keeps_match_but_requires_review():
     """Independent gene_symbol conflict must not drop a strong match.
 
@@ -515,9 +565,10 @@ def test_reference_projection_is_opt_in_scoped_and_does_not_change_legacy():
     )
     row = RawTargetRow("row", {"target_id": "1", "organism": "9606"}, "protein")
     base = _snapshot()
-    # The fixture's catalog uses the spelling Human, so use its actual scope.
+    # Align catalog + annotation taxon with the accepted-reference scope.
     catalog = tuple(replace(item, species="9606") for item in base.catalog)
-    base = replace(base, catalog=catalog)
+    annotation = replace(base.annotations["1"], taxon="9606")
+    base = replace(base, catalog=catalog, annotations={"1": annotation})
     legacy = _run(row, snapshot=base)
     enriched = _run(row, snapshot=replace(base, accepted_reference=reference))
     projection = enriched.rows[0].reference_projection
@@ -526,16 +577,15 @@ def test_reference_projection_is_opt_in_scoped_and_does_not_change_legacy():
     assert (projection.iuphar_family_id, projection.iuphar_type_name) == ("f", "type")
     assert projection.family_scope == projection.type_scope == "target"
     assert render_batch(legacy) == render_batch(enriched)
-    no_taxon = (
-        _run(
-            RawTargetRow("row", {"target_id": "1"}, "protein"),
-            snapshot=replace(base, accepted_reference=reference),
-        )
-        .rows[0]
-        .reference_projection
-    )
-    assert no_taxon is not None and no_taxon.taxon is None
-    assert no_taxon.iuphar_family_id is None and no_taxon.iuphar_type_name is None
+    # Inferred taxon from the unique provider annotation must feed projection.
+    inferred = _run(
+        RawTargetRow("row", {"target_id": "1"}, "protein"),
+        snapshot=replace(base, accepted_reference=reference),
+    ).rows[0]
+    assert inferred.validated.taxon == "9606"
+    no_taxon = inferred.reference_projection
+    assert no_taxon is not None and no_taxon.taxon == "9606"
+    assert (no_taxon.iuphar_family_id, no_taxon.iuphar_type_name) == ("f", "type")
 
 
 def test_reference_projection_does_not_treat_legacy_ambiguity_as_consensus():

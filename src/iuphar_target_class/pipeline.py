@@ -77,7 +77,7 @@ from .models import (
     RunProvenance,
     ValidatedInput,
 )
-from .normalization import isolated_invalid_result, validate_input
+from .normalization import isolated_invalid_result, normalize_missing, validate_input
 from .policy import (
     GRAPH_MAX_DEPTH,
     GRAPH_MAX_VISITED_NODES,
@@ -723,6 +723,15 @@ def classify_target(
     hits = _publication_hits(query, subset, hits, match)
     match = _match_complex_target(row, match, snapshot)
     match, annotation = _species_match(row, match, snapshot)
+    # Confirmed taxon must be established before reference projection so family
+    # / type scope uses the same organism as the match decision (Codex P2).
+    if (
+        match.match_status == "matched"
+        and annotation is not None
+        and annotation.taxon
+        and row.taxon is None
+    ):
+        row = replace(row, taxon=annotation.taxon)
     reference_projection = None
     if snapshot.accepted_reference is not None:
         # The legacy matcher does not establish an exhaustive alternative set.
@@ -740,13 +749,6 @@ def classify_target(
             entity="target",
         )
         validate_reference_projection(reference_projection, snapshot.accepted_reference)
-    if (
-        match.match_status == "matched"
-        and annotation is not None
-        and annotation.taxon
-        and row.taxon is None
-    ):
-        row = replace(row, taxon=annotation.taxon)
     direct = _direct(snapshot, annotation)
     return _complete(
         row, snapshot, run_id, hits, match, annotation, direct, reference_projection
@@ -815,14 +817,18 @@ def _extended_query_fields(
 
 
 def _extended_tokens(row: ValidatedInput, field: str) -> tuple[str, ...]:
+    """Split CSV-like extended fields; shared missing markers never become IDs."""
     value = row.raw_fields.get(field) or ""
-    return tuple(
-        dict.fromkeys(
-            part.strip()
-            for part in re.split(r"[;|,]", value)
-            if part.strip() and part.strip() not in {"-", "NA", "N/A", "null"}
-        )
-    )
+    tokens: list[str] = []
+    for part in re.split(r"[;|,]", value):
+        raw = part.strip()
+        if not raw or raw in {"-", "NA", "null"}:
+            continue
+        normalized = normalize_missing(raw)
+        if normalized is None:
+            continue
+        tokens.append(normalized)
+    return tuple(dict.fromkeys(tokens))
 
 
 def _extended_reference_results(
@@ -830,10 +836,13 @@ def _extended_reference_results(
 ) -> tuple[tuple[str, str, SearchResult], ...]:
     if snapshot.reference_catalog is None or query.organism is None:
         return ()
+    hgnc_names = tuple(
+        dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols))
+    )
     channels = (
         (ENSEMBL_GENE, "ensembl", "gene_id", query.ensembl_gene_ids, True),
         (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),
-        (HGNC_NAME, "hgnc", "name", query.hgnc_names, False),
+        (HGNC_NAME, "hgnc", "name", hgnc_names, False),
         (GENE_NAME, "gene", "gene_name", query.gene_names, False),
     )
     return tuple(

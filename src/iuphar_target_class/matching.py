@@ -461,6 +461,11 @@ def _agreement_matches(
     )
 
 
+def _extended_hgnc_name_values(query: MatchQuery) -> tuple[str, ...]:
+    """Canonical HGNC_NAME channel: hgnc_names plus approved_hgnc_symbols."""
+    return _ids((*query.hgnc_names, *query.approved_hgnc_symbols))
+
+
 def _extended_decide(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
@@ -470,7 +475,8 @@ def _extended_decide(
     """Decide only from scoped, non-truncated facts; never infer coverage."""
     everyone = _ids(candidate.target_id for candidate in candidates)
     methods = _methods(candidates, set(everyone))
-    if query.organism is None or (query.hgnc_names and query.organism != "9606"):
+    hgnc_names = _extended_hgnc_name_values(query)
+    if query.organism is None or (hgnc_names and query.organism != "9606"):
         return _result(
             "insufficient_input", None, everyone, methods, ("insufficient_input",)
         )
@@ -489,7 +495,7 @@ def _extended_decide(
     supplied = (
         (ENSEMBL_GENE, query.ensembl_gene_ids),
         (ENTREZ_GENE, query.entrez_gene_ids),
-        (HGNC_NAME, query.hgnc_names),
+        (HGNC_NAME, hgnc_names),
         (GENE_NAME, query.gene_names),
     )
     if not _extended_references_available(query, catalog, supplied):
@@ -497,7 +503,7 @@ def _extended_decide(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
 
-    strong_result = _extended_strong_decision(candidates, methods)
+    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
         return strong_result
     text_result = _extended_text_decision(candidates, everyone, methods)
@@ -521,13 +527,30 @@ def _extended_decide(
 
 
 def _extended_strong_decision(
-    candidates: tuple[Candidate, ...], methods: tuple[str, ...]
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
 ) -> MatchResult | None:
     """Resolve strong identifier channels before considering text matches."""
-    strong = [
+    strong: list[tuple[str, tuple[str, ...]]] = [
         (method, _ids_of(candidates, method))
-        for method in (EXPLICIT, UNIPROT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
+        for method in (EXPLICIT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
     ]
+    # Each primary UniProt accession is its own exact channel; merging them
+    # would let an explicit target mask a contradictory accession.
+    targets = _species_targets(query, catalog)
+    for accession in query.uniprot_ids:
+        strong.append(
+            (
+                UNIPROT,
+                _ids(
+                    target.target_id
+                    for target in targets
+                    if accession in target.uniprot_ids
+                ),
+            )
+        )
     strong = [(method, ids) for method, ids in strong if ids]
     conflict = _identity_conflict(strong)
     if conflict is not None:
@@ -572,20 +595,27 @@ def _extended_references_available(
                 return False
             # The typed catalog and scoped edge index must describe the same
             # search. A dangling edge is not a provider identity witness.
-            field = {
-                ENSEMBL_GENE: "ensembl_gene_ids",
-                ENTREZ_GENE: "entrez_gene_ids",
-                HGNC_NAME: "hgnc_names",
-                GENE_NAME: "gene_names",
-            }[method]
             actual = _ids(
                 t.target_id
                 for t in _species_targets(query, catalog)
-                if value in getattr(t, field)
+                if _extended_catalog_holds(method, t, value)
             )
             if set(actual) != set(result.candidates):
                 return False
     return True
+
+
+def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> bool:
+    """Whether the typed catalog records ``value`` for the extended channel."""
+    if method == ENSEMBL_GENE:
+        return value in target.ensembl_gene_ids
+    if method == ENTREZ_GENE:
+        return value in target.entrez_gene_ids
+    if method == GENE_NAME:
+        return value in target.gene_names
+    if method == HGNC_NAME:
+        return value in target.hgnc_names or value in target.approved_hgnc_symbols
+    return False
 
 
 def _reference_result_available(method: str, result: SearchResult) -> bool:

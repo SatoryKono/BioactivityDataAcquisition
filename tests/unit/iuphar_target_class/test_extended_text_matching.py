@@ -55,3 +55,52 @@ def test_hgnc_symbol_requires_human_taxon():
         None, (), None, None, "10090", None, (), approved_hgnc_symbols=("GENE1",)
     )
     assert collect_candidates(query, (target,)) == ()
+
+
+def test_extended_primary_uniprot_accessions_are_independent_channels():
+    """Merging UniProt hits must not hide identity_conflict under extended policy."""
+    catalog = (
+        CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
+        CatalogTarget("2", ("P22222",), None, None, "9606", (), ()),
+    )
+    query = MatchQuery(
+        "1",
+        ("P11111", "P22222"),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+    )
+    extended = resolve_match(query, catalog, snapshot_complete=True)
+    legacy = resolve_match(replace(query, extended_policy=False), catalog, snapshot_complete=True)
+    assert extended.match_status == legacy.match_status == "identity_conflict"
+    assert extended.matched_target_id is None
+
+
+def test_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
+    """approved_hgnc_symbols must not bypass HGNC_NAME evidence checks."""
+    target = CatalogTarget(
+        "1", (), None, None, "9606", (), (), approved_hgnc_symbols=("GENE1",)
+    )
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        approved_hgnc_symbols=("GENE1",),
+    )
+    result = resolve_match(query, (target,), snapshot_complete=False)
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+    via_hgnc_names = resolve_match(
+        replace(query, approved_hgnc_symbols=(), hgnc_names=("GENE1",)),
+        (replace(target, approved_hgnc_symbols=(), hgnc_names=("GENE1",)),),
+        snapshot_complete=False,
+    )
+    assert via_hgnc_names.match_status == "source_unavailable"
