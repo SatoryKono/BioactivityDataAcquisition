@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "71ed2bb502bbeaf1f83490c98905e2452325d1a5",
+  "source_ref": "bb212e87d057b9be45f7bcaf48f298aa087d1b04",
+  "source_reviews": {
+    "src/bioetl/infrastructure/config/source_normalizers/source.py": "The authenticated alias is copied for canonical validation regardless of value type. This in-memory normalization change introduces no external resource acquisition or lifetime changes."
+  }
+}
