@@ -26,10 +26,10 @@ METHOD_ORDER = (
     ENSEMBL_GENE,
     ENTREZ_GENE,
     HGNC_NAME,
-    GENE_NAME,
     GENE_ID,
     GENE_SYMBOL,
     EXACT_NAME,
+    GENE_NAME,
     EXACT_SYNONYM,
 )
 UNKNOWN_AUXILIARY = "unknown_auxiliary_uniprot"
@@ -49,9 +49,10 @@ class CatalogTarget:
     synonyms: tuple[str, ...]
     hgnc_ids: tuple[str, ...] = ()
     full_names: tuple[str, ...] | None = None
-    hgnc_names: tuple[str, ...] = ()
     ensembl_gene_ids: tuple[str, ...] = ()
     entrez_gene_ids: tuple[str, ...] = ()
+    approved_hgnc_symbols: tuple[str, ...] = ()
+    hgnc_names: tuple[str, ...] = ()
     gene_names: tuple[str, ...] = ()
 
 
@@ -79,9 +80,10 @@ class MatchQuery:
     gene_aliases: tuple[str, ...] = ()
     require_known_species: bool = False
     extended_policy: bool = False
-    hgnc_names: tuple[str, ...] = ()
     ensembl_gene_ids: tuple[str, ...] = ()
     entrez_gene_ids: tuple[str, ...] = ()
+    approved_hgnc_symbols: tuple[str, ...] = ()
+    hgnc_names: tuple[str, ...] = ()
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
@@ -192,6 +194,21 @@ def _gene_candidates(
     hgnc_ids = set(query.hgnc_ids) if query.organism == "9606" else set()
     return (
         *(
+            Candidate(target.target_id, method)
+            for target in targets
+            for method, supplied, recorded in (
+                (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
+                (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
+                (GENE_NAME, query.gene_names, target.gene_names),
+                (
+                    HGNC_NAME,
+                    query.approved_hgnc_symbols if query.organism == "9606" else (),
+                    target.approved_hgnc_symbols,
+                ),
+            )
+            if set(supplied).intersection(recorded)
+        ),
+        *(
             Candidate(target.target_id, HGNC)
             for target in targets
             if hgnc_ids.intersection(target.hgnc_ids)
@@ -287,7 +304,24 @@ def validate_identity(
         searchable query fields, ``not_found`` on a complete snapshot means
         no query-channel hits; it does not assert biological absence.
     """
-    result = _decide(query, catalog, candidates, snapshot_complete=snapshot_complete)
+    # EX-006 isolated channels fail closed until extended_policy resolution is selected.
+    if (not query.extended_policy) and any(
+        (
+            query.ensembl_gene_ids,
+            query.entrez_gene_ids,
+            query.approved_hgnc_symbols,
+            query.gene_names,
+        )
+    ):
+        ids = _ids(candidate.target_id for candidate in candidates)
+        status = (
+            "insufficient_input" if query.organism is None else "source_unavailable"
+        )
+        result = _result(status, None, ids, _methods(candidates, set(ids)), (status,))
+    else:
+        result = _decide(
+            query, catalog, candidates, snapshot_complete=snapshot_complete
+        )
     return _attach_auxiliary_diagnostics(
         query,
         catalog if auxiliary_catalog is None else auxiliary_catalog,
