@@ -386,19 +386,7 @@ def _decide(
         ]
 
     agreed = _single_agreement(exact_channels)
-    if (
-        agreed is not None
-        and set(everyone) == {agreed}
-        and _matches_requested_species(query, catalog, agreed)
-        and (
-            not query.ranked_text
-            or any(
-                _compatible_text_variant(query, t)
-                for t in _species_targets(query, catalog)
-                if t.target_id == agreed
-            )
-        )
-    ):
+    if agreed is not None and _agreement_matches(query, catalog, everyone, agreed):
         return _result(
             "matched",
             agreed,
@@ -417,6 +405,26 @@ def _decide(
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _agreement_matches(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    everyone: tuple[str, ...],
+    agreed: str,
+) -> bool:
+    return (
+        set(everyone) == {agreed}
+        and _matches_requested_species(query, catalog, agreed)
+        and (
+            not query.ranked_text
+            or any(
+                _compatible_text_variant(query, t)
+                for t in _species_targets(query, catalog)
+                if t.target_id == agreed
+            )
+        )
+    )
 
 
 def _extended_decide(
@@ -450,55 +458,10 @@ def _extended_decide(
         (HGNC_NAME, query.hgnc_names),
         (GENE_NAME, query.gene_names),
     )
-    results = {
-        (method, value): result for method, value, result in query.reference_results
-    }
-    for method, values in supplied:
-        for value in values:
-            result = results.get((method, value))
-            if (
-                result is None
-                or result.status in {"unknown", "resource_limit"}
-                or any(entry.decision == "unresolved" for entry in result.ledger)
-                or any(
-                    entry.decision == "rejected_with_proof"
-                    and entry.target_id in result.candidates
-                    for entry in result.ledger
-                )
-                or (
-                    result.status == "ambiguous"
-                    and any(entry.decision == "accepted" for entry in result.ledger)
-                )
-                or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
-            ):
-                return _result(
-                    "source_unavailable",
-                    None,
-                    everyone,
-                    methods,
-                    ("source_unavailable",),
-                )
-            # The typed catalog and scoped edge index must describe the same
-            # search. A dangling edge is not a provider identity witness.
-            field = {
-                ENSEMBL_GENE: "ensembl_gene_ids",
-                ENTREZ_GENE: "entrez_gene_ids",
-                HGNC_NAME: "hgnc_names",
-                GENE_NAME: "gene_names",
-            }[method]
-            actual = _ids(
-                t.target_id
-                for t in _species_targets(query, catalog)
-                if value in getattr(t, field)
-            )
-            if set(actual) != set(result.candidates):
-                return _result(
-                    "source_unavailable",
-                    None,
-                    everyone,
-                    methods,
-                    ("source_unavailable",),
-                )
+    if not _extended_references_available(query, catalog, supplied):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
 
     strong = [
         (method, _ids_of(candidates, method))
@@ -519,6 +482,79 @@ def _extended_decide(
             )
         return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
 
+    text_result = _extended_text_decision(candidates, everyone, methods)
+    if text_result is not None:
+        return text_result
+    if not snapshot_complete:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    if not any(values for _, values in supplied) or any(
+        (
+            query.target_id,
+            query.uniprot_ids,
+            query.hgnc_ids,
+            query.gene_id,
+            query.gene_symbol,
+            query.name,
+            query.synonyms,
+        )
+    ):
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    return _result("not_found", None, (), (), ())
+
+
+def _extended_references_available(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    supplied: tuple[tuple[str, tuple[str, ...]], ...],
+) -> bool:
+    results = {
+        (method, value): result for method, value, result in query.reference_results
+    }
+    for method, values in supplied:
+        for value in values:
+            result = results.get((method, value))
+            if result is None or not _reference_result_available(method, result):
+                return False
+            # The typed catalog and scoped edge index must describe the same
+            # search. A dangling edge is not a provider identity witness.
+            field = {
+                ENSEMBL_GENE: "ensembl_gene_ids",
+                ENTREZ_GENE: "entrez_gene_ids",
+                HGNC_NAME: "hgnc_names",
+                GENE_NAME: "gene_names",
+            }[method]
+            actual = _ids(
+                t.target_id
+                for t in _species_targets(query, catalog)
+                if value in getattr(t, field)
+            )
+            if set(actual) != set(result.candidates):
+                return False
+    return True
+
+
+def _reference_result_available(method: str, result: SearchResult) -> bool:
+    return not (
+        result.status in {"unknown", "resource_limit"}
+        or any(entry.decision == "unresolved" for entry in result.ledger)
+        or any(
+            entry.decision == "rejected_with_proof"
+            and entry.target_id in result.candidates
+            for entry in result.ledger
+        )
+        or (
+            result.status == "ambiguous"
+            and any(entry.decision == "accepted" for entry in result.ledger)
+        )
+        or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
+    )
+
+
+def _extended_text_decision(
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
     # Text may only establish identity when each independently observed text
     # channel agrees and the applicable search is known complete.
     text = [
@@ -540,21 +576,7 @@ def _extended_decide(
             )
         target = next(iter(all_ids))
         return _result("matched", target, (target,), _methods(candidates, {target}), ())
-    if not snapshot_complete:
-        return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    if not any(values for _, values in supplied) or any(
-        (
-            query.target_id,
-            query.uniprot_ids,
-            query.hgnc_ids,
-            query.gene_id,
-            query.gene_symbol,
-            query.name,
-            query.synonyms,
-        )
-    ):
-        return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    return _result("not_found", None, (), (), ())
+    return None
 
 
 def _anchor_identity(

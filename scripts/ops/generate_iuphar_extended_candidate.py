@@ -56,18 +56,41 @@ def encoded(value: object) -> bytes:
     ).encode()
 
 
-def build(source: Path) -> tuple[dict, dict]:
-    files = tuple(HEADERS)
-    content = {name: (source / name).read_bytes() for name in files}
-    hashes = {name: digest(data) for name, data in content.items()}
-    facts: dict[tuple, list[int]] = {}
-    ledger: dict[tuple, list[int]] = {}
-
+def _collect_row_facts(
+    facts: dict[tuple, list[int]], filename: str, number: int, row: dict[str, str]
+) -> None:
     def add(kind: str, values: tuple[str, ...], filename: str, row: int) -> None:
         if all(values):
             facts.setdefault((kind, *values, filename), []).append(row)
 
-    for filename in files:
+    families = [value.strip() for value in row["family_id"].split("|")]
+    targets = [value.strip() for value in row["target_id"].split("|")]
+    if filename == "_IUPHAR_family.csv":
+        add(
+            "family",
+            (row["family_id"].strip(), row["family_name"].strip()),
+            filename,
+            number,
+        )
+        for parent in row["parent_family_id"].split("|"):
+            add(
+                "family_edge",
+                (row["family_id"].strip(), parent.strip()),
+                filename,
+                number,
+            )
+    # Two independent lists do not identify their pairwise association.
+    if len(targets) == 1 or len(families) == 1:
+        for target in targets:
+            for family in families:
+                add("membership", (target, family), filename, number)
+
+
+def _collect_facts(content: dict[str, bytes]) -> tuple[dict, dict]:
+    facts: dict[tuple, list[int]] = {}
+    ledger: dict[tuple, list[int]] = {}
+
+    for filename in HEADERS:
         stream = io.StringIO(content[filename].decode("utf-8-sig"), newline="")
         reader = csv.DictReader(stream, strict=True)
         if tuple(reader.fieldnames or ()) != HEADERS[filename]:
@@ -86,28 +109,14 @@ def build(source: Path) -> tuple[dict, dict]:
                 ),
                 [],
             ).append(number)
-            families = [value.strip() for value in row["family_id"].split("|")]
-            targets = [value.strip() for value in row["target_id"].split("|")]
-            if filename == files[0]:
-                add(
-                    "family",
-                    (row["family_id"].strip(), row["family_name"].strip()),
-                    filename,
-                    number,
-                )
-                for parent in row["parent_family_id"].split("|"):
-                    add(
-                        "family_edge",
-                        (row["family_id"].strip(), parent.strip()),
-                        filename,
-                        number,
-                    )
-            # Two independent lists do not identify their pairwise association.
-            if len(targets) == 1 or len(families) == 1:
-                for target in targets:
-                    for family in families:
-                        add("membership", (target, family), filename, number)
+            _collect_row_facts(facts, filename, number, row)
 
+    return facts, ledger
+
+
+def _render_records(
+    facts: dict, ledger: dict, hashes: dict[str, str]
+) -> tuple[list, list]:
     fields = {
         "family": ("family_id", "name"),
         "family_edge": ("child_family_id", "parent_family_id"),
@@ -150,6 +159,15 @@ def build(source: Path) -> tuple[dict, dict]:
             type_index,
         ), rows in sorted(ledger.items())
     ]
+    return relations, type_ledger
+
+
+def build(source: Path) -> tuple[dict, dict]:
+    files = tuple(HEADERS)
+    content = {name: (source / name).read_bytes() for name in files}
+    hashes = {name: digest(data) for name, data in content.items()}
+    facts, ledger = _collect_facts(content)
+    relations, type_ledger = _render_records(facts, ledger, hashes)
     status = {
         "deterministic": True,
         "provenance_tracked": True,

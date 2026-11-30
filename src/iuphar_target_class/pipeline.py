@@ -233,7 +233,6 @@ class IndexedSnapshot:
         complex_ids: frozenset[str] = frozenset(),
         species_annotations: Mapping[tuple[str, str], ProviderAnnotation] | None = None,
         admission_complete: bool | None = None,
-        reference_catalog: ReferenceCatalog | None = None,
     ) -> IndexedSnapshot:
         """Index all channels once and verify recorded provider payload hashes."""
         lookup, families = _snapshot_indexes(catalog, family_nodes)
@@ -267,7 +266,6 @@ class IndexedSnapshot:
             MappingProxyType(dict(type_to_subclass or {})),
             MappingProxyType(dict(family_to_subclass or {})),
             admission,
-            reference_catalog=reference_catalog,
         )
 
 
@@ -708,57 +706,7 @@ def classify_target(
             build_evidence_table((), run_id=run_id),
             (),
         )
-    extended = row.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
-    prioritize_anchors = (
-        row.provenance.matching_policy_version in ANCHOR_PRIORITY_POLICIES
-    ) or extended
-    ranked = (
-        row.provenance.matching_policy_version in RANKED_CLASS_POLICIES
-        and row.target_kind == "protein"
-    )
-    business = _source_business(row) if prioritize_anchors else {}
-    query = MatchQuery(
-        row.target_id,
-        row.uniprot_accessions,
-        row.gene_symbol,
-        row.gene_id,
-        row.taxon,
-        row.name,
-        row.synonyms,
-        auxiliary_uniprot_ids=row.auxiliary_uniprot_accessions,
-        hgnc_ids=(
-            _row_hgnc_ids(row, business)
-            if prioritize_anchors and row.taxon == "9606"
-            else ()
-        ),
-        prioritize_anchors=prioritize_anchors,
-        ranked_text=ranked or extended,
-        use_synonyms=not (ranked or extended)
-        or not any(number.valid for number in row.ec_numbers),
-        gene_aliases=target_gene_aliases(business) if ranked else (),
-        require_known_species=(
-            row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
-        ),
-        extended_policy=extended,
-        hgnc_names=(row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"))
-        if extended
-        else (),
-        ensembl_gene_ids=(
-            row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id")
-        )
-        if extended
-        else (),
-        entrez_gene_ids=(row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"))
-        if extended
-        else (),
-        gene_names=(row.gene_names or _extended_tokens(row, "gene_name"))
-        if extended
-        else (),
-    )
-    if extended:
-        query = replace(
-            query, reference_results=_extended_reference_results(query, snapshot)
-        )
+    query = _match_query(row, snapshot)
     subset = _shortlist(query, snapshot)
     hits = collect_candidates(query, subset)
     identity_catalog = _conflict_catalog(subset, snapshot)
@@ -802,6 +750,67 @@ def classify_target(
     direct = _direct(snapshot, annotation)
     return _complete(
         row, snapshot, run_id, hits, match, annotation, direct, reference_projection
+    )
+
+
+def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
+    extended = row.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
+    prioritize_anchors = (
+        row.provenance.matching_policy_version in ANCHOR_PRIORITY_POLICIES
+    ) or extended
+    ranked = (
+        row.provenance.matching_policy_version in RANKED_CLASS_POLICIES
+        and row.target_kind == "protein"
+    )
+    business = _source_business(row) if prioritize_anchors else {}
+    hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
+        row, extended
+    )
+    query = MatchQuery(
+        row.target_id,
+        row.uniprot_accessions,
+        row.gene_symbol,
+        row.gene_id,
+        row.taxon,
+        row.name,
+        row.synonyms,
+        auxiliary_uniprot_ids=row.auxiliary_uniprot_accessions,
+        hgnc_ids=(
+            _row_hgnc_ids(row, business)
+            if prioritize_anchors and row.taxon == "9606"
+            else ()
+        ),
+        prioritize_anchors=prioritize_anchors,
+        ranked_text=ranked or extended,
+        use_synonyms=not (ranked or extended)
+        or not any(number.valid for number in row.ec_numbers),
+        gene_aliases=target_gene_aliases(business) if ranked else (),
+        require_known_species=(
+            row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
+        ),
+        extended_policy=extended,
+        hgnc_names=hgnc_names,
+        ensembl_gene_ids=ensembl_ids,
+        entrez_gene_ids=entrez_ids,
+        gene_names=gene_names,
+    )
+    if extended:
+        query = replace(
+            query, reference_results=_extended_reference_results(query, snapshot)
+        )
+    return query
+
+
+def _extended_query_fields(
+    row: ValidatedInput, extended: bool
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    if not extended:
+        return (), (), (), ()
+    return (
+        row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"),
+        row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
+        row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
+        row.gene_names or _extended_tokens(row, "gene_name"),
     )
 
 
@@ -897,7 +906,7 @@ def _publication_hits(
     """Expose the conflicting exact channels without confirming cross-species hits."""
     if match.match_status != "identity_conflict":
         return hits
-    unfiltered_query = replace(query, organism=None)
+    unfiltered_query: MatchQuery = replace(query, organism=None)
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {
         hit

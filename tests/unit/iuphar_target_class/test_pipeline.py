@@ -168,8 +168,8 @@ def test_snapshot_build_accepts_reference_catalog_without_changing_completeness(
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=ref,
     )
+    snapshot = replace(snapshot, reference_catalog=ref)
     assert snapshot.reference_catalog is ref and not snapshot.complete
     assert (
         snapshot.reference_shortlist(Scope("gene", "name", None, "target"), "x").status
@@ -256,8 +256,8 @@ def test_extended_indexed_channels_match_exhaustive(field, attribute, scope, met
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=ref,
     )
+    snapshot = replace(snapshot, reference_catalog=ref)
     query = MatchQuery(
         None,
         (),
@@ -318,8 +318,8 @@ def test_extended_conflict_scope_and_exclusion_fail_closed():
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=ref,
     )
+    snapshot = replace(snapshot, reference_catalog=ref)
     provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
 
     def run(fields, snap=snapshot):
@@ -394,8 +394,8 @@ def test_extended_incomplete_text_and_namespace_collision_do_not_match():
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=ref,
     )
+    snapshot = replace(snapshot, reference_catalog=ref)
     provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
     for fields in (
         {"gene_name": "same", "organism": "9606"},

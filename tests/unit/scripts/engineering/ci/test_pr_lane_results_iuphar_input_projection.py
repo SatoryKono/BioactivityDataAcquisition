@@ -9,6 +9,17 @@ from scripts.engineering.ci.pr_lane_results import build_shadow_compare
 pytestmark = pytest.mark.unit
 
 
+def test_reference_annotations_selects_its_resolution_tests():
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["src/iuphar_target_class/reference_annotations.py"], repo_root=root
+    )
+    assert report["selected"] == [
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py"
+    ]
+    assert report["covers_full_suite"] is False
+
+
 def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(

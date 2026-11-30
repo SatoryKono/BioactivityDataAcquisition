@@ -252,6 +252,9 @@ __all__ = [
     "parse_target_payloads",
 ]
 
+_EXTENDED_FAMILY_CSV = "_IUPHAR_family.csv"
+_EXTENDED_TARGET_CSV = "_IUPHAR_target.csv"
+
 
 @dataclass(frozen=True, slots=True)
 class IsolatedExtendedCandidate:
@@ -332,10 +335,12 @@ def load_isolated_extended_qualification(
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=catalog,
     )
     snapshot = replace(
-        snapshot, accepted_reference=reference, official_species=frozenset()
+        snapshot,
+        reference_catalog=catalog,
+        accepted_reference=reference,
+        official_species=frozenset(),
     )
     return IsolatedExtendedQualification(candidate, reference, snapshot)
 
@@ -386,7 +391,7 @@ def load_isolated_extended_candidate(
     snapshot_hash = require_sha256(reference.get("sha256"))
     snapshot_raw = checked_bytes(path.parent / "snapshot.json", snapshot_hash)
     sources = profile.get("sources")
-    names = ("_IUPHAR_family.csv", "_IUPHAR_target.csv")
+    names = (_EXTENDED_FAMILY_CSV, _EXTENDED_TARGET_CSV)
     if not isinstance(sources, dict) or set(sources) != set(names):
         raise ValueError("invalid extended candidate source set")
     raw_sources = {}
@@ -414,14 +419,39 @@ def load_isolated_extended_candidate(
     )
 
 
-def _rebuild_extended_candidate(
-    raw_sources: Mapping[str, bytes], sources: Mapping[str, object]
-) -> bytes:
-    """Independently reproduce the explicitly versioned literal CSV projection."""
+def _add_extended_candidate_relations(
+    facts: dict[tuple[str, ...], list[int]],
+    row: dict[str, str],
+    filename: str,
+    number: int,
+    *,
+    family_source: bool,
+) -> None:
+    def add(kind: str, values: tuple[str, ...]) -> None:
+        if all(values):
+            facts.setdefault((kind, *values, filename), []).append(number)
+
+    targets = [value.strip() for value in row["target_id"].split("|")]
+    families = [value.strip() for value in row["family_id"].split("|")]
+    if family_source:
+        family_id = row["family_id"].strip()
+        add("family", (family_id, row["family_name"].strip()))
+        for parent in row["parent_family_id"].split("|"):
+            add("family_edge", (family_id, parent.strip()))
+    if len(targets) == 1 or len(families) == 1:
+        for target_id in targets:
+            for family_id in families:
+                add("membership", (target_id, family_id))
+
+
+def _collect_extended_candidate_facts(
+    raw_sources: Mapping[str, bytes],
+) -> tuple[dict[tuple[str, ...], list[int]], dict[tuple[str, ...], list[int]]]:
+    """Collect literal relations and type evidence from the verified CSVs."""
     facts: dict[tuple[str, ...], list[int]] = {}
     ledger: dict[tuple[str, ...], list[int]] = {}
     headers = {
-        "_IUPHAR_family.csv": (
+        _EXTENDED_FAMILY_CSV: (
             "family_id",
             "family_name",
             "family_name_backup",
@@ -432,7 +462,7 @@ def _rebuild_extended_candidate(
             "type_index",
             "Type_name",
         ),
-        "_IUPHAR_target.csv": (
+        _EXTENDED_TARGET_CSV: (
             "ensembl_gene",
             "entrez_gene",
             "Type_name",
@@ -452,11 +482,7 @@ def _rebuild_extended_candidate(
         ),
     }
 
-    def add(kind: str, values: tuple[str, ...], filename: str, row: int) -> None:
-        if all(values):
-            facts.setdefault((kind, *values, filename), []).append(row)
-
-    family, target = "_IUPHAR_family.csv", "_IUPHAR_target.csv"
+    family, target = _EXTENDED_FAMILY_CSV, _EXTENDED_TARGET_CSV
     for filename in (family, target):
         stream = io.StringIO(raw_sources[filename].decode("utf-8-sig"), newline="")
         reader = csv.DictReader(stream, strict=True)
@@ -476,17 +502,17 @@ def _rebuild_extended_candidate(
                 ),
                 [],
             ).append(number)
-            targets = [value.strip() for value in row["target_id"].split("|")]
-            families = [value.strip() for value in row["family_id"].split("|")]
-            if filename == family:
-                family_id = row["family_id"].strip()
-                add("family", (family_id, row["family_name"].strip()), filename, number)
-                for parent in row["parent_family_id"].split("|"):
-                    add("family_edge", (family_id, parent.strip()), filename, number)
-            if len(targets) == 1 or len(families) == 1:
-                for target_id in targets:
-                    for family_id in families:
-                        add("membership", (target_id, family_id), filename, number)
+            _add_extended_candidate_relations(
+                facts, row, filename, number, family_source=filename == family
+            )
+    return facts, ledger
+
+
+def _rebuild_extended_candidate(
+    raw_sources: Mapping[str, bytes], sources: Mapping[str, object]
+) -> bytes:
+    """Independently reproduce the explicitly versioned literal CSV projection."""
+    facts, ledger = _collect_extended_candidate_facts(raw_sources)
     fields = {
         "family": ("family_id", "name"),
         "family_edge": ("child_family_id", "parent_family_id"),
