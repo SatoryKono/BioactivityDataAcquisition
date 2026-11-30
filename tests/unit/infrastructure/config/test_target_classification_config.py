@@ -155,10 +155,10 @@ def test_generated_json_schema_also_rejects_unpinned_profiles(
         (None, {"3.0.0", None}),
         ("off", {"3.0.0", None}),
         ("shadow", {"3.0.0", None}),
-        ("enrich", {"3.1.0", "3.2.0", None}),
+        ("enrich", {"3.1.0", "3.2.0", "3.3.0", None}),
     ],
 )
-@pytest.mark.parametrize("table_contract", [None, "3.0.0", "3.1.0", "3.2.0"])
+@pytest.mark.parametrize("table_contract", [None, "3.0.0", "3.1.0", "3.2.0", "3.3.0"])
 def test_table_contract_selector_agrees_with_json_schemas(
     mode: str | None,
     compatible_contracts: set[str | None],
@@ -199,6 +199,29 @@ def test_yaml_profile_roundtrips_to_immutable_domain_config() -> None:
     assert domain.target_classification.contract_version == "3.0.0"
     with pytest.raises(FrozenInstanceError):
         domain.target_classification.mode = "enrich"  # type: ignore[misc]
+
+
+def test_v33_profile_selects_all_physical_contracts_and_hash_fields() -> None:
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+    from bioetl.domain.contracts.gold.chembl_target_classification import (
+        ChEMBLTargetGoldSchemaV33,
+        TargetSchemaV33,
+        TargetV33,
+    )
+    from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
+        CHEMBL_TARGET_SCHEMA_V33,
+    )
+
+    profile = resolve_target_classification_profile(_config("enrich", "3.3.0"))
+    fields_v33 = target_classification_fields_for_version("3.3.0")
+    assert len(fields_v33) == 24
+    assert profile.entity_class is TargetV33
+    assert profile.silver_schema is CHEMBL_TARGET_SCHEMA_V33
+    assert profile.pandera_silver_schema is TargetSchemaV33
+    assert profile.gold_schema is ChEMBLTargetGoldSchemaV33
+    assert set(fields_v33) <= set(profile.content_hash_include_fields)
 
 
 def test_other_pipelines_cannot_enable_iuphar_target_classification() -> None:

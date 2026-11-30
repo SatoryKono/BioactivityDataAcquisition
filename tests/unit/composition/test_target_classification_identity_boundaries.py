@@ -23,9 +23,11 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.infrastructure.config.contract_identity_resolution import (
     resolve_contract_identity,
@@ -89,6 +91,27 @@ def test_explicit_v32_contract_selects_the_v32_identity():
     assert target_classification_contract_schema_identity(config) == (
         "3.2.0",
         target_v32_schema_hash(),
+    )
+
+
+def test_explicit_v33_contract_selects_v33_schema_and_normalization():
+    config = load_pipeline_config("chembl_target")
+    config = config.model_copy(
+        update={
+            "target_classification": config.target_classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    assert target_classification_contract_schema_identity(config) == (
+        "3.3.0",
+        target_v33_schema_hash(),
+    )
+    identity = target_v33_normalization_profile().identity
+    assert target_classification_normalization_identity(config) == (
+        identity.profile_name,
+        identity.profile_version,
+        identity.profile_hash,
     )
 
 

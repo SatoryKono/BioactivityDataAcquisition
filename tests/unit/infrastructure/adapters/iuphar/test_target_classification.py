@@ -27,6 +27,7 @@ from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICY_VERSION,
     CHANNEL_EC_POLICY_VERSION,
+    EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICY_VERSION,
     REVIEWED_CLASS_POLICY_VERSION,
     TRANSCRIPTION_FACTOR_POLICY_VERSION,
@@ -183,6 +184,84 @@ def _classify(adapter, **overrides):
 
 def _profile_path(profile) -> Path:
     return Path(url2pathname(urlsplit(profile.profile_uri).path))
+
+
+@pytest.mark.parametrize("contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
+@pytest.mark.parametrize("extended_field", ["policy", "schema"])
+def test_extended_projection_fails_closed_without_reference_validation(
+    tmp_path, contract, extended_field
+):
+    profile = _profile(tmp_path)
+    if extended_field == "policy":
+        profile = replace(profile, matching_policy_version=EXTENDED_POLICY_VERSION)
+    elif extended_field == "schema":
+        profile = replace(profile, classification_schema_version="3.3.0")
+    with pytest.raises(ValueError, match="reference validation unavailable"):
+        IupharTargetClassificationAdapter(profile, table_contract=contract)
+
+
+@pytest.mark.parametrize("changes", [{}, {"target_type": "PROTEIN COMPLEX"}])
+def test_v33_projection_has_exact_fields_and_explicit_nulls(tmp_path, changes):
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        target_classification_fields_for_version,
+    )
+
+    profile = _profile(tmp_path)
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0"), **changes
+    )
+    assert set(result.projection) == set(
+        target_classification_fields_for_version("3.3.0")
+    )
+    assert all(
+        result.projection[field] is None for field in TARGET_CLASSIFICATION_V33_FIELDS
+    )
+    assert result.projection["target_class_profile_sha256"] == profile.profile_sha256
+    if changes:
+        assert result.diagnostic_codes == ("unsupported_target_type",)
+
+
+def test_v33_rejects_missing_projection_field(tmp_path, monkeypatch):
+    from bioetl.infrastructure.adapters.iuphar import adapter as module
+
+    original = module.detail_projection
+
+    def incomplete(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result.pop("iuphar_family_ids")
+        return result
+
+    monkeypatch.setattr(module, "detail_projection", incomplete)
+    with pytest.raises(ValueError, match="projection fields"):
+        _classify(
+            IupharTargetClassificationAdapter(
+                _profile(tmp_path), table_contract="3.3.0"
+            )
+        )
+
+
+@pytest.mark.parametrize("contract", ["3.1.0", "3.3.0"])
+def test_unvalidated_extended_reference_never_published(
+    tmp_path, monkeypatch, contract
+):
+    from bioetl.infrastructure.adapters.iuphar import adapter as module
+
+    original = module.classify_batch
+
+    def with_reference(*args, **kwargs):
+        batch = original(*args, **kwargs)
+        row = batch.rows[0]
+        row = replace(row, result=replace(row.result, iuphar_family_id="471"))
+        return replace(batch, rows=(row,))
+
+    monkeypatch.setattr(module, "classify_batch", with_reference)
+    with pytest.raises(ValueError, match="reference validation unavailable"):
+        _classify(
+            IupharTargetClassificationAdapter(
+                _profile(tmp_path), table_contract=contract
+            )
+        )
 
 
 def test_direct_class_uses_payload_and_preserves_input(tmp_path):

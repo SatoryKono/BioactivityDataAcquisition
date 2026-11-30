@@ -34,5 +34,13 @@ CHEMBL_TARGET_SCHEMA_V31 = _insert_before_dq(
 CHEMBL_TARGET_SCHEMA_V32 = _insert_before_dq(
     CHEMBL_TARGET_SCHEMA_V31, TARGET_CLASSIFICATION_DETAIL_FIELDS
 )
+CHEMBL_TARGET_SCHEMA_V33 = _insert_before_dq(
+    CHEMBL_TARGET_SCHEMA_V32,
+    ("iuphar_family_name", "iuphar_family_id", "iuphar_type_name", "iuphar_type_index"),
+)
 
-__all__ = ["CHEMBL_TARGET_SCHEMA_V31", "CHEMBL_TARGET_SCHEMA_V32"]
+__all__ = [
+    "CHEMBL_TARGET_SCHEMA_V31",
+    "CHEMBL_TARGET_SCHEMA_V32",
+    "CHEMBL_TARGET_SCHEMA_V33",
+]

@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    target_classification_fields_for_version,
+)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
     TargetClassificationBatch,
@@ -19,6 +23,7 @@ from iuphar_target_class.bioetl_input import (
 from iuphar_target_class.bioetl_input import (
     target_input_eligibility as _eligibility,
 )
+from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.pipeline_io import render_batch
@@ -45,11 +50,14 @@ def _unclassified(
     reason: str,
     *,
     include_detail: bool,
+    include_extended: bool = False,
 ) -> TargetClassificationResult:
     projection = dict.fromkeys(_FIELD_MAP)
     projection["target_class_profile_sha256"] = profile_hash
     if include_detail:
         projection.update(detail_projection(None, computed=False))
+    if include_extended:
+        projection.update(dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS))
     payloads: dict[str, object] = {
         "classification.json": [
             {
@@ -79,7 +87,11 @@ def _unclassified(
 
 
 def _row_result(
-    batch: BatchResult, profile_hash: str, *, include_detail: bool
+    batch: BatchResult,
+    profile_hash: str,
+    *,
+    include_detail: bool,
+    include_extended: bool = False,
 ) -> TargetClassificationResult:
     output = batch.rows[0]
     projection = {
@@ -88,6 +100,14 @@ def _row_result(
     projection["target_class_profile_sha256"] = profile_hash
     if include_detail:
         projection.update(detail_projection(output, computed=True))
+    extended = {
+        key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
+    }
+    # Neither legacy output nor V33 may silently discard unvalidated values.
+    if any(value is not None for value in extended.values()):
+        raise ValueError("extended classification reference validation unavailable")
+    if include_extended:
+        projection.update(extended)
     return TargetClassificationResult(
         output.result.input_row_id,
         projection,
@@ -120,6 +140,7 @@ def _adapt_inputs(
     profile: LoadedIupharProfile,
     *,
     include_detail: bool,
+    include_extended: bool = False,
 ) -> tuple[list[RawTargetRow], dict[str, TargetClassificationResult]]:
     results: dict[str, TargetClassificationResult] = {}
     eligible: list[RawTargetRow] = []
@@ -131,7 +152,11 @@ def _adapt_inputs(
         )
         if reason is not None:
             results[row.input_row_id] = _unclassified(
-                row, profile.profile_sha256, reason, include_detail=include_detail
+                row,
+                profile.profile_sha256,
+                reason,
+                include_detail=include_detail,
+                include_extended=include_extended,
             )
         else:
             fields = _raw_fields(row.business_data, taxon)
@@ -140,7 +165,11 @@ def _adapt_inputs(
 
 
 def _project_rows(
-    classified: BatchResult, profile_sha256: str, *, include_detail: bool
+    classified: BatchResult,
+    profile_sha256: str,
+    *,
+    include_detail: bool,
+    include_extended: bool = False,
 ) -> dict[str, TargetClassificationResult]:
     results: dict[str, TargetClassificationResult] = {}
     for row in classified.rows:
@@ -162,7 +191,10 @@ def _project_rows(
             status="rejected" if invalid else "processed",
         )
         results[row.result.input_row_id] = _row_result(
-            one, profile_sha256, include_detail=include_detail
+            one,
+            profile_sha256,
+            include_detail=include_detail,
+            include_extended=include_extended,
         )
     return results
 
@@ -173,10 +205,25 @@ class IupharTargetClassificationAdapter:
     def __init__(
         self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
     ) -> None:
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0"}:
+        # The extended resolver and semantic reference validator are not yet
+        # available. Never project unvalidated reference pairs, including into
+        # an older physical contract that would silently discard them.
+        if (
+            profile.matching_policy_version == EXTENDED_POLICY_VERSION
+            or profile.classification_schema_version == "3.3.0"
+        ):
+            raise ValueError("extended classification reference validation unavailable")
+        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError("unknown target table contract")
         self._profile = profile
-        self._include_detail = table_contract == "3.2.0"
+        self._include_detail = table_contract in {"3.2.0", "3.3.0"}
+        self._include_extended = table_contract == "3.3.0"
+        # 3.0 retains the historical adapter projection used by shadow mode.
+        self._expected_fields = frozenset(
+            target_classification_fields_for_version(
+                "3.1.0" if table_contract == "3.0.0" else table_contract
+            )
+        )
         self.profile_sha256 = profile.profile_sha256
         self.snapshot_id = profile.snapshot.snapshot.snapshot_id
         self.snapshot_manifest_sha256 = profile.snapshot.snapshot_manifest_sha256
@@ -207,7 +254,10 @@ class IupharTargetClassificationAdapter:
         identities = _request_identities(inputs, run_id, run_started_at)
         profile = self._profile
         eligible, results = _adapt_inputs(
-            inputs, profile, include_detail=self._include_detail
+            inputs,
+            profile,
+            include_detail=self._include_detail,
+            include_extended=self._include_extended,
         )
         classified = classify_batch(
             tuple(eligible),
@@ -228,8 +278,14 @@ class IupharTargetClassificationAdapter:
                 classified,
                 self.profile_sha256,
                 include_detail=self._include_detail,
+                include_extended=self._include_extended,
             )
         )
+        for result in results.values():
+            if result.projection.keys() != self._expected_fields:
+                raise ValueError(
+                    "classification projection fields do not match table contract"
+                )
         metrics = dict(classified.metrics)
         metrics.update(rows=len(inputs), not_applicable=len(inputs) - len(eligible))
         return TargetClassificationBatch(
