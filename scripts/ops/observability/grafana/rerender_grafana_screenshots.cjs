@@ -1862,7 +1862,7 @@ function navigationValidationFromDom({
     // close over module scope (Codex P2). Body lives once in probe_ellipsis.cjs.
     const probeEllipsis = globalThis.__bioetlProbeEllipsis;
     if (typeof probeEllipsis !== "function") {
-      throw new Error("globalThis.__bioetlProbeEllipsis must be installed before navigationValidationFromDom");
+      throw new TypeError("globalThis.__bioetlProbeEllipsis must be installed before navigationValidationFromDom");
     }
     const panel =
       document.querySelector('[data-panelid="1000"]') ||
