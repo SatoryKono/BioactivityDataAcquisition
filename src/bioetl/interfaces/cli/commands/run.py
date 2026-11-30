@@ -306,15 +306,8 @@ def _build_run_command_input_from_options(
     )
 
 
-def _run_callback(ctx: click.Context, /, **options: object) -> None:
-    """Canonical callback implementation for the run Click command."""
-    cli_input = _build_run_command_input_from_options(options)
-    if cli_input.exact_replay:
-        raise click.UsageError(
-            "--exact-replay requires an explicit execution run_id, but the run "
-            "command cannot supply one; replay is not available through this CLI."
-        )
-
+def _warn_ignored_run_options(cli_input: RunCommandInput) -> None:
+    """Warn about options that cannot affect the requested run."""
     if not cli_input.input_csv:
         for flag, value in (
             ("--filter-column", cli_input.filter_column),
@@ -343,6 +336,17 @@ def _run_callback(ctx: click.Context, /, **options: object) -> None:
             "the YAML maintenance settings are used instead."
         )
 
+
+def _run_callback(ctx: click.Context, /, **options: object) -> None:
+    """Canonical callback implementation for the run Click command."""
+    cli_input = _build_run_command_input_from_options(options)
+    if cli_input.exact_replay:
+        raise click.UsageError(
+            "--exact-replay requires an explicit execution run_id, but the run "
+            "command cannot supply one; replay is not available through this CLI."
+        )
+
+    _warn_ignored_run_options(cli_input)
     dispatch_cli_callback(
         ctx,
         build_cli_input=lambda: _build_run_command_input(cli_input),
