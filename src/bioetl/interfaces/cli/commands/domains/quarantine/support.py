@@ -23,6 +23,7 @@ from bioetl.interfaces.cli.commands.domains.quarantine.execution import (
 from bioetl.interfaces.cli.commands.domains.quarantine.rendering import (
     build_purge_preview_lines,
     build_quarantine_grouped_lines,
+    build_quarantine_grouped_stats,
     build_replay_preview_lines,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
@@ -221,6 +222,14 @@ def _show_quarantine_stats(
         run_manifest_service=run_manifest_service,
     )
     if output_json:
+        ctx = click.get_current_context(silent=True)
+        top_explicit = (
+            ctx is not None
+            and ctx.get_parameter_source("top")
+            == click.core.ParameterSource.COMMANDLINE
+        )
+        if group_by is not None or top_explicit:
+            stats = build_quarantine_grouped_stats(stats, top=top, group_by=group_by)
         click.echo(json.dumps(stats, indent=2))
         return
     _render_stats_dashboard(stats, pipeline=pipeline, top=top, group_by=group_by)
