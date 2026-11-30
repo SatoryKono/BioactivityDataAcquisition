@@ -2270,6 +2270,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOCUMENTATION_SYNC_TEST,
         RUN_REPORT_CONTRACTS_TEST,
     ),
+    "docs/04-reference/selected-run-status.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/unit/interfaces/http/test_selected_run_status.py",
+        "tests/unit/interfaces/http/test_selected_run_status_cache.py",
+    ),
     ".github/workflows/docker.yml": (DOCKER_RUNTIME_CONTRACT_TEST,),
     ".github/workflows/docker-publish.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,

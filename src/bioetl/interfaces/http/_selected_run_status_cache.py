@@ -61,23 +61,54 @@ class _Entry:
     error: str | None = None
 
 
+# Temporary source failures may fall back to a known verdict (F-02 cold/warm).
+# Confirmed integrity/assessment errors must reach the caller unchanged.
+_TRANSIENT_SOURCE_REASONS = frozenset(
+    {
+        "capacity_exhausted",
+        "deadline_exceeded",
+        "request_failed",
+        "shutting_down",
+    }
+)
+_NON_FRESH_REASONS = frozenset(
+    {
+        *_TRANSIENT_SOURCE_REASONS,
+        "evidence_corrupt",
+        "identity_mismatch",
+        "revision_missing",
+        "selector_context_mismatch",
+    }
+)
+
+
+def _payload_reason(payload: Mapping[str, object]) -> str | None:
+    reason = payload.get("reason")
+    return reason if isinstance(reason, str) and reason else None
+
+
 def _is_query_error_payload(payload: Mapping[str, object]) -> bool:
-    """True when the loader returned a synthetic QUERY ERROR frame."""
+    """True when the loader returned a synthetic QUERY ERROR / integrity frame."""
     for key in ("execution_state", "verdict", "status", "overall_verdict"):
         value = payload.get(key)
         if isinstance(value, str) and value.strip().upper() == "QUERY ERROR":
             return True
-    reason = payload.get("reason")
-    return isinstance(reason, str) and reason in {
-        "capacity_exhausted",
-        "deadline_exceeded",
-        "evidence_corrupt",
-        "identity_mismatch",
-        "request_failed",
-        "revision_missing",
-        "selector_context_mismatch",
-        "shutting_down",
-    }
+    reason = _payload_reason(payload)
+    return reason in _NON_FRESH_REASONS
+
+
+def _is_transient_source_failure(payload: Mapping[str, object]) -> bool:
+    """True when the failure is transport/capacity, not evidence integrity."""
+    reason = _payload_reason(payload)
+    if reason in _TRANSIENT_SOURCE_REASONS:
+        return True
+    if reason in _NON_FRESH_REASONS:
+        return False
+    for key in ("execution_state", "verdict", "status", "overall_verdict"):
+        value = payload.get(key)
+        if isinstance(value, str) and value.strip().upper() == "QUERY ERROR":
+            return True
+    return False
 
 
 class SelectedRunStatusCache:
@@ -195,12 +226,17 @@ class SelectedRunStatusCache:
         try:
             payload = await loader()
             if _is_query_error_payload(payload):
-                # Keep last good snapshot; do not promote QUERY ERROR to fresh.
-                # Prefer the known verdict when one exists so cold/warm captures
-                # and identical retries stay stable (F-02).
-                entry.error = "QUERY_ERROR"
-                if entry.payload is not None:
+                # Keep last good snapshot; do not promote error frames to fresh.
+                reason = _payload_reason(payload) or "QUERY_ERROR"
+                entry.error = reason
+                if (
+                    _is_transient_source_failure(payload)
+                    and entry.payload is not None
+                ):
+                    # Temporary source failure: serve known verdict (F-02).
                     return deepcopy(entry.payload)
+                # Integrity / confirmed assessment errors reach the caller;
+                # the prior snapshot stays stored separately for a later hit.
                 return deepcopy(payload)
             entry.payload = deepcopy(payload)
             entry.completed_at = monotonic()

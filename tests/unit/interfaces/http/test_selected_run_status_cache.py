@@ -204,10 +204,10 @@ async def test_query_error_payload_does_not_poison_fresh_cache(
     }
     # Expire so the caller awaits the QUERY ERROR refresh.
     now[0] = module.MAX_AGE_SECONDS + 1
-    # Known verdict wins over a QUERY ERROR refresh (F-02 cold/warm stability).
+    # Transient source failure: known verdict wins (F-02 cold/warm stability).
     known = await _read(cache, AsyncMock(return_value=error_payload))
     assert known["verdict"] == "OK"
-    assert cache.status(QUERY)["last_refresh_error"] == "QUERY_ERROR"
+    assert cache.status(QUERY)["last_refresh_error"] == "deadline_exceeded"
     # Last good snapshot was retained (not replaced by QUERY ERROR).
     stored = cache._entries[module.selected_run_status_key(QUERY)].payload
     assert stored is not None and stored["verdict"] == "OK"
@@ -220,19 +220,29 @@ async def test_query_error_payload_does_not_poison_fresh_cache(
 @pytest.mark.parametrize(
     "reason", ["evidence_corrupt", "identity_mismatch", "revision_missing"]
 )
-async def test_forensic_source_error_reason_does_not_poison_cache(
+async def test_integrity_error_reaches_caller_without_poisoning_cache(
     monkeypatch: pytest.MonkeyPatch, reason: str
 ) -> None:
+    """Confirmed integrity errors must not be masked by a prior OK verdict."""
     now = [0.0]
     monkeypatch.setattr(module, "monotonic", lambda: now[0])
     cache = module.SelectedRunStatusCache()
     await _read(cache, AsyncMock(return_value=dict(PAYLOAD)))
     now[0] = module.MAX_AGE_SECONDS + 1
-    error_payload = {"pipeline": "chembl_assay", "run_id": "run-1", "reason": reason}
+    error_payload = {
+        "pipeline": "chembl_assay",
+        "run_id": "run-1",
+        "verdict": "ERROR" if reason != "revision_missing" else "INCOMPLETE",
+        "reason": reason,
+        "evidence_availability": "UNAVAILABLE",
+    }
 
-    # Known verdict is preferred; error reason is retained on the cache entry.
-    assert await _read(cache, AsyncMock(return_value=error_payload)) == PAYLOAD
-    assert cache.status(QUERY)["last_refresh_error"] == "QUERY_ERROR"
+    observed = await _read(cache, AsyncMock(return_value=error_payload))
+    assert observed == error_payload
+    assert observed["reason"] == reason
+    assert observed["evidence_availability"] == "UNAVAILABLE"
+    assert cache.status(QUERY)["last_refresh_error"] == reason
+    # Prior successful snapshot remains stored separately for a later hit.
     stored = cache._entries[module.selected_run_status_key(QUERY)].payload
     assert stored == PAYLOAD
 
