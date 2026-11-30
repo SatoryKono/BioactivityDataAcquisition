@@ -10,6 +10,7 @@ import sys
 from collections.abc import Mapping
 from functools import partial
 from typing import TYPE_CHECKING, NoReturn
+from uuid import UUID
 
 import click
 
@@ -293,7 +294,7 @@ def _build_run_command_input_from_options(
         cached_bronze_path=optional_option(options, "cached_bronze_path", str),
         replay_of_run_id=optional_option(options, "replay_of_run_id", str),
         replay_of_manifest_id=optional_option(options, "replay_of_manifest_id", str),
-        resume_run_id=optional_option(options, "resume_run_id", str),
+        resume_run_id=optional_option(options, "resume_run_id", UUID),
         resume_manifest_id=optional_option(options, "resume_manifest_id", str),
         exact_replay=require_option(options, "exact_replay", bool),
         required_persistence_profile=optional_option(

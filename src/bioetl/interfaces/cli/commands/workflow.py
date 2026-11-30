@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import click
 
+from bioetl.domain.types.enums import ExecutionContext
 from bioetl.interfaces.cli.commands import _workflow_command_runtime
 from bioetl.interfaces.cli.commands._workflow_command_options import (
     WorkflowCommandOptions,
@@ -131,7 +132,9 @@ def workflow() -> None:
 )
 @typed_click_option(
     "--log-level",
-    type=str,
+    type=click.Choice(
+        ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"], case_sensitive=False
+    ),
     help="Override log level for workflow pipeline steps",
 )
 @typed_click_option(
@@ -148,7 +151,7 @@ def workflow() -> None:
 )
 @typed_click_option(
     "--execution-context",
-    type=str,
+    type=click.Choice([context.value for context in ExecutionContext]),
     help="Override execution context for workflow pipeline steps",
 )
 @typed_click_option(

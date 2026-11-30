@@ -105,7 +105,7 @@ def show_command(identifier: str, output_format: str) -> None:
     "output_format",
     type=click.Choice(["json", "yaml", "text"]),
     default="json",
-    help="Output format",
+    help="Output format (default: json; other run-manifest commands default to text)",
 )
 def score_command(identifier: str, output_format: str) -> None:
     """Emit one machine-readable reproducibility audit score."""
