@@ -49,8 +49,10 @@ def _node_eval(program: str) -> str:
 
 
 def test_probe_ellipsis_flags_scroll_and_ellipsis_truncation() -> None:
-    output = _node_eval(r"""
-const {probeEllipsis} = require(process.argv[1]);
+    output = _node_eval(
+        r"""
+const path = require('node:path');
+const {probeEllipsis} = require(path.join(path.dirname(process.argv[1]), 'probe_ellipsis.cjs'));
 global.getComputedStyle = (el) => el.style;
 const ok = probeEllipsis({
   scrollWidth: 100, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
