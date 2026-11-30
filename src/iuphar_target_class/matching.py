@@ -10,6 +10,10 @@ from .models import Diagnostic, MatchResult
 EXPLICIT = "explicit_target_id"
 UNIPROT = "uniprot_xref"
 HGNC = "hgnc"
+HGNC_NAME = "hgnc_name"
+ENSEMBL_GENE = "ensembl_gene"
+ENTREZ_GENE = "entrez_gene"
+GENE_NAME = "gene_name"
 GENE_ID = "gene_id"
 GENE_SYMBOL = "gene_symbol"
 EXACT_NAME = "exact_name"
@@ -18,9 +22,13 @@ METHOD_ORDER = (
     EXPLICIT,
     UNIPROT,
     HGNC,
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    HGNC_NAME,
     GENE_ID,
     GENE_SYMBOL,
     EXACT_NAME,
+    GENE_NAME,
     EXACT_SYNONYM,
 )
 UNKNOWN_AUXILIARY = "unknown_auxiliary_uniprot"
@@ -40,6 +48,10 @@ class CatalogTarget:
     synonyms: tuple[str, ...]
     hgnc_ids: tuple[str, ...] = ()
     full_names: tuple[str, ...] | None = None
+    ensembl_gene_ids: tuple[str, ...] = ()
+    entrez_gene_ids: tuple[str, ...] = ()
+    approved_hgnc_symbols: tuple[str, ...] = ()
+    gene_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +77,10 @@ class MatchQuery:
     use_synonyms: bool = True
     gene_aliases: tuple[str, ...] = ()
     require_known_species: bool = False
+    ensembl_gene_ids: tuple[str, ...] = ()
+    entrez_gene_ids: tuple[str, ...] = ()
+    approved_hgnc_symbols: tuple[str, ...] = ()
+    gene_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,6 +187,21 @@ def _gene_candidates(
     targets = _species_targets(query, catalog)
     hgnc_ids = set(query.hgnc_ids) if query.organism == "9606" else set()
     return (
+        *(
+            Candidate(target.target_id, method)
+            for target in targets
+            for method, supplied, recorded in (
+                (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
+                (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
+                (GENE_NAME, query.gene_names, target.gene_names),
+                (
+                    HGNC_NAME,
+                    query.approved_hgnc_symbols if query.organism == "9606" else (),
+                    target.approved_hgnc_symbols,
+                ),
+            )
+            if set(supplied).intersection(recorded)
+        ),
         *(
             Candidate(target.target_id, HGNC)
             for target in targets
@@ -300,6 +331,21 @@ def _decide(
     snapshot_complete: bool,
 ) -> MatchResult:
     """Choose one status from every channel. Catalog order is ignored."""
+    # The extended resolver is not yet wired to scoped coverage and exclusions.
+    # Never allow the legacy resolver to silently ignore the new evidence.
+    if any(
+        (
+            query.ensembl_gene_ids,
+            query.entrez_gene_ids,
+            query.approved_hgnc_symbols,
+            query.gene_names,
+        )
+    ):
+        ids = _ids(candidate.target_id for candidate in candidates)
+        status = (
+            "insufficient_input" if query.organism is None else "source_unavailable"
+        )
+        return _result(status, None, ids, _methods(candidates, set(ids)), (status,))
     if query.require_known_species and query.organism is None:
         ids = _ids(candidate.target_id for candidate in candidates)
         return _result(
