@@ -356,10 +356,11 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
         panels[9002]["gridPos"]["y"]
         == panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
     )
-    # F-05/F-07: subtitle lives in nav-bus chrome; mid-band stays at y=5.
+    # F-05/F-07: subtitle lives in nav-bus chrome; mid-band stays at y=6.
     assert 1001 not in panels
     assert "bioetl-nav-subtitle" in panels[1000]["options"]["content"]
-    assert panels[9603]["gridPos"]["y"] == 5
+    assert panels[1000]["gridPos"]["h"] == 3
+    assert panels[9603]["gridPos"]["y"] == 6
     panel = panels[9002]
     assert panel_declared_row_cap(panel) == 6
     assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= FIRST_WINDOW_Y

@@ -57,9 +57,9 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert summary["gridPos"]["x"] == 0
     assert summary["gridPos"]["w"] == 10
     assert summary["gridPos"]["h"] == 5
-    # Domains follow the context table; F-05/F-07 subtitle is nav chrome so
-    # first-window domains keep F-30 table_h=8 within max(y+h)≤18.
-    assert domains["gridPos"]["h"] == 8
+    # Domains follow the context table; F-05/F-07 subtitle is nav chrome
+    # (nav h=3) so first-window domains keep F-30 table_h=7 within max(y+h)≤18.
+    assert domains["gridPos"]["h"] == 7
     assert domains["gridPos"]["y"] + domains["gridPos"]["h"] <= (
         panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
     )

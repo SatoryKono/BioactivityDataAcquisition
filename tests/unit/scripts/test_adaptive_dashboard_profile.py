@@ -333,8 +333,8 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
             position_changes = {"x", "w"}
             if before["id"] == 9002:
                 # F-05/F-07: subtitle lives in nav chrome; native domains keep
-                # F-30 h=8 and first-window max(y+h)≤18; adaptive pads to h=9.
-                assert before["gridPos"]["h"] == 8
+                # F-30 h=7 and first-window max(y+h)≤18; adaptive pads to h=9.
+                assert before["gridPos"]["h"] == 7
                 assert after["gridPos"]["h"] == 9
                 domain_pad_delta = after["gridPos"]["h"] - before["gridPos"]["h"]
                 position_changes.add("h")

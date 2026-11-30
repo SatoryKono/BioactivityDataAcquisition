@@ -1373,8 +1373,8 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert panels[9002]["options"]["cellHeight"] == "sm"
     # Phase 4.3 / rev7 §4.3 / F-30: h in 7–8 with limitField=6. Subtitle is
-    # nav-bus chrome, so domains keep first-window table_h=8 and max(y+h)≤18.
-    assert panels[9002]["gridPos"]["h"] == 8
+    # nav-bus chrome (nav h=3), so domains keep table_h=7 and max(y+h)≤18.
+    assert panels[9002]["gridPos"]["h"] == 7
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert 215 not in panels
     explorer = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
