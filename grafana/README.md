@@ -163,9 +163,12 @@ ______________________________________________________________________
 > viewport. Closure runs cover `1600px` and responsive `1024px` in both themes.
 > The canonical audit matrix command is
 > `python -m scripts.ops render-grafana-matrix`. It captures 1366×768,
-> 1440×900, and 1920×1080 first viewports in Dark and Light, one expanded
+> 1440×900, and 1920×1080 first viewports in Dark and Light, the narrow
+> `900x768-dark` / `900x768-light` viewport profiles, one expanded
 > full-surface group, a repeated 1440×900 Dark group for geometry consistency,
-> and verified 2560×1440/3840×2160 kiosk groups in both themes. Browser
+> and verified 2560×1440/3840×2160 kiosk groups in both themes. Pass
+> `--dashboard-profile native|adaptive` (default `native`) to select the JSON
+> profile forwarded to the renderer. Browser
 > manifests record the requested and actual theme, physical viewport, CSS
 > layout viewport, kiosk state, zoom, panel terminal states, horizontal
 > overflow, and stable panel geometry. The 200% accessibility profile halves
