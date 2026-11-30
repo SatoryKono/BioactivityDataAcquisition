@@ -2891,9 +2891,10 @@
         },
         "merge_commit_sha": "51521d6dd0a9d389a0a6ea5707c070a981d460f9",
         "merged": true,
+        "merged_at": "2026-11-30T03:53:35Z",
         "number": 13550
       },
-      "retrieved_at_utc": "2026-11-30T04:01:36Z",
+      "retrieved_at_utc": "2026-11-30T04:10:10Z",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13550",
       "reviewed_source_commits": [
         "0fbab4641b48336919339950dd92b05e5cf87cfb"
