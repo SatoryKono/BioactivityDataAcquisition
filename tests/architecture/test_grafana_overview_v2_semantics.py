@@ -88,7 +88,13 @@ def test_overview_v2_semantics_contract():
     nav = by_id[1000]
     nav_content = str((nav.get("options") or {}).get("content") or "")
     assert "Data Quality" in nav_content
-    assert "width:19.5%" in nav_content
+    assert "flex:1 1 9.5rem" in nav_content
+    assert "flex-wrap:wrap" in nav_content
+    subtitle = by_id[1001]
+    assert "bioetl-nav-subtitle" in str(
+        (subtitle.get("options") or {}).get("content") or ""
+    )
+    assert "Saved run outcome" not in nav_content
 
     for current_title in [
         "Monitor Scope Health",
