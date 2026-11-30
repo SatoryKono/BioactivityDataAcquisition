@@ -58,7 +58,6 @@ def test_pr13166_inventory_review_snapshots_keep_bounded_owners(path: str) -> No
     "path",
     [
         "configs/quality/external_resource_inventory_pr13506_review.json",
-        "configs/quality/external_resource_inventory_pr13572_review.json",
         "configs/quality/external_resource_inventory_pr13554_review.json",
         "configs/quality/external_resource_inventory_pr13507_sync_review.json",
         "configs/quality/external_resource_inventory_pr13346_dq_alias_review.json",

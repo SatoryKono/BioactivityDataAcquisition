@@ -1,9 +1,0 @@
-{
-  "schema_version": 1,
-  "catalog_ref": "974e2ae037327f0780a117d3170ec0e86c0050a2",
-  "source_ref": "f7611677ae023777998845b4140e3bdc1d521bc2",
-  "source_reviews": {
-    "src/bioetl/interfaces/cli/commands/domains/quarantine/rendering.py": "JSON stats grouping ranks Silver reject groups without external resource acquisition or lifetime changes.",
-    "src/bioetl/interfaces/cli/commands/domains/quarantine/support.py": "JSON output path applies the same grouping/top selection as text rendering; no external resource acquisition or lifetime changes."
-  }
-}
