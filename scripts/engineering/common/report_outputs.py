@@ -30,7 +30,9 @@ def write_report_outputs(
         from scripts.engineering.common.repo_paths import REPO_ROOT
 
         context = toolkit_context(root, repo_root=REPO_ROOT, outputs=(json_out, md_out))
-        return toolkit_write(report, json_out=json_out, md_out=md_out, markdown=markdown, context=context)
+        return toolkit_write(
+            report, json_out=json_out, md_out=md_out, markdown=markdown, context=context
+        )
 
     base = root.resolve()
     with ExitStack() as stack:

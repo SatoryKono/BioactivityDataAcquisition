@@ -216,9 +216,13 @@ def dispatch_cli(
 
     return run_command(spec, rest, base_dir=base_dir)
 
+
 if _TOOLKIT_PILOT:
     from research_devkit.cli_dispatch import (
-        CommandSpec as CommandSpec, module_command as module_command,
-        python_command as python_command, shell_command as shell_command,
-        print_help as print_help, print_unknown_command as print_unknown_command,
+        CommandSpec as CommandSpec,
+        module_command as module_command,
+        python_command as python_command,
+        shell_command as shell_command,
+        print_help as print_help,
+        print_unknown_command as print_unknown_command,
     )

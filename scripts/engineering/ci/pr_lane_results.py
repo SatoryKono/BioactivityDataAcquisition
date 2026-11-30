@@ -761,6 +761,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         MEMORY_BASELINE_TEST_TARGETS,
     ),
+    ".github/workflows/rf002-toolkit-pilot.yml": (
+        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+        "tests/architecture/test_workflow_yaml_syntax.py",
+    ),
+    "src/bioetl_engineering/context.py": (
+        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+        "tests/unit/scripts/engineering/common/test_repo_paths.py",
+    ),
+    "src/memory/fs_confine.py": (
+        "tests/security/test_memory_path_confinement.py",
+        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+    ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
         "tests/unit/scripts/repo/test_closeout_git_safety.py",

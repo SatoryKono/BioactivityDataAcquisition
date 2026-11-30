@@ -89,7 +89,9 @@ def resolve_output_path(
     if _TOOLKIT_PILOT:
         from bioetl_engineering.context import toolkit_context
 
-        return toolkit_context(base, repo_root=REPO_ROOT, outputs=(path,)).output_path(path)
+        return toolkit_context(base, repo_root=REPO_ROOT, outputs=(path,)).output_path(
+            path
+        )
     candidate = Path(path).expanduser()
     was_absolute = candidate.is_absolute()
     if not was_absolute:
@@ -209,7 +211,9 @@ def stage_text_confined(
     if _TOOLKIT_PILOT:
         from research_devkit.paths import stage_text_confined as toolkit_stage
 
-        with toolkit_stage(resolved, data, root=resolved.parent, encoding=encoding) as staged:
+        with toolkit_stage(
+            resolved, data, root=resolved.parent, encoding=encoding
+        ) as staged:
             yield staged
         return
     resolved.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR - confined path
@@ -401,6 +405,7 @@ def confine_cli_paths(
             continue
         setattr(namespace, name, resolve_cli_path(value, root=base))
     return namespace
+
 
 if _TOOLKIT_PILOT:
     from research_devkit.paths import (
