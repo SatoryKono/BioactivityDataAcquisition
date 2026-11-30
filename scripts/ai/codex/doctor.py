@@ -504,18 +504,16 @@ def _skill_discovery(repo_root: Path, payload: dict[str, Any]) -> dict[str, Any]
     project: dict[str, bool] = {}
     external: dict[str, set[bool]] = {}
     for skill in skills:
-        if not isinstance(skill, dict) or not isinstance(skill.get("name"), str):
-            raise NativeConfigError("invalid skill metadata")
-        name = skill["name"]
-        if name not in expected:
-            continue
-        enabled, path = skill.get("enabled"), skill.get("path")
-        if not isinstance(enabled, bool) or not isinstance(path, str):
-            raise NativeConfigError("incomplete project skill metadata")
-        if Path(path).resolve() == expected[name]:
-            project[name] = enabled
-        else:
-            external.setdefault(name, set()).add(enabled)
+        match skill:
+            case {"name": str(name)} if name not in expected:
+                continue
+            case {"name": str(name), "enabled": bool(enabled), "path": str(path)}:
+                if Path(path).resolve() == expected[name]:
+                    project[name] = enabled
+                else:
+                    external.setdefault(name, set()).add(enabled)
+            case _:
+                raise NativeConfigError("invalid or incomplete skill metadata")
     return {
         "declared_project": sorted(declared),
         "enabled_project": sorted(name for name, enabled in project.items() if enabled),
