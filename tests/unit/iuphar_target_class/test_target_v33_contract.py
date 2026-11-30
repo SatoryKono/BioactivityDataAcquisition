@@ -35,7 +35,9 @@ _PAIR_FIELDS = {
 }
 
 
-def _typed_frame(schema_cls: type[pa.DataFrameModel], row: dict[str, object]) -> pd.DataFrame:
+def _typed_frame(
+    schema_cls: type[pa.DataFrameModel], row: dict[str, object]
+) -> pd.DataFrame:
     frame = pd.DataFrame([row])
     for name, column in schema_cls.to_schema().columns.items():
         dtype = str(column.dtype).lower()
@@ -52,7 +54,9 @@ def _typed_frame(schema_cls: type[pa.DataFrameModel], row: dict[str, object]) ->
 
 
 def _gold_row(**updates: object) -> dict[str, object]:
-    row: dict[str, object] = dict.fromkeys(ChEMBLTargetGoldSchemaV33.to_schema().columns)
+    row: dict[str, object] = dict.fromkeys(
+        ChEMBLTargetGoldSchemaV33.to_schema().columns
+    )
     row.update(
         entity_id="chembl:CHEMBL1",
         target_id="CHEMBL1",
