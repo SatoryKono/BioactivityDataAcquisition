@@ -25,8 +25,6 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     TARGET_CLASSIFICATION_FIELDS,
     composite_classification_run_id,
-)
-from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
 from bioetl.domain.types import JsonDict

@@ -1,5 +1,7 @@
 """Synthetic engineering fixtures; no real reference admission is implied."""
 
+from __future__ import annotations
+
 from dataclasses import replace
 
 import pytest

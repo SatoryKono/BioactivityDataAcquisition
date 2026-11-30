@@ -36,12 +36,6 @@ __all__ = [
 class TargetSchema(ETLRecordSchema):
     """Target validation schema for Silver layer."""
 
-    # === Primary Key ===
-    # tid: Series[int] = pa.Field(
-    #     nullable=False, description="Primary key."
-    # )
-    # Removed tid as it is not in Silver schema. target_id is the PK.
-
     # === Identifiers ===
     target_id: Series[str] = pa.Field(
         nullable=False,
@@ -56,12 +50,6 @@ class TargetSchema(ETLRecordSchema):
         isin=list(TARGET_TYPES),
         description="Target type.",
     )
-    # target_parent_type: Optional[Series[str]] = pa.Field(
-    #     nullable=True,
-    #     isin=["MOLECULAR", "NON-MOLECULAR", "PROTEIN", "UNDEFINED"],
-    #     description="Target parent type.",
-    # )
-
     # === Metadata ===
     pref_name: Series[str] = pa.Field(nullable=False, description="Preferred name.")
     taxonomy_id: Series[pd.Int64Dtype] | None = pa.Field(

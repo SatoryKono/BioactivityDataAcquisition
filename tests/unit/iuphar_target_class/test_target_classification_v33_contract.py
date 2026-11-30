@@ -1,5 +1,7 @@
 """V33 physical contracts without production activation."""
 
+from __future__ import annotations
+
 from dataclasses import fields
 from pathlib import Path
 from types import SimpleNamespace
