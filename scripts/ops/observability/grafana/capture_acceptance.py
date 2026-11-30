@@ -562,13 +562,34 @@ def native_zoom_matches(dashboard: dict, requested: dict) -> bool:
     )
 
 
+# First-screen narrow acceptance (F-10): both themes at 900×768 viewport.
+NARROW_VIEWPORT_PROFILES = frozenset(
+    (900, 768, theme, 100, "viewport") for theme in ("dark", "light")
+)
+SHIPPED_DASHBOARD_UIDS = frozenset(
+    {
+        "bioetl-control-plane-v1",
+        "bioetl-dq-v2",
+        "bioetl-incident-v1",
+        "bioetl-overview-v2",
+        "bioetl-run-explorer-v1",
+    }
+)
+
+
 def matrix_coverage(
-    manifests: list[dict], *, require_native_zoom: bool = False
+    manifests: list[dict],
+    *,
+    require_native_zoom: bool = False,
+    required_uids: frozenset[str] | None = None,
 ) -> dict:
     """Require fixed, matching source/context and every mandatory actual profile."""
     profiles = set()
     identities = set()
     errors = []
+    expected_uids = (
+        SHIPPED_DASHBOARD_UIDS if required_uids is None else frozenset(required_uids)
+    )
     for m in manifests:
         r = m.get("requested", {})
         viewport = r.get("viewport", {})
@@ -590,7 +611,18 @@ def matrix_coverage(
                 sort_keys=True,
             )
         )
-        for d in m.get("dashboards", []):
+        dashboards = m.get("dashboards", [])
+        if profile in NARROW_VIEWPORT_PROFILES and expected_uids:
+            present_uids = {
+                d.get("uid") for d in dashboards if isinstance(d.get("uid"), str)
+            }
+            missing_uids = sorted(expected_uids - present_uids)
+            if missing_uids:
+                errors.append(
+                    "narrow profile missing dashboard uids "
+                    f"{m.get('capture_id')}: {missing_uids}"
+                )
+        for d in dashboards:
             if require_native_zoom and not native_zoom_matches(d, r):
                 errors.append(
                     f"native browser zoom not proved: {m.get('capture_id')}/{d.get('uid')}"
@@ -608,6 +640,16 @@ def matrix_coverage(
             ):
                 errors.append(
                     f"actual theme/zoom mismatch: {m.get('capture_id')}/{d.get('uid')}"
+                )
+            geometry = d.get("layoutGeometry")
+            if (
+                profile in NARROW_VIEWPORT_PROFILES
+                and geometry is not None
+                and geometry.get("horizontalOverflow") is not False
+            ):
+                errors.append(
+                    "page horizontal overflow or missing measurement: "
+                    f"{m.get('capture_id')}/{d.get('uid')}"
                 )
     # Row expansion belongs to the profile and does not change selected inputs.
     contexts = set()
@@ -636,6 +678,7 @@ def matrix_coverage(
         for theme in ("dark", "light")
         for zoom in (100, 200)
     }
+    required |= set(NARROW_VIEWPORT_PROFILES)
     missing = sorted(required - profiles)
     return {
         "status": "PASS" if not missing and not errors else "NOT_PROVEN",

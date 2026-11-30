@@ -29,10 +29,13 @@ Static accompaniment: [10170-static-accompaniment.md](10170-static-accompaniment
 Keep renderer, validator, and navigation generator integration under one owner.
 Use a clean committed candidate, fixed UTC `--range-from` / `--range-to`, and
 explicit selectors with `python -m scripts.ops render-grafana-matrix`. The matrix
-records three viewports in both themes, collapsed and expanded surfaces, and
+records three standard viewports in both themes, the narrow `900x768-dark` /
+`900x768-light` viewport profiles, collapsed and expanded surfaces, and
 physical 1366x768 at 100%/200% reflow. At 200%, the CSS viewport is 683x384 and DSF
 is 2; the page root is not scaled with CSS. Full captures retain their original
 fixed-viewport scroll tiles. Terminal readiness is checked before each PNG.
+Forward `--dashboard-profile native|adaptive` (default `native`) when the
+deployed JSON profile is not native.
 
 Validate provenance independently with
 `python -m scripts.ops check-grafana-audit-preflight --immutable-manifest <full-set-manifest> --acceptance-scope provenance`.
