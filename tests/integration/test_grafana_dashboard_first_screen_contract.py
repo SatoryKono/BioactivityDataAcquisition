@@ -154,8 +154,7 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
         for pid in ids:
             panel = panels[pid]
             if filename == "bioetl-overview-v2.json":
-                # F-05 subtitle band (id=1001) at y=2 shifts cards to y=3 and
-                # context table to y=6 while keeping first-window max(y+h)≤18.
+                # F-05/F-07: subtitle is nav-bus chrome; cards at y=3, context at y=6.
                 expected_y = 6 if pid == 99 else 3
             else:
                 expected_y = 2
