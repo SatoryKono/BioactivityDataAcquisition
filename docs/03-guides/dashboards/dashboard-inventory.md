@@ -101,7 +101,7 @@ Preferred validation surfaces:
 python -m scripts.ops check-grafana-audit-preflight
 python -m scripts.ops audit-live-grafana
 python -m scripts.ops rerender-grafana
-python -m scripts.engineering.qa report-dashboard-inventory --check --json
+python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 python -m pytest tests/integration/ci/test_dashboard_docs_yaml_consistency.py -q
 python -m pytest tests/integration/ci/test_dashboard_active_docs_sync.py -q
 ```

@@ -97,7 +97,7 @@ jobs:
             --markdown-out reports/quality/xwalk-missing-backlog.md
 
       - name: Check dashboard inventory parity
-        run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json
+        run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 
       - name: Check dashboard panel audit matrix parity
         run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-panel-audit-matrix --check
