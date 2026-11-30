@@ -1349,6 +1349,11 @@ def apply_dq(data: dict[str, Any]) -> None:
         else:
             new_targets.append(target)
     processed["targets"] = new_targets
+    # Backend Infinity evaluates root_selector; keep StageInput free of a
+    # redundant client-side uql alias (gold-reject taxonomy contract).
+    for target in processed["targets"]:
+        if target.get("refId") == "StageInput" and target.get("parser") == "backend":
+            target.pop("uql", None)
     # Drop unused stageinput section from donor budget narrative; keep in donor
     # for optional future DS reuse without a third HTTP.
 

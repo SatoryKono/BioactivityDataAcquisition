@@ -80,22 +80,23 @@ def test_phase2_linter_flags_missing_nav_and_index_collision(
 
 
 def test_nav_linter_checks_real_elements_and_destinations() -> None:
+    chip = "flex:1 1 9.5rem"
     content = (
-        '<div class="bioetl-nav">'
-        '<a class="bioetl-nav-link" style="width:19.5%" '
-        'href="/d/bioetl-run-explorer-v1/1-run-explorer">1. Run Explorer</a>'
-        '<a class="bioetl-nav-link" style="width:19.5%" '
-        'href="/d/bioetl-control-plane-v1/2-replay-readiness">2. Replay Readiness</a>'
-        '<span class="bioetl-nav-current" style="width:19.5%">3. Run Overview</span>'
-        '<a class="bioetl-nav-link" style="width:19.5%" '
-        'href="/d/bioetl-dq-v2/4-data-quality">4. Data Quality</a>'
-        '<a class="bioetl-nav-link" style="width:19.5%" '
-        'href="/d/bioetl-incident-v1/5-incident-workspace">'
-        "5. Incident Workspace</a></div>"
+        f'<div class="bioetl-nav" style="flex-wrap:wrap">'
+        f'<a class="bioetl-nav-link" style="{chip}" '
+        f'href="/d/bioetl-run-explorer-v1/1-run-explorer">1. Run Explorer</a>'
+        f'<a class="bioetl-nav-link" style="{chip}" '
+        f'href="/d/bioetl-control-plane-v1/2-replay-readiness">2. Replay Readiness</a>'
+        f'<span class="bioetl-nav-current" style="{chip}">3. Run Overview</span>'
+        f'<a class="bioetl-nav-link" style="{chip}" '
+        f'href="/d/bioetl-dq-v2/4-data-quality">4. Data Quality</a>'
+        f'<a class="bioetl-nav-link" style="{chip}" '
+        f'href="/d/bioetl-incident-v1/5-incident-workspace">'
+        f"5. Incident Workspace</a></div>"
     )
     assert lint._nav_content_findings("fixture.json", content) == []
 
-    fake_content = "19.5% " * 5 + " ".join(lint._NAV_CHIP_TITLES)
+    fake_content = "flex:1 1 9.5rem " * 5 + " ".join(lint._NAV_CHIP_TITLES)
     findings = lint._nav_content_findings("fixture.json", fake_content)
     assert any("expected five navigation elements" in item for item in findings)
 

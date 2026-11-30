@@ -366,7 +366,9 @@ def test_trust_layout_preserves_scalar_area_and_detail_rows() -> None:
 
 def test_phase2_nav_bus_five_chips_include_data_quality() -> None:
     html = nav_bus.render_html(current_uid="bioetl-run-explorer-v1")
-    assert html.count("width:19.5%") == 5
+    assert html.count("flex:1 1 9.5rem") == 5
+    assert "flex-wrap:wrap" in html
+    assert "flex-wrap:nowrap" not in html
     assert 'class="bioetl-nav-current"' in html
     assert '<span class="bioetl-nav-current"' in html or (
         '<span class="bioetl-nav-current"' in html

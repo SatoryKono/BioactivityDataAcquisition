@@ -153,9 +153,13 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
         panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
         for pid in ids:
             panel = panels[pid]
-            assert panel["gridPos"]["y"] == (
-                5 if filename == "bioetl-overview-v2.json" and pid == 99 else 2
-            )
+            if filename == "bioetl-overview-v2.json":
+                # F-05 subtitle band (id=1001) at y=2 shifts cards to y=3 and
+                # context table to y=6 while keeping first-window max(y+h)≤18.
+                expected_y = 6 if pid == 99 else 3
+            else:
+                expected_y = 2
+            assert panel["gridPos"]["y"] == expected_y
             assert panel["gridPos"]["h"] == (
                 5 if panel.get("title") == "Review Run Context" else 3
             )
@@ -488,7 +492,7 @@ def test_first_screen_scope_and_cta_panels_document_role_and_scope() -> None:
         content = panel["options"].get("content", panel["description"])
         assert badge in content or (badge == "SELECTED RUN" and "${run_id}" in content)
         assert panel["gridPos"]["y"] <= (
-            5 if filename == "bioetl-overview-v2.json" else 4
+            6 if filename == "bioetl-overview-v2.json" else 4
         )
         assert "overflow:hidden" not in content
         if filename == "bioetl-incident-v1.json":
@@ -582,7 +586,8 @@ def test_run_explorer_shows_twenty_rows_and_only_the_browse_surface() -> None:
     assert "last 20" in browse["title"]
     nav = panels[1000]
     content = str((nav.get("options") or {}).get("content") or "")
-    assert content.count("width:19.5%") == 5
+    assert content.count("flex:1 1 9.5rem") == 5
+    assert "flex-wrap:wrap" in content
     assert "Data Quality" in content
 
 

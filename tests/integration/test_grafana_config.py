@@ -1364,8 +1364,9 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert panels[9002]["options"]["cellHeight"] == "sm"
-    # Phase 4.3 / rev7 §4.3: h in 7–8 with limitField=6.
-    assert panels[9002]["gridPos"]["h"] == 8
+    # Phase 4.3 / rev7 §4.3: h in 7–8 with limitField=6. F-05 subtitle panel
+    # 1001 keeps first-window table_h at 7 so max(y+h)≤18.
+    assert panels[9002]["gridPos"]["h"] == 7
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert 215 not in panels
     explorer = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))

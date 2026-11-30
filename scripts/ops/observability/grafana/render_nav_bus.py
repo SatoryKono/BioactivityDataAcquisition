@@ -387,8 +387,9 @@ _RECOVERY_ACTION_HTML = (
 )
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
-    "box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;"
-    "border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere"
+    "box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;"
+    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;"
+    "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe chips: slate link surface works on dark and light Grafana themes.
 LINK_STYLE = (
@@ -399,10 +400,13 @@ LINK_STYLE = (
 # Phase 2 (rev7 §2.1): non-link <span class="bioetl-nav-current"> — not <a>.
 CURRENT_STYLE = (
     f"{CHIP_BASE};color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;"
-    "cursor:default;text-decoration:underline;pointer-events:none;display:inline-block"
+    "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
+# Wrap at narrow/200% CSS budgets (≤1024px / 683px@200%). Fixed 19.5%+nowrap
+# clipped chip labels; flex-basis lets chips share a row or wrap without
+# horizontal scroll.
 CONTAINER_STYLE = (
-    "display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;"
+    "display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"
     "padding:0 2px;overflow:visible;white-space:normal;font-size:16px"
 )
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
@@ -412,7 +416,7 @@ _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
     "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus, numbered 1-5 (19.5% each): "
+    "Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): "
     "1. Run Explorer / 2. Replay Readiness / 3. Run Overview / "
     "4. Data Quality / 5. Incident Workspace. "
     "Slugs are the Grafana title slugs. "
@@ -420,6 +424,7 @@ NAV_DESCRIPTION = (
     "(aria-current=page, underlined) so active state is not color-only and is "
     "not a link. Handoffs open same-tab, preserve current time range, and "
     "document scope reset or context mapping on cross-scope transitions. "
+    "Chips wrap at narrow and 200% CSS budgets without horizontal clipping. "
     "Chip colors are theme-safe for dark and light."
 )
 
@@ -2584,7 +2589,7 @@ def apply_to_dashboard(
         payload["panels"] = [
             panel
             for panel in payload["panels"]
-            if panel.get("id") not in {9480, 9481, 9460, 9461, 2005, 32005}
+            if panel.get("id") not in {9480, 9481, 9460, 9461, 2005, 32005, 1001}
         ]
         for panel in payload["panels"]:
             if panel.get("id") == 9450:
