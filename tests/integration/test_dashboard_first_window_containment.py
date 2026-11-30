@@ -236,7 +236,8 @@ def test_trust_9416_hides_forensic_columns_without_wrapping_detail() -> None:
     )
     assert reason_maps["archive_evidence_not_recorded"]["text"] == "Archive missing"
     assert reason_maps["selected_run_id_not_found"]["text"] == "Run not found"
-    assert reason_maps["deadline_exceeded"]["text"] == "QUERY ERROR — deadline exceeded"
+    # F-03: deadline maps to operator-facing SOURCE TIMEOUT (not raw QUERY ERROR).
+    assert reason_maps["deadline_exceeded"]["text"] == "SOURCE TIMEOUT"
     assert reason_maps["archive_not_applicable"]["text"] == "N/A: policy"
     assert reason_maps["archive_restore_verified"]["text"] == "Archive verified"
     assert reason_maps["reproducibility_evidence_floor_satisfied"]["text"] == (
@@ -355,8 +356,10 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
         panels[9002]["gridPos"]["y"]
         == panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
     )
-    # F-05: subtitle band id=1001 at y=2 shifts the mid-band to y=6.
-    assert panels[1001]["gridPos"] == {"x": 0, "y": 2, "w": 24, "h": 1}
+    # F-05/F-07: subtitle lives in nav-bus chrome; mid-band stays at y=6.
+    assert 1001 not in panels
+    assert "bioetl-nav-subtitle" in panels[1000]["options"]["content"]
+    assert panels[1000]["gridPos"]["h"] == 3
     assert panels[9603]["gridPos"]["y"] == 6
     panel = panels[9002]
     assert panel_declared_row_cap(panel) == 6

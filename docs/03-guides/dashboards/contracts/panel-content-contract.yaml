@@ -3327,7 +3327,7 @@ dashboards:
         - backend_error
         render_profiles: *id011
       '9605':
-        title: Review Snapshot Fleet Alerts
+        title: Review Fleet Alerts
         role: indicator
         tier: 1
         scope: time_range

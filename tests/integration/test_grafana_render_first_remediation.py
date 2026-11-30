@@ -373,7 +373,7 @@ def test_rf003_1024_layout_prioritizes_actions_and_readability() -> None:
     status = _panel(overview, 9603)
     inputs = _panel(overview, 9002)
     assert inputs["title"] == "Review Run Domains"
-    # F-05: subtitle panel 1001 at y=2 shifts mid/table rows (+1).
+    # F-05/F-07: subtitle is nav-bus chrome; nav h=3 shifts mid/table by +1.
     assert status["gridPos"]["y"] == 6
     assert inputs["gridPos"]["y"] == 11
     assert inputs["gridPos"]["y"] + inputs["gridPos"]["h"] <= FIRST_WINDOW_Y
