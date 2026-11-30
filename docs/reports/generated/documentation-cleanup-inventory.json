@@ -8531,7 +8531,7 @@
       "github_issue_url": null,
       "inbound_links": 3,
       "lifecycle": null,
-      "outbound_links": 63,
+      "outbound_links": 64,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/adr-registry.md",
       "recommended_action": "generate-automatically",
@@ -8587,7 +8587,7 @@
       "github_issue_url": null,
       "inbound_links": 1,
       "lifecycle": null,
-      "outbound_links": 63,
+      "outbound_links": 64,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/adr-registry/index.md",
       "recommended_action": "generate-automatically",
@@ -10533,6 +10533,34 @@
       "canonical_successor": null,
       "catalog_lifecycle": null,
       "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 3,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/02-architecture/decisions/ADR-064-engineering-toolkit-extraction.md",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "02-architecture",
+      "status": "Canonical",
+      "surface_family": "canonical",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
       "declared_class": "published",
       "declared_status": "active",
       "diagram_kind": null,
@@ -10547,7 +10575,7 @@
       "github_issue_url": null,
       "inbound_links": 2,
       "lifecycle": null,
-      "outbound_links": 124,
+      "outbound_links": 125,
       "owner": "BioETL Team",
       "path": "docs/02-architecture/decisions/README.md",
       "recommended_action": "keep",
@@ -119113,13 +119141,13 @@
     "by_recommended_action": {
       "archive-after-migration": 441,
       "generate-automatically": 1073,
-      "keep": 2709
+      "keep": 2710
     },
     "by_section": {
       ".github": 6,
       "00-project": 281,
       "01-requirements": 4,
-      "02-architecture": 1002,
+      "02-architecture": 1003,
       "03-data-model": 2,
       "03-guides": 128,
       "04-reference": 339,
@@ -119144,19 +119172,19 @@
     "by_status": {
       "Active": 784,
       "Archived": 1554,
-      "Canonical": 77,
+      "Canonical": 78,
       "Generated": 1073,
       "Working": 735
     },
     "by_surface_family": {
       "active": 784,
       "archive": 1554,
-      "canonical": 77,
+      "canonical": 78,
       "generated": 1073,
       "working": 735
     },
     "by_tracking_state": {
-      "tracked": 4223
+      "tracked": 4224
     },
     "docs_reports_local_count": 84,
     "duplicate_group_count": 80,
@@ -119169,8 +119197,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4223,
+    "total_doc_like": 4224,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4223
+    "total_doc_like_tracked": 4224
   }
 }
