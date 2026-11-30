@@ -73,6 +73,22 @@ def _make_runtime() -> CompositeRuntimeConfig:
 class TestBootstrapRuntimeBasics:
     """Tests for bootstrap_runtime_basics."""
 
+    @pytest.mark.parametrize("level", ["INFO", "DEBUG"])
+    def test_logger_receives_runtime_log_level(self, level: str) -> None:
+        logger_bootstrapper = MagicMock(return_value=MagicMock())
+        bootstrap_runtime_basics(
+            config=_make_config(),
+            run_id=str(_FIXED_UUID),
+            settings_provider=lambda: SimpleNamespace(metrics_enabled=False),
+            logger_bootstrapper=logger_bootstrapper,
+            tracer_bootstrapper=lambda _: MagicMock(),
+            storage_bootstrapper=lambda **_: MagicMock(),
+            lock_factory=MagicMock,
+            uuid_factory=lambda: _FIXED_UUID,
+            log_level=level,
+        )
+        logger_bootstrapper.assert_called_once_with("test_pipeline", _FIXED_UUID, level)
+
     def test_returns_infrastructure_context(self) -> None:
         """bootstrap_runtime_basics returns the typed infrastructure context."""
         config = _make_config()
