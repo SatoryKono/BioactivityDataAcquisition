@@ -149,7 +149,7 @@ def _has_pending_writes(
 def _validate_upstream_profile(
     profile: str, risky: tuple[_PipelineIntent, ...]
 ) -> None:
-    if profile in {"V31", "V32"} and risky:
+    if profile in {"V31", "V32", "V33"} and risky:
         raise ValueError(
             "bounded destructive upstream cannot replace the reference cohort of an "
             f"existing {profile} target"

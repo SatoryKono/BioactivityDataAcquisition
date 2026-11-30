@@ -28,7 +28,11 @@ from bioetl.composition.bootstrap.cli.lock import (
     resolve_workflow_target_replay_config,
     validate_workflow_target_mutations,
 )
-from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+)
 from bioetl.domain.control_plane import WorkflowExecutionState, WorkflowStepState
 from bioetl.domain.workflow import (
     TransformStepConfig,
@@ -51,19 +55,26 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.fixture
-def physical_target(tmp_path):
+def physical_target(tmp_path, request):
     """Schema detection fixture only; no reference/scientific admission receipt."""
     settings = Settings(test_mode=True, data_dir=tmp_path / "data", _env_file=None)
+    fields = TARGET_CLASSIFICATION_FIELDS
+    if getattr(request, "param", "V31") == "V33":
+        fields = (
+            *fields,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            *TARGET_CLASSIFICATION_V33_FIELDS,
+        )
     schema = pa.schema(
         [
             pa.field("target_id", pa.string()),
-            *[pa.field(name, pa.string()) for name in TARGET_CLASSIFICATION_FIELDS],
+            *[pa.field(name, pa.string()) for name in fields],
         ]
     )
     rows = [
         {
             "target_id": value,
-            **dict.fromkeys(TARGET_CLASSIFICATION_FIELDS, "physical-fixture"),
+            **dict.fromkeys(fields, "physical-fixture"),
         }
         for value in ("CHEMBL1", "CHEMBL2")
     ]
@@ -201,13 +212,28 @@ def test_pending_plan_matches_resume_selectors_and_transform_fingerprints():
     ).pending_step_ids == {"reconcile"}
 
 
-def test_bounded_upstream_refused_without_touching_actual_delta(physical_target):
+@pytest.mark.parametrize(
+    ("physical_target", "contract"),
+    [("V31", "3.1.0"), ("V33", "3.3.0")],
+    indirect=["physical_target"],
+)
+def test_bounded_upstream_refused_without_touching_actual_delta(
+    physical_target, contract
+):
     before = _physical_hashes(physical_target)
     config = _workflow()
+    target = _target_config("enrich")
+    target = target.model_copy(
+        update={
+            "target_classification": target.target_classification.model_copy(
+                update={"table_contract": contract}
+            )
+        }
+    )
     with pytest.raises(ValueError, match="bounded destructive upstream"):
         validate_workflow_target_mutations(
             config,
-            _target_config("enrich"),
+            target,
             physical_target,
             build_workflow_mutation_plan(config),
             load_pipeline_config,
