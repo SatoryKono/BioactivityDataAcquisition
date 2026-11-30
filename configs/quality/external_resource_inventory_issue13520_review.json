@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ff6a0999cda7272bb33842f6692b67cb76f86c27",
-  "source_ref": "e768e52e4e63b1ae8c9f7816e0742054f2c9bb95",
+  "catalog_ref": "c08a0b0fee46f4e2c4734b5707b68880ae5ecdc4",
+  "source_ref": "7fffac13d1e97c7baa44ec2676b492780e5265a7",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Reads the candidate profile, snapshot and CSV sources through the existing checked_document and checked_bytes helpers; no new resource ownership or acquisition sites.",
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate_rebuild.py": "Rebuilds candidate facts from in-memory CSV bytes using StringIO; no external resource acquisitions.",
