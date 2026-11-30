@@ -51,7 +51,7 @@
     },
     {
       "evidence_metrics": {
-        "families_at_budget_count": 0,
+        "families_at_budget_count": 1,
         "hotspot_budget_warning_count": 0,
         "hotspot_family_count": 5,
         "lazy_util": 0.0,
@@ -59,9 +59,9 @@
       },
       "id": "module_boundaries_coupling",
       "name": "Module boundaries / coupling",
-      "score": 10.0,
+      "score": 9.2,
       "weight": 0.14,
-      "weighted_score": 1.4
+      "weighted_score": 1.288
     },
     {
       "evidence_metrics": {
@@ -170,8 +170,10 @@
     "composition_module_cap": 295,
     "composition_module_count": 280,
     "composition_util": 0.9492,
-    "families_at_budget": [],
-    "families_at_budget_count": 0,
+    "families_at_budget": [
+      "composition_runtime_builders"
+    ],
+    "families_at_budget_count": 1,
     "grade_kind": "diagnostic_proxy",
     "lazy_import_cap": 0,
     "lazy_import_observed_count": 0,
@@ -183,7 +185,7 @@
     }
   },
   "generated_by": "scripts.engineering.quality.architecture_quality_scorecard",
-  "integral_score": 10.0,
+  "integral_score": 9.89,
   "interpretation": "excellent",
   "metrics": {
     "accepted_adr_count": 61,
@@ -198,8 +200,10 @@
     "dashboarded_without_emission_count": 0,
     "dq_blocking_issue_count": 0,
     "expired_compat_count": 0,
-    "families_at_budget": [],
-    "families_at_budget_count": 0,
+    "families_at_budget": [
+      "composition_runtime_builders"
+    ],
+    "families_at_budget_count": 1,
     "hotspot_budget_warning_count": 0,
     "hotspot_family_count": 5,
     "layer_violations": 0,
@@ -250,7 +254,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "b9f0d41ddbe4c5006cd1fc6033effb6c2aa7286b33db6257ba5843e4ff7f3c91"
+      "source_fingerprint": "0ce896b994b9f44828ceb1d28e0c45a572df73494aaa983764e6b6890fb3668d"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
@@ -269,7 +273,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "e91ac60f5fbd43db94af3916ed6708f84c7f101af68f794440a84860a1a9eb72",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "e075772dd0d4fb64de90994f945cae9ada27224032ccb99797579aac936bb33e"
+      "source_tree_sha256": "679cf342a3c3d89aa292679000ff875ee7ab76d20d9f1ad69a345d0c87b04cc6"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,

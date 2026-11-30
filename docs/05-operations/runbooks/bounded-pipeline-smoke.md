@@ -86,24 +86,35 @@ ______________________________________________________________________
 
 ## Procedure
 
-Follow the canonical smoke flags, then execute one pipeline or composite at a
-time in the wave order below. Stop on the first non-zero exit, classify it,
-fix, and resume from the failed name.
+Execute one case at a time in wave order. Use the
+[publish launcher](observability-checklist.md#publish-isolated-campaign-runs-to-run-explorer)
+for the entity pipelines and the workflow smoke. Prepare a fresh campaign data
+directory under the active `BIOETL_DASHBOARD_DATA_ROOT` mount (default `data`)
+with the input CSVs listed above. Share that directory across the entity
+pipeline waves so target protein classification can read the earlier Gold
+tables. Give each attempt a fresh output directory outside the data and
+dashboard report trees.
+
+Stop on the first nonzero exit and classify the failure. When ETL succeeded,
+retry publication against the same attempt output before continuing. Use the
+separate Wave E procedure for the five composite packs.
 
 ## Canonical smoke flags
 
-Entity pipeline:
+Entity pipeline in an operator campaign:
 
 ```powershell
-.\.venv-win\Scripts\python.exe -m bioetl run `
-  --pipeline <NAME> `
+.\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign `
+  run pipeline chembl_target `
+  --data-root data/campaigns/bounded-smoke-01 `
+  --output reports/local/bounded-smoke-01/chembl_target -- `
   --limit 100 `
   --required-persistence-profile degraded_observable `
   --no-health-server `
   --no-ensure-observability-backend
 ```
 
-Composite pack (`--limit` is **not** a composite flag; use `--seed-limit`):
+Composite diagnostic run (use `--seed-limit` for the seed record cap):
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m bioetl run-composite `
@@ -192,28 +203,29 @@ How to inspect: Trust `reasons_text=archive_evidence_not_recorded`; Control
 Plane `retention-compliance.archive`. Old runs do not recolor without
 `refresh_archived_assessment` — judge new `run_id`s, not historical ones.
 
-Equivalent bash:
+Equivalent Bash commands:
 
 ```bash
-python -m bioetl run --pipeline <NAME> --limit 100 \
-  --required-persistence-profile degraded_observable \
+python -m scripts.ops run-report-campaign run pipeline chembl_target \
+  --data-root data/campaigns/bounded-smoke-01 \
+  --output reports/local/bounded-smoke-01/chembl_target -- \
+  --limit 100 --required-persistence-profile degraded_observable \
   --no-health-server --no-ensure-observability-backend
 
-python -m bioetl run-composite --composite <ENTITY> --seed-limit 100 \
+python -m bioetl run-composite --composite publication --seed-limit 100 \
   --required-persistence-profile degraded_observable \
   --no-health-server --no-ensure-observability-backend
 ```
 
-Provider-family shortcut (ChEMBL only; still sequential):
+For ChEMBL inventory only:
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m bioetl run-all --source chembl --limit 100 --list-only
-.\.venv-win\Scripts\python.exe -m bioetl run-all --source chembl --limit 100 --no-health-server
 ```
 
-`run-all` does not cover CrossRef, OpenAlex, PubMed, PubChem, Semantic Scholar,
-or UniProt in one invocation. Use the per-pipeline table below for a full
-catalog smoke.
+Use the wave order below for a full catalog smoke. The direct `run-all`
+command is scoped to one provider and leaves exact Run ID publication
+verification to the operator.
 
 ## Bounded workflow FK reconciliation (`selected-snapshot`)
 
@@ -264,10 +276,12 @@ again after quarantine and the source commit uses an optimistic Delta check.
 This is a local single-instance contract, not a cross-table distributed
 transaction: concurrent external writers must be excluded from these roots.
 
-Use a separate Git branch **and** separate data, report and archive roots for
-each workflow. Load credentials from the existing repository `.env` into the
-process without copying or editing `.env` files. On Windows, invoke the dev
-interpreter with `PYTHONPATH` pointing at the isolated branch's `src` directory.
+For this diagnostic procedure, use a separate Git branch **and** separate
+data, report and archive roots for each workflow. Use the direct workflow
+command below. Load credentials from the existing repository `.env` into
+the process without copying or editing `.env` files. On Windows, invoke the
+dev interpreter with `PYTHONPATH` pointing at the isolated branch's
+`src` directory.
 For example, after preparing immutable Bronze batches under the isolated
 `data/output/bronze/chembl/<entity>/<date>/` directories:
 
@@ -384,53 +398,78 @@ standalone `bioetl run` target.
 
 ## Per-pipeline commands
 
-Replace `$py` with `.\.venv-win\Scripts\python.exe` on Windows.
+Prepare `$dataRoot` with the required inputs and choose a fresh
+`$outRoot` for the campaign. The launcher creates each attempt directory.
 
 ```powershell
 $py = ".\.venv-win\Scripts\python.exe"
-$common = @(
+$dataRoot = "data/campaigns/bounded-smoke-01"
+$outRoot = "reports/local/bounded-smoke-01"
+$workflowOptions = @(
   "--limit", "100",
   "--required-persistence-profile", "degraded_observable",
-  "--no-health-server",
   "--no-ensure-observability-backend"
 )
+$pipelineOptions = $workflowOptions + @("--no-health-server")
+
+function Invoke-PublishedSmoke {
+  param([string]$Kind, [string]$Name, [string[]]$RunOptions)
+
+  $attempt = Join-Path $outRoot $Name
+  & $py -m scripts.ops run-report-campaign run $Kind $Name `
+    --data-root $dataRoot --output $attempt -- @RunOptions
+  if ($LASTEXITCODE -ne 0) {
+    throw "Smoke stopped at $Name (exit $LASTEXITCODE). Check $attempt/publication.json if present."
+  }
+}
 
 # Wave A
-& $py -m bioetl run --pipeline chembl_protein_class @common
-& $py -m bioetl run --pipeline chembl_tissue @common
-& $py -m bioetl run --pipeline chembl_cell_line @common
-& $py -m bioetl run --pipeline chembl_target @common
-& $py -m bioetl run --pipeline chembl_molecule @common
-& $py -m bioetl run --pipeline chembl_publication @common
+foreach ($name in @(
+  "chembl_protein_class", "chembl_tissue", "chembl_cell_line",
+  "chembl_target", "chembl_molecule", "chembl_publication"
+)) {
+  Invoke-PublishedSmoke pipeline $name $pipelineOptions
+}
 
 # Wave B
-& $py -m bioetl run --pipeline chembl_assay @common
-& $py -m bioetl run --pipeline chembl_activity @common
-& $py -m bioetl run --pipeline chembl_assay_parameters @common
-& $py -m bioetl run --pipeline chembl_compound_record @common
-& $py -m bioetl run --pipeline chembl_target_component @common
+foreach ($name in @(
+  "chembl_assay", "chembl_activity", "chembl_assay_parameters",
+  "chembl_compound_record", "chembl_target_component"
+)) {
+  Invoke-PublishedSmoke pipeline $name $pipelineOptions
+}
 
 # Wave C
-& $py -m bioetl run --pipeline chembl_publication_similarity @common
-& $py -m bioetl run --pipeline chembl_publication_term @common
-& $py -m bioetl run --pipeline chembl_subcellular_fraction @common
-& $py -m bioetl run --pipeline chembl_target_protein_classification @common
+foreach ($name in @(
+  "chembl_publication_similarity", "chembl_publication_term",
+  "chembl_subcellular_fraction", "chembl_target_protein_classification"
+)) {
+  Invoke-PublishedSmoke pipeline $name $pipelineOptions
+}
 
-# chembl_reference_pack derived steps (subcellular_fraction, publication_term):
-# smoke with --limit 100 only. --limit 1000 can hang one ChEMBL page past 180s.
-& $py -m bioetl workflow run chembl_reference_pack @common `
-  --only-steps run_chembl_subcellular_fraction,run_chembl_publication_term
+# Keep the limit at 100 for these derived steps.
+$referenceOptions = $workflowOptions + @(
+  "--only-steps", "run_chembl_subcellular_fraction,run_chembl_publication_term"
+)
+Invoke-PublishedSmoke workflow chembl_reference_pack $referenceOptions
 
 # Wave D
-& $py -m bioetl run --pipeline pubmed_publication @common
-& $py -m bioetl run --pipeline crossref_publication @common
-& $py -m bioetl run --pipeline openalex_publication @common
-& $py -m bioetl run --pipeline semanticscholar_publication @common
-& $py -m bioetl run --pipeline pubchem_compound @common
-& $py -m bioetl run --pipeline uniprot_protein @common
-& $py -m bioetl run --pipeline uniprot_idmapping @common
+foreach ($name in @(
+  "pubmed_publication", "crossref_publication", "openalex_publication",
+  "semanticscholar_publication", "pubchem_compound", "uniprot_protein",
+  "uniprot_idmapping"
+)) {
+  Invoke-PublishedSmoke pipeline $name $pipelineOptions
+}
+```
 
-# Wave E
+### Wave E composite diagnostics
+
+Use the composite CLI and verify its saved parent and child reports. The
+campaign launcher currently covers entity pipelines and workflows. Keep the
+composite data and report roots separate from the entity campaign.
+
+```powershell
 $ccommon = @(
   "--seed-limit", "100",
   "--required-persistence-profile", "degraded_observable",
@@ -448,7 +487,8 @@ $ccommon = @(
 
 | Exit | Meaning | Next |
 | ---: | --- | --- |
-| 0 | Success | Verify report + manifest, continue to the next name. |
+| 0 | Success | Verify report and manifest, then continue to the next name. |
+| 1 | Campaign setup or publication error | Read the launcher message and `publication.json` when present. If ETL succeeded, retry publication without rerunning ETL. |
 | 82 | Pipeline execution error | Capture `run_id`, logs, then [Pipeline Failure Recovery](pipeline-failure-recovery.md). |
 | 83 | DQ threshold | [Pipeline Failure - DQ](pipeline-failure-dq.md). |
 | 84 | Lock | [Stale Lock](stale-lock.md). Do not `--resume` until the owner is gone. |
@@ -471,13 +511,15 @@ make a smoke pass.
 
 ## Verification
 
-For each successful entity run:
+For each published entity run:
 
-1. Exit code `0`.
-1. `pipeline-run-report.json` exists under
-   `reports/run-reports/pipeline/<NAME>/<run_id>/`.
-1. `bioetl report list --pipeline <NAME> --limit 5` does not show
-   `REPORT MISSING` for that `run_id`.
+1. `publication.json` records `execution_status=success`,
+   `publication_status=verified` and an empty `missing_reports` list.
+1. `bioetl report show --pipeline <NAME> --run-id <RUN-ID>` returns the
+   matching report from the shared root. Use `--root` when the active
+   dashboard report mount differs from the default.
+1. Exact Run ID lookup returns the same run through Ops HTTP and Run
+   Explorer. Recent lists are bounded.
 1. `bioetl run-manifest show <run_id>` returns the same occurrence.
 
 For each successful composite run:

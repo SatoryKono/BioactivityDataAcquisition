@@ -94,7 +94,12 @@ def _parser() -> argparse.ArgumentParser:
     run = actions.add_parser("run", help="Launch a pipeline or workflow attempt")
     run.add_argument("kind", choices=("pipeline", "workflow"))
     run.add_argument("owner")
-    run.add_argument("--mode", choices=("isolated", "publish"), required=True)
+    run.add_argument(
+        "--mode",
+        choices=("isolated", "publish"),
+        default="publish",
+        help="Publish by default; isolated requires confirmation in an interactive terminal",
+    )
     run.add_argument("--data-root", type=Path, required=True)
     retry = actions.add_parser(
         "publish", help="Retry publication without launching BioETL"
@@ -176,38 +181,32 @@ def _run(
 def _finish_publication(
     output: Path, target: Path, relative: str, access: DashboardAccess, source_id: str
 ) -> int:
+    receipt = read_json(output / RECEIPT)
     try:
-        from filelock import FileLock
-    except ImportError as exc:
-        raise ValueError("Campaign publication requires the filelock package") from exc
-
-    with FileLock(output / "publication.lock", timeout=0):
-        receipt = read_json(output / RECEIPT)
-        try:
-            active_source, query = access.preflight(target)
-            if active_source != source_id:
-                raise ValueError("Runtime source identity changed before publication")
-            exit_code = _publish(
-                output,
-                receipt,
-                target=target,
-                relative_data_root=relative,
-                access=access,
-                source_id=source_id,
-                query=query,
-            )
-        except (
-            OSError,
-            RuntimeError,
-            ValueError,
-            KeyError,
-            TypeError,
-            AttributeError,
-        ) as exc:
-            receipt.update(publication_status="failed", publication_error=str(exc))
-            _save(output, receipt)
-            print(f"Publication failed. See {output / RECEIPT}", file=sys.stderr)
-            return 1
+        active_source, query = access.preflight(target)
+        if active_source != source_id:
+            raise ValueError("Runtime source identity changed before publication")
+        exit_code = _publish(
+            output,
+            receipt,
+            target=target,
+            relative_data_root=relative,
+            access=access,
+            source_id=source_id,
+            query=query,
+        )
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        KeyError,
+        TypeError,
+        AttributeError,
+    ) as exc:
+        receipt.update(publication_status="failed", publication_error=str(exc))
+        _save(output, receipt)
+        print(f"Publication failed. See {output / RECEIPT}", file=sys.stderr)
+        return 1
     print(f"{receipt['publication_status']}: {output / RECEIPT}")
     return exit_code
 
@@ -267,6 +266,13 @@ def _publish_or_retry(
     alias: Path,
     receipt: dict,
 ) -> int:
+    try:
+        from filelock import FileLock
+    except ImportError as exc:
+        raise ValueError(
+            "Campaign publication requires the filelock package from the dev or tests extra"
+        ) from exc
+
     target = _inside(target, REPO_ROOT)
     alias = _inside(alias, REPO_ROOT)
     relative = _inside(Path(receipt["data_root"]), alias).relative_to(alias).as_posix()
@@ -286,11 +292,40 @@ def _publish_or_retry(
         raise ValueError(
             "Publication target or runtime source changed since the attempt"
         )
-    return _finish_publication(output, target, relative, access, source_id)
+    with FileLock(output / "publication.lock", timeout=0):
+        return _finish_publication(output, target, relative, access, source_id)
+
+
+def _confirm_isolated() -> int:
+    if sys.stdin is None or not sys.stdin.isatty():
+        print("Isolated mode requires an interactive terminal.", file=sys.stderr)
+        return 1
+
+    try:
+        print(
+            "Run without publishing reports to the shared Grafana catalog? [y/N] ",
+            end="",
+            file=sys.stderr,
+            flush=True,
+        )
+        answer = input().strip().casefold()
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return 130
+    except EOFError:
+        answer = ""
+    if answer in {"y", "yes"}:
+        return 0
+    print("Isolated campaign cancelled.", file=sys.stderr)
+    return 1
 
 
 def _run_command(argv: list[str] | None) -> int:
     args, cli_args = _parse_command(argv)
+    if args.action == "run" and args.mode == "isolated":
+        confirmation = _confirm_isolated()
+        if confirmation:
+            return confirmation
     output = _inside(args.output, REPO_ROOT)
     _load_repo_environment()
     target, alias = _dashboard_roots()

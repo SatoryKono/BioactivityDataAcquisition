@@ -219,6 +219,23 @@ def test_check_update_check_is_readonly_idempotent_and_preserves_history(
     assert current["source_requalification"]["runtime_result"] == "NOT_RUN_12553"
 
 
+def test_requalification_preserves_baseline_across_runs(candidate: tuple) -> None:
+    root, review, original = candidate
+    assert invoke(root, review, "--update") == 0
+    git(root, "add", "-u")
+    git(root, "commit", "-qm", "first qualification")
+    review["catalog_ref"] = git(root, "rev-parse", "HEAD")
+    review["source_reviews"] = {}
+    assert invoke(root, review, "--update") == 0
+    current = inventory.load_catalog(root)
+    assert (
+        current["source_requalification"]["baseline_source_ref"]
+        == original["source_commit"]
+    )
+    assert original["source_commit"] in (root / inventory.REPORT).read_text()
+    assert invoke(root, review, "--check") == 0
+
+
 def test_reviewed_reference_move_can_cross_source_files(candidate: tuple) -> None:
     root, review, _ = candidate
     moved = "src/bioetl/moved_fixture.py"

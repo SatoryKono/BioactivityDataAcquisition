@@ -92,16 +92,50 @@ Catalog SSOT: `scripts/ops/runtime/mcp/shared-servers.json` (`daily: false` = op
 - Default settle ≈25s host / 45s docker-backed; retries **never** double-bind (kill tree + wait free, or accept already-ready).
 - Idempotent re-run: already-ready servers report `already_up` and exit 0 when all selected are healthy.
 
-### Authenticated pilot: implementation incomplete
+### RF-001: Windows baseline and rollback inputs
 
-Do not run the RF-000 authenticated pilot until the launcher and active
-watchdog path have been verified. The Windows readiness probes are
-unauthenticated and disallow redirects. A loopback port alone does not
-verify the listener's owner. The launcher rejects `-DryRun` when
-`BIOETL_MCP_SHARED_API_KEY` is set. HTTP 401/403 is an authentication
-rejection. Verify that an active watchdog does not request recovery of a
-known live listener in this state. Watchdog activity on the owner's
-Windows host has not been verified.
+On the checkout owner's Windows session, record the UTC timestamp, branch,
+HEAD, local `origin/main`, and `git status --short`. Report any inaccessible
+paths. Read the saved profile and transport from `.codex/mcp-profile.json`.
+Copy `.codex/settings.json`, `.vscode/mcp.json`, `.cursor/mcp.json`, and
+`.qodo/mcp.json` to an access-controlled location outside the tracked tree.
+Verify each copy is readable and matches the original by SHA-256. Keep the
+original-to-copy map and checksums with the private copies.
+
+Save the outputs and exit codes of `setup_mcp.py --check`, `setup_mcp.py
+--check-local`, and `doctor.py transport --no-write --json --timeout 2
+--overall-timeout 20` under `logs/`. Preserve drift, timeouts and auth
+rejections as baseline observations. For each occupied catalog port record
+the owning PID, account and process start time. Identify the configured
+shared watchdog through Task Scheduler, observation of the Windows process
+and any existing watchdog report. Collect its status without running it.
+Keep process arguments, private backup hashes, and config contents out of
+the issue and PR. A port and its owner account establish a socket binding.
+Confirm the expected launcher and route before any authenticated probe.
+
+Record the single route and client selected for RF-000, its key limits, its
+stop conditions, and the selected rollback. Record the planned Proof-or-Stop
+producers `test_health`, `pretest_guardrails`, `docs_runtime_checks`, and
+`debt_governance_gates` for `done`. Bind their receipts to the same task,
+source, policy and command set. The `local_single_host` trust tier has a
+maximum outcome of `DEGRADED`.
+
+### RF-000: authenticated pilot
+
+Run the RF-000 authenticated pilot after the owner accepts the #13493
+baseline and the launcher, active watchdog path and client matrix are
+verified. The owner may grant that approval while #13493 remains open for
+the pilot result. The Windows launcher uses `-AuthenticatedPilot` for one
+explicit `-Servers`
+selection bound to `127.0.0.1`. Pre-launch probes stay unauthenticated. The
+launcher verifies ownership of the connected socket before submitting an
+authenticated readiness request. It sends that request over the same socket
+without a proxy or redirects. The pinned proxy serves `/ping` before its
+authentication middleware, so the authenticated readiness request initializes
+the MCP protocol on `/mcp`. `-DryRun` rejects a loaded
+`BIOETL_MCP_SHARED_API_KEY`. HTTP 401/403 is an authentication rejection.
+Verify that an active watchdog leaves a known live listener in this state
+for operator review.
 
 The exception under consideration is limited to one proxy and one actually
 loaded client on a single-user host, bound to loopback. Passing the temporary
@@ -109,6 +143,12 @@ key with `--apiKey` exposes it in process arguments; never put it in output,
 logs, reports, Git configs, or fixtures. A multi-user host or non-loopback
 access requires a separate env-only solution, not this exception. A successful
 pilot does not authorize additional `--apiKey` launches.
+
+Prepare the pinned proxy in an owner-controlled local cache before loading
+the temporary key. Install without package scripts or the temporary key,
+and verify the registry integrity. Pass the qualified private cache with
+`-PilotProxyCache`. The launcher checks access, path ancestry and the Node.js
+signature, then invokes the pinned entry directly with tunnelling disabled.
 
 Before proceeding, verify the listener belongs to the launched process or its
 expected proxy before sending any key, and prohibit redirects for authenticated
@@ -123,6 +163,33 @@ after the pilot restore it from that backup, or record the explicitly agreed
 comparison point for RF-003. Confirm the loaded client's request and proxy
 readiness without printing the key. If a stop condition occurs, stop the pilot,
 restore the projection, and leave RF-002 and RF-003 blocked.
+
+For a VS Code pilot, use a dedicated profile with MCP autostart disabled.
+Approve trust only for the selected workspace and server. Verify the client
+loaded the intended workspace entry before requesting the bounded read.
+
+Use a new or empty staging directory with `setup_mcp.py --root <staging>
+--workspace-root <checkout> --profile
+stable --transport-mode shared --shared-auth-server <server>` to render
+four local candidates for one selected route. Repeat with `--check-local`
+and the same inputs to check exact parity. Inspect the distinct client
+formats before considering a rollout.
+
+| Projection | Key reference |
+| --- | --- |
+| `.vscode/mcp.json` and `.cursor/mcp.json` | `headers` with `${env:BIOETL_MCP_SHARED_API_KEY}` |
+| `.qodo/mcp.json` | `headers` with `${BIOETL_MCP_SHARED_API_KEY}` and `--mcp-file` in the CLI |
+| `.codex/settings.json` | `env_http_headers` with the environment variable name |
+
+When a registered native Codex binding owns the selected route over stdio,
+pass the owner-approved `--native-pilot-alias <alias>` to both staging and
+`--check-local`. Keep the original stdio entry and use a distinct native
+`--config mcp_servers.<alias>=<table>` override for the alias. Preserve the
+original tool restrictions and verify them in native `config/read` before
+making any request. Keep a disabled source route disabled for the alias.
+If another client runs the live pilot, inspect
+the Codex alias with `enabled = false` and keep the temporary key out of the
+Codex process. Verify that the original native routes resolve unchanged.
 
 ### RF-002: eight-route recovery evidence
 

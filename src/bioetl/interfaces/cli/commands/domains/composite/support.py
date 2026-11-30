@@ -8,6 +8,9 @@ from collections.abc import Callable, Coroutine
 
 from bioetl.application.composite.runtime_models import CompositeRuntimeConfig
 from bioetl.domain.exceptions import BioETLError
+from bioetl.interfaces.cli.commands.domains.composite.execution import (
+    CHECKPOINTED_SHUTDOWN_MESSAGE,
+)
 from bioetl.interfaces.cli.commands.domains.health.server_integration import (
     DEFAULT_HEALTH_SERVER_PORT,
     echo_health_server_info,
@@ -146,7 +149,9 @@ def exit_with_composite_result(success: bool, error_message: str | None) -> None
     """Exit the CLI process using the canonical run-composite result mapping."""
     exit_code = map_success_flag_to_exit_code(success)
     if success:
-        if error_message:
+        if error_message == CHECKPOINTED_SHUTDOWN_MESSAGE:
+            echo_info(error_message)
+        elif error_message:
             echo_warning(f"Composite pipeline completed with warnings: {error_message}")
         else:
             echo_info("Composite pipeline completed successfully")

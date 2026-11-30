@@ -322,3 +322,30 @@ async def test_report_failure_preserves_primary_error_and_cleans_scope(
     )
     assert composite._children.get() is before_children
     assert observations.run_observations() == before_observations
+
+
+@pytest.mark.asyncio
+async def test_checkpointed_shutdown_does_not_hide_parent_report_failure(tmp_path):
+    from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
+
+    service = CompositeRunReportService(
+        "composite_assay",
+        None,
+        MemoryReportStore(),
+        tmp_path,
+        fixed_test_clock(),
+        MagicMock(),
+        MagicMock(),
+    )
+
+    async def body():
+        raise CheckpointedShutdownError("drained")
+
+    with patch.object(
+        CompositeRunReportService, "write", side_effect=OSError("disk full")
+    ):
+        with pytest.raises(
+            RuntimeError, match="Composite report write failed"
+        ) as caught:
+            await service.execute("parent", body)
+    assert isinstance(caught.value.__cause__, OSError)

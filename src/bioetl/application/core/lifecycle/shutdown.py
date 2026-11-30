@@ -10,7 +10,12 @@ See ADR-008 for graceful shutdown strategy details.
 from __future__ import annotations
 
 import asyncio
+import signal
+import threading
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from types import FrameType
 from typing import TYPE_CHECKING
 
 # Re-export from new location for backward compatibility
@@ -46,6 +51,12 @@ class ShutdownSignal:
     _event: asyncio.Event = field(default_factory=asyncio.Event, init=False)
     _completion_event: asyncio.Event = field(default_factory=asyncio.Event, init=False)
     _reason: str = field(default="", init=False)
+    _signal_reason: ShutdownReason = field(default=ShutdownReason.UNKNOWN, init=False)
+
+    @property
+    def reason(self) -> ShutdownReason:
+        """Return the origin of the first shutdown request."""
+        return self._signal_reason
 
     @property
     def is_requested(self) -> bool:
@@ -59,14 +70,17 @@ class ShutdownSignal:
         """
         return self._requested
 
-    def request(self) -> None:
+    def request(self, *, reason: ShutdownReason = ShutdownReason.UNKNOWN) -> None:
         """Request graceful shutdown.
         All components watching this signal will be notified.
         This method is idempotent - multiple calls have no additional effect.
         """
         if not self._requested:
             self._requested = True
+            self._signal_reason = reason
             self._event.set()
+        elif reason == ShutdownReason.LOCK_LOST:
+            self._signal_reason = reason
 
     async def initiate_shutdown(self, reason: str) -> None:
         """Initiate graceful shutdown (ShutdownPort compatible).
@@ -113,6 +127,54 @@ class ShutdownSignal:
         self._event.clear()
         self._completion_event.clear()
         self._reason = ""
+        self._signal_reason = ShutdownReason.UNKNOWN
+
+
+_active_shutdown_signals: list[ShutdownSignal] = []
+_previous_signal_handlers: dict[
+    signal.Signals, Callable[[int, FrameType | None], object] | int | None
+] = {}
+_received_signal_reason: ShutdownReason | None = None
+
+
+def _handle_shutdown_signal(signum: int, frame: object) -> None:
+    global _received_signal_reason
+    if _received_signal_reason is not None:
+        raise KeyboardInterrupt
+    _received_signal_reason = (
+        ShutdownReason.SIGNAL_SIGINT
+        if signum == signal.SIGINT
+        else ShutdownReason.SIGNAL_SIGTERM
+    )
+    for shutdown_signal in tuple(_active_shutdown_signals):
+        shutdown_signal.request(reason=_received_signal_reason)
+
+
+@contextmanager
+def shutdown_handlers(shutdown_signal: ShutdownSignal) -> Generator[None, None, None]:
+    """Translate process signals into shutdown requests for active runners."""
+    global _received_signal_reason
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    first = not _active_shutdown_signals
+    try:
+        if first:
+            _received_signal_reason = None
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                _previous_signal_handlers[sig] = signal.getsignal(sig)
+                signal.signal(sig, _handle_shutdown_signal)
+        _active_shutdown_signals.append(shutdown_signal)
+        if _received_signal_reason is not None:
+            shutdown_signal.request(reason=_received_signal_reason)
+        yield
+    finally:
+        if shutdown_signal in _active_shutdown_signals:
+            _active_shutdown_signals.remove(shutdown_signal)
+        if not _active_shutdown_signals:
+            for sig, handler in _previous_signal_handlers.items():
+                signal.signal(sig, handler)
+            _previous_signal_handlers.clear()
 
 
 def create_shutdown_service(
@@ -137,4 +199,5 @@ __all__ = [
     "ShutdownService",
     "ShutdownSignal",
     "create_shutdown_service",
+    "shutdown_handlers",
 ]

@@ -38,7 +38,12 @@ from unittest.mock import MagicMock
 import pytest
 
 from bioetl.application.core import runner_execution_flow
+from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
 from bioetl.application.observability.observer import LifecyclePhase
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from bioetl.domain.types import (
     ComponentHealthResult,
     HealthReport,
@@ -58,6 +63,7 @@ from bioetl.application.services.medallion.medallion_types import VacuumResult
 
 class _ExecutionHost:
     def __init__(self) -> None:
+        self._shutdown_signal = ShutdownSignal()
         self.order: list[str] = []
         self.started: list[str] = []
         self.completed: list[str] = []
@@ -246,6 +252,58 @@ class _ExecutionHost:
     def _emit_vacuum_result(self, layer: str, **_: object) -> None:
         self.vacuum_layers.append(layer)
         self.order.append(f"observer:vacuum:{layer}")
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_shutdown_during_preflight_guards_medallion_preparation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    host = _ExecutionHost()
+
+    async def signal_during_preflight(_host: object) -> None:
+        host._shutdown_signal.request(reason=ShutdownReason.SIGNAL_SIGINT)
+
+    monkeypatch.setattr(
+        runner_execution_flow, "validate_infrastructure", signal_during_preflight
+    )
+
+    with pytest.raises(PipelineShutdownError) as caught:
+        await runner_execution_flow.run_managed_pipeline(cast(Any, host))
+
+    assert caught.value.reason is ShutdownReason.SIGNAL_SIGINT
+    assert "prepare_medallion_layers" not in host.order
+    assert not host.execute_calls
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+@pytest.mark.parametrize("phase", ["postrun", "checkpoint_finalize"])
+@pytest.mark.parametrize(
+    "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+)
+async def test_late_shutdown_propagates_without_claiming_checkpoint(
+    phase: str, reason: ShutdownReason, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = _ExecutionHost()
+
+    async def request_shutdown(*args: object, **kwargs: object) -> None:
+        host._shutdown_signal.request(reason=reason)
+
+    if phase == "postrun":
+        monkeypatch.setattr(
+            runner_execution_flow, "run_postrun_phase", request_shutdown
+        )
+    else:
+        host._checkpoint_manager.delete_checkpoint = request_shutdown
+
+    with pytest.raises(PipelineShutdownError) as caught:
+        await runner_execution_flow.run_execution_cycle(cast(Any, host))
+
+    assert type(caught.value) is PipelineShutdownError
+    assert caught.value.reason is reason
+    if phase == "postrun":
+        assert "checkpoint_finalize" not in host.started
 
 
 @pytest.mark.unit

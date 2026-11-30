@@ -706,6 +706,11 @@ ______________________________________________________________________
 
 ### Все пайплайны провайдера
 
+Для операторской кампании с проверкой публикации в Run Explorer используйте
+[launcher кампаний](../05-operations/runbooks/observability-checklist.md#publish-isolated-campaign-runs-to-run-explorer).
+Прямой `run-all` выполняет пайплайны одного провайдера. Проверка публикации
+каждого Run ID остаётся на стороне оператора.
+
 ```bash
 # Список пайплайнов
 bioetl run-all --source chembl --list-only

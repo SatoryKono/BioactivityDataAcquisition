@@ -6,6 +6,7 @@ import json
 from io import BytesIO
 from pathlib import Path
 from subprocess import CompletedProcess
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -111,11 +112,17 @@ def attempt(tmp_path, monkeypatch):
     return output, data, target
 
 
-def test_campaign_retries_publication_after_grafana_misses_exact_run(
-    monkeypatch, attempt
+@pytest.mark.parametrize(
+    "mode_args", [(), ("--mode", "publish")], ids=["default", "explicit-publish"]
+)
+@pytest.mark.parametrize(
+    "failure_phase", ["preflight_timeout", "grafana_timeout", "grafana_missing"]
+)
+def test_campaign_retries_publication_for_original_run(
+    monkeypatch, attempt, mode_args, failure_phase
 ):
     output, data, target = attempt
-    grafana_ready = False
+    retrying = False
     launch_count = 0
 
     def launch(cmd, *, env, cwd, check):
@@ -132,6 +139,12 @@ def test_campaign_retries_publication_after_grafana_misses_exact_run(
         assert not (target / PIPELINE.commit_file).exists()
         _stage(Path(env["BIOETL_REPORT_ROOT"]))
         return CompletedProcess(cmd, 0)
+
+    def preflight(self, report_root):
+        assert report_root == target
+        if failure_phase == "preflight_timeout" and launch_count and not retrying:
+            raise TimeoutError("post-execution preflight timed out")
+        return SOURCE_ID, QUERY
 
     def request(self, path, *, grafana=False, body=None):
         if path.startswith("/ops/observability/workflow-run-report?"):
@@ -155,7 +168,9 @@ def test_campaign_retries_publication_after_grafana_misses_exact_run(
             }
         assert grafana and path == "/api/ds/query"
         assert "lookup_run_id=pipeline-id" in body["queries"][0]["url"]
-        states = ["AVAILABLE" if grafana_ready else "MISSING", "AVAILABLE"]
+        if failure_phase == "grafana_timeout" and not retrying:
+            raise TimeoutError("Grafana exact-ID query timed out")
+        states = ["AVAILABLE" if retrying else "MISSING", "AVAILABLE"]
         return {
             "results": {
                 "A": {
@@ -177,8 +192,9 @@ def test_campaign_retries_publication_after_grafana_misses_exact_run(
         }
 
     monkeypatch.setattr(campaign.subprocess, "run", launch)
-    monkeypatch.setattr(DashboardAccess, "preflight", lambda *_: (SOURCE_ID, QUERY))
+    monkeypatch.setattr(DashboardAccess, "preflight", preflight)
     monkeypatch.setattr(DashboardAccess, "request", request)
+    monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("publish prompted"))
     assert (
         ops_main(
             [
@@ -186,8 +202,7 @@ def test_campaign_retries_publication_after_grafana_misses_exact_run(
                 "run",
                 "workflow",
                 WORKFLOW.owner,
-                "--mode",
-                "publish",
+                *mode_args,
                 "--data-root",
                 str(data),
                 "--output",
@@ -200,25 +215,38 @@ def test_campaign_retries_publication_after_grafana_misses_exact_run(
         == 1
     )
     receipt = read_json(output / campaign.RECEIPT)
+    assert receipt["mode"] == "publish"
     assert receipt["execution_status"] == "success"
-    assert receipt["publication_status"] == "published_unverified"
-    assert receipt["missing_reports"] == [PIPELINE.label]
-    assert (target / WORKFLOW.commit_file).is_file()
-    committed = (target / PIPELINE.commit_file).read_bytes()
+    staged_report = (output / "run-reports" / PIPELINE.commit_file).read_bytes()
+    if failure_phase == "preflight_timeout":
+        assert receipt["publication_status"] == "failed"
+        assert "post-execution preflight timed out" in receipt["publication_error"]
+        assert not (target / PIPELINE.commit_file).exists()
+        assert not (target / WORKFLOW.commit_file).exists()
+    else:
+        assert receipt["publication_status"] == "published_unverified"
+        assert receipt["missing_reports"] == [PIPELINE.label]
+        assert (target / WORKFLOW.commit_file).is_file()
+        assert (target / PIPELINE.commit_file).read_bytes() == staged_report
+        if failure_phase == "grafana_timeout":
+            assert receipt["visibility_errors"] == {PIPELINE.label: "TimeoutError"}
 
-    grafana_ready = True
+    retrying = True
     assert ops_main(["run-report-campaign", "publish", "--output", str(output)]) == 0
     assert launch_count == 1
-    assert (target / PIPELINE.commit_file).read_bytes() == committed
+    assert (target / PIPELINE.commit_file).read_bytes() == staged_report
     assert list(target.glob("pipeline/*/*/pipeline-run-report.json")) == [
         target / PIPELINE.commit_file
     ]
-    assert read_json(output / campaign.RECEIPT)["publication_status"] == "verified"
+    verified = read_json(output / campaign.RECEIPT)
+    assert verified["publication_status"] == "verified"
+    assert verified["missing_reports"] == []
+    assert set(verified["expected_reports"]) == {PIPELINE.label, WORKFLOW.label}
 
 
-@pytest.mark.parametrize("external_mount", [False, True])
+@pytest.mark.parametrize(("external_mount", "answer"), [(False, "y"), (True, " YES ")])
 def test_isolated_mode_does_not_contact_dashboard_or_publish(
-    monkeypatch, attempt, external_mount
+    monkeypatch, attempt, capsys, external_mount, answer
 ):
     output, data, target = attempt
     alias = data.parent
@@ -227,10 +255,24 @@ def test_isolated_mode_does_not_contact_dashboard_or_publish(
         target = campaign.REPO_ROOT.parent / "external-reports/run-reports"
     monkeypatch.setenv("BIOETL_DASHBOARD_DATA_ROOT", str(alias))
     monkeypatch.setenv("BIOETL_DASHBOARD_REPORT_ROOT", str(target.parent))
+    monkeypatch.setitem(campaign.sys.modules, "filelock", None)
+    monkeypatch.setattr(campaign.sys, "stdin", SimpleNamespace(isatty=lambda: True))
+    answers = iter([answer])
+
+    def confirm(*_args):
+        prompt = capsys.readouterr()
+        assert prompt.err.count("[y/N]") == 1
+        assert "[y/N]" not in prompt.out
+        return next(answers)
 
     def launch(cmd, *, env, cwd, check):
         catalog = Path(env["BIOETL_DASHBOARD_DATA_ROOT"])
         assert catalog == data
+        assert json.loads(env[campaign._CHILD_REQUEST]) == {
+            "kind": "pipeline",
+            "owner": PIPELINE.owner,
+            "options": ["--yes"],
+        }
         _write_json(
             catalog / "output/control/run_manifest/local-only.json", {"local": True}
         )
@@ -239,20 +281,24 @@ def test_isolated_mode_does_not_contact_dashboard_or_publish(
 
     monkeypatch.setattr(campaign.subprocess, "run", launch)
     monkeypatch.setattr(
-        DashboardAccess, "preflight", lambda *_: pytest.fail("isolated preflight")
+        DashboardAccess, "request", lambda *_a, **_kw: pytest.fail("isolated request")
     )
+    monkeypatch.setattr("builtins.input", confirm)
     assert (
-        campaign.main(
+        ops_main(
             [
+                "run-report-campaign",
                 "run",
-                "workflow",
-                WORKFLOW.owner,
+                "pipeline",
+                PIPELINE.owner,
                 "--mode",
                 "isolated",
                 "--data-root",
                 str(data),
                 "--output",
                 str(output),
+                "--",
+                "--yes",
             ]
         )
         == 0
@@ -261,6 +307,109 @@ def test_isolated_mode_does_not_contact_dashboard_or_publish(
     assert not (target / PIPELINE.commit_file).exists()
     assert not (alias / "output/control/run_manifest/local-only.json").exists()
     assert read_json(output / campaign.RECEIPT)["publication_status"] == "not_requested"
+
+
+@pytest.mark.parametrize(
+    ("has_tty", "answer", "exit_code"),
+    [
+        pytest.param(False, "yes", 1, id="piped-yes"),
+        pytest.param(None, "yes", 1, id="no-stdin"),
+        pytest.param(True, "", 1, id="empty"),
+        pytest.param(True, "no", 1, id="declined"),
+        pytest.param(True, "unknown", 1, id="unrecognized"),
+        pytest.param(True, EOFError, 1, id="eof"),
+        pytest.param(True, KeyboardInterrupt, 130, id="interrupt"),
+    ],
+)
+def test_isolated_refusal_stops_before_side_effects(
+    monkeypatch, attempt, capsys, has_tty, answer, exit_code
+):
+    output, data, target = attempt
+    stdin = None if has_tty is None else SimpleNamespace(isatty=lambda: has_tty)
+    monkeypatch.setattr(campaign.sys, "stdin", stdin)
+
+    def read_answer(*_):
+        assert has_tty
+        if isinstance(answer, type):
+            raise answer
+        return answer
+
+    def unexpected(*_a, **_kw):
+        pytest.fail("refused attempt performed a side effect")
+
+    monkeypatch.setattr("builtins.input", read_answer)
+    monkeypatch.setattr(campaign, "_load_repo_environment", unexpected)
+    monkeypatch.setattr(DashboardAccess, "request", unexpected)
+    monkeypatch.setattr(campaign.subprocess, "run", unexpected)
+    assert (
+        ops_main(
+            [
+                "run-report-campaign",
+                "run",
+                "pipeline",
+                PIPELINE.owner,
+                "--mode",
+                "isolated",
+                "--data-root",
+                str(data),
+                "--output",
+                str(output),
+                "--",
+                "--yes",
+            ]
+        )
+        == exit_code
+    )
+    message = capsys.readouterr().err
+    assert message
+    assert message.count("[y/N]") == int(bool(has_tty))
+    assert not output.exists()
+    assert list(target.iterdir()) == []
+
+
+def test_default_publish_without_filelock_stops_before_preflight(
+    monkeypatch, attempt, capsys
+):
+    output, data, _ = attempt
+    monkeypatch.setitem(campaign.sys.modules, "filelock", None)
+    monkeypatch.setattr(
+        DashboardAccess, "preflight", lambda *_a: pytest.fail("preflight")
+    )
+    monkeypatch.setattr(
+        campaign.subprocess, "run", lambda *_a, **_kw: pytest.fail("launch")
+    )
+    assert (
+        ops_main(
+            [
+                "run-report-campaign",
+                "run",
+                "pipeline",
+                PIPELINE.owner,
+                "--data-root",
+                str(data),
+                "--output",
+                str(output),
+            ]
+        )
+        == 1
+    )
+    assert "filelock" in capsys.readouterr().err
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "args", [("--help",), ("run-report-campaign", "run", "--help")]
+)
+def test_campaign_help_describes_publish_default(monkeypatch, capsys, args):
+    monkeypatch.setattr("builtins.input", lambda *_: pytest.fail("help prompted"))
+    monkeypatch.setattr(
+        campaign, "_load_repo_environment", lambda: pytest.fail("help loaded dotenv")
+    )
+    assert ops_main(list(args)) == 0
+    help_text = capsys.readouterr().out.lower()
+    assert "isolated" in help_text
+    assert "publish" in help_text
+    assert "default" in help_text
 
 
 def test_unhealthy_target_stops_before_bioetl_launch(monkeypatch, attempt, capsys):
@@ -276,8 +425,6 @@ def test_unhealthy_target_stops_before_bioetl_launch(monkeypatch, attempt, capsy
                 "run",
                 "workflow",
                 WORKFLOW.owner,
-                "--mode",
-                "publish",
                 "--data-root",
                 str(data),
                 "--output",

@@ -195,6 +195,42 @@ class TestRunCompositeInner:
     """Test _run_composite_inner function."""
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize("checkpointed", [True, False])
+    async def test_shutdown_exit_uses_confirmation(
+        self, checkpointed: bool, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from bioetl.domain.exceptions.pipeline_shutdown import (
+            CheckpointedShutdownError,
+            PipelineShutdownError,
+        )
+        from bioetl.interfaces.cli.commands.domains.composite.execution import (
+            run_composite_inner,
+        )
+        from bioetl.interfaces.cli.commands.domains.composite.support import (
+            exit_with_composite_result,
+        )
+
+        failure = CheckpointedShutdownError if checkpointed else PipelineShutdownError
+        runner = MagicMock(run=AsyncMock(side_effect=failure("stop")))
+        result = await run_composite_inner(
+            "publication",
+            CompositeRuntimeConfig(),
+            load_config=MagicMock(),
+            build_runner=MagicMock(return_value=runner),
+        )
+
+        with pytest.raises(SystemExit) as caught:
+            exit_with_composite_result(*result)
+
+        output = capsys.readouterr()
+        if checkpointed:
+            assert caught.value.code == 0
+            assert "stopped after saving its checkpoint" in output.out
+        else:
+            assert caught.value.code != 0
+            assert "Composite pipeline failed" in output.err
+
+    @pytest.mark.asyncio
     async def test_config_not_found(self) -> None:
         """Test handling of missing config file."""
         with patch(
