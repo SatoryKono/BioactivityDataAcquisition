@@ -63,7 +63,11 @@ Keep twin / transition / expired compatibility metrics at zero:
 - [ ] If docs changed: `Last verified` updated where claims were re-verified,
       and generated surfaces regenerated (`generate-cleanup-inventory --update`
       plus family regen commands) with `--check` clean
-- [ ] If `checks-complete` fails, I first triage `lint` → `c901-governance` →
-      `arch-tests` and do not debug `checks-complete` separately
+- [ ] I verified `pr-gate-complete` and `bioetl/no-partial-tree` on the current PR head SHA
+
+<!-- Link the pr-gate-complete check run and the bioetl/no-partial-tree commit
+     status details. If the aggregator fails, open the first failing lane in
+     that run. If the full-tree status fails or is missing, inspect the
+     No partial-tree commits workflow for the current head. -->
 
 - [ ] If many jobs fail quickly, I inspected `dependency-preflight` first (`reports/ci/dependency-preflight.log`)
