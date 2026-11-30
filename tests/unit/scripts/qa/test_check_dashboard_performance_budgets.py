@@ -54,7 +54,9 @@ def test_shipped_dashboards_meet_performance_budgets() -> None:
     assert "bioetl-workflow-overview" not in uids
     assert "bioetl-alerts-slo" not in uids
 
-    declared = list(yaml.safe_load(budgets_path.read_text(encoding="utf-8"))["primary_uids"])
+    declared = list(
+        yaml.safe_load(budgets_path.read_text(encoding="utf-8"))["primary_uids"]
+    )
     assert declared == list(_SHIPPED_PRIMARY_UIDS)
     assert set(declared) == uids
 

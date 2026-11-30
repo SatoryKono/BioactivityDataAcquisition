@@ -213,9 +213,7 @@ def _check_primary_portfolio_equality(
     missing = sorted(portfolio - primary_set)
     extra = sorted(primary_set - portfolio)
     if missing:
-        violations.append(
-            f"primary_uids missing shipped portfolio uid(s): {missing}"
-        )
+        violations.append(f"primary_uids missing shipped portfolio uid(s): {missing}")
     if extra:
         violations.append(
             f"primary_uids has extra uid(s) not in shipped portfolio: {extra}"
@@ -233,9 +231,7 @@ def _check_primary_and_retired(
     """Primary/portfolio equality, count ceiling, and retired-UID warnings."""
     violations: list[str] = []
     warnings: list[str] = []
-    violations.extend(
-        _check_primary_portfolio_equality(by_uid=by_uid, primary=primary)
-    )
+    violations.extend(_check_primary_portfolio_equality(by_uid=by_uid, primary=primary))
     primary_count = len(set(primary) & set(by_uid))
     max_primary = int(budgets.get("max_primary_dashboard_count", 5))
     if primary_count > max_primary:
