@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a2332956080d146861025242dc362a48704b193f",
+  "source_ref": "abafe2901e8a95b3886d19cc0ee74dfe09c13b3c",
+  "source_reviews": {
+    "src/bioetl/application/services/quality/_quarantine_service_replay_purge_sync.py": "Adds preview_purge that delegates to the existing quarantine port with dry_run; no new acquisition.",
+    "src/bioetl/domain/ports/quality/quarantine.py": "Adds dry_run to the quarantine port contract; no resource acquisition.",
+    "src/bioetl/infrastructure/quarantine/_lifecycle.py": "Preview shares existing DeltaTable acquisition/scan and skips deletion; ownership unchanged.",
+    "src/bioetl/infrastructure/quarantine/unified.py": "Passes dry_run through to existing lifecycle purge; existing acquisitions unchanged.",
+    "src/bioetl/interfaces/cli/commands/domains/quarantine/rendering.py": "Preview text only; no resource acquisition.",
+    "src/bioetl/interfaces/cli/commands/domains/quarantine/support.py": "Delegates dry-run preview to the existing admin service; no resource acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {
+    "src/bioetl/infrastructure/quarantine/unified.py": {
+      "return purge_records(self.base_path, None, pipeline, older_than_days, now=now)": "return purge_records("
+    }
+  },
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
