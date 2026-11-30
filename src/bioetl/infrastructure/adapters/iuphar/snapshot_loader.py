@@ -2,14 +2,28 @@
 
 from __future__ import annotations
 
+import csv
+import io
+import json
 from collections.abc import Mapping
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 
 from iuphar_target_class.identifier_roles import normalize_hgnc_ids
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+)
+from iuphar_target_class.reference_catalog import (
+    FamilyEdge,
+    Limits,
+    Membership,
+    Provenance,
+    ReferenceCatalog,
+)
 from iuphar_target_class.reviewed_catalog import merge_reviewed_catalog
 from iuphar_target_class.snapshot import Completeness, assess_completeness
 
@@ -228,8 +242,312 @@ def _load_current_snapshot(
 __all__ = [
     "OUTPUT_NAMES",
     "REQUIRED_ACCEPTANCE_CHECKS",
+    "IsolatedExtendedCandidate",
+    "IsolatedExtendedQualification",
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
+    "load_isolated_extended_candidate",
+    "load_isolated_extended_qualification",
     "load_snapshot_manifest",
     "parse_target_payloads",
 ]
+
+
+@dataclass(frozen=True, slots=True)
+class IsolatedExtendedCandidate:
+    """Unreviewed CSV facts, not a production profile or accepted reference."""
+
+    snapshot_bytes: bytes
+    profile_sha256: str
+    snapshot_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class IsolatedExtendedQualification:
+    """Candidate facts for isolated experiments, not a curation decision."""
+
+    candidate: IsolatedExtendedCandidate
+    reference: AcceptedReference
+    snapshot: IndexedSnapshot
+
+
+def load_isolated_extended_qualification(
+    path: Path, expected_sha256: str, *, usage: str, limits: Limits
+) -> IsolatedExtendedQualification:
+    """Build an incomplete qualification-only index from verified literal facts.
+
+    The kernel's AcceptedReference is a computational container here, not a
+    claim of curator acceptance. Its unscoped memberships remain taxon=None;
+    unresolved type ledger entries are retained only in candidate bytes.
+    Limits are supplied by the qualification caller, not inferred from the CSV.
+    """
+    candidate = load_isolated_extended_candidate(path, expected_sha256, usage=usage)
+    document = json.loads(candidate.snapshot_bytes)
+    families = []
+    edges = []
+    memberships = []
+    for relation in document["relations"]:
+        provenance = relation["provenance"]
+        for row in provenance["source_records"]:
+            origin = Provenance(
+                origin_group=provenance["source"],
+                source_row=str(row),
+                source_hash=provenance["source_sha256"],
+                decision_ref="unreviewed:" + provenance["rule_version"],
+            )
+            if relation["kind"] == "family":
+                families.append(
+                    FamilyDefinition(relation["family_id"], relation["name"], origin)
+                )
+            elif relation["kind"] == "family_edge":
+                edges.append(
+                    FamilyEdge(
+                        relation["child_family_id"],
+                        relation["parent_family_id"],
+                        origin,
+                    )
+                )
+            elif relation["kind"] == "membership":
+                memberships.append(
+                    Membership(
+                        relation["target_id"],
+                        relation["family_id"],
+                        None,
+                        "target",
+                        None,
+                        origin,
+                    )
+                )
+            else:
+                raise ValueError("unsupported extended candidate relation")
+    catalog = ReferenceCatalog((), tuple(memberships), tuple(edges), (), (), (), limits)
+    reference = AcceptedReference("extended-v1", catalog, tuple(families))
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="isolated-candidate:" + candidate.snapshot_sha256,
+        mapping_version="extended-v1",
+        complete=False,
+        admission_complete=False,
+        catalog=(),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+        reference_catalog=catalog,
+    )
+    snapshot = replace(
+        snapshot, accepted_reference=reference, official_species=frozenset()
+    )
+    return IsolatedExtendedQualification(candidate, reference, snapshot)
+
+
+def load_isolated_extended_candidate(
+    path: Path, expected_sha256: str, *, usage: str
+) -> IsolatedExtendedCandidate:
+    """Verify the EX-007 literal candidate for isolated qualification only.
+
+    This deliberately returns bytes rather than an IndexedSnapshot or a profile:
+    provenance-tracked CSV facts are not curator-approved relations.
+    """
+    if usage != "isolated_qualification":
+        raise ValueError("extended candidate requires isolated_qualification usage")
+    path = path.resolve()
+    profile = checked_document(path, expected_sha256)
+    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2,))
+    if (
+        set(profile)
+        != {
+            "artifact",
+            "schema_version",
+            "data_version",
+            "rule_version",
+            "deterministic",
+            "provenance_tracked",
+            "curator_reviewed",
+            "acceptance",
+            "snapshot",
+            "sources",
+        }
+        or profile.get("data_version") != "extended-v1"
+        or profile.get("rule_version") != "ex-007-csv-literal-v2"
+        or profile.get("deterministic") is not True
+        or profile.get("provenance_tracked") is not True
+        or profile.get("curator_reviewed") is not False
+        or "acceptance" not in profile
+        or profile["acceptance"] is not None
+    ):
+        raise ValueError("unsupported or accepted extended candidate")
+    reference = profile.get("snapshot")
+    if (
+        not isinstance(reference, dict)
+        or set(reference) != {"path", "sha256"}
+        or reference.get("path") != "snapshot.json"
+    ):
+        raise ValueError("invalid extended candidate snapshot reference")
+    snapshot_hash = require_sha256(reference.get("sha256"))
+    snapshot_raw = checked_bytes(path.parent / "snapshot.json", snapshot_hash)
+    sources = profile.get("sources")
+    names = ("_IUPHAR_family.csv", "_IUPHAR_target.csv")
+    if not isinstance(sources, dict) or set(sources) != set(names):
+        raise ValueError("invalid extended candidate source set")
+    raw_sources = {}
+    for name in names:
+        source = sources[name]
+        expected_path = f"../2026.3.1/sources/reviewed/{name}"
+        if (
+            not isinstance(source, dict)
+            or set(source) != {"path", "sha256"}
+            or source.get("path") != expected_path
+        ):
+            raise ValueError("invalid extended candidate source path")
+        source_path = (path.parent / expected_path).resolve()
+        expected_root = (path.parent.parent / "2026.3.1/sources/reviewed").resolve()
+        if source_path.parent != expected_root:
+            raise ValueError("extended candidate source escapes source directory")
+        raw_sources[name] = checked_bytes(
+            source_path, require_sha256(source.get("sha256"))
+        )
+    rebuilt = _rebuild_extended_candidate(raw_sources, sources)
+    if snapshot_raw != rebuilt:
+        raise ValueError("extended candidate differs from deterministic CSV rebuild")
+    return IsolatedExtendedCandidate(
+        snapshot_raw, require_sha256(expected_sha256), snapshot_hash
+    )
+
+
+def _rebuild_extended_candidate(
+    raw_sources: Mapping[str, bytes], sources: Mapping[str, object]
+) -> bytes:
+    """Independently reproduce the explicitly versioned literal CSV projection."""
+    facts: dict[tuple[str, ...], list[int]] = {}
+    ledger: dict[tuple[str, ...], list[int]] = {}
+    headers = {
+        "_IUPHAR_family.csv": (
+            "family_id",
+            "family_name",
+            "family_name_backup",
+            "parent_family_id",
+            "subfamily_id",
+            "target_id",
+            "type",
+            "type_index",
+            "Type_name",
+        ),
+        "_IUPHAR_target.csv": (
+            "ensembl_gene",
+            "entrez_gene",
+            "Type_name",
+            "type_index",
+            "type",
+            "target_name",
+            "target_id",
+            "synonyms",
+            "swissprot",
+            "subunit_id",
+            "name",
+            "HGNC_NAME",
+            "HGNC_ID",
+            "gene_name",
+            "family_name",
+            "family_id",
+        ),
+    }
+
+    def add(kind: str, values: tuple[str, ...], filename: str, row: int) -> None:
+        if all(values):
+            facts.setdefault((kind, *values, filename), []).append(row)
+
+    family, target = "_IUPHAR_family.csv", "_IUPHAR_target.csv"
+    for filename in (family, target):
+        stream = io.StringIO(raw_sources[filename].decode("utf-8-sig"), newline="")
+        reader = csv.DictReader(stream, strict=True)
+        if tuple(reader.fieldnames or ()) != headers[filename]:
+            raise ValueError(f"unexpected CSV headers: {filename}")
+        for number, row in enumerate(reader, 2):
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"invalid CSV record {number}: {filename}")
+            ledger.setdefault(
+                (
+                    filename,
+                    row["target_id"],
+                    row["family_id"],
+                    row["type"],
+                    row["Type_name"],
+                    row["type_index"],
+                ),
+                [],
+            ).append(number)
+            targets = [value.strip() for value in row["target_id"].split("|")]
+            families = [value.strip() for value in row["family_id"].split("|")]
+            if filename == family:
+                family_id = row["family_id"].strip()
+                add("family", (family_id, row["family_name"].strip()), filename, number)
+                for parent in row["parent_family_id"].split("|"):
+                    add("family_edge", (family_id, parent.strip()), filename, number)
+            if len(targets) == 1 or len(families) == 1:
+                for target_id in targets:
+                    for family_id in families:
+                        add("membership", (target_id, family_id), filename, number)
+    fields = {
+        "family": ("family_id", "name"),
+        "family_edge": ("child_family_id", "parent_family_id"),
+        "membership": ("target_id", "family_id"),
+    }
+
+    def provenance(filename: str, rows: list[int]) -> dict[str, object]:
+        source = sources[filename]
+        assert isinstance(source, dict)
+        return {
+            "source": source["path"],
+            "source_sha256": source["sha256"],
+            "source_records": rows,
+            "rule_version": "ex-007-csv-literal-v2",
+            "data_version": "extended-v1",
+        }
+
+    relations = []
+    for key, rows in sorted(facts.items()):
+        kind, *parts, filename = key
+        relation: dict[str, object] = {
+            "kind": kind,
+            **dict(zip(fields[kind], parts, strict=True)),
+        }
+        if kind == "membership":
+            relation.update(taxon=None, entity="target", component=None)
+        relation["provenance"] = provenance(filename, rows)
+        relations.append(relation)
+    type_ledger = [
+        {
+            "target_id": target_id,
+            "family_id": family_id,
+            "type": type_value,
+            "Type_name": type_name,
+            "type_index": type_index,
+            "status": "unresolved",
+            "provenance": provenance(filename, rows),
+        }
+        for (
+            filename,
+            target_id,
+            family_id,
+            type_value,
+            type_name,
+            type_index,
+        ), rows in sorted(ledger.items())
+    ]
+    snapshot = {
+        "artifact": "bioetl_iuphar_extended_candidate_snapshot",
+        "schema_version": 2,
+        "data_version": "extended-v1",
+        "acceptance": None,
+        "deterministic": True,
+        "provenance_tracked": True,
+        "curator_reviewed": False,
+        "source_record_numbering": "one-based CSV record number; header is record 1",
+        "identity_edges": [],
+        "coverage": [],
+        "relations": relations,
+        "type_ledger": type_ledger,
+    }
+    return (
+        json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    ).encode()

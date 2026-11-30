@@ -6,10 +6,15 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .models import Diagnostic, MatchResult
+from .reference_catalog import SearchResult
 
 EXPLICIT = "explicit_target_id"
 UNIPROT = "uniprot_xref"
 HGNC = "hgnc"
+HGNC_NAME = "hgnc_name"
+ENSEMBL_GENE = "ensembl_gene"
+ENTREZ_GENE = "entrez_gene"
+GENE_NAME = "gene_name"
 GENE_ID = "gene_id"
 GENE_SYMBOL = "gene_symbol"
 EXACT_NAME = "exact_name"
@@ -18,6 +23,10 @@ METHOD_ORDER = (
     EXPLICIT,
     UNIPROT,
     HGNC,
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    HGNC_NAME,
+    GENE_NAME,
     GENE_ID,
     GENE_SYMBOL,
     EXACT_NAME,
@@ -40,6 +49,10 @@ class CatalogTarget:
     synonyms: tuple[str, ...]
     hgnc_ids: tuple[str, ...] = ()
     full_names: tuple[str, ...] | None = None
+    hgnc_names: tuple[str, ...] = ()
+    ensembl_gene_ids: tuple[str, ...] = ()
+    entrez_gene_ids: tuple[str, ...] = ()
+    gene_names: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +78,13 @@ class MatchQuery:
     use_synonyms: bool = True
     gene_aliases: tuple[str, ...] = ()
     require_known_species: bool = False
+    extended_policy: bool = False
+    hgnc_names: tuple[str, ...] = ()
+    ensembl_gene_ids: tuple[str, ...] = ()
+    entrez_gene_ids: tuple[str, ...] = ()
+    gene_names: tuple[str, ...] = ()
+    # A result for every supplied typed value, including no-hit and unknown.
+    reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -186,6 +206,21 @@ def _gene_candidates(
             for target in targets
             if query.gene_symbol is not None and target.gene_symbol == query.gene_symbol
         ),
+        *(
+            Candidate(target.target_id, method)
+            for target in targets
+            for method, wanted, recorded in (
+                (
+                    HGNC_NAME,
+                    query.hgnc_names if query.organism == "9606" else (),
+                    target.hgnc_names,
+                ),
+                (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
+                (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
+                (GENE_NAME, query.gene_names, target.gene_names),
+            )
+            if query.extended_policy and set(wanted).intersection(recorded)
+        ),
     )
 
 
@@ -300,6 +335,8 @@ def _decide(
     snapshot_complete: bool,
 ) -> MatchResult:
     """Choose one status from every channel. Catalog order is ignored."""
+    if query.extended_policy:
+        return _extended_decide(query, catalog, candidates, snapshot_complete)
     if query.require_known_species and query.organism is None:
         ids = _ids(candidate.target_id for candidate in candidates)
         return _result(
@@ -378,6 +415,144 @@ def _decide(
             ("ambiguous_match",),
         )
     if not snapshot_complete:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    return _result("not_found", None, (), (), ())
+
+
+def _extended_decide(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Decide only from scoped, non-truncated facts; never infer coverage."""
+    everyone = _ids(candidate.target_id for candidate in candidates)
+    methods = _methods(candidates, set(everyone))
+    if query.organism is None or (query.hgnc_names and query.organism != "9606"):
+        return _result(
+            "insufficient_input", None, everyone, methods, ("insufficient_input",)
+        )
+    if (
+        query.target_id is not None
+        and any(target.target_id == query.target_id for target in catalog)
+        and not _matches_requested_species(query, catalog, query.target_id)
+    ):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    variant_conflict = _variant_species_conflict(query, catalog)
+    if variant_conflict is not None:
+        return variant_conflict
+
+    supplied = (
+        (ENSEMBL_GENE, query.ensembl_gene_ids),
+        (ENTREZ_GENE, query.entrez_gene_ids),
+        (HGNC_NAME, query.hgnc_names),
+        (GENE_NAME, query.gene_names),
+    )
+    results = {
+        (method, value): result for method, value, result in query.reference_results
+    }
+    for method, values in supplied:
+        for value in values:
+            result = results.get((method, value))
+            if (
+                result is None
+                or result.status in {"unknown", "resource_limit"}
+                or any(entry.decision == "unresolved" for entry in result.ledger)
+                or any(
+                    entry.decision == "rejected_with_proof"
+                    and entry.target_id in result.candidates
+                    for entry in result.ledger
+                )
+                or (
+                    result.status == "ambiguous"
+                    and any(entry.decision == "accepted" for entry in result.ledger)
+                )
+                or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
+            ):
+                return _result(
+                    "source_unavailable",
+                    None,
+                    everyone,
+                    methods,
+                    ("source_unavailable",),
+                )
+            # The typed catalog and scoped edge index must describe the same
+            # search. A dangling edge is not a provider identity witness.
+            field = {
+                ENSEMBL_GENE: "ensembl_gene_ids",
+                ENTREZ_GENE: "entrez_gene_ids",
+                HGNC_NAME: "hgnc_names",
+                GENE_NAME: "gene_names",
+            }[method]
+            actual = _ids(
+                t.target_id
+                for t in _species_targets(query, catalog)
+                if value in getattr(t, field)
+            )
+            if set(actual) != set(result.candidates):
+                return _result(
+                    "source_unavailable",
+                    None,
+                    everyone,
+                    methods,
+                    ("source_unavailable",),
+                )
+
+    strong = [
+        (method, _ids_of(candidates, method))
+        for method in (EXPLICIT, UNIPROT, HGNC, ENSEMBL_GENE, ENTREZ_GENE)
+    ]
+    strong = [(method, ids) for method, ids in strong if ids]
+    conflict = _identity_conflict(strong)
+    if conflict is not None:
+        return conflict
+    if strong:
+        shared = set.intersection(*(set(ids) for _, ids in strong))
+        if len(shared) == 1:
+            target = next(iter(shared))
+            symbol = set(_ids_of(candidates, HGNC_NAME, GENE_SYMBOL))
+            codes = ("symbol_conflict",) if symbol and target not in symbol else ()
+            return _result(
+                "matched", target, _ids(shared), _methods(candidates, shared), codes
+            )
+        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+
+    # Text may only establish identity when each independently observed text
+    # channel agrees and the applicable search is known complete.
+    text = [
+        (method, set(_ids_of(candidates, method)))
+        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL, EXACT_SYNONYM)
+    ]
+    nonempty = [(method, ids) for method, ids in text if ids]
+    if nonempty:
+        all_ids = set.union(*(ids for _, ids in nonempty))
+        if len(all_ids) != 1:
+            return _result(
+                "ambiguous", None, _ids(all_ids), methods, ("ambiguous_match",)
+            )
+        if any(
+            method in {EXACT_NAME, GENE_SYMBOL, EXACT_SYNONYM} for method, _ in nonempty
+        ):
+            return _result(
+                "source_unavailable", None, everyone, methods, ("source_unavailable",)
+            )
+        target = next(iter(all_ids))
+        return _result("matched", target, (target,), _methods(candidates, {target}), ())
+    if not snapshot_complete:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    if not any(values for _, values in supplied) or any(
+        (
+            query.target_id,
+            query.uniprot_ids,
+            query.hgnc_ids,
+            query.gene_id,
+            query.gene_symbol,
+            query.name,
+            query.synonyms,
+        )
+    ):
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
 

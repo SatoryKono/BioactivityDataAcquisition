@@ -1,0 +1,150 @@
+from dataclasses import replace
+
+import pytest
+
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+    FamilyIdentifierAlias,
+    resolve_reference_annotations,
+    validate_reference_projection,
+)
+from iuphar_target_class.reference_catalog import (
+    FamilyEdge,
+    Limits,
+    Membership,
+    Provenance,
+    ReferenceCatalog,
+    TypeAssertion,
+)
+
+P = Provenance("source", "row", "hash", "accepted")
+
+
+def reference(memberships=(), graph=(), types=(), families=()):
+    catalog = ReferenceCatalog((), memberships, graph, types, (), (), Limits(100, 10))
+    return AcceptedReference("v1", catalog, families)
+
+
+def resolve(ref, *ids):
+    return resolve_reference_annotations(ids, ref, taxon="human", entity="target")
+
+
+def test_chain_consensus_and_validator():
+    memberships = (
+        Membership("a", "1", "human", "target", None, P),
+        Membership("a", "2", "human", "target", None, P),
+        Membership("b", "2", "human", "target", None, P),
+    )
+    ref = reference(
+        memberships,
+        (FamilyEdge("2", "1", P),),
+        (
+            TypeAssertion("a", "Transferase", "3-02", "human", "target", None, P),
+            TypeAssertion("b", "Transferase", "3-02", "human", "target", None, P),
+        ),
+        (FamilyDefinition("1", "parent", P), FamilyDefinition("2", "child", P)),
+    )
+    result = resolve(ref, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_type_name) == ("2", "Transferase")
+    validate_reference_projection(result, ref)
+    for bad in (
+        replace(result, iuphar_family_name="fabricated"),
+        replace(result, iuphar_type_index=None),
+        replace(result, dictionary_version="other"),
+        replace(result, provenance=()),
+    ):
+        with pytest.raises(ValueError):
+            validate_reference_projection(bad, ref)
+    assert resolve(ref, "a", "unknown").iuphar_family_id is None
+    assert resolve(ref, "a", "unknown").iuphar_type_name is None
+
+
+def test_incomparable_and_graph_defects_fail_closed():
+    families = (FamilyDefinition("1", "one", P), FamilyDefinition("2", "two", P))
+    members = tuple(Membership("a", x, "human", "target", None, P) for x in ("1", "2"))
+    assert resolve(reference(members, families=families), "a").iuphar_family_id is None
+    for graph in (
+        (FamilyEdge("1", "missing", P),),
+        (FamilyEdge("1", "2", P), FamilyEdge("2", "1", P)),
+    ):
+        assert (
+            resolve(reference(members, graph, families=families), "a").status
+            == "invalid_graph"
+        )
+
+
+def test_scope_and_nonunique_type_index():
+    types = (
+        TypeAssertion("a", "first", "3-02", "human", "target", None, P),
+        TypeAssertion("a", "second", "3-02", "human", "target", None, P),
+    )
+    assert resolve(reference(types=types), "a").iuphar_type_name is None
+    assert resolve(reference(types=types[:1]), "b").iuphar_type_name is None
+
+
+def test_synthetic_key_is_not_published_as_official_family_id():
+    ref = reference(
+        (Membership("a", "local:1", "human", "target", None, P),),
+        families=(FamilyDefinition("local:1", "local family", P),),
+    )
+    result = resolve(ref, "a")
+    assert result.iuphar_family_id is None
+    assert result.iuphar_family_name is None
+    validate_reference_projection(result, ref)
+
+
+def test_target_type_survives_unrelated_family_graph_defect():
+    ref = reference(
+        graph=(FamilyEdge("1", "missing", P),),
+        types=(TypeAssertion("a", "Transferase", "3-02", "human", "target", None, P),),
+        families=(FamilyDefinition("1", "family", P),),
+    )
+    result = resolve(ref, "a")
+    assert result.status == "invalid_graph"
+    assert result.iuphar_family_id is None
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (
+        "Transferase",
+        "3-02",
+    )
+    validate_reference_projection(result, ref)
+
+
+def test_family_ids_are_not_implicitly_normalized_or_inferred():
+    ref = reference(
+        (Membership("a", "104", "human", "target", None, P),),
+        families=(FamilyDefinition("0104", "Isomerase", P),),
+    )
+    assert resolve(ref, "a").iuphar_family_id is None
+
+
+def test_family_identifier_alias_requires_explicit_provenance():
+    ref = reference(
+        (Membership("a", "104", "human", "target", None, P),),
+        families=(FamilyDefinition("0104", "Isomerase", P),),
+    )
+    normalization = Provenance("normalizer", "rule-104", "hash", "approved")
+    ref = replace(
+        ref,
+        family_aliases=(FamilyIdentifierAlias("104", "0104", normalization),),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("0104", "Isomerase")
+    assert normalization in result.provenance
+    validate_reference_projection(result, ref)
+    assert resolve(replace(ref, family_aliases=()), "a").iuphar_family_id is None
+
+
+def test_type_pair_is_target_specific_even_if_index_is_shared():
+    ref = reference(
+        types=(
+            TypeAssertion("2435", "Transferase", "3-02", "human", "target", None, P),
+            TypeAssertion("other", "Isomerase", "3-02", "human", "target", None, P),
+        ),
+    )
+    result = resolve(ref, "2435")
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (
+        "Transferase",
+        "3-02",
+    )
+    validate_reference_projection(result, ref)

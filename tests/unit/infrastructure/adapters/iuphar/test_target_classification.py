@@ -219,6 +219,27 @@ def test_valid_reference_receipt_admits_enrich_contract_fixture(tmp_path):
     assert profile.snapshot.completeness.publishable
 
 
+def test_unaccepted_source_verified_candidate_is_shadow_only(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "candidate")
+    profile = load_profile(
+        root / "profile.json", bundle.profile_sha256, require_acceptance=False
+    )
+    assert profile.acceptance_sha256 is None
+    with pytest.raises(
+        ValueError, match="requires executed IUPHAR reference acceptance"
+    ):
+        load_profile(root / "profile.json", bundle.profile_sha256)
+
+
+def test_future_snapshot_schema_does_not_fall_back_to_legacy_loader(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "candidate")
+    document = json.loads((root / "snapshot.json").read_bytes())
+    document["schema_version"] = 3
+    reference = _write(root, "future-snapshot.json", document)
+    with pytest.raises(ValueError, match="unsupported IUPHAR artifact schema"):
+        load_snapshot_manifest(root / reference["path"], reference["sha256"])
+
+
 @pytest.mark.parametrize(
     "field",
     [
