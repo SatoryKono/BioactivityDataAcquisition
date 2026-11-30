@@ -78,6 +78,28 @@ def test_show_command_requires_pipeline_or_workflow() -> None:
     assert result.exit_code != 0
 
 
+@pytest.mark.parametrize(
+    ("command", "selectors"),
+    [
+        ("show", ["--workflow", "refresh"]),
+        ("show", ["--workflow-run-id", "w1"]),
+        ("show", ["--workflow", "refresh", "--workflow-run-id", "w1"]),
+        ("list", ["--workflow", "refresh"]),
+    ],
+)
+def test_report_rejects_mixed_pipeline_workflow_selectors(
+    command: str, selectors: list[str]
+) -> None:
+    result = CliRunner().invoke(
+        _as_command(report), [command, "--pipeline", "chembl_assay", *selectors]
+    )
+
+    assert result.exit_code == 2
+    assert "--pipeline" in result.output
+    for selector in selectors[::2]:
+        assert selector in result.output
+
+
 def test_show_pipeline_report_json(tmp_path: Path) -> None:
     payload: dict[str, object] = {
         "pipeline": "chembl_assay",

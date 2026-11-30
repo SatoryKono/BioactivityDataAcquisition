@@ -1186,6 +1186,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "scripts/ops/observability/grafana/capture_table_pages.cjs",
             "scripts/ops/observability/grafana/capture_tall_panel.cjs",
             "scripts/ops/observability/grafana/native_browser_zoom.cjs",
+            "scripts/ops/observability/grafana/probe_ellipsis.cjs",
             "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs",
         ),
         (
@@ -1408,6 +1409,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_pr13485_iuphar_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_issue13547_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
