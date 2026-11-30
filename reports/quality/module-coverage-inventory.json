@@ -1,7 +1,5 @@
 {
-  "additive_coverage_xml_path": "reports/quality/pr13589-new-modules-coverage.xml",
-  "additive_coverage_xml_sha256": "0536178b7f852595043d5b577d7f158d9d206b6be81e3566af37feb6578d5d92",
-  "additive_measured_module_count": 2,
+  "additive_coverage_xml_path": "reports/coverage/coverage.xml",
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "e91ac60f5fbd43db94af3916ed6708f84c7f101af68f794440a84860a1a9eb72",
