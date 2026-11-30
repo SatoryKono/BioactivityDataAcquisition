@@ -65,7 +65,7 @@ def _normalize_rate_limit(
             raise ValueError(
                 "Conflicting rate_limit.authenticated and with_api_key values"
             )
-    elif isinstance(rl.get("authenticated"), dict):
+    elif "authenticated" in rl:
         rl["with_api_key"] = rl["authenticated"]
     rl.pop("authenticated", None)
     source["rate_limit"] = rl
