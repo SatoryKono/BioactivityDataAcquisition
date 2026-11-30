@@ -160,7 +160,9 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
         elif panel is not summary and uid == "bioetl-overview-v2":
             assert "status_display" in fields
         else:
-            assert "verdict" in fields
+            # DQ/Incident Overall verdict projects status_display (F-03), not
+            # canonical verdict, so TIMEOUT/QUEUE stay distinct from SOURCE ERROR.
+            assert "status_display" in fields
         assert (
             "run_reason"
             if panel is summary and uid == "bioetl-overview-v2"

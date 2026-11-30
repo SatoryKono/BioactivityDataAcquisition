@@ -13318,7 +13318,7 @@
       "description": "SELECTED RUN · Canonical stage table is DQ panel 9460 (rev7 §2.4).",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 68,
         "w": 12,
         "h": 3
       },
@@ -13335,7 +13335,7 @@
       "description": "SELECTED RUN · Canonical identity is Overview 9300 (rev7 §2.4).",
       "gridPos": {
         "x": 12,
-        "y": 63,
+        "y": 68,
         "w": 12,
         "h": 3
       },

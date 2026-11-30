@@ -2683,9 +2683,6 @@
               }
             }
           ]
-        },
-        "reduceOptions": {
-          "fields": "/^check_result_display$/"
         }
       },
       "fieldConfig": {
@@ -2830,19 +2827,20 @@
           }
         },
         {
+          "id": "limit",
+          "options": {
+            "limitField": 1
+          }
+        },
+        {
           "id": "filterFieldsByName",
           "options": {
             "include": {
               "names": [
-                "check_result_display"
+                "check_result_display",
+                "provider_check_note"
               ]
             }
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 1
           }
         }
       ],
@@ -3458,23 +3456,23 @@
                 },
                 "SELECT RUN": {
                   "text": "SELECT RUN",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO RUNS": {
                   "text": "NO RUNS",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO DATA": {
                   "text": "NO DATA",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "NO RECORDS": {
                   "text": "NO RECORDS",
-                  "color": "gray"
+                  "color": "text"
                 },
                 "N/A": {
                   "text": "N/A",
-                  "color": "gray"
+                  "color": "text"
                 }
               }
             }
