@@ -45,7 +45,7 @@ def _text(value: object, label: str) -> str:
 def _probability(value: object, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{label} must be a finite number")
-    if not 0 < value < 1:
+    if not (value > 0 and value < 1):
         raise ValueError(f"{label} must be between 0 and 1, exclusive")
     return float(value)
 

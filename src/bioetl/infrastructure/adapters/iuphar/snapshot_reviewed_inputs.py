@@ -84,15 +84,19 @@ def parse_draft_observations(
             or row["decision"] != "unresolved"
         ):
             raise ValueError("invalid draft observation")
-        if (name, number) in seen:
-            raise ValueError("duplicate draft source record")
-        seen.add((name, number))
+        _record_draft_source(seen, name, number)
         if (
             row["source_sha256"] != parsed[name].sha256
             or row["record_sha256"] != parsed[name].records[number - 1].sha256
         ):
             raise ValueError("draft observation digest mismatch")
     return ReferenceCatalog((), (), (), (), (), (), limits)
+
+
+def _record_draft_source(seen: set[tuple[str, int]], name: str, number: int) -> None:
+    if (name, number) in seen:
+        raise ValueError("duplicate draft source record")
+    seen.add((name, number))
 
 
 def _valid_draft_rules(rules: object) -> bool:
