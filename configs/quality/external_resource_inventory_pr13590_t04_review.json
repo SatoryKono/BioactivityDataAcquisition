@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ff6a0999cda7272bb33842f6692b67cb76f86c27",
+  "source_ref": "7510d55c719aee0447a3275c1fb4231a96cd1862",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selected_run_unavailable.py": "T-04 / F-03 moves operator SOURCE TIMEOUT/QUEUE/ERROR helpers into _selected_run_source_ui and keeps unavailable_status as pure payload shaping. Existing catalog/manifest ports and caller-owned lifetimes are unchanged; no new external resource acquisition.",
+    "src/bioetl/interfaces/http/_selected_run_presentation.py": "T-04 / F-03 + Codex P2: status_display on saved QUERY ERROR and replay_readiness projection (deadline_exceeded\u2192SOURCE TIMEOUT, capacity_exhausted/shutting_down\u2192SOURCE QUEUE). Canonical verdict unchanged. No resource acquisition or ownership change.",
+    "src/bioetl/interfaces/http/_selected_run_source_ui.py": "T-04 / F-03 pure mapping helpers for operator source UI labels and HTTP disposition integers. No I/O, clients, tasks, or cleanup obligations."
+  },
+  "expression_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "segment_updates": {},
+  "reference_moves": []
+}

@@ -12,11 +12,38 @@ from bioetl.domain.run_reports.selected_status import (
 )
 from bioetl.domain.run_reports.stage_diagnostics import project_stage_diagnostics
 from bioetl.interfaces.http._selected_run_report_assessment import _saved_trust
+from bioetl.interfaces.http._selected_run_source_ui import (
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+    source_ui_status,
+)
 
 _CONTROL_PLANE = "Control Plane"
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = "NO RUNS"
+_QUERY_ERROR = "QUERY ERROR"
 _RUN_EXPLORER_SELECT_PATH = "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-"
+
+
+def _saved_status_display(row: Mapping[str, object]) -> str:
+    """Prefer payload status_display; else map saved QUERY ERROR by reason (F-03).
+
+    ``deadline_exceeded`` → SOURCE TIMEOUT; ``capacity_exhausted`` /
+    ``shutting_down`` → SOURCE QUEUE; otherwise keep ``verdict``. Does not
+    touch the live unavailable path (ForensicEndpointUnavailable).
+    """
+    existing = row.get("status_display")
+    if existing is not None and str(existing) != "":
+        return str(existing)
+    verdict = str(row.get("verdict", ""))
+    if verdict != _QUERY_ERROR:
+        return verdict
+    reason = str(row.get("reason", ""))
+    if reason == "deadline_exceeded":
+        return SOURCE_TIMEOUT
+    if reason in {"capacity_exhausted", "shutting_down"}:
+        return SOURCE_QUEUE
+    return verdict
 
 
 def presentation_rows(
@@ -110,6 +137,12 @@ def _readiness_fields(projection: Mapping[str, object]) -> dict[str, object]:
         else "Open replay checks for the assessment basis"
     )
     checks = projection.get("checks")
+    reason = ""
+    if isinstance(checks, list) and checks and isinstance(checks[0], Mapping):
+        reason = str(checks[0].get("reason", ""))
+    # F-03: card 9422 reads status_display so TIMEOUT/QUEUE are reachable;
+    # canonical verdict stays QUERY ERROR / READY / …
+    row["status_display"] = source_ui_status(str(row.get("verdict", "")), reason)
     return {
         "replay_readiness": [row],
         "replay_checks": checks if isinstance(checks, list) else [],
@@ -164,10 +197,17 @@ def present_saved_status(
             **row,
             "run_verdict": summary["verdict"],
             "display_verdict": row["verdict"],
+            "status_display": _saved_status_display(row),
             "reason_display": display_reason(str(row.get("reason", ""))),
         }
         for row in domain_rows
     ]
+    summary_display = _saved_status_display(summary)
+    summary = {
+        **summary,
+        "status_display": summary_display,
+        "display_verdict": summary_display,
+    }
     trust = _saved_trust(report, summary, rows)
     for row in rows:
         if row["domain"] == _CONTROL_PLANE:
