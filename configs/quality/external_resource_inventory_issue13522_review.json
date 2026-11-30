@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
   "catalog_ref": "205c564a850e8d8e39112b741216d34c25b8409c",
-  "source_ref": "37db9c3251c0782bd22d75f9cde562f68689429d",
+  "source_ref": "6c93b53aec4db80c60effe89c8194f31a3d024c3",
   "source_reviews": {
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Select V33 entity and normalization; no resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Select V33 schema and normalization identities; no resource acquisition.",
+    "src/bioetl/composition/bootstrap/cli/lock.py": "Apply existing admission guards to V33 transforms and writers; no resource acquisition.",
     "src/bioetl/composition/bootstrap/cli/noop.py": "Protect V33 reference cohorts from bounded destructive upstream writes; no resource acquisition.",
     "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Select the V33 normalization profile; existing component lifetimes are unchanged.",
     "src/bioetl/domain/config/target_classification.py": "Permit explicit V33 physical contract; no resource acquisition.",
