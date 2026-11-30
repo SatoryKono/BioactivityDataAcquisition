@@ -18,10 +18,10 @@ def apply_overview_identity(payload: dict) -> None:
     panels = payload["panels"]
     panels[:] = [panel for panel in panels if panel.get("id") not in {9301, 9399, 9390}]
     by_id = {panel["id"]: panel for panel in panels}
-    by_id[9002]["gridPos"].update(x=0, y=5, w=15, h=8)
-    by_id[9603]["gridPos"].update(x=15, y=5, w=9, h=5)
+    by_id[9002]["gridPos"].update(x=0, y=6, w=15, h=7)
+    by_id[9603]["gridPos"].update(x=15, y=6, w=9, h=5)
     identity = next(p for p in panels if p.get("id") == 9300)
-    identity["gridPos"].update(x=15, y=10, w=9, h=8)
+    identity["gridPos"].update(x=15, y=11, w=9, h=7)
     for pid in (9002, 9603):
         by_id[pid]["options"]["cellHeight"] = "sm"
     # Preserve the shipped 200% CSS budget and leave Reason flexible.
@@ -703,17 +703,9 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
-    from scripts.ops.observability.grafana._overview_global_alerts import (
-        OVERVIEW_ALERT_SUBTITLE_ID,
-    )
-
-    # F-05: subtitle band (id=1001) sits under the nav bus; reclaim one row from
-    # the identity/domain tables so first-window max(y+h) stays ≤18.
-    if OVERVIEW_ALERT_SUBTITLE_ID in panels:
-        panels[OVERVIEW_ALERT_SUBTITLE_ID]["gridPos"].update(x=0, y=2, w=24, h=1)
-        card_y, mid_y, table_y, table_h = 3, 6, 11, 7
-    else:
-        card_y, mid_y, table_y, table_h = 2, 5, 10, 8
+    # F-05/F-07: subtitle in nav-bus chrome needs nav h=3 (chip wrap + note).
+    # Cards start at y=3; domains keep F-30 h∈[7,8] with table_h=7, max(y+h)≤18.
+    card_y, mid_y, table_y, table_h = 3, 6, 11, 7
     if 9604 in panels:
         panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
     panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=5)
