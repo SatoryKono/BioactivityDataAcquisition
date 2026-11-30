@@ -34,9 +34,13 @@ The response separates `execution_state`, `checks_verdict`,
 `verdict` or machine `reason`. Source failures use `reason` values
 `deadline_exceeded` / `capacity_exhausted` (queue → intended HTTP 503) while
 the endpoint still answers HTTP 200 with that machine reason in the payload
-until Grafana Infinity panels migrate. A known cached verdict is served with
-`status_cache` freshness marking; without an assessment basis the verdict is
-`UNKNOWN` (or `QUERY ERROR` for a failed read).
+until Grafana Infinity panels migrate. Presentation fields `status_display` /
+`display_verdict` map those reasons to distinct UI labels: `SOURCE TIMEOUT`
+(deadline), `SOURCE QUEUE` (capacity/queue), `SOURCE ERROR` (other source
+failure). A known cached verdict is served with `status_cache` freshness
+marking and keeps its saved OK/WARN/ERROR/INCOMPLETE label; without an
+assessment basis the verdict is `UNKNOWN` (or `QUERY ERROR` for a failed
+read).
 Replay readiness is NOT EVALUATED by this endpoint. CURRENT panels continue
 using their existing 15-minute freshness checks. A historical OK is never a
 current replay authorization.

@@ -161,7 +161,8 @@ def test_replay_status_panels_resolve_donor_and_explain_empty_values() -> None:
         assert target is not None
         assert target["url"].startswith("/ops/observability/selected-run-status?")
         assert panel["fieldConfig"]["defaults"]["noValue"] == (
-            "SELECT RUN if no Run ID is selected. Source unavailable if the request failed."
+            "SELECT RUN if no Run ID is selected. "
+            "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
         )
 
 

@@ -419,17 +419,17 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is selected; Source unavailable means backend unavailable or request failure. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+      "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is selected. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "options": {
         "reduceOptions": {
-          "values": true,
+          "values": false,
           "calcs": [
             "lastNotNull"
           ],
-          "fields": "/^verdict$/"
+          "fields": "status_display"
         },
         "orientation": "horizontal",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
@@ -441,7 +441,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "noValue": "SELECT RUN if no Run ID is selected. Source unavailable if the request failed.",
+          "noValue": "SELECT RUN if no Run ID is selected. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "mappings": [
             {
               "type": "value",
@@ -467,7 +467,7 @@
                   "color": "#555555"
                 },
                 "QUERY ERROR": {
-                  "text": "Source unavailable",
+                  "text": "SOURCE ERROR",
                   "color": "red"
                 },
                 "UNKNOWN": {
@@ -477,6 +477,22 @@
                 "INCOMPLETE": {
                   "text": "INCOMPLETE",
                   "color": "#555555"
+                },
+                "SOURCE TIMEOUT": {
+                  "text": "SOURCE TIMEOUT",
+                  "color": "orange"
+                },
+                "SOURCE QUEUE": {
+                  "text": "SOURCE QUEUE",
+                  "color": "orange"
+                },
+                "SOURCE ERROR": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
+                "Source unavailable": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
                 },
                 "NO RUNS": {
                   "text": "NO RUNS",
@@ -508,7 +524,32 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status_display"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "${__data.fields.explanation}"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "verdict"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -545,7 +586,9 @@
           "options": {
             "include": {
               "names": [
-                "verdict"
+                "status_display",
+                "verdict",
+                "explanation"
               ]
             }
           }
@@ -646,7 +689,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "SELECT RUN if no Run ID is selected. Source unavailable if the request failed.",
+          "noValue": "SELECT RUN if no Run ID is selected. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "custom": {
             "align": "left",
             "inspect": true,
@@ -870,7 +913,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · processing_status is the saved ETL outcome. trust_status is the historical Trust assessment and does not authorize replay. Reason count is the number of saved remarks. Assessed at is when that assessment was recorded. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+      "description": "SELECTED RUN · processing_status is the saved ETL outcome. trust_status is the historical Trust assessment and does not authorize replay. Reason count is the number of saved remarks. Assessed at is when that assessment was recorded. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1203,7 +1246,7 @@
                 "value": [
                   {
                     "title": "View trust reasons",
-                    "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9414&${__url_time_range}",
+                    "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
                     "includeVars": false,
                     "targetBlank": false
                   }
@@ -1365,7 +1408,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "bioetl-ops-http"
           },
-          "description": "SELECTED RUN · Manifest parse, structure, schema version, and contract compatibility for this Run ID. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR.  Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+          "description": "SELECTED RUN · Manifest parse, structure, schema version, and contract compatibility for this Run ID. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR.  Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1437,15 +1480,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -1475,6 +1518,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -1499,15 +1570,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -1537,6 +1608,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -1767,15 +1866,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -1805,6 +1904,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -1852,15 +1979,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -1890,6 +2017,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -2198,15 +2353,15 @@
                             "text": "Run not found"
                           },
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -2236,6 +2391,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -2469,15 +2652,15 @@
                             "text": "Run not found"
                           },
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -2507,6 +2690,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -2728,7 +2939,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "bioetl-ops-http"
           },
-          "description": "SELECTED RUN · Checkpoint parse, schema, checksum, and required identity anchors for this Run ID. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR.  Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+          "description": "SELECTED RUN · Checkpoint parse, schema, checksum, and required identity anchors for this Run ID. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR.  Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2800,15 +3011,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -2838,6 +3049,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -2862,15 +3101,15 @@
                         "type": "value",
                         "options": {
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "retention_plan_read_error": {
@@ -2900,6 +3139,34 @@
                           "checkpoint_scope_manifest_parse_error": {
                             "text": "UNAVAILABLE — checkpoint scope parse error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -3031,7 +3298,7 @@
             "type": "yesoreyeram-infinity-datasource",
             "uid": "bioetl-ops-http"
           },
-          "description": "SELECTED RUN · This run's runtime anchors compared with its checkpoint. MISMATCH is critical. MISSING or PARTIAL is a warning. No row is not a pass. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR. A blank grid is not used: N/A means no Run ID is selected, NO RECORDS means this run recorded no checkpoint anchors, NO DATA means the comparison payload is missing or the request timed out. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+          "description": "SELECTED RUN · This run's runtime anchors compared with its checkpoint. MISMATCH is critical. MISSING or PARTIAL is a warning. No row is not a pass. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is QUERY ERROR. A blank grid is not used: N/A means no Run ID is selected, NO RECORDS means this run recorded no checkpoint anchors, NO DATA means the comparison payload is missing or the request timed out. Exact Run ID selects evidence; the Workflow filter only narrows the run catalog. Catalog freshness does not establish evidence freshness. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3412,11 +3679,11 @@
                         "type": "value",
                         "options": {
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "checkpoint_parse_error": {
@@ -3428,8 +3695,8 @@
                             "color": "text"
                           },
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "lineage_source_read_error": {
                             "text": "UNAVAILABLE — lineage source read error",
@@ -3450,6 +3717,34 @@
                           "trust_evidence_read_error": {
                             "text": "UNAVAILABLE — trust evidence read error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
@@ -3470,11 +3765,11 @@
                         "type": "value",
                         "options": {
                           "capacity_exhausted": {
-                            "text": "QUERY ERROR — capacity exhausted",
-                            "color": "red"
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
                           },
                           "catalog_unavailable": {
-                            "text": "QUERY ERROR — catalog unavailable",
+                            "text": "SOURCE ERROR",
                             "color": "red"
                           },
                           "checkpoint_parse_error": {
@@ -3486,8 +3781,8 @@
                             "color": "text"
                           },
                           "deadline_exceeded": {
-                            "text": "QUERY ERROR — deadline exceeded",
-                            "color": "red"
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
                           },
                           "lineage_source_read_error": {
                             "text": "UNAVAILABLE — lineage source read error",
@@ -3508,6 +3803,34 @@
                           "trust_evidence_read_error": {
                             "text": "UNAVAILABLE — trust evidence read error",
                             "color": "text"
+                          },
+                          "shutting_down": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "request_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "evidence_read_failed": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "QUERY ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
+                          },
+                          "SOURCE TIMEOUT": {
+                            "text": "SOURCE TIMEOUT",
+                            "color": "orange"
+                          },
+                          "SOURCE QUEUE": {
+                            "text": "SOURCE QUEUE",
+                            "color": "orange"
+                          },
+                          "SOURCE ERROR": {
+                            "text": "SOURCE ERROR",
+                            "color": "red"
                           }
                         }
                       }
