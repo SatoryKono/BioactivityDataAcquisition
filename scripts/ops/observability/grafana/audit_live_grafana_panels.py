@@ -1914,7 +1914,9 @@ def _classify_source_unavailability(
     availability = str(payload.get("evidence_availability") or "")
     if payload.get("contract") == "forensic_endpoint_error_v1":
         classification = (
-            reason if reason in _SOURCE_UNAVAILABLE_REASONS else "endpoint_execution_error"
+            reason
+            if reason in _SOURCE_UNAVAILABLE_REASONS
+            else "endpoint_execution_error"
         )
         return (
             "error",
@@ -1933,7 +1935,9 @@ def _classify_source_unavailability(
         for key in ("verdict", "run_verdict", "replay_readiness_now")
     ):
         classification = (
-            reason if reason in _SOURCE_UNAVAILABLE_REASONS else "endpoint_execution_error"
+            reason
+            if reason in _SOURCE_UNAVAILABLE_REASONS
+            else "endpoint_execution_error"
         )
         return (
             "error",

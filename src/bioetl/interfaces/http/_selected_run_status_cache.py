@@ -229,10 +229,7 @@ class SelectedRunStatusCache:
                 # Keep last good snapshot; do not promote error frames to fresh.
                 reason = _payload_reason(payload) or "QUERY_ERROR"
                 entry.error = reason
-                if (
-                    _is_transient_source_failure(payload)
-                    and entry.payload is not None
-                ):
+                if _is_transient_source_failure(payload) and entry.payload is not None:
                     # Temporary source failure: serve known verdict (F-02).
                     return deepcopy(entry.payload)
                 # Integrity / confirmed assessment errors reach the caller;
