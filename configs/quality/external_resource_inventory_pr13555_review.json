@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "14fe78b2e850c1e574a61749c3ce9158514f14aa",
+  "source_ref": "53ddbf42af7099f30c59c2cd778d0871269eac60",
+  "source_reviews": {
+    "src/bioetl/interfaces/cli/commands/domains/run/command_entrypoint.py": "Reviewed Click UUID option validation; no resource acquisition or lifecycle change.",
+    "src/bioetl/interfaces/cli/commands/domains/run/command_policy.py": "Reviewed UUID typing and conversion at the application boundary; no resource acquisition or lifecycle change.",
+    "src/bioetl/interfaces/cli/commands/run.py": "Reviewed Click UUID extraction; no resource acquisition or lifecycle change.",
+    "src/bioetl/interfaces/cli/commands/run_manifest.py": "Reviewed help text change; existing manifest service acquisitions and cleanup are unchanged.",
+    "src/bioetl/interfaces/cli/commands/workflow.py": "Reviewed Click choices and enum import; existing workflow service acquisitions and cleanup are unchanged."
+  }
+}
