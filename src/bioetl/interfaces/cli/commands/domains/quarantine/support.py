@@ -76,6 +76,8 @@ class _QuarantineService(Protocol):
 
     def purge(self, *, pipeline: str, older_than_days: int) -> int: ...
 
+    def preview_purge(self, *, pipeline: str, older_than_days: int) -> int: ...
+
     def update_status(
         self,
         payload_hash: str,
@@ -327,22 +329,19 @@ def _purge_quarantine(
     """Purge old quarantine records or preview the purge."""
     context = _QuarantineCommandContext(pipeline=pipeline)
     if dry_run:
-
-        async def _get_stats() -> JsonDict:
-            return await service.get_stats(pipeline)
-
-        stats = context.run_async(
-            _get_stats(),
+        count = context.run_sync(
+            lambda: service.preview_purge(
+                pipeline=pipeline, older_than_days=older_than_days
+            ),
             reason_prefix="CLI_QUARANTINE_PURGE_PREVIEW",
             domain_error_title="Failed to preview quarantine purge with domain error",
             unexpected_error_title="Unexpected error during quarantine purge preview",
         )
-        if stats is None:
+        if count is None:
             return
-        total = stats.get("total_count", 0)
         for line in build_purge_preview_lines(
             older_than_days=older_than_days,
-            total_count=total,
+            total_count=count,
         ):
             click.echo(line)
         return

@@ -19,6 +19,18 @@ __all__ = ["QuarantineServiceReplayPurgeSyncMixin"]
 class QuarantineServiceReplayPurgeSyncMixin:
     """Sync replay and purge quarantine flows."""
 
+    def preview_purge(
+        self: _QuarantineSyncHost, pipeline: str, older_than_days: int = 30
+    ) -> int:
+        """Count the records the purge would delete without changing the store."""
+        now, _ = self._capture_operator_timing_anchor()
+        return self.quarantine_port.purge(
+            pipeline=pipeline,
+            older_than_days=older_than_days,
+            now=now,
+            dry_run=True,
+        )
+
     def replay(
         self: _QuarantineSyncHost,
         pipeline: str,
