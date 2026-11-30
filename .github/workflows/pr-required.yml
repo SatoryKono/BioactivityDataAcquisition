@@ -324,7 +324,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     needs: classify-changes
-    if: needs['classify-changes'].outputs['lint-arch'] == 'required' && github.event_name == 'pull_request'
+    if: needs['classify-changes'].outputs['lint-arch'] == 'required'
     permissions:
       contents: read
       pull-requests: read
