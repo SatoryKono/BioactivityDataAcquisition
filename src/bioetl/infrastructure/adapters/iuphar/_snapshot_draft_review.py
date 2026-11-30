@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from iuphar_target_class.reference_catalog import Limits, ReferenceCatalog
 
 from ._manifest import header, object_document, sha256
-from .supplemental_csv import parse_supplemental_csv
+from .supplemental_csv import SupplementalCsv, parse_supplemental_csv
 
 _SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
 
@@ -21,7 +21,9 @@ def _valid_draft_rules(rules: object) -> bool:
 
 
 def _validate_row(
-    row: dict[str, object], parsed: dict, seen: set[tuple[str, int]]
+    row: dict[str, object],
+    parsed: Mapping[str, SupplementalCsv],
+    seen: set[tuple[str, int]],
 ) -> None:
     if set(row) != {
         "decision",
