@@ -89,8 +89,11 @@ from .policy import (
 )
 from .reference_annotations import (
     AcceptedReference,
+    ExactScopeReference,
     ReferenceProjection,
     resolve_reference_annotations,
+    resolve_reference_projection,
+    validate_exact_scope_projection,
     validate_reference_projection,
 )
 from .reference_catalog import ReferenceCatalog, Scope, SearchResult
@@ -697,15 +700,37 @@ def _reviewed_anchor_evidence(
     )
 
 
+def _validate_target_reference(
+    row: ValidatedInput,
+    snapshot: IndexedSnapshot,
+    extended_reference: ExactScopeReference | None,
+    require_extended_reference: bool,
+) -> None:
+    if row.provenance.snapshot_id != snapshot.snapshot_id:
+        raise ValueError("row provenance does not match snapshot")
+    if (
+        require_extended_reference or row.provenance.schema_version == "3.3.0"
+    ) and extended_reference is None:
+        raise ValueError("extended reference is required")
+    if (
+        extended_reference is not None
+        and extended_reference.snapshot_id != snapshot.snapshot_id
+    ):
+        raise ValueError("extended reference snapshot does not match")
+
+
 def classify_target(
     row: ValidatedInput,
     *,
     snapshot: IndexedSnapshot,
     run_id: str,
+    extended_reference: ExactScopeReference | None = None,
+    require_extended_reference: bool = False,
 ) -> RowResult:
     """Orchestrate one normalized row without turning component errors into absence."""
-    if row.provenance.snapshot_id != snapshot.snapshot_id:
-        raise ValueError("row provenance does not match snapshot")
+    _validate_target_reference(
+        row, snapshot, extended_reference, require_extended_reference
+    )
     if row.input_validation_status == "invalid_input":
         return RowResult(
             row,
@@ -757,8 +782,68 @@ def classify_target(
         )
         validate_reference_projection(reference_projection, snapshot.accepted_reference)
     direct = _direct(snapshot, annotation)
-    return _complete(
+    output = _complete(
         row, snapshot, run_id, hits, match, annotation, direct, reference_projection
+    )
+    if extended_reference is None:
+        return output
+    projection = resolve_reference_projection(
+        extended_reference,
+        target_id=match.matched_target_id if match.match_status == "matched" else None,
+        taxon=row.taxon,
+        entity=row.target_kind,
+    )
+    base = output.result
+    result = ClassificationResult(
+        input_row_id=base.input_row_id,
+        snapshot_id=base.snapshot_id,
+        input_validation_status=base.input_validation_status,
+        input_errors=base.input_errors,
+        match_status=base.match_status,
+        matched_target_id=base.matched_target_id,
+        candidate_target_ids=base.candidate_target_ids,
+        iuphar_annotation_status=base.iuphar_annotation_status,
+        iuphar_class=base.iuphar_class,
+        iuphar_subclass=base.iuphar_subclass,
+        iuphar_class_candidates=base.iuphar_class_candidates,
+        iuphar_type_raw=base.iuphar_type_raw,
+        iuphar_mapping_rule_id=base.iuphar_mapping_rule_id,
+        iuphar_mapping_version=base.iuphar_mapping_version,
+        local_status=base.local_status,
+        local_class=base.local_class,
+        local_subclasses=base.local_subclasses,
+        local_rule_ids=base.local_rule_ids,
+        effective_class=base.effective_class,
+        effective_subclasses=base.effective_subclasses,
+        effective_source=base.effective_source,
+        decision_status=base.decision_status,
+        conflict_codes=base.conflict_codes,
+        match_evidence_ids=base.match_evidence_ids,
+        local_evidence_ids=base.local_evidence_ids,
+        row_sha256=base.row_sha256,
+        provenance=base.provenance,
+        diagnostics=base.diagnostics,
+        iuphar_family_name=projection.family_name,
+        iuphar_family_id=projection.family_id,
+        iuphar_type_name=projection.type_name,
+        iuphar_type_index=projection.type_index,
+        family_scope=projection.family_scope,
+        type_scope=projection.type_scope,
+        accepted_annotation_ids=projection.accepted_annotation_ids,
+    )
+    validate_exact_scope_projection(
+        result, extended_reference, taxon=row.taxon, entity=row.target_kind
+    )
+    return RowResult(
+        validated=output.validated,
+        result=result,
+        evidence=output.evidence,
+        candidates=output.candidates,
+        direct=output.direct,
+        local=output.local,
+        annotation=output.annotation,
+        match_methods=output.match_methods,
+        provider_release=output.provider_release,
     )
 
 
@@ -775,6 +860,8 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
         row, extended
     )
+    # Non-extended: pass typed EX-006 fields so they fail closed until
+    # extended_policy resolves them (EX-010 / #13587).
     query = MatchQuery(
         row.target_id,
         row.uniprot_accessions,
@@ -799,9 +886,10 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         extended_policy=extended,
         hgnc_names=hgnc_names,
-        ensembl_gene_ids=ensembl_ids,
-        entrez_gene_ids=entrez_ids,
-        gene_names=gene_names,
+        ensembl_gene_ids=ensembl_ids if extended else row.ensembl_gene_ids,
+        entrez_gene_ids=entrez_ids if extended else row.entrez_gene_ids,
+        approved_hgnc_symbols=() if extended else row.approved_hgnc_symbols,
+        gene_names=gene_names if extended else row.gene_names,
     )
     if extended:
         query = replace(
@@ -1503,10 +1591,21 @@ def classify_batch(
     provenance: RunProvenance,
     run_id: str,
     glue_fixtures: tuple[GlueFixture, ...] = (),
+    extended_reference: ExactScopeReference | None = None,
+    require_extended_reference: bool = False,
 ) -> BatchResult:
     """Classify a stable order of unique input IDs and keep all row diagnostics."""
     if snapshot.snapshot_id != provenance.snapshot_id or not run_id.strip():
         raise ValueError("missing run ID or mismatched snapshot provenance")
+    if (
+        require_extended_reference or provenance.schema_version == "3.3.0"
+    ) and extended_reference is None:
+        raise ValueError("extended reference is required")
+    if (
+        extended_reference is not None
+        and extended_reference.snapshot_id != snapshot.snapshot_id
+    ):
+        raise ValueError("extended reference snapshot does not match")
     validate_rules(local_rules())
     identities = [row.input_row_id for row in rows]
     if len(identities) != len(set(identities)):
@@ -1519,7 +1618,15 @@ def classify_batch(
             glue_fixtures=glue_fixtures,
             catalog=snapshot.identifier_catalog,
         )
-        results.append(classify_target(v, snapshot=snapshot, run_id=run_id))
+        results.append(
+            classify_target(
+                v,
+                snapshot=snapshot,
+                run_id=run_id,
+                extended_reference=extended_reference,
+                require_extended_reference=require_extended_reference,
+            )
+        )
     invalid = sum(x.result.input_validation_status == "invalid_input" for x in results)
     metrics = _batch_metrics(results, invalid)
     diagnostics = _batch_diagnostics(results)

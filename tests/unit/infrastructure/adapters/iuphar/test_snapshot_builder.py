@@ -72,6 +72,42 @@ def test_builder_is_deterministic_and_preserves_raw_receipt_bytes(tmp_path):
     ).read_bytes() == original.read_bytes()
 
 
+@pytest.mark.parametrize("key", ["reference_bundle", "reference_catalog"])
+def test_legacy_snapshot_rejects_unimplemented_reference_bundle(tmp_path, key):
+    root, bundle = synthetic_snapshot_bundle(tmp_path)
+    path = root / "snapshot.json"
+    document = json.loads(path.read_bytes())
+    document[key] = {"path": "unverified.json", "sha256": "a" * 64}
+    digest = write_fixture_json(path, document)
+    assert digest != bundle.snapshot_sha256
+    with pytest.raises(ValueError, match="reference bundle is unsupported"):
+        load_snapshot_manifest(path, digest)
+
+
+def test_snapshot_rejects_unbound_supplemental_sources(tmp_path):
+    root, _ = synthetic_snapshot_bundle(tmp_path)
+    path = root / "snapshot.json"
+    document = json.loads(path.read_bytes())
+    document["supplemental_csvs"] = {}
+    digest = write_fixture_json(path, document)
+    with pytest.raises(ValueError, match="require pinned reviewed inputs"):
+        load_snapshot_manifest(path, digest)
+
+
+def test_v1_snapshot_rejects_unread_reviewed_inputs(tmp_path):
+    path = tmp_path / "snapshot.json"
+    digest = write_fixture_json(
+        path,
+        {
+            "artifact": "bioetl_iuphar_snapshot",
+            "schema_version": 1,
+            "reviewed_inputs": {"path": "review.json", "sha256": "a" * 64},
+        },
+    )
+    with pytest.raises(ValueError, match="unsupported by snapshot schema 1"):
+        load_snapshot_manifest(path, digest)
+
+
 def _assert_reviewed_snapshot_backup(workspace, profile_digest, reviewed_files):
     config = workspace / "target.yaml"
     config.write_text(

@@ -94,8 +94,14 @@ def load_snapshot_manifest(path: Path, expected_sha256: str) -> LoadedIupharSnap
     path = path.resolve()
     document = checked_document(path, expected_sha256)
     header(document, "bioetl_iuphar_snapshot", versions=(1, 2))
+    if {"reference_bundle", "reference_catalog"}.intersection(document):
+        raise ValueError("reference bundle is unsupported by this snapshot schema")
+    if "supplemental_csvs" in document and "reviewed_inputs" not in document:
+        raise ValueError("supplemental CSVs require pinned reviewed inputs")
     if document["schema_version"] == 2:
         return _load_current_snapshot(path, expected_sha256, document)
+    if "reviewed_inputs" in document:
+        raise ValueError("reviewed inputs are unsupported by snapshot schema 1")
     if document.get("format") != "gtopdb_target_payload_v1":
         raise ValueError("unsupported frozen target payload format")
     targets_path, targets_hash = referenced_path(path.parent, document.get("targets"))

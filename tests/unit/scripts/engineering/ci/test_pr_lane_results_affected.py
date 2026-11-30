@@ -462,6 +462,24 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
         assert report["covers_full_suite"] is False
 
 
+def test_iuphar_reference_annotations_keep_bounded_owners(tmp_path: Path) -> None:
+    owners = [
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
+    ]
+    for name in owners:
+        owner = tmp_path / name
+        owner.parent.mkdir(parents=True, exist_ok=True)
+        owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
+    report = build_shadow_compare(
+        ["src/iuphar_target_class/reference_annotations.py"], repo_root=tmp_path
+    )
+    assert set(report["selected"]) == set(owners)
+    assert report["covers_full_suite"] is False
+
+
 def test_passport_artifacts_keep_the_projector_owner(tmp_path: Path) -> None:
     owner = tmp_path / "tests/unit/scripts/docs/passports/test_passport_projector.py"
     owner.parent.mkdir(parents=True)
