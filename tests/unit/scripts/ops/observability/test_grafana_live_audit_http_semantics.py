@@ -43,6 +43,37 @@ def test_query_error_is_not_successful_nonempty_http_result(error_key: str) -> N
     assert "evidence_read_failed" in detail
 
 
+@pytest.mark.parametrize("reason", ["deadline_exceeded", "capacity_exhausted"])
+def test_selected_run_source_unavailability_classified_by_evidence(
+    reason: str,
+) -> None:
+    """F-02: typed evidence_availability + reason, not a conflated run verdict."""
+    spec = audit_subject.PanelAuditSpec(
+        dashboard_uid="bioetl-overview-v2",
+        panel_id=9002,
+        title="Review Run Domains",
+        source_kind="http",
+        semantic_kind="http_endpoint",
+        required=True,
+    )
+    payload: dict[str, object] = {
+        "verdict": "QUERY ERROR",
+        "evidence_availability": "UNAVAILABLE",
+        "reason": reason,
+        "reason_display": reason,
+        "http_disposition": 504 if reason == "deadline_exceeded" else 503,
+        "domains": [{"verdict": "QUERY ERROR", "reason": reason}],
+    }
+    status, classification, detail = audit_subject._classify_http_panel_payload(
+        spec,
+        payload,
+    )
+    assert status == "error"
+    assert classification == reason
+    assert reason in detail
+    assert "http_disposition" in detail
+
+
 def test_http_table_nested_query_error_is_not_endpoint_failure() -> None:
     """Row-level QUERY ERROR must not trip the top-level endpoint error keys."""
     spec = audit_subject.PanelAuditSpec(
