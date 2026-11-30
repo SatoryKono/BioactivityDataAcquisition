@@ -399,7 +399,7 @@ uv run python -m scripts.engineering.qa report-dashboard-inventory --json
 dashboard inventory, datasource refs и mandatory links contract:
 
 ```bash
-uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json
+uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 ```
 
 Для локального health rollup shipped dashboards:
