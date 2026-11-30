@@ -705,10 +705,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_proof_or_stop_contract.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "docs/04-reference/contracts/proof-or-stop-evidence.md": (
-        PROOF_OR_STOP_TEST,
-        "tests/architecture/test_proof_or_stop_contract.py",
-        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/proof-or-stop-evidence.md",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/plan.json",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/verification.json",
+            "reports/quality/proof-or-stop/rf005-13498/acceptance.json",
+        ),
+        (
+            PROOF_OR_STOP_TEST,
+            "tests/architecture/test_proof_or_stop_contract.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
     ),
     **dict.fromkeys(
         (
