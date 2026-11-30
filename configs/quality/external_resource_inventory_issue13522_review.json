@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "205c564a850e8d8e39112b741216d34c25b8409c",
+  "source_ref": "37db9c3251c0782bd22d75f9cde562f68689429d",
+  "source_reviews": {
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Select V33 entity and normalization; no resource acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Select V33 schema and normalization identities; no resource acquisition.",
+    "src/bioetl/composition/bootstrap/cli/noop.py": "Protect V33 reference cohorts from bounded destructive upstream writes; no resource acquisition.",
+    "src/bioetl/composition/factories/services/pipeline_processing_components_builder.py": "Select the V33 normalization profile; existing component lifetimes are unchanged.",
+    "src/bioetl/domain/config/target_classification.py": "Permit explicit V33 physical contract; no resource acquisition.",
+    "src/bioetl/domain/contracts/gold/_chembl_subcellular_fraction_schema.py": "Move the existing Pandera model to a separate module; no resource acquisition.",
+    "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py": "Move the subcellular schema and add V33 schema/hash; no resource acquisition.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Export the V33 schema and entity; no resource acquisition.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Add the V33 target entity; no resource acquisition.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Add V33 normalization rules; no resource acquisition.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py": "Move existing detail field specifications; no resource acquisition.",
+    "src/bioetl/domain/schemas/chembl/_target_classification_scalar.py": "Add a Pandera scalar schema builder; no resource acquisition.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Add V33 schema and extract field specifications; no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select and validate versioned projections and move row rendering; no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "Move row rendering and reject unvalidated extended values; no resource acquisition.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Select the V33 physical schema tuple and hash fields; no resource acquisition.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Add V33 Arrow fields; no resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Check V33 table compatibility; existing Delta schema inspection is unchanged."
+  }
+}
