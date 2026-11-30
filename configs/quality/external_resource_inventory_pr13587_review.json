@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "3e2990ac1e8e0ef99193ecde3016aaaa6374e64a",
-  "source_ref": "3e2990ac1e8e0ef99193ecde3016aaaa6374e64a",
+  "catalog_ref": "c08a0b0fee46f4e2c4734b5707b68880ae5ecdc4",
+  "source_ref": "44d20d07505e7df9d078f32dca5d32eecd9c4e7f",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_features.py": "Extend classified feature helpers for additive V33 reference annotation fields without resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "Pass V33 contract fields through the classification stage; no new external resource ownership.",
