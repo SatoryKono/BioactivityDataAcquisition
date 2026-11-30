@@ -83,7 +83,7 @@ check_workspace_mcp_config() {
         catalog_path="${PACKAGE_ROOT}/scripts/ops/runtime/mcp/shared-servers.json"
     fi
     [[ -f "${path}" ]] || fail "Missing MCP config: ${path}"
-    python3 - "${path}" "${catalog_path}" <<'PY' || fail "Workspace MCP config is not portable/repo-relative: ${path}"
+    python3 - "${path}" "${catalog_path}" "${2:-}" <<'PY' || fail "Workspace MCP config is not portable/repo-relative: ${path}"
 import json
 import os
 import re
@@ -94,6 +94,8 @@ from pathlib import Path
 config_path = Path(sys.argv[1])
 catalog_path = Path(sys.argv[2])
 payload = json.loads(config_path.read_text(encoding="utf-8"))
+if sys.argv[3:] == ["allow-disabled-qodo"] and payload.get("mcpServers") == {}:
+    raise SystemExit(0)
 servers = payload.get("mcpServers") or payload.get("servers")
 if not isinstance(servers, dict):
     raise SystemExit("missing MCP server mapping")
@@ -355,7 +357,7 @@ current_config_is_ready() {
         if [[ -f "${REPO_ROOT}/.cursor/mcp.json" ]]; then
             check_workspace_mcp_config "${REPO_ROOT}/.cursor/mcp.json"
         fi
-        check_workspace_mcp_config "${REPO_ROOT}/.qodo/mcp.json"
+        check_workspace_mcp_config "${REPO_ROOT}/.qodo/mcp.json" allow-disabled-qodo
         check_workspace_mcp_config "${REPO_ROOT}/.zed/mcp.json"
         check_workspace_mcp_config "${REPO_ROOT}/.devin/mcp_config.json"
         check_local_profile_parity
@@ -446,7 +448,7 @@ check_workspace_mcp_config "${REPO_ROOT}/.vscode/mcp.json"
 if [[ -f "${REPO_ROOT}/.cursor/mcp.json" ]]; then
     check_workspace_mcp_config "${REPO_ROOT}/.cursor/mcp.json"
 fi
-check_workspace_mcp_config "${REPO_ROOT}/.qodo/mcp.json"
+check_workspace_mcp_config "${REPO_ROOT}/.qodo/mcp.json" allow-disabled-qodo
 check_workspace_mcp_config "${REPO_ROOT}/.zed/mcp.json"
 check_workspace_mcp_config "${REPO_ROOT}/.devin/mcp_config.json"
 check_local_profile_parity
