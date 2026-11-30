@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:pubmed_publication`
 - Schema: `1.0.0`
-- Source revision: `sha256:cf9bd05ed640963b3b065d1416c6c5b8bd5039ae373957ba4a66c05ad1322ad3`
+- Source revision: `sha256:694ed0b50b41a69eb642500ec7890436ec1f846f9dd041d1394f630de5e9f699`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:d73d95a6819a4c4bf0bda962cf13f965a1e825071a61dfa06569182154b36e93",
-    "source_revision": "sha256:cf9bd05ed640963b3b065d1416c6c5b8bd5039ae373957ba4a66c05ad1322ad3"
+    "source_revision": "sha256:694ed0b50b41a69eb642500ec7890436ec1f846f9dd041d1394f630de5e9f699"
   },
   "source_references": [
     {
