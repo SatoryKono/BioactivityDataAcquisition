@@ -45,7 +45,8 @@ RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
 )
 FRAME = "_bioetl_frame"
 VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
-VIEW_PANEL_TRUST_SIBLING = "viewPanel=9414"
+# Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
+# to 9414 (Review Manifest Validation) — Codex P2 / F-03 operator path.
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = "NO RUNS"
 _NO_RECORDS = "NO RECORDS"
@@ -298,10 +299,12 @@ _OV_PROVIDER = (
     "? 'Provider check' : 'UNKNOWN')); "
     "$performed := $cached ? 'No' : ($p.evidence = 'PRESENT' ? 'Yes' : 'UNKNOWN'); "
     "$result := $cached ? '—' : "
-    "($p.check_result = 'QUERY ERROR' or $p.check_result = 'SOURCE ERROR' "
-    "or $p.check_result = 'SOURCE TIMEOUT' or $p.check_result = 'SOURCE QUEUE' "
-    "? ($p.check_result = 'QUERY ERROR' ? 'SOURCE ERROR' : $p.check_result) : "
-    "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')); "
+    "($exists($p.check_result_display) and $p.check_result_display != null "
+    "and $p.check_result_display != '' ? $p.check_result_display : "
+    "($p.check_result = 'QUERY ERROR' ? 'SOURCE ERROR' : "
+    "($p.check_result = 'SOURCE TIMEOUT' or $p.check_result = 'SOURCE QUEUE' "
+    "or $p.check_result = 'SOURCE ERROR' ? $p.check_result : "
+    "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')))); "
     "$reason := $d.reason_display; "
     "$label := $saved or $cached ? 'Open report' : '—'; "
     "$merge([$p, {'data_source': $source, 'check_performed': $performed, "
@@ -1511,21 +1514,18 @@ def _fix_reasons_count_visibility(overrides: list[Any]) -> None:
             _unhide_reasons_count(override)
 
 
-def _rewrite_link_urls(links: list[Any]) -> None:
-    for link in links:
-        if not isinstance(link, dict):
-            continue
-        url = link.get("url") or ""
-        if VIEW_PANEL_TRUST_SELF in url:
-            link["url"] = url.replace(VIEW_PANEL_TRUST_SELF, VIEW_PANEL_TRUST_SIBLING)
-
-
-def _rewrite_trust_self_links(overrides: list[Any]) -> None:
-    """Self-link viewPanel=9418 → 9414 on trust_reasons_action."""
+def _preserve_trust_reasons_links(overrides: list[Any]) -> None:
+    """Keep View trust reasons on panel 9418 (not Manifest Validation 9414)."""
     for override in overrides:
         for prop in override.get("properties") or []:
-            if prop.get("id") == "links":
-                _rewrite_link_urls(prop.get("value") or [])
+            if prop.get("id") != "links":
+                continue
+            for link in prop.get("value") or []:
+                if not isinstance(link, dict):
+                    continue
+                url = str(link.get("url") or "")
+                if "viewPanel=9414" in url and "trust" in str(link.get("title", "")).lower():
+                    link["url"] = url.replace("viewPanel=9414", VIEW_PANEL_TRUST_SELF)
 
 
 def _stamp_checkpoint_empty_rows(data: dict[str, Any]) -> None:
@@ -1639,8 +1639,7 @@ def apply_control_plane(data: dict[str, Any]) -> None:
 
     overrides = donor.setdefault("fieldConfig", {}).setdefault("overrides", [])
     _fix_reasons_count_visibility(overrides)
-    if VIEW_PANEL_TRUST_SELF in json.dumps(donor):
-        _rewrite_trust_self_links(overrides)
+    _preserve_trust_reasons_links(overrides)
 
     for pid, frame in ((9422, "replay_readiness"), (9423, "replay_checks")):
         panel = _by_id(data, pid)

@@ -5,10 +5,18 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from scripts.ops.observability.grafana._source_ui_states import SOURCE_FAILURE_BRIEF
+from scripts.ops.observability.grafana._source_ui_states import (
+    SOURCE_ERROR,
+    SOURCE_FAILURE_BRIEF,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+    SOURCE_UI_VALUE_MAP,
+)
 from scripts.ops.observability.grafana.action_target_routes import (
     OPEN_PIPELINE_DIAGNOSTICS_TITLE,
 )
+
+_QUERY_ERROR = "QUERY ERROR"
 
 _HIDDEN = "custom.hidden"
 _INSPECT = "custom.inspect"
@@ -103,50 +111,33 @@ _SCOPE_COPY = {
     ),
 }
 
+_SOURCE_REASON_TO_UI = {
+    "deadline_exceeded": SOURCE_TIMEOUT,
+    "capacity_exhausted": SOURCE_QUEUE,
+    "shutting_down": SOURCE_QUEUE,
+    "catalog_unavailable": SOURCE_ERROR,
+    "request_failed": SOURCE_ERROR,
+    "evidence_read_failed": SOURCE_ERROR,
+    _QUERY_ERROR: SOURCE_ERROR,
+}
+
+
+def _source_ui_map_entry(label: str) -> dict[str, str]:
+    """Reuse the shared F-03 value-map entry for a source UI label."""
+    return dict(SOURCE_UI_VALUE_MAP[label])
+
+
 _QUERY_ERROR_MAPPINGS = [
     {
         "type": "value",
         "options": {
-            "deadline_exceeded": {
-                "text": "SOURCE TIMEOUT",
-                "color": "orange",
+            **{
+                reason: _source_ui_map_entry(label)
+                for reason, label in _SOURCE_REASON_TO_UI.items()
             },
-            "capacity_exhausted": {
-                "text": "SOURCE QUEUE",
-                "color": "orange",
-            },
-            "shutting_down": {
-                "text": "SOURCE QUEUE",
-                "color": "orange",
-            },
-            "catalog_unavailable": {
-                "text": "SOURCE ERROR",
-                "color": "red",
-            },
-            "request_failed": {
-                "text": "SOURCE ERROR",
-                "color": "red",
-            },
-            "evidence_read_failed": {
-                "text": "SOURCE ERROR",
-                "color": "red",
-            },
-            "QUERY ERROR": {
-                "text": "SOURCE ERROR",
-                "color": "red",
-            },
-            "SOURCE TIMEOUT": {
-                "text": "SOURCE TIMEOUT",
-                "color": "orange",
-            },
-            "SOURCE QUEUE": {
-                "text": "SOURCE QUEUE",
-                "color": "orange",
-            },
-            "SOURCE ERROR": {
-                "text": "SOURCE ERROR",
-                "color": "red",
-            },
+            SOURCE_TIMEOUT: _source_ui_map_entry(SOURCE_TIMEOUT),
+            SOURCE_QUEUE: _source_ui_map_entry(SOURCE_QUEUE),
+            SOURCE_ERROR: _source_ui_map_entry(SOURCE_ERROR),
             "retention_plan_read_error": {
                 "text": "UNAVAILABLE — retention plan read error",
                 "color": "text",
