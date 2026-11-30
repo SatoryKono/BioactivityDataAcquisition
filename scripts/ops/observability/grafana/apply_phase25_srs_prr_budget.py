@@ -227,24 +227,21 @@ def _ov_domains_projection() -> str:
 _OV_DOMAINS = _ov_domains_projection()
 
 
-# Keep the full explanation for Inspect; the verdict card has a bounded preview.
+# Operator-facing Reason cells keep aliases; F-06 shows the complete text
+# (no $substring truncation). Raw codes stay in Reason details for Inspect.
 _RUN_REASON_PREVIEW = (
     "function($reason){("
-    "$display := $reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? "
+    "$reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? "
     "'Workflow failed' : $reason = 'Workflow: workflow_parent_not_finalized' or "
     "$reason = 'workflow_parent_not_finalized' ? "
     "'Parent workflow completion has not been recorded' : "
     "$reason = 'Provider: run_preflight_provider_observation' ? "
-    "'Provider: saved preflight observation' : $reason; "
-    "$type($display) = 'string' and $length($display) > 20 ? "
-    "$substring($display, 0, 19) & '…' : $display)}"
+    "'Provider: saved preflight observation' : $reason)}"
 )
 _DOMAIN_REASON_PREVIEW = (
     "function($reason){("
-    "$display := $reason = 'run_preflight_provider_observation' ? "
-    "'Provider preflight check' : $reason; "
-    "$type($display) = 'string' and $length($display) > 32 ? "
-    "$substring($display, 0, 31) & '…' : $display)}"
+    "$reason = 'run_preflight_provider_observation' ? "
+    "'Provider preflight check' : $reason)}"
 )
 _OV_DOMAINS = (
     "($preview := "
@@ -257,6 +254,23 @@ _OV_DOMAINS = (
     "'domain_reason_brief': $domainPreview($row.reason_display), "
     "'run_reason_brief': $preview($row.run_reason)}])}))"
 )
+_REASON_PREVIEW_NOTE_LEGACY = (
+    " Reason is a shortened preview; Inspect Data retains complete Reason details."
+)
+_REASON_FULL_TEXT_NOTE = (
+    " Reason shows the complete operator-facing explanation; Inspect Data "
+    "retains the raw Reason details."
+)
+
+
+def _stamp_reason_full_text_note(panel: dict[str, Any]) -> None:
+    """Replace the legacy shortened-preview note with the F-06 full-text note."""
+    description = str(panel.get("description") or "")
+    if _REASON_PREVIEW_NOTE_LEGACY in description:
+        description = description.replace(_REASON_PREVIEW_NOTE_LEGACY, "")
+    if _REASON_FULL_TEXT_NOTE not in description:
+        description += _REASON_FULL_TEXT_NOTE
+    panel["description"] = description
 
 _OV_IDENTITY = (
     "($v := function($x){$exists($x) and $x != '' ? $string($x) : "
@@ -1039,7 +1053,7 @@ def _replace_with_handoff(
 
 
 def _configure_overview_donor(data: dict[str, Any]) -> None:
-    """Keep complete donor evidence behind its bounded visible preview."""
+    """Project domain rows with full operator-facing Reason text (F-06)."""
     donor = _by_id(data, 9002)
     donor["datasource"] = dict(OPS)
     donor["targets"] = [_infinity_uql(_OV_DONOR, parser="backend")]
@@ -1098,15 +1112,11 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
             ],
         }
     )
-    note = (
-        " Reason is a shortened preview; Inspect Data retains complete Reason details."
-    )
-    if note not in donor["description"]:
-        donor["description"] += note
+    _stamp_reason_full_text_note(donor)
 
 
 def _configure_overview_summary(summary: dict[str, Any]) -> None:
-    """Project canonical execution and retain full reasons for Inspect Data."""
+    """Project canonical execution with full Reason text; raw for Inspect."""
     # Use the canonical execution column shared with the context block.
     _ensure_field_projection(
         summary,
@@ -1144,11 +1154,7 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
             ],
         }
     )
-    note = (
-        " Reason is a shortened preview; Inspect Data retains complete Reason details."
-    )
-    if note not in summary["description"]:
-        summary["description"] += note
+    _stamp_reason_full_text_note(summary)
 
 
 def apply_overview(data: dict[str, Any]) -> None:

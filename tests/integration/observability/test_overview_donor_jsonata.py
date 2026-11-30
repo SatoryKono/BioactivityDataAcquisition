@@ -339,7 +339,8 @@ def test_unknown_exclusions_explain_the_gap_instead_of_inventing_zero(limits, ex
     assert exclusions["detail"] == expected
 
 
-def test_long_reason_preview_preserves_the_complete_saved_explanation():
+def test_long_reason_shows_complete_operator_facing_text():
+    """F-06: visible Reason cells keep the full explanation (no $preview cut)."""
     payload = donor_payload(None, None)
     explanation = "Mismatch between saved and current identity. " * 8
     payload["presentation_domains"][0].update(reason_display=explanation)
@@ -347,9 +348,10 @@ def test_long_reason_preview_preserves_the_complete_saved_explanation():
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
     assert explanation in domain["run_reason"]
     assert domain["reason_display"] == explanation
-    assert domain["domain_reason_brief"] == explanation[:31] + "…"
-    assert domain["run_reason_brief"] == domain["run_reason"][:19] + "…"
-    assert len(domain["run_reason_brief"]) == 20
+    assert domain["domain_reason_brief"] == explanation
+    assert domain["run_reason_brief"] == domain["run_reason"]
+    assert "…" not in domain["domain_reason_brief"]
+    assert "…" not in domain["run_reason_brief"]
 
 
 @pytest.mark.parametrize(
@@ -367,7 +369,7 @@ def test_long_reason_preview_preserves_the_complete_saved_explanation():
         ),
     ],
 )
-def test_run_reason_alias_is_applied_before_bounded_preview(
+def test_run_reason_alias_is_applied_without_truncation(
     domain_name, reason, display
 ):
     payload = donor_payload(None, None)
@@ -381,13 +383,12 @@ def test_run_reason_alias_is_applied_before_bounded_preview(
     ]
     rows = evaluate_donor(payload)
     domain = next(row for row in rows if row["_bioetl_frame"] == "domains")
-    assert domain["run_reason_brief"] == display[:19] + "…"
-    assert len(domain["run_reason_brief"]) == 20
+    assert domain["run_reason_brief"] == display
     assert domain["run_reason"] == domain_name + ": " + reason
     assert domain["reason_display"] == reason
 
 
-def test_domain_provider_reason_alias_precedes_bounded_preview():
+def test_domain_provider_reason_alias_keeps_full_display():
     payload = donor_payload(None, None)
     reason = "run_preflight_provider_observation"
     payload["presentation_domains"] = [
