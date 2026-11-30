@@ -262,6 +262,26 @@ Keep `memory` outside this recovery without explicit read-write permission;
 verify remote `ref` separately. Mark all host-only observations not actually
 performed as `NOT_PROVEN`.
 
+### Stage the eight shared client routes
+
+After verifying the four original client files against their rollback copies,
+run the setup generator with `--shared-recovery`, `--recovery-baseline` pointing
+at those copies, `--profile stable`, and `--transport-mode shared`. Set
+`--workspace-root` to the actual workspace and `--root` to a new staging
+directory.
+
+The candidate contains four project files for Codex, VS Code, Cursor, and
+Qodo. It retains the baseline's unrelated routes and top-level settings.
+The six protected shared routes reference `BIOETL_MCP_SHARED_API_KEY`.
+Context7 and ast-grep reference their own bearer credentials through
+`BIOETL_MCP_CONTEXT7_BEARER_TOKEN` and `BIOETL_MCP_AST_GREP_BEARER_TOKEN`.
+
+Repeat the same arguments with `--check-local` to compare the complete JSON
+documents against the rollback copies and the current catalog. Use
+`--check` independently to validate the tracked portable manifests. Confirm
+route discovery and a bounded read in each actual client session before
+accepting the cutover.
+
 ## Toolkit / gateway
 
 - Do **not** enable Docker Desktop MCP Toolkit full catalog / `MCP_DOCKER --profile default`.

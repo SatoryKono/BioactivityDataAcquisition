@@ -76,6 +76,16 @@ SHARED_AUTH_PILOT_SERVERS = frozenset(
         "code-analyzer",
     }
 )
+SHARED_RECOVERY_BEARER_ENV = {
+    "context7": "BIOETL_MCP_CONTEXT7_BEARER_TOKEN",
+    "ast-grep": "BIOETL_MCP_AST_GREP_BEARER_TOKEN",
+}
+LOCAL_PROJECTION_LAYOUT = (
+    (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers"),
+    (Path(".vscode/mcp.json"), "servers"),
+    (Path(".cursor/mcp.json"), "mcpServers"),
+    (Path(".qodo/mcp.json"), "mcpServers"),
+)
 REMOVED_MCP_SERVER_NAMES = frozenset(
     {
         "sonarqube",
@@ -1477,7 +1487,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             "name to --check-local. The candidate is for a temporary --config."
         ),
     )
+    parser.add_argument(
+        "--shared-recovery",
+        action="store_true",
+        help=(
+            "Stage the eight shared routes in four local projections, preserving "
+            "the supplied baseline. Use with --recovery-baseline and stable/shared."
+        ),
+    )
+    parser.add_argument(
+        "--recovery-baseline",
+        type=Path,
+        metavar="DIRECTORY",
+        help="Physical directory holding the four verified source projections.",
+    )
     args = parser.parse_args(raw_argv)
+    if args.shared_recovery != (args.recovery_baseline is not None):
+        parser.error("--shared-recovery and --recovery-baseline must be used together")
+    if args.shared_recovery and args.shared_auth_server:
+        parser.error("--shared-recovery cannot be combined with --shared-auth-server")
     if args.native_pilot_alias and not args.shared_auth_server:
         parser.error("--native-pilot-alias requires --shared-auth-server")
     if args.stage_codex_config:
@@ -1485,6 +1513,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     _apply_setup_mcp_flag_shortcuts(args)
     output_root = args.root.absolute()
     workspace_root = args.workspace_root.absolute()
+    if args.shared_recovery:
+        return _run_shared_recovery(args, raw_argv, parser, output_root, workspace_root)
     if args.shared_auth_server:
         return _run_protected_projection_mode(
             args, raw_argv, parser, output_root, workspace_root
@@ -2102,11 +2132,11 @@ def _local_profile_surfaces(
             shared_auth_server,
             headers={"X-API-Key": "${" + SHARED_API_KEY_ENV_VAR + "}"},
         )
-    return (
-        (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers", codex),
-        (Path(".vscode/mcp.json"), "servers", editors),
-        (Path(".cursor/mcp.json"), "mcpServers", editors),
-        (Path(".qodo/mcp.json"), "mcpServers", qodo),
+    return tuple(
+        (relative, key, servers)
+        for (relative, key), servers in zip(
+            LOCAL_PROJECTION_LAYOUT, (codex, editors, editors, qodo), strict=True
+        )
     )
 
 
@@ -2122,20 +2152,22 @@ def _protected_projection_path(output_root: Path, relative: Path) -> Path:
     return resolved
 
 
-def _stage_protected_projections(
+def _stage_projection_documents(
     output_root: Path,
-    surfaces: tuple[tuple[Path, str, dict[str, Any]], ...],
+    documents: tuple[tuple[Path, dict[str, Any]], ...],
+    *,
+    mode: str,
 ) -> int:
     if output_root.exists() and (
         not output_root.is_dir() or next(output_root.iterdir(), None) is not None
     ):
-        raise ValueError("--shared-auth-server staging requires a new or empty --root")
+        raise ValueError(f"{mode} staging requires a new or empty --root")
 
     output_root.mkdir(parents=True, exist_ok=True)
-    for relative, key, servers in surfaces:
+    for relative, payload in documents:
         path = _protected_projection_path(output_root, relative)
         path.parent.mkdir()
-        _write_json(path, {key: servers}, allowed_root=output_root, exclusive=True)
+        _write_json(path, payload, allowed_root=output_root, exclusive=True)
         print(f"Wrote {path}")
     return 0
 
@@ -2198,7 +2230,13 @@ def _run_protected_projection_mode(
             native_pilot_alias=aliases[0] if aliases else None,
         )
         if not args.check_local:
-            return _stage_protected_projections(output_root, surfaces)
+            return _stage_projection_documents(
+                output_root,
+                tuple(
+                    (relative, {key: servers}) for relative, key, servers in surfaces
+                ),
+                mode="--shared-auth-server",
+            )
         mismatches, checked = _check_local_surfaces(
             output_root, surfaces, protected=True
         )
@@ -2211,6 +2249,115 @@ def _run_protected_projection_mode(
         mismatches=mismatches,
         checked=checked,
         protected=True,
+    )
+
+
+def _shared_recovery_auth(relative: Path, server: str) -> dict[str, Any]:
+    bearer_env = SHARED_RECOVERY_BEARER_ENV.get(server)
+    if relative.parts[0] == CODEX_DIRNAME:
+        if bearer_env:
+            return {"bearer_token_env_var": bearer_env}
+        return {"env_http_headers": {"X-API-Key": SHARED_API_KEY_ENV_VAR}}
+
+    prefix = "${" if relative.parts[0] == ".qodo" else "${env:"
+    if bearer_env:
+        return {"headers": {"Authorization": f"Bearer {prefix}{bearer_env}}}"}}
+    return {"headers": {"X-API-Key": f"{prefix}{SHARED_API_KEY_ENV_VAR}}}"}}
+
+
+def _recovery_documents(baseline: Path) -> tuple[tuple[Path, dict[str, Any]], ...]:
+    documents = []
+    for relative, key in LOCAL_PROJECTION_LAYOUT:
+        path = _protected_projection_path(baseline, relative)
+        payload = _load_existing_json_object(path, label=relative.as_posix())
+        servers = payload.get(key)
+        if (
+            not isinstance(servers, dict)
+            or not SHARED_AUTH_PILOT_SERVERS <= servers.keys()
+        ):
+            raise ValueError(
+                f"Incomplete shared recovery baseline: {relative.as_posix()}"
+            )
+        for name in sorted(SHARED_AUTH_PILOT_SERVERS):
+            original = servers[name]
+            if not isinstance(original, dict):
+                raise ValueError(f"Invalid server in recovery baseline: {name}")
+            entry = {
+                "type": "http",
+                "url": MCP_SHARED_SERVER_ENDPOINTS.get(name, ""),
+                **{
+                    field: original[field]
+                    for field in CODEX_POLICY_FIELDS
+                    if field in original
+                },
+            }
+            servers[name] = _protected_shared_servers(
+                {name: entry}, name, **_shared_recovery_auth(relative, name)
+            )[name]
+        documents.append((relative, payload))
+    return tuple(documents)
+
+
+def _run_shared_recovery(
+    args: argparse.Namespace,
+    raw_argv: Sequence[str],
+    parser: argparse.ArgumentParser,
+    output_root: Path,
+    workspace_root: Path,
+) -> int:
+    if (args.profile, args.transport_mode) != ("stable", "shared"):
+        parser.error(
+            "--shared-recovery requires --profile stable --transport-mode shared"
+        )
+    if any(
+        (
+            args.check,
+            args.codex_only,
+            args.qodo_only,
+            args.persist_local_profile,
+            args.stage_codex_config,
+        )
+    ):
+        parser.error("--shared-recovery applies only to local staging or --check-local")
+    if not _cli_option_was_provided(raw_argv, "--root"):
+        parser.error("--shared-recovery requires an explicit --root")
+    try:
+        baseline = _protected_projection_path(args.recovery_baseline.absolute(), Path())
+        output_root = _protected_projection_path(output_root, Path())
+        if output_root == baseline or baseline == workspace_root.resolve():
+            raise ValueError(
+                "Shared recovery requires an independent baseline directory"
+            )
+        if not args.check_local and (
+            output_root in {workspace_root.resolve(), REPO_ROOT}
+            or output_root.is_relative_to(baseline)
+            or baseline.is_relative_to(output_root)
+        ):
+            raise ValueError("--shared-recovery staging requires a separate --root")
+        documents = _recovery_documents(baseline)
+        if not args.check_local:
+            return _stage_projection_documents(
+                output_root, documents, mode="--shared-recovery"
+            )
+        checked = []
+        mismatches = []
+        for relative, expected in documents:
+            path = _protected_projection_path(output_root, relative)
+            actual = _load_existing_json_object(path, label=relative.as_posix())
+            checked.append(relative)
+            if json.dumps(actual, sort_keys=True) != json.dumps(
+                expected, sort_keys=True
+            ):
+                mismatches.append(f"stale: {relative.as_posix()}")
+    except (OSError, RuntimeError, ValueError) as exc:
+        parser.error(str(exc))
+    return _report_local_profile_result(
+        profile=args.profile,
+        transport_mode=args.transport_mode,
+        mismatches=mismatches,
+        checked=checked,
+        protected=True,
+        recovery=True,
     )
 
 
@@ -2248,6 +2395,7 @@ def _report_local_profile_result(
     mismatches: list[str],
     checked: list[Path],
     protected: bool = False,
+    recovery: bool = False,
 ) -> int:
     selection = f"{profile}/{transport_mode}"
     if not mismatches:
@@ -2261,7 +2409,12 @@ def _report_local_profile_result(
     )
     for item in mismatches[:12]:
         print(f"  - {item}")
-    if protected:
+    if recovery:
+        print(
+            "Recovery: repeat --shared-recovery staging with the verified "
+            "--recovery-baseline and re-run --check-local."
+        )
+    elif protected:
         print(
             "Recovery: stage into a new or empty --root with the same --workspace-root, "
             "--shared-auth-server, --native-pilot-alias (if supplied), --profile and "
