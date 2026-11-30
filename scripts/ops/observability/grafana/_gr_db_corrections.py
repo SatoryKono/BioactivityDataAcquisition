@@ -6,6 +6,7 @@ import re
 from typing import Any
 
 from scripts.ops.observability.grafana._source_ui_states import (
+    QUERY_ERROR,
     SOURCE_ERROR,
     SOURCE_FAILURE_BRIEF,
     SOURCE_QUEUE,
@@ -15,8 +16,6 @@ from scripts.ops.observability.grafana._source_ui_states import (
 from scripts.ops.observability.grafana.action_target_routes import (
     OPEN_PIPELINE_DIAGNOSTICS_TITLE,
 )
-
-_QUERY_ERROR = "QUERY ERROR"
 
 _HIDDEN = "custom.hidden"
 _INSPECT = "custom.inspect"
@@ -118,7 +117,7 @@ _SOURCE_REASON_TO_UI = {
     "catalog_unavailable": SOURCE_ERROR,
     "request_failed": SOURCE_ERROR,
     "evidence_read_failed": SOURCE_ERROR,
-    _QUERY_ERROR: SOURCE_ERROR,
+    QUERY_ERROR: SOURCE_ERROR,
 }
 
 
@@ -127,7 +126,7 @@ def _source_ui_map_entry(label: str) -> dict[str, str]:
     return dict(SOURCE_UI_VALUE_MAP[label])
 
 
-_QUERY_ERROR_MAPPINGS = [
+_SOURCE_UI_ERROR_MAPPINGS = [
     {
         "type": "value",
         "options": {
@@ -277,7 +276,7 @@ def _correct_deadline_reason_mappings(panel: dict[str, Any]) -> None:
     ):
         return
     for field in ("reason", "Reason"):
-        _override(panel, field, "mappings", _QUERY_ERROR_MAPPINGS)
+        _override(panel, field, "mappings", _SOURCE_UI_ERROR_MAPPINGS)
 
 
 def _annotate_histogram_panel(panel: dict[str, Any], target: dict[str, Any]) -> None:
@@ -593,7 +592,7 @@ def _correct_provider(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         "CURRENT · выбранный провайдер, не история Run ID. "
         "Run ID — контекст навигации. "
         "UNKNOWN: нет или недостоверно наблюдение (в том числе invalid_health_timestamp). "
-        "TELEMETRY MISSING: нет серии. QUERY ERROR: сбой запроса. "
+        f"TELEMETRY MISSING: нет серии. {QUERY_ERROR}: сбой запроса. "
         "Если провайдер не определён — выберите его. "
         "All — общий текущий статус; одна серия не означает полноту всего набора."
     )
@@ -1226,8 +1225,8 @@ def _correct_overview(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         if value_mapping is None:
             value_mapping = {"type": "value", "options": {}}
             mappings.append(value_mapping)
-        value_mapping.setdefault("options", {})[_QUERY_ERROR] = {
-            "text": _QUERY_ERROR,
+        value_mapping.setdefault("options", {})[QUERY_ERROR] = {
+            "text": QUERY_ERROR,
             "color": "red",
         }
         thresholds = defaults.setdefault("thresholds", {}).setdefault("steps", [])

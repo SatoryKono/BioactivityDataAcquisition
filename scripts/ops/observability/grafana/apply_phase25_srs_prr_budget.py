@@ -1514,18 +1514,34 @@ def _fix_reasons_count_visibility(overrides: list[Any]) -> None:
             _unhide_reasons_count(override)
 
 
+def _trust_reasons_link_needs_9418(link: dict[str, Any]) -> bool:
+    """True when a Trust-reasons action still points at Manifest Validation."""
+    if "trust" not in str(link.get("title", "")).lower():
+        return False
+    return "viewPanel=9414" in str(link.get("url") or "")
+
+
+def _retarget_trust_reasons_link(link: object) -> None:
+    if not isinstance(link, dict) or not _trust_reasons_link_needs_9418(link):
+        return
+    link["url"] = str(link.get("url") or "").replace(
+        "viewPanel=9414", VIEW_PANEL_TRUST_SELF
+    )
+
+
+def _retarget_trust_links_in_prop(prop: dict[str, Any]) -> None:
+    if prop.get("id") != "links":
+        return
+    for link in prop.get("value") or []:
+        _retarget_trust_reasons_link(link)
+
+
 def _preserve_trust_reasons_links(overrides: list[Any]) -> None:
     """Keep View trust reasons on panel 9418 (not Manifest Validation 9414)."""
     for override in overrides:
         for prop in override.get("properties") or []:
-            if prop.get("id") != "links":
-                continue
-            for link in prop.get("value") or []:
-                if not isinstance(link, dict):
-                    continue
-                url = str(link.get("url") or "")
-                if "viewPanel=9414" in url and "trust" in str(link.get("title", "")).lower():
-                    link["url"] = url.replace("viewPanel=9414", VIEW_PANEL_TRUST_SELF)
+            if isinstance(prop, dict):
+                _retarget_trust_links_in_prop(prop)
 
 
 def _stamp_checkpoint_empty_rows(data: dict[str, Any]) -> None:

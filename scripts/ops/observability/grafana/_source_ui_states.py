@@ -10,7 +10,8 @@ from __future__ import annotations
 SOURCE_TIMEOUT = "SOURCE TIMEOUT"
 SOURCE_ERROR = "SOURCE ERROR"
 SOURCE_QUEUE = "SOURCE QUEUE"
-_QUERY_ERROR = "QUERY ERROR"
+QUERY_ERROR = "QUERY ERROR"
+_QUERY_ERROR = QUERY_ERROR
 
 # Operator copy for selected-run descriptions (Overview / Incident / DQ).
 SOURCE_FAILURE_COPY = (
