@@ -581,10 +581,90 @@ def _restore_catalog_field(override: dict, actions: list[dict]) -> None:
             prop["value"] = False
 
 
+_NO_RESULT_OV = "No result · inspect source panel 9002"
+_NO_RESULT_DQ = "No result · inspect source panel 9406"
+_GUIDANCE_NO_RESULT_OV = (
+    "If this panel has no result, inspect Review Run Domains (panel 9002) "
+    "and its query status. No result alone cannot distinguish a successful "
+    "query without evidence from a source query error."
+)
+_GUIDANCE_NO_RESULT_DQ = (
+    "If this panel has no result, inspect Review Selected Run Status "
+    "(panel 9406) and its query status. No result alone cannot "
+    "distinguish a successful query without evidence from a source "
+    "query error."
+)
+_GUIDANCE_AUTO_SCOPE = (
+    "AUTO is local to Run Overview and Data Quality; Replay Readiness "
+    "and Incident Workspace request an explicit exact run."
+)
+_GUIDANCE_QUERY_ERROR = (
+    "QUERY ERROR means the request or query evaluation failed; use Query "
+    "Inspector for the cause. A failed expression does not establish a backend outage."
+)
+_GUIDANCE_INCIDENT_EXACT = (
+    "Requires an exact Run ID; '-' prompts selection and does not request AUTO. "
+    "The Provider selector is not an input for this saved-run request."
+)
+_OV_NOVALUE_PANEL_IDS = frozenset({99, 9300, 9480, 9481, 9482, 9483, 9603, 9604})
+_OV_GUIDANCE_PANEL_IDS = frozenset({99, 9300, 9603, 9604})
+_DQ_NOVALUE_PANEL_IDS = frozenset({9451, 9460})
+
+
+def _set_panel_no_value(panel: dict, text: str) -> None:
+    panel.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = text
+
+
+def _stamp_incident_query_diagnostics(panel: dict, panel_id: object) -> None:
+    if panel_id == 2101:
+        _append_query_guidance(panel, _GUIDANCE_INCIDENT_EXACT)
+
+
+def _stamp_dq_query_diagnostics(panel: dict, panel_id: object) -> None:
+    if panel_id in _DQ_NOVALUE_PANEL_IDS:
+        _set_panel_no_value(panel, _NO_RESULT_DQ)
+    if panel_id == 9451:
+        _append_query_guidance(panel, _GUIDANCE_NO_RESULT_DQ)
+
+
+def _stamp_firing_color_override(panel: dict) -> None:
+    panel["fieldConfig"]["overrides"] = [
+        {
+            "matcher": {"id": "byName", "options": "FIRING"},
+            "properties": [
+                {"id": "color", "value": {"mode": "thresholds"}},
+                {
+                    "id": "thresholds",
+                    "value": {
+                        "mode": "absolute",
+                        "steps": [
+                            {"value": None, "color": "text"},
+                            {"value": 1, "color": "red"},
+                        ],
+                    },
+                },
+            ],
+        }
+    ]
+
+
+def _stamp_overview_query_diagnostics(panel: dict, panel_id: object) -> None:
+    if panel_id in _OV_NOVALUE_PANEL_IDS:
+        panel["fieldConfig"]["defaults"]["noValue"] = _NO_RESULT_OV
+    if panel_id in _OV_GUIDANCE_PANEL_IDS:
+        _append_query_guidance(panel, _GUIDANCE_NO_RESULT_OV)
+    if panel_id == 99:
+        _append_query_guidance(panel, _GUIDANCE_AUTO_SCOPE)
+    elif panel_id == 9002:
+        _append_query_guidance(panel, _GUIDANCE_QUERY_ERROR)
+    elif panel_id == 9605:
+        _stamp_firing_color_override(panel)
+
+
 def stamp_overview_query_diagnostics(dashboard: dict) -> None:
-    """Retain approved source/error guidance on rebuilt Overview panels."""
+    """Retain approved source/error guidance on rebuilt Overview/DQ/Incident panels."""
     uid = dashboard.get("uid")
-    if uid not in {"bioetl-overview-v2", "bioetl-incident-v1"}:
+    if uid not in {"bioetl-overview-v2", "bioetl-incident-v1", "bioetl-dq-v2"}:
         return
     pending = list(dashboard.get("panels", []))
     while pending:
@@ -592,55 +672,12 @@ def stamp_overview_query_diagnostics(dashboard: dict) -> None:
         pending.extend(panel.get("panels", []))
         panel_id = panel.get("id")
         if uid == "bioetl-incident-v1":
-            if panel_id == 2101:
-                _append_query_guidance(
-                    panel,
-                    "Requires an exact Run ID; '-' prompts selection and does not request AUTO. "
-                    "The Provider selector is not an input for this saved-run request.",
-                )
+            _stamp_incident_query_diagnostics(panel, panel_id)
             continue
-        if panel_id in {99, 9300, 9480, 9481, 9482, 9483, 9603, 9604}:
-            panel["fieldConfig"]["defaults"]["noValue"] = (
-                "No result · inspect source panel 9002"
-            )
-        if panel_id in {99, 9300, 9603, 9604}:
-            _append_query_guidance(
-                panel,
-                "If this panel has no result, inspect Review Run Domains (panel 9002) "
-                "and its query status. No result alone cannot distinguish a successful "
-                "query without evidence from a source query error.",
-            )
-        if panel_id == 99:
-            _append_query_guidance(
-                panel,
-                "AUTO is local to Run Overview and Data Quality; Replay Readiness "
-                "and Incident Workspace request an explicit exact run.",
-            )
-        elif panel_id == 9002:
-            _append_query_guidance(
-                panel,
-                "QUERY ERROR means the request or query evaluation failed; use Query "
-                "Inspector for the cause. A failed expression does not establish a backend outage.",
-            )
-        elif panel_id == 9605:
-            panel["fieldConfig"]["overrides"] = [
-                {
-                    "matcher": {"id": "byName", "options": "FIRING"},
-                    "properties": [
-                        {"id": "color", "value": {"mode": "thresholds"}},
-                        {
-                            "id": "thresholds",
-                            "value": {
-                                "mode": "absolute",
-                                "steps": [
-                                    {"value": None, "color": "text"},
-                                    {"value": 1, "color": "red"},
-                                ],
-                            },
-                        },
-                    ],
-                }
-            ]
+        if uid == "bioetl-dq-v2":
+            _stamp_dq_query_diagnostics(panel, panel_id)
+            continue
+        _stamp_overview_query_diagnostics(panel, panel_id)
 
 
 def _append_query_guidance(panel: dict, guidance: str) -> None:

@@ -166,16 +166,24 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
         if filename == "bioetl-control-plane-v1.json":
             assert panels[9422]["fieldConfig"]["defaults"]["noValue"] == (
                 "SELECT RUN if no Run ID is selected. "
-                "Source unavailable if the request failed."
+                "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
             )
             assert "SELECT RUN" in panels[9422]["description"]
-            assert "Source unavailable" in panels[9422]["description"]
+            assert "SOURCE TIMEOUT" in panels[9422]["description"]
             value_map = panels[9422]["fieldConfig"]["defaults"]["mappings"][0][
                 "options"
             ]
             assert value_map["QUERY ERROR"] == {
-                "text": "Source unavailable",
+                "text": "SOURCE ERROR",
                 "color": "red",
+            }
+            assert value_map["SOURCE TIMEOUT"] == {
+                "text": "SOURCE TIMEOUT",
+                "color": "orange",
+            }
+            assert value_map["SOURCE QUEUE"] == {
+                "text": "SOURCE QUEUE",
+                "color": "orange",
             }
 
 

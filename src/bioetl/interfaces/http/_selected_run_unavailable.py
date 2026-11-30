@@ -36,6 +36,14 @@ from bioetl.interfaces.http._selected_run_presentation import (
     _readiness_fields,
     presentation_rows,
 )
+from bioetl.interfaces.http._selected_run_source_ui import (
+    SOURCE_ERROR,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+    http_disposition_for_reason,
+    is_source_failure_reason,
+    source_ui_status,
+)
 from bioetl.interfaces.http._selector_catalog import SelectorCatalogSnapshot
 
 _NOT_EVALUATED = "NOT EVALUATED"
@@ -43,25 +51,17 @@ _QUERY_ERROR = "QUERY ERROR"
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = NO_RUNS_STATUS
 _GAP_STATES = frozenset({_SELECT_RUN, _NO_RUNS})
-# Evidence source state is independent of the run/domain verdict.
 _EVIDENCE_UNAVAILABLE = "UNAVAILABLE"
-_SOURCE_FAILURE_REASONS = frozenset(
-    {
-        "deadline_exceeded",
-        "capacity_exhausted",
-        "shutting_down",
-        "request_failed",
-        "evidence_read_failed",
-        CATALOG_UNAVAILABLE_REASON,
-    }
+
+# Re-export F-03 labels for existing importers.
+__all__ = (
+    "SOURCE_ERROR",
+    "SOURCE_QUEUE",
+    "SOURCE_TIMEOUT",
+    "http_disposition_for_reason",
+    "is_source_failure_reason",
+    "source_ui_status",
 )
-# Queue exhaustion is HTTP 503; deadline is 504. Grafana Infinity still needs
-# HTTP 200 with a machine reason in the payload until panels migrate.
-_HTTP_DISPOSITION_BY_REASON: dict[str, int] = {
-    "capacity_exhausted": 503,
-    "shutting_down": 503,
-    "deadline_exceeded": 504,
-}
 
 
 async def respond_exact_selection(
@@ -125,62 +125,56 @@ def readiness_state_for_unavailable(state: str) -> str:
 
 
 def evidence_availability_for_unavailable(state: str, reason: str) -> str:
-    """Return the evidence source state without copying the run verdict.
-
-    Saved assessments use ``AVAILABLE`` / ``legacy_no_snapshot``. Gap and
-    source-failure frames use ``UNAVAILABLE`` so operators and live audits can
-    tell a missing/failed source from an assessed run verdict.
-    """
-    _ = (state, reason)  # API keeps both; every gap frame lacks readable evidence.
+    """Gap/source frames always lack readable evidence (``UNAVAILABLE``)."""
+    _ = (state, reason)
     return _EVIDENCE_UNAVAILABLE
 
 
-def http_disposition_for_reason(reason: str) -> int:
-    """Return the intended HTTP status for a source-failure reason.
-
-    Selected-run-status still answers HTTP 200 with this disposition recorded
-    in the payload until Grafana Infinity panels migrate to non-200 handling.
-    """
-    return _HTTP_DISPOSITION_BY_REASON.get(reason, 200)
-
-
-def is_source_failure_reason(reason: str) -> bool:
-    """True when ``reason`` names a transport/capacity source failure."""
-    return reason in _SOURCE_FAILURE_REASONS
-
-
-def unavailable_status(
-    pipeline: str, run_id: str, state: str, reason: str
-) -> dict[str, object]:
-    """Emit explicit state rows so unavailable evidence never becomes a green zero.
-
-    ``evidence_availability`` is the source/evidence state; ``verdict`` /
-    ``reason`` carry the run or query disposition. Without a saved assessment
-    basis the run verdict stays UNKNOWN (or QUERY ERROR / gap labels).
-    """
-    availability = evidence_availability_for_unavailable(state, reason)
-    rows: list[dict[str, object]] = [
+def _unavailable_domain_rows(
+    pipeline: str,
+    run_id: str,
+    state: str,
+    reason: str,
+    availability: str,
+    ui_status: str,
+) -> list[dict[str, object]]:
+    action = (
+        "No runs in current scope"
+        if state == _NO_RUNS
+        else "Select run or inspect evidence"
+    )
+    return [
         {
             "domain": domain,
             "verdict": state,
-            "display_verdict": state,
+            "display_verdict": ui_status,
+            "status_display": ui_status,
             "reason": reason,
             "reason_display": display_reason(reason),
             "run_id": run_id,
             "pipeline": pipeline,
             "evidence_availability": availability,
-            "action": (
-                "No runs in current scope"
-                if state == _NO_RUNS
-                else "Select run or inspect evidence"
-            ),
+            "action": action,
         }
         for domain in DOMAINS
     ]
+
+
+def unavailable_status(
+    pipeline: str, run_id: str, state: str, reason: str
+) -> dict[str, object]:
+    """Emit explicit state rows so unavailable evidence never becomes a green zero."""
+    availability = evidence_availability_for_unavailable(state, reason)
+    ui_status = source_ui_status(state, reason)
+    rows = _unavailable_domain_rows(
+        pipeline, run_id, state, reason, availability, ui_status
+    )
     summary: dict[str, object] = {
         "pipeline": pipeline,
         "run_id": run_id,
         "verdict": state,
+        "display_verdict": ui_status,
+        "status_display": ui_status,
         "reason": reason,
         "evidence_availability": availability,
         "rules_version": RULES_VERSION,
@@ -196,7 +190,7 @@ def unavailable_status(
         row.update({**summary, **row, "run_verdict": state})
     trust = {
         "processing_status": "UNKNOWN",
-        "trust_status": state,
+        "trust_status": ui_status if state == _QUERY_ERROR else state,
         "reasons_text": reason,
         "reasons_display": display_reason(reason),
         "reasons_count": None,
@@ -223,6 +217,7 @@ def unavailable_status(
                 {
                     "provider": "—",
                     "check_result": state,
+                    "check_result_display": ui_status,
                     "evidence": reason,
                     "observed_at": None,
                 }
