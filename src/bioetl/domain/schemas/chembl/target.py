@@ -292,6 +292,7 @@ TargetSchemaV32 = build_target_classification_detail_model(
     __name__,
 )
 
+
 def _build_target_schema_v33() -> type[pa.DataFrameModel]:
     """Add additive 3.3.0 reference-annotation columns after V32."""
     model = type(
