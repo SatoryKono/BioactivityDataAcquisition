@@ -1,5 +1,7 @@
 """Load pinned IUPHAR snapshots and offline candidates."""
 
+from __future__ import annotations
+
 from ._snapshot_payloads import parse_target_payloads as parse_target_payloads
 from .snapshot_candidate_base_loader import (
     attach_official_hgnc as attach_official_hgnc,
