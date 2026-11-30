@@ -501,6 +501,7 @@ def test_run_callback_delegates_to_input_builder_and_cli_policy() -> None:
             vacuum_after_run=None,
             vacuum_retention_days=None,
             debug=False,
+            debug_export_enabled=False,
             health_server=True,
             health_port=8000,
             enable_tracing=True,

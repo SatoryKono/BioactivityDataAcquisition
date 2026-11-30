@@ -1490,7 +1490,7 @@ def test_prepare_run_request_marks_non_terminating_exit_as_unreachable() -> None
             error_message=None,
         )
     )
-    command_input = SimpleNamespace(
+    command_input = command_policy.RunCommandInput(
         pipeline="chembl_activity",
         run_type="incremental",
         resume=False,
@@ -1500,6 +1500,7 @@ def test_prepare_run_request_marks_non_terminating_exit_as_unreachable() -> None
         filter_column=None,
         filter_field=None,
         dry_run=False,
+        yes=False,
         vacuum_after_run=None,
         vacuum_retention_days=None,
         debug=False,
@@ -1521,7 +1522,7 @@ def test_prepare_run_request_marks_non_terminating_exit_as_unreachable() -> None
     with pytest.raises(RuntimeError, match="exit_func is expected to terminate"):
         command_policy.prepare_run_request(
             service=service,  # type: ignore[arg-type]
-            command_input=command_input,  # type: ignore[arg-type]
+            command_input=command_input,
             exit_func=lambda _code: None,  # type: ignore[arg-type]
         )
 
