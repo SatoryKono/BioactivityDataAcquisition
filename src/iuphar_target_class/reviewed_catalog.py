@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 
 from .matching import HGNC, UNIPROT, CatalogTarget
 from .models import ProviderAnnotation
+from .reference_catalog import ReferenceCatalog
 
 
 @dataclass(frozen=True, slots=True)
@@ -15,6 +16,8 @@ class CatalogProjection:
     catalog: tuple[CatalogTarget, ...]
     annotations: dict[tuple[str, str], ProviderAnnotation]
     anchor_refs: dict[tuple[str, str, str, str], str]
+    reference_catalog: ReferenceCatalog | None = None
+    reviewed_annotations: tuple[tuple[tuple[str, str], ProviderAnnotation], ...] = ()
 
 
 def merge_reviewed_catalog(
@@ -22,8 +25,55 @@ def merge_reviewed_catalog(
     official_annotations: Mapping[tuple[str, str], ProviderAnnotation],
     reviewed_catalog: tuple[CatalogTarget, ...],
     reviewed_annotations: Mapping[tuple[str, str], ProviderAnnotation],
+    *,
+    reference_catalog: ReferenceCatalog | None = None,
+    official_reference_catalog: ReferenceCatalog | None = None,
 ) -> CatalogProjection:
-    """Add reviewed anchors and variants while preserving official annotations."""
+    """Project legacy anchors and retain extended reviewed facts separately.
+
+    The reference model carries provenance and annotation facts without coercing
+    them into the legacy single-valued provider payload or changing its policy.
+    """
+    if official_reference_catalog is not None:
+        if reference_catalog is None:
+            reference_catalog = official_reference_catalog
+        else:
+            if official_reference_catalog.limits != reference_catalog.limits:
+                raise ValueError("reference catalog limits must agree")
+            reference_catalog = ReferenceCatalog(
+                identity_edges=(
+                    *official_reference_catalog.identity_edges,
+                    *reference_catalog.identity_edges,
+                ),
+                memberships=(
+                    *official_reference_catalog.memberships,
+                    *reference_catalog.memberships,
+                ),
+                family_graph=(
+                    *official_reference_catalog.family_graph,
+                    *reference_catalog.family_graph,
+                ),
+                type_assertions=(
+                    *official_reference_catalog.type_assertions,
+                    *reference_catalog.type_assertions,
+                ),
+                coverage=(
+                    *official_reference_catalog.coverage,
+                    *reference_catalog.coverage,
+                ),
+                ledger=(*official_reference_catalog.ledger, *reference_catalog.ledger),
+                limits=reference_catalog.limits,
+            )
+    if reference_catalog is not None:
+        # Extended facts retain every conflict in the reference model. Do not
+        # apply the legacy owner filter or synthesize additional business rows.
+        return CatalogProjection(
+            tuple(sorted(official, key=repr)),
+            dict(official_annotations),
+            {},
+            reference_catalog,
+            tuple(sorted(reviewed_annotations.items())),
+        )
     catalog = {(row.target_id, row.species or ""): row for row in official}
     owners: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     for row in official:
