@@ -7,9 +7,7 @@ import hashlib
 from collections.abc import Callable
 from typing import cast
 
-import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
@@ -22,6 +20,8 @@ from bioetl.domain.schemas.chembl.target import (
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
+
+Series = pa.typing.Series
 
 register_canonical_classification_detail()
 
@@ -145,7 +145,7 @@ class ChEMBLTargetProteinClassificationGoldSchema(StrictGoldContractSchema):
     path_labels: Series[str] = pa.Field(nullable=True)
     depth: Series[float] = pa.Field(nullable=True, ge=0, coerce=True)
     root_id: Series[float] = pa.Field(nullable=True, ge=1, coerce=True)
-    is_leaf: Series[pd.BooleanDtype] = pa.Field(nullable=True, coerce=True)
+    is_leaf: Series[bool] = pa.Field(nullable=True, coerce=True)
     l1_id: Series[float] = pa.Field(nullable=True, ge=1, coerce=True)
     l1_name: Series[str] = pa.Field(nullable=True)
     l1_desc: Series[str] = pa.Field(nullable=True)
@@ -162,7 +162,7 @@ class ChEMBLTargetProteinClassificationGoldSchema(StrictGoldContractSchema):
     l5_name: Series[str] = pa.Field(nullable=True)
     l5_desc: Series[str] = pa.Field(nullable=True)
     canonical_l1: Series[str] = pa.Field(nullable=True)
-    l1_counts_for_target_type: Series[pd.BooleanDtype] = pa.Field(
+    l1_counts_for_target_type: Series[bool] = pa.Field(
         nullable=True, coerce=True
     )
     l1_mapping_version: Series[str] = pa.Field(nullable=True)
