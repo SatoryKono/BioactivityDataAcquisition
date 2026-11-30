@@ -1336,6 +1336,11 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
     assert "SOURCE TIMEOUT is a deadline" in description
     assert "SOURCE QUEUE is capacity/queue" in description
     assert "SOURCE ERROR is other source failure" in description
+    assert (
+        "Occurrence-only versus semantic drift still requires exact-run evidence"
+        in description
+    )
+    assert "current write-risk telemetry is not proof for this run" in description
     assert "UNKNOWN means no assessed value, never READY" in description
     assert (
         "Empty is a coverage gap: required saved evidence is missing, not a pass"
