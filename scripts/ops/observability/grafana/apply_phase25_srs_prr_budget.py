@@ -852,12 +852,24 @@ _LEGACY_STATUS_OVERRIDE_REMAP = {
 }
 _DEAD_STATUS_OVERRIDE_NAMES = frozenset({"Rules", "Evidence", "Result", "Status"})
 
+_COL_QUARANTINED = "Quarantined"
+_COL_EXCLUDED = "Excluded"
+_COL_DEDUPLICATED = "Deduplicated"
+_COL_FILTERED_OUT = "Filtered out"
+
 _REMOVAL_COUNTER_DISPLAY_NAMES = (
-    "Quarantined",
-    "Excluded",
-    "Deduplicated",
-    "Filtered out",
+    _COL_QUARANTINED,
+    _COL_EXCLUDED,
+    _COL_DEDUPLICATED,
+    _COL_FILTERED_OUT,
 )
+
+_REMOVAL_COUNTER_RENAMES = {
+    "quarantined": _COL_QUARANTINED,
+    "excluded": _COL_EXCLUDED,
+    "deduplicated": _COL_DEDUPLICATED,
+    "filtered_out": _COL_FILTERED_OUT,
+}
 
 
 def _stamp_removal_counter_unknown(panel: dict[str, Any]) -> None:
@@ -1268,12 +1280,7 @@ def apply_overview(data: dict[str, Any]) -> None:
                     "excluded_pct": 11,
                     "saved_pct": 12,
                 },
-                "renameByName": {
-                    "quarantined": "Quarantined",
-                    "excluded": "Excluded",
-                    "deduplicated": "Deduplicated",
-                    "filtered_out": "Filtered out",
-                },
+                "renameByName": dict(_REMOVAL_COUNTER_RENAMES),
                 "excludeByName": {
                     "reason": True,
                     "source": True,
@@ -1348,12 +1355,7 @@ def apply_dq(data: dict[str, Any]) -> None:
                     "duration_seconds": 9,
                     "source": 10,
                 },
-                "renameByName": {
-                    "quarantined": "Quarantined",
-                    "excluded": "Excluded",
-                    "deduplicated": "Deduplicated",
-                    "filtered_out": "Filtered out",
-                },
+                "renameByName": dict(_REMOVAL_COUNTER_RENAMES),
             },
         },
     ]
