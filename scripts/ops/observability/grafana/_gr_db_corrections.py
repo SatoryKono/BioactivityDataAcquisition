@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from scripts.ops.observability.grafana._source_ui_states import SOURCE_FAILURE_BRIEF
 from scripts.ops.observability.grafana.action_target_routes import (
     OPEN_PIPELINE_DIAGNOSTICS_TITLE,
 )
@@ -107,15 +108,43 @@ _QUERY_ERROR_MAPPINGS = [
         "type": "value",
         "options": {
             "deadline_exceeded": {
-                "text": "QUERY ERROR — deadline exceeded",
-                "color": "red",
+                "text": "SOURCE TIMEOUT",
+                "color": "orange",
             },
             "capacity_exhausted": {
-                "text": "QUERY ERROR — capacity exhausted",
-                "color": "red",
+                "text": "SOURCE QUEUE",
+                "color": "orange",
+            },
+            "shutting_down": {
+                "text": "SOURCE QUEUE",
+                "color": "orange",
             },
             "catalog_unavailable": {
-                "text": "QUERY ERROR — catalog unavailable",
+                "text": "SOURCE ERROR",
+                "color": "red",
+            },
+            "request_failed": {
+                "text": "SOURCE ERROR",
+                "color": "red",
+            },
+            "evidence_read_failed": {
+                "text": "SOURCE ERROR",
+                "color": "red",
+            },
+            "QUERY ERROR": {
+                "text": "SOURCE ERROR",
+                "color": "red",
+            },
+            "SOURCE TIMEOUT": {
+                "text": "SOURCE TIMEOUT",
+                "color": "orange",
+            },
+            "SOURCE QUEUE": {
+                "text": "SOURCE QUEUE",
+                "color": "orange",
+            },
+            "SOURCE ERROR": {
+                "text": "SOURCE ERROR",
                 "color": "red",
             },
             "retention_plan_read_error": {
@@ -1014,7 +1043,16 @@ _BRONZE_PERCENTAGE_DISPLAY = "percentage of Bronze"
 _PROCESSED_RECORDS_NOVALUE = (
     "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
 )
-_PROCESSED_RECORDS_DESCRIPTION = "SELECTED RUN · Saved accounting: count in is the input of each stage, repeated across its outcome rows. count out is the outcome count. Percentages retain their original denominator and display one decimal place. Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. UNKNOWN means the value was not recorded. Skipped outcomes are hidden. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable."
+
+_PROCESSED_RECORDS_DESCRIPTION = (
+    "SELECTED RUN · Saved accounting: count in is the input of each stage, "
+    "repeated across its outcome rows. count out is the outcome count. "
+    "Percentages retain their original denominator and display one decimal place. "
+    "Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. "
+    "UNKNOWN means the value was not recorded. Skipped outcomes are hidden. "
+    "Empty is a coverage gap: required saved evidence is missing, not a pass. "
+    + SOURCE_FAILURE_BRIEF
+)
 
 
 def _dq_processed_records(panel: dict[str, Any]) -> None:

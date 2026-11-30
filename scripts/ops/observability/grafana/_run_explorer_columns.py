@@ -120,9 +120,11 @@ def apply_overall_verdict(payload: dict) -> None:
                         "type": "value",
                         "options": {
                             value: {
-                                "text": "Source unavailable"
-                                if value == _QUERY_ERROR
-                                else value,
+                                "text": (
+                                    "SOURCE ERROR"
+                                    if value == _QUERY_ERROR
+                                    else value
+                                ),
                                 "color": color,
                             }
                             for value, color in {
@@ -133,6 +135,9 @@ def apply_overall_verdict(payload: dict) -> None:
                                 "UNKNOWN": "gray",
                                 "N/A": "gray",
                                 _QUERY_ERROR: "red",
+                                "SOURCE TIMEOUT": "orange",
+                                "SOURCE QUEUE": "orange",
+                                "SOURCE ERROR": "red",
                                 "SELECT RUN": "gray",
                                 _NO_RUNS_LABEL: "gray",
                             }.items()

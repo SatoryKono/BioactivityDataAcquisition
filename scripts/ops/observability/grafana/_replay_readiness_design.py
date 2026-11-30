@@ -104,12 +104,18 @@ def apply_replay_readiness_design(payload: dict) -> None:
     if card is None:
         return
     card.update(type="stat", title="Review Exact Replay Readiness")
+    from scripts.ops.observability.grafana._source_ui_states import (
+        SOURCE_FAILURE_COPY,
+        stamp_source_ui_value_map,
+    )
+
     card["description"] = (
         "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. "
         "OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. "
         "UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is "
-        "selected; Source unavailable means backend unavailable or request failure. "
-        "UNKNOWN means no assessed value, never READY. Open replay checks for basis."
+        "selected. "
+        + SOURCE_FAILURE_COPY
+        + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
     )
     card["options"] = {
         "reduceOptions": {
@@ -140,6 +146,14 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "UNKNOWN": "#555555",
         "INCOMPLETE": "#555555",
     }
+    value_options = {
+        state: {
+            "text": state,
+            "color": color,
+        }
+        for state, color in colors.items()
+    }
+    stamp_source_ui_value_map(value_options)
     card["fieldConfig"] = {
         "defaults": {
             "unit": "none",
@@ -147,15 +161,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
             "mappings": [
                 {
                     "type": "value",
-                    "options": {
-                        state: {
-                            "text": "Source unavailable"
-                            if state == "QUERY ERROR"
-                            else state,
-                            "color": color,
-                        }
-                        for state, color in colors.items()
-                    },
+                    "options": value_options,
                 },
                 {
                     "type": "special",
@@ -207,7 +213,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
                 "SELECTED RUN · One row per readiness check for this Run ID. "
                 "Fail blocks replay. Unknown is not a pass. "
                 "Valid-empty check output stays VALID EMPTY. "
-                "Request failure is Source unavailable."
+                + SOURCE_FAILURE_COPY
             ),
             "datasource": card["datasource"],
             "targets": [target],

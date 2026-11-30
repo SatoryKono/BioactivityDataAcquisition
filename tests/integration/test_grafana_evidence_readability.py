@@ -121,7 +121,9 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             "datasource": {"type": "datasource", "uid": "-- Dashboard --"},
         }
         target = panels[9002]["targets"][0]
-        assert "'run_verdict': $s.verdict" in target["root_selector"]
+        assert "status_display" in target["root_selector"]
+        assert "SOURCE TIMEOUT" in target["root_selector"]
+        assert "run_verdict" in target["root_selector"]
     assert "/selected-run-status?" in target["url"]
     root = target.get("uql") or target["root_selector"]
     assert "presentation_summary[0]" in root

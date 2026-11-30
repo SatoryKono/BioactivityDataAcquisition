@@ -187,28 +187,37 @@ def _tag_rows(expr: str, frame: str) -> str:
 
 # --- Overview multi-section JSONata (single SRS HTTP) ---------------------
 
-_OV_DOMAINS = (
-    "($s := presentation_summary[0]; "
-    "$t := presentation_trust[0].trust_status; "
-    "$r := presentation_trust[0].reasons_display; "
-    "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
-    "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
-    "$map(presentation_domains, function($d) { $merge([$d, {"
-    "'status_display': ($d.domain = 'Workflow' or $d.domain = 'Provider') "
-    "and $d.verdict = 'N/A' ? '—' : $d.verdict, "
-    "'reason_display': $d.reason_display, "
-    "'run_execution': $s.execution_state, "
-    "'execution_state': $s.execution_state, "
-    "'run_verdict': $s.verdict, "
-    "'saved_trust': $t, "
-    "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { "
-    "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
-    "'Result not recorded' : $d.reason_display) }), '; ') : "
-    "(($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or "
-    "$s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason)"
-    # f-string doubles braces; trailing `)` closes the outer `(` block.
-    f", '{FRAME}': 'domains'}}]) }}))"
-)
+def _ov_domains_projection() -> str:
+    """Overview domain rows with F-03 status_display projection."""
+    from scripts.ops.observability.grafana._source_ui_states import (
+        jsonata_status_display_expr,
+    )
+
+    status_expr = jsonata_status_display_expr()
+    return (
+        "($s := presentation_summary[0]; "
+        "$t := presentation_trust[0].trust_status; "
+        "$r := presentation_trust[0].reasons_display; "
+        "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
+        "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
+        "$map(presentation_domains, function($d) { $merge([$d, {"
+        f"'status_display': {status_expr}, "
+        "'reason_display': $d.reason_display, "
+        "'run_execution': $s.execution_state, "
+        "'execution_state': $s.execution_state, "
+        "'run_verdict': ($exists($s.status_display) and $s.status_display != null "
+        "and $s.status_display != '' ? $s.status_display : $s.verdict), "
+        "'saved_trust': $t, "
+        "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { "
+        "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
+        "'Result not recorded' : $d.reason_display) }), '; ') : "
+        "(($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or "
+        "$s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason)"
+        f", '{FRAME}': 'domains'}}]) }}))"
+    )
+
+
+_OV_DOMAINS = _ov_domains_projection()
 
 
 # Keep the full explanation for Inspect; the verdict card has a bounded preview.
@@ -289,7 +298,9 @@ _OV_PROVIDER = (
     "? 'Provider check' : 'UNKNOWN')); "
     "$performed := $cached ? 'No' : ($p.evidence = 'PRESENT' ? 'Yes' : 'UNKNOWN'); "
     "$result := $cached ? '—' : "
-    "($p.check_result = 'QUERY ERROR' ? 'Source unavailable' : "
+    "($p.check_result = 'QUERY ERROR' or $p.check_result = 'SOURCE ERROR' "
+    "or $p.check_result = 'SOURCE TIMEOUT' or $p.check_result = 'SOURCE QUEUE' "
+    "? ($p.check_result = 'QUERY ERROR' ? 'SOURCE ERROR' : $p.check_result) : "
     "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')); "
     "$reason := $d.reason_display; "
     "$label := $saved or $cached ? 'Open report' : '—'; "
@@ -1098,9 +1109,11 @@ def apply_overview(data: dict[str, Any]) -> None:
         # Preserve the red failure color for the projected value and legacy frames.
         options = mappings[0]["options"]
         options.setdefault("—", {"text": "—", "color": "gray"})
-        unavailable = {"text": "Source unavailable", "color": "red"}
-        options["QUERY ERROR"] = unavailable
-        options["Source unavailable"] = unavailable
+        from scripts.ops.observability.grafana._source_ui_states import (
+            stamp_source_ui_value_map,
+        )
+
+        stamp_source_ui_value_map(options)
     recon = _by_id(data, 9483)
     if not any(t.get("id") == "organize" for t in recon.get("transformations") or []):
         recon.setdefault("transformations", []).append(
@@ -1227,6 +1240,9 @@ def apply_dq(data: dict[str, Any]) -> None:
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)
     stages["targets"] = [_dash_target(9406)]
+    stages.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
+        "No result · inspect source panel 9406"
+    )
     stages["transformations"] = [
         _filter_frame("stages"),
         {"id": "limit", "options": {"limitField": 12}},
@@ -1279,6 +1295,9 @@ def apply_dq(data: dict[str, Any]) -> None:
     domains = _by_id(data, 9451)
     domains["datasource"] = dict(DASH_DS)
     domains["targets"] = [_dash_target(9406)]
+    domains.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
+        "No result · inspect source panel 9406"
+    )
     _prepend_frame_filter(domains, "domains")
 
     processed = _by_id(data, 9403)
@@ -1318,24 +1337,8 @@ def apply_dq(data: dict[str, Any]) -> None:
                         "?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
                     ),
                     "url_options": {"method": "GET", "data": ""},
-                    "uql": (
-                        'parse-json | jsonata "'
-                        "($f := $exists(quality_evidence.funnel) ? "
-                        "quality_evidence.funnel : []; "
-                        "$map(['01 bronze_records','02 silver_valid_records',"
-                        "'03 silver_filtered_out_records',"
-                        "'04 silver_quarantined_records',"
-                        "'06 silver_deduplicated_records',"
-                        "'07 gold_written_records',"
-                        "'08 gold_excluded_by_contract_records',"
-                        "'09 gold_quarantined_records',"
-                        "'11 gold_deduplicated_records'], function($p) { "
-                        "($layerName := $contains($p, 'bronze') ? 'bronze' : "
-                        "($contains($p, 'silver') ? 'silver' : 'gold'); "
-                        "{'parameter': $p, "
-                        "'count in': $f[stage_id = $layerName].records_in}) }))"
-                        '"'
-                    ),
+                    # parser=backend evaluates root_selector; do not leave a
+                    # stale uql twin (metric-semantics StageInput contract).
                     "datasource": dict(OPS),
                 }
             )

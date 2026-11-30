@@ -384,10 +384,17 @@ def test_f03_overview_provider_check_maps_query_error() -> None:
         item["options"] for item in mappings if item.get("type") == "value"
     )
     assert "QUERY ERROR" in value_options
-    assert value_options["QUERY ERROR"]["color"] == "red"
-    assert value_options["Source unavailable"] == {
-        "text": "Source unavailable",
+    assert value_options["QUERY ERROR"] == {
+        "text": "SOURCE ERROR",
         "color": "red",
+    }
+    assert value_options["SOURCE TIMEOUT"] == {
+        "text": "SOURCE TIMEOUT",
+        "color": "orange",
+    }
+    assert value_options["SOURCE QUEUE"] == {
+        "text": "SOURCE QUEUE",
+        "color": "orange",
     }
     assert "—" in value_options
 
@@ -441,17 +448,20 @@ def test_seed_dc6_pipeline_run_report_writes_matching_identity(
     assert (tmp_path / "pipeline" / "chembl_assay" / "_latest.json").is_file()
 
 
-def test_dq_verdicts_display_source_unavailable_without_changing_raw_state() -> None:
+def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> None:
+    """F-03: QUERY ERROR maps to SOURCE ERROR; timeout/queue stay distinct."""
     root = Path("grafana/dashboards")
     overview = _panel_by_id(
         json.loads((root / "bioetl-overview-v2.json").read_bytes()), 9604
     )
     dq = _panel_by_id(json.loads((root / "bioetl-dq-v2.json").read_bytes()), 9406)
-    expected = {"text": "Source unavailable", "color": "red"}
-    assert (
-        overview["fieldConfig"]["defaults"]["mappings"][0]["options"]["QUERY ERROR"]
-        == expected
-    )
+    expected_error = {"text": "SOURCE ERROR", "color": "red"}
+    expected_timeout = {"text": "SOURCE TIMEOUT", "color": "orange"}
+    expected_queue = {"text": "SOURCE QUEUE", "color": "orange"}
+    overview_opts = overview["fieldConfig"]["defaults"]["mappings"][0]["options"]
+    assert overview_opts["QUERY ERROR"] == expected_error
+    assert overview_opts["SOURCE TIMEOUT"] == expected_timeout
+    assert overview_opts["SOURCE QUEUE"] == expected_queue
     verdict = next(
         item
         for item in dq["fieldConfig"]["overrides"]
@@ -460,4 +470,6 @@ def test_dq_verdicts_display_source_unavailable_without_changing_raw_state() -> 
     mappings = next(
         item["value"] for item in verdict["properties"] if item["id"] == "mappings"
     )
-    assert mappings[0]["options"]["QUERY ERROR"] == expected
+    assert mappings[0]["options"]["QUERY ERROR"] == expected_error
+    assert mappings[0]["options"]["SOURCE TIMEOUT"] == expected_timeout
+    assert mappings[0]["options"]["SOURCE QUEUE"] == expected_queue

@@ -582,9 +582,9 @@ def _restore_catalog_field(override: dict, actions: list[dict]) -> None:
 
 
 def stamp_overview_query_diagnostics(dashboard: dict) -> None:
-    """Retain approved source/error guidance on rebuilt Overview panels."""
+    """Retain approved source/error guidance on rebuilt Overview/DQ/Incident panels."""
     uid = dashboard.get("uid")
-    if uid not in {"bioetl-overview-v2", "bioetl-incident-v1"}:
+    if uid not in {"bioetl-overview-v2", "bioetl-incident-v1", "bioetl-dq-v2"}:
         return
     pending = list(dashboard.get("panels", []))
     while pending:
@@ -597,6 +597,20 @@ def stamp_overview_query_diagnostics(dashboard: dict) -> None:
                     panel,
                     "Requires an exact Run ID; '-' prompts selection and does not request AUTO. "
                     "The Provider selector is not an input for this saved-run request.",
+                )
+            continue
+        if uid == "bioetl-dq-v2":
+            if panel_id in {9451, 9460}:
+                panel.setdefault("fieldConfig", {}).setdefault("defaults", {})[
+                    "noValue"
+                ] = "No result · inspect source panel 9406"
+            if panel_id == 9451:
+                _append_query_guidance(
+                    panel,
+                    "If this panel has no result, inspect Review Selected Run Status "
+                    "(panel 9406) and its query status. No result alone cannot "
+                    "distinguish a successful query without evidence from a source "
+                    "query error.",
                 )
             continue
         if panel_id in {99, 9300, 9480, 9481, 9482, 9483, 9603, 9604}:

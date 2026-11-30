@@ -45,6 +45,12 @@ _NO_RUNS = NO_RUNS_STATUS
 _GAP_STATES = frozenset({_SELECT_RUN, _NO_RUNS})
 # Evidence source state is independent of the run/domain verdict.
 _EVIDENCE_UNAVAILABLE = "UNAVAILABLE"
+# Operator-facing source UI labels (F-03): distinct from known run verdicts.
+SOURCE_TIMEOUT = "SOURCE TIMEOUT"
+SOURCE_ERROR = "SOURCE ERROR"
+SOURCE_QUEUE = "SOURCE QUEUE"
+_SOURCE_TIMEOUT_REASONS = frozenset({"deadline_exceeded"})
+_SOURCE_QUEUE_REASONS = frozenset({"capacity_exhausted", "shutting_down"})
 _SOURCE_FAILURE_REASONS = frozenset(
     {
         "deadline_exceeded",
@@ -149,6 +155,25 @@ def is_source_failure_reason(reason: str) -> bool:
     return reason in _SOURCE_FAILURE_REASONS
 
 
+def source_ui_status(state: str, reason: str) -> str:
+    """Map gap/source frames onto distinct operator UI labels (F-03).
+
+    Canonical ``verdict`` stays ``QUERY ERROR`` / gap labels. Presentation
+    fields (``display_verdict``, ``status_display``) use these labels so
+    Overview/Incident panels distinguish timeout, queue, source error, and a
+    known run verdict without collapsing them into one "Source unavailable".
+    """
+    if state in _GAP_STATES:
+        return state
+    if state == _QUERY_ERROR or is_source_failure_reason(reason):
+        if reason in _SOURCE_TIMEOUT_REASONS:
+            return SOURCE_TIMEOUT
+        if reason in _SOURCE_QUEUE_REASONS:
+            return SOURCE_QUEUE
+        return SOURCE_ERROR
+    return state
+
+
 def unavailable_status(
     pipeline: str, run_id: str, state: str, reason: str
 ) -> dict[str, object]:
@@ -157,13 +182,16 @@ def unavailable_status(
     ``evidence_availability`` is the source/evidence state; ``verdict`` /
     ``reason`` carry the run or query disposition. Without a saved assessment
     basis the run verdict stays UNKNOWN (or QUERY ERROR / gap labels).
+    ``status_display`` / ``display_verdict`` carry the F-03 operator label.
     """
     availability = evidence_availability_for_unavailable(state, reason)
+    ui_status = source_ui_status(state, reason)
     rows: list[dict[str, object]] = [
         {
             "domain": domain,
             "verdict": state,
-            "display_verdict": state,
+            "display_verdict": ui_status,
+            "status_display": ui_status,
             "reason": reason,
             "reason_display": display_reason(reason),
             "run_id": run_id,
@@ -181,6 +209,8 @@ def unavailable_status(
         "pipeline": pipeline,
         "run_id": run_id,
         "verdict": state,
+        "display_verdict": ui_status,
+        "status_display": ui_status,
         "reason": reason,
         "evidence_availability": availability,
         "rules_version": RULES_VERSION,
@@ -196,7 +226,7 @@ def unavailable_status(
         row.update({**summary, **row, "run_verdict": state})
     trust = {
         "processing_status": "UNKNOWN",
-        "trust_status": state,
+        "trust_status": ui_status if state == _QUERY_ERROR else state,
         "reasons_text": reason,
         "reasons_display": display_reason(reason),
         "reasons_count": None,
@@ -223,6 +253,7 @@ def unavailable_status(
                 {
                     "provider": "—",
                     "check_result": state,
+                    "check_result_display": ui_status,
                     "evidence": reason,
                     "observed_at": None,
                 }

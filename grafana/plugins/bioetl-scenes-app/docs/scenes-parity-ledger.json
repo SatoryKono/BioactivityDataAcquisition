@@ -20,11 +20,11 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "c29003b7c3652947b7e832c4f7246b06e5b606fe5ecea821d5d4fd23c62d7587",
-    "bioetl-dq-v2": "ede31b2375e896f1d6cdd93019d465e04a258aa8069170d550e29be98d3446cc",
-    "bioetl-incident-v1": "b81f2f069dafd7e65b6d3c9c028baba3b2035638dabe849fcd210433c9722a91",
-    "bioetl-overview-v2": "025d4ca4ce92539ebd1f51841e271d672f96183db6c542af59f5fa85b401894f",
-    "bioetl-run-explorer-v1": "5589d2b3debe6741db84537130c69fbfcf248d23437b98621b4e42489d6be9b1"
+    "bioetl-control-plane-v1": "d8294e109381f74226e9aee2095a8f68ca1767fa18988a31eb8219650548c52f",
+    "bioetl-dq-v2": "d541fc2cf93acaf3fa8ba8833bf7c0ab92bf6d86ca52356a4af642b198ac65de",
+    "bioetl-incident-v1": "3b95709dbdd6167a2bf46a1eda37d7f9dcec2eae5e4ca7a2b291d19d4f50d7ef",
+    "bioetl-overview-v2": "80c7d99fc6bd47e999a92a88d1988bbc4cd58ea0cf62ccfa29e9b50aca924c9a",
+    "bioetl-run-explorer-v1": "130237fb4e71af97b6bcf0b482d8ea88b388659c4d395a048fc49a6087982fa6"
   },
   "panels": [
     {

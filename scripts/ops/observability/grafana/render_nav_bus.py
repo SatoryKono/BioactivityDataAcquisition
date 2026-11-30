@@ -46,7 +46,8 @@ if __package__ in {None, ""}:
 DASH_DIR = ROOT / "grafana" / "dashboards"
 CUSTOM_WIDTH = "custom.width"
 _SELECT_RUN_OR_SOURCE_UNAVAILABLE = (
-    "SELECT RUN if no Run ID is selected. Source unavailable if the request failed."
+    "SELECT RUN if no Run ID is selected. "
+    "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
 )
 _LEGACY_HTTP_FAILURE_COPY = "Backend failure renders as QUERY ERROR and must not be interpreted as an empty successful response."
 _HTTP_FAILURE_COPY = "Backend failure indicates an unavailable source and must not be interpreted as an empty successful response."
@@ -538,9 +539,11 @@ def _document_required_http_evidence(payload: dict[str, Any]) -> None:
         "bioetl-incident-v1": {9460, 9463},
         "bioetl-overview-v2": {9300, 9460, 9482},
     }.get(payload.get("uid"), set())
+    from scripts.ops.observability.grafana._source_ui_states import SOURCE_FAILURE_BRIEF
+
     explanation = (
         " Empty is a coverage gap: required saved evidence is missing, not a pass. "
-        "Request failure is Source unavailable."
+        + SOURCE_FAILURE_BRIEF
     )
     for panel in _walk_panels(payload.get("panels", [])):
         if panel.get("id") in required_panels:

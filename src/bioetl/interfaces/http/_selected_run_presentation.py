@@ -164,6 +164,7 @@ def present_saved_status(
             **row,
             "run_verdict": summary["verdict"],
             "display_verdict": row["verdict"],
+            "status_display": row.get("status_display", row["verdict"]),
             "reason_display": display_reason(str(row.get("reason", ""))),
         }
         for row in domain_rows

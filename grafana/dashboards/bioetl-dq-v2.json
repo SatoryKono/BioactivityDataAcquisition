@@ -501,7 +501,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · AUTO shows the latest run by start time in the current scope, including unfinished runs. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline; an overridden Pipeline filter is identified in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence; request failure is Source unavailable. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Empty is a coverage gap, not a pass. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. If this panel has no result, inspect Review Selected Run Status (panel 9406) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error. AUTO is local to Run Overview and Data Quality; Replay Readiness and Incident Workspace request an explicit exact run.",
+      "description": "SELECTED RUN · AUTO shows the latest run by start time in the current scope, including unfinished runs. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline; an overridden Pipeline filter is identified in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence; request failure is Source unavailable. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Empty is a coverage gap, not a pass. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection.",
       "targets": [
         {
           "refId": "A",
@@ -522,7 +522,7 @@
       },
       "fieldConfig": {
         "defaults": {
-          "noValue": "No result · inspect source panel 9406",
+          "noValue": "Not verified",
           "custom": {
             "align": "left",
             "minWidth": 50,
@@ -724,7 +724,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN; request failure is Source unavailable. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. QUERY ERROR means the request or query evaluation failed; use Query Inspector for the cause. A failed expression does not establish a backend outage.",
+      "description": "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
       "fieldConfig": {
         "defaults": {
           "noValue": "UNKNOWN",
@@ -753,6 +753,25 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "execution_state"
+            },
+            "properties": [
+              {
+                "id": "custom.wrapText",
+                "value": false
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Overall verdict"
             },
             "properties": [
@@ -775,21 +794,37 @@
                 "id": "mappings",
                 "value": [
                   {
+                    "type": "value",
                     "options": {
-                      "NO RUNS": {
-                        "color": "gray",
-                        "text": "NO RUNS"
+                      "SELECT RUN": {
+                        "text": "—",
+                        "color": "text"
+                      },
+                      "SOURCE TIMEOUT": {
+                        "text": "SOURCE TIMEOUT",
+                        "color": "orange"
+                      },
+                      "SOURCE QUEUE": {
+                        "text": "SOURCE QUEUE",
+                        "color": "orange"
+                      },
+                      "SOURCE ERROR": {
+                        "text": "SOURCE ERROR",
+                        "color": "red"
                       },
                       "QUERY ERROR": {
-                        "color": "red",
-                        "text": "Source unavailable"
+                        "text": "SOURCE ERROR",
+                        "color": "red"
                       },
-                      "SELECT RUN": {
-                        "color": "text",
-                        "text": "—"
+                      "Source unavailable": {
+                        "text": "SOURCE ERROR",
+                        "color": "red"
+                      },
+                      "NO RUNS": {
+                        "text": "NO RUNS",
+                        "color": "gray"
                       }
-                    },
-                    "type": "value"
+                    }
                   }
                 ]
               }
@@ -820,17 +855,17 @@
                 "id": "mappings",
                 "value": [
                   {
+                    "type": "value",
                     "options": {
-                      "NO RUNS": {
-                        "color": "gray",
-                        "text": "NO RUNS"
-                      },
                       "SELECT RUN": {
-                        "color": "text",
-                        "text": "—"
+                        "text": "—",
+                        "color": "text"
+                      },
+                      "NO RUNS": {
+                        "text": "NO RUNS",
+                        "color": "gray"
                       }
-                    },
-                    "type": "value"
+                    }
                   }
                 ]
               }
@@ -861,21 +896,19 @@
                 "id": "mappings",
                 "value": [
                   {
+                    "type": "value",
                     "options": {
-                      "Archive missing": {
-                        "text": "No verified archive"
-                      },
-                      "archive_evidence_not_recorded": {
-                        "text": "No verified archive"
-                      },
                       "execution_success": {
                         "text": "Processing completed"
                       },
-                      "no_gold_candidates": {
-                        "text": "No Gold candidates"
+                      "standalone_pipeline": {
+                        "text": "Standalone pipeline"
                       },
                       "run_dq_threshold_evaluation": {
                         "text": "Data quality checks"
+                      },
+                      "run_preflight_provider_observation": {
+                        "text": "Provider preflight check"
                       },
                       "run_gold_schema_validation": {
                         "text": "Gold schema validation"
@@ -883,14 +916,16 @@
                       "run_observation_missing": {
                         "text": "Result not recorded"
                       },
-                      "run_preflight_provider_observation": {
-                        "text": "Provider preflight check"
+                      "no_gold_candidates": {
+                        "text": "No Gold candidates"
                       },
-                      "standalone_pipeline": {
-                        "text": "Standalone pipeline"
+                      "Archive missing": {
+                        "text": "No verified archive"
+                      },
+                      "archive_evidence_not_recorded": {
+                        "text": "No verified archive"
                       }
-                    },
-                    "type": "value"
+                    }
                   }
                 ]
               }
@@ -910,17 +945,17 @@
                 "id": "mappings",
                 "value": [
                   {
+                    "type": "value",
                     "options": {
-                      "NO RUNS": {
-                        "color": "gray",
-                        "text": "NO RUNS"
-                      },
                       "SELECT RUN": {
-                        "color": "text",
-                        "text": "—"
+                        "text": "—",
+                        "color": "text"
+                      },
+                      "NO RUNS": {
+                        "text": "NO RUNS",
+                        "color": "gray"
                       }
-                    },
-                    "type": "value"
+                    }
                   }
                 ]
               }
@@ -1051,7 +1086,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Saved accounting: count in is the input of each stage, repeated across its outcome rows. count out is the outcome count. Percentages retain their original denominator and display one decimal place. Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. UNKNOWN means the value was not recorded. Skipped outcomes are hidden. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
+      "description": "SELECTED RUN · Saved accounting: count in is the input of each stage, repeated across its outcome rows. count out is the outcome count. Percentages retain their original denominator and display one decimal place. Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. UNKNOWN means the value was not recorded. Skipped outcomes are hidden. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -1658,7 +1693,7 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. Request failure is Source unavailable. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. If this panel has no result, inspect Review Selected Run Status (panel 9406) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+          "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
@@ -1958,7 +1993,7 @@
             "type": "datasource",
             "uid": "-- Dashboard --"
           },
-          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN; request failure is QUERY ERROR. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. If this panel has no result, inspect Review Selected Run Status (panel 9406) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+          "description": "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. If this panel has no result, inspect Review Selected Run Status (panel 9406) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
           "options": {
             "showHeader": true,
             "cellHeight": "sm",

@@ -152,6 +152,7 @@ def test_nav_chips_use_eight_px_gap_and_status_stats_stay_compact() -> None:
     readiness = _panel(load_dashboard(_CONTROL), 9422)
     assert readiness["options"]["textMode"] == "value"
     assert readiness["fieldConfig"]["defaults"]["noValue"] == (
-        "SELECT RUN if no Run ID is selected. Source unavailable if the request failed."
+        "SELECT RUN if no Run ID is selected. "
+        "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
     )
     assert readiness["options"]["text"]["valueSize"] >= 20

@@ -7,6 +7,10 @@ from scripts.ops.observability.grafana._gr_db_corrections import (
     _override,
     _panels,
 )
+from scripts.ops.observability.grafana._source_ui_states import (
+    SOURCE_FAILURE_COPY,
+    stamp_source_ui_value_map,
+)
 from scripts.ops.observability.grafana._visual_usability import _bands
 
 _WIDTH = "custom.width"
@@ -627,8 +631,8 @@ def _stamp_select_run_column_maps(
         if field == verdict:
             verdict_options = {
                 **select_run_map[0]["options"],
-                "QUERY ERROR": {"text": "Source unavailable", "color": "red"},
             }
+            stamp_source_ui_value_map(verdict_options)
             _override(
                 panel,
                 field,
@@ -688,14 +692,17 @@ _DQ_REASON_MAPPINGS = {
 }
 _DQ_DOMAINS_DESCRIPTION = (
     "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. "
-    "Missing checks are INCOMPLETE; missing selection is SELECT RUN; request "
-    "failure is QUERY ERROR. N/A means explicitly inapplicable. VALID EMPTY is "
+    "Missing checks are INCOMPLETE; missing selection is SELECT RUN. "
+    + SOURCE_FAILURE_COPY
+    + " N/A means explicitly inapplicable. VALID EMPTY is "
     "an empty successful query. This saved verdict does not authorize replay."
 )
 _DQ_IDENTITY_DESCRIPTION = (
     "SELECTED RUN · Full identifiers of this Run ID; the short table is Inspect "
     "Run Identity on the first screen. Missing checks are INCOMPLETE; missing "
-    "selection is SELECT RUN; request failure is Source unavailable. N/A means "
+    "selection is SELECT RUN. "
+    + SOURCE_FAILURE_COPY
+    + " N/A means "
     "explicitly inapplicable. VALID EMPTY is an empty successful query. This "
     "saved verdict does not authorize replay."
 )
@@ -735,13 +742,20 @@ def _bind_selected_run_envelope(summary: dict, source: dict) -> None:
 
 def _overview_share_projection() -> str:
     """JSONata that projects domain rows with shared run envelope fields."""
+    from scripts.ops.observability.grafana._source_ui_states import (
+        jsonata_status_display_expr,
+    )
+
+    status_expr = jsonata_status_display_expr()
     return (
         "($s := presentation_summary[0]; $t := presentation_trust[0].trust_status; $r := presentation_trust[0].reasons_display; "
         "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
         "$map(presentation_domains, function($d) { $merge([$d, {"
-        "'status_display': ($d.domain = 'Workflow' or $d.domain = 'Provider') and $d.verdict = 'N/A' ? '—' : $d.verdict, "
+        f"'status_display': {status_expr}, "
         "'reason_display': $d.reason_display, "
-        "'run_execution': $s.execution_state, 'run_verdict': $s.verdict, "
+        "'run_execution': $s.execution_state, "
+        "'run_verdict': ($exists($s.status_display) and $s.status_display != null "
+        "and $s.status_display != '' ? $s.status_display : $s.verdict), "
         "'saved_trust': $t, "
         "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & "
         "($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : "
@@ -890,23 +904,14 @@ def _overview_selected_run_layout(p: dict[int, dict], summary: dict) -> None:
     _override(summary, _COL_OVERALL_VERDICT, _WIDTH, 115)
     for field in ("Domain", "Status", "Reason"):
         _override(p[9002], field, "links", [])
-    # Backend and datasource failures arrive as the raw cell QUERY ERROR.
-    # Keep that distinct from a saved ERROR verdict.
+    # Backend source failures: distinct F-03 labels, never a saved ERROR verdict.
+    status_options: dict[str, object] = {}
+    stamp_source_ui_value_map(status_options)
     _override(
         p[9002],
         "Status",
         "mappings",
-        [
-            {
-                "type": "value",
-                "options": {
-                    "QUERY ERROR": {
-                        "text": "Source unavailable",
-                        "color": "red",
-                    },
-                },
-            }
-        ],
+        [{"type": "value", "options": status_options}],
     )
     _override(summary, _COL_TRUST, "displayName", _COL_TRUST)
     _override(summary, _COL_TRUST, _WIDTH, 150)
