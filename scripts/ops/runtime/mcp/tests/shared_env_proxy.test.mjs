@@ -170,4 +170,28 @@ export class Server {
   await assert.rejects(startProtectedStdioProxy(options), /protected shared MCP proxy could not start/u);
   await assert.rejects(state.pendingSession, /stdio backend is unavailable/u);
   assert.deepEqual(state.closed, ["http", "client"]);
+
+  state.closeOnConnect = false;
+  state.startup = [];
+  const fetchOptions = { ...options, wrapperPath: join(cache, "routes\\mcp_fetch_wrapper.ps1") };
+  const fetchRuntime = "C:\\Private Fetch Runtime";
+  for (const invalidOptions of [
+    { ...options, fetchRuntime },
+    { ...fetchOptions, fetchRuntime: "relative-runtime" },
+    { ...fetchOptions, fetchRuntime: "\\\\host\\share" },
+  ]) {
+    Object.assign(process.env, variables);
+    await assert.rejects(startProtectedStdioProxy(invalidOptions), /qualified Fetch runtime requires/u);
+  }
+  assert.deepEqual(state.startup, []);
+  Object.assign(process.env, variables);
+  const fetchOwner = await startProtectedStdioProxy({ ...fetchOptions, fetchRuntime });
+  context.after(() => fetchOwner.close());
+  await state.pendingSession;
+  assert.deepEqual(state.stdio.args, [
+    "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", fetchOptions.wrapperPath,
+    "-QualifiedRuntime", fetchRuntime,
+  ]);
+  assert.ok(!JSON.stringify(state.stdio).includes(FIXTURE_KEY));
+  await fetchOwner.close();
 });

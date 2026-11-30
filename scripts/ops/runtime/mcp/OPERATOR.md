@@ -231,6 +231,11 @@ the socket accepted by the verified ingress PID.
   `mcp-proxy@6.5.4` and the adjacent `@modelcontextprotocol/sdk@1.27.1`
   from an owner-private dependency lock. The shared wrappers resolve their
   registered read-only owners.
+  When the registered Fetch runtime is unavailable, `-QualifiedFetchRuntime`
+  selects an explicit owner-private Windows environment for Fetch only. The
+  adapter verifies the pinned Windows interpreter and package closure before
+  loading dependencies. The launcher leaves the native Fetch registration in
+  place, and each Fetch worker runs in a Windows job that is closed on exit.
 - `deja` uses the same cache. Its protected wrapper binds the existing
   native Deja registration to the physical project checkout. It attaches to
   the current read-only generation and stops serving requests on identity

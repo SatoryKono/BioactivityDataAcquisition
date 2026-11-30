@@ -574,6 +574,114 @@ class RuntimeIdentityTests(unittest.TestCase):
         measure.assert_not_called()
 
 
+class WindowsWorkerContainmentTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.events = []
+        self.process = SimpleNamespace(
+            pid=73,
+            returncode=None,
+            stdin=SimpleNamespace(
+                write=lambda _frame: self.events.append("send"),
+                drain=AsyncMock(),
+                close=lambda: None,
+            ),
+            stdout=SimpleNamespace(
+                readuntil=AsyncMock(return_value=b'{"id":1,"result":{}}\n')
+            ),
+            kill=lambda: self.events.append("kill"),
+            wait=self.reap,
+        )
+        self.job = SimpleNamespace(
+            assign_and_resume=self.assign_and_resume, close=self.close_job
+        )
+
+    async def reap(self):
+        self.events.append("reap")
+        self.process.returncode = 0
+        return 0
+
+    def assign_and_resume(self, pid):
+        self.assertEqual(pid, self.process.pid)
+        self.events.append("assign-and-resume")
+
+    def close_job(self):
+        self.events.append("close-job")
+        return True
+
+    async def launch(self, *_args, **options):
+        self.assertEqual(options.get("creationflags"), S._WINDOWS_WORKER_FLAGS)
+        self.events.append("launch-suspended")
+        return self.process
+
+    async def run_worker(self):
+        backend = S.WorkerBackend(SimpleNamespace())
+        return await backend.run(S.TOOLS_CALL, "fetch", {})
+
+    async def test_assigns_suspended_worker_before_writing_and_closes_job_on_return(
+        self,
+    ):
+        with (
+            patch.object(S, "_windows_worker_job", return_value=self.job),
+            patch.object(S.asyncio, "create_subprocess_exec", self.launch),
+        ):
+            await self.run_worker()
+        self.assertEqual(
+            self.events,
+            [
+                "launch-suspended",
+                "assign-and-resume",
+                "send",
+                "reap",
+                "close-job",
+                "reap",
+            ],
+        )
+
+    async def test_cancelled_windows_start_reaps_unresumed_child(self):
+        entered = asyncio.Event()
+        unblock = asyncio.Event()
+
+        async def launch(*args, **options):
+            entered.set()
+            await unblock.wait()
+            return await self.launch(*args, **options)
+
+        with (
+            patch.object(S, "_windows_worker_job", return_value=self.job),
+            patch.object(S.asyncio, "create_subprocess_exec", launch),
+        ):
+            task = asyncio.create_task(self.run_worker())
+            try:
+                await asyncio.wait_for(entered.wait(), 1)
+                task.cancel()
+                unblock.set()
+                with self.assertRaises(asyncio.CancelledError):
+                    await asyncio.wait_for(task, 1)
+            finally:
+                unblock.set()
+                if not task.done():
+                    task.cancel()
+                    await asyncio.gather(task, return_exceptions=True)
+        self.assertEqual(self.events, ["launch-suspended", "close-job", "kill", "reap"])
+
+    async def test_failed_windows_job_cleanup_blocks_subsequent_worker(self):
+        def close_job():
+            self.events.append("close-job")
+            return False
+
+        self.job.close = close_job
+        backend = S.WorkerBackend(SimpleNamespace())
+        with (
+            patch.object(S, "_windows_worker_job", return_value=self.job),
+            patch.object(S.asyncio, "create_subprocess_exec", self.launch),
+        ):
+            for _ in range(2):
+                with self.assertRaisesRegex(RuntimeError, "containment cleanup failed"):
+                    await backend.run(S.TOOLS_CALL, "fetch", {})
+        self.assertEqual(self.events.count("launch-suspended"), 1)
+        self.assertEqual(self.events[-2:], ["close-job", "reap"])
+
+
 @unittest.skipUnless(
     importlib.util.find_spec("mcp_server_fetch"),
     "Run the pinned isolated Fetch qualification for SDK probes",

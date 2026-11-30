@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T22:32:54.344287+00:00",
+  "generated_at": "2026-11-30T05:12:32.952745+00:00",
   "summary": {
     "total_scripts": 787,
     "status_counts": {
@@ -14,9 +14,9 @@
       "ci": 73,
       "docs": 312,
       "other": 22,
-      "scripts": 679,
+      "scripts": 681,
       "skills": 13,
-      "tests": 599
+      "tests": 603
     }
   },
   "scripts": [
@@ -1155,7 +1155,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 10,
+      "reference_count": 11,
       "references": [
         {
           "path": "scripts/ai/codex/native_session.py",
@@ -1188,6 +1188,12 @@
           "text": "from scripts.ai.codex.local_mcp_routes import apply_local_routes"
         },
         {
+          "path": "scripts/ops/runtime/mcp/shared_deja_owner.py",
+          "line": 18,
+          "source_group": "scripts",
+          "text": "from scripts.ai.codex.local_mcp_routes import apply_local_routes"
+        },
+        {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
           "line": 190,
           "source_group": "tests",
@@ -1198,12 +1204,6 @@
           "line": 838,
           "source_group": "tests",
           "text": "from scripts.ai.codex import local_mcp_routes as routes"
-        },
-        {
-          "path": "tests/unit/scripts/test_native_mcp_local_routes.py",
-          "line": 13,
-          "source_group": "tests",
-          "text": "from scripts.ai.codex.local_mcp_routes import apply_local_routes"
         }
       ],
       "owner": "@bioetl-platform",
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2323,
+          "line": 2324,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4096,7 +4096,7 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 5,
       "references": [
         {
           "path": "docs/00-project/ai/mcp-governance.md",
@@ -4105,10 +4105,28 @@
           "text": "- **Обёртки:** `scripts/ai/mcp/mcp_deja_wrapper.sh` (Linux/WSL), `scripts/ai/mcp/mcp_deja_wrapper.ps1` (Windows)"
         },
         {
+          "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",
+          "line": 68,
+          "source_group": "scripts",
+          "text": "const isDeja = wrapper === \"mcp_deja_wrapper.ps1\";"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs",
+          "line": 144,
+          "source_group": "scripts",
+          "text": "const dejaOptions = { ...options, wrapperPath: join(cache, \"routes\\\\mcp_deja_wrapper.ps1\") };"
+        },
+        {
           "path": "tests/unit/scripts/test_mcp_readiness.py",
           "line": 654,
           "source_group": "tests",
           "text": "\"mcp_deja_wrapper.ps1\","
+        },
+        {
+          "path": "tests/unit/scripts/test_shared_deja_owner.py",
+          "line": 52,
+          "source_group": "tests",
+          "text": "Path(__file__).resolve().parents[3] / \"scripts/ai/mcp/mcp_deja_wrapper.ps1\""
         }
       ],
       "owner": "@bioetl-platform",
@@ -4259,7 +4277,7 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 9,
       "references": [
         {
           "path": "scripts/ai/mcp/check.sh",
@@ -4281,9 +4299,21 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2313,
+          "line": 2314,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",
+          "line": 76,
+          "source_group": "scripts",
+          "text": "wrapper !== \"mcp_fetch_wrapper.ps1\" ||"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs",
+          "line": 176,
+          "source_group": "scripts",
+          "text": "const fetchOptions = { ...options, wrapperPath: join(cache, \"routes\\\\mcp_fetch_wrapper.ps1\") };"
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
@@ -4296,12 +4326,6 @@
           "line": 1259,
           "source_group": "tests",
           "text": "assert \"mcp_fetch_wrapper.ps1\" in bash_source"
-        },
-        {
-          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1171,
-          "source_group": "tests",
-          "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         }
       ],
       "owner": "@bioetl-platform",
@@ -4336,7 +4360,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2312,
+          "line": 2313,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4381,7 +4405,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2311,
+          "line": 2312,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4436,7 +4460,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2310,
+          "line": 2311,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5579,7 +5603,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2319,
+          "line": 2320,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -6016,7 +6040,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_public_fetch.py",
-          "line": 593,
+          "line": 701,
           "source_group": "tests",
           "text": "runtime = ROOT / \"scripts/ai/mcp/support/public_fetch_runtime.py\""
         },
@@ -6037,13 +6061,19 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 7,
       "references": [
         {
           "path": ".github/workflows/skills-consistency.yml",
           "line": 107,
           "source_group": "ci",
           "text": "scripts/ai/mcp/support/public_fetch_stdio.py \\"
+        },
+        {
+          "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+          "line": 50,
+          "source_group": "scripts",
+          "text": "$adapter = Join-Path $PSScriptRoot 'support/public_fetch_stdio.py'"
         },
         {
           "path": "scripts/ai/mcp/public_fetch_wrapper.sh",
@@ -6065,7 +6095,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_public_fetch.py",
-          "line": 729,
+          "line": 837,
           "source_group": "tests",
           "text": "str(SUPPORT / \"public_fetch_stdio.py\"),"
         },
@@ -6127,13 +6157,13 @@
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_deja_wrapper.ps1",
-          "line": 9,
+          "line": 65,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot \"support/run_owned_stdio.ps1\")"
         },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
-          "line": 6,
+          "line": 8,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot \"support/run_owned_stdio.ps1\")"
         },
@@ -6145,7 +6175,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2315,
+          "line": 2316,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6302,7 +6332,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2314,
+          "line": 2315,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6761,7 +6791,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 43,
+      "reference_count": 45,
       "references": [
         {
           "path": "docs/00-project/ai/memory/MEMORY_ARCHITECTURE.md",
@@ -11899,7 +11929,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2300,
+          "line": 2301,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12070,7 +12100,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2170,
+          "line": 2171,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12113,7 +12143,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2342,
+          "line": 2343,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -22574,7 +22604,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2483,
+          "line": 2484,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -23538,8 +23568,20 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 8,
       "references": [
+        {
+          "path": "scripts/ai/mcp/support/public_fetch_stdio.py",
+          "line": 24,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.repo.process_deadline import _WindowsJob"
+        },
+        {
+          "path": "scripts/ai/mcp/support/public_fetch_stdio.py",
+          "line": 305,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.repo.process_deadline import _WindowsJob"
+        },
         {
           "path": "scripts/engineering/repo/closeout_runtime.py",
           "line": 16,
@@ -26776,7 +26818,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2729,
+          "line": 2730,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28378,7 +28420,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2756,
+          "line": 2757,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29105,7 +29147,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 252,
+          "line": 257,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29117,7 +29159,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 235,
+          "line": 243,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
@@ -29195,11 +29237,17 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 3,
       "references": [
         {
+          "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+          "line": 48,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')"
+        },
+        {
           "path": "scripts/ops/runtime/mcp/start-shared.ps1",
-          "line": 116,
+          "line": 123,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')"
         },
@@ -29220,8 +29268,15 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 0,
-      "references": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "tests/unit/scripts/test_shared_deja_owner.py",
+          "line": 21,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import shared_deja_owner as deja"
+        }
+      ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
@@ -29232,13 +29287,19 @@
       "type": "mjs",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 1,
+      "reference_count": 2,
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/shared-auth-probe.ps1",
-          "line": 12,
+          "line": 13,
           "source_group": "scripts",
           "text": "$modulePath = Join-Path $PSScriptRoot 'shared_env_proxy.mjs'"
+        },
+        {
+          "path": "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs",
+          "line": 6,
+          "source_group": "scripts",
+          "text": "import { startProtectedStdioProxy } from \"../shared_env_proxy.mjs\";"
         }
       ],
       "owner": "@bioetl-platform",
@@ -29251,8 +29312,15 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 0,
-      "references": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "tests/unit/scripts/test_shared_owner_binding.py",
+          "line": 16,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import shared_owner_binding as binding"
+        }
+      ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
@@ -29263,8 +29331,15 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 0,
-      "references": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "tests/unit/scripts/test_shared_owner_http.py",
+          "line": 16,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp.shared_owner_http import create_server"
+        }
+      ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
@@ -29275,8 +29350,21 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 0,
-      "references": [],
+      "reference_count": 2,
+      "references": [
+        {
+          "path": "scripts/ops/runtime/mcp/shared_owner_binding.py",
+          "line": 20,
+          "source_group": "scripts",
+          "text": "from .shared_owner_tcp import ESTABLISHED, LISTEN, tcp_owner_rows"
+        },
+        {
+          "path": "tests/unit/scripts/test_shared_owner_binding.py",
+          "line": 17,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import shared_owner_tcp as tcp"
+        }
+      ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
@@ -29430,7 +29518,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 278,
+          "line": 283,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
@@ -29455,7 +29543,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 250,
+          "line": 255,
           "source_group": "scripts",
           "text": "and `node --test scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs`."
         }
@@ -29486,13 +29574,13 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 235,
+          "line": 243,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 247,
+          "line": 255,
           "source_group": "scripts",
           "text": "$watchdog = Join-Path $runtime 'watchdog-shared.ps1'"
         }

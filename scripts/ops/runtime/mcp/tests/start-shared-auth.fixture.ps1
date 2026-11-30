@@ -209,6 +209,12 @@ try {
     Assert-Equal $result.Code 1 'environment launch rejected two routes'
     $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'github')
     Assert-Equal $result.Code 1 'environment stdio launch rejected unregistered wrapper'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'fetch', '-QualifiedFetchRuntime', 'relative-runtime')
+    Assert-Equal $result.Code 1 'qualified Fetch requires an absolute runtime'
+    Assert-Equal ($result.Output -match 'requires one environment-authenticated Fetch route') $true 'relative runtime rejected before launch'
+    $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-Servers', 'filesystem', '-QualifiedFetchRuntime', $scratch)
+    Assert-Equal $result.Code 1 'qualified Fetch runtime rejected for filesystem'
+    Assert-Equal ($result.Output -match 'requires one environment-authenticated Fetch route') $true 'runtime rejected before launch for a different route'
     $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-AuthenticatedPilot', '-Servers', 'filesystem')
     Assert-Equal $result.Code 1 'simultaneous authenticated modes rejected'
     $result = Invoke-LauncherFixture @('-EnvironmentAuthenticated', '-ManagedOwnerProfile', ('a' * 64), '-Servers', 'filesystem')
@@ -222,6 +228,8 @@ try {
     Assert-Equal $result.Code 1 'relative cache rejected'
     Assert-Equal ($result.Output -match 'absolute local directory') $true 'relative cache rejected before launch'
     Remove-Item Env:BIOETL_MCP_SHARED_API_KEY
+    $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'fetch', '-QualifiedFetchRuntime', $scratch)
+    Assert-Equal $result.Code 1 'no-key command rejects qualified Fetch runtime'
     $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem', '-PilotProxyCache', $scratch)
     Assert-Equal $result.Code 1 'no-key command rejects pilot-only cache'
     $result = Invoke-LauncherFixture @('-DryRun', '-Servers', 'filesystem')

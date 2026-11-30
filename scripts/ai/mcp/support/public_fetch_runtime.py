@@ -24,7 +24,8 @@ _DLL_HANDLES: list[object] = []
 
 
 def _sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def package_directory() -> Path:
@@ -132,7 +133,7 @@ def bootstrap() -> None:
     sys.pycache_prefix = str(site.parent / "unused-bytecode" / secrets.token_hex(16))
     sys.path.append(str(site))
     if os.name == "nt":
-        # Only for native qualification; the production launcher stays Linux-only.
+        # Isolated startup skips pywin32's usual site initialization.
         for relative in ("win32", "win32/lib"):
             path = site / relative
             if path.is_dir():

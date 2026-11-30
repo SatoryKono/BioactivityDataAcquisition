@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import json
+import os
+import subprocess
+import sys
 from contextlib import nullcontext
 from dataclasses import dataclass, field
 from io import BytesIO
@@ -18,6 +22,76 @@ from scripts.ops.runtime.mcp import shared_deja_owner as deja
 
 _KEY = b"fixture-only"
 _GENERATION = "1" * 32
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows registered Deja wrapper")
+@pytest.mark.parametrize(
+    "case", ["primary", "linked", "foreign-common", "foreign-backlink"]
+)
+def test_powershell_wrapper_verifies_physical_common_git_directory(
+    tmp_path: Path, case: str
+) -> None:
+    main = tmp_path / "main"
+    common = main / ".git"
+    common.mkdir(parents=True)
+    workspace = main
+    if case != "primary":
+        # Synthetic Git metadata only. No repository or worktree is created.
+        workspace = tmp_path / "linked"
+        workspace.mkdir()
+        marker = workspace / ".git"
+        gitdir = common / "worktrees" / "fixture"
+        gitdir.mkdir(parents=True)
+        marker.write_text(f"gitdir: {gitdir}\n", encoding="utf-8")
+        backlink = main / ".git" if case == "foreign-backlink" else marker
+        (gitdir / "gitdir").write_text(f"{backlink}\n", encoding="utf-8")
+        pointer = "../../.." if case == "foreign-common" else "../.."
+        (gitdir / "commondir").write_text(f"{pointer}\n", encoding="utf-8")
+
+    wrapper = (
+        Path(__file__).resolve().parents[3] / "scripts/ai/mcp/mcp_deja_wrapper.ps1"
+    )
+    script = r"""
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$tokens = $null
+$errors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile(
+    $env:BIOETL_FIXTURE_DEJA_WRAPPER, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw 'Wrapper contains PowerShell syntax errors' }
+$names = @('Get-DejaPhysicalGitItem', 'Read-DejaGitPath', 'Assert-DejaGitCommonDirectory')
+foreach ($name in $names) {
+    $definition = $ast.Find({param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and
+        $node.Name -eq $name
+    }, $false)
+    . ([ScriptBlock]::Create($definition.Extent.Text))
+}
+Assert-DejaGitCommonDirectory $env:BIOETL_FIXTURE_DEJA_WORKSPACE $env:BIOETL_FIXTURE_DEJA_COMMON
+"""
+    encoded = base64.b64encode(script.encode("utf-16-le")).decode("ascii")
+    powershell = (
+        Path(os.environ["SystemRoot"])
+        / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    )
+    result = subprocess.run(
+        [str(powershell), "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+        env={
+            **os.environ,
+            "BIOETL_FIXTURE_DEJA_WRAPPER": str(wrapper),
+            "BIOETL_FIXTURE_DEJA_WORKSPACE": str(workspace),
+            "BIOETL_FIXTURE_DEJA_COMMON": str(common),
+        },
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    if case in {"primary", "linked"}:
+        assert result.returncode == 0, result.stderr.decode(errors="replace")
+        assert result.stdout == b""
+    else:
+        assert result.returncode != 0
+        assert b"linked worktree Git metadata differs" in result.stderr
 
 
 def _encode(value: object) -> bytes:

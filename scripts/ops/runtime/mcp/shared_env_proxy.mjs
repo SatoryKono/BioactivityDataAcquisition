@@ -63,13 +63,25 @@ function requireTimeout(value) {
   }
 }
 
-function wrapperArguments(wrapperPath, attachDeja) {
-  const isDeja = win32.basename(wrapperPath).toLowerCase() === "mcp_deja_wrapper.ps1";
+function wrapperArguments(wrapperPath, attachDeja, fetchRuntime) {
+  const wrapper = win32.basename(wrapperPath).toLowerCase();
+  const isDeja = wrapper === "mcp_deja_wrapper.ps1";
   if (typeof attachDeja !== "boolean" || attachDeja !== isDeja) {
     throw new Error("Protected Deja stdio requires the registered wrapper attachment mode.");
   }
   const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", wrapperPath];
   if (attachDeja) args.push("-AttachRegistered");
+  if (fetchRuntime !== undefined) {
+    if (
+      wrapper !== "mcp_fetch_wrapper.ps1" ||
+      typeof fetchRuntime !== "string" ||
+      !/^[A-Za-z]:[\\/]/u.test(fetchRuntime) ||
+      fetchRuntime.includes("\0")
+    ) {
+      throw new Error("A qualified Fetch runtime requires the Fetch wrapper and an absolute local path.");
+    }
+    args.push("-QualifiedRuntime", fetchRuntime);
+  }
   return args;
 }
 
@@ -141,6 +153,7 @@ export async function startProtectedStdioProxy({
   powershellPath,
   wrapperPath,
   attachDeja = false,
+  fetchRuntime,
   connectionTimeoutMs = 60000,
   requestTimeoutMs = 300000,
 }) {
@@ -158,7 +171,7 @@ export async function startProtectedStdioProxy({
   }
   requireTimeout(connectionTimeoutMs);
   requireTimeout(requestTimeoutMs);
-  const args = wrapperArguments(wrapperPath, attachDeja);
+  const args = wrapperArguments(wrapperPath, attachDeja, fetchRuntime);
   const childEnv = stdioEnvironment();
 
   const { Client, InMemoryEventStore, proxyServer, Server, startHTTPServer, StdioClientTransport } =
