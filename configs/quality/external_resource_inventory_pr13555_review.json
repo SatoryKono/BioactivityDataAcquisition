@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "08b421ffebb424ef2bb3763e760d8d0c7791544a",
-  "source_ref": "cba12770f34a04de907224d3b3f6865dff0eb89a",
+  "catalog_ref": "51521d6dd0a9d389a0a6ea5707c070a981d460f9",
+  "source_ref": "f05522f4db660a457de6aba7923c5846f825e193",
   "source_reviews": {
     "src/bioetl/interfaces/cli/commands/domains/run/command_entrypoint.py": "Reviewed Click UUID option validation; no resource acquisition or lifecycle change.",
     "src/bioetl/interfaces/cli/commands/domains/run/command_policy.py": "Reviewed UUID typing and conversion at the application boundary; no resource acquisition or lifecycle change.",
