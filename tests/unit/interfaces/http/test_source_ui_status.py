@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from bioetl.interfaces.http._selected_run_unavailable import (
+from bioetl.interfaces.http._selected_run_source_ui import (
     SOURCE_ERROR,
     SOURCE_QUEUE,
     SOURCE_TIMEOUT,
     source_ui_status,
-    unavailable_status,
 )
+from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
 
 
 @pytest.mark.parametrize(
