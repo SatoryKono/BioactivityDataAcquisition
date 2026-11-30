@@ -79,6 +79,10 @@ def show_command(
     as_json: bool,
 ) -> None:
     """Show one pipeline or workflow run report."""
+    if pipeline is not None and (workflow is not None or workflow_run_id is not None):
+        raise click.UsageError(
+            "--pipeline cannot be combined with --workflow or --workflow-run-id"
+        )
     store = _report_store(ctx)
     report_root = configured_report_root(root=root)
     if pipeline:
@@ -132,6 +136,8 @@ def list_command(
     root: Path | None,
 ) -> None:
     """List recent run reports."""
+    if pipeline is not None and workflow is not None:
+        raise click.UsageError("--pipeline cannot be combined with --workflow")
     store = _report_store(ctx)
     report_root = configured_report_root(root=root)
     if workflow and not pipeline:
