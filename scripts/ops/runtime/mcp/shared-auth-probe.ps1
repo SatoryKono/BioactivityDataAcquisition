@@ -1,5 +1,102 @@
 #Requires -Version 5.1
 
+function New-McpEnvironmentProxyArguments {
+    param(
+        [string]$ProxyEntryPath,
+        [string]$WrapperPath,
+        [int]$Port,
+        [int]$ConnectionTimeoutMs,
+        [int]$RequestTimeoutMs,
+        [bool]$AttachDeja
+    )
+    $modulePath = Join-Path $PSScriptRoot 'shared_env_proxy.mjs'
+    $powershellPath = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+    $bootstrap = @'
+import {pathToFileURL} from 'node:url';
+const [modulePath, proxyEntryPath, powershellPath, wrapperPath, port, connectMs, requestMs, attachDeja] =
+    process.argv.slice(1);
+const {startProtectedStdioProxy} = await import(pathToFileURL(modulePath).href);
+const proxy = await startProtectedStdioProxy({
+    proxyEntryPath, powershellPath, wrapperPath, port: Number(port),
+    connectionTimeoutMs: Number(connectMs), requestTimeoutMs: Number(requestMs),
+    attachDeja: attachDeja === 'true',
+});
+for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, async () => { await proxy.close(); process.exit(0); });
+}
+'@
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrap))
+    $eval = "await import('data:text/javascript;base64,$encoded')"
+    $pathArgs = @($modulePath, $ProxyEntryPath, $powershellPath, $WrapperPath) |
+        ForEach-Object { '"' + $_ + '"' }
+    $programArgs = @('--input-type=module', '--eval', ('"' + $eval + '"'), '--')
+    $attach = $AttachDeja.ToString().ToLowerInvariant()
+    ($programArgs + $pathArgs + @($Port, $ConnectionTimeoutMs, $RequestTimeoutMs, $attach)) -join ' '
+}
+
+function New-McpOwnerIngressArguments {
+    param(
+        [string]$ProjectRoot,
+        [string]$Route,
+        [string]$ProfileId,
+        [int]$Port
+    )
+    $bootstrap = @'
+import os
+from pathlib import Path
+import sys
+
+workspace, route, profile_id, port_text = sys.argv[1:]
+key = os.environ.pop("BIOETL_MCP_SHARED_API_KEY", "")
+sys.path.append(workspace)
+from scripts.ops.runtime.mcp.shared_owner_binding import attach_http_owner
+from scripts.ops.runtime.mcp.shared_owner_http import create_server
+
+try:
+    connect_owner = attach_http_owner(route=route, profile_id=profile_id, workspace=Path(workspace))
+    with create_server(port=int(port_text), api_key=key, connect_owner=connect_owner) as server:
+        server.serve_forever()
+except Exception:
+    sys.exit("Managed MCP owner ingress refused startup or stopped.")
+'@
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrap))
+    $eval = "exec(__import__('base64').b64decode('$encoded'))"
+    $arguments = @('-I', '-S', '-B', '-c', ('"' + $eval + '"'), ('"' + $ProjectRoot + '"'), $Route, $ProfileId, $Port)
+    $arguments -join ' '
+}
+
+function Get-McpIngressPythonPath {
+    param([string]$ProjectRoot, [string]$InterpreterPath)
+
+    # A Windows venv launcher uses a different PID from the accepted socket.
+    # Use the configured base interpreter so ownership stays exact.
+    if ([string]::IsNullOrWhiteSpace($InterpreterPath)) {
+        $config = Get-Item -LiteralPath (Join-Path $ProjectRoot '.venv-win\pyvenv.cfg') -ErrorAction Stop
+        if ($config.PSIsContainer -or $config.Length -gt 8192 -or
+            ($config.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw 'Managed MCP requires a regular Windows Python environment descriptor.'
+        }
+        $homeRows = @(Get-Content -LiteralPath $config.FullName | Where-Object { $_ -match '^home\s*=' })
+        if ($homeRows.Count -ne 1 -or $homeRows[0] -notmatch '^home\s*=\s*([A-Za-z]:[\\/].+)$') {
+            throw 'Managed MCP requires one absolute base Python directory.'
+        }
+        $InterpreterPath = Join-Path $Matches[1].Trim() 'python.exe'
+    }
+    if ($InterpreterPath -notmatch '\A[A-Za-z]:[\\/].*[\\/]python\.exe\z') {
+        throw 'Managed MCP requires an absolute base Python executable path.'
+    }
+    $python = Get-Item -LiteralPath $InterpreterPath -ErrorAction Stop
+    $trusted = Get-McpPilotTrustedSids
+    $writeRights = [Security.AccessControl.FileSystemRights]'Write, Delete, ChangePermissions, TakeOwnership'
+    Assert-McpPilotParentChain -Parent $python.Directory -TrustedSids $trusted
+    Assert-McpPilotPathAcl -Item $python -TrustedSids $trusted -ForbiddenRights $writeRights
+    if ($python.PSIsContainer -or $python.VersionInfo.OriginalFilename -ine 'python.exe' -or
+        (Get-AuthenticodeSignature -LiteralPath $python.FullName -ErrorAction Stop).Status -ne 'Valid') {
+        throw 'Managed MCP requires the signed base Python executable.'
+    }
+    $python.FullName
+}
+
 function Get-McpPilotTrustedSids {
     @(
         [Security.Principal.WindowsIdentity]::GetCurrent().User.Value

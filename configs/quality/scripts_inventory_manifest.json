@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-29T20:14:00.737139+00:00",
+  "generated_at": "2026-11-29T22:32:54.344287+00:00",
   "summary": {
-    "total_scripts": 781,
+    "total_scripts": 787,
     "status_counts": {
       "active": 335,
-      "supporting": 444,
+      "supporting": 450,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -14,7 +14,7 @@
       "ci": 73,
       "docs": 312,
       "other": 22,
-      "scripts": 677,
+      "scripts": 679,
       "skills": 13,
       "tests": 599
     }
@@ -6123,8 +6123,14 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 6,
       "references": [
+        {
+          "path": "scripts/ai/mcp/mcp_deja_wrapper.ps1",
+          "line": 9,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot \"support/run_owned_stdio.ps1\")"
+        },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
           "line": 6,
@@ -29099,7 +29105,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 222,
+          "line": 252,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29111,7 +29117,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 208,
+          "line": 235,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
@@ -29193,7 +29199,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/start-shared.ps1",
-          "line": 92,
+          "line": 116,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot 'shared-auth-probe.ps1')"
         },
@@ -29208,6 +29214,73 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-12-11",
       "next_step": "Keep the dot-sourced cache and authenticated readiness functions behind start-shared.ps1 and its PowerShell fixture. The module defines functions and exposes no standalone operator command."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_deja_owner.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": [],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Retain the read-only attachment functions imported by the protected Deja wrapper while Deja is a registered shared route."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",
+      "type": "mjs",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "scripts/ops/runtime/mcp/shared-auth-probe.ps1",
+          "line": 12,
+          "source_group": "scripts",
+          "text": "$modulePath = Join-Path $PSScriptRoot 'shared_env_proxy.mjs'"
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Retain as the imported stdio proxy factory for the authenticated Windows launcher."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_owner_binding.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": [],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Keep the verified owner connection factory behind the protected Windows shared launcher."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_owner_http.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": [],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Retain as the imported HTTP server factory for the verified owner launcher and its tests."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/shared_owner_tcp.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 0,
+      "references": [],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Keep native Windows TCP owner lookup as an importable verification helper for the owner connection factory."
     },
     {
       "path": "scripts/ops/runtime/mcp/start-shared.ps1",
@@ -29357,7 +29430,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 248,
+          "line": 278,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
@@ -29372,6 +29445,25 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2026-09-30",
       "next_step": "Retain as the Linux/WSL companion shutdown helper for the shared MCP runtime plane while cross-platform local tooling depends on it; remove it together with the shared-plane launcher if that workflow is retired."
+    },
+    {
+      "path": "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs",
+      "type": "mjs",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "scripts/ops/runtime/mcp/OPERATOR.md",
+          "line": 250,
+          "source_group": "scripts",
+          "text": "and `node --test scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs`."
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-11",
+      "next_step": "Keep the synthetic Node test fixture with the environment-authenticated Windows proxy."
     },
     {
       "path": "scripts/ops/runtime/mcp/watchdog-shared.ps1",
@@ -29394,13 +29486,13 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 208,
+          "line": 235,
           "source_group": "scripts",
           "text": "Copy-Item -LiteralPath (Join-Path $mcpDir 'health-shared.ps1'),(Join-Path $mcpDir 'watchdog-shared.ps1') -Destination $runtime"
         },
         {
           "path": "scripts/ops/runtime/mcp/tests/start-shared-auth.fixture.ps1",
-          "line": 220,
+          "line": 247,
           "source_group": "scripts",
           "text": "$watchdog = Join-Path $runtime 'watchdog-shared.ps1'"
         }
