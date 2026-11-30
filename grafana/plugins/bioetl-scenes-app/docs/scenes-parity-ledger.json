@@ -23,7 +23,7 @@
     "bioetl-control-plane-v1": "ad3fc97451712d6c63ccf0b0decf792f3a3014d44db55111a57888760900ca26",
     "bioetl-dq-v2": "f9804a4c0bcdc0b5b710b9959cbb7c177ba37057082926c273bee720db74d7cd",
     "bioetl-incident-v1": "a9b85149bbb2c0e5fabf5797cd3f27da8586fdcb9970dc6da98b9ef7234f5e1b",
-    "bioetl-overview-v2": "5d7e3854487ccdcad2af404218e768f7c462716eb298e993f80324fafe2d47d0",
+    "bioetl-overview-v2": "9d06b89287d8ba9095d699f71552f17b7164067e52d63f877cfcce5a1525c05e",
     "bioetl-run-explorer-v1": "8f63e6df81efb62b545dfd99974ecd68acd356161454bdb4041fd3483c7352cd"
   },
   "panels": [
@@ -2176,23 +2176,6 @@
       "basis": "preserved-from-json",
       "component": "JSON fallback",
       "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "fallback-only",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 1001,
-      "panel_title": "",
-      "route": "dependency-health",
-      "source": {
-        "datasource_type": null,
-        "datasource_uid": null,
-        "expressions": [],
-        "target_count": 0
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-overview-v2",
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
@@ -2214,7 +2197,7 @@
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9605,
-      "panel_title": "Review Snapshot Fleet Alerts",
+      "panel_title": "Review Fleet Alerts",
       "route": "dependency-health",
       "source": {
         "datasource_type": "prometheus",
@@ -2483,7 +2466,7 @@
     "dashboard_uid_count": 5,
     "hidden_datasources": [],
     "missing_dashboard_uids": [],
-    "panel_disposition_count": 131,
+    "panel_disposition_count": 130,
     "parity_status": "pass",
     "route_count": 6,
     "run_id_prometheus_violations": [],
