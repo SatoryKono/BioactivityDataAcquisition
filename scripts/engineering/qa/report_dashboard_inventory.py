@@ -59,7 +59,8 @@ PROFILE_ORDER = ("canonical", "adaptive", "prometheus_only", "service")
 SKIP_INVENTORY_BASENAMES = frozenset({"profile.json"})
 ALLOWED_DELIVERY_STATUSES = frozenset({"provisioned", "not_provisioned"})
 PROVISIONED_PROFILES = frozenset({"canonical", "adaptive", "prometheus_only"})
-DASHBOARD_JSON_GLOB = "*.json"
+DASHBOARD_JSON_SUFFIX = ".json"
+DASHBOARD_JSON_GLOB = f"*{DASHBOARD_JSON_SUFFIX}"
 _CONTAINER_GRAFANA_PREFIX = "/var/lib/grafana/"
 
 MANDATORY_LINK_UIDS: dict[str, set[str]] = {
@@ -392,12 +393,16 @@ def _add_unique_path(candidates: list[Path], candidate: Path) -> None:
         candidates.append(candidate)
 
 
-def _local_roots_for_provider_path(option_path: str) -> list[Path]:
-    """Map a Grafana provider path to candidate local repo directories/files."""
-    normalized = option_path.replace("\\", "/").rstrip("/")
-    path = Path(normalized)
-    candidates: list[Path] = []
+def _is_dashboard_json_path(path: Path) -> bool:
+    return path.suffix.lower() == DASHBOARD_JSON_SUFFIX
 
+
+def _append_container_and_profile_roots(
+    *,
+    normalized: str,
+    path: Path,
+    candidates: list[Path],
+) -> None:
     if normalized.startswith(_CONTAINER_GRAFANA_PREFIX):
         rel = normalized[len(_CONTAINER_GRAFANA_PREFIX) :]
         if rel:
@@ -408,17 +413,32 @@ def _local_roots_for_provider_path(option_path: str) -> list[Path]:
             _add_unique_path(candidates, root)
         if path.name == root.name:
             _add_unique_path(candidates, root)
+
+
+def _append_json_file_candidates(path: Path, candidates: list[Path]) -> None:
     _add_unique_path(candidates, Path("grafana") / path.name)
-    if path.suffix.lower() == ".json":
-        _add_unique_path(candidates, Path("grafana") / path.name)
-        parent_name = path.parent.name
-        if parent_name:
-            _add_unique_path(candidates, Path("grafana") / parent_name / path.name)
+    if not _is_dashboard_json_path(path):
+        return
+    _add_unique_path(candidates, Path("grafana") / path.name)
+    parent_name = path.parent.name
+    if parent_name:
+        _add_unique_path(candidates, Path("grafana") / parent_name / path.name)
+
+
+def _local_roots_for_provider_path(option_path: str) -> list[Path]:
+    """Map a Grafana provider path to candidate local repo directories/files."""
+    normalized = option_path.replace("\\", "/").rstrip("/")
+    path = Path(normalized)
+    candidates: list[Path] = []
+    _append_container_and_profile_roots(
+        normalized=normalized, path=path, candidates=candidates
+    )
+    _append_json_file_candidates(path, candidates)
     return candidates
 
 
 def _json_basenames_under(local: Path) -> set[str]:
-    if local.is_file() and local.suffix.lower() == ".json":
+    if local.is_file() and _is_dashboard_json_path(local):
         return {local.name}
     if not local.is_dir():
         return set()
@@ -437,7 +457,7 @@ def _dashboard_basenames_from_provider_path(option_path: str) -> set[str]:
     artifacts such as ``profile.json``).
     """
     path = Path(option_path.replace("\\", "/"))
-    if path.suffix.lower() == ".json":
+    if _is_dashboard_json_path(path):
         return {path.name}
 
     for local in _local_roots_for_provider_path(option_path):
