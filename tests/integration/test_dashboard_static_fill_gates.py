@@ -266,8 +266,10 @@ def test_navigation_bus_uses_full_width_short_band() -> None:
         assert "bioetl-panel-title" not in content
         assert "font-size:16px" in content
         assert "display:flex" in content
-        assert "flex-wrap:nowrap" in content
-        assert "width:19.5%" in content
+        assert "flex-wrap:wrap" in content
+        assert "flex-wrap:nowrap" not in content
+        assert "flex:1 1 9.5rem" in content
+        assert "width:19.5%" not in content
         assert "line-height:18px" in content
         assert "min-width:0" in content
         assert "overflow-wrap:anywhere" in content
