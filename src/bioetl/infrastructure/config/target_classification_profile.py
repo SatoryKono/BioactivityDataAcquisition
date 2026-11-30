@@ -127,15 +127,13 @@ def _accepted_source_versions(table_contract: str) -> frozenset[str]:
 
 def _migration_note(table_contract: str) -> str:
     if table_contract == "3.3.0":
-        return "Add nullable IUPHAR family and type reference pairs."
+        return "Add nullable IUPHAR classification detail and reference annotations."
     if table_contract == "3.2.0":
         return (
             "Add nullable IUPHAR classification detail: source type, completeness, "
             "family ids, subclasses, structured paths, local rules and evidence refs."
         )
-    if table_contract == "3.1.0":
-        return "Add nullable offline IUPHAR classification and its pinned profile identity."
-    raise ValueError(f"unknown enrich target table contract: {table_contract}")
+    return "Add nullable offline IUPHAR classification and its pinned profile identity."
 
 
 def _enrich_yaml_config(
@@ -242,7 +240,7 @@ def resolve_target_classification_profile(
     yaml_config: PipelineYamlConfig,
     contract_policy: PipelineContractPolicy | None = None,
 ) -> TargetClassificationSchemaProfile:
-    """Select a coherent physical contract without reading files."""
+    """Select V30, V31, V32 or V33 without reading files."""
     if (yaml_config.provider, yaml_config.entity_type) != ("chembl", "target"):
         raise ValueError("target classification profiles require chembl_target")
     config = yaml_config.target_classification.to_domain()

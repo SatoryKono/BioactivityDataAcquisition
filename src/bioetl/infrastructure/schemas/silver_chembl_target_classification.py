@@ -7,6 +7,7 @@ import pyarrow as pa
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
 )
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 
@@ -36,7 +37,7 @@ CHEMBL_TARGET_SCHEMA_V32 = _insert_before_dq(
 )
 CHEMBL_TARGET_SCHEMA_V33 = _insert_before_dq(
     CHEMBL_TARGET_SCHEMA_V32,
-    ("iuphar_family_name", "iuphar_family_id", "iuphar_type_name", "iuphar_type_index"),
+    TARGET_CLASSIFICATION_V33_FIELDS,
 )
 
 __all__ = [

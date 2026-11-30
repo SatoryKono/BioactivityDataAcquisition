@@ -94,7 +94,7 @@ def test_explicit_v32_contract_selects_the_v32_identity():
     )
 
 
-def test_explicit_v33_contract_selects_v33_schema_and_normalization():
+def test_explicit_v33_contract_selects_schema_and_normalization_identity():
     config = load_pipeline_config("chembl_target")
     config = config.model_copy(
         update={
@@ -155,6 +155,39 @@ def test_relative_profile_uses_actual_configs_parent_and_checks_frozen_bytes(
     (root / "profile.json").write_bytes(b"{}")
     with pytest.raises(ValueError, match="digest mismatch"):
         load_target_runtime_profile(config)
+
+
+def test_preflight_rejects_unsupported_physical_tuple(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "frozen")
+    config = load_pipeline_config("chembl_target")
+    classification = config.target_classification.model_copy(
+        update={
+            "mode": "shadow",
+            "table_contract": "3.0.0",
+            "snapshot_manifest": str(root / "profile.json"),
+            "snapshot_manifest_sha256": bundle.profile_sha256,
+        }
+    )
+    shadow = config.model_copy(update={"target_classification": classification})
+    assert load_target_runtime_profile(shadow) is not None
+    # Physical 3.3.0 null projection is admitted for historical profiles.
+    v33 = config.model_copy(
+        update={
+            "target_classification": classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    assert load_target_runtime_profile(v33, require_new_admission=False) is not None
+    unknown = config.model_copy(
+        update={
+            "target_classification": classification.model_copy(
+                update={"mode": "enrich", "table_contract": "9.9.9"}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="target table contract must be"):
+        load_target_runtime_profile(unknown, require_new_admission=False)
 
 
 def test_rf002_projection_keeps_primary_and_auxiliary_roles_distinct() -> None:

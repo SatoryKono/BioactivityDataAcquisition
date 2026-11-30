@@ -52,13 +52,15 @@ def target_classification_contract_schema_identity(
         config.target_classification.mode,
         config.target_classification.table_contract,
     )
-    if version == "3.3.0":
-        return ("3.3.0", target_v33_schema_hash())
-    if version == "3.2.0":
-        return ("3.2.0", target_v32_schema_hash())
-    if version == "3.1.0":
-        return ("3.1.0", target_v31_schema_hash())
-    raise ValueError(f"unknown classified target contract: {version}")
+    hashes = {
+        "3.1.0": target_v31_schema_hash,
+        "3.2.0": target_v32_schema_hash,
+        "3.3.0": target_v33_schema_hash,
+    }
+    try:
+        return version, hashes[version]()
+    except KeyError as exc:
+        raise ValueError(f"unsupported target contract identity: {version}") from exc
 
 
 def target_classification_normalization_identity(
@@ -73,7 +75,12 @@ def target_classification_normalization_identity(
         "3.2.0": target_v32_normalization_profile,
         "3.3.0": target_v33_normalization_profile,
     }
-    profile = profiles[schema_identity[0]]()
+    try:
+        profile = profiles[schema_identity[0]]()
+    except KeyError as exc:
+        raise ValueError(
+            f"unsupported target normalization identity: {schema_identity[0]}"
+        ) from exc
     identity = profile.identity
     return identity.profile_name, identity.profile_version, identity.profile_hash
 
@@ -81,7 +88,7 @@ def target_classification_normalization_identity(
 def apply_target_contract_identity(
     config: object, identity: RunManifestContractIdentity
 ) -> RunManifestContractIdentity:
-    """Apply only the selected V31 schema/normalization anchors, preserving DQ."""
+    """Apply the selected schema/normalization anchors, preserving DQ."""
     schema_identity = target_classification_contract_schema_identity(config)
     if schema_identity is None:
         return identity

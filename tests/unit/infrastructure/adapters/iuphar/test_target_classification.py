@@ -23,6 +23,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     parse_target_payloads,
     validate_acceptance_receipt,
 )
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICY_VERSION,
@@ -186,6 +187,32 @@ def _profile_path(profile) -> Path:
     return Path(url2pathname(urlsplit(profile.profile_uri).path))
 
 
+@pytest.mark.parametrize("table_contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
+def test_adapter_preflight_preserves_historical_contracts(tmp_path, table_contract):
+    profile = _profile(tmp_path)
+    validate_adapter_compatibility(profile, table_contract=table_contract)
+    IupharTargetClassificationAdapter(profile, table_contract=table_contract)
+
+
+@pytest.mark.parametrize("acceptance", [None, "a" * 64])
+def test_adapter_preflight_rejects_unimplemented_candidate(tmp_path, acceptance):
+    profile = replace(
+        _profile(tmp_path),
+        acceptance_sha256=acceptance,
+        matching_policy_version="hgnc-uniprot-extended-target-class-v1",
+        classification_schema_version="3.3.0",
+    )
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        validate_adapter_compatibility(profile, table_contract="3.1.0")
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        IupharTargetClassificationAdapter(profile, table_contract="3.1.0")
+    # Physical 3.3.0 is admitted for null projection; extended tuples still fail.
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        validate_adapter_compatibility(profile, table_contract="3.3.0")
+    with pytest.raises(ValueError, match="target table contract"):
+        validate_adapter_compatibility(profile, table_contract="9.9.9")
+
+
 @pytest.mark.parametrize("contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
 @pytest.mark.parametrize("extended_field", ["policy", "schema"])
 def test_extended_projection_fails_closed_without_reference_validation(
@@ -196,7 +223,7 @@ def test_extended_projection_fails_closed_without_reference_validation(
         profile = replace(profile, matching_policy_version=EXTENDED_POLICY_VERSION)
     elif extended_field == "schema":
         profile = replace(profile, classification_schema_version="3.3.0")
-    with pytest.raises(ValueError, match="reference validation unavailable"):
+    with pytest.raises(ValueError, match="computational profile tuple"):
         IupharTargetClassificationAdapter(profile, table_contract=contract)
 
 

@@ -17,7 +17,6 @@ from bioetl.infrastructure.config.target_classification_profile import (
 from iuphar_target_class.bioetl_input import plain_target_value as _plain
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
-from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.stage0.io import canonical_json_bytes
@@ -26,6 +25,7 @@ from .detail_projection import FIELD_MAP as _FIELD_MAP
 from .detail_projection import detail_projection
 from .detail_projection import row_result as _row_result
 from .snapshot_loader import LoadedIupharProfile
+from .snapshot_models import validate_adapter_compatibility
 
 
 def _unclassified(
@@ -154,16 +154,9 @@ class IupharTargetClassificationAdapter:
     def __init__(
         self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
     ) -> None:
-        # The extended resolver and semantic reference validator are not yet
-        # available. Never project unvalidated reference pairs, including into
-        # an older physical contract that would silently discard them.
-        if (
-            profile.matching_policy_version == EXTENDED_POLICY_VERSION
-            or profile.classification_schema_version == "3.3.0"
-        ):
-            raise ValueError("extended classification reference validation unavailable")
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
-            raise ValueError("unknown target table contract")
+        # EX-010 preflight: historical physical contracts including 3.3.0 null
+        # projection stay usable; extended computational tuples fail closed.
+        validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_detail = table_contract in {"3.2.0", "3.3.0"}
         self._include_extended = table_contract == "3.3.0"
@@ -242,4 +235,4 @@ class IupharTargetClassificationAdapter:
         )
 
 
-__all__ = ["IupharTargetClassificationAdapter"]
+__all__ = ["IupharTargetClassificationAdapter", "validate_adapter_compatibility"]
