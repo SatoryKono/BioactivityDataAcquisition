@@ -2584,6 +2584,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             ".github/CONTRIBUTING.md",
+            ".github/pull_request_template.md",
             ".github/SECURITY.md",
             "docs/03-guides/github-local-workflow.md",
             "docs/03-guides/github-quick-reference.md",

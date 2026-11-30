@@ -206,9 +206,10 @@ and do **not** grow tech-debt exemptions.
 
 ### 2.3.3 GitHub supply-chain settings (#10264)
 
-Live contract (API-verified `2026-09-10`). SHA-pin stays required. Do not
-weaken gates, raise tech-debt budgets, or force Grafana npm majors
-(`react-router` 7 / `uuid` 11). CodeQL default setup stays `not-configured`.
+The table records required values. The 2026-11-30 Actions settings readback
+returned `sha_pinning_required=false` and `allowed_actions=all`. Keep workflow
+pin checks and CodeQL default setup `not-configured`. Do not weaken gates,
+raise tech-debt budgets, or force Grafana npm majors (`react-router` 7 / `uuid` 11).
 
 | Setting | Required value | Notes |
 | --- | --- | --- |
@@ -219,7 +220,7 @@ weaken gates, raise tech-debt budgets, or force Grafana npm majors
 | `secret_scanning_non_provider_patterns` | disabled | Intentionally off (noisy). Do not enable without a dated issue. |
 | Unused environments | absent | `staging` MUST NOT exist. `copilot` is an **agent-runtime** environment (`GH-ENV-003`, #10371), not unused. Live GET `2026-09-11`: `copilot` present with required reviewers + custom branch policy `copilot/**`; `staging` absent. Publish environments stay `ghcr-publish`, `observability-render-host`, `pypi`, `testpypi`. `GH-ENV-002.known_issue: null`. |
 | Agent-runtime environment | protected, non-publish | `copilot`: reviewer `@SatoryKono`, custom refs `copilot/**` only, zero environment secrets, no tracked workflow `environment: copilot`. Must not overlap `protected_environments`. `#10311` DELETE is superseded. |
-| `allow_auto_merge` | `false` (GET 2026-11-06) | Auto-merge cannot bypass a ruleset while its enforcement is `active`. The 2026-10-16 read found main ruleset enforcement `disabled`, so this row does not claim a currently enforced CircleCI or GitHub Actions required check. See §3. |
+| `allow_auto_merge` | `false` (GET 2026-11-30) | See §3 for the active `main` ruleset and its required checks. |
 
 Controls live in [`github_governance_policy.json`](../../../configs/quality/github_governance_policy.json): `GH-SECRET-002`, `GH-SECRET-003`, `GH-ACTIONS-002`, `GH-ACTIONS-003`, `GH-ENV-002`, `GH-ENV-003`.
 
@@ -280,12 +281,21 @@ ______________________________________________________________________
 
 ## 3. Status Checks and Ruleset Contract
 
-### Current ruleset readback — 2026-11-06
+### Current ruleset readback — 2026-11-30
+
+The read-only GET of ruleset `13643213` returned `active` on `refs/heads/main`,
+with an empty bypass list. The rule requires `pr-gate-complete` and
+`bioetl/no-partial-tree`, both from GitHub Actions App `15368`, with strict
+up-to-date checks. The PR rule requires conversation resolution and sets the
+required approval count to zero. The repository's manual review checklist is documented in
+`.github/CONTRIBUTING.md`. Re-read the server settings before a change.
+
+### Historical ruleset readback — 2026-11-06
 
 Post-change snapshot: `reports/governance/github-settings-A1-post-change-20261106.json`. The unchanged pre-change receipt is `reports/governance/github-settings-A1-readback-20261106.json`. It is dated evidence, not a live test.
 
-This subsection is the current repo-side description. It is a read-only GET,
-not a server change. Four facts stay separate:
+This readback records the ruleset at the end of the A1 change. The
+2026-11-30 readback above supersedes it.
 
 1. **Enforcement.** GET `/rulesets/13643213` at `2026-11-06T16:45:56.783001Z` returned `active`, targeting `refs/heads/main`, with no bypass actors. GET `/rulesets/26429996` returned `disabled` for `refs/tags/v*`. These are settings observations, separate from source commit identity and merge acceptance.
 2. **Stored contexts, including while disabled.** Since the 2026-11-02 settings-audit phase 0, `13643213` stores the GitHub Actions context `pr-gate-complete`; before that read it stored `ci/circleci: pr-gate-complete`, and the deleted `15730586` had stored `ci/circleci: pr-gate-complete` and `ci/circleci: root-hygiene`. The current active rule requires `pr-gate-complete`; the earlier disabled snapshot remains historical below.
@@ -342,11 +352,13 @@ coordinator `pr-gate-complete` was the live required context.
 
 ### Final always-on required-check set
 
-The target GitHub Actions context for the coordinator is exactly the job name below. The 2026-10-16 ruleset read did not store this name; the stored contexts are the `ci/circleci:*` values in the current readback above.
+The 2026-11-30 readback lists both contexts below in the active `main` ruleset.
+Check both on the current PR head SHA.
 
 | Check Name | Workflow | Why it is safe to require globally |
 | --- | --- | --- |
-| `pr-gate-complete` | pr-required.yml job `name: pr-gate-complete` | Always-materialized fail-closed aggregator; docs-only PRs emit SHA-bound N/A for path-scoped owners instead of Pending |
+| `pr-gate-complete` | `pr-required.yml` check run | Fail-closed aggregator with SHA-bound applicability decisions for each lane |
+| `bioetl/no-partial-tree` | `no-partial-tree-commits.yml` commit status | Trusted-base guard publishes the candidate result on the PR head SHA |
 
 ### PR satellites (GHA-017)
 
@@ -367,13 +379,22 @@ not be added to the merge wall. `e2e-nightly-full-replay` runs from the nightly
 coordinator via `workflow_call` and on `workflow_dispatch`. Pull requests skip
 it, and it is not a `pr-gate-complete` owner.
 
-Legacy contexts `checks-complete` and `root-hygiene` remain saved only on disabled
-ruleset `15730586`. Leaf workflows no longer own direct PR triggers after the
-atomic #9975 owner cutover. Every PR targeting `main` materializes
-`pr-gate-complete`, which classifies the exact head SHA, runs fast-governance and a conditional class lane, and fails
-closed on failure, cancellation, skip, missing result, invalid N/A evidence, or SHA
-mismatch. Rollback is `PUT .../rulesets/13643213` with
-`reports/governance/ruleset-10267-rollback-13643213.json`.
+`checks-complete` and `root-hygiene` are historical contexts from ruleset
+`15730586`, which was deleted on 2026-11-02. `pr-gate-complete` classifies the
+exact PR head SHA and fails closed on failure, cancellation, skip, missing
+result, invalid N/A evidence, or SHA mismatch.
+
+### Rollback procedure for the active main ruleset
+
+Before an approved change, save a fresh authenticated GET of
+`/repos/SatoryKono/BioactivityDataAcquisition/rulesets/13643213` outside the
+tracked tree. Verify that the snapshot includes the ID, `target`, `enforcement`,
+`conditions`, full `rules`, and `bypass_actors`. Record a GET of the effective
+rules for `main` alongside it. Prepare the restore payload from the editable
+fields in the fresh snapshot and get owner approval to apply it to the same ID.
+After rollback, re-read the ruleset and effective rules. Verify refs, bypass,
+strictness, review policy, both required contexts, and their integration IDs.
+Use the dated #10267 records below for historical reference.
 
 ### Canonical CI owner map (#9974)
 
@@ -493,9 +514,8 @@ To remove drift between workflow-specific job names and governance language, Bio
 
 ### Branch Protection Verification
 
-The current readback is the 2026-10-16 subsection above. The dated
-verification history below preserves prior states and must not be interpreted
-as the current required-check set.
+Use the latest readback in §3 for the current settings. The dated verification
+history below preserves prior states.
 
 PR merges and direct pushes to `main` are blocked by repository ruleset
 `main` (13643213) only while its enforcement is `active`. On 2026-10-16 that
@@ -941,7 +961,8 @@ Verification (no token, dry-run): `pytest tests/architecture/test_github_governa
 }
 ```
 
-`Rollback #10267: gh api --method PUT repos/SatoryKono/BioactivityDataAcquisition/rulesets/13643213 --input reports/governance/ruleset-10267-rollback-13643213.json`
+The #10267 rollback payload was historical. Use the fresh-snapshot procedure
+in §3 for a current rollback.
 
 ### Evidence (2026-09-10) — pre-PUT disabled; #9979 closed ≠ enforcement
 
