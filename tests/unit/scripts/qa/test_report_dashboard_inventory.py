@@ -642,12 +642,16 @@ def test_all_profiles_inventory_keys_path_and_profile(
         "service",
     ) in file_entries
     by_key = {(row["path"], row["profile"]): row for row in rows}
-    assert by_key[("grafana/dashboards/bioetl-overview-v2.json", "canonical")][
-        "status"
-    ] == "provisioned"
-    assert by_key[
-        ("grafana/dashboards-adaptive/bioetl-overview-v2.json", "adaptive")
-    ]["status"] == "provisioned"
+    assert (
+        by_key[("grafana/dashboards/bioetl-overview-v2.json", "canonical")]["status"]
+        == "provisioned"
+    )
+    assert (
+        by_key[("grafana/dashboards-adaptive/bioetl-overview-v2.json", "adaptive")][
+            "status"
+        ]
+        == "provisioned"
+    )
     service_row = by_key[
         ("grafana/service-dashboards/prometheus-stats.json", "service")
     ]

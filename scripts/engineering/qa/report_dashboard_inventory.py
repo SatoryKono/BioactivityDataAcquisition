@@ -321,7 +321,9 @@ def _posix_relpath(path: Path) -> str:
     return path.as_posix()
 
 
-def _file_inventory_field_errors(item: dict[str, Any]) -> tuple[str, str, str] | list[str]:
+def _file_inventory_field_errors(
+    item: dict[str, Any],
+) -> tuple[str, str, str] | list[str]:
     """Validate one file_inventory mapping; return (path, profile, status) or errors."""
     path = item.get("path")
     profile = item.get("profile")
@@ -342,7 +344,9 @@ def _file_inventory_field_errors(item: dict[str, Any]) -> tuple[str, str, str] |
     return path, profile, status
 
 
-def _load_file_inventory_entries() -> tuple[dict[tuple[str, str], dict[str, Any]], list[str]]:
+def _load_file_inventory_entries() -> tuple[
+    dict[tuple[str, str], dict[str, Any]], list[str]
+]:
     """Load ``file_inventory`` keyed by (path, profile)."""
     errors: list[str] = []
     payload = yaml.safe_load(DASHBOARD_INVENTORY_CONTRACT.read_text(encoding="utf-8"))
