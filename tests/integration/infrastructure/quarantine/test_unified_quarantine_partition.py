@@ -206,7 +206,9 @@ async def test_cli_purge_preview_matches_scoped_delete(tmp_path) -> None:
 
     assert result.exit_code == 0, result.output
     assert "Purged 3 record(s)" in result.output
-    assert len(await adapter.inspect(pipeline="pipe_a")) == 3
+    remaining_a = await adapter.inspect(pipeline="pipe_a")
+    assert len(remaining_a) == 3
+    assert {record["payload"]["id"] for record in remaining_a} == {3, 4, 5}
     assert len(await adapter.inspect(pipeline="pipe_b")) == 4
 
 
