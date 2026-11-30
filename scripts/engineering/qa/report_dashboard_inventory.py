@@ -59,6 +59,8 @@ PROFILE_ORDER = ("canonical", "adaptive", "prometheus_only", "service")
 SKIP_INVENTORY_BASENAMES = frozenset({"profile.json"})
 ALLOWED_DELIVERY_STATUSES = frozenset({"provisioned", "not_provisioned"})
 PROVISIONED_PROFILES = frozenset({"canonical", "adaptive", "prometheus_only"})
+DASHBOARD_JSON_GLOB = "*.json"
+_CONTAINER_GRAFANA_PREFIX = "/var/lib/grafana/"
 
 MANDATORY_LINK_UIDS: dict[str, set[str]] = {
     "bioetl-overview-v2": {
@@ -287,7 +289,7 @@ def _normalize_dashboard_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 def _load_inventory() -> list[DashboardInventoryItem]:
     inventory: list[DashboardInventoryItem] = []
-    for path in sorted(DASHBOARDS_DIR.glob("*.json")):
+    for path in sorted(DASHBOARDS_DIR.glob(DASHBOARD_JSON_GLOB)):
         payload = cast(
             dict[str, Any],
             json.loads(path.read_text(encoding="utf-8")),
@@ -318,6 +320,27 @@ def _posix_relpath(path: Path) -> str:
     return path.as_posix()
 
 
+def _file_inventory_field_errors(item: dict[str, Any]) -> tuple[str, str, str] | list[str]:
+    """Validate one file_inventory mapping; return (path, profile, status) or errors."""
+    path = item.get("path")
+    profile = item.get("profile")
+    status = item.get("status")
+    if not isinstance(path, str) or not path:
+        return ["dashboard-inventory: file_inventory entry missing path"]
+    if not isinstance(profile, str) or profile not in PROFILE_ROOTS:
+        return [
+            "dashboard-inventory: file_inventory entry needs a known profile "
+            f"(got {profile!r})"
+        ]
+    if not isinstance(status, str) or status not in ALLOWED_DELIVERY_STATUSES:
+        return [
+            "dashboard-inventory: file_inventory "
+            f"{path}+{profile} status must be one of "
+            f"{sorted(ALLOWED_DELIVERY_STATUSES)}"
+        ]
+    return path, profile, status
+
+
 def _load_file_inventory_entries() -> tuple[dict[tuple[str, str], dict[str, Any]], list[str]]:
     """Load ``file_inventory`` keyed by (path, profile)."""
     errors: list[str] = []
@@ -335,25 +358,11 @@ def _load_file_inventory_entries() -> tuple[dict[tuple[str, str], dict[str, Any]
         if not isinstance(item, dict):
             errors.append("dashboard-inventory: file_inventory entry must be a mapping")
             continue
-        path = item.get("path")
-        profile = item.get("profile")
-        status = item.get("status")
-        if not isinstance(path, str) or not path:
-            errors.append("dashboard-inventory: file_inventory entry missing path")
+        validated = _file_inventory_field_errors(item)
+        if isinstance(validated, list):
+            errors.extend(validated)
             continue
-        if not isinstance(profile, str) or profile not in PROFILE_ROOTS:
-            errors.append(
-                "dashboard-inventory: file_inventory entry needs a known profile "
-                f"(got {profile!r})"
-            )
-            continue
-        if not isinstance(status, str) or status not in ALLOWED_DELIVERY_STATUSES:
-            errors.append(
-                "dashboard-inventory: file_inventory "
-                f"{path}+{profile} status must be one of "
-                f"{sorted(ALLOWED_DELIVERY_STATUSES)}"
-            )
-            continue
+        path, profile, _status = validated
         key = (path, profile)
         if key in entries:
             errors.append(
@@ -371,14 +380,16 @@ def _discover_profile_dashboard_paths() -> list[tuple[str, Path]]:
         root = PROFILE_ROOTS[profile]
         if not root.is_dir():
             continue
-        for path in sorted(root.glob("*.json")):
+        for path in sorted(root.glob(DASHBOARD_JSON_GLOB)):
             if path.name in SKIP_INVENTORY_BASENAMES:
                 continue
             discovered.append((profile, path))
     return discovered
 
 
-_CONTAINER_GRAFANA_PREFIX = "/var/lib/grafana/"
+def _add_unique_path(candidates: list[Path], candidate: Path) -> None:
+    if candidate not in candidates:
+        candidates.append(candidate)
 
 
 def _local_roots_for_provider_path(option_path: str) -> list[Path]:
@@ -387,54 +398,72 @@ def _local_roots_for_provider_path(option_path: str) -> list[Path]:
     path = Path(normalized)
     candidates: list[Path] = []
 
-    def _add(candidate: Path) -> None:
-        if candidate not in candidates:
-            candidates.append(candidate)
-
     if normalized.startswith(_CONTAINER_GRAFANA_PREFIX):
         rel = normalized[len(_CONTAINER_GRAFANA_PREFIX) :]
         if rel:
-            _add(Path("grafana") / rel)
+            _add_unique_path(candidates, Path("grafana") / rel)
     for root in PROFILE_ROOTS.values():
         root_posix = root.as_posix()
         if normalized == root_posix or normalized.endswith("/" + root_posix):
-            _add(root)
+            _add_unique_path(candidates, root)
         if path.name == root.name:
-            _add(root)
-    _add(Path("grafana") / path.name)
+            _add_unique_path(candidates, root)
+    _add_unique_path(candidates, Path("grafana") / path.name)
     if path.suffix.lower() == ".json":
-        _add(Path("grafana") / path.name)
+        _add_unique_path(candidates, Path("grafana") / path.name)
         parent_name = path.parent.name
         if parent_name:
-            _add(Path("grafana") / parent_name / path.name)
+            _add_unique_path(candidates, Path("grafana") / parent_name / path.name)
     return candidates
+
+
+def _json_basenames_under(local: Path) -> set[str]:
+    if local.is_file() and local.suffix.lower() == ".json":
+        return {local.name}
+    if not local.is_dir():
+        return set()
+    return {
+        json_path.name
+        for json_path in local.glob(DASHBOARD_JSON_GLOB)
+        if json_path.name not in SKIP_INVENTORY_BASENAMES
+    }
 
 
 def _dashboard_basenames_from_provider_path(option_path: str) -> set[str]:
     """Resolve a provider options.path to provisioned dashboard JSON basenames.
 
-    File paths contribute their basename. Directory paths expand to ``*.json``
-    under the matching local ``grafana/`` tree (skipping non-dashboard
+    File paths contribute their basename. Directory paths expand to dashboard
+    JSON under the matching local ``grafana/`` tree (skipping non-dashboard
     artifacts such as ``profile.json``).
     """
     path = Path(option_path.replace("\\", "/"))
     if path.suffix.lower() == ".json":
         return {path.name}
 
-    names: set[str] = set()
     for local in _local_roots_for_provider_path(option_path):
-        if local.is_file() and local.suffix.lower() == ".json":
-            names.add(local.name)
-            continue
-        if not local.is_dir():
-            continue
-        for json_path in sorted(local.glob("*.json")):
-            if json_path.name in SKIP_INVENTORY_BASENAMES:
-                continue
-            names.add(json_path.name)
+        names = _json_basenames_under(local)
         if names:
-            break
-    return names
+            return names
+    return set()
+
+
+def _provider_option_paths(payload: object) -> list[str]:
+    if not isinstance(payload, dict):
+        return []
+    providers = payload.get("providers", [])
+    if not isinstance(providers, list):
+        return []
+    paths: list[str] = []
+    for provider in providers:
+        if not isinstance(provider, dict):
+            continue
+        options = provider.get("options", {})
+        if not isinstance(options, dict):
+            continue
+        option_path = options.get("path")
+        if isinstance(option_path, str) and option_path:
+            paths.append(option_path)
+    return paths
 
 
 def _provisioned_dashboard_basenames() -> set[str]:
@@ -445,19 +474,10 @@ def _provisioned_dashboard_basenames() -> set[str]:
     for path in sorted(PROVISIONING_ROOT.rglob("*.y*ml")):
         if "dashboards" not in path.as_posix():
             continue
-        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-        providers = payload.get("providers", []) if isinstance(payload, dict) else []
-        if not isinstance(providers, list):
-            continue
-        for provider in providers:
-            if not isinstance(provider, dict):
-                continue
-            options = provider.get("options", {})
-            if not isinstance(options, dict):
-                continue
-            option_path = options.get("path")
-            if isinstance(option_path, str) and option_path:
-                names.update(_dashboard_basenames_from_provider_path(option_path))
+        for option_path in _provider_option_paths(
+            yaml.safe_load(path.read_text(encoding="utf-8"))
+        ):
+            names.update(_dashboard_basenames_from_provider_path(option_path))
     return names
 
 
@@ -1118,7 +1138,7 @@ def _load_deployed_dashboards(
 ) -> tuple[dict[str, dict[str, Any]], list[str]]:
     by_uid: dict[str, dict[str, Any]] = {}
     errors: list[str] = []
-    for path in sorted(deployed_dir.rglob("*.json")):
+    for path in sorted(deployed_dir.rglob(DASHBOARD_JSON_GLOB)):
         payload = _load_dashboard_file(path)
         dashboard = _root_dashboard_payload(payload)
         uid = dashboard.get("uid")
