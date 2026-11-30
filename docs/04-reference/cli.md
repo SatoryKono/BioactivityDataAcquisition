@@ -846,13 +846,16 @@ bioetl report show --workflow <NAME> [--workflow-run-id <UUID>] [--latest] [--js
 | `--root` | Корень reports (default `reports/run-reports`) |
 | `--json` | Печать JSON вместо markdown |
 
-Нужен `--pipeline` или `--workflow`.
+Нужен `--pipeline` или `--workflow`. Опцию `--pipeline` нельзя сочетать с
+`--workflow` или `--workflow-run-id`.
 
 #### `report list` — Список недавних reports
 
 ```bash
 bioetl report list [--pipeline <NAME>] [--workflow <NAME>] [--limit 20] [--root PATH]
 ```
+
+Опции `--pipeline` и `--workflow` взаимоисключающие.
 
 #### `report diff` — Diff двух pipeline runs
 
