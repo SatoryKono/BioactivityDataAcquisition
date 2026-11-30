@@ -166,6 +166,8 @@ def map_run_status_to_exit_code(
     if status in (PipelineRunResult.SUCCESS, PipelineRunResult.DRY_RUN):
         return ExitCode.OK
     if status == PipelineRunResult.SHUTDOWN:
+        if error_type == "CheckpointedShutdownError":
+            return ExitCode.OK
         return ExitCode.SIGINT
     if error_type is not None:
         return _FAILED_STATUS_EXIT_OVERRIDES.get(error_type, ExitCode.PIPELINE_ERROR)
@@ -186,6 +188,7 @@ def map_batch_run_result_to_exit_code(batch_result: BatchRunResultProtocol) -> E
         return ExitCode.PIPELINE_ERROR
     if any(
         getattr(result, "status", None) == PipelineRunResult.SHUTDOWN
+        and getattr(result, "error_type", None) != "CheckpointedShutdownError"
         for result in batch_result.results
     ):
         return ExitCode.SIGINT

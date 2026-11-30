@@ -60,3 +60,7 @@ class PipelineShutdownError(CriticalError):
         """
         super().__init__(message)
         self.reason = reason or ShutdownReason.UNKNOWN
+
+
+class CheckpointedShutdownError(PipelineShutdownError):
+    """Shutdown at a boundary whose checkpoint was successfully persisted."""
