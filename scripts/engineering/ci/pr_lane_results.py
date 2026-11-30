@@ -772,7 +772,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             EXTERNAL_TOOLKIT_CONTEXT_TEST,
-            "tests/architecture/test_github_actions_runtime_policy.py",
+            GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
             "tests/architecture/test_workflow_yaml_syntax.py",
         ),
     ),
