@@ -1,5 +1,7 @@
 """Gold contract for ChEMBL subcellular fractions."""
 
+from __future__ import annotations
+
 import pandera.pandas as pa
 from pandera.typing import Series
 

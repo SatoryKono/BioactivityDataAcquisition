@@ -1,5 +1,7 @@
 """Shared target classification detail column specifications."""
 
+from __future__ import annotations
+
 DETAIL_FIELD_SPECS: tuple[tuple[str, str], ...] = (
     ("iuphar_type_raw", "Raw IUPHAR source type. Null means not computed."),
     (
