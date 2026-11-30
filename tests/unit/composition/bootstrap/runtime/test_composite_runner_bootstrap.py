@@ -45,6 +45,7 @@ def _make_runtime(**overrides: object) -> SimpleNamespace:
     base = {
         "seed_limit": 100,
         "resume": True,
+        "log_level": "INFO",
         "use_cached_bronze": True,
         "cached_bronze_path": "data/bronze",
         "cached_bronze_date": "2026-01-01",
@@ -183,7 +184,9 @@ def test_bootstrap_composite_runner_generates_run_id() -> None:
             run_id=None,
         )
 
-    mock_runtime_basics.assert_called_once_with(config=config, run_id=None)
+    mock_runtime_basics.assert_called_once_with(
+        config=config, run_id=None, log_level="INFO"
+    )
     assert plan.run_id == str(generated_run_id)
 
 

@@ -82,6 +82,44 @@ async def test_inspect_roundtrip_on_fresh_table(tmp_path) -> None:
     assert records[0]["payload"] == {"id": 1}
 
 
+async def test_status_updates_are_scoped_to_pipeline(tmp_path) -> None:
+    adapter = UnifiedQuarantineAdapter(str(tmp_path / "quarantine"))
+    await adapter.write_many(
+        [_request("pipe_a", 1), _request("pipe_b", 1), _request("pipe_b", 2)]
+    )
+    shared_hash = (await adapter.inspect("pipe_a"))[0]["payload_hash"]
+    other_hash = next(
+        r["payload_hash"]
+        for r in await adapter.inspect("pipe_b")
+        if r["payload"]["id"] == 2
+    )
+
+    assert not adapter.update_status(
+        other_hash, QuarantineRecordStatus.IGNORED, pipeline="pipe_a"
+    )
+    assert adapter.update_status(
+        shared_hash, QuarantineRecordStatus.IGNORED, pipeline="pipe_a"
+    )
+    assert (await adapter.inspect("pipe_a", dq_status=QuarantineRecordStatus.IGNORED))[
+        0
+    ]["dq_status"] == "IGNORED"
+    assert all(r["dq_status"] == "NEW" for r in await adapter.inspect("pipe_b"))
+    assert adapter.update_status(shared_hash, QuarantineRecordStatus.REPROCESSED)
+    assert (
+        await adapter.inspect("pipe_a", dq_status=QuarantineRecordStatus.REPROCESSED)
+    )[0]["dq_status"] == "REPROCESSED"
+    assert (
+        next(
+            r
+            for r in await adapter.inspect(
+                "pipe_b", dq_status=QuarantineRecordStatus.REPROCESSED
+            )
+            if r["payload"]["id"] == 1
+        )["dq_status"]
+        == "REPROCESSED"
+    )
+
+
 async def test_repeated_appends_keep_inspect_working(tmp_path) -> None:
     """Second append must keep the partitioned layout and stay readable."""
     adapter = UnifiedQuarantineAdapter(str(tmp_path / "quarantine"))

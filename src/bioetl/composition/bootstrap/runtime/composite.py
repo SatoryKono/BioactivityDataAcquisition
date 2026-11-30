@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -134,12 +135,15 @@ def _bootstrap_runtime_basics(
     *,
     config: CompositeConfig,
     run_id: str | None,
+    log_level: str = "INFO",
 ) -> CompositeInfrastructureContext:
     """Build base runtime dependencies shared across composite bootstrap."""
     return _bootstrap_runtime_basics_facade(
         config=config,
         run_id=run_id,
-        bootstrap_runtime_basics_impl=_bootstrap_runtime_basics_impl,
+        bootstrap_runtime_basics_impl=partial(
+            _bootstrap_runtime_basics_impl, log_level=log_level
+        ),
     )
 
 
@@ -197,7 +201,9 @@ def _build_composite_bootstrap_plan(
         config=config,
         runtime=runtime,
         run_id=run_id,
-        bootstrap_runtime_basics_fn=_bootstrap_runtime_basics,
+        bootstrap_runtime_basics_fn=partial(
+            _bootstrap_runtime_basics, log_level=runtime.log_level
+        ),
         build_runner_factories_fn=_build_runner_factories,
         build_support_services_fn=_build_support_services,
     )

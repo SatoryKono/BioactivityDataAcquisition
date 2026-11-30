@@ -77,7 +77,11 @@ class _QuarantineService(Protocol):
     def purge(self, *, pipeline: str, older_than_days: int) -> int: ...
 
     def update_status(
-        self, payload_hash: str, status: QuarantineRecordStatus
+        self,
+        payload_hash: str,
+        status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool: ...
 
 
@@ -376,6 +380,7 @@ def _resolve_quarantine_record(
         lambda: service.update_status(
             payload_hash,
             QuarantineRecordStatus[status],
+            pipeline=pipeline,
         ),
         reason_prefix="CLI_QUARANTINE_RESOLVE",
         domain_error_title="Failed to resolve quarantine record with domain error",
@@ -386,5 +391,5 @@ def _resolve_quarantine_record(
     if success:
         click.echo(f"Record {payload_hash} marked as {status}.")
         return
-    echo_error(f"Record not found: {payload_hash}")
+    echo_error(f"Record not found in pipeline {pipeline}: {payload_hash}")
     sys.exit(ExitCode.FAIL)
