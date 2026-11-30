@@ -645,15 +645,12 @@ def _reviewed_anchor_evidence(
     )
 
 
-def classify_target(
+def _validate_target_reference(
     row: ValidatedInput,
-    *,
     snapshot: IndexedSnapshot,
-    run_id: str,
-    extended_reference: AcceptedReference | None = None,
-    require_extended_reference: bool = False,
-) -> RowResult:
-    """Orchestrate one normalized row without turning component errors into absence."""
+    extended_reference: AcceptedReference | None,
+    require_extended_reference: bool,
+) -> None:
     if row.provenance.snapshot_id != snapshot.snapshot_id:
         raise ValueError("row provenance does not match snapshot")
     if (
@@ -665,6 +662,20 @@ def classify_target(
         and extended_reference.snapshot_id != snapshot.snapshot_id
     ):
         raise ValueError("extended reference snapshot does not match")
+
+
+def classify_target(
+    row: ValidatedInput,
+    *,
+    snapshot: IndexedSnapshot,
+    run_id: str,
+    extended_reference: AcceptedReference | None = None,
+    require_extended_reference: bool = False,
+) -> RowResult:
+    """Orchestrate one normalized row without turning component errors into absence."""
+    _validate_target_reference(
+        row, snapshot, extended_reference, require_extended_reference
+    )
     if row.input_validation_status == "invalid_input":
         return RowResult(
             row,
