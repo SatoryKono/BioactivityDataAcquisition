@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T11:50:08.324469+00:00",
+  "generated_at": "2026-11-30T12:17:54.574582+00:00",
   "summary": {
     "total_scripts": 787,
     "status_counts": {
@@ -15803,9 +15803,9 @@
         },
         {
           "path": "tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py",
-          "line": 22,
+          "line": 24,
           "source_group": "tests",
-          "text": "from scripts.engineering.qa.check_dashboard_performance_budgets import evaluate"
+          "text": "from scripts.engineering.qa.check_dashboard_performance_budgets import ("
         }
       ]
     },
