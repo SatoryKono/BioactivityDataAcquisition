@@ -36,21 +36,17 @@ __all__ = [
 class TargetSchema(ETLRecordSchema):
     """Target validation schema for Silver layer."""
 
-    # === Identifiers ===
     target_id: Series[str] = pa.Field(
         nullable=False,
         unique=True,
         str_matches=CHEMBL_ID_PATTERN,
         description="ChEMBL ID.",
     )
-
-    # === Classification ===
     target_type: Series[str] = pa.Field(
         nullable=False,
         isin=list(TARGET_TYPES),
         description="Target type.",
     )
-    # === Metadata ===
     pref_name: Series[str] = pa.Field(nullable=False, description="Preferred name.")
     taxonomy_id: Series[pd.Int64Dtype] | None = pa.Field(
         nullable=True, description="NCBI Taxonomy ID."
@@ -111,7 +107,6 @@ class TargetSchema(ETLRecordSchema):
         description="Pipe-delimited UniProt xref IDs or unknown.",
     )
 
-    # === Flattened Component Fields (JSON Arrays) ===
     primary_component_id: Series[float] | None = pa.Field(
         nullable=True,
         coerce=True,
@@ -268,17 +263,24 @@ def build_target_classification_detail_model(
     name: str,
     doc: str,
     module: str,
+    specs: tuple[tuple[str, str], ...] = _DETAIL_FIELD_SPECS,
+    *,
+    canonical: bool = True,
 ) -> type[pa.DataFrameModel]:
-    """Add the shared detail columns after the columns of ``base``."""
+    """Add detail columns after ``base``; V33 uses ``canonical=False``."""
     annotations: dict[str, object] = {}
     namespace: dict[str, object] = {
         "__annotations__": annotations,
         "__module__": module,
         "__doc__": doc,
     }
-    for field_name, description in _DETAIL_FIELD_SPECS:
+    for field_name, description in specs:
         annotations[field_name] = Series[str]
-        namespace[field_name] = _detail_field(field_name, description)
+        namespace[field_name] = (
+            _detail_field(field_name, description)
+            if canonical
+            else pa.Field(nullable=True, description=description)
+        )
     model = type(name, (base,), namespace)
     if not issubclass(model, pa.DataFrameModel):
         raise TypeError("detail schema must be a Pandera model")
@@ -291,27 +293,11 @@ TargetSchemaV32 = build_target_classification_detail_model(
     "Persist IUPHAR detail as canonical JSON strings. Null means not computed.",
     __name__,
 )
-
-
-def _build_target_schema_v33() -> type[pa.DataFrameModel]:
-    """Add additive 3.3.0 reference-annotation columns after V32."""
-    model = type(
-        "TargetSchemaV33",
-        (TargetSchemaV32,),
-        {
-            "__module__": __name__,
-            "__annotations__": dict.fromkeys(
-                TARGET_CLASSIFICATION_V33_FIELDS, Series[str]
-            ),
-            **{
-                name: pa.Field(nullable=True)
-                for name in TARGET_CLASSIFICATION_V33_FIELDS
-            },
-        },
-    )
-    if not issubclass(model, pa.DataFrameModel):
-        raise TypeError("V33 schema must be a Pandera model")
-    return model
-
-
-TargetSchemaV33 = _build_target_schema_v33()
+TargetSchemaV33 = build_target_classification_detail_model(
+    TargetSchemaV32,
+    "TargetSchemaV33",
+    "Additive 3.3.0 reference-annotation columns after V32.",
+    __name__,
+    tuple((n, "V33 reference annotation.") for n in TARGET_CLASSIFICATION_V33_FIELDS),
+    canonical=False,
+)

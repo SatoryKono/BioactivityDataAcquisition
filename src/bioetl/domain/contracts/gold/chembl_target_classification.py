@@ -1,13 +1,10 @@
-"""Strict Gold contracts 3.1.0 and 3.2.0; the legacy 3.0.0 model remains available."""
+"""Strict Gold contracts 3.1.0–3.3.0; the legacy 3.0.0 model remains available."""
 
 from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
-from copy import copy
-from typing import cast
-
-import pandera.pandas as pa
+from typing import Any, cast
 
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
 from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
@@ -33,22 +30,25 @@ from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
 
 
-def _build_chembl_target_gold_schema_v33() -> type[pa.DataFrameModel]:
+def _build_chembl_target_gold_schema_v33() -> type[Any]:
     """Add additive 3.3.0 Gold columns after the V32 contract."""
     model = type(
         "ChEMBLTargetGoldSchemaV33",
         (ChEMBLTargetGoldSchemaV32,),
         {
             "__module__": "bioetl.domain.contracts.gold._chembl_target_lookup_schemas",
-            "__annotations__": TargetSchemaV33.__annotations__.copy(),
+            "__annotations__": {
+                name: TargetSchemaV33.__annotations__[name]
+                for name in TARGET_CLASSIFICATION_V33_FIELDS
+            },
             **{
-                name: copy(TargetSchemaV33.__dict__[name])
+                name: TargetSchemaV33.__dict__[name]
                 for name in TARGET_CLASSIFICATION_V33_FIELDS
             },
         },
     )
-    if not issubclass(model, pa.DataFrameModel):
-        raise TypeError("V33 gold schema must be a Pandera model")
+    if not issubclass(model, ChEMBLTargetGoldSchemaV32):
+        raise TypeError("V33 gold schema must extend the V32 contract")
     return model
 
 
@@ -56,7 +56,10 @@ ChEMBLTargetGoldSchemaV33 = _build_chembl_target_gold_schema_v33()
 
 
 def target_v33_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV33.to_json_schema)
+    rendered = cast(
+        "Callable[[], JsonDict]",
+        cast(Any, ChEMBLTargetGoldSchemaV33).to_json_schema,
+    )
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
