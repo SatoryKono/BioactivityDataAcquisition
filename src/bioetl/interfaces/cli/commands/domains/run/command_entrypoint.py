@@ -47,7 +47,7 @@ def _add_core_options(
         )(cmd)
         cmd = click.option(
             "--resume-run-id",
-            type=str,
+            type=click.UUID,
             default=None,
             help="Resume one specific checkpoint occurrence selected by RUN_ID",
         )(cmd)
