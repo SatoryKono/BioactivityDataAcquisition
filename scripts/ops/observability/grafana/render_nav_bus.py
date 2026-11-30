@@ -2514,8 +2514,7 @@ def apply_to_dashboard(
         payload["panels"] = [
             panel
             for panel in payload["panels"]
-            if panel.get("id")
-            not in {9480, 9481, 9460, 9461, 2005, 32005, 1001}
+            if panel.get("id") not in {9480, 9481, 9460, 9461, 2005, 32005, 1001}
         ]
         for panel in payload["panels"]:
             if panel.get("id") == 9450:

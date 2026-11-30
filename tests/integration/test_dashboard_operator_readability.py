@@ -775,9 +775,9 @@ def test_dq_renderer_copy_matches_shipped() -> None:
     assert panels[9451]["description"].startswith(
         f"{_DQ_DOMAINS_DESCRIPTION} {HTTP_EVIDENCE_STATES}"
     )
-    assert "Backend failure indicates an unavailable source" in panels[9451][
-        "description"
-    ]
+    assert (
+        "Backend failure indicates an unavailable source" in panels[9451]["description"]
+    )
     # Phase 2.5 / §2.4: DQ identity is a handoff to Overview 9300.
     assert panels[9452]["type"] == "text"
     assert "Overview 9300" in panels[9452]["description"]

@@ -710,9 +710,7 @@ def place_overview_evidence(panels: dict) -> None:
     # F-05: subtitle band (id=1001) sits under the nav bus; reclaim one row from
     # the identity/domain tables so first-window max(y+h) stays ≤18.
     if OVERVIEW_ALERT_SUBTITLE_ID in panels:
-        panels[OVERVIEW_ALERT_SUBTITLE_ID]["gridPos"].update(
-            x=0, y=2, w=24, h=1
-        )
+        panels[OVERVIEW_ALERT_SUBTITLE_ID]["gridPos"].update(x=0, y=2, w=24, h=1)
         card_y, mid_y, table_y, table_h = 3, 6, 11, 7
     else:
         card_y, mid_y, table_y, table_h = 2, 5, 10, 8

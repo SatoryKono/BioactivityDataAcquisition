@@ -181,9 +181,7 @@ def _nav_chip_width_findings(
     if "flex-wrap:nowrap" in content:
         findings.append(f"{path_name}: panel 1000 must not use flex-wrap:nowrap")
     if "width:19.5%" in content or "16.5%" in content:
-        findings.append(
-            f"{path_name}: panel 1000 still uses legacy fixed chip width"
-        )
+        findings.append(f"{path_name}: panel 1000 still uses legacy fixed chip width")
     return findings
 
 

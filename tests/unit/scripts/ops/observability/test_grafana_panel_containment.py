@@ -68,7 +68,8 @@ const ellipsis = probeEllipsis({
 });
 const missing = probeEllipsis(null);
 console.log(JSON.stringify({ok, scroll, ellipsis, missing}));
-""")
+"""
+    )
     result = json.loads(output)
     assert result["ok"]["truncated"] is False
     assert result["scroll"]["truncated"] is True

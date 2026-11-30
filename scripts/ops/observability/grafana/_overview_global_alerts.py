@@ -122,11 +122,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     summary = deepcopy(donors[2005])
     panels = overview["panels"]
     _ensure_alert_subtitle(panels)
-    panels[:] = [
-        panel
-        for panel in panels
-        if panel["id"] not in {2005, 32005}
-    ]
+    panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
     summary["gridPos"] = {"x": 0, "y": 18, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.
