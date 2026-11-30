@@ -67,7 +67,6 @@ def bootstrap_runtime_basics_facade(
     *,
     config: CompositeConfig,
     run_id: str | None,
-    log_level: str = "INFO",
     bootstrap_runtime_basics_impl: Callable[..., CompositeInfrastructureContext],
 ) -> CompositeInfrastructureContext:
     """Build base runtime dependencies shared across composite bootstrap."""
@@ -87,7 +86,6 @@ def bootstrap_runtime_basics_facade(
     return bootstrap_runtime_basics_impl(
         config=config,
         run_id=run_id,
-        log_level=log_level,
         bootstrap_runtime_basics_builder_fn=_bootstrap_runtime_basics_builder_impl,
         settings_provider=get_settings,
         logger_bootstrapper=_bootstrap_logger,

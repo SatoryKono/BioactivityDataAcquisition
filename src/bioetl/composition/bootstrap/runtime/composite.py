@@ -141,8 +141,9 @@ def _bootstrap_runtime_basics(
     return _bootstrap_runtime_basics_facade(
         config=config,
         run_id=run_id,
-        log_level=log_level,
-        bootstrap_runtime_basics_impl=_bootstrap_runtime_basics_impl,
+        bootstrap_runtime_basics_impl=partial(
+            _bootstrap_runtime_basics_impl, log_level=log_level
+        ),
     )
 
 
