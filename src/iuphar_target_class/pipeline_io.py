@@ -227,12 +227,24 @@ def _classification_context_fields(
     }
 
 
-def _classification_row(output: RowResult) -> dict[str, object]:
+def _classification_row(
+    output: RowResult, *, output_version: str = "3.1.0"
+) -> dict[str, object]:
     """Keep the computed row projection separate from child-table rendering."""
     entry = asdict(output.result)
-    # The extended serializer is not admitted yet; preserve historical bytes.
-    for field in EXTENDED_RESULT_FIELDS:
-        del entry[field]
+    if output_version in {"3.0.0", "3.1.0"}:
+        for field in EXTENDED_RESULT_FIELDS:
+            del entry[field]
+    elif output_version == "3.3.0":
+        # No accepted-reference semantic validator exists yet. Never serialize
+        # an unverified reference assertion as an admitted extended result.
+        if any(
+            entry[field] is not None and entry[field] != ()
+            for field in EXTENDED_RESULT_FIELDS
+        ):
+            raise ValueError("extended reference projection is not validated")
+    else:
+        raise ValueError("unsupported classification output version")
     raw = output.validated.raw_fields
     legacy_class = (
         raw.get("legacy_iuphar_class")
@@ -271,9 +283,16 @@ def _classification_row(output: RowResult) -> dict[str, object]:
     return entry
 
 
-def render_batch(result: BatchResult) -> Mapping[str, bytes]:
+def render_batch(
+    result: BatchResult, *, output_version: str = "3.1.0"
+) -> Mapping[str, bytes]:
     """Return deterministic output/evidence/candidates/diagnostics/QC bytes."""
-    rows = [_classification_row(output) for output in result.rows]
+    if output_version not in {"3.0.0", "3.1.0", "3.3.0"}:
+        raise ValueError("unsupported classification output version")
+    rows = [
+        _classification_row(output, output_version=output_version)
+        for output in result.rows
+    ]
     return MappingProxyType(
         {
             "classification.json": canonical_json_bytes(rows),

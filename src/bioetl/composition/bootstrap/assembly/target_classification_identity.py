@@ -22,6 +22,7 @@ from bioetl.domain.config.target_classification import resolve_physical_table_co
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.infrastructure.config.contract_identity_resolution import (
     RunManifestContractIdentity,
@@ -31,6 +32,7 @@ from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 
 
@@ -50,9 +52,15 @@ def target_classification_contract_schema_identity(
         config.target_classification.mode,
         config.target_classification.table_contract,
     )
-    if version == "3.2.0":
-        return ("3.2.0", target_v32_schema_hash())
-    return ("3.1.0", target_v31_schema_hash())
+    hashes = {
+        "3.1.0": target_v31_schema_hash,
+        "3.2.0": target_v32_schema_hash,
+        "3.3.0": target_v33_schema_hash,
+    }
+    try:
+        return version, hashes[version]()
+    except KeyError as exc:
+        raise ValueError(f"unsupported target contract identity: {version}") from exc
 
 
 def target_classification_normalization_identity(
@@ -62,12 +70,17 @@ def target_classification_normalization_identity(
     schema_identity = target_classification_contract_schema_identity(config)
     if schema_identity is None:
         return None
-    version = target_classification_contract_schema_identity(config)
-    profile = (
-        target_v32_normalization_profile()
-        if version is not None and version[0] == "3.2.0"
-        else target_v31_normalization_profile()
-    )
+    profiles = {
+        "3.1.0": target_v31_normalization_profile,
+        "3.2.0": target_v32_normalization_profile,
+        "3.3.0": target_v33_normalization_profile,
+    }
+    try:
+        profile = profiles[schema_identity[0]]()
+    except KeyError as exc:
+        raise ValueError(
+            f"unsupported target normalization identity: {schema_identity[0]}"
+        ) from exc
     identity = profile.identity
     return identity.profile_name, identity.profile_version, identity.profile_hash
 
@@ -75,7 +88,7 @@ def target_classification_normalization_identity(
 def apply_target_contract_identity(
     config: object, identity: RunManifestContractIdentity
 ) -> RunManifestContractIdentity:
-    """Apply only the selected V31 schema/normalization anchors, preserving DQ."""
+    """Apply the selected schema/normalization anchors, preserving DQ."""
     schema_identity = target_classification_contract_schema_identity(config)
     if schema_identity is None:
         return identity

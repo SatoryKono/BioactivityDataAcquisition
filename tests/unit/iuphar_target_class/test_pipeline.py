@@ -85,6 +85,30 @@ def _run(*rows, snapshot=None):
     )
 
 
+def test_versioned_render_preserves_legacy_and_rejects_unverified_reference():
+    batch = _run(RawTargetRow("row", {"uniprot": "P12345"}, "protein"))
+    legacy = render_batch(batch)
+    assert legacy == render_batch(batch, output_version="3.0.0")
+    assert legacy == render_batch(batch, output_version="3.1.0")
+    extended = render_batch(batch, output_version="3.3.0")
+    row = json.loads(extended["classification.json"])[0]
+    assert row["iuphar_family_id"] is None
+    assert row["accepted_annotation_ids"] == []
+    assert all(
+        legacy[name] == extended[name]
+        for name in legacy
+        if name != "classification.json"
+    )
+    changed = replace(
+        batch.rows[0],
+        result=replace(batch.rows[0].result, iuphar_family_id="0320"),
+    )
+    with pytest.raises(ValueError, match="not validated"):
+        render_batch(replace(batch, rows=(changed,)), output_version="3.3.0")
+    with pytest.raises(ValueError, match="unsupported classification output version"):
+        render_batch(replace(batch, rows=()), output_version="unknown")
+
+
 def test_reviewed_ec_subclass_ignores_unverified_prediction():
     row = RawTargetRow(
         "weak-prediction",

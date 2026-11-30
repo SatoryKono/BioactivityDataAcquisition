@@ -23,9 +23,11 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.infrastructure.config.contract_identity_resolution import (
     resolve_contract_identity,
@@ -92,6 +94,27 @@ def test_explicit_v32_contract_selects_the_v32_identity():
     )
 
 
+def test_explicit_v33_contract_selects_schema_and_normalization_identity():
+    config = load_pipeline_config("chembl_target")
+    config = config.model_copy(
+        update={
+            "target_classification": config.target_classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    assert target_classification_contract_schema_identity(config) == (
+        "3.3.0",
+        target_v33_schema_hash(),
+    )
+    identity = target_v33_normalization_profile().identity
+    assert target_classification_normalization_identity(config) == (
+        identity.profile_name,
+        identity.profile_version,
+        identity.profile_hash,
+    )
+
+
 def test_disabled_or_unrelated_config_has_no_classification_dependency():
     config = _mode(load_pipeline_config("chembl_target"), "off")
     assert load_target_runtime_profile(config) is None
@@ -132,6 +155,30 @@ def test_relative_profile_uses_actual_configs_parent_and_checks_frozen_bytes(
     (root / "profile.json").write_bytes(b"{}")
     with pytest.raises(ValueError, match="digest mismatch"):
         load_target_runtime_profile(config)
+
+
+def test_preflight_rejects_unsupported_physical_tuple(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "frozen")
+    config = load_pipeline_config("chembl_target")
+    classification = config.target_classification.model_copy(
+        update={
+            "mode": "shadow",
+            "table_contract": "3.0.0",
+            "snapshot_manifest": str(root / "profile.json"),
+            "snapshot_manifest_sha256": bundle.profile_sha256,
+        }
+    )
+    shadow = config.model_copy(update={"target_classification": classification})
+    assert load_target_runtime_profile(shadow) is not None
+    extended = config.model_copy(
+        update={
+            "target_classification": classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="unsupported target table contract"):
+        load_target_runtime_profile(extended, require_new_admission=False)
 
 
 def test_rf002_projection_keeps_primary_and_auxiliary_roles_distinct() -> None:
