@@ -5,6 +5,14 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from scripts.ops.observability.grafana._source_ui_states import (
+    QUERY_ERROR,
+    SOURCE_ERROR,
+    SOURCE_FAILURE_BRIEF,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+    SOURCE_UI_VALUE_MAP,
+)
 from scripts.ops.observability.grafana.action_target_routes import (
     OPEN_PIPELINE_DIAGNOSTICS_TITLE,
 )
@@ -102,22 +110,33 @@ _SCOPE_COPY = {
     ),
 }
 
-_QUERY_ERROR_MAPPINGS = [
+_SOURCE_REASON_TO_UI = {
+    "deadline_exceeded": SOURCE_TIMEOUT,
+    "capacity_exhausted": SOURCE_QUEUE,
+    "shutting_down": SOURCE_QUEUE,
+    "catalog_unavailable": SOURCE_ERROR,
+    "request_failed": SOURCE_ERROR,
+    "evidence_read_failed": SOURCE_ERROR,
+    QUERY_ERROR: SOURCE_ERROR,
+}
+
+
+def _source_ui_map_entry(label: str) -> dict[str, str]:
+    """Reuse the shared F-03 value-map entry for a source UI label."""
+    return dict(SOURCE_UI_VALUE_MAP[label])
+
+
+_SOURCE_UI_ERROR_MAPPINGS = [
     {
         "type": "value",
         "options": {
-            "deadline_exceeded": {
-                "text": "QUERY ERROR — deadline exceeded",
-                "color": "red",
+            **{
+                reason: _source_ui_map_entry(label)
+                for reason, label in _SOURCE_REASON_TO_UI.items()
             },
-            "capacity_exhausted": {
-                "text": "QUERY ERROR — capacity exhausted",
-                "color": "red",
-            },
-            "catalog_unavailable": {
-                "text": "QUERY ERROR — catalog unavailable",
-                "color": "red",
-            },
+            SOURCE_TIMEOUT: _source_ui_map_entry(SOURCE_TIMEOUT),
+            SOURCE_QUEUE: _source_ui_map_entry(SOURCE_QUEUE),
+            SOURCE_ERROR: _source_ui_map_entry(SOURCE_ERROR),
             "retention_plan_read_error": {
                 "text": "UNAVAILABLE — retention plan read error",
                 "color": "text",
@@ -257,7 +276,7 @@ def _correct_deadline_reason_mappings(panel: dict[str, Any]) -> None:
     ):
         return
     for field in ("reason", "Reason"):
-        _override(panel, field, "mappings", _QUERY_ERROR_MAPPINGS)
+        _override(panel, field, "mappings", _SOURCE_UI_ERROR_MAPPINGS)
 
 
 def _annotate_histogram_panel(panel: dict[str, Any], target: dict[str, Any]) -> None:
@@ -573,7 +592,7 @@ def _correct_provider(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         "CURRENT · выбранный провайдер, не история Run ID. "
         "Run ID — контекст навигации. "
         "UNKNOWN: нет или недостоверно наблюдение (в том числе invalid_health_timestamp). "
-        "TELEMETRY MISSING: нет серии. QUERY ERROR: сбой запроса. "
+        f"TELEMETRY MISSING: нет серии. {QUERY_ERROR}: сбой запроса. "
         "Если провайдер не определён — выберите его. "
         "All — общий текущий статус; одна серия не означает полноту всего набора."
     )
@@ -1014,7 +1033,16 @@ _BRONZE_PERCENTAGE_DISPLAY = "percentage of Bronze"
 _PROCESSED_RECORDS_NOVALUE = (
     "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
 )
-_PROCESSED_RECORDS_DESCRIPTION = "SELECTED RUN · Saved accounting: count in is the input of each stage, repeated across its outcome rows. count out is the outcome count. Percentages retain their original denominator and display one decimal place. Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. UNKNOWN means the value was not recorded. Skipped outcomes are hidden. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable."
+
+_PROCESSED_RECORDS_DESCRIPTION = (
+    "SELECTED RUN · Saved accounting: count in is the input of each stage, "
+    "repeated across its outcome rows. count out is the outcome count. "
+    "Percentages retain their original denominator and display one decimal place. "
+    "Gold/Silver % are of Bronze count; missing denominator stays UNKNOWN. "
+    "UNKNOWN means the value was not recorded. Skipped outcomes are hidden. "
+    "Empty is a coverage gap: required saved evidence is missing, not a pass. "
+    + SOURCE_FAILURE_BRIEF
+)
 
 
 def _dq_processed_records(panel: dict[str, Any]) -> None:
@@ -1197,8 +1225,8 @@ def _correct_overview(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         if value_mapping is None:
             value_mapping = {"type": "value", "options": {}}
             mappings.append(value_mapping)
-        value_mapping.setdefault("options", {})["QUERY ERROR"] = {
-            "text": "QUERY ERROR",
+        value_mapping.setdefault("options", {})[QUERY_ERROR] = {
+            "text": QUERY_ERROR,
             "color": "red",
         }
         thresholds = defaults.setdefault("thresholds", {}).setdefault("steps", [])
