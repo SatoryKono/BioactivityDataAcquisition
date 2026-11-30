@@ -243,7 +243,12 @@ def test_trust_primary_recovery_ssot_title_and_link() -> None:
     assert mappings["INCOMPLETE"]["color"] == "#555555"
     assert any("viewPanel=9423" in link["url"] for link in verdict["links"])
     assert all(link["includeVars"] is False for link in verdict["links"])
-    assert panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"] <= 18
+    # F-08: measured 1366×768 fold is FIRST_WINDOW_PANEL_BOTTOM=17.
+    assert panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"] <= 17
+    assert (
+        panels[9423]["gridPos"]["y"] + panels[9423]["gridPos"]["h"]
+        <= panels[9408]["gridPos"]["y"]
+    )
 
 
 def test_operator_status_stats_map_null_unknown() -> None:
