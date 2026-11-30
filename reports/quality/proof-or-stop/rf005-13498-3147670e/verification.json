@@ -1,0 +1,17 @@
+{
+  "bundle": "reports/quality/proof-or-stop/rf005-13498-3147670e/bundle.json",
+  "bundle_digest": "c41b1ddaa293c2e765753d21d9364a646d8c97810ac9b0fb531164ecc6d5e5e5",
+  "claim": "done",
+  "claim_qualified": false,
+  "degradations": [
+    "trust_tier:local_single_host"
+  ],
+  "errors": [
+    "failed_receipt:debt",
+    "failed_receipt:governance"
+  ],
+  "exit_code": 2,
+  "outcome": "STOP",
+  "run_id": "rf005-13498-3147670e",
+  "schema_version": 1
+}
