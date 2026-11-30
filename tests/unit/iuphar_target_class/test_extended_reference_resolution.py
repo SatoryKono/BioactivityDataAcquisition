@@ -9,7 +9,12 @@ import pytest
 from iuphar_target_class.hierarchy import FamilyNode
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
+from iuphar_target_class.normalization import validate_input
+from iuphar_target_class.pipeline import (
+    IndexedSnapshot,
+    classify_batch,
+    classify_target,
+)
 from iuphar_target_class.pipeline_io import render_batch
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
@@ -142,3 +147,40 @@ def test_scope_conflicts_and_resource_limit():
             taxon="Human",
             entity="protein",
         )
+
+
+def test_extended_ids_block_uniprot_projection_until_scoped():
+    """Fail-closed: UniProt match must not project while extended IDs are present."""
+    snap = snapshot()
+    provenance = RunProvenance("fixture", "v1", "v1", "v1", "t", "t")
+    row = validate_input(
+        RawTargetRow("row", {"uniprot": "P12345", "organism": "Human"}, "protein"),
+        provenance=provenance,
+        catalog=frozenset({"1"}),
+    )
+    assert row.input_validation_status == "valid"
+    # Control: without extended IDs the UniProt channel still matches and projects.
+    matched = classify_target(
+        row,
+        snapshot=snap,
+        run_id="test",
+        extended_reference=reference(),
+        require_extended_reference=True,
+    )
+    assert matched.result.match_status == "matched"
+    assert matched.result.iuphar_family_id == "0320"
+
+    blocked = classify_target(
+        replace(row, ensembl_gene_ids=("ENSG00000000001",)),
+        snapshot=snap,
+        run_id="test",
+        extended_reference=reference(),
+        require_extended_reference=True,
+    )
+    assert blocked.result.match_status == "source_unavailable"
+    assert blocked.result.matched_target_id is None
+    assert blocked.result.iuphar_family_id is None
+    assert blocked.result.iuphar_family_name is None
+    assert blocked.result.iuphar_type_name is None
+    assert blocked.result.iuphar_type_index is None
+    assert blocked.result.accepted_annotation_ids == ()

@@ -712,6 +712,11 @@ def classify_target(
         require_known_species=(
             row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
         ),
+        # Fail-closed until scoped extended-ID resolution exists (EX-010).
+        ensembl_gene_ids=row.ensembl_gene_ids,
+        entrez_gene_ids=row.entrez_gene_ids,
+        approved_hgnc_symbols=row.approved_hgnc_symbols,
+        gene_names=row.gene_names,
     )
     subset = _shortlist(query, snapshot)
     hits = collect_candidates(query, subset)
@@ -864,6 +869,10 @@ def _publication_hits(
         name=query.name,
         synonyms=query.synonyms,
         auxiliary_uniprot_ids=query.auxiliary_uniprot_ids,
+        ensembl_gene_ids=query.ensembl_gene_ids,
+        entrez_gene_ids=query.entrez_gene_ids,
+        approved_hgnc_symbols=query.approved_hgnc_symbols,
+        gene_names=query.gene_names,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {
