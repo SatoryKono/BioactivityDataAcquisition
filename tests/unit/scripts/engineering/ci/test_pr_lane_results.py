@@ -238,6 +238,23 @@ def test_shadow_compare_routes_domain_layer_doc() -> None:
     assert report["covers_full_suite"] is False
 
 
+def test_shadow_compare_routes_selected_run_status_doc() -> None:
+    """Selected-run-status reference stays on its HTTP contract owners."""
+    repo_root = Path(__file__).resolve().parents[5]
+
+    report = build_shadow_compare(
+        ["docs/04-reference/selected-run-status.md"],
+        repo_root=repo_root,
+    )
+
+    assert report["selected"] == [
+        "tests/architecture/test_documentation_sync.py",
+        "tests/unit/interfaces/http/test_selected_run_status.py",
+        "tests/unit/interfaces/http/test_selected_run_status_cache.py",
+    ]
+    assert report["covers_full_suite"] is False
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -1071,6 +1088,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
             catalog_and_requalify_tests
         ),
         "configs/quality/external_resource_inventory_qm09_review.json": (
+            catalog_and_requalify_tests
+        ),
+        "configs/quality/external_resource_inventory_issue13547_review.json": (
             catalog_and_requalify_tests
         ),
         "configs/quality/external_resource_inventory_pr12688_rf002_review.json": (

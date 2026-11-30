@@ -324,7 +324,8 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
             if t == "div" and a.get("class") == "bioetl-nav"
         ]
         assert len(containers) == 1
-        assert "flex-wrap:nowrap" in containers[0]["style"]
+        assert "flex-wrap:wrap" in containers[0]["style"]
+        assert "flex-wrap:nowrap" not in containers[0]["style"]
         anchors = [a for t, a in parser.elements if t == "a"]
         assert len(anchors) == 4
         current = [
@@ -372,8 +373,9 @@ def test_rf003_1024_layout_prioritizes_actions_and_readability() -> None:
     status = _panel(overview, 9603)
     inputs = _panel(overview, 9002)
     assert inputs["title"] == "Review Run Domains"
-    assert status["gridPos"]["y"] == 5
-    assert inputs["gridPos"]["y"] == 10
+    # F-05: subtitle panel 1001 at y=2 shifts mid/table rows (+1).
+    assert status["gridPos"]["y"] == 6
+    assert inputs["gridPos"]["y"] == 11
     assert inputs["gridPos"]["y"] + inputs["gridPos"]["h"] <= FIRST_WINDOW_Y
     assert inputs["gridPos"]["w"] >= 8
     assert status["gridPos"]["y"] < FIRST_WINDOW_Y
