@@ -116,8 +116,8 @@ def test_v33_columns_and_hash_coverage() -> None:
     "updates",
     [
         {"iuphar_family_id": None},
-        {"iuphar_type_index": None},
-        {"iuphar_type_index": ""},
+        # Empty "" is still notna and does not exercise pair XOR; use None.
+        {"iuphar_type_name": "Type", "iuphar_type_index": None},
     ],
 )
 def test_scalar_pairs_reject_invalid_values(
