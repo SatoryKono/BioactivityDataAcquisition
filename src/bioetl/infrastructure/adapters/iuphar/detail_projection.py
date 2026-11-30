@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from bioetl.infrastructure.config.target_classification_profile import (
-    TARGET_CLASSIFICATION_V33_FIELDS,
-)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
     TargetClassificationResult,
 )
 from bioetl.domain.normalization.target_classification_values import (
     project_classification_detail,
+)
+from bioetl.infrastructure.config.target_classification_profile import (
+    TARGET_CLASSIFICATION_V33_FIELDS,
 )
 from iuphar_target_class.pipeline import BatchResult, RowResult
 from iuphar_target_class.pipeline_io import render_batch

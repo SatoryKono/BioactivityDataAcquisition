@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from bioetl.infrastructure.config.target_classification_profile import (
-    TARGET_CLASSIFICATION_V33_FIELDS,
-    target_classification_fields_for_version,
-)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
     TargetClassificationBatch,
     TargetClassificationInput,
     TargetClassificationResult,
+)
+from bioetl.infrastructure.config.target_classification_profile import (
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    target_classification_fields_for_version,
 )
 from iuphar_target_class.bioetl_input import plain_target_value as _plain
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
