@@ -1853,19 +1853,8 @@ async function collectPanelContainment(page, dashboard) {
   });
 }
 
-function probeEllipsisReason({
-  ellipsisStyle,
-  horizontalOverflow,
-  verticalOverflow,
-}) {
-  if (ellipsisStyle) return "text-overflow-ellipsis";
-  if (horizontalOverflow) return "scrollWidth";
-  if (verticalOverflow) return "scrollHeight";
-  return null;
-}
-
-// Node/unit-test helper. Live Playwright capture must use the inlined copy
-// inside navigationValidationFromDom — page.evaluate does not close over this.
+// Single source of truth for Node unit tests and Playwright page.evaluate.
+// page.evaluate cannot close over module scope — inject via probeEllipsisSource.
 function probeEllipsis(element, {tolerance = 2} = {}) {
   if (!element) {
     return {
@@ -1896,13 +1885,13 @@ function probeEllipsis(element, {tolerance = 2} = {}) {
   const ellipsisStyle =
     textOverflow.includes("ellipsis") &&
     (horizontalOverflow || overflowX === "hidden" || overflowX === "clip");
+  let reason = null;
+  if (ellipsisStyle) reason = "text-overflow-ellipsis";
+  else if (horizontalOverflow) reason = "scrollWidth";
+  else if (verticalOverflow) reason = "scrollHeight";
   return {
     truncated: Boolean(ellipsisStyle || horizontalOverflow),
-    reason: probeEllipsisReason({
-      ellipsisStyle,
-      horizontalOverflow,
-      verticalOverflow,
-    }),
+    reason,
     textOverflow,
     overflowX,
     scrollWidth,
@@ -1914,56 +1903,19 @@ function probeEllipsis(element, {tolerance = 2} = {}) {
   };
 }
 
-function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkCount} = {}) {
-    // Inlined for page.evaluate browser context (Codex P2 / F-05). Keep in sync
-    // with module-level probeEllipsis used by Node unit tests.
-    function probeEllipsis(element, {tolerance = 2} = {}) {
-      if (!element) {
-        return {
-          truncated: true,
-          reason: "missing-element",
-          textOverflow: null,
-          scrollWidth: null,
-          clientWidth: null,
-          scrollHeight: null,
-          clientHeight: null,
-        };
-      }
-      const style = getComputedStyle(element);
-      const textOverflow = (style.textOverflow || "").toLowerCase();
-      const overflowX = (style.overflowX || "").toLowerCase();
-      const scrollWidth = element.scrollWidth;
-      const clientWidth = element.clientWidth;
-      const scrollHeight = element.scrollHeight;
-      const clientHeight = element.clientHeight;
-      const horizontalOverflow =
-        Number.isFinite(scrollWidth) &&
-        Number.isFinite(clientWidth) &&
-        scrollWidth > clientWidth + tolerance;
-      const verticalOverflow =
-        Number.isFinite(scrollHeight) &&
-        Number.isFinite(clientHeight) &&
-        scrollHeight > clientHeight + tolerance;
-      const ellipsisStyle =
-        textOverflow.includes("ellipsis") &&
-        (horizontalOverflow || overflowX === "hidden" || overflowX === "clip");
-      let reason = null;
-      if (ellipsisStyle) reason = "text-overflow-ellipsis";
-      else if (horizontalOverflow) reason = "scrollWidth";
-      else if (verticalOverflow) reason = "scrollHeight";
-      return {
-        truncated: Boolean(ellipsisStyle || horizontalOverflow),
-        reason,
-        textOverflow,
-        overflowX,
-        scrollWidth,
-        clientWidth,
-        scrollHeight,
-        clientHeight,
-        horizontalOverflow,
-        verticalOverflow,
-      };
+function navigationValidationFromDom({
+  expectedNavigationHtml = "",
+  expectedLinkCount,
+  probeEllipsisSource = "",
+} = {}) {
+    // Rebuild from injected source — page.evaluate cannot close over module scope
+    // (Codex P2) and must not duplicate the helper body (Sonar duplication).
+    if (typeof probeEllipsisSource !== "string" || probeEllipsisSource.length === 0) {
+      throw new Error("probeEllipsisSource is required for navigationValidationFromDom");
     }
+    const probeEllipsis = new Function(
+      `"use strict"; return (${probeEllipsisSource});`,
+    )();
     const panel =
       document.querySelector('[data-panelid="1000"]') ||
       document.querySelector('[data-viz-panel-key="panel-1000"]') ||
@@ -2135,7 +2087,11 @@ async function collectNavigationValidation(page, dashboard) {
   // Grafana's native focus shadow has a 200 ms transition. Sampling in the
   // focus event frame observes its transparent start rather than the indicator.
   await page.waitForTimeout(250);
-  return page.evaluate(navigationValidationFromDom, {expectedNavigationHtml: dashboard.navigationHtml, expectedLinkCount: dashboard.navigationLinkCount});
+  return page.evaluate(navigationValidationFromDom, {
+    expectedNavigationHtml: dashboard.navigationHtml,
+    expectedLinkCount: dashboard.navigationLinkCount,
+    probeEllipsisSource: probeEllipsis.toString(),
+  });
 }
 
 function typographyValidationFromDom({

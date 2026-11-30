@@ -81,10 +81,11 @@ def test_navigation_matches_canonical_links_and_retains_focus_and_geometry_guard
 ):
     output = _node_eval(r"""
 const fs = require('fs');
-const {navigationValidationFromDom: validate, dashboardEntryFromPayload} = require(process.argv[1]);
+const {navigationValidationFromDom: validate, dashboardEntryFromPayload, probeEllipsis} = require(process.argv[1]);
 const source = JSON.parse(fs.readFileSync('grafana/dashboards/bioetl-overview-v2.json', 'utf8'));
 const entry = dashboardEntryFromPayload(source);
 const html = entry.navigationHtml;
+const probeEllipsisSource = probeEllipsis.toString();
 if (!entry.navigationExpected || html !== source.panels.find(panel => panel.id === 1000).options.content)
   throw new Error('Canonical navigation HTML was lost in dashboard projection');
 const rect = {left:0,right:1000,top:0,bottom:100,height:100};
@@ -115,14 +116,14 @@ global.document = {querySelector:selector => {
     querySelector() {return this.html ? {querySelectorAll:() => canonical} : null;}})};
 global.getComputedStyle = () => ({outlineStyle:'solid',outlineWidth:'2px',
   outlineColor:focusVisible ? 'rgb(255,255,255)' : 'rgba(255,255,255,0)',boxShadow:'none'});
-const check = () => validate({expectedNavigationHtml:html});
+const check = (extra = {}) => validate({expectedNavigationHtml:html, probeEllipsisSource, ...extra});
 const good = check();
 actual = canonical.map(item => item.matches('span.bioetl-nav-current')
   ? link(item.textContent, null, true) : item);
 const sanitizedCurrent = check();
 actual = canonical;
-const explicitCount = validate({expectedNavigationHtml:html,expectedLinkCount:entry.navigationLinkCount});
-const wrongCount = validate({expectedNavigationHtml:html,expectedLinkCount:entry.navigationLinkCount + 1});
+const explicitCount = check({expectedLinkCount:entry.navigationLinkCount});
+const wrongCount = check({expectedLinkCount:entry.navigationLinkCount + 1});
 actual = canonical.slice(0,-1);
 const missing = check();
 actual = [...canonical, link('Extra dashboard','Extra')];
@@ -138,7 +139,7 @@ focusVisible = true;
 panelRect = {...rect,right:900};
 const overflow = check();
 panelRect = rect;
-const absentContract = validate();
+const absentContract = validate({probeEllipsisSource});
 console.log(JSON.stringify({good,sanitizedCurrent,explicitCount,wrongCount,missing,extra,foreign,wrongTitle,invisibleFocus,overflow,absentContract}));
 """)
     result = json.loads(output)
