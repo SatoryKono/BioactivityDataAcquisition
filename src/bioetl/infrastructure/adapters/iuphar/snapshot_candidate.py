@@ -67,9 +67,7 @@ def compile_extended_snapshot_bundle(
             reviewed_inputs, sources=sources, limits=policy.limits
         )
     else:
-        catalog = parse_extended_reviewed_inputs(
-            reviewed_inputs, sources=sources
-        )
+        catalog = parse_extended_reviewed_inputs(reviewed_inputs, sources=sources)
     if catalog.limits != policy.limits:
         raise ValueError("reviewed catalog and admission policy limits differ")
     if policy.status == "DRAFT" and (
@@ -160,9 +158,7 @@ def _checked_under_root(root: Path, relative: str, expected_sha256: str) -> byte
 def verify_extended_snapshot_bundle(root: Path, profile_sha256: str) -> SnapshotBundle:
     """Reload and recompile every candidate dependency using an externally pinned profile."""
     root = root.resolve()
-    profile = object_document(
-        _checked_under_root(root, _PROFILE_JSON, profile_sha256)
-    )
+    profile = object_document(_checked_under_root(root, _PROFILE_JSON, profile_sha256))
     _validate_profile(profile)
     path, digest = referenced_path(root, profile["snapshot"])
     snapshot = object_document(checked_bytes(path, digest))
