@@ -3,7 +3,7 @@
   "selection": "explicit_local_only",
   "native_fallback": "grafana/dashboards",
   "canonical_sha256": {
-    "bioetl-control-plane-v1.json": "7f177b91745f28ccccee6d023a0a4e17fa574e25b1489db3860bbec4b2fc3882",
+    "bioetl-control-plane-v1.json": "ad3fc97451712d6c63ccf0b0decf792f3a3014d44db55111a57888760900ca26",
     "bioetl-dq-v2.json": "f9804a4c0bcdc0b5b710b9959cbb7c177ba37057082926c273bee720db74d7cd",
     "bioetl-incident-v1.json": "a9b85149bbb2c0e5fabf5797cd3f27da8586fdcb9970dc6da98b9ef7234f5e1b",
     "bioetl-overview-v2.json": "7c2cc0465198167880faf74288f0c4b8709cca2438e61fb8680893da9af993ee",

@@ -116,6 +116,8 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "selected. "
         + SOURCE_FAILURE_COPY
         + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
+        " Occurrence-only versus semantic drift still requires exact-run evidence;"
+        " current write-risk telemetry is not proof for this run."
     )
     # Prefer status_display (F-03 TIMEOUT/QUEUE/ERROR) so QUERY ERROR→SOURCE ERROR
     # value maps do not collapse distinct source failures. Canonical verdict stays
