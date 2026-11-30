@@ -23,8 +23,8 @@ Run the common path, platform, memory confinement and adapter tests in the curre
 
 ### Reproduce the RF-002 pilot
 
-1. Build `engineering/toolkit` at the engineering merge linked above with `python -m build`. Record the wheel SHA-256.
-2. Create a fresh virtual environment, install that wheel by its local filename, then install pytest. Keep the BioETL environment unchanged.
+1. Install the hashed build requirements in `.github/tooling/rf002/build.txt` with `--require-hashes --only-binary=:all:`. Build `engineering/toolkit` at the engineering merge linked above with `python -m build --no-isolation`. Record the wheel SHA-256.
+2. Create a fresh virtual environment, install that wheel by its local filename, verify the import, then install the hashed pytest environment from `.github/tooling/rf002/test.txt`. Keep the BioETL environment unchanged.
 3. Set `BIOETL_RF002_TOOLKIT=1` before starting Python. Put this BioETL checkout and its `src` directory on the consumer's `PYTHONPATH`. Keep the engineering checkout off that path.
 4. From an unrelated directory run pytest on `tests/unit/scripts/engineering/test_external_toolkit_context.py` and `tests/unit/scripts/engineering/common/` by absolute path. For the minimal pilot use `--noconftest -c` with an empty pytest configuration. Repeat the common and facade tests in BioETL's standard environment with the selector unset.
 

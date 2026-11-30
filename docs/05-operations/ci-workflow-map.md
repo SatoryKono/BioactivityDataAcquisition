@@ -335,6 +335,7 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `opencode-pr-review.yml` | opencode-pr-review | Dispatch-only stub (#11012); remote OpenCode installer removed |
 | `opencode-triage.yml` | opencode-triage | Dispatch-only stub (#11012); remote OpenCode installer removed |
 | `pr-required.yml` | PR Gate Complete | GitHub Actions coordinator. Target context `pr-gate-complete` is the context stored on ruleset 13643213 since 2026-11-02; ruleset 13643213 is `enforcement: active` in GET 2026-11-06 and ruleset 15730586 was deleted in settings-audit phase 0 (#12009, #12047) |
+| `rf002-toolkit-pilot.yml` | RF-002 toolkit consumer | Installed-wheel compatibility for the BioETL facades on Windows and Ubuntu |
 | `root-hygiene.yml` | Root Hygiene | Root allowlist / clutter gates |
 | `router-v7-bridge.yml` | Router 7 bridge candidate | Candidate plugin, frontend and image parity checks; managed host acceptance remains separate |
 | `schema-governance.yml` | Schema Governance | Schema governance checks |

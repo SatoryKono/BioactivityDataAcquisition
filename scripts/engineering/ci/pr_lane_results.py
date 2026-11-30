@@ -133,6 +133,9 @@ ISSUE_12475_PHYSICAL_PARITY_TESTS = (
     "tests/integration/infrastructure/storage/test_gold_writer_versioning.py",
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
 )
+EXTERNAL_TOOLKIT_CONTEXT_TEST = (
+    "tests/unit/scripts/engineering/test_external_toolkit_context.py"
+)
 TYPE_CHECKING_WORKFLOW = ".github/workflows/type-checking.yml"
 TYPE_CHECKING_COLD_WORKFLOW = ".github/workflows/type-checking-cold.yml"
 
@@ -761,17 +764,25 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         MEMORY_BASELINE_TEST_TARGETS,
     ),
-    ".github/workflows/rf002-toolkit-pilot.yml": (
-        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
-        "tests/architecture/test_workflow_yaml_syntax.py",
+    **dict.fromkeys(
+        (
+            ".github/workflows/rf002-toolkit-pilot.yml",
+            ".github/tooling/rf002/build.txt",
+            ".github/tooling/rf002/test.txt",
+        ),
+        (
+            EXTERNAL_TOOLKIT_CONTEXT_TEST,
+            "tests/architecture/test_github_actions_runtime_policy.py",
+            "tests/architecture/test_workflow_yaml_syntax.py",
+        ),
     ),
     "src/bioetl_engineering/context.py": (
-        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
         "tests/unit/scripts/engineering/common/test_repo_paths.py",
     ),
     "src/memory/fs_confine.py": (
         "tests/security/test_memory_path_confinement.py",
-        "tests/unit/scripts/engineering/test_external_toolkit_context.py",
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
     ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
