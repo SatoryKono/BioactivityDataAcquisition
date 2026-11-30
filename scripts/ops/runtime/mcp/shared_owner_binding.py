@@ -31,6 +31,7 @@ _GITHUB_ROUTE_MARKER = Path("C:/Users/Fedor/.config/pc-agent/github-project-rout
 _NODE = Path("C:/Program Files/nodejs/node.exe")
 _GITHUB_BINARY = Path("C:/Users/Fedor/tools/bin/github-mcp-server.exe")
 _SUPERVISOR_SHA256 = "8970d89791d38671eaf05b2a57412fc47fac6e2e09e06d29c0ea3dd8e90db672"
+_SUPERVISOR_FILENAME = "supervisor.py"
 _FAMILY = {
     "github": "github-project",
     "adr-analysis": "project-tools",
@@ -214,7 +215,7 @@ def _check_sources(
     family = _FAMILY[route]
     sources = {Path(name): digest for name, digest in active["hashes"].items()}
     required = {
-        _SOURCE / "supervisor.py",
+        _SOURCE / _SUPERVISOR_FILENAME,
         _SOURCE / "http-service.mjs",
         _SOURCE / "github-grok-registry.py",
         _SOURCE / "github-grok-broker.mjs",
@@ -235,7 +236,7 @@ def _check_sources(
         )
     _require(
         sources.keys() >= required
-        and sources[_SOURCE / "supervisor.py"] == _SUPERVISOR_SHA256,
+        and sources[_SOURCE / _SUPERVISOR_FILENAME] == _SUPERVISOR_SHA256,
         "The activated owner source set is incomplete or unapproved",
     )
     for path, digest in sources.items():
@@ -420,7 +421,9 @@ def _attach(route: str, profile_id: str, workspace: Path) -> tuple[_Owner, str]:
             workspace_contract.physical_root(workspace) == workspace,
             "Unregistered workspace",
         )
-    supervisor = _load_verified_source(_SOURCE / "supervisor.py", _SUPERVISOR_SHA256)
+    supervisor = _load_verified_source(
+        _SOURCE / _SUPERVISOR_FILENAME, _SUPERVISOR_SHA256
+    )
     owner = _Owner(
         state,
         registry,

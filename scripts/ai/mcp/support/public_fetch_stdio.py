@@ -8,7 +8,7 @@ this adapter preserves the Windows owner's protocol and resource limits.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Awaitable, Mapping
 import importlib.metadata
 import ipaddress
 import json
@@ -319,8 +319,13 @@ async def _finish_task[T](task: asyncio.Task[T]) -> tuple[T, bool]:
     return task.result(), cancelled
 
 
+async def _within_windows_deadline[T](operation: Awaitable[T]) -> T:
+    async with asyncio.timeout(_WINDOWS_PROCESS_SECONDS):
+        return await operation
+
+
 async def terminate_worker(
-    process: asyncio.subprocess.Process, *, timeout: float | None = None
+    process: asyncio.subprocess.Process, *, windows_job: bool = False
 ) -> None:
     """Keep the serial quota until the entire worker, including threads, exits."""
     if process.returncode is None:
@@ -328,9 +333,9 @@ async def terminate_worker(
             process.kill()
         except ProcessLookupError:
             pass
-    wait = (
-        process.wait() if timeout is None else asyncio.wait_for(process.wait(), timeout)
-    )
+    wait = process.wait()
+    if windows_job:
+        wait = _within_windows_deadline(wait)
     _, cancelled = await _finish_task(asyncio.create_task(wait))
     if cancelled:
         raise asyncio.CancelledError
@@ -342,6 +347,22 @@ class WorkerResult:
 
     def model_dump(self, **_kwargs: object) -> dict[str, object]:
         return dict(self.payload)
+
+
+async def _exchange_worker(
+    process: asyncio.subprocess.Process, frame: bytes
+) -> WorkerResult:
+    assert process.stdin is not None and process.stdout is not None
+    process.stdin.write(frame + b"\n")
+    await process.stdin.drain()
+    process.stdin.close()
+    raw = await process.stdout.readuntil(b"\n")
+    if len(raw) > MAX_FRAME + 1 or await process.wait() != 0:
+        raise RuntimeError("Fetch worker failed")
+    reply = json.loads(raw)
+    if reply.get("id") != 1 or not isinstance(reply.get("result"), dict):
+        raise RuntimeError("Fetch worker refused the operation")
+    return WorkerResult(reply["result"])
 
 
 class WorkerBackend:
@@ -399,24 +420,12 @@ class WorkerBackend:
             else:
                 # Keep the suspended child under this call's custody if it is
                 # cancelled during pipe setup. A cancelled child is never resumed.
-                started = asyncio.create_task(
-                    asyncio.wait_for(launch, _WINDOWS_PROCESS_SECONDS)
-                )
+                started = asyncio.create_task(_within_windows_deadline(launch))
                 process, cancelled = await _finish_task(started)
                 if cancelled:
                     raise asyncio.CancelledError
                 job.assign_and_resume(process.pid)
-            assert process.stdin is not None and process.stdout is not None
-            process.stdin.write(frame + b"\n")
-            await process.stdin.drain()
-            process.stdin.close()
-            raw = await process.stdout.readuntil(b"\n")
-            if len(raw) > MAX_FRAME + 1 or await process.wait() != 0:
-                raise RuntimeError("Fetch worker failed")
-            reply = json.loads(raw)
-            if reply.get("id") != 1 or not isinstance(reply.get("result"), dict):
-                raise RuntimeError("Fetch worker refused the operation")
-            return WorkerResult(reply["result"])
+            return await _exchange_worker(process, frame)
         finally:
             if job is None:
                 if process is not None:
@@ -437,7 +446,7 @@ class WorkerBackend:
                 try:
                     # A venv redirector may already have exited while its
                     # worker still owns a pipe. Close the tree before reaping.
-                    await terminate_worker(process, timeout=_WINDOWS_PROCESS_SECONDS)
+                    await terminate_worker(process, windows_job=True)
                 except (OSError, RuntimeError):
                     self._windows_cleanup_failed = True
                     raise

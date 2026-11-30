@@ -31,6 +31,7 @@ _OWNER_SOURCE_NAMES = frozenset(
 _MAX_REQUEST_BYTES = 64 * 1024
 _MAX_RESPONSE_BYTES = 1024 * 1024
 _ROUTE_MANIFEST = Path(".config/pc-agent/codex-routes.json")
+_TOOLS_LIST = "tools/list"
 
 
 class DejaOwnerUnavailable(RuntimeError):
@@ -202,7 +203,7 @@ class DejaOwnerAttachment:
         self, method: str, params: Mapping[str, Any] | None = None
     ) -> dict[str, Any]:
         """Forward only tool discovery and the five registered read tools."""
-        if method == "tools/list":
+        if method == _TOOLS_LIST:
             if params is not None and (not isinstance(params, Mapping) or params):
                 raise DejaOwnerRequestRejected("Deja tool listing takes no parameters")
             reply = self._exchange(method)
@@ -292,7 +293,7 @@ def attach_deja_owner(workspace: Path) -> DejaOwnerAttachment:
             raise ValueError("The Deja owner serves a different profile")
         attachment = DejaOwnerAttachment(state, identity, key, wire, core.process_birth)
         attachment.check_ready()
-        attachment.call("tools/list")
+        attachment.call(_TOOLS_LIST)
         return attachment
     except (
         ImportError,
@@ -345,7 +346,7 @@ def _stdio_reply(
     elif method == "ping":
         attachment.check_ready()
         result = {}
-    elif method in ("tools/list", "tools/call"):
+    elif method in (_TOOLS_LIST, "tools/call"):
         try:
             result = attachment.call(method, params)
         except DejaOwnerRequestRejected:
