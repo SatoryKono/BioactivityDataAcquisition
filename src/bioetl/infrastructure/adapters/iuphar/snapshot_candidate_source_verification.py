@@ -1,0 +1,74 @@
+"""Source verification for published IUPHAR snapshots."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from pathlib import Path
+
+from ._manifest import checked_bytes, referenced_path, sha256
+from ._official_target_projection import project_official_export
+from ._official_targets_csv import OfficialProjection
+from .snapshot_evidence import SourceEvidence, load_source_evidence
+from .snapshot_reviewed_inputs import parse_reviewed_inputs
+
+
+def verify_snapshot_sources(
+    document: Mapping[str, object], root: Path, targets: bytes
+) -> tuple[SourceEvidence, OfficialProjection, bytes | None]:
+    """Recompute published projections; manifest flags cannot establish admission."""
+    acquisition, acquisition_hash = referenced_path(root, document.get("acquisition"))
+    coverage, coverage_hash = referenced_path(root, document.get("coverage"))
+    evidence = load_source_evidence(
+        acquisition, acquisition_hash, coverage, coverage_hash
+    )
+    projection = project_official_export(evidence)
+    if targets != projection.targets:
+        raise ValueError(
+            "snapshot targets differ from the verified official source projection"
+        )
+    if (
+        document.get("provider_release") != evidence.provider_release
+        or document.get("retrieved_at") != evidence.retrieved_at
+    ):
+        raise ValueError(
+            "snapshot release or timestamp differs from acquisition evidence"
+        )
+    if document.get("annotation_capability") != "family_only":
+        raise ValueError("snapshot claims unsupported direct target-type capability")
+    reviewed_inputs = None
+    if "reviewed_inputs" in document:
+        review, review_hash = referenced_path(root, document["reviewed_inputs"])
+        reviewed_inputs = checked_bytes(review, review_hash)
+        _verify_supplemental_files(document, root, reviewed_inputs)
+    identity = _snapshot_identity(evidence, projection.targets, reviewed_inputs)
+    if (
+        document.get("snapshot_id")
+        != "gtopdb:" + evidence.provider_release + ":" + identity
+    ):
+        raise ValueError("snapshot identity differs from source-derived bytes")
+    return evidence, projection, reviewed_inputs
+
+
+def _verify_supplemental_files(
+    document: Mapping[str, object], root: Path, reviewed_inputs: bytes
+) -> None:
+    references = document.get("supplemental_csvs", {})
+    hashes = parse_reviewed_inputs(reviewed_inputs).source_hashes
+    if not isinstance(references, Mapping) or references.keys() != hashes.keys():
+        raise ValueError("snapshot supplemental CSV manifest differs from review")
+    for name, expected_hash in hashes.items():
+        path, digest = referenced_path(root, references[name])
+        if digest != expected_hash:
+            raise ValueError("snapshot supplemental CSV digest differs from review")
+        checked_bytes(path, digest)
+
+
+def _snapshot_identity(
+    evidence: SourceEvidence, targets: bytes, reviewed_inputs: bytes | None
+) -> str:
+    source_bytes = evidence.acquisition_bytes + evidence.coverage_bytes + targets
+    if reviewed_inputs is not None:
+        source_bytes += b"\x00reviewed-inputs\x00" + bytes.fromhex(
+            sha256(reviewed_inputs)
+        )
+    return sha256(source_bytes)
