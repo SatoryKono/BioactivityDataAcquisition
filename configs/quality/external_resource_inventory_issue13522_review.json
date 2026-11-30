@@ -1,15 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ca9c1a9b65ad70f3c003b7ac35d0bdc7ba59419e",
-  "source_ref": "ca9c1a9b65ad70f3c003b7ac35d0bdc7ba59419e",
+  "catalog_ref": "77e336a0e1cf28345b0eceaa948b649aab3826c1",
+  "source_ref": "77e336a0e1cf28345b0eceaa948b649aab3826c1",
   "source_reviews": {
-    "src/bioetl/domain/contracts/gold/_chembl_subcellular_fraction_schema.py": "Compatibility re-export of the Gold schema; no resource acquisition.",
-    "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py": "Host the subcellular Gold schema in the existing module; no resource acquisition.",
-    "src/bioetl/domain/schemas/chembl/_target_classification_scalar.py": "Compatibility re-export of the V33 scalar builder; no resource acquisition.",
-    "src/bioetl/domain/schemas/chembl/target.py": "Host the V33 scalar Pandera builder beside existing schemas; no resource acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Import V33 field selectors from infrastructure.config; no resource acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "Import V33 field constants from infrastructure.config; no resource acquisition.",
-    "src/bioetl/infrastructure/config/target_classification_profile.py": "Re-export V33 field selectors for adapters; no resource acquisition."
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Sort imports after infrastructure.config re-export; no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "Sort imports after infrastructure.config re-export; no resource acquisition."
   },
   "expression_updates": {},
   "segment_updates": {},
