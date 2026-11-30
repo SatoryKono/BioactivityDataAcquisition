@@ -209,7 +209,10 @@ def test_external_toolkit_pilot_is_outside_the_pinned_precommit_sources(monkeypa
     assert not adapter._sources_match(root)
 
 
-def test_project_pins_match_current_sources_and_fail_on_write_formatter_argument():
+def test_project_pins_match_current_sources_and_fail_on_write_formatter_argument(
+    monkeypatch,
+):
+    monkeypatch.delenv("BIOETL_RF002_TOOLKIT", raising=False)
     root = Path(__file__).resolve().parents[3]
     assert adapter._sources_match(root)
     config = yaml.safe_load((root / ".pre-commit-config.yaml").read_text())

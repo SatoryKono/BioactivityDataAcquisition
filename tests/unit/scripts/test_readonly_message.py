@@ -72,6 +72,7 @@ def message_checkout(tmp_path, monkeypatch):
     monkeypatch.setenv("BIOETL_HOOK_PROJECT_PYTHON", sys.executable)
     monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
     monkeypatch.delenv("SKIP", raising=False)
+    monkeypatch.delenv("BIOETL_RF002_TOOLKIT", raising=False)
     return SimpleNamespace(
         root=root,
         hooks=hooks,
