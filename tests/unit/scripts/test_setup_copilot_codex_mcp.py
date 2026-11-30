@@ -2178,3 +2178,110 @@ def test_shared_materializer_preserves_explicit_qodo_opt_out(
     materialize._write_targets(servers, server_count=len(servers))
     assert qodo.read_bytes() == opt_out
     assert json.loads(cursor.read_bytes()) == {"mcpServers": servers}
+
+
+@pytest.fixture
+def installed_shared_recovery(shared_recovery_case):
+    workspace, _, stage, home, _, stage_args = shared_recovery_case
+    (workspace / ".devin/config.json").unlink()
+    (workspace / ".gemini/settings.json").unlink()
+    options = [
+        "--root",
+        str(workspace),
+        "--workspace-root",
+        str(workspace),
+        "--skip-codex",
+        "--skip-gemini-settings",
+    ]
+    assert setup_mcp.main([*options, "--persist-local-profile"]) == 0
+    assert setup_mcp.main(stage_args) == 0
+    installed = {}
+    for relative, _, _ in _SHARED_RECOVERY_SURFACES:
+        target = workspace / relative
+        installed[target] = (stage / relative).read_bytes()
+        target.write_bytes(installed[target])
+    return workspace, home, options, installed
+
+
+def test_ordinary_setup_checks_and_preserves_installed_shared_recovery(
+    installed_shared_recovery,
+) -> None:
+    _, _, options, installed = installed_shared_recovery
+
+    assert setup_mcp.main([*options, "--check-local"]) == 0
+    assert setup_mcp.main(options) == 0
+    assert {path: path.read_bytes() for path in installed} == installed
+    assert setup_mcp.main([*options, "--check-local"]) == 0
+
+
+def test_shared_materializer_preserves_installed_recovery_projections(
+    installed_shared_recovery, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize
+
+    workspace, _, _, installed = installed_shared_recovery
+    portable = workspace / ".mcp.json"
+    previous_portable = portable.read_bytes()
+    targets = tuple(
+        workspace / path.relative_to(materialize.ROOT) for path in materialize.TARGETS
+    )
+    monkeypatch.setattr(materialize, "ROOT", workspace)
+    monkeypatch.setattr(materialize, "TARGETS", targets)
+
+    assert materialize.main() == 0
+    assert {path: path.read_bytes() for path in installed} == installed
+    assert portable.read_bytes() != previous_portable
+
+
+@pytest.mark.parametrize("damage", ["wrong-endpoint", "missing-projection"])
+def test_damaged_installed_recovery_blocks_writes(
+    installed_shared_recovery, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize
+
+    workspace, home, options, _ = installed_shared_recovery
+    cursor = workspace / ".cursor/mcp.json"
+    if damage == "wrong-endpoint":
+        payload = json.loads(cursor.read_bytes())
+        payload["mcpServers"]["filesystem"]["url"] = "http://127.0.0.1:9999/mcp"
+        cursor.write_text(json.dumps(payload), encoding="utf-8")
+    else:
+        cursor.unlink()
+
+    before = {
+        path: path.read_bytes()
+        for root in (workspace, home)
+        for path in root.rglob("*")
+        if path.is_file()
+    }
+    assert setup_mcp.main([*options, "--check-local"]) == 1
+    assert setup_mcp.main(options) == 1
+
+    targets = tuple(
+        workspace / path.relative_to(materialize.ROOT) for path in materialize.TARGETS
+    )
+    monkeypatch.setattr(materialize, "ROOT", workspace)
+    monkeypatch.setattr(materialize, "TARGETS", targets)
+    with pytest.raises((OSError, ValueError)):
+        materialize.main()
+
+    assert {
+        path: path.read_bytes()
+        for root in (workspace, home)
+        for path in root.rglob("*")
+        if path.is_file()
+    } == before
+
+
+def test_explicit_stdio_setup_replaces_protected_shared_routes(
+    installed_shared_recovery,
+) -> None:
+    workspace, _, options, _ = installed_shared_recovery
+    stdio = [*options, "--transport-mode", "stdio"]
+
+    assert setup_mcp.main([*stdio, "--persist-local-profile"]) == 0
+    assert setup_mcp.main([*options, "--check-local"]) == 0
+    for relative, key, _ in _SHARED_RECOVERY_SURFACES:
+        server = json.loads((workspace / relative).read_bytes())[key]["filesystem"]
+        assert "command" in server
+        assert "url" not in server

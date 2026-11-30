@@ -279,6 +279,12 @@ The six protected shared routes reference `BIOETL_MCP_SHARED_API_KEY`.
 Context7 and ast-grep reference their own bearer credentials through
 `BIOETL_MCP_CONTEXT7_BEARER_TOKEN` and `BIOETL_MCP_AST_GREP_BEARER_TOKEN`.
 
+Ordinary `stable/shared` checks validate the installed recovery routes against
+the catalog and their required authentication references. Routine setup and
+the shared HTTP materializer preserve the verified client files. If a
+partially recovered set or route drift blocks the checks, prepare a new
+candidate from the verified rollback copies before retrying.
+
 Repeat the same arguments with `--check-local` to compare the complete JSON
 documents against the rollback copies and the current catalog. Use
 `--check` independently to validate the tracked portable manifests. Confirm

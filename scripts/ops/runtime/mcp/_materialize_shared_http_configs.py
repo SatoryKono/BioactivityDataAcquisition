@@ -4,6 +4,7 @@
 Tracked portable inventory is normally stdio. On multi-client hosts, rewrite
 workspace MCP JSON files to localhost Streamable HTTP URLs from
 shared-servers.json so Zed/Cursor/Grok do not spawn N× stdio children.
+Existing protected shared recovery projections are preserved as a set.
 
 Does not start the shared plane. Does not commit anything.
 """
@@ -11,9 +12,15 @@ Does not start the shared plane. Does not commit anything.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.ai.codex import setup_mcp
+
 CATALOG = ROOT / "scripts/ops/runtime/mcp/shared-servers.json"
 _DOT_MCP_JSON = ".mcp.json"
 _MCP_JSON = "mcp.json"
@@ -123,13 +130,19 @@ def _write_targets(
     *,
     server_count: int,
 ) -> None:
+    recovered = setup_mcp.recovered_workspace_projection_paths(ROOT)
     for target in TARGETS:
-        if not target.parent.is_dir() or _qodo_projection_disabled(target):
+        relative = target.relative_to(ROOT)
+        if (
+            relative in recovered
+            or not target.parent.is_dir()
+            or _qodo_projection_disabled(target)
+        ):
             continue
         payload = _payload_for_target(target, servers)
         text = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
         target.write_text(text, encoding="utf-8")
-        print(f"wrote {target.relative_to(ROOT)} ({server_count} servers)")
+        print(f"wrote {relative} ({server_count} servers)")
 
 
 def main() -> int:

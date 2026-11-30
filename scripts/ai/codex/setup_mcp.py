@@ -14,7 +14,7 @@ import sys
 import tomllib
 import uuid
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
@@ -81,10 +81,13 @@ SHARED_RECOVERY_BEARER_ENV = {
     "ast-grep": "BIOETL_MCP_AST_GREP_BEARER_TOKEN",
 }
 QODO_PROJECTION_PATH = Path(".qodo") / MCP_JSON_FILENAME
-LOCAL_PROJECTION_LAYOUT = (
+SHARED_RECOVERY_PROJECTION_LAYOUT = (
     (Path(CODEX_DIRNAME) / SETTINGS_JSON_FILENAME, "mcpServers"),
     (Path(".vscode/mcp.json"), "servers"),
     (Path(".cursor/mcp.json"), "mcpServers"),
+)
+LOCAL_PROJECTION_LAYOUT = (
+    *SHARED_RECOVERY_PROJECTION_LAYOUT,
     (QODO_PROJECTION_PATH, "mcpServers"),
 )
 REMOVED_MCP_SERVER_NAMES = frozenset(
@@ -809,6 +812,11 @@ def _write_configs(
     Path | None,
     Path | None,
 ]:
+    preserve_recovery = (
+        not qodo_only
+        and (profile, transport_mode) == ("stable", "shared")
+        and bool(recovered_workspace_projection_paths(output_root))
+    )
     # Tracked portable SSOT stays full stdio with POSIX wrappers so Windows and
     # Linux checkouts share one deterministic inventory (bash + .sh).
     # Local IDE projections may be profiled, host-native wrappers, and HTTP.
@@ -846,12 +854,13 @@ def _write_configs(
     codex_settings_path: Path | None = None
     devin_config_path: Path | None = None
     if not qodo_only:
-        codex_settings_path = _write_workspace_codex_settings(
-            output_root,
-            workspace_root,
-            profile=profile,
-            transport_mode=transport_mode,
-        )
+        if not preserve_recovery:
+            codex_settings_path = _write_workspace_codex_settings(
+                output_root,
+                workspace_root,
+                profile=profile,
+                transport_mode=transport_mode,
+            )
         devin_config_path = _write_devin_config(
             output_root,
             workspace_root,
@@ -861,16 +870,17 @@ def _write_configs(
         _write_json(mcp_path, codex_payload, allowed_root=output_root)
         if output_root.resolve() == workspace_root.resolve():
             _write_json(scripts_ai_mcp_path, codex_payload, allowed_root=output_root)
-        _write_json(vscode_path, vscode_payload, allowed_root=output_root)
-        _write_json(cursor_path, cursor_payload, allowed_root=output_root)
+        if not preserve_recovery:
+            _write_json(vscode_path, vscode_payload, allowed_root=output_root)
+            _write_json(cursor_path, cursor_payload, allowed_root=output_root)
         _write_json(zed_path, zed_payload, allowed_root=output_root)
     write_qodo = qodo_only or not _qodo_projection_disabled(qodo_path)
     if write_qodo:
         _write_json(qodo_path, qodo_payload, allowed_root=output_root)
     return (
         mcp_path,
-        vscode_path,
-        cursor_path,
+        vscode_path if not preserve_recovery else None,
+        cursor_path if not preserve_recovery else None,
         qodo_path if write_qodo else None,
         zed_path,
         codex_settings_path,
@@ -1606,13 +1616,17 @@ def _write_requested_configs(
     output_root: Path,
     workspace_root: Path,
 ) -> int:
-    written_paths = _write_configs(
-        output_root,
-        workspace_root,
-        qodo_only=args.qodo_only,
-        profile=args.profile,
-        transport_mode=args.transport_mode,
-    )
+    try:
+        written_paths = _write_configs(
+            output_root,
+            workspace_root,
+            qodo_only=args.qodo_only,
+            profile=args.profile,
+            transport_mode=args.transport_mode,
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"Cannot write local MCP projections: {exc}", file=sys.stderr)
+        return 1
     if not args.qodo_only and args.persist_local_profile:
         profile_state_path = _write_local_profile_state(
             output_root,
@@ -2285,9 +2299,7 @@ def _shared_recovery_auth(relative: Path, server: str) -> dict[str, Any]:
 
 def _recovery_documents(baseline: Path) -> tuple[tuple[Path, dict[str, Any]], ...]:
     documents = []
-    for relative, key in LOCAL_PROJECTION_LAYOUT:
-        if relative == QODO_PROJECTION_PATH:
-            continue
+    for relative, key in SHARED_RECOVERY_PROJECTION_LAYOUT:
         path = _protected_projection_path(baseline, relative)
         payload = _load_existing_json_object(path, label=relative.as_posix())
         servers = payload.get(key)
@@ -2316,6 +2328,53 @@ def _recovery_documents(baseline: Path) -> tuple[tuple[Path, dict[str, Any]], ..
             )[name]
         documents.append((relative, payload))
     return tuple(documents)
+
+
+def _check_recovery_documents(
+    output_root: Path, documents: tuple[tuple[Path, dict[str, Any]], ...]
+) -> tuple[list[str], list[Path]]:
+    mismatches = []
+    checked = []
+    for relative, expected in documents:
+        path = _protected_projection_path(output_root, relative)
+        actual = _load_existing_json_object(path, label=relative.as_posix())
+        checked.append(relative)
+        if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
+            mismatches.append(f"stale: {relative.as_posix()}")
+    return mismatches, checked
+
+
+def recovered_workspace_projection_paths(root: Path) -> frozenset[Path]:
+    """Return verified recovery paths or reject any detected partial recovery."""
+    root = root.absolute()
+    markers = tuple(
+        name.encode("utf-8")
+        for name in (SHARED_API_KEY_ENV_VAR, *SHARED_RECOVERY_BEARER_ENV.values())
+    )
+    for relative, _ in SHARED_RECOVERY_PROJECTION_LAYOUT:
+        path = ensure_path_within_root(root / relative, root)
+        try:
+            raw = path.read_bytes()
+        except FileNotFoundError:
+            continue
+        # A lexical marker also protects an invalid JSON file from regeneration.
+        # Parse Unicode escapes without discarding the original bytes.
+        if b"\\u" in raw:
+            with suppress(ValueError):
+                raw += json.dumps(json.loads(raw)).encode("utf-8")
+        if any(marker in raw for marker in markers):
+            break
+    else:
+        return frozenset()
+
+    documents = _recovery_documents(root)
+    mismatches, checked = _check_recovery_documents(root, documents)
+    if mismatches:
+        raise ValueError(
+            "Recovered MCP projection mismatch. Repeat --shared-recovery staging "
+            f"with the verified --recovery-baseline ({', '.join(mismatches)})."
+        )
+    return frozenset(checked)
 
 
 def _run_shared_recovery(
@@ -2359,16 +2418,7 @@ def _run_shared_recovery(
             return _stage_projection_documents(
                 output_root, documents, mode="--shared-recovery"
             )
-        checked = []
-        mismatches = []
-        for relative, expected in documents:
-            path = _protected_projection_path(output_root, relative)
-            actual = _load_existing_json_object(path, label=relative.as_posix())
-            checked.append(relative)
-            if json.dumps(actual, sort_keys=True) != json.dumps(
-                expected, sort_keys=True
-            ):
-                mismatches.append(f"stale: {relative.as_posix()}")
+        mismatches, checked = _check_recovery_documents(output_root, documents)
     except (OSError, RuntimeError, ValueError) as exc:
         parser.error(str(exc))
     return _report_local_profile_result(
@@ -2456,6 +2506,18 @@ def _check_local_profile_projections(
     transport_mode: str,
 ) -> int:
     """Check exact local profile/transport parity without writes or startup."""
+    recovered = frozenset()
+    if (profile, transport_mode) == ("stable", "shared"):
+        try:
+            recovered = recovered_workspace_projection_paths(output_root)
+        except (OSError, RuntimeError, ValueError) as exc:
+            return _report_local_profile_result(
+                profile=profile,
+                transport_mode=transport_mode,
+                mismatches=[str(exc)],
+                checked=[],
+                recovery=True,
+            )
     surfaces = _local_profile_surfaces(
         workspace_root,
         profile=profile,
@@ -2472,11 +2534,15 @@ def _check_local_profile_projections(
         _canonical_servers(workspace_root, profile="full")
     ) | set(REMOVED_MCP_SERVER_NAMES)
 
-    if _qodo_projection_disabled(output_root / QODO_PROJECTION_PATH):
-        surfaces = tuple(
-            surface for surface in surfaces if surface[0] != QODO_PROJECTION_PATH
-        )
-    mismatches, checked = _check_local_surfaces(output_root, surfaces)
+    qodo_disabled = _qodo_projection_disabled(output_root / QODO_PROJECTION_PATH)
+    selected_surfaces = tuple(
+        surface
+        for surface in surfaces
+        if surface[0] not in recovered
+        and not (qodo_disabled and surface[0] == QODO_PROJECTION_PATH)
+    )
+    mismatches, checked = _check_local_surfaces(output_root, selected_surfaces)
+    checked[:0] = sorted(recovered)
     gemini_mismatch, gemini_relative = _check_optional_gemini_surface(
         output_root,
         gemini_expected,
