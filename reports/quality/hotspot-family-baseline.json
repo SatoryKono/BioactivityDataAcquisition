@@ -18,9 +18,9 @@
       ],
       "duplication_clusters": 0,
       "files": 207,
-      "total_loc": 25903,
+      "total_loc": 26029,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.379,
+      "helper_function_ratio": 0.38,
       "max_internal_fan_in": 5,
       "max_internal_fan_in_module": "bioetl.application.core.record_processor_config",
       "bounded_growth_budgets": {
@@ -30,11 +30,11 @@
       "internal_fan_in_census": {
         "distribution": {
           "0": 19,
-          "1": 106,
-          "2": 44,
+          "1": 105,
+          "2": 45,
           "3": 17,
-          "4": 12,
-          "5": 9
+          "4": 13,
+          "5": 8
         },
         "modules": [
           {
@@ -283,8 +283,9 @@
           },
           {
             "module": "bioetl.application.core._runner_finalize",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
+              "bioetl.application.core._runner_support",
               "bioetl.application.core.runner"
             ]
           },
@@ -1089,10 +1090,9 @@
           },
           {
             "module": "bioetl.application.core.lifecycle.shutdown",
-            "fan_in": 5,
+            "fan_in": 4,
             "runtime_importers": [
               "bioetl.application.core.base",
-              "bioetl.application.core.batch_executor_loop_progress",
               "bioetl.application.core.lifecycle",
               "bioetl.application.core.lifecycle.lock_lifecycle",
               "bioetl.application.core.runner"
@@ -1607,7 +1607,6 @@
           "bioetl.application.core.batch_pipeline_execution_errors",
           "bioetl.application.core.batch_processing_runtime",
           "bioetl.application.core.batch_transformer_state",
-          "bioetl.application.core.lifecycle.shutdown",
           "bioetl.application.core.pipeline_span_lifecycle",
           "bioetl.application.core.record_processor_config"
         ]
@@ -1628,7 +1627,7 @@
       ],
       "duplication_clusters": 0,
       "files": 49,
-      "total_loc": 6547,
+      "total_loc": 6563,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.294,
       "max_internal_fan_in": 2,
