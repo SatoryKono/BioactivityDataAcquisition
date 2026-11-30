@@ -1354,6 +1354,61 @@ class TestRunManifestCommands:
         assert result.exit_code != 0
         assert "Authoritative historical replay universe claim" in result.stderr
 
+    @pytest.mark.parametrize(
+        ("universal", "durable", "flags", "succeeds"),
+        [
+            (False, True, ["--require-universal-claim"], False),
+            (True, False, ["--require-durable-evidence-coverage"], False),
+            (
+                True,
+                True,
+                ["--require-universal-claim", "--require-durable-evidence-coverage"],
+                True,
+            ),
+        ],
+    )
+    def test_universe_report_writes_only_after_required_gates_pass(
+        self,
+        cli_runner: CliRunner,
+        monkeypatch: Any,
+        tmp_path: Path,
+        universal: bool,
+        durable: bool,
+        flags: list[str],
+        succeeds: bool,
+    ) -> None:
+        from bioetl.composition import control_plane_service_access
+
+        _patch_historical_replay_universe_service(
+            monkeypatch,
+            _FakeHistoricalReplayUniverseService(
+                universal_claimed=universal, durable_claimed=durable
+            ),
+        )
+        artifact = tmp_path / "report.json"
+
+        def persist(report: _FakeHistoricalReplayUniverseReport) -> Path:
+            artifact.write_text(json.dumps(report.to_dict()), encoding="utf-8")
+            return artifact
+
+        monkeypatch.setattr(
+            control_plane_service_access,
+            "persist_historical_replay_universe_report",
+            persist,
+        )
+        result = cli_runner.invoke(
+            cli,
+            ["run-manifest", "universe-report", "--write", *flags, "--format", "json"],
+        )
+
+        assert (result.exit_code == 0) is succeeds
+        assert artifact.exists() is succeeds
+        if succeeds:
+            assert json.loads(result.output)["artifact_path"] == str(artifact)
+            assert json.loads(artifact.read_text(encoding="utf-8"))["report_id"] == (
+                "historical-replay-universe-test"
+            )
+
 
 class _MissingManifestService:
     def show(self, identifier: str) -> object:
