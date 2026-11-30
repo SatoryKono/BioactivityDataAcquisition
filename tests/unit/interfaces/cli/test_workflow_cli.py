@@ -60,6 +60,38 @@ from bioetl.interfaces.cli.main import cli
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize(
+    ("args", "option"),
+    [
+        (
+            ["run", "--pipeline", "chembl_activity", "--resume-run-id", "bad"],
+            "--resume-run-id",
+        ),
+        (["workflow", "run", "example", "--resume-run-id", "bad"], "--resume-run-id"),
+        (["workflow", "run", "example", "--log-level", "verbose"], "--log-level"),
+        (
+            ["workflow", "run", "example", "--execution-context", "shared"],
+            "--execution-context",
+        ),
+    ],
+)
+def test_cli_rejects_invalid_option_values(args: list[str], option: str) -> None:
+    result = CliRunner().invoke(cli, args)
+    assert result.exit_code == 2
+    assert f"Invalid value for '{option}'" in result.output
+
+
+def test_workflow_and_score_help_describe_choices_and_default() -> None:
+    runner = CliRunner()
+    workflow_help = runner.invoke(cli, ["workflow", "run", "--help"])
+    assert workflow_help.exit_code == 0
+    assert "debug|info|warning|error|critical" in workflow_help.output
+    assert "isolated|enricher|dependency" in workflow_help.output
+    score_help = runner.invoke(cli, ["run-manifest", "score", "--help"])
+    assert score_help.exit_code == 0
+    assert "default: json" in score_help.output
+
+
 def _limit_safe_multi_pipeline_workflow() -> WorkflowConfig:
     """Workflow that stays valid when CLI --limit is applied to every extract.
 
@@ -366,7 +398,7 @@ def test_workflow_run_accepts_pipeline_style_runtime_overrides(
             "--ignore-yaml-filter",
             "--skip-gold",
             "--execution-context",
-            "shared",
+            "enricher",
             "--use-cached-bronze",
             "--cached-bronze-path",
             str(cached_bronze_path),
@@ -435,7 +467,7 @@ def test_workflow_run_accepts_pipeline_style_runtime_overrides(
         getattr(step.run_options, "skip_gold", None) is True for step in pipeline_steps
     )
     assert all(
-        getattr(step.run_options, "execution_context", None) == "shared"
+        getattr(step.run_options, "execution_context", None) == "enricher"
         for step in pipeline_steps
     )
     assert all(
