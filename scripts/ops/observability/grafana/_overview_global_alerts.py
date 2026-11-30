@@ -28,8 +28,8 @@ OVERVIEW_ALERT_SUBTITLE_TEXT = (
     "review global alerts below."
 )
 OVERVIEW_ALERT_SUBTITLE_HTML = (
-    f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:14px;'
-    f"line-height:16px;overflow-wrap:anywhere;white-space:normal;"
+    f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:16px;'
+    f"line-height:18px;overflow-wrap:anywhere;white-space:normal;"
     f'max-width:96ch;text-align:left">'
     f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
 )

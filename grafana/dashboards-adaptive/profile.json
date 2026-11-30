@@ -6,7 +6,7 @@
     "bioetl-control-plane-v1.json": "ad3fc97451712d6c63ccf0b0decf792f3a3014d44db55111a57888760900ca26",
     "bioetl-dq-v2.json": "f9804a4c0bcdc0b5b710b9959cbb7c177ba37057082926c273bee720db74d7cd",
     "bioetl-incident-v1.json": "a9b85149bbb2c0e5fabf5797cd3f27da8586fdcb9970dc6da98b9ef7234f5e1b",
-    "bioetl-overview-v2.json": "05ec9d8ca1e5632cdb5ebafcc738c0f2ba43af11cbd466ac4df46d6862fb91e4",
+    "bioetl-overview-v2.json": "f331db64617dc78b5d5ca42f2792a4e76423150bcdc187d4a032efe7600d4ef9",
     "bioetl-run-explorer-v1.json": "8f63e6df81efb62b545dfd99974ecd68acd356161454bdb4041fd3483c7352cd"
   },
   "plugin_version": "1.1.10",
