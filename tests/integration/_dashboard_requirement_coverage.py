@@ -266,7 +266,9 @@ def section_71_title_parity_violations(
         json_title = json_titles.get(key)
         contract_title = contract_titles.get(key)
         if json_title is None:
-            violations.append(f"{uid}:id={panel_id}: missing root panel in shipped JSON")
+            violations.append(
+                f"{uid}:id={panel_id}: missing root panel in shipped JSON"
+            )
         elif json_title != section_title:
             violations.append(
                 f"{uid}:id={panel_id}: §7.1 title {section_title!r} != JSON {json_title!r}"
