@@ -47,6 +47,11 @@ from tests.integration._dashboard_layout_budgets import (
     title_leading_verb,
     trust_gate_keys,
 )
+from tests.integration._dashboard_requirement_coverage import (
+    SECTION_71_TITLE_LOCK_PANEL_IDS,
+    section_7_1_answer_panel_tuples,
+    section_71_title_parity_violations,
+)
 from tests.integration._grafana_test_support import (
     get_dashboard_files,
     get_dashboard_panels,
@@ -330,6 +335,64 @@ def test_canonical_answer_panels_are_root_first_window() -> None:
                 f"{dashboard_path.name}: {title!r} (id={panel_id}) must sit in "
                 f"the first window (y < {FIRST_WINDOW_Y}), got y={y!r}"
             )
+
+
+def _answer_panel_titles_from_json() -> dict[tuple[str, int], str]:
+    titles: dict[tuple[str, int], str] = {}
+    for dashboard_path in get_dashboard_files():
+        dashboard = load_dashboard(dashboard_path)
+        uid = str(dashboard.get("uid") or "")
+        for panel in dashboard.get("panels") or []:
+            if not isinstance(panel, dict):
+                continue
+            panel_id = panel.get("id")
+            if not isinstance(panel_id, int):
+                continue
+            titles[(uid, panel_id)] = str(panel.get("title") or "")
+    return titles
+
+
+def _answer_panel_titles_from_layout_budgets() -> dict[tuple[str, int], str]:
+    titles: dict[tuple[str, int], str] = {}
+    for dashboard_name, specs in answer_panels().items():
+        uid = dashboard_name.removesuffix(".json")
+        for spec in specs:
+            if not isinstance(spec, dict):
+                continue
+            panel_id = spec.get("id")
+            title = spec.get("title")
+            if isinstance(panel_id, int) and isinstance(title, str):
+                titles[(uid, panel_id)] = title
+    return titles
+
+
+def test_section_71_locked_titles_match_json_and_layout_budgets() -> None:
+    """F-11 / DASH-FIT-003: §7.1 titles for 9603/9002/3010 == JSON == layout-budgets."""
+    violations = section_71_title_parity_violations(
+        section_tuples=section_7_1_answer_panel_tuples(),
+        json_titles=_answer_panel_titles_from_json(),
+        contract_titles=_answer_panel_titles_from_layout_budgets(),
+        locked_ids=SECTION_71_TITLE_LOCK_PANEL_IDS,
+    )
+    assert not violations, "§7.1 / JSON / layout-budgets title drift:\n" + "\n".join(
+        violations
+    )
+
+
+def test_section_71_title_drift_fails_closed() -> None:
+    """Negative: drifted §7.1 title for a locked panel must fail closed."""
+    drifted = [
+        (uid, panel_id, ("DRIFTED " + title) if panel_id == 9603 else title)
+        for uid, panel_id, title in section_7_1_answer_panel_tuples()
+    ]
+    violations = section_71_title_parity_violations(
+        section_tuples=drifted,
+        json_titles=_answer_panel_titles_from_json(),
+        contract_titles=_answer_panel_titles_from_layout_budgets(),
+        locked_ids=SECTION_71_TITLE_LOCK_PANEL_IDS,
+    )
+    assert violations, "expected §7.1 title drift to be detected"
+    assert any("9603" in item and "DRIFTED" in item for item in violations)
 
 
 # --- DASH-COPY-004: first-window Monitor* must not use $__range -------------
