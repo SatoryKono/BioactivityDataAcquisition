@@ -26,6 +26,7 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from .detail_projection import detail_projection
 from .snapshot_loader import LoadedIupharProfile
+from .snapshot_models import validate_adapter_compatibility
 
 _FIELD_MAP = {
     "iuphar_target_id": "matched_target_id",
@@ -173,8 +174,7 @@ class IupharTargetClassificationAdapter:
     def __init__(
         self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
     ) -> None:
-        if table_contract not in {"3.0.0", "3.1.0", "3.2.0"}:
-            raise ValueError("unknown target table contract")
+        validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_detail = table_contract == "3.2.0"
         self.profile_sha256 = profile.profile_sha256
@@ -237,4 +237,4 @@ class IupharTargetClassificationAdapter:
         )
 
 
-__all__ = ["IupharTargetClassificationAdapter"]
+__all__ = ["IupharTargetClassificationAdapter", "validate_adapter_compatibility"]
