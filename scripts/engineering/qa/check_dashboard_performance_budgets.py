@@ -179,6 +179,48 @@ def _measure_dashboard(path: Path, *, y_max: int) -> dict[str, Any]:
     }
 
 
+def _duplicate_primary_uids(primary: list[str]) -> list[str]:
+    """Return sorted unique UIDs that appear more than once in ``primary``."""
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for uid in primary:
+        if uid in seen:
+            duplicates.add(uid)
+        else:
+            seen.add(uid)
+    return sorted(duplicates)
+
+
+def _check_primary_portfolio_equality(
+    *,
+    by_uid: dict[str, dict[str, Any]],
+    primary: list[str],
+) -> list[str]:
+    """Require declared ``primary_uids`` to equal the shipped portfolio set.
+
+    Equality is dynamic: the portfolio is whatever ``bioetl-*.json`` UIDs are
+    present under the dashboards directory at check time. Numeric ceilings
+    (``max_primary_dashboard_count``) and ``expr_length_exceptions`` stay
+    separate.
+    """
+    violations: list[str] = []
+    duplicates = _duplicate_primary_uids(primary)
+    if duplicates:
+        violations.append(f"primary_uids has duplicate uid(s): {duplicates}")
+
+    primary_set = set(primary)
+    portfolio = set(by_uid)
+    missing = sorted(portfolio - primary_set)
+    extra = sorted(primary_set - portfolio)
+    if missing:
+        violations.append(f"primary_uids missing shipped portfolio uid(s): {missing}")
+    if extra:
+        violations.append(
+            f"primary_uids has extra uid(s) not in shipped portfolio: {extra}"
+        )
+    return violations
+
+
 def _check_primary_and_retired(
     *,
     by_uid: dict[str, dict[str, Any]],
@@ -186,10 +228,11 @@ def _check_primary_and_retired(
     retired: set[str],
     budgets: dict[str, Any],
 ) -> tuple[list[str], list[str]]:
-    """Primary-count violations and retired-UID still-shipped warnings."""
+    """Primary/portfolio equality, count ceiling, and retired-UID warnings."""
     violations: list[str] = []
     warnings: list[str] = []
-    primary_count = sum(1 for uid in primary if uid in by_uid)
+    violations.extend(_check_primary_portfolio_equality(by_uid=by_uid, primary=primary))
+    primary_count = len(set(primary) & set(by_uid))
     max_primary = int(budgets.get("max_primary_dashboard_count", 5))
     if primary_count > max_primary:
         violations.append(
