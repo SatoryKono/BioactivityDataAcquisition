@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+_TOOLKIT_PILOT = os.environ.get("BIOETL_RF002_TOOLKIT") == "1"
+
 
 def resolve_repo_root() -> Path:
     """Resolve the repository root directory."""
@@ -58,6 +60,10 @@ def resolve_cli_path(
     the containment check. Use this as the standard sink-side guard for
     Sonar pythonsecurity:S8707 (CLI path taint / filesystem escape).
     """
+    if _TOOLKIT_PILOT:
+        from bioetl_engineering.context import toolkit_context
+
+        return toolkit_context(root or REPO_ROOT, repo_root=REPO_ROOT).input_path(path)
     base = (root or REPO_ROOT).expanduser().resolve(strict=False)
     candidate = Path(path).expanduser()
     if not candidate.is_absolute():
@@ -80,6 +86,10 @@ def resolve_output_path(
     ``resolve_cli_path`` when the surface must stay strictly in-repo.
     """
     base = (root or REPO_ROOT).expanduser().resolve(strict=False)
+    if _TOOLKIT_PILOT:
+        from bioetl_engineering.context import toolkit_context
+
+        return toolkit_context(base, repo_root=REPO_ROOT, outputs=(path,)).output_path(path)
     candidate = Path(path).expanduser()
     was_absolute = candidate.is_absolute()
     if not was_absolute:
@@ -196,6 +206,12 @@ def stage_text_confined(
     resolved = confined_io_path(
         path, root=root, allow_external_absolute=allow_external_absolute
     )
+    if _TOOLKIT_PILOT:
+        from research_devkit.paths import stage_text_confined as toolkit_stage
+
+        with toolkit_stage(resolved, data, root=resolved.parent, encoding=encoding) as staged:
+            yield staged
+        return
     resolved.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR - confined path
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=".bioetl-", suffix=".tmp", dir=resolved.parent
@@ -261,6 +277,10 @@ def write_bytes_confined(
     resolved = confined_io_path(
         path, root=root, allow_external_absolute=allow_external_absolute
     )
+    if _TOOLKIT_PILOT:
+        from research_devkit.paths import write_bytes_confined as toolkit_write
+
+        return toolkit_write(resolved, data, root=resolved.parent)
     resolved.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR - confined path
     descriptor, temporary_name = tempfile.mkstemp(
         prefix=".bioetl-", suffix=".tmp", dir=resolved.parent
@@ -381,3 +401,11 @@ def confine_cli_paths(
             continue
         setattr(namespace, name, resolve_cli_path(value, root=base))
     return namespace
+
+if _TOOLKIT_PILOT:
+    from research_devkit.paths import (
+        StagedTextOutput as StagedTextOutput,
+        ensure_safe_cli_argv as ensure_safe_cli_argv,
+        ensure_path_within_root as ensure_path_within_root,
+        rebuild_confined_path as rebuild_confined_path,
+    )

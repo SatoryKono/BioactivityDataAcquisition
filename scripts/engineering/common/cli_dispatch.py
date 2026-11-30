@@ -12,6 +12,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+_TOOLKIT_PILOT = os.environ.get("BIOETL_RF002_TOOLKIT") == "1"
+
 
 @dataclass(frozen=True)
 class CommandSpec:
@@ -105,6 +107,12 @@ def run_command(
     base_dir: Path | None = None,
 ) -> int:
     """Execute a command spec and return its process exit code."""
+    if _TOOLKIT_PILOT and not (spec.runner == "shell" and os.name == "nt"):
+        from research_devkit.cli_dispatch import run_command as toolkit_run
+
+        child_environment = _python_runner_env() if spec.runner == "python" else None
+        return toolkit_run(spec, argv, base_dir=base_dir, env=child_environment)
+
     command: list[str]
     child_env: dict[str, str] | None = None
 
@@ -207,3 +215,10 @@ def dispatch_cli(
         )
 
     return run_command(spec, rest, base_dir=base_dir)
+
+if _TOOLKIT_PILOT:
+    from research_devkit.cli_dispatch import (
+        CommandSpec as CommandSpec, module_command as module_command,
+        python_command as python_command, shell_command as shell_command,
+        print_help as print_help, print_unknown_command as print_unknown_command,
+    )
