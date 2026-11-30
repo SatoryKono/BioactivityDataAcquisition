@@ -45,9 +45,13 @@ def _text(value: object, label: str) -> str:
 def _probability(value: object, label: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{label} must be a finite number")
-    if not (value > 0 and value < 1):
+    try:
+        probability = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{label} must be a finite number") from exc
+    if not (probability > 0.0 and probability < 1.0):
         raise ValueError(f"{label} must be between 0 and 1, exclusive")
-    return float(value)
+    return probability
 
 
 def validate_admission_policy(document: Mapping[str, object]) -> AdmissionPolicy:
