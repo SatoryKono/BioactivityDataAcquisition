@@ -29,6 +29,7 @@ class CompositeRuntimeCliInput:
     cached_bronze_enrichers: bool | None = None
     cached_bronze_dependencies: bool = False
     required_persistence_profile: str | None = None
+    debug: bool = False
 
 
 def parse_enrich_only(enrich_only: str | None) -> tuple[str, ...] | None:
@@ -92,6 +93,7 @@ def build_runtime_config(
         cached_bronze_enrichers=resolved.cached_bronze_enrichers,
         cached_bronze_dependencies=resolved.cached_bronze_dependencies,
         required_persistence_profile=resolved.required_persistence_profile,
+        log_level="DEBUG" if resolved.debug else "INFO",
     )
 
 
@@ -113,6 +115,7 @@ def _build_overridden_cli_input(
         "cached_bronze_enrichers",
         "cached_bronze_dependencies",
         "required_persistence_profile",
+        "debug",
     }
     unknown = sorted(set(overrides) - allowed)
     if unknown:
@@ -121,6 +124,7 @@ def _build_overridden_cli_input(
         )
     return CompositeRuntimeCliInput(
         resume=cast(bool, overrides.get("resume", resolved.resume)),
+        debug=cast(bool, overrides.get("debug", resolved.debug)),
         dry_run=cast(bool, overrides.get("dry_run", resolved.dry_run)),
         seed_limit=cast(int | None, overrides.get("seed_limit", resolved.seed_limit)),
         enrich_only=cast(
