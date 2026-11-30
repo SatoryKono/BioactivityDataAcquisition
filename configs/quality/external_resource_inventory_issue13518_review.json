@@ -1,77 +1,11 @@
 {
   "schema_version": 1,
-  "catalog_ref": "2995e887ae4718a721328d0ef5b51069b9b21f8a",
-  "source_ref": "939aefbdfd024ecd3eca76cefa8c95e1bc92a213",
+  "catalog_ref": "688cd4b6093a72993a3680dfb1707cbdd22f6726",
+  "source_ref": "7dcf83089a6308f247cd397f215ef46d7f7413ae",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports candidate APIs; no direct acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_draft_review.py": "Validates supplied draft observations in memory; no external resource acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_extended_review.py": "Validates supplied reviewed candidate structures in memory; no external resource acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/admission_policy.py": "Validates supplied admission policy in memory; no external resource acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py": "Candidate publication creates a staging directory and exclusively opens each output file in a context manager. Finally removes staging when still present; successful renameat2 transfers it to output and removal can fail. Candidate verification delegates reads to checked_bytes and source loaders.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py": "Extracts existing in-memory base bundle compilation; no direct acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base_loader.py": "Extracts base loading and verification; reads are delegated to checked_bytes, source loaders and the existing CSV parser.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_loader.py": "Loads candidate data via existing verified reads and base loader; no direct acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_source_verification.py": "Extracts source verification and delegates reads to existing checked_bytes and source loaders.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py": "Moves loading logic into the base loader and delegates candidate loading; no new direct acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py": "Existing build_snapshot_bundle destination.open remains in the same function, moving from line 244 to line 84; its context manager closes the stream. Bundle helpers are extracted.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "Exports reviewed input validation; no direct acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py": "Parses supplied CSV bytes using in-memory StringIO; no external resource acquisition.",
-    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Candidate handlers delegate dependency reads to the existing collector reference method; no direct acquisition.",
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Adds candidate dependency dispatch. Existing _DependencyCollector.add path.read_bytes moves 116 to 109; _copy_verified source.read_bytes moves 402 to 398, destination.read_bytes 406 to 402, destination.open 413 to 409. Scope and ownership remain unchanged; open remains context-managed."
+    "src/bioetl/interfaces/cli/commands/domains/quarantine/rendering.py": "JSON grouping for quarantine list output; preview/text helpers only; no resource acquisition.",
+    "src/bioetl/interfaces/cli/commands/domains/quarantine/support.py": "Delegates dry-run preview and list helpers to the existing admin service; no resource acquisition."
   },
-  "line_updates": {
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py": {"244": 84},
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {"116": 109, "402": 398, "406": 402, "413": 409}
-  },
-  "new_resources": [
-    {
-      "identity": "iuphar.snapshot_candidate.staging_directory",
-      "type": "temporary-directory",
-      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
-      "lifetime": "owner/operation",
-      "creator": ["publish_extended_snapshot_bundle"],
-      "owner": "publish_extended_snapshot_bundle",
-      "closer": "renameat2 transfers the directory on success; finally removes remaining staging with shutil.rmtree",
-      "shutdown_contract": "Finally attempts removal if staging still exists; successful rename transfers it to output. Removal can fail.",
-      "production_entrypoint": "offline extended snapshot candidate publication",
-      "call_path": ["publish_extended_snapshot_bundle -> tempfile.mkdtemp", "publish_extended_snapshot_bundle -> shutil.rmtree"],
-      "scenarios": {
-        "normal": {"applicability": "successful publication", "expected": "Rename transfers staging to output; finally removes any remaining staging.", "observation": "Inspect staging and output after return.", "runtime_result": "NOT_RUN_12553"},
-        "error": {"applicability": "after staging allocation", "expected": "Finally attempts removal if staging exists; removal can fail.", "observation": "Inject publication and cleanup failures and inspect staging.", "runtime_result": "NOT_RUN_12553"},
-        "cancellation": {"applicability": "outer owner of synchronous operation", "expected": "Cancellation alone does not prove the operation stopped or cleanup ran.", "observation": "Inspect completion and staging.", "runtime_result": "NOT_RUN_12553"},
-        "timeout": {"applicability": "outer deadline", "expected": "Timeout does not prove synchronous work stopped or staging was removed.", "observation": "Inspect completion and staging after deadline.", "runtime_result": "NOT_RUN_12553"},
-        "retry": {"applicability": "outer caller retry", "expected": "Inspect prior staging and destination; publication does not replace existing output.", "observation": "Compare staging and destination across attempts.", "runtime_result": "NOT_RUN_12553"}
-      },
-      "configuration_predicates": [],
-      "shutdown_by_site": {},
-      "site_selectors": [{"file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py", "scope": "publish_extended_snapshot_bundle", "call": "tempfile.mkdtemp"}],
-      "cleanup_selectors": [{"file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py", "scope": "publish_extended_snapshot_bundle", "call": "shutil.rmtree"}]
-    },
-    {
-      "identity": "iuphar.snapshot_candidate.output_file",
-      "type": "file",
-      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
-      "lifetime": "owner/operation",
-      "creator": ["publish_extended_snapshot_bundle"],
-      "owner": "publish_extended_snapshot_bundle",
-      "closer": "file context manager exit",
-      "shutdown_contract": "The exclusive file stream is context-managed; staging cleanup is attempted in finally.",
-      "production_entrypoint": "offline extended snapshot candidate publication",
-      "call_path": ["publish_extended_snapshot_bundle -> dest.open"],
-      "scenarios": {
-        "normal": {"applicability": "applicable", "expected": "File context exit closes the stream after writing.", "observation": "Inspect open and close events.", "runtime_result": "NOT_RUN_12553"},
-        "error": {"applicability": "after open", "expected": "Context exit closes the stream; staging cleanup is attempted.", "observation": "Inject write and cleanup errors and inspect handles.", "runtime_result": "NOT_RUN_12553"},
-        "cancellation": {"applicability": "outer owner of synchronous operation", "expected": "Cancellation alone does not prove synchronous work stopped.", "observation": "Inspect completion and remaining handles.", "runtime_result": "NOT_RUN_12553"},
-        "timeout": {"applicability": "outer deadline", "expected": "Timeout is not a close receipt.", "observation": "Inspect completion and remaining handles.", "runtime_result": "NOT_RUN_12553"},
-        "retry": {"applicability": "outer caller retry", "expected": "Inspect the previous attempt before retry; file creation is exclusive.", "observation": "Compare handles and destination across attempts.", "runtime_result": "NOT_RUN_12553"}
-      },
-      "configuration_predicates": [],
-      "shutdown_by_site": {},
-      "site_selectors": [{"file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py", "scope": "publish_extended_snapshot_bundle", "call": "dest.open"}],
-      "cleanup_selectors": []
-    }
-  ],
-  "new_exclusions": [
-    {"file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py", "scope": "publish_extended_snapshot_bundle", "call": "shutil.rmtree", "reason": "Cleanup of staging, not an independent acquisition; also recorded as the staging resource cleanup source."}
-  ]
+  "new_resources": [],
+  "new_exclusions": []
 }
