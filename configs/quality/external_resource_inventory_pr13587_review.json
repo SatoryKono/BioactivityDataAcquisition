@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3e2990ac1e8e0ef99193ecde3016aaaa6374e64a",
+  "source_ref": "3e2990ac1e8e0ef99193ecde3016aaaa6374e64a",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Extend classified feature helpers for additive V33 reference annotation fields without resource acquisition.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Pass V33 contract fields through the classification stage; no new external resource ownership.",
+    "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Add fail-closed physical contract selection and V33 field hashing; no acquisition sites added.",
+    "src/bioetl/application/services/target_runtime/classification.py": "Surface V33 contract version wiring in runtime classification service; existing profile loads retain ownership.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Validate IUPHAR adapter compatibility after profile load; existing writer and exporter bindings keep ownership. Line shifts only from an added import and compatibility call.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Resolve V33 identity selectors from configuration; no new resource acquisition.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Declare additive V33 enriched feature fields; pure domain model change without acquisition.",
+    "src/bioetl/domain/config/target_classification.py": "Admit target table contract 3.3.0 with additive reference annotation fields; pure validation without acquisition.",
+    "src/bioetl/domain/contracts/gold/chembl_target_classification.py": "Extend gold contract for V33 reference annotation columns; schema-only, no acquisition.",
+    "src/bioetl/domain/entities/chembl_target_classification.py": "Entity field additions for V33 annotations; no resource ownership change.",
+    "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "Normalization profile updates for V33 fields; no acquisition.",
+    "src/bioetl/domain/schemas/chembl/target.py": "Pandera/schema field additions for V33 annotations; no acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Adapter compatibility check for selected table contract; uses already-loaded profile inputs without new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py": "Load additive V33 snapshot model fields from existing snapshot artifacts; ownership unchanged.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Add V33 snapshot model fields; pure model change without acquisition.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Profile config admits V33 contract version; existing profile load sites retain ownership.",
+    "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Silver schema fields for V33 annotations; no acquisition."
+  }
+}
