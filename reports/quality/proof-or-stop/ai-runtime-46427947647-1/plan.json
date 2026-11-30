@@ -1,0 +1,74 @@
+{
+  "acceptance": {
+    "require_full_trust": false,
+    "required_evidence": [
+      "tests",
+      "governance",
+      "docs_runtime",
+      "debt"
+    ]
+  },
+  "claim": "done",
+  "plan_digest": "771b9c5f4bbd7e7016aea43ec120ebd6d9a99d1324266c7879f46a8cde5c1d1b",
+  "repository": {
+    "branch": "codex/mcp-recovery-13498",
+    "ci_run_id": "46427947647",
+    "repo_id": "bioactivitydataacquisition",
+    "worktree_id": "a493bd7312d42bd8"
+  },
+  "required_receipts": [
+    {
+      "authorized_producers": [
+        "test_health"
+      ],
+      "command_families": [
+        "python -m scripts.engineering.qa run-tests",
+        "python -m pytest",
+        "python -m scripts.engineering.dev run-tests all"
+      ],
+      "evidence_kind": "tests"
+    },
+    {
+      "authorized_producers": [
+        "pretest_guardrails"
+      ],
+      "command_families": [
+        "bash scripts/engineering/dev/pretest_guardrails.sh"
+      ],
+      "evidence_kind": "governance"
+    },
+    {
+      "authorized_producers": [
+        "docs_runtime_checks",
+        "pretest_guardrails"
+      ],
+      "command_families": [
+        "python -m scripts.docs verify",
+        "python -m scripts.docs check-links",
+        "bash scripts/ai/junie/check_junie_mirror.sh --check"
+      ],
+      "evidence_kind": "docs_runtime"
+    },
+    {
+      "authorized_producers": [
+        "debt_governance_gates"
+      ],
+      "command_families": [
+        "python -m scripts.engineering.qa report-debt-governance-gates"
+      ],
+      "evidence_kind": "debt"
+    }
+  ],
+  "run_id": "ai-runtime-46427947647-1",
+  "schema_version": 1,
+  "source": {
+    "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+    "dirty": false,
+    "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+    "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+    "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+    "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+    "untracked_paths": []
+  },
+  "task_id": "RF-005-13498"
+}
