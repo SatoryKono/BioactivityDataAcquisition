@@ -59,8 +59,11 @@ accepts the selected pipeline, run ID, and the JSON/Markdown format only.
 Adjunct Explore handoffs for Loki/Tempo and the Silver Reject Explorer dashboard
 were **removed 2026-07-23** (see
 [monitoring-surface-reduction](../../05-operations/runbooks/monitoring-surface-reduction-2026-07-23.md)).
-Links use solid contrast-safe colors and wrap at `1024px`; horizontal clipping and
-light-theme white-on-white states are defects.
+Links use solid contrast-safe colors and wrap at `1024px` via
+`flex-wrap:wrap` + `flex:1 1 9.5rem` chips (not fixed `19.5%`/`nowrap`);
+horizontal clipping and light-theme white-on-white states are defects. On Run
+Overview the saved-vs-fleet subtitle lives on panel `id=1001`, not inside the
+nav bus (`id=1000`).
 
 YAML также фиксирует time handoff policy в `time_handoff_requirements`:
 - `dashboard_links.required_tokens`: `${__url_time_range}`

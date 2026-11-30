@@ -355,7 +355,9 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
         panels[9002]["gridPos"]["y"]
         == panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
     )
-    assert panels[9603]["gridPos"]["y"] == 5
+    # F-05: subtitle band id=1001 at y=2 shifts the mid-band to y=6.
+    assert panels[1001]["gridPos"] == {"x": 0, "y": 2, "w": 24, "h": 1}
+    assert panels[9603]["gridPos"]["y"] == 6
     panel = panels[9002]
     assert panel_declared_row_cap(panel) == 6
     assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= FIRST_WINDOW_Y
