@@ -111,6 +111,9 @@ class RunCommandInput:
     ensure_observability_backend: bool = False
     observability_backend_port: int = 8000
     no_control_plane_archive: bool = False
+    debug_export_enabled: bool = False
+    debug_export_formats: tuple[str, ...] = ()
+    debug_export_dir: str | None = None
 
 
 def prepare_run_request(
@@ -140,6 +143,9 @@ def prepare_run_request(
                 vacuum_after_run=command_input.vacuum_after_run,
                 vacuum_retention_days=command_input.vacuum_retention_days,
                 debug=command_input.debug,
+                debug_export_enabled=command_input.debug_export_enabled,
+                debug_export_formats=command_input.debug_export_formats,
+                debug_export_dir=command_input.debug_export_dir,
                 enable_tracing=command_input.enable_tracing,
                 use_cached_bronze=command_input.use_cached_bronze,
                 cached_bronze_date=command_input.cached_bronze_date,
