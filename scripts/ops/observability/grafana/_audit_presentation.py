@@ -461,8 +461,9 @@ def _project_current_time(dashboard: dict) -> None:
 def _adapt_replay(dashboard: dict) -> None:
     for panel in dashboard["panels"]:
         if panel["id"] == 9423:
-            # Keep all checks available through the existing pagination.
-            panel["gridPos"]["h"] = 11
+            # Canonical F-08 geometry is already h=11; clamp adaptive to the
+            # same fold-safe height so pagination stays the growth path.
+            panel["gridPos"]["h"] = min(int(panel["gridPos"]["h"]), 11)
 
 
 def _adapt_dq(dashboard: dict) -> None:

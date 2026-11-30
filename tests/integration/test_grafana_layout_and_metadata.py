@@ -169,7 +169,8 @@ def test_runtime_first_screen_grid_uses_shared_panel_reference_sizes() -> None:
     """Exact-run identity has one owner on the Overview first screen."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     identity = next(p for p in dashboard["panels"] if p["id"] == 9300)
-    assert identity["gridPos"] == {"x": 0, "y": 10, "w": 10, "h": 8}
+    # T-09 / F-07: nav h=3 → identity/domains band at y=11 h=7 (max y+h=18).
+    assert identity["gridPos"] == {"x": 0, "y": 11, "w": 10, "h": 7}
     # Phase 2.5: identity reuses donor 9002 via Dashboard DS.
     assert identity["targets"][0].get("panelId") == 9002
     donor = next(p for p in dashboard["panels"] if p["id"] == 9002)
@@ -292,10 +293,15 @@ def test_control_plane_first_evidence_panel_stays_close_to_answer_row() -> None:
     """The readiness verdict and all exact checks precede the first-window fold."""
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panels = {p["id"]: p for p in dashboard["panels"]}
-    answer, checks = panels[9422], panels[9423]
+    answer, checks, evidence = panels[9422], panels[9423], panels[9408]
     assert checks["type"] == "table"
     assert checks["gridPos"]["y"] == answer["gridPos"]["y"] + answer["gridPos"]["h"]
-    assert checks["gridPos"]["y"] + checks["gridPos"]["h"] <= 18
+    checks_bottom = checks["gridPos"]["y"] + checks["gridPos"]["h"]
+    # F-08: fold-safe bottom (FIRST_WINDOW_PANEL_BOTTOM=17) and no collision
+    # with below-fold evidence 9408 at first_window_y.
+    assert checks_bottom <= 17
+    assert checks_bottom <= evidence["gridPos"]["y"]
+    assert evidence["gridPos"]["y"] == FIRST_WINDOW_Y
     assert checks["gridPos"]["w"] == 24
 
 
@@ -314,7 +320,7 @@ def test_control_plane_trust_panels_follow_reference_widths() -> None:
     scope, verdict, checks = (panels[pid]["gridPos"] for pid in (9400, 9422, 9423))
     assert scope == {"x": 0, "y": 2, "w": 15, "h": 3}
     assert verdict == {"x": 15, "y": 2, "w": 9, "h": 3}
-    assert checks == {"x": 0, "y": 5, "w": 24, "h": 13}
+    assert checks == {"x": 0, "y": 5, "w": 24, "h": 11}
     _assert_panels_stay_in_grid_without_overlap(
         [panels[9400], panels[9422], panels[9423]], context="Replay first-window"
     )
