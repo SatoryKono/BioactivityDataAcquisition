@@ -8,15 +8,15 @@
 
 | Family | Files | Total LOC | Files >=250 LOC | Helper ratio | Duplication | Max fan-in | Max fan-in module | Budgets | Budget warnings | Budget review notes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
-| `application_core` | 207 | 25903 | 0 | 0.379 | 0 | 5 | `bioetl.application.core.record_processor_config` | `files_ge_250_loc=0, max_internal_fan_in=7` | `-` | `-` |
-| `composition_bootstrap_runtime` | 49 | 6547 | 0 | 0.294 | 0 | 2 | `bioetl.composition.bootstrap.runtime.tracing_bootstrap` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `-` |
+| `application_core` | 207 | 26029 | 0 | 0.380 | 0 | 5 | `bioetl.application.core.record_processor_config` | `files_ge_250_loc=0, max_internal_fan_in=7` | `-` | `-` |
+| `composition_bootstrap_runtime` | 49 | 6563 | 0 | 0.294 | 0 | 2 | `bioetl.composition.bootstrap.runtime.tracing_bootstrap` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `-` |
 | `composition_factories_pipeline` | 32 | 3840 | 0 | 0.306 | 0 | 2 | `bioetl.composition.factories.pipeline.runner_constructor` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `-` |
 | `application_services_control_plane` | 130 | 15467 | 0 | 0.400 | 0 | 1 | `bioetl.application.services.control_plane.workflow.manifest_models` | `files_ge_250_loc=0, max_internal_fan_in=2` | `-` | `-` |
 | `composition_runtime_builders` | 55 | 6758 | 0 | 0.290 | 0 | 3 | `bioetl.composition.runtime_builders._run_manifest_creation_support_helpers` | `files_ge_250_loc=0, max_internal_fan_in=3` | `-` | `at_budget:max_internal_fan_in=3/3` |
 
 ## `application_core` internal fan-in
 
-- distribution: `0:19, 1:106, 2:44, 3:17, 4:12, 5:9`
+- distribution: `0:19, 1:105, 2:45, 3:17, 4:13, 5:8`
 - at_budget_module_count: `0` (cap `7`)
 
 No modules currently sit at the fan-in cap.
