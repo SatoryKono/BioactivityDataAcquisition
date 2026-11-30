@@ -746,8 +746,36 @@ def classify_target(
         taxon=row.taxon,
         entity=row.target_kind,
     )
-    result: ClassificationResult = replace(
-        output.result,
+    base = output.result
+    result = ClassificationResult(
+        input_row_id=base.input_row_id,
+        snapshot_id=base.snapshot_id,
+        input_validation_status=base.input_validation_status,
+        input_errors=base.input_errors,
+        match_status=base.match_status,
+        matched_target_id=base.matched_target_id,
+        candidate_target_ids=base.candidate_target_ids,
+        iuphar_annotation_status=base.iuphar_annotation_status,
+        iuphar_class=base.iuphar_class,
+        iuphar_subclass=base.iuphar_subclass,
+        iuphar_class_candidates=base.iuphar_class_candidates,
+        iuphar_type_raw=base.iuphar_type_raw,
+        iuphar_mapping_rule_id=base.iuphar_mapping_rule_id,
+        iuphar_mapping_version=base.iuphar_mapping_version,
+        local_status=base.local_status,
+        local_class=base.local_class,
+        local_subclasses=base.local_subclasses,
+        local_rule_ids=base.local_rule_ids,
+        effective_class=base.effective_class,
+        effective_subclasses=base.effective_subclasses,
+        effective_source=base.effective_source,
+        decision_status=base.decision_status,
+        conflict_codes=base.conflict_codes,
+        match_evidence_ids=base.match_evidence_ids,
+        local_evidence_ids=base.local_evidence_ids,
+        row_sha256=base.row_sha256,
+        provenance=base.provenance,
+        diagnostics=base.diagnostics,
         iuphar_family_name=projection.family_name,
         iuphar_family_id=projection.family_id,
         iuphar_type_name=projection.type_name,
@@ -759,8 +787,17 @@ def classify_target(
     validate_reference_projection(
         result, extended_reference, taxon=row.taxon, entity=row.target_kind
     )
-    projected: RowResult = replace(output, result=result)
-    return projected
+    return RowResult(
+        validated=output.validated,
+        result=result,
+        evidence=output.evidence,
+        candidates=output.candidates,
+        direct=output.direct,
+        local=output.local,
+        annotation=output.annotation,
+        match_methods=output.match_methods,
+        provider_release=output.provider_release,
+    )
 
 
 def _source_business(row: ValidatedInput) -> Mapping[str, object]:
