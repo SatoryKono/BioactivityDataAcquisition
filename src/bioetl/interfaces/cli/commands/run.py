@@ -89,7 +89,7 @@ from bioetl.interfaces.cli.commands.domains.shared.callback_dispatch import (
     dispatch_cli_callback,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
-from bioetl.interfaces.cli.formatters import echo_error
+from bioetl.interfaces.cli.formatters import echo_error, echo_warning
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.cli_run_orchestration_models import (
@@ -306,6 +306,37 @@ def _build_run_command_input_from_options(
     )
 
 
+def _warn_ignored_run_options(cli_input: RunCommandInput) -> None:
+    """Warn about options that cannot affect the requested run."""
+    if not cli_input.input_csv:
+        for flag, value in (
+            ("--filter-column", cli_input.filter_column),
+            ("--filter-field", cli_input.filter_field),
+        ):
+            if value is not None:
+                echo_warning(f"{flag} is ignored without --input-csv.")
+    elif cli_input.use_cached_bronze:
+        echo_warning(
+            "--input-csv filtering is ignored with --use-cached-bronze; "
+            "omit --use-cached-bronze to apply the CSV filter."
+        )
+    if not cli_input.use_cached_bronze:
+        for flag, value in (
+            ("--cached-bronze-date", cli_input.cached_bronze_date),
+            ("--cached-bronze-path", cli_input.cached_bronze_path),
+        ):
+            if value is not None:
+                echo_warning(f"{flag} is ignored without --use-cached-bronze.")
+    if (
+        cli_input.vacuum_retention_days is not None
+        and cli_input.vacuum_after_run is None
+    ):
+        echo_warning(
+            "--vacuum-retention-days is ignored without --vacuum-after-run; "
+            "the YAML maintenance settings are used instead."
+        )
+
+
 def _run_callback(ctx: click.Context, /, **options: object) -> None:
     """Canonical callback implementation for the run Click command."""
     cli_input = _build_run_command_input_from_options(options)
@@ -315,6 +346,7 @@ def _run_callback(ctx: click.Context, /, **options: object) -> None:
             "command cannot supply one; replay is not available through this CLI."
         )
 
+    _warn_ignored_run_options(cli_input)
     dispatch_cli_callback(
         ctx,
         build_cli_input=lambda: _build_run_command_input(cli_input),
