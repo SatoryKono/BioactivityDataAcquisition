@@ -965,6 +965,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         ),
     ),
+    "src/iuphar_target_class/reference_annotations.py": (
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
+        IUPHAR_PIPELINE_TEST,
+    ),
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",
     ),
