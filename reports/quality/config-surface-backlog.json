@@ -260,7 +260,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 289,
+      "files_scanned": 292,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",
