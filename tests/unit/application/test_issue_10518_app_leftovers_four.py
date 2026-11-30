@@ -363,6 +363,7 @@ def test_quarantine_status_update_operator_error() -> None:
         _Host()._update_status_impl(
             payload_hash="abc",
             new_status=QuarantineRecordStatus.NEW,
+            pipeline=None,
             started_at=datetime(2026, 9, 16, 12, 0, tzinfo=UTC),
             started_monotonic=0.0,
         )

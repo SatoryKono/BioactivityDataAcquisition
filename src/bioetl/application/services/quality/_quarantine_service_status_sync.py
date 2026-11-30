@@ -92,17 +92,20 @@ class QuarantineServiceStatusSyncMixin:
         self: _QuarantineSyncHost,
         payload_hash: str,
         new_status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool:
         """Update DQ status for a quarantined record."""
         return _run_traced_sync_operation(
             self,
             span_name="quarantine.update_status",
             operation="update_status",
-            pipeline=None,
+            pipeline=pipeline,
             trace_attributes={"bioetl.new_status": new_status.value},
             execute=lambda started_at, started_monotonic: self._update_status_impl(
                 payload_hash=payload_hash,
                 new_status=new_status,
+                pipeline=pipeline,
                 started_at=started_at,
                 started_monotonic=started_monotonic,
             ),
@@ -115,6 +118,7 @@ class QuarantineServiceStatusSyncMixin:
         *,
         payload_hash: str,
         new_status: QuarantineRecordStatus,
+        pipeline: str | None,
         started_at: datetime,
         started_monotonic: float,
     ) -> bool:
@@ -126,7 +130,12 @@ class QuarantineServiceStatusSyncMixin:
         )
 
         try:
-            success = self.quarantine_port.update_status(payload_hash, new_status)
+            if pipeline is None:
+                success = self.quarantine_port.update_status(payload_hash, new_status)
+            else:
+                success = self.quarantine_port.update_status(
+                    payload_hash, new_status, pipeline=pipeline
+                )
         except _QUARANTINE_OPERATOR_ERRORS:
             _, duration_seconds = self._derive_operator_completion(
                 started_at=started_at,

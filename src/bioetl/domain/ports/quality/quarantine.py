@@ -259,6 +259,8 @@ class QuarantinePort(Protocol):
         self,
         payload_hash: str,
         new_status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool:
         """Update DQ status for a quarantined record.
 
@@ -268,6 +270,7 @@ class QuarantinePort(Protocol):
         Args:
             payload_hash: Hash of the payload to identify the record.
             new_status: New status to set.
+            pipeline: Restrict the update to this pipeline when provided.
 
         Returns:
             True if record was found and updated, False otherwise.
