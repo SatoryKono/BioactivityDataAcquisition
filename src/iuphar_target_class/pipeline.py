@@ -836,9 +836,7 @@ def _extended_reference_results(
 ) -> tuple[tuple[str, str, SearchResult], ...]:
     if snapshot.reference_catalog is None or query.organism is None:
         return ()
-    hgnc_names = tuple(
-        dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols))
-    )
+    hgnc_names = tuple(dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols)))
     channels = (
         (ENSEMBL_GENE, "ensembl", "gene_id", query.ensembl_gene_ids, True),
         (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),

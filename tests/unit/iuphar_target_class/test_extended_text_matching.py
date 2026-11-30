@@ -74,7 +74,9 @@ def test_extended_primary_uniprot_accessions_are_independent_channels():
         extended_policy=True,
     )
     extended = resolve_match(query, catalog, snapshot_complete=True)
-    legacy = resolve_match(replace(query, extended_policy=False), catalog, snapshot_complete=True)
+    legacy = resolve_match(
+        replace(query, extended_policy=False), catalog, snapshot_complete=True
+    )
     assert extended.match_status == legacy.match_status == "identity_conflict"
     assert extended.matched_target_id is None
 
