@@ -78,6 +78,7 @@ def bootstrap_runtime_basics(
     lock_factory: Callable[[], LockPort],
     uuid_factory: Callable[[], UUID],
     clock_factory: Callable[[], ClockPort] = SystemClock,
+    log_level: str = "INFO",
 ) -> CompositeInfrastructureContext:
     """Build base runtime dependencies shared across composite bootstrap.
 
@@ -86,7 +87,7 @@ def bootstrap_runtime_basics(
     """
     effective_run_id = run_id or str(uuid_factory())
     settings = settings_provider()
-    logger = logger_bootstrapper(config.name, UUID(effective_run_id), "INFO")
+    logger = logger_bootstrapper(config.name, UUID(effective_run_id), log_level)
 
     initialize_domain_enum_fields()
 
