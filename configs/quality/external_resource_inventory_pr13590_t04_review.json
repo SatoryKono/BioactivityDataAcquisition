@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a2332956080d146861025242dc362a48704b193f",
+  "source_ref": "3a4e73a2b4d112f7af352b791ddd35e9187a0051",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selected_run_unavailable.py": "T-04 / F-03 moves operator SOURCE TIMEOUT/QUEUE/ERROR helpers into _selected_run_source_ui and keeps unavailable_status as pure payload shaping. Existing catalog/manifest ports and caller-owned lifetimes are unchanged; no new external resource acquisition.",
+    "src/bioetl/interfaces/http/_selected_run_presentation.py": "T-04 / F-03 presentation copy for distinct source UI labels only. No resource acquisition or ownership change.",
+    "src/bioetl/interfaces/http/_selected_run_source_ui.py": "T-04 / F-03 pure mapping helpers for operator source UI labels and HTTP disposition integers. No I/O, clients, tasks, or cleanup obligations."
+  },
+  "expression_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "segment_updates": {},
+  "reference_moves": []
+}
