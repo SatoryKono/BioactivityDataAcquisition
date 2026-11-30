@@ -104,18 +104,29 @@ def apply_replay_readiness_design(payload: dict) -> None:
     if card is None:
         return
     card.update(type="stat", title="Review Exact Replay Readiness")
+    from scripts.ops.observability.grafana._source_ui_states import (
+        SOURCE_FAILURE_COPY,
+        stamp_source_ui_value_map,
+    )
+
     card["description"] = (
         "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. "
         "OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. "
         "UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is "
-        "selected; Source unavailable means backend unavailable or request failure. "
-        "UNKNOWN means no assessed value, never READY. Open replay checks for basis."
+        "selected. "
+        + SOURCE_FAILURE_COPY
+        + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
+        " Occurrence-only versus semantic drift still requires exact-run evidence;"
+        " current write-risk telemetry is not proof for this run."
     )
+    # Prefer status_display (F-03 TIMEOUT/QUEUE/ERROR) so QUERY ERROR→SOURCE ERROR
+    # value maps do not collapse distinct source failures. Canonical verdict stays
+    # in the frame for contracts; the card renders the presentation label.
     card["options"] = {
         "reduceOptions": {
             "values": False,
             "calcs": ["lastNotNull"],
-            "fields": "verdict",
+            "fields": "status_display",
         },
         "orientation": "horizontal",
         "textMode": "value_and_name",
@@ -127,7 +138,9 @@ def apply_replay_readiness_design(payload: dict) -> None:
     card["transformations"] = [
         {
             "id": "filterFieldsByName",
-            "options": {"include": {"names": ["verdict", "explanation"]}},
+            "options": {
+                "include": {"names": ["status_display", "verdict", "explanation"]}
+            },
         }
     ]
     colors = {
@@ -140,6 +153,14 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "UNKNOWN": "#555555",
         "INCOMPLETE": "#555555",
     }
+    value_options = {
+        state: {
+            "text": state,
+            "color": color,
+        }
+        for state, color in colors.items()
+    }
+    stamp_source_ui_value_map(value_options)
     card["fieldConfig"] = {
         "defaults": {
             "unit": "none",
@@ -147,15 +168,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
             "mappings": [
                 {
                     "type": "value",
-                    "options": {
-                        state: {
-                            "text": "Source unavailable"
-                            if state == "QUERY ERROR"
-                            else state,
-                            "color": color,
-                        }
-                        for state, color in colors.items()
-                    },
+                    "options": value_options,
                 },
                 {
                     "type": "special",
@@ -173,11 +186,15 @@ def apply_replay_readiness_design(payload: dict) -> None:
         },
         "overrides": [
             {
-                "matcher": {"id": "byName", "options": "verdict"},
+                "matcher": {"id": "byName", "options": "status_display"},
                 "properties": [
                     {"id": "displayName", "value": "${__data.fields.explanation}"}
                 ],
-            }
+            },
+            {
+                "matcher": {"id": "byName", "options": "verdict"},
+                "properties": [{"id": "custom.hidden", "value": True}],
+            },
         ],
     }
     card["links"] = [
@@ -206,8 +223,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
             "description": (
                 "SELECTED RUN · One row per readiness check for this Run ID. "
                 "Fail blocks replay. Unknown is not a pass. "
-                "Valid-empty check output stays VALID EMPTY. "
-                "Request failure is Source unavailable."
+                "Valid-empty check output stays VALID EMPTY. " + SOURCE_FAILURE_COPY
             ),
             "datasource": card["datasource"],
             "targets": [target],
