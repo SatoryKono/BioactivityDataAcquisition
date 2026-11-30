@@ -147,10 +147,12 @@ def apply_replay_layout(payload: dict) -> None:
     verdict["fieldConfig"]["overrides"] = []
     # F-03: render status_display so TIMEOUT/QUEUE survive value maps; keep
     # canonical verdict in the frame for contracts (hidden by design pass).
+    # textMode value_and_name shows explanation beside status_display; the
+    # following design pass owns the operator-facing description copy.
     verdict["options"].update(
-        textMode="value",
+        textMode="value_and_name",
         reduceOptions={
-            "values": True,
+            "values": False,
             "calcs": ["lastNotNull"],
             "fields": "status_display",
         },
@@ -163,9 +165,6 @@ def apply_replay_layout(payload: dict) -> None:
             },
         }
     ]
-    note = " Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run."
-    if note not in verdict["description"]:
-        verdict["description"] += note
     trust = place(9418, 0, 28, 24, 5)
     trust["fieldConfig"]["defaults"]["links"] = [
         {

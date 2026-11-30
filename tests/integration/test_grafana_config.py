@@ -1332,12 +1332,15 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9422)
     description = panel["description"]
+    assert "SELECTED RUN · Saved exact-replay assessment" in description
+    assert "SOURCE TIMEOUT is a deadline" in description
+    assert "SOURCE QUEUE is capacity/queue" in description
+    assert "SOURCE ERROR is other source failure" in description
+    assert "UNKNOWN means no assessed value, never READY" in description
     assert (
-        "Occurrence-only versus semantic drift still requires exact-run evidence"
+        "Empty is a coverage gap: required saved evidence is missing, not a pass"
         in description
     )
-    assert "current write-risk telemetry is not proof for this run" in description
-    assert "UNKNOWN means no assessed value, never READY" in description
 
 
 def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
