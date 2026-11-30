@@ -55,7 +55,8 @@ def test_nav_bus_complete_without_truncation() -> None:
             assert retired not in content
         assert "aria-current" in content
         assert 'class="bioetl-nav-current"' in content
-        assert content.count("width:19.5%") == 5
+        assert content.count("flex:1 1 9.5rem") == 5
+        assert "flex-wrap:wrap" in content
 
 
 def test_no_raw_endpoints_or_valid_empty_tokens_in_text_bodies() -> None:
