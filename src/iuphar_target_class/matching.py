@@ -283,7 +283,24 @@ def validate_identity(
         searchable query fields, ``not_found`` on a complete snapshot means
         no query-channel hits; it does not assert biological absence.
     """
-    result = _decide(query, catalog, candidates, snapshot_complete=snapshot_complete)
+    # Extended evidence must not be ignored until scoped resolution is wired.
+    if any(
+        (
+            query.ensembl_gene_ids,
+            query.entrez_gene_ids,
+            query.approved_hgnc_symbols,
+            query.gene_names,
+        )
+    ):
+        ids = _ids(candidate.target_id for candidate in candidates)
+        status = (
+            "insufficient_input" if query.organism is None else "source_unavailable"
+        )
+        result = _result(status, None, ids, _methods(candidates, set(ids)), (status,))
+    else:
+        result = _decide(
+            query, catalog, candidates, snapshot_complete=snapshot_complete
+        )
     return _attach_auxiliary_diagnostics(
         query,
         catalog if auxiliary_catalog is None else auxiliary_catalog,
@@ -331,21 +348,6 @@ def _decide(
     snapshot_complete: bool,
 ) -> MatchResult:
     """Choose one status from every channel. Catalog order is ignored."""
-    # The extended resolver is not yet wired to scoped coverage and exclusions.
-    # Never allow the legacy resolver to silently ignore the new evidence.
-    if any(
-        (
-            query.ensembl_gene_ids,
-            query.entrez_gene_ids,
-            query.approved_hgnc_symbols,
-            query.gene_names,
-        )
-    ):
-        ids = _ids(candidate.target_id for candidate in candidates)
-        status = (
-            "insufficient_input" if query.organism is None else "source_unavailable"
-        )
-        return _result(status, None, ids, _methods(candidates, set(ids)), (status,))
     if query.require_known_species and query.organism is None:
         ids = _ids(candidate.target_id for candidate in candidates)
         return _result(
