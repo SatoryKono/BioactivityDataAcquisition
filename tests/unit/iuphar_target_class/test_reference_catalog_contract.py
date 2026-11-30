@@ -1,5 +1,7 @@
 """Public contracts for the pure reference model."""
 
+from __future__ import annotations
+
 import csv
 import hashlib
 from dataclasses import FrozenInstanceError

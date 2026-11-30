@@ -65,12 +65,18 @@ def merge_reviewed_catalog(
                 limits=reference_catalog.limits,
             )
     if reference_catalog is not None:
-        # Extended facts retain every conflict in the reference model. Do not
-        # apply the legacy owner filter or synthesize additional business rows.
+        # Keep the legacy anchor projection while retaining all extended
+        # conflicts separately, including annotation-only records.
+        legacy = _merge_legacy(
+            official,
+            official_annotations,
+            tuple(target for target in reviewed_catalog if _anchor_pairs(target)),
+            reviewed_annotations,
+        )
         return CatalogProjection(
-            tuple(sorted(official, key=repr)),
-            dict(official_annotations),
-            {},
+            legacy.catalog,
+            legacy.annotations,
+            legacy.anchor_refs,
             reference_catalog,
             tuple(sorted(reviewed_annotations.items())),
         )

@@ -1,5 +1,7 @@
 """Extended facts merge without changing the legacy anchor projection."""
 
+from __future__ import annotations
+
 import pytest
 
 from iuphar_target_class.matching import CatalogTarget
@@ -83,3 +85,17 @@ def test_legacy_anchorless_record_still_rejected():
     target = CatalogTarget("2362", (), None, None, None, (), ())
     with pytest.raises(ValueError, match="no exact identity anchor"):
         merge_reviewed_catalog((), {}, (target,), {})
+
+
+def test_extended_reference_keeps_reviewed_legacy_anchor_projection():
+    target = CatalogTarget("2362", ("P00734",), None, None, "human", (), ())
+    annotation = ProviderAnnotation("2362", None, (), "hash", "human", "payload")
+    result = merge_reviewed_catalog(
+        (),
+        {},
+        (target,),
+        {("2362", "human"): annotation},
+        reference_catalog=reference(),
+    )
+    assert result.catalog[0].uniprot_ids == ("P00734",)
+    assert result.anchor_refs[("2362", "human", "uniprot_xref", "P00734")] == "payload"
