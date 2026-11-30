@@ -37,7 +37,11 @@ def apply_replay_layout(payload: dict) -> None:
         panel["gridPos"] = {"x": x, "y": y, "w": w, "h": h}
         return panel
 
-    checks = place(9423, 0, 5, 24, 13)
+    # F-08: h=11 keeps checks above the measured 1366×768 fold
+    # (FIRST_WINDOW_PANEL_BOTTOM=17) so chrome does not collide with 9408 at
+    # y=18. Pagination still exposes every readiness row (layout-budgets
+    # max_rows=5). The two-row gap to y=18 is the first-window fold margin.
+    checks = place(9423, 0, 5, 24, 11)
     checks["options"].update(
         cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
     )
@@ -53,6 +57,8 @@ def apply_replay_layout(payload: dict) -> None:
         ),
     )
     checks["options"].pop("sortBy", None)
+    # Below-fold evidence stays at first_window_y=18; height unchanged (F-08
+    # overlap was from 9423 chrome, not from shrinking 9408).
     evidence = place(9408, 0, 18, 24, 10)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
