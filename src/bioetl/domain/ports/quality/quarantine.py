@@ -250,9 +250,10 @@ class QuarantinePort(Protocol):
             older_than_days: Delete records older than this (default 30).
             now: Current timestamp from application layer
                  (single source of time per ADR-014). Required.
+            dry_run: Count matching records without deleting them.
 
         Returns:
-            Count of deleted records.
+            Count of matching records, deleted unless dry_run is true.
         """
         ...
 
