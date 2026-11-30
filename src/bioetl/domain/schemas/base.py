@@ -12,6 +12,8 @@ from pandera.typing import Series
 __all__ = [
     "ISO8601_TIMESTAMP_REGEX",
     "ETLRecordSchema",
+    "Series",
+    "pa",
 ]
 
 
