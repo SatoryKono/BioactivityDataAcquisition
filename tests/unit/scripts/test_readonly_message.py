@@ -131,13 +131,16 @@ def test_semantic_execution_matches_the_original_cli_and_preserves_sources(
         "extra",
         "skip",
         "log_file",
+        "toolkit_pilot",
     ],
 )
 def test_unqualified_message_contract_never_uses_semantic_execution(
     message_checkout, monkeypatch, change
 ):
     f = message_checkout
-    if change == "source":
+    if change == "toolkit_pilot":
+        monkeypatch.setenv("BIOETL_RF002_TOOLKIT", "1")
+    elif change == "source":
         p = f.root / "scripts/engineering/dev/check_commit_message.py"
         p.write_bytes(p.read_bytes() + b"\n# unqualified source\n")
     elif change == "foreign":

@@ -203,6 +203,12 @@ def test_command_change_after_qualification_is_rejected_before_execution(
     f.execute.assert_not_called()
 
 
+def test_external_toolkit_pilot_is_outside_the_pinned_precommit_sources(monkeypatch):
+    root = Path(__file__).resolve().parents[3]
+    monkeypatch.setenv("BIOETL_RF002_TOOLKIT", "1")
+    assert not adapter._sources_match(root)
+
+
 def test_project_pins_match_current_sources_and_fail_on_write_formatter_argument():
     root = Path(__file__).resolve().parents[3]
     assert adapter._sources_match(root)
