@@ -3792,7 +3792,7 @@
       "formula": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
       "kind": "promql",
       "panel_id": 9605,
-      "panel_title": "Review Snapshot Fleet Alerts",
+      "panel_title": "Review Fleet Alerts",
       "query": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"firing\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
       "query_tokens": [
         "ALERTS",
@@ -3822,7 +3822,7 @@
       "formula": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
       "kind": "promql",
       "panel_id": 9605,
-      "panel_title": "Review Snapshot Fleet Alerts",
+      "panel_title": "Review Fleet Alerts",
       "query": "((count(ALERTS{alertname=~\"BioETL.*\",alertstate=\"pending\"}) or (max(up{job=\"prometheus\"} == 1) * 0)) and on() (max(up{job=\"prometheus\"}) == 1))",
       "query_tokens": [
         "ALERTS",
