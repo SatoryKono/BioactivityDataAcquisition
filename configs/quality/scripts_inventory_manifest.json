@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T11:21:55.352330+00:00",
+  "generated_at": "2026-11-30T11:50:08.324469+00:00",
   "summary": {
     "total_scripts": 787,
     "status_counts": {
@@ -24145,7 +24145,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 82,
+      "reference_count": 83,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -25754,7 +25754,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -25883,7 +25883,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -25977,7 +25977,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26149,7 +26149,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26194,7 +26194,7 @@
         },
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26595,7 +26595,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26793,19 +26793,19 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 155,
+          "line": 213,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 184,
+          "line": 242,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import validate_panel_cues"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 210,
+          "line": 268,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import canvas_pairs"
         }
@@ -26824,7 +26824,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 218,
+          "line": 221,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
         },
@@ -26861,7 +26861,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/capture_acceptance.py",
-          "line": 655,
+          "line": 739,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_provenance import verify_capture"
         },
@@ -27389,7 +27389,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 220,
+          "line": 223,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1`."
         }
@@ -27408,13 +27408,13 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 98,
+          "line": 101,
           "source_group": "docs",
           "text": "`python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`."
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 282,
+          "line": 285,
           "source_group": "docs",
           "text": "`scripts/ops/observability/grafana/render_nav_bus.py` on Replay Readiness,"
         },
@@ -27488,7 +27488,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 100,
+          "line": 103,
           "source_group": "docs",
           "text": "Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`."
         },
@@ -27806,7 +27806,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 204,
+          "line": 207,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1`."
         },
@@ -27849,13 +27849,13 @@
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 275,
+          "line": 278,
           "source_group": "docs",
           "text": "- On Linux, `setup_grafana_screenshot_runtime.sh` is the canonical bootstrap"
         },
         {
           "path": "grafana/README.md",
-          "line": 195,
+          "line": 198,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`."
         },
