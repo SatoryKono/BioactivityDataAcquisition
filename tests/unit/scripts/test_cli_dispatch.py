@@ -21,9 +21,11 @@ import sys
 
 from scripts.engineering.common.cli_dispatch import (
     module_command,
+    python_command,
     run_command,
     shell_command,
 )
+from scripts.engineering.common.repo_paths import resolve_repo_root
 
 
 pytestmark = pytest.mark.unit
@@ -210,6 +212,112 @@ def test_docs_verify_and_kpi_accept_workflow_flags(
     assert verify_rc == 0
     assert kpi_rc == 0
     assert "does not accept command arguments" not in captured.err
+
+
+def test_run_command_python_prepends_repo_root_to_pythonpath(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F-09: python runners must expose repo root before inherited PYTHONPATH.
+
+    ``scripts`` is excluded from the editable package layout, and a direct
+    script launch sets ``sys.path[0]`` to the target file directory. Without
+    the repo root on ``PYTHONPATH``, ``import scripts…`` fails in the child.
+    """
+    script = tmp_path / "target_script.py"
+    script.write_text("raise SystemExit(0)\n", encoding="utf-8")
+    inherited = str(tmp_path / "inherited-site")
+    monkeypatch.setenv("PYTHONPATH", inherited)
+    seen: dict[str, object] = {}
+
+    def _fake_run(command: object, **kwargs: object) -> object:
+        seen["command"] = command
+        seen["env"] = kwargs.get("env")
+
+        class _Result:
+            returncode = 0
+
+        return _Result()
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+
+    exit_code = run_command(
+        python_command("target_script.py"),
+        ["--help"],
+        base_dir=tmp_path,
+    )
+
+    assert exit_code == 0
+    command = seen["command"]
+    assert isinstance(command, list)
+    assert command[0] == sys.executable
+    assert Path(command[1]) == script.resolve()
+    assert command[2:] == ["--help"]
+    env = seen["env"]
+    assert isinstance(env, dict)
+    pythonpath = env["PYTHONPATH"].split(os.pathsep)
+    assert pythonpath[0] == str(resolve_repo_root())
+    assert inherited in pythonpath[1:]
+
+
+def test_run_command_python_sets_pythonpath_without_inherited_entries(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """F-09: absent parent PYTHONPATH still yields repo-root-only child path."""
+    script = tmp_path / "lonely.py"
+    script.write_text("raise SystemExit(0)\n", encoding="utf-8")
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    seen: dict[str, object] = {}
+
+    def _fake_run(command: object, **kwargs: object) -> object:
+        seen["env"] = kwargs.get("env")
+
+        class _Result:
+            returncode = 3
+
+        return _Result()
+
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+
+    exit_code = run_command(
+        python_command("lonely.py"),
+        [],
+        base_dir=tmp_path,
+    )
+
+    assert exit_code == 3
+    env = seen["env"]
+    assert isinstance(env, dict)
+    assert env["PYTHONPATH"] == str(resolve_repo_root())
+
+
+def test_run_command_shell_does_not_inject_pythonpath_env(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Shell runner semantics stay unchanged: inherit ambient environ (env=None)."""
+    seen: dict[str, object] = {}
+
+    def _fake_run(command: object, **kwargs: object) -> object:
+        seen["env"] = kwargs.get("env", "MISSING")
+
+        class _Result:
+            returncode = 0
+
+        return _Result()
+
+    monkeypatch.setattr(os, "name", "posix")
+    monkeypatch.setattr(subprocess, "run", _fake_run)
+
+    exit_code = run_command(
+        shell_command("launchers/codex/setup_plugins.sh"),
+        [],
+        base_dir=tmp_path,
+    )
+
+    assert exit_code == 0
+    assert seen["env"] is None
 
 
 def test_run_command_shell_refuses_native_windows_with_guidance(
