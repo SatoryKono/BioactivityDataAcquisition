@@ -56,6 +56,8 @@ from bioetl.interfaces.http._selected_run_report_assessment import (
 )
 from bioetl.interfaces.http._selected_run_unavailable import (
     _resolve_a2_run_id,
+    http_disposition_for_reason,
+    is_source_failure_reason,
     manifest_port_for_context,
     resolve_selected_run,
     respond_exact_selection,
@@ -355,16 +357,24 @@ async def handle_selected_run_status(
             endpoint="selected-run-status",
         )
 
+    # Until Grafana Infinity panels migrate off HTTP-200-only parsing, always
+    # answer 200 and put the machine reason (and intended disposition) in the
+    # payload. capacity_exhausted remains a 503 queue disposition semantically.
+    status_code = 200
     try:
         payload = await host._selected_run_status_cache.read_view(query, cached_load)
     except ForensicEndpointUnavailable as exc:
+        # No known cached verdict: source unavailable, no assessment basis.
         payload = unavailable_status(
             pipeline, requested_run_id, _QUERY_ERROR, exc.reason
         )
         if exc.request_id is not None:
             payload["request_id"] = exc.request_id
+        if is_source_failure_reason(exc.reason):
+            payload["http_disposition"] = http_disposition_for_reason(exc.reason)
     except (KeyError, OSError, RuntimeError, ValueError):
         payload = unavailable_status(
             pipeline, requested_run_id, _QUERY_ERROR, "request_failed"
         )
-    await host._send_payload_response(writer, 200, payload)
+        payload["http_disposition"] = http_disposition_for_reason("request_failed")
+    await host._send_payload_response(writer, status_code, payload)

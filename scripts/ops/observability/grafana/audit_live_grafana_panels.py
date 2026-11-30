@@ -122,6 +122,8 @@ class AuditResult:
 SEMANTIC_CLASSIFICATION_POLICY: dict[str, str] = {
     "query_invalid": "block",
     "endpoint_execution_error": "block",
+    "deadline_exceeded": "block",
+    "capacity_exhausted": "block",
     "timeout_budget_exceeded": "block_when_required",
     "datasource_unavailable": "block_when_required",
     "blocked_backend_unavailable": "block_when_required",
@@ -142,6 +144,9 @@ SEMANTIC_CLASSIFICATION_POLICY: dict[str, str] = {
     "telemetry_missing": "review_required_unless_explicitly_reviewed",
     "verified_historical_generation_gap": "review_required_unless_explicitly_reviewed",
 }
+_SOURCE_UNAVAILABLE_REASONS = frozenset(
+    {"deadline_exceeded", "capacity_exhausted", "shutting_down"}
+)
 _SEMANTIC_CLASSIFICATION_ALIASES = {
     "invalid_shape": "query_invalid",
     "missing_query": "query_invalid",
@@ -1897,29 +1902,55 @@ def _classify_http_table_panel(
     return status, classification, detail
 
 
+def _classify_source_unavailability(
+    payload: dict[str, object],
+) -> tuple[str, str, str] | None:
+    """Classify typed forensic / selected-run source unavailability (F-02).
+
+    Prefer the forensic envelope and ``evidence_availability`` + ``reason`` over
+    conflating source failure with a run verdict.
+    """
+    reason = str(payload.get("reason") or "")
+    availability = str(payload.get("evidence_availability") or "")
+    if payload.get("contract") == "forensic_endpoint_error_v1":
+        classification = (
+            reason if reason in _SOURCE_UNAVAILABLE_REASONS else "endpoint_execution_error"
+        )
+        return (
+            "error",
+            classification,
+            "Forensic endpoint returned an error envelope despite HTTP success: "
+            f"{reason or 'unspecified'}",
+        )
+    if availability == "UNAVAILABLE" and reason in _SOURCE_UNAVAILABLE_REASONS:
+        disposition = payload.get("http_disposition")
+        detail = f"Selected-run evidence unavailable: {reason}"
+        if disposition is not None:
+            detail = f"{detail}; http_disposition={disposition}"
+        return ("error", reason, detail)
+    if any(
+        str(payload.get(key, "")).upper() == "QUERY ERROR"
+        for key in ("verdict", "run_verdict", "replay_readiness_now")
+    ):
+        classification = (
+            reason if reason in _SOURCE_UNAVAILABLE_REASONS else "endpoint_execution_error"
+        )
+        return (
+            "error",
+            classification,
+            f"Endpoint assessment failed: {reason or 'QUERY ERROR'}",
+        )
+    return None
+
+
 def _classify_http_panel_payload(
     spec: PanelAuditSpec, payload: object
 ) -> tuple[str, str, str]:
     """Return (status, classification, detail) for an HTTP panel payload."""
-    if isinstance(payload, dict) and any(
-        str(payload.get(key, "")).upper() == "QUERY ERROR"
-        for key in ("verdict", "run_verdict", "replay_readiness_now")
-    ):
-        return (
-            "error",
-            "endpoint_execution_error",
-            f"Endpoint assessment failed: {payload.get('reason', 'QUERY ERROR')}",
-        )
-    if (
-        isinstance(payload, dict)
-        and payload.get("contract") == "forensic_endpoint_error_v1"
-    ):
-        return (
-            "error",
-            "endpoint_execution_error",
-            "Forensic endpoint returned an error envelope despite HTTP success: "
-            f"{payload.get('reason', 'unspecified')}",
-        )
+    if isinstance(payload, dict):
+        unavailable = _classify_source_unavailability(payload)
+        if unavailable is not None:
+            return unavailable
     if spec.semantic_kind == "freshness":
         classification, detail = _classify_http_freshness_payload(payload)
         status = (

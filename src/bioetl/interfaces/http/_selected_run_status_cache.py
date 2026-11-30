@@ -157,7 +157,14 @@ class SelectedRunStatusCache:
             # Do not await; refresh continues in background.
             return deepcopy(entry.payload)
 
-        return deepcopy(await asyncio.shield(task))
+        try:
+            return deepcopy(await asyncio.shield(task))
+        except ForensicEndpointUnavailable:
+            # Known verdict with freshness marking: prefer last good over a
+            # cold QUERY ERROR when a prior successful load exists (F-02).
+            if entry.payload is not None:
+                return deepcopy(entry.payload)
+            raise
 
     @staticmethod
     def _observe_background_task(task: asyncio.Task[dict[str, object]]) -> None:
@@ -189,8 +196,11 @@ class SelectedRunStatusCache:
             payload = await loader()
             if _is_query_error_payload(payload):
                 # Keep last good snapshot; do not promote QUERY ERROR to fresh.
-                # Still return the error frame to this caller so Grafana sees it.
+                # Prefer the known verdict when one exists so cold/warm captures
+                # and identical retries stay stable (F-02).
                 entry.error = "QUERY_ERROR"
+                if entry.payload is not None:
+                    return deepcopy(entry.payload)
                 return deepcopy(payload)
             entry.payload = deepcopy(payload)
             entry.completed_at = monotonic()

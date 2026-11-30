@@ -204,8 +204,9 @@ async def test_query_error_payload_does_not_poison_fresh_cache(
     }
     # Expire so the caller awaits the QUERY ERROR refresh.
     now[0] = module.MAX_AGE_SECONDS + 1
-    errored = await _read(cache, AsyncMock(return_value=error_payload))
-    assert errored["execution_state"] == "QUERY ERROR"
+    # Known verdict wins over a QUERY ERROR refresh (F-02 cold/warm stability).
+    known = await _read(cache, AsyncMock(return_value=error_payload))
+    assert known["verdict"] == "OK"
     assert cache.status(QUERY)["last_refresh_error"] == "QUERY_ERROR"
     # Last good snapshot was retained (not replaced by QUERY ERROR).
     stored = cache._entries[module.selected_run_status_key(QUERY)].payload
@@ -229,7 +230,8 @@ async def test_forensic_source_error_reason_does_not_poison_cache(
     now[0] = module.MAX_AGE_SECONDS + 1
     error_payload = {"pipeline": "chembl_assay", "run_id": "run-1", "reason": reason}
 
-    assert await _read(cache, AsyncMock(return_value=error_payload)) == error_payload
+    # Known verdict is preferred; error reason is retained on the cache entry.
+    assert await _read(cache, AsyncMock(return_value=error_payload)) == PAYLOAD
     assert cache.status(QUERY)["last_refresh_error"] == "QUERY_ERROR"
     stored = cache._entries[module.selected_run_status_key(QUERY)].payload
     assert stored == PAYLOAD
@@ -244,15 +246,15 @@ async def test_loader_exception_keeps_last_good_snapshot(
     await _read(cache, AsyncMock(return_value=dict(PAYLOAD)))
     # Expire past MAX_AGE so the caller must await the failing refresh.
     now[0] = module.MAX_AGE_SECONDS + 1
-    with pytest.raises(ForensicEndpointUnavailable):
-        await _read(
-            cache,
-            AsyncMock(
-                side_effect=ForensicEndpointUnavailable(
-                    reason="deadline_exceeded", status_code=504
-                )
-            ),
-        )
+    known = await _read(
+        cache,
+        AsyncMock(
+            side_effect=ForensicEndpointUnavailable(
+                reason="deadline_exceeded", status_code=504
+            )
+        ),
+    )
+    assert known["verdict"] == "OK"
     assert cache.status(QUERY)["last_refresh_error"] == "deadline_exceeded"
     # Last good payload is retained even though age exceeds MAX_AGE.
     assert cache._entries[module.selected_run_status_key(QUERY)].payload == PAYLOAD
