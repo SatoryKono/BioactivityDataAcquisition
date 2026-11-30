@@ -36,7 +36,10 @@ from bioetl.application.services.execution.pipeline_run_execution_service import
     format_run_error_message,
 )
 from bioetl.domain.exceptions import BioETLError
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+)
 
 if TYPE_CHECKING:
     from bioetl.domain.context import PipelineRunContext
@@ -249,8 +252,10 @@ async def run_pipeline(name: str, options: RunOptions) -> RunResult:
     else:
         try:
             await runner.run()
-        except PipelineShutdownError:
+        except PipelineShutdownError as exc:
             status = PipelineRunResult.SHUTDOWN
+            if isinstance(exc, CheckpointedShutdownError):
+                error_type = type(exc).__name__
         except (BioETLError, OSError, RuntimeError, ValueError, TypeError) as e:
             status = PipelineRunResult.FAILED
             error_message = format_run_error_message(e)

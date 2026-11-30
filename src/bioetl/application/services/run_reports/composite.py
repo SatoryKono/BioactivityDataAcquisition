@@ -31,7 +31,10 @@ from bioetl.application.services.run_reports.observations import (
 )
 from bioetl.application.services.run_reports.writer import write_pipeline_run_report
 from bioetl.domain.composite.result import CompositeResult
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+)
 from bioetl.domain.ports import ClockPort, LoggerPort, RunReportStorePort
 
 _children: ContextVar[list[RunResult] | None] = ContextVar(
@@ -193,6 +196,10 @@ class CompositeRunReportService:
                                 "composite_report_write_failed", error=str(report_error)
                             )
                         finally:
+                            if isinstance(error, CheckpointedShutdownError):
+                                raise RuntimeError(
+                                    "Composite report write failed"
+                                ) from report_error
                             raise error
                 finally:
                     _children.reset(children_token)

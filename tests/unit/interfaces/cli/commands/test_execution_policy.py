@@ -56,6 +56,7 @@ from bioetl.interfaces.cli.exit_codes import ExitCode
 @dataclass
 class _BatchItem:
     status: PipelineRunResult
+    error_type: str | None = None
 
 
 @dataclass
@@ -72,6 +73,8 @@ class _BatchResult:
         (PipelineRunResult.SUCCESS, None, ExitCode.OK),
         (PipelineRunResult.DRY_RUN, None, ExitCode.OK),
         (PipelineRunResult.SHUTDOWN, None, ExitCode.SIGINT),
+        (PipelineRunResult.SHUTDOWN, "CheckpointedShutdownError", ExitCode.OK),
+        (PipelineRunResult.SHUTDOWN, "CancelledError", ExitCode.SIGINT),
         (PipelineRunResult.FAILED, "ValueError", ExitCode.CONFIG_ERROR),
         (PipelineRunResult.FAILED, "FileNotFoundError", ExitCode.EX_NOINPUT),
         (PipelineRunResult.FAILED, "DataQualityError", ExitCode.DATA_QUALITY_ERROR),
@@ -121,6 +124,16 @@ def test_map_batch_run_result_to_exit_code_shutdown() -> None:
         results=[_BatchItem(status=PipelineRunResult.SHUTDOWN)],
     )
     assert map_batch_run_result_to_exit_code(batch) == ExitCode.SIGINT
+
+
+@pytest.mark.unit
+def test_map_batch_checkpointed_shutdown_to_ok() -> None:
+    batch = _BatchResult(
+        failed=0,
+        total=1,
+        results=[_BatchItem(PipelineRunResult.SHUTDOWN, "CheckpointedShutdownError")],
+    )
+    assert map_batch_run_result_to_exit_code(batch) == ExitCode.OK
 
 
 @pytest.mark.unit
