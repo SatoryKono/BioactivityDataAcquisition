@@ -18,17 +18,22 @@ purge, stats) must work on both layouts.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from unittest.mock import MagicMock, patch
 from uuid import UUID
 
 import pyarrow as pa
 import pytest
 from deltalake import DeltaTable, write_deltalake
+from click.testing import CliRunner
 
+from bioetl.application.services.quality.quarantine_service import QuarantineService
 from bioetl.domain.types import BatchID, QuarantineRecordStatus
 from bioetl.infrastructure.quarantine.unified import (
     UnifiedQuarantineAdapter,
     _normalize_quarantine_record,
 )
+from bioetl.interfaces.cli.commands.quarantine import quarantine
+from tests.helpers.clock import FixedClock
 
 pytestmark = pytest.mark.integration
 
@@ -175,3 +180,52 @@ async def test_replay_and_purge_on_legacy_nonpartitioned_table(tmp_path) -> None
     remaining = await adapter.inspect(pipeline="pipe_b")
     assert len(remaining) == 1
     assert remaining[0]["dq_status"] == QuarantineRecordStatus.NEW.value
+
+
+async def test_cli_purge_preview_matches_scoped_delete(tmp_path) -> None:
+    """Preview and deletion use the same pipeline and age selection."""
+    adapter = UnifiedQuarantineAdapter(str(tmp_path / "quarantine"))
+    old = INGESTION_TS - timedelta(days=60)
+    await adapter.write_many(
+        [_request("pipe_a", i, ingestion_ts=old) for i in range(3)]
+        + [_request("pipe_a", i) for i in range(3, 6)]
+        + [_request("pipe_b", i, ingestion_ts=old) for i in range(6, 10)]
+    )
+    service = QuarantineService(adapter, MagicMock(), FixedClock(INGESTION_TS))
+    runner = CliRunner()
+    args = ["purge", "--pipeline", "pipe_a", "--older-than-days", "30"]
+    with patch(
+        "bioetl.interfaces.cli.commands.quarantine.get_quarantine_service",
+        return_value=service,
+    ):
+        preview = runner.invoke(quarantine, [*args, "--dry-run"])
+        assert preview.exit_code == 0, preview.output
+        assert "Matching records: 3" in preview.output
+        assert len(await adapter.inspect(pipeline="pipe_a")) == 6
+        result = runner.invoke(quarantine, [*args, "--force"])
+
+    assert result.exit_code == 0, result.output
+    assert "Purged 3 record(s)" in result.output
+    remaining_a = await adapter.inspect(pipeline="pipe_a")
+    assert len(remaining_a) == 3
+    assert {record["payload"]["id"] for record in remaining_a} == {3, 4, 5}
+    assert len(await adapter.inspect(pipeline="pipe_b")) == 4
+
+
+async def test_cli_purge_preview_counts_all_eligible_records(tmp_path) -> None:
+    """The default age scope counts the whole store when every row qualifies."""
+    adapter = UnifiedQuarantineAdapter(str(tmp_path / "quarantine"))
+    old = INGESTION_TS - timedelta(days=60)
+    await adapter.write_many(
+        [_request("pipe_a", i, ingestion_ts=old) for i in range(3)]
+    )
+    service = QuarantineService(adapter, MagicMock(), FixedClock(INGESTION_TS))
+    with patch(
+        "bioetl.interfaces.cli.commands.quarantine.get_quarantine_service",
+        return_value=service,
+    ):
+        result = CliRunner().invoke(
+            quarantine, ["purge", "--pipeline", "pipe_a", "--dry-run"]
+        )
+    assert result.exit_code == 0, result.output
+    assert "Matching records: 3" in result.output
