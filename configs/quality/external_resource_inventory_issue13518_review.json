@@ -1,10 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "688cd4b6093a72993a3680dfb1707cbdd22f6726",
-  "source_ref": "7dcf83089a6308f247cd397f215ef46d7f7413ae",
+  "catalog_ref": "d306d0cae104963fceeab758ab5849d7e7d27124",
+  "source_ref": "b1c1d220f292073624589edb58fd501825d06e66",
   "source_reviews": {
-    "src/bioetl/interfaces/cli/commands/domains/quarantine/rendering.py": "JSON grouping for quarantine list output; preview/text helpers only; no resource acquisition.",
-    "src/bioetl/interfaces/cli/commands/domains/quarantine/support.py": "Delegates dry-run preview and list helpers to the existing admin service; no resource acquisition."
+    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_draft_review.py": "Validates supplied draft observations in memory; no external resource acquisition. Typing-only change to Mapping[str, SupplementalCsv]."
   },
   "new_resources": [],
   "new_exclusions": []
