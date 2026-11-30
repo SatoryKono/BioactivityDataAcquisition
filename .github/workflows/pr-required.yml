@@ -863,6 +863,8 @@ jobs:
 
   pr-gate-complete:
     name: pr-gate-complete
+    outputs:
+      aggregate_results: ${{ steps.validate-aggregate.outputs.aggregate_results }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: ${{ always() }}
@@ -890,6 +892,7 @@ jobs:
           uv-extras: ""
 
       - name: Validate aggregator (fail-closed)
+        id: validate-aggregate
         env:
           DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
           FAST_RESULT: ${{ needs.fast-governance.result }}
@@ -921,3 +924,34 @@ jobs:
             --expected-head-sha "${EXPECTED_HEAD_SHA}" \
             --observed-head-sha "${OBSERVED_HEAD_SHA}" \
             --run-url "${RUN_URL}"
+          printf 'aggregate_results=%s\n' "$AGGREGATE_RESULTS" >> "$GITHUB_OUTPUT"
+
+  pr-gate-evidence:
+    name: PR gate evidence (advisory)
+    if: ${{ github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [classify-changes, pr-gate-complete]
+    permissions: {}
+    steps:
+      - name: Write successful PR gate evidence
+        env:
+          DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
+          AGGREGATE_RESULTS: ${{ needs.pr-gate-complete.outputs.aggregate_results }}
+        run: |
+          set -euo pipefail
+          test -n "$DECISION_MATRIX"
+          test -n "$AGGREGATE_RESULTS"
+          mkdir -p reports/quality
+          printf '%s\n' "$DECISION_MATRIX" > reports/quality/pr-gate-decisions.json
+          printf '%s\n' "$AGGREGATE_RESULTS" > reports/quality/pr-gate-aggregate-results.json
+
+      - name: Upload successful PR gate evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-gate-evidence-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/pr-gate-decisions.json
+            reports/quality/pr-gate-aggregate-results.json
+          if-no-files-found: error
+          retention-days: 3
