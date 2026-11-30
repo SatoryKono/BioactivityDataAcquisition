@@ -2902,6 +2902,56 @@
       "schema_version": 1,
       "trust_statement": "Verified GitHub merge metadata, the reviewed source ancestor, and identical final head and squash trees for PR #13550. Publication lineage only.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "5e9ed5c3ce0920bd739a7bc67b3aaa6d8957875d"
+        },
+        "merge_commit_sha": "08b421ffebb424ef2bb3763e760d8d0c7791544a",
+        "merged": true,
+        "merged_at": "2026-11-30T02:15:35Z",
+        "number": 13512
+      },
+      "retrieved_at_utc": "2026-11-30T03:37:02Z",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13512",
+      "reviewed_source_commits": [
+        "5e317625cf365eb0a597463d5d14d96f23be1412"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified GitHub merge metadata, the reviewed source ancestor, and identical final head and squash trees for PR #13512. Publication lineage only.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "588b3bf023539b1ac8b662eb908a18a8f0ae9e56"
+        },
+        "merge_commit_sha": "fc94a27e0609abf0c6d28e4aedf806a457847b67",
+        "merged": true,
+        "merged_at": "2026-11-30T05:11:45Z",
+        "number": 13555
+      },
+      "retrieved_at_utc": "2026-11-30T05:12:38.007Z",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13555",
+      "reviewed_source_commits": [
+        "f05522f4db660a457de6aba7923c5846f825e193"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified GitHub merge metadata, the reviewed source ancestor, and identical final head and squash trees for PR #13555. Publication lineage only.",
+      "verification_mode": "live_github"
     }
   ],
   "schema_version": 1,

@@ -7,19 +7,20 @@ function New-McpEnvironmentProxyArguments {
         [int]$Port,
         [int]$ConnectionTimeoutMs,
         [int]$RequestTimeoutMs,
-        [bool]$AttachDeja
+        [bool]$AttachDeja,
+        [string]$FetchRuntime
     )
     $modulePath = Join-Path $PSScriptRoot 'shared_env_proxy.mjs'
     $powershellPath = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
     $bootstrap = @'
 import {pathToFileURL} from 'node:url';
-const [modulePath, proxyEntryPath, powershellPath, wrapperPath, port, connectMs, requestMs, attachDeja] =
+const [modulePath, proxyEntryPath, powershellPath, wrapperPath, port, connectMs, requestMs, attachDeja, fetchRuntime] =
     process.argv.slice(1);
 const {startProtectedStdioProxy} = await import(pathToFileURL(modulePath).href);
 const proxy = await startProtectedStdioProxy({
     proxyEntryPath, powershellPath, wrapperPath, port: Number(port),
     connectionTimeoutMs: Number(connectMs), requestTimeoutMs: Number(requestMs),
-    attachDeja: attachDeja === 'true',
+    attachDeja: attachDeja === 'true', fetchRuntime,
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, async () => { await proxy.close(); process.exit(0); });
@@ -31,7 +32,9 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
         ForEach-Object { '"' + $_ + '"' }
     $programArgs = @('--input-type=module', '--eval', ('"' + $eval + '"'), '--')
     $attach = $AttachDeja.ToString().ToLowerInvariant()
-    ($programArgs + $pathArgs + @($Port, $ConnectionTimeoutMs, $RequestTimeoutMs, $attach)) -join ' '
+    $options = @($Port, $ConnectionTimeoutMs, $RequestTimeoutMs, $attach)
+    if ($FetchRuntime) { $options += '"' + $FetchRuntime + '"' }
+    ($programArgs + $pathArgs + $options) -join ' '
 }
 
 function New-McpOwnerIngressArguments {

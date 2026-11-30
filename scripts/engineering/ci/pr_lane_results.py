@@ -956,6 +956,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",
     ),
+    "src/iuphar_target_class/reference_catalog.py": (
+        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/reviewed_catalog.py",
@@ -1838,6 +1842,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/quality/external_resource_inventory_pr13555_review.json",
             "configs/quality/external_resource_inventory_pr13502_review.json",
             "configs/quality/external_resource_inventory_pr13507_sync_review.json",
             "configs/quality/external_resource_inventory_cc52_source_review.json",
@@ -2310,6 +2315,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "scripts/ai/npm_runtime_contract.cjs": (NPM_RUNTIME_TEST,),
     "scripts/ai/mcp/mcp_filesystem_wrapper.sh": (NPM_RUNTIME_TEST,),
     "scripts/ai/mcp/mcp_filesystem_wrapper.ps1": (NPM_RUNTIME_TEST,),
+    "scripts/ai/mcp/mcp_deja_wrapper.ps1": (
+        "tests/unit/scripts/test_shared_deja_owner.py",
+    ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/support/uv_resolver.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),

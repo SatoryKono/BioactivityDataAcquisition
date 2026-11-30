@@ -44,6 +44,8 @@ param(
     [string]$ManagedOwnerProfile,
     # Optional signed base interpreter from an owner-controlled installation.
     [string]$ManagedPythonPath,
+    # Explicit, measured Windows Fetch environment for the protected Fetch route.
+    [string]$QualifiedFetchRuntime,
     # Host cold-start (npx + wrapper) often exceeds 12s; /ping is the success signal.
     [int]$SettleSeconds = 25,
     [int]$MaxAttempts = 2,
@@ -90,6 +92,11 @@ if ($managedOwner -and (-not $EnvironmentAuthenticated -or $PSBoundParameters.Co
 }
 if ($PSBoundParameters.ContainsKey('ManagedPythonPath') -and -not $managedOwner) {
     throw '-ManagedPythonPath requires -ManagedOwnerProfile.'
+}
+if ($PSBoundParameters.ContainsKey('QualifiedFetchRuntime') -and
+    (-not $EnvironmentAuthenticated -or $want.Count -ne 1 -or $want[0] -ne 'fetch' -or
+        $QualifiedFetchRuntime -notmatch '\A[A-Za-z]:[\\/]')) {
+    throw '-QualifiedFetchRuntime requires one environment-authenticated Fetch route and an absolute local path.'
 }
 if ($protectedLaunch) {
     if ($DryRun -or $WhatIfPreference -or $Daily -or $All -or $want.Count -ne 1 -or $BindHost -ne '127.0.0.1') {
@@ -419,6 +426,7 @@ foreach ($name in $selected) {
             ConnectionTimeoutMs = $connectionTimeoutMs
             RequestTimeoutMs = $requestTimeoutMs
             AttachDeja = ($name -eq 'deja')
+            FetchRuntime = $QualifiedFetchRuntime
         }
         $launchArgs = New-McpEnvironmentProxyArguments @environmentProxy
     } elseif ([string]$entry.launch_mode -eq 'windows_docker_streaming') {
