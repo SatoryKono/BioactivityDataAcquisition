@@ -14,6 +14,8 @@ from collections.abc import Mapping
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    target_classification_fields_for_version,
 )
 
 COMPOSITE_CLASSIFICATION_OWNER = "composite.target_classification"
@@ -96,8 +98,10 @@ __all__ = [
     "OPTIONAL_ENRICHED_FEATURES",
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
+    "TARGET_CLASSIFICATION_V33_FIELDS",
     "composite_classification_row_id",
     "composite_classification_run_id",
     "hierarchy_fields_are_equivalent",
     "hierarchy_mapping_records",
+    "target_classification_fields_for_version",
 ]

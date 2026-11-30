@@ -123,3 +123,27 @@ class LoadedIupharProfile:
     rules_version: str
     classification_schema_version: str
     matching_policy_version: str
+
+
+def validate_adapter_compatibility(
+    profile: LoadedIupharProfile, *, table_contract: str
+) -> None:
+    """Validate supported computational and physical versions without executing.
+
+    Historical profiles remain usable for shadow, qualification and replay,
+    including profiles loaded without admission. Live admission is separately
+    enforced by the profile loader and composition. Extended tuples are not
+    yet implemented and cannot be activated merely by supplying a receipt hash.
+    """
+    if table_contract not in {"3.0.0", "3.1.0", "3.2.0"}:
+        raise ValueError("unknown or unsupported target table contract")
+    versions = (
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    try:
+        acceptance_contract(1, versions)
+    except ValueError as exc:
+        raise ValueError("unsupported IUPHAR computational profile tuple") from exc
