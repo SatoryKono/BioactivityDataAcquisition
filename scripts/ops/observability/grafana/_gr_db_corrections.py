@@ -1226,8 +1226,8 @@ def _correct_overview(uid: str, panels: dict[int, dict[str, Any]]) -> None:
         if value_mapping is None:
             value_mapping = {"type": "value", "options": {}}
             mappings.append(value_mapping)
-        value_mapping.setdefault("options", {})["QUERY ERROR"] = {
-            "text": "QUERY ERROR",
+        value_mapping.setdefault("options", {})[_QUERY_ERROR] = {
+            "text": _QUERY_ERROR,
             "color": "red",
         }
         thresholds = defaults.setdefault("thresholds", {}).setdefault("steps", [])
