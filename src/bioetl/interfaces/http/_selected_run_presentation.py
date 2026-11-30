@@ -15,6 +15,7 @@ from bioetl.interfaces.http._selected_run_report_assessment import _saved_trust
 from bioetl.interfaces.http._selected_run_source_ui import (
     SOURCE_QUEUE,
     SOURCE_TIMEOUT,
+    source_ui_status,
 )
 
 _CONTROL_PLANE = "Control Plane"
@@ -136,6 +137,12 @@ def _readiness_fields(projection: Mapping[str, object]) -> dict[str, object]:
         else "Open replay checks for the assessment basis"
     )
     checks = projection.get("checks")
+    reason = ""
+    if isinstance(checks, list) and checks and isinstance(checks[0], Mapping):
+        reason = str(checks[0].get("reason", ""))
+    # F-03: card 9422 reads status_display so TIMEOUT/QUEUE are reachable;
+    # canonical verdict stays QUERY ERROR / READY / …
+    row["status_display"] = source_ui_status(str(row.get("verdict", "")), reason)
     return {
         "replay_readiness": [row],
         "replay_checks": checks if isinstance(checks, list) else [],

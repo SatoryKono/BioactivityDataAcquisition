@@ -1899,6 +1899,54 @@
                     ]
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Quarantined"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "UNKNOWN"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Excluded"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "UNKNOWN"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Deduplicated"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "UNKNOWN"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Filtered out"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "UNKNOWN"
+                  }
+                ]
               }
             ]
           },

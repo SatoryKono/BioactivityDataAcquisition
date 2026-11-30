@@ -626,7 +626,13 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
         "$exists(stage_diagnostics) ? stage_diagnostics : []"
         in donor_target["root_selector"]
     )
-    assert "QUERY ERROR" not in donor_target["root_selector"]
+    # Status-frame may classify QUERY ERROR→TIMEOUT/QUEUE; stage removal pivot
+    # must not invent QUERY ERROR (protect the per-stage null→0 contract only).
+    from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import (
+        _DQ_STAGES,
+    )
+
+    assert "QUERY ERROR" not in _DQ_STAGES
     assert "removals[outcome=" in donor_target["root_selector"]
     assert "$s.tracking = 'full' ? 0" in donor_target["root_selector"]
     incident_donor = next(
@@ -712,8 +718,27 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
     }
     assert ov_panel["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
     assert "per-stage saved funnel removals" in ov_panel["description"]
-    # render_nav_bus stamps DQ stage removals with the shared UNKNOWN empty token.
-    assert dq_panel["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
+    # DQ 9460: panel noValue diagnoses a missing donor result; null removal
+    # counters keep UNKNOWN via per-field overrides (Codex P2 / F-03).
+    assert dq_panel["fieldConfig"]["defaults"]["noValue"] == (
+        "No result · inspect source panel 9406"
+    )
+    removal_unknown = {
+        item["matcher"]["options"]: next(
+            prop["value"]
+            for prop in item["properties"]
+            if prop.get("id") == "noValue"
+        )
+        for item in dq_panel["fieldConfig"]["overrides"]
+        if item.get("matcher", {}).get("options")
+        in {"Quarantined", "Excluded", "Deduplicated", "Filtered out"}
+    }
+    assert removal_unknown == {
+        "Quarantined": "UNKNOWN",
+        "Excluded": "UNKNOWN",
+        "Deduplicated": "UNKNOWN",
+        "Filtered out": "UNKNOWN",
+    }
     assert "per-stage saved funnel removals" in dq_panel["description"]
 
     control = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))

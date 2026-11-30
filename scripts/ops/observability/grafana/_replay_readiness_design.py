@@ -117,11 +117,14 @@ def apply_replay_readiness_design(payload: dict) -> None:
         + SOURCE_FAILURE_COPY
         + " UNKNOWN means no assessed value, never READY. Open replay checks for basis."
     )
+    # Prefer status_display (F-03 TIMEOUT/QUEUE/ERROR) so QUERY ERROR→SOURCE ERROR
+    # value maps do not collapse distinct source failures. Canonical verdict stays
+    # in the frame for contracts; the card renders the presentation label.
     card["options"] = {
         "reduceOptions": {
             "values": False,
             "calcs": ["lastNotNull"],
-            "fields": "verdict",
+            "fields": "status_display",
         },
         "orientation": "horizontal",
         "textMode": "value_and_name",
@@ -133,7 +136,9 @@ def apply_replay_readiness_design(payload: dict) -> None:
     card["transformations"] = [
         {
             "id": "filterFieldsByName",
-            "options": {"include": {"names": ["verdict", "explanation"]}},
+            "options": {
+                "include": {"names": ["status_display", "verdict", "explanation"]}
+            },
         }
     ]
     colors = {
@@ -179,11 +184,15 @@ def apply_replay_readiness_design(payload: dict) -> None:
         },
         "overrides": [
             {
-                "matcher": {"id": "byName", "options": "verdict"},
+                "matcher": {"id": "byName", "options": "status_display"},
                 "properties": [
                     {"id": "displayName", "value": "${__data.fields.explanation}"}
                 ],
-            }
+            },
+            {
+                "matcher": {"id": "byName", "options": "verdict"},
+                "properties": [{"id": "custom.hidden", "value": True}],
+            },
         ],
     }
     card["links"] = [

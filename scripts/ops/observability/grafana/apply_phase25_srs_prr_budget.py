@@ -852,6 +852,37 @@ _LEGACY_STATUS_OVERRIDE_REMAP = {
 }
 _DEAD_STATUS_OVERRIDE_NAMES = frozenset({"Rules", "Evidence", "Result", "Status"})
 
+_REMOVAL_COUNTER_DISPLAY_NAMES = (
+    "Quarantined",
+    "Excluded",
+    "Deduplicated",
+    "Filtered out",
+)
+
+
+def _stamp_removal_counter_unknown(panel: dict[str, Any]) -> None:
+    """Keep UNKNOWN for null removal counters; panel noValue diagnoses no result."""
+    field_config = panel.setdefault("fieldConfig", {})
+    overrides = field_config.setdefault("overrides", [])
+    for name in _REMOVAL_COUNTER_DISPLAY_NAMES:
+        existing = next(
+            (
+                item
+                for item in overrides
+                if item.get("matcher") == {"id": "byName", "options": name}
+            ),
+            None,
+        )
+        if existing is None:
+            existing = {
+                "matcher": {"id": "byName", "options": name},
+                "properties": [],
+            }
+            overrides.append(existing)
+        props = existing.setdefault("properties", [])
+        props[:] = [prop for prop in props if prop.get("id") != "noValue"]
+        props.append({"id": "noValue", "value": "UNKNOWN"})
+
 
 def _status_donor_transforms() -> list[dict[str, Any]]:
     """Shared Review Selected Run Status organize chain (DQ + Incident donors).
@@ -1273,6 +1304,8 @@ def apply_dq(data: dict[str, Any]) -> None:
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)
     stages["targets"] = [_dash_target(9406)]
+    # Panel-level noValue diagnoses a missing donor result; removal counters that
+    # legitimately return null (incomplete tracking) keep UNKNOWN via overrides.
     stages.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
         "No result · inspect source panel 9406"
     )
@@ -1324,6 +1357,7 @@ def apply_dq(data: dict[str, Any]) -> None:
             },
         },
     ]
+    _stamp_removal_counter_unknown(stages)
 
     domains = _by_id(data, 9451)
     domains["datasource"] = dict(DASH_DS)

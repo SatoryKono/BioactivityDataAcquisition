@@ -2807,8 +2807,14 @@ def apply_to_dashboard(
         )
     if current_uid == "bioetl-control-plane-v1":
         from scripts.ops.observability.grafana._replay_layout import apply_replay_layout
+        from scripts.ops.observability.grafana._replay_readiness_design import (
+            apply_replay_readiness_design,
+        )
 
+        # Layout runs after the earlier design pass; re-apply design so 9422
+        # keeps status_display (TIMEOUT/QUEUE) instead of collapsing to verdict.
         apply_replay_layout(payload)
+        apply_replay_readiness_design(payload)
     from scripts.ops.observability.grafana._provider_evidence_columns import (
         apply_dq_accounting_layout,
     )
