@@ -1717,6 +1717,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
+    ".github/workflows/dashboard-adaptive-profile.yml": (
+        "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_CONTRACT_TEST,
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+    ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import html
 import hashlib
+import os
 
 import yaml
 import json
@@ -84,18 +85,35 @@ FILE_BY_UID = {
 _NAV_HIDDEN_UIDS: frozenset[str] = frozenset()
 
 
-def generate_adaptive_profile(*, check: bool = False) -> int:
-    """Project the optional profile behind the existing navigation renderer."""
+def _lf_normalized_sha256(path: Path) -> str:
+    """SHA-256 of file bytes after CRLF/CR → LF normalisation (F-01)."""
+    payload = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write UTF-8 text via temp → os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+_ADAPTIVE_PROFILE_FIELDS = ("canonical_sha256", "module_sha256", "plugin_version")
+
+
+def build_adaptive_profile_outputs(root: Path) -> dict[Path, str]:
+    """Derive adaptive JSON, provisioning, and provenance profile from natives."""
     from scripts.ops.observability.grafana._audit_presentation import (
         project_adaptive_dashboard,
     )
 
     outputs: dict[Path, str] = {}
-    hashes = {}
-    for path in sorted((ROOT / _NATIVE_DASHBOARD_PATH).glob("*.json")):
+    hashes: dict[str, str] = {}
+    for path in sorted((root / _NATIVE_DASHBOARD_PATH).glob("*.json")):
         raw = path.read_text(encoding="utf-8")
-        hashes[path.name] = hashlib.sha256(raw.encode()).hexdigest()
-        outputs[ROOT / "grafana/dashboards-adaptive" / path.name] = (
+        hashes[path.name] = _lf_normalized_sha256(path)
+        outputs[root / "grafana/dashboards-adaptive" / path.name] = (
             json.dumps(
                 project_adaptive_dashboard(json.loads(raw)),
                 ensure_ascii=False,
@@ -104,26 +122,28 @@ def generate_adaptive_profile(*, check: bool = False) -> int:
             + "\n"
         )
     provider = yaml.safe_load(
-        (ROOT / "grafana/provisioning/dashboards/bioetl.yaml").read_text()
+        (root / "grafana/provisioning/dashboards/bioetl.yaml").read_text(
+            encoding="utf-8"
+        )
     )
     for item in provider["providers"]:
         item["options"]["path"] = item["options"]["path"].replace(
             "/var/lib/grafana/dashboards/", "/var/lib/grafana/dashboards-adaptive/"
         )
-    outputs[ROOT / "grafana/provisioning/dashboards-adaptive/bioetl.yaml"] = (
+    outputs[root / "grafana/provisioning/dashboards-adaptive/bioetl.yaml"] = (
         yaml.safe_dump(provider, sort_keys=False)
     )
-    bundle = ROOT / "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
-    outputs[ROOT / "grafana/dashboards-adaptive/profile.json"] = (
+    bundle = root / "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
+    outputs[root / "grafana/dashboards-adaptive/profile.json"] = (
         json.dumps(
             {
                 "profile": "adaptive-table-v1",
                 "selection": "explicit_local_only",
                 "native_fallback": _NATIVE_DASHBOARD_PATH,
                 "canonical_sha256": hashes,
-                "plugin_version": json.loads((bundle / "plugin.json").read_text())[
-                    "info"
-                ]["version"],
+                "plugin_version": json.loads(
+                    (bundle / "plugin.json").read_text(encoding="utf-8")
+                )["info"]["version"],
                 "module_sha256": hashlib.sha256(
                     (bundle / "module.js").read_bytes()
                 ).hexdigest(),
@@ -132,22 +152,56 @@ def generate_adaptive_profile(*, check: bool = False) -> int:
         )
         + "\n"
     )
-    drift = []
+    return outputs
+
+
+def collect_adaptive_profile_drift(
+    outputs: dict[Path, str], *, root: Path
+) -> list[str]:
+    """Return distinct drift tokens; profile provenance fields are separate."""
+    profile_path = (root / "grafana/dashboards-adaptive/profile.json").resolve()
+    drift: list[str] = []
     for path, content in outputs.items():
-        if check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != content:
-                drift.append(str(path.relative_to(ROOT)))
+        rel = str(path.relative_to(root))
+        if not path.is_file():
+            drift.append(f"missing:{rel}")
+            continue
+        existing = path.read_text(encoding="utf-8")
+        if existing == content:
+            continue
+        if path.resolve() == profile_path:
+            expected = json.loads(content)
+            try:
+                actual = json.loads(existing)
+            except json.JSONDecodeError:
+                drift.append(f"content:{rel}")
+                continue
+            field_hit = False
+            for field in _ADAPTIVE_PROFILE_FIELDS:
+                if actual.get(field) != expected.get(field):
+                    drift.append(f"{field}:{rel}")
+                    field_hit = True
+            if not field_hit:
+                drift.append(f"content:{rel}")
         else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-    if drift:
-        print("Adaptive profile drift: " + ", ".join(drift))
-        return 1
-    print(
-        "Adaptive profile current"
-        if check
-        else "Generated explicit adaptive profile; native fallbacks unchanged"
-    )
+            drift.append(f"content:{rel}")
+    return drift
+
+
+def generate_adaptive_profile(*, check: bool = False, root: Path | None = None) -> int:
+    """Project the optional profile behind the existing navigation renderer."""
+    base = root if root is not None else ROOT
+    outputs = build_adaptive_profile_outputs(base)
+    if check:
+        drift = collect_adaptive_profile_drift(outputs, root=base)
+        if drift:
+            print("Adaptive profile drift: " + ", ".join(drift))
+            return 1
+        print("Adaptive profile current")
+        return 0
+    for path, content in outputs.items():
+        _atomic_write_text(path, content)
+    print("Generated explicit adaptive profile; native fallbacks unchanged")
     return 0
 
 
