@@ -447,13 +447,22 @@ def test_shadow_compare_routes_entity_configs(path: str) -> None:
 
 def test_shadow_compare_routes_proof_evidence_contract() -> None:
     repo_root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare(
-        ["docs/04-reference/contracts/proof-or-stop-evidence.md"], repo_root=repo_root
-    )
-    assert "tests/architecture/test_proof_or_stop_contract.py" in report["selected"]
-    assert (
-        "tests/unit/scripts/engineering/qa/test_proof_or_stop.py" in report["selected"]
-    )
+    for path in (
+        "docs/04-reference/contracts/proof-or-stop-evidence.md",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/plan.json",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/verification.json",
+        "reports/quality/proof-or-stop/rf005-13498/acceptance.json",
+    ):
+        report = build_shadow_compare([path], repo_root=repo_root)
+        selected = report["selected"]
+        assert "tests/architecture/test_proof_or_stop_contract.py" in selected, path
+        assert "tests/unit/scripts/engineering/qa/test_proof_or_stop.py" in selected, (
+            path
+        )
+        assert (
+            "tests/architecture/test_documentation_cleanup_inventory.py" in selected
+        ), path
 
 
 def test_shadow_compare_routes_run_report_contracts_and_docs() -> None:

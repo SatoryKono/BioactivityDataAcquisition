@@ -1,0 +1,261 @@
+{
+  "clients": {
+    "codex": {
+      "discovery": "pass",
+      "reads": 1,
+      "scope": "isolated native session, no model turns"
+    },
+    "cursor": {
+      "direct_catalog": "pass",
+      "reads": 1,
+      "scope": "approved filtered ACP Ask through same filesystem owner"
+    },
+    "filesystem_current_catalog": "pass",
+    "read_target": "first line of public README.md",
+    "source": "RF-003 accepted client evidence, unchanged projections",
+    "vscode": {
+      "discovery": "pass",
+      "reads": 1,
+      "scope": "isolated session using deployed project projection",
+      "version": "1.141.2"
+    }
+  },
+  "issue": 13498,
+  "limitations": [
+    "Native Context7 and AST-Grep protocol evidence is from RF-002. Their current listener identities were checked without triggering either route.",
+    "The client reading evidence is from RF-003. Current protected transport was checked independently and the three deployed projection digests still match.",
+    "The RF-004 file-backed MCP graph was empty and stayed unprovisioned. Retrieval evidence comes from the existing RF-004 catalog, full RAG and timeline artifacts."
+  ],
+  "local_transport": {
+    "boot_utc": "2026-11-30T13:48:23.5000000Z",
+    "fetch_runtime": {
+      "bootstrap": "pass",
+      "file_count": 2028,
+      "files_sha256": "23d91e2975dbd0b26b9c79439bdbf6e32f5e95e6e42848d6495ed05463c1c362",
+      "profile": "win32-x86_64"
+    },
+    "legacy_unauthenticated_diagnostics": [
+      {
+        "http_status": 401,
+        "ping_ok": false,
+        "port": 8813
+      },
+      {
+        "http_status": 200,
+        "ping_ok": true,
+        "port": 8814
+      },
+      {
+        "http_status": 401,
+        "ping_ok": false,
+        "port": 8815
+      },
+      {
+        "http_status": 401,
+        "ping_ok": false,
+        "port": 8816
+      },
+      {
+        "http_status": 401,
+        "ping_ok": false,
+        "port": 8820
+      },
+      {
+        "http_status": 200,
+        "ping_ok": true,
+        "port": 8821
+      },
+      {
+        "http_status": 200,
+        "ping_ok": true,
+        "port": 8827
+      },
+      {
+        "http_status": 401,
+        "ping_ok": false,
+        "port": 8828
+      }
+    ],
+    "legacy_unauthenticated_health_sha256": "e1c77b961b347b0e71b1283fa9ecf1e0d2b9ad83881ca23e98b902a496c94cb0",
+    "owners": [
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 12,
+        "pid": 41776,
+        "port": 8813,
+        "route": "adr-analysis",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:11:08.7163155Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 5,
+        "pid": 31564,
+        "port": 8814,
+        "route": "deja",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:11:24.5977710Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": null,
+        "pid": 26724,
+        "port": 8815,
+        "route": "context7",
+        "scope": "listener_and_process_identity_current_protocol_from_rf002",
+        "start_time_utc": "2026-11-30T14:59:14.6935447Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": null,
+        "pid": 19540,
+        "port": 8816,
+        "route": "ast-grep",
+        "scope": "listener_and_process_identity_current_protocol_from_rf002",
+        "start_time_utc": "2026-11-30T14:34:49.4733112Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 35,
+        "pid": 42792,
+        "port": 8820,
+        "route": "github",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:11:31.6524248Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 1,
+        "pid": 31908,
+        "port": 8821,
+        "route": "fetch",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:14:17.4187604Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 10,
+        "pid": 42740,
+        "port": 8827,
+        "route": "filesystem",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:12:04.7893968Z",
+        "status": "pass"
+      },
+      {
+        "address": "127.0.0.1",
+        "catalog_count": 3,
+        "pid": 34444,
+        "port": 8828,
+        "route": "code-analyzer",
+        "scope": "owner_verified_initialize_and_tools_list",
+        "start_time_utc": "2026-11-30T16:12:11.6947837Z",
+        "status": "pass"
+      }
+    ],
+    "protected_key_handoff": "existing DPAPI CurrentUser credential, process environment",
+    "startup_mode": "manual",
+    "status": "pass"
+  },
+  "memory_mcp": {
+    "commit": "09211cd26befa9c96bc5556a25cb6ac9bfb4c24f",
+    "control_run_id": "2362c281-0605-558e-99e1-161fd0bd18a2",
+    "graph_file_after": "absent",
+    "graph_file_before": "absent",
+    "initialize": "pass",
+    "limit": 1,
+    "offset": 0,
+    "read_graph": "pass",
+    "scope": "raw Memory MCP stdio, snapshot's unprovisioned graph",
+    "status": "pass",
+    "tools_list": "pass",
+    "totals": {
+      "entities": 0,
+      "relations": 0
+    },
+    "verified_at": "2026-11-30T13:25:36.053542+00:00"
+  },
+  "parity": {
+    "doctor_static": "pass",
+    "portable": "pass",
+    "project_config_sha256": {
+      ".codex/settings.json": "c0632d837eee6e6f8dcc9b6390af3890db74b10259a2dc550f2528d3216ebf09",
+      ".cursor/mcp.json": "076f100b470e91aafd3785d0f076ac2d4d49dc60b9cb6db4256f3d1b50ac60c3",
+      ".vscode/mcp.json": "850c984f62378c227cf3a1063adcc662f2eec943712a30ce29969d669f04b42a"
+    },
+    "qodo_project_route": "disabled",
+    "stable_shared": "pass"
+  },
+  "proof_or_stop": {
+    "archived_run": "ai-runtime-46427947647-1",
+    "bundle": "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+    "bundle_digest": "41dd435d2cf26b1cc407f900f5654c08328a7d46c054e5d9e2680cc99c801b65",
+    "evidence_commit": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+    "first_attempt": {
+      "failed": [
+        "governance",
+        "tests"
+      ],
+      "outcome": "STOP",
+      "run": "ai-runtime-46423746913-1"
+    },
+    "github_archive_sha256": "adeb3ed739858efed17e2241d96a8c567cdcfc4df0b4094cdc40c7bd14e29cc4",
+    "github_artifact_id": 15384175680,
+    "head_scope": "Archived ADMIT is bound to evidence_commit. Final pull-request source has its own GitHub Actions run.",
+    "receipts": {
+      "debt": "pass",
+      "docs_runtime": "pass",
+      "governance": "pass",
+      "tests": "pass"
+    },
+    "status": "ADMIT",
+    "trust_tier": "ci"
+  },
+  "ref": {
+    "after_reboot_windows": {
+      "characters": 508,
+      "phase": "ref_read_url",
+      "status": "pass",
+      "transport": "configured Windows HTTPS route",
+      "url": "https://docs.python.org/3.13/library/pathlib.html#pathlib.Path.read_text",
+      "verified_at_utc": "2026-11-30T16:12:10.686333+00:00"
+    },
+    "before_reboot": "two initialize timeouts",
+    "current_codex_connector": {
+      "chars": 508,
+      "read": "ref_read_url",
+      "search": "ref_search_documentation",
+      "source_verified": true,
+      "status": "pass",
+      "tool": "current Codex Ref connector",
+      "url": "https://docs.python.org/3.13/library/pathlib.html#pathlib.Path.read_text",
+      "verified_utc": "2026-11-30T16:06:39.149Z"
+    },
+    "status": "pass"
+  },
+  "retrieval": {
+    "checks": {
+      "catalog": 2,
+      "rag": 10,
+      "timeline": 10
+    },
+    "control_run_id": "2362c281-0605-558e-99e1-161fd0bd18a2",
+    "control_timeline_events": 9,
+    "rf004_receipt": "docs/05-operations/runbooks/evidence/rf004-13497.json",
+    "snapshot_head": "09211cd26befa9c96bc5556a25cb6ac9bfb4c24f",
+    "source_sha256": {
+      "rag_catalog": "252136a8b33f0e2be2b6d5ceecc72b8519d28d714eae5068629cab3049dbf12a",
+      "rag_chunks": "22be8fce4003c3e27d389dea29ae0266e51752ce2aaf0c9066f1da424f365ed4",
+      "timeline": "d65561a2c92c03b8c6fd58e20f69f8bc052b2f38e1eb90eb1204140c39f9801a"
+    }
+  },
+  "schema_version": 1,
+  "source_commit": "3903ed2000dcc2f6ea99c660c1a545cf16cf3601",
+  "verified_at_utc": "2026-11-30T16:15:32.5793476Z"
+}
