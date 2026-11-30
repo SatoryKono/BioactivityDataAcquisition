@@ -108,9 +108,11 @@ def _target_config(mode="off"):
                     "mode": mode,
                     "table_contract": None,
                     "snapshot_manifest": "not-admitted.json"
-                    if mode == "enrich"
+                    if mode in {"enrich", "shadow"}
                     else None,
-                    "snapshot_manifest_sha256": "a" * 64 if mode == "enrich" else None,
+                    "snapshot_manifest_sha256": "a" * 64
+                    if mode in {"enrich", "shadow"}
+                    else None,
                 }
             )
         }
@@ -419,13 +421,14 @@ def test_fk_reference_read_and_closed_cohort_verification_are_legal(physical_tar
     assert _physical_hashes(physical_target) == before
 
 
+@pytest.mark.parametrize("physical_target", ["V31", "V33"], indirect=True)
 def test_transform_only_writer_cannot_bypass_profile_compatibility(physical_target):
     config = WorkflowConfig("mutate", steps=(_fk(closed=False),))
     before = _physical_hashes(physical_target)
     with pytest.raises(ValueError, match="rollback"):
         validate_workflow_target_mutations(
             config,
-            _target_config(),
+            _target_config("shadow"),
             physical_target,
             build_workflow_mutation_plan(config),
             load_pipeline_config,
