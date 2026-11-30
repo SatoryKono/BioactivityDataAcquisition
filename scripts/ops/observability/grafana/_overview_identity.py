@@ -703,12 +703,25 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
+    from scripts.ops.observability.grafana._overview_global_alerts import (
+        OVERVIEW_ALERT_SUBTITLE_ID,
+    )
+
+    # F-05: subtitle band (id=1001) sits under the nav bus; reclaim one row from
+    # the identity/domain tables so first-window max(y+h) stays ≤18.
+    if OVERVIEW_ALERT_SUBTITLE_ID in panels:
+        panels[OVERVIEW_ALERT_SUBTITLE_ID]["gridPos"].update(
+            x=0, y=2, w=24, h=1
+        )
+        card_y, mid_y, table_y, table_h = 3, 6, 11, 7
+    else:
+        card_y, mid_y, table_y, table_h = 2, 5, 10, 8
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=2, w=5, h=3)
-    panels[9603]["gridPos"].update(x=0, y=5, w=10, h=5)
-    panels[9300]["gridPos"].update(x=0, y=10, w=10, h=8)
-    panels[99]["gridPos"].update(x=10, y=5, w=14, h=5)
-    panels[9002]["gridPos"].update(x=10, y=10, w=14, h=8)
+        panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
+    panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=5)
+    panels[9300]["gridPos"].update(x=0, y=table_y, w=10, h=table_h)
+    panels[99]["gridPos"].update(x=10, y=mid_y, w=14, h=5)
+    panels[9002]["gridPos"].update(x=10, y=table_y, w=14, h=table_h)
 
 
 def apply_overview_evidence_clocks(payload, panels):
@@ -720,9 +733,13 @@ def apply_overview_evidence_clocks(payload, panels):
     place_overview_evidence(panels)
     _provider_card(panels)
     health = build_fleet_alert_card()
+    age = _ingestion_age_card()
+    card_y = int(panels[9604]["gridPos"]["y"]) if 9604 in panels else 2
+    health["gridPos"]["y"] = card_y
+    age["gridPos"]["y"] = card_y
     payload["panels"] = [
         p for p in payload["panels"] if p["id"] not in {9605, 9606}
-    ] + [health, _ingestion_age_card()]
+    ] + [health, age]
     alerts = panels[2005]
     alerts["targets"][0]["expr"] = "bioetl_incident_global_alerts"
     preserve_evidence_rows(alerts)

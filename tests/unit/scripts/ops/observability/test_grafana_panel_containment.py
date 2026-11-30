@@ -48,6 +48,34 @@ def _node_eval(program: str) -> str:
     return result.stdout.strip()
 
 
+def test_probe_ellipsis_flags_scroll_and_ellipsis_truncation() -> None:
+    output = _node_eval(r"""
+const {probeEllipsis} = require(process.argv[1]);
+global.getComputedStyle = (el) => el.style;
+const ok = probeEllipsis({
+  scrollWidth: 100, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'clip', overflowX: 'visible'},
+});
+const scroll = probeEllipsis({
+  scrollWidth: 140, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'clip', overflowX: 'visible'},
+});
+const ellipsis = probeEllipsis({
+  scrollWidth: 140, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'ellipsis', overflowX: 'hidden'},
+});
+const missing = probeEllipsis(null);
+console.log(JSON.stringify({ok, scroll, ellipsis, missing}));
+""")
+    result = json.loads(output)
+    assert result["ok"]["truncated"] is False
+    assert result["scroll"]["truncated"] is True
+    assert result["scroll"]["reason"] == "scrollWidth"
+    assert result["ellipsis"]["truncated"] is True
+    assert result["ellipsis"]["reason"] == "text-overflow-ellipsis"
+    assert result["missing"]["truncated"] is True
+
+
 def test_navigation_matches_canonical_links_and_retains_focus_and_geometry_guards() -> (
     None
 ):

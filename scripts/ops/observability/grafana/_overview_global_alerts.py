@@ -18,6 +18,19 @@ _INCIDENT_URL = build_handoff_url(
     extras={"viewPanel": "22005"},
 )
 
+# First-window subtitle band (F-05): kept out of nav bus id=1000 so chips stay
+# inside h=2 without vertical overflow; geometry owned by place_overview_evidence.
+OVERVIEW_ALERT_SUBTITLE_ID = 1001
+OVERVIEW_ALERT_SUBTITLE_TEXT = (
+    "Saved run outcome and current pipeline health are separate; "
+    "review global alerts below."
+)
+OVERVIEW_ALERT_SUBTITLE_HTML = (
+    f'<div class="bioetl-nav-subtitle" style="font-size:16px;line-height:18px;'
+    f'overflow-wrap:anywhere;white-space:normal;max-width:96ch">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
+)
+
 
 def _apply_overview_alert_handoff(panel: dict[str, Any]) -> None:
     """Use the dashboard handoff; the Incident donor retains runbook actions."""
@@ -54,6 +67,49 @@ def _reserve_alert_band(panels: list[dict[str, Any]], bottom: int) -> None:
         lower.extend(panel.get("panels", []))
 
 
+def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
+    """Keep the fleet/saved-run note on its own first-window text surface."""
+    navigation = next(panel for panel in panels if panel["id"] == 1000)
+    content = str(navigation.get("options", {}).get("content", ""))
+    # Strip legacy in-bus subtitle so nav containment stays chip-only (F-05).
+    for stale in (
+        OVERVIEW_ALERT_SUBTITLE_HTML,
+        f'<div style="font-size:16px;line-height:18px">{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>',
+    ):
+        content = content.replace(stale, "")
+    navigation["options"]["content"] = content
+    subtitle = next(
+        (panel for panel in panels if panel.get("id") == OVERVIEW_ALERT_SUBTITLE_ID),
+        None,
+    )
+    if subtitle is None:
+        subtitle = {
+            "id": OVERVIEW_ALERT_SUBTITLE_ID,
+            "type": "text",
+            "title": "",
+            "gridPos": {"x": 0, "y": 2, "w": 24, "h": 1},
+            "transparent": True,
+            "description": (
+                "Reminds operators that saved-run verdicts and fleet alert "
+                "urgency are independent evidence surfaces."
+            ),
+            "options": {
+                "mode": "html",
+                "content": OVERVIEW_ALERT_SUBTITLE_HTML,
+            },
+        }
+        panels.append(subtitle)
+    else:
+        subtitle["type"] = "text"
+        subtitle["title"] = ""
+        subtitle["transparent"] = True
+        subtitle.setdefault("options", {})
+        subtitle["options"]["mode"] = "html"
+        subtitle["options"]["content"] = OVERVIEW_ALERT_SUBTITLE_HTML
+        subtitle.setdefault("gridPos", {"x": 0, "y": 2, "w": 24, "h": 1})
+        subtitle["gridPos"].update(x=0, w=24, h=1)
+
+
 def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> None:
     """Embed one complete global alert list after selected-run layout builders.
 
@@ -65,11 +121,12 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     donors = {panel["id"]: panel for panel in incident["panels"]}
     summary = deepcopy(donors[2005])
     panels = overview["panels"]
-    navigation = next(panel for panel in panels if panel["id"] == 1000)
-    note = '<div style="font-size:16px;line-height:18px">Saved run outcome and current pipeline health are separate; review global alerts below.</div>'
-    if note not in navigation["options"]["content"]:
-        navigation["options"]["content"] += note
-    panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
+    _ensure_alert_subtitle(panels)
+    panels[:] = [
+        panel
+        for panel in panels
+        if panel["id"] not in {2005, 32005}
+    ]
     summary["gridPos"] = {"x": 0, "y": 18, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
     # Reuse its samples instead of recomputing the long expression on first load.

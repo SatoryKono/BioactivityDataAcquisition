@@ -324,7 +324,8 @@ def test_rf003_navigation_is_theme_safe_ordered_and_wrapping() -> None:
             if t == "div" and a.get("class") == "bioetl-nav"
         ]
         assert len(containers) == 1
-        assert "flex-wrap:nowrap" in containers[0]["style"]
+        assert "flex-wrap:wrap" in containers[0]["style"]
+        assert "flex-wrap:nowrap" not in containers[0]["style"]
         anchors = [a for t, a in parser.elements if t == "a"]
         assert len(anchors) == 4
         current = [

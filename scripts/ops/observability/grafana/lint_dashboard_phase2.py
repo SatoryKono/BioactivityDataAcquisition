@@ -3,7 +3,7 @@
 
 Checks (phase-2 profile only — not the full phase-4 set):
 - viewPanel targets resolve to an existing panel id on the destination board
-- navigation bus: five chips, width 19.5%, current chip is <span.bioetl-nav-current>
+- navigation bus: five chips, flex:1 1 9.5rem + wrap, current chip is <span.bioetl-nav-current>
 - indexByName values are unique within each organize transform
 - text/stat threshold base step is not green (#73BF69 / green)
 - link titles that name a dashboard destination match the URL uid when detectable
@@ -139,7 +139,7 @@ _NAV_DESTINATIONS = {
     "4. Data Quality": "bioetl-dq-v2",
     "5. Incident Workspace": "bioetl-incident-v1",
 }
-_NAV_CHIP_WIDTH_RE = re.compile(r"(?:^|;)\s*width:19\.5%\s*(?:;|$)")
+_NAV_CHIP_FLEX_RE = re.compile(r"(?:^|;)\s*flex:1 1 9\.5rem\s*(?:;|$)")
 _NAV_ELEMENT_RE = re.compile(
     r"<(a|span)\b([^>]*)>(.*?)</\1>",
     flags=re.IGNORECASE | re.DOTALL,
@@ -172,12 +172,18 @@ def _nav_chip_width_findings(
         )
     for _, attrs, label in chips:
         style = re.search(r'\bstyle="([^"]*)"', attrs)
-        if style is None or not _NAV_CHIP_WIDTH_RE.search(style.group(1)):
+        if style is None or not _NAV_CHIP_FLEX_RE.search(style.group(1)):
             findings.append(
-                f"{path_name}: panel 1000 chip {label!r} must use width 19.5%"
+                f"{path_name}: panel 1000 chip {label!r} must use flex:1 1 9.5rem"
             )
-    if "16.5%" in content:
-        findings.append(f"{path_name}: panel 1000 still uses legacy 16.5% chip width")
+    if "flex-wrap:wrap" not in content:
+        findings.append(f"{path_name}: panel 1000 must use flex-wrap:wrap")
+    if "flex-wrap:nowrap" in content:
+        findings.append(f"{path_name}: panel 1000 must not use flex-wrap:nowrap")
+    if "width:19.5%" in content or "16.5%" in content:
+        findings.append(
+            f"{path_name}: panel 1000 still uses legacy fixed chip width"
+        )
     return findings
 
 

@@ -1853,6 +1853,56 @@ async function collectPanelContainment(page, dashboard) {
   });
 }
 
+function probeEllipsis(element, {tolerance = 2} = {}) {
+  if (!element) {
+    return {
+      truncated: true,
+      reason: "missing-element",
+      textOverflow: null,
+      scrollWidth: null,
+      clientWidth: null,
+      scrollHeight: null,
+      clientHeight: null,
+    };
+  }
+  const style = getComputedStyle(element);
+  const textOverflow = (style.textOverflow || "").toLowerCase();
+  const overflowX = (style.overflowX || "").toLowerCase();
+  const scrollWidth = element.scrollWidth;
+  const clientWidth = element.clientWidth;
+  const scrollHeight = element.scrollHeight;
+  const clientHeight = element.clientHeight;
+  const horizontalOverflow =
+    Number.isFinite(scrollWidth) &&
+    Number.isFinite(clientWidth) &&
+    scrollWidth > clientWidth + tolerance;
+  const verticalOverflow =
+    Number.isFinite(scrollHeight) &&
+    Number.isFinite(clientHeight) &&
+    scrollHeight > clientHeight + tolerance;
+  const ellipsisStyle =
+    textOverflow.includes("ellipsis") &&
+    (horizontalOverflow || overflowX === "hidden" || overflowX === "clip");
+  return {
+    truncated: Boolean(ellipsisStyle || horizontalOverflow),
+    reason: ellipsisStyle
+      ? "text-overflow-ellipsis"
+      : horizontalOverflow
+        ? "scrollWidth"
+        : verticalOverflow
+          ? "scrollHeight"
+          : null,
+    textOverflow,
+    overflowX,
+    scrollWidth,
+    clientWidth,
+    scrollHeight,
+    clientHeight,
+    horizontalOverflow,
+    verticalOverflow,
+  };
+}
+
 function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkCount} = {}) {
     const panel =
       document.querySelector('[data-panelid="1000"]') ||
@@ -1894,6 +1944,7 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
     const navRect = nav?.getBoundingClientRect() || null;
     const linkRects = links.map((link) => link.getBoundingClientRect());
     const tolerance = 1;
+    const containmentTolerance = 2;
     const rectInside = (inner, outer) =>
       Boolean(
         inner &&
@@ -1903,12 +1954,36 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
           inner.top >= outer.top - tolerance &&
           inner.bottom <= outer.bottom + tolerance,
       );
-    const linkTextFits = links.every(link => link.scrollWidth <= link.clientWidth + tolerance && link.scrollHeight <= link.clientHeight + tolerance);
+    const linkEllipsis = links.map((link) => probeEllipsis(link, {tolerance: containmentTolerance}));
+    const linkTextFits = linkEllipsis.every((probe) => !probe.truncated && !probe.verticalOverflow);
     const linksInsidePanel = linkRects.every((rect) =>
       rectInside(rect, panelRect),
     );
     const contentInsidePanel =
       rectInside(navRect, panelRect);
+    const busProbe = probeEllipsis(panel, {tolerance: containmentTolerance});
+    const busFits =
+      Boolean(panel) &&
+      !busProbe.verticalOverflow &&
+      !busProbe.horizontalOverflow;
+    const subtitle =
+      document.querySelector('[data-panelid="1001"] .bioetl-nav-subtitle') ||
+      document.querySelector('[data-viz-panel-key="panel-1001"] .bioetl-nav-subtitle') ||
+      document.querySelector('.bioetl-nav-subtitle');
+    const subtitleProbe = subtitle
+      ? probeEllipsis(subtitle, {tolerance: containmentTolerance})
+      : null;
+    const subtitleRect = subtitle?.getBoundingClientRect() || null;
+    const subtitleVisible = Boolean(
+      subtitle &&
+        subtitleRect &&
+        subtitleRect.width > 0 &&
+        subtitleRect.height > 0 &&
+        (subtitle.textContent || "").trim().length > 0 &&
+        subtitleProbe &&
+        !subtitleProbe.truncated &&
+        !subtitleProbe.verticalOverflow,
+    );
     const focusTarget = nav?.querySelector('a.bioetl-nav-link[href*="/d/"]') || null;
     focusTarget?.focus();
     const focusStyle = focusTarget ? getComputedStyle(focusTarget) : null;
@@ -1949,6 +2024,12 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
       contentInsidePanel,
       linksInsidePanel,
       linkTextFits,
+      busFits,
+      busProbe,
+      linkEllipsis,
+      subtitleFound: Boolean(subtitle),
+      subtitleVisible: subtitle ? subtitleVisible : true,
+      subtitleProbe,
       focusTargetFound: Boolean(focusTarget),
       focusInsideNavigation: Boolean(focusTarget?.closest(".bioetl-nav")),
       focusIndicatorVisible,
@@ -1971,6 +2052,8 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
         evidence.contentInsidePanel &&
         evidence.linksInsidePanel &&
         evidence.linkTextFits &&
+        evidence.busFits &&
+        evidence.subtitleVisible &&
         evidence.focusTargetFound &&
         evidence.focusInsideNavigation &&
         evidence.focusIndicatorVisible
@@ -2884,6 +2967,7 @@ module.exports = {
   mergeTerminalObservations,
   mergeTypographyObservations,
   layoutFitMeasurementsFromDom,
+  probeEllipsis,
   navigationValidationFromDom,
   collectNavigationValidation,
   graphicsMeasurementsFromDom,
