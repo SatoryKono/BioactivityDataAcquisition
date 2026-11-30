@@ -712,10 +712,8 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
     }
     assert ov_panel["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
     assert "per-stage saved funnel removals" in ov_panel["description"]
-    assert (
-        dq_panel["fieldConfig"]["defaults"]["noValue"]
-        == "No result · inspect source panel 9406"
-    )
+    # render_nav_bus stamps DQ stage removals with the shared UNKNOWN empty token.
+    assert dq_panel["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
     assert "per-stage saved funnel removals" in dq_panel["description"]
 
     control = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
@@ -778,7 +776,7 @@ def test_dq_renderer_copy_matches_shipped() -> None:
         f"{_DQ_DOMAINS_DESCRIPTION} {HTTP_EVIDENCE_STATES}"
     )
     assert (
-        "inspect Review Selected Run Status (panel 9406)" in panels[9451]["description"]
+        "Backend failure indicates an unavailable source" in panels[9451]["description"]
     )
     # Phase 2.5 / §2.4: DQ identity is a handoff to Overview 9300.
     assert panels[9452]["type"] == "text"

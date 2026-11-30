@@ -1318,30 +1318,17 @@ def apply_dq(data: dict[str, Any]) -> None:
                         "?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
                     ),
                     "url_options": {"method": "GET", "data": ""},
-                    "uql": (
-                        'parse-json | jsonata "'
-                        "($f := $exists(quality_evidence.funnel) ? "
-                        "quality_evidence.funnel : []; "
-                        "$map(['01 bronze_records','02 silver_valid_records',"
-                        "'03 silver_filtered_out_records',"
-                        "'04 silver_quarantined_records',"
-                        "'06 silver_deduplicated_records',"
-                        "'07 gold_written_records',"
-                        "'08 gold_excluded_by_contract_records',"
-                        "'09 gold_quarantined_records',"
-                        "'11 gold_deduplicated_records'], function($p) { "
-                        "($layerName := $contains($p, 'bronze') ? 'bronze' : "
-                        "($contains($p, 'silver') ? 'silver' : 'gold'); "
-                        "{'parameter': $p, "
-                        "'count in': $f[stage_id = $layerName].records_in}) }))"
-                        '"'
-                    ),
                     "datasource": dict(OPS),
                 }
             )
         else:
             new_targets.append(target)
     processed["targets"] = new_targets
+    # Backend Infinity evaluates root_selector; keep StageInput free of a
+    # redundant client-side uql alias (gold-reject taxonomy contract).
+    for target in processed["targets"]:
+        if target.get("refId") == "StageInput" and target.get("parser") == "backend":
+            target.pop("uql", None)
     # Drop unused stageinput section from donor budget narrative; keep in donor
     # for optional future DS reuse without a third HTTP.
 

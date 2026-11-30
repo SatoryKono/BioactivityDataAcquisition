@@ -1183,6 +1183,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "scripts/ops/observability/grafana/capture_table_pages.cjs",
             "scripts/ops/observability/grafana/capture_tall_panel.cjs",
             "scripts/ops/observability/grafana/native_browser_zoom.cjs",
+            "scripts/ops/observability/grafana/probe_ellipsis.cjs",
             "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs",
         ),
         (

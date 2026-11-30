@@ -82,7 +82,7 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
     assert incident == donor_before
     after = {p["id"]: p for p in overview["panels"]}
     for panel in before["panels"]:
-        if panel["id"] in {99, 2005, 32005}:
+        if panel["id"] in {99, 2005, 32005, 1000, 1001}:
             continue
         assert after[panel["id"]] == panel
     # No two root panels occupy the same grid cells (collapsed children excluded).
@@ -97,6 +97,32 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
                 or a["y"] + a["h"] <= b["y"]
                 or b["y"] + b["h"] <= a["y"]
             )
+
+
+def test_subtitle_lives_outside_nav_bus_on_visible_surface() -> None:
+    from scripts.ops.observability.grafana._overview_global_alerts import (
+        OVERVIEW_ALERT_SUBTITLE_HTML,
+        OVERVIEW_ALERT_SUBTITLE_ID,
+        OVERVIEW_ALERT_SUBTITLE_TEXT,
+    )
+    from scripts.ops.observability.grafana._overview_identity import (
+        place_overview_evidence,
+    )
+
+    overview = _load("overview-v2")
+    incident = _load("incident-v1")
+    embed_global_alerts(overview, incident)
+    panels = {panel["id"]: panel for panel in overview["panels"]}
+    nav = panels[1000]
+    subtitle = panels[OVERVIEW_ALERT_SUBTITLE_ID]
+    assert OVERVIEW_ALERT_SUBTITLE_TEXT not in nav["options"]["content"]
+    assert "bioetl-nav-subtitle" not in nav["options"]["content"]
+    assert subtitle["options"]["content"] == OVERVIEW_ALERT_SUBTITLE_HTML
+    place_overview_evidence(panels)
+    assert subtitle["gridPos"] == {"x": 0, "y": 2, "w": 24, "h": 1}
+    assert panels[9604]["gridPos"]["y"] == 3
+    assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
+    assert panels[9002]["gridPos"]["y"] + panels[9002]["gridPos"]["h"] <= 18
 
 
 def test_generator_rebuilds_global_alerts_without_changing_saved_run_queries(

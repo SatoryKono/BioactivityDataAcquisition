@@ -295,6 +295,7 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
             yield panel
             yield from walk(panel.get("panels", []))
 
+    domain_pad_delta = None
     for before, after in zip(
         walk(source["panels"]), walk(projected["panels"]), strict=True
     ):
@@ -318,13 +319,19 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
         if before["id"] not in {9604, 9603, 9300}:
             position_changes = {"x", "w"}
             if before["id"] == 9002:
-                assert before["gridPos"]["h"] == 8
+                # F-05 subtitle panel 1001 keeps native table_h at 7 so
+                # first-window max(y+h)≤18; adaptive still pads domains to h=9.
+                assert before["gridPos"]["h"] == 7
                 assert after["gridPos"]["h"] == 9
+                domain_pad_delta = after["gridPos"]["h"] - before["gridPos"]["h"]
                 position_changes.add("h")
             elif before["gridPos"]["y"] >= 18:
-                # The extra domain row must move later evidence, rather than
+                # The adaptive domain pad must move later evidence, rather than
                 # overlap the alert table or its collapsed detail rows.
-                assert after["gridPos"]["y"] == before["gridPos"]["y"] + 1
+                assert domain_pad_delta is not None
+                assert (
+                    after["gridPos"]["y"] == before["gridPos"]["y"] + domain_pad_delta
+                )
                 position_changes.add("y")
             assert {
                 k: v for k, v in before["gridPos"].items() if k not in position_changes

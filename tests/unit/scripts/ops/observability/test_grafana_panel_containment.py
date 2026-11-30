@@ -48,12 +48,44 @@ def _node_eval(program: str) -> str:
     return result.stdout.strip()
 
 
+def test_probe_ellipsis_flags_scroll_and_ellipsis_truncation() -> None:
+    output = _node_eval(
+        r"""
+const path = require('node:path');
+const {probeEllipsis} = require(path.join(path.dirname(process.argv[1]), 'probe_ellipsis.cjs'));
+global.getComputedStyle = (el) => el.style;
+const ok = probeEllipsis({
+  scrollWidth: 100, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'clip', overflowX: 'visible'},
+});
+const scroll = probeEllipsis({
+  scrollWidth: 140, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'clip', overflowX: 'visible'},
+});
+const ellipsis = probeEllipsis({
+  scrollWidth: 140, clientWidth: 100, scrollHeight: 20, clientHeight: 20,
+  style: {textOverflow: 'ellipsis', overflowX: 'hidden'},
+});
+const missing = probeEllipsis(null);
+console.log(JSON.stringify({ok, scroll, ellipsis, missing}));
+"""
+    )
+    result = json.loads(output)
+    assert result["ok"]["truncated"] is False
+    assert result["scroll"]["truncated"] is True
+    assert result["scroll"]["reason"] == "scrollWidth"
+    assert result["ellipsis"]["truncated"] is True
+    assert result["ellipsis"]["reason"] == "text-overflow-ellipsis"
+    assert result["missing"]["truncated"] is True
+
+
 def test_navigation_matches_canonical_links_and_retains_focus_and_geometry_guards() -> (
     None
 ):
     output = _node_eval(r"""
 const fs = require('fs');
-const {navigationValidationFromDom: validate, dashboardEntryFromPayload} = require(process.argv[1]);
+const {navigationValidationFromDom: validate, dashboardEntryFromPayload, probeEllipsis} = require(process.argv[1]);
+globalThis.__bioetlProbeEllipsis = probeEllipsis;
 const source = JSON.parse(fs.readFileSync('grafana/dashboards/bioetl-overview-v2.json', 'utf8'));
 const entry = dashboardEntryFromPayload(source);
 const html = entry.navigationHtml;
@@ -77,19 +109,24 @@ let actual = canonical;
 const nav = {querySelectorAll:() => actual,querySelector:() => actual[0],getBoundingClientRect:() => rect};
 const panel = {querySelector:selector => selector === '.bioetl-nav' ? nav : null,
   getBoundingClientRect:() => panelRect};
-global.document = {querySelector:() => panel,activeElement:null,
+global.document = {querySelector:selector => {
+    const key = String(selector || '');
+    // Overview subtitle panel 1001 is absent in this geometry fixture.
+    if (key.includes('1001') || key.includes('bioetl-nav-subtitle')) return null;
+    return panel;
+  },activeElement:null,
   createElement:() => ({set innerHTML(value) {this.html = value;},
     querySelector() {return this.html ? {querySelectorAll:() => canonical} : null;}})};
 global.getComputedStyle = () => ({outlineStyle:'solid',outlineWidth:'2px',
   outlineColor:focusVisible ? 'rgb(255,255,255)' : 'rgba(255,255,255,0)',boxShadow:'none'});
-const check = () => validate({expectedNavigationHtml:html});
+const check = (extra = {}) => validate({expectedNavigationHtml:html, ...extra});
 const good = check();
 actual = canonical.map(item => item.matches('span.bioetl-nav-current')
   ? link(item.textContent, null, true) : item);
 const sanitizedCurrent = check();
 actual = canonical;
-const explicitCount = validate({expectedNavigationHtml:html,expectedLinkCount:entry.navigationLinkCount});
-const wrongCount = validate({expectedNavigationHtml:html,expectedLinkCount:entry.navigationLinkCount + 1});
+const explicitCount = check({expectedLinkCount:entry.navigationLinkCount});
+const wrongCount = check({expectedLinkCount:entry.navigationLinkCount + 1});
 actual = canonical.slice(0,-1);
 const missing = check();
 actual = [...canonical, link('Extra dashboard','Extra')];
@@ -105,7 +142,7 @@ focusVisible = true;
 panelRect = {...rect,right:900};
 const overflow = check();
 panelRect = rect;
-const absentContract = validate();
+const absentContract = validate({});
 console.log(JSON.stringify({good,sanitizedCurrent,explicitCount,wrongCount,missing,extra,foreign,wrongTitle,invisibleFocus,overflow,absentContract}));
 """)
     result = json.loads(output)
