@@ -44,14 +44,11 @@ def classification_profile_name(
         raise ValueError(_INCOMPLETE_CLASSIFICATION)
     if v33_present == v33:
         return "V33"
-    if v32:
-        v32_present = v32.intersection(fields)
-        if v32_present and v32_present != v32:
-            raise ValueError(_INCOMPLETE_CLASSIFICATION)
-        if v32_present == v32:
-            if present != required:
-                raise ValueError(_INCOMPLETE_CLASSIFICATION)
-            return "V32"
+    v32_present = v32.intersection(fields)
+    if v32_present and (v32_present != v32 or present != required):
+        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+    if v32_present == v32:
+        return "V32"
     return "V31" if present else "V30"
 
 
@@ -150,17 +147,9 @@ def _assert_target_schema_compatibility(
             "physical table contract 3.3.0 requires an empty destination or an existing "
             "V33 table; migration is a later task"
         )
-    if destructive and profile == "V31":
+    if destructive and profile in {"V31", "V32", "V33"}:
         raise ValueError(
-            "V31 target requires staged complete-cohort migration before destructive writes"
-        )
-    if destructive and profile == "V32":
-        raise ValueError(
-            "V32 target requires staged complete-cohort migration before destructive writes"
-        )
-    if destructive and profile == "V33":
-        raise ValueError(
-            "V33 target requires staged complete-cohort migration before destructive writes"
+            f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
 
 
