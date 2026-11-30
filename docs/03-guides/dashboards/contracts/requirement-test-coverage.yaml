@@ -169,6 +169,11 @@ requirements:
   gate: qa-check
   tests:
   - tests/integration/test_dashboard_qa_check_gates.py::test_performance_budgets_pass_shipped_dashboards
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_shipped_dashboards_meet_performance_budgets
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_equal_portfolio_when_aligned
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_missing_portfolio_uid
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_extra_uid_not_in_portfolio
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_duplicate_uid
 - id: DASH-PERF-002
   gate: pytest
   tests:
