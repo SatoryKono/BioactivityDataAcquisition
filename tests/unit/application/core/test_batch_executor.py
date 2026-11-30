@@ -49,6 +49,7 @@ import pytest
 
 from bioetl.domain.ports.storage.silver_port import SilverWriteRequest
 from bioetl.application.core.batch_execution import (
+    BatchExecutionContext,
     BatchExecutionLifecycleService,
     BatchExecutionRunService,
     BatchExecutionStateService,
@@ -111,6 +112,10 @@ from bioetl.domain.config import TableConfig
 from bioetl.domain.context import PipelineContext
 from bioetl.domain.error_classifier import ErrorClassifier
 from bioetl.domain.exceptions import DataQualityError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    ShutdownReason,
+)
 from bioetl.domain.ports import MetricsPort
 from bioetl.domain.ports.noop import NoOpTracing
 from bioetl.domain.types import (
@@ -402,6 +407,127 @@ def batch_executor(
         batch_size=10,
         checkpoint_interval=5,
     )
+
+
+@pytest.mark.unit
+class TestBatchExtractionLoopSignal:
+    @pytest.mark.parametrize(
+        "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+    )
+    async def test_signal_during_batch_stops_before_next_fetch(
+        self, shutdown_signal, reason
+    ):
+        state = MagicMock(
+            records_fetched=0,
+            records_bronze=0,
+            records_silver=0,
+            records_filtered_out=0,
+        )
+        source = MagicMock()
+
+        async def records(**kwargs):
+            yield {"id": "first"}
+            raise AssertionError("fetch after shutdown")
+
+        source.extract_records = records
+        memory = MagicMock()
+        memory.get_check_interval.return_value = 100
+        memory.check_pressure.return_value = 1
+        memory.maybe_recover.return_value = 1
+        checkpoint = MagicMock()
+        checkpoint.save_checkpoint_now = AsyncMock()
+        checkpoint.save_periodic_checkpoint = AsyncMock()
+
+        async def process_batch(batch, start_index):
+            state.records_bronze += len(batch)
+            shutdown_signal.request(reason=reason)
+
+        service = BatchExtractionLoopService(
+            batch_processing_service=source,
+            shutdown_signal=shutdown_signal,
+            memory_manager=memory,
+            progress_service=MagicMock(),
+            checkpoint_recovery_service=checkpoint,
+            checkpoint_interval=100,
+        )
+        with pytest.raises(CheckpointedShutdownError):
+            await service.run(
+                BatchExecutionContext(
+                    limit=None, query=None, offset=None, resume_offset=0
+                ),
+                batch_size=1,
+                process_batch=process_batch,
+                progress_state=state,
+            )
+        checkpoint.save_checkpoint_now.assert_awaited_once_with(
+            records_fetched=1, resume_offset=0
+        )
+
+    @pytest.mark.parametrize(
+        "reason", [ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM]
+    )
+    @pytest.mark.parametrize("checkpoint_fails", [False, True])
+    async def test_signal_flushes_before_checkpoint_and_reports_failure(
+        self, shutdown_signal, reason, checkpoint_fails
+    ):
+        events = []
+        state = MagicMock(
+            records_fetched=0,
+            records_bronze=0,
+            records_silver=0,
+            records_filtered_out=0,
+        )
+        source = MagicMock()
+
+        async def records(**kwargs):
+            yield {"id": "first"}
+            shutdown_signal.request(reason=reason)
+            yield {"id": "not_processed"}
+
+        source.extract_records = records
+        memory = MagicMock()
+        memory.get_check_interval.return_value = 100
+        memory.check_pressure.return_value = 10
+        checkpoint = MagicMock()
+        failure = RuntimeError("checkpoint failed")
+
+        async def save_checkpoint_now(**kwargs):
+            events.append(("checkpoint", kwargs))
+            if checkpoint_fails:
+                raise failure
+
+        checkpoint.save_checkpoint_now = AsyncMock(side_effect=save_checkpoint_now)
+
+        async def process_batch(batch, start_index):
+            events.append(("batch", list(batch), start_index))
+            state.records_bronze += len(batch)
+
+        service = BatchExtractionLoopService(
+            batch_processing_service=source,
+            shutdown_signal=shutdown_signal,
+            memory_manager=memory,
+            progress_service=MagicMock(),
+            checkpoint_recovery_service=checkpoint,
+            checkpoint_interval=100,
+        )
+        expected_error = RuntimeError if checkpoint_fails else CheckpointedShutdownError
+        with pytest.raises(expected_error) as caught:
+            await service.run(
+                BatchExecutionContext(
+                    limit=None, query=None, offset=None, resume_offset=7
+                ),
+                batch_size=10,
+                process_batch=process_batch,
+                progress_state=state,
+            )
+
+        if checkpoint_fails:
+            assert caught.value is failure
+            assert not isinstance(caught.value, CheckpointedShutdownError)
+        assert events == [
+            ("batch", [{"id": "first"}], 0),
+            ("checkpoint", {"records_fetched": 1, "resume_offset": 7}),
+        ]
 
 
 @pytest.mark.unit

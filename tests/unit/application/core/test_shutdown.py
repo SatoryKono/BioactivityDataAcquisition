@@ -30,12 +30,15 @@
 from __future__ import annotations
 
 import asyncio
+import signal
 
 import pytest
 
 from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
+    ShutdownReason,
     ShutdownSignal,
+    shutdown_handlers,
 )
 
 
@@ -156,3 +159,34 @@ class TestPipelineShutdownError:
         """Test exception with message."""
         with pytest.raises(PipelineShutdownError, match="test message"):
             raise PipelineShutdownError("test message")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("signum", "reason"),
+    [
+        (signal.SIGINT, ShutdownReason.SIGNAL_SIGINT),
+        (signal.SIGTERM, ShutdownReason.SIGNAL_SIGTERM),
+    ],
+)
+def test_nested_handler_inherits_received_signal(signum, reason):
+    outer = ShutdownSignal()
+    inner = ShutdownSignal()
+    locked = ShutdownSignal()
+    locked.request(reason=ShutdownReason.LOCK_LOST)
+    previous = {sig: signal.getsignal(sig) for sig in (signal.SIGINT, signal.SIGTERM)}
+
+    with shutdown_handlers(outer):
+        signal.getsignal(signum)(signum, None)
+        assert outer.is_requested and outer.reason == reason
+        with shutdown_handlers(inner), shutdown_handlers(locked):
+            assert inner.is_requested and inner.reason == reason
+            assert locked.reason == ShutdownReason.LOCK_LOST
+            with pytest.raises(KeyboardInterrupt):
+                signal.getsignal(signum)(signum, None)
+        assert signal.getsignal(signum) != previous[signum]
+
+    assert all(signal.getsignal(sig) == handler for sig, handler in previous.items())
+    fresh = ShutdownSignal()
+    with shutdown_handlers(fresh):
+        assert not fresh.is_requested

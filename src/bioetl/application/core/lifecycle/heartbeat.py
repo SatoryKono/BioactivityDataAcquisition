@@ -11,7 +11,10 @@ import contextlib
 from typing import TYPE_CHECKING
 
 from bioetl.domain.exceptions import BioETLError
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+)
 from bioetl.domain.types import RunID
 
 if TYPE_CHECKING:
@@ -76,7 +79,7 @@ class HeartbeatTask:
         )
         if not initial_success:
             self._logger.error("Heartbeat failed on start; shutting down")
-            self._shutdown_signal.request()
+            self._shutdown_signal.request(reason=ShutdownReason.LOCK_LOST)
             raise PipelineShutdownError("Lock lost on heartbeat start")
         self._task = asyncio.create_task(self._heartbeat_loop())
 
@@ -115,11 +118,11 @@ class HeartbeatTask:
                     error_type=type(exc).__name__,
                     reason_code="LOCK_HEARTBEAT_FAILED",
                 )
-                self._shutdown_signal.request()
+                self._shutdown_signal.request(reason=ShutdownReason.LOCK_LOST)
                 return
             if not success:
                 self._logger.error("Lost lock during execution!")
-                self._shutdown_signal.request()
+                self._shutdown_signal.request(reason=ShutdownReason.LOCK_LOST)
                 return
 
 

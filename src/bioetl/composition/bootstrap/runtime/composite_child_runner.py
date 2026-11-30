@@ -15,7 +15,10 @@ from bioetl.composition.bootstrap.runtime.runner import (
     bootstrap_pipeline_runner_service,
 )
 from bioetl.domain.context import PipelineRunContext
-from bioetl.domain.exceptions.pipeline_shutdown import PipelineShutdownError
+from bioetl.domain.exceptions.pipeline_shutdown import (
+    CheckpointedShutdownError,
+    PipelineShutdownError,
+)
 from bioetl.domain.ports import ExecutionMetricsRunnerPort
 
 if TYPE_CHECKING:
@@ -70,7 +73,15 @@ class ReportedChildRunner:
             options=self.options,
         )
         record_composite_child(result)
+        if result.run_report_error:
+            raise RuntimeError(
+                f"Composite child evidence failed: {result.run_report_error}"
+            )
         if result.status == PipelineRunResult.SHUTDOWN:
+            if result.error_type == CheckpointedShutdownError.__name__:
+                raise CheckpointedShutdownError(
+                    f"Composite child {result.pipeline_name} shut down"
+                )
             raise PipelineShutdownError(
                 f"Composite child {result.pipeline_name} shut down"
             )
@@ -78,10 +89,6 @@ class ReportedChildRunner:
             raise RuntimeError(
                 f"Composite child {result.pipeline_name} failed: "
                 f"{result.error_type}: {result.error_message}"
-            )
-        if result.run_report_error:
-            raise RuntimeError(
-                f"Composite child evidence failed: {result.run_report_error}"
             )
 
 

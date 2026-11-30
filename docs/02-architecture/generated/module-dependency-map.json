@@ -1,24 +1,24 @@
 {
   "summary": {
     "scanned_modules": 2673,
-    "total_internal_imports": 8880,
+    "total_internal_imports": 8890,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "b3b913b17cf8cad09e94a9b13632da11293faeb9980485a01ca61897b18b93af"
+    "source_fingerprint": "f70c2443198804a4455006a7c925c1e439c14186cb4aad32a6d0523614fe80bf"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1701,
+      "imports": 1702,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1167,
+      "imports": 1174,
       "allowed": true
     },
     {
@@ -78,13 +78,13 @@
     {
       "source": "interfaces",
       "target": "domain",
-      "imports": 100,
+      "imports": 101,
       "allowed": true
     },
     {
       "source": "interfaces",
       "target": "interfaces",
-      "imports": 503,
+      "imports": 504,
       "allowed": true
     }
   ],
@@ -160,6 +160,11 @@
       "imports": 42
     },
     {
+      "source": "application.composite",
+      "target": "domain.exceptions",
+      "imports": 39
+    },
+    {
       "source": "composition.bootstrap",
       "target": "infrastructure.config",
       "imports": 38
@@ -173,11 +178,6 @@
       "source": "composition.factories",
       "target": "domain.ports",
       "imports": 37
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.exceptions",
-      "imports": 36
     },
     {
       "source": "infrastructure.storage",
@@ -260,6 +260,11 @@
       "imports": 24
     },
     {
+      "source": "application.core",
+      "target": "domain.exceptions",
+      "imports": 23
+    },
+    {
       "source": "application.pipelines",
       "target": "domain.entities",
       "imports": 23
@@ -313,11 +318,6 @@
       "source": "composition.runtime_builders",
       "target": "application.services",
       "imports": 20
-    },
-    {
-      "source": "application.core",
-      "target": "domain.exceptions",
-      "imports": 19
     },
     {
       "source": "infrastructure.schemas",
