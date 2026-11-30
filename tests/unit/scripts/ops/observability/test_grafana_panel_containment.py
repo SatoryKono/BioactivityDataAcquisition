@@ -84,10 +84,10 @@ def test_navigation_matches_canonical_links_and_retains_focus_and_geometry_guard
     output = _node_eval(r"""
 const fs = require('fs');
 const {navigationValidationFromDom: validate, dashboardEntryFromPayload, probeEllipsis} = require(process.argv[1]);
+globalThis.__bioetlProbeEllipsis = probeEllipsis;
 const source = JSON.parse(fs.readFileSync('grafana/dashboards/bioetl-overview-v2.json', 'utf8'));
 const entry = dashboardEntryFromPayload(source);
 const html = entry.navigationHtml;
-const probeEllipsisSource = probeEllipsis.toString();
 if (!entry.navigationExpected || html !== source.panels.find(panel => panel.id === 1000).options.content)
   throw new Error('Canonical navigation HTML was lost in dashboard projection');
 const rect = {left:0,right:1000,top:0,bottom:100,height:100};
@@ -118,7 +118,7 @@ global.document = {querySelector:selector => {
     querySelector() {return this.html ? {querySelectorAll:() => canonical} : null;}})};
 global.getComputedStyle = () => ({outlineStyle:'solid',outlineWidth:'2px',
   outlineColor:focusVisible ? 'rgb(255,255,255)' : 'rgba(255,255,255,0)',boxShadow:'none'});
-const check = (extra = {}) => validate({expectedNavigationHtml:html, probeEllipsisSource, ...extra});
+const check = (extra = {}) => validate({expectedNavigationHtml:html, ...extra});
 const good = check();
 actual = canonical.map(item => item.matches('span.bioetl-nav-current')
   ? link(item.textContent, null, true) : item);
@@ -141,7 +141,7 @@ focusVisible = true;
 panelRect = {...rect,right:900};
 const overflow = check();
 panelRect = rect;
-const absentContract = validate({probeEllipsisSource});
+const absentContract = validate({});
 console.log(JSON.stringify({good,sanitizedCurrent,explicitCount,wrongCount,missing,extra,foreign,wrongTitle,invisibleFocus,overflow,absentContract}));
 """)
     result = json.loads(output)
