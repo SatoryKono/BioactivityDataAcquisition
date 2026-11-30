@@ -7,6 +7,7 @@ from bioetl.domain.types import JsonDict
 __all__ = [
     "build_purge_preview_lines",
     "build_quarantine_grouped_lines",
+    "build_quarantine_grouped_stats",
     "build_quarantine_stats_lines",
     "build_replay_preview_lines",
 ]
@@ -29,6 +30,29 @@ _GROUP_BY_KEYS = {
     "reason-code-field": "by_reason_code_field",
     "reason-signature": "by_reason_signature",
 }
+
+
+def _rank_groups(values: dict[str, int], top: int) -> dict[str, int]:
+    return dict(sorted(values.items(), key=lambda item: (-item[1], item[0]))[:top])
+
+
+def build_quarantine_grouped_stats(
+    stats: JsonDict, *, top: int, group_by: str | None
+) -> JsonDict:
+    """Select and rank Silver reject groupings without altering the source stats."""
+    silver = stats.get("silver_filter_rejects")
+    if not isinstance(silver, dict):
+        return stats
+    selected_key = _GROUP_BY_KEYS[group_by] if group_by is not None else None
+    grouped = dict(silver)
+    for key in _GROUP_BY_KEYS.values():
+        if selected_key is not None and key != selected_key:
+            grouped.pop(key, None)
+        elif isinstance(grouped.get(key), dict):
+            grouped[key] = _rank_groups(grouped[key], top)
+    if selected_key is not None and selected_key not in grouped:
+        grouped[selected_key] = {}
+    return {**stats, "silver_filter_rejects": grouped}
 
 
 def _coerce_total_count(value: object) -> int:
@@ -54,10 +78,7 @@ def _append_group_lines(
     if not values:
         return
     lines.append(f"\n  {title}:")
-    for label, count in sorted(
-        values.items(),
-        key=lambda item: (-item[1], item[0]),
-    )[:top]:
+    for label, count in _rank_groups(values, top).items():
         pct = (count / total * 100) if total > 0 else 0
         lines.append(f"    - {label}: {count} ({pct:.1f}%)")
 
