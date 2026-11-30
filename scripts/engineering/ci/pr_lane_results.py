@@ -1856,6 +1856,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "configs/quality/external_resource_inventory_pr13506_review.json",
+            "configs/quality/external_resource_inventory_pr13585_t03_review.json",
+            "configs/quality/external_resource_inventory_pr13585_t03_mypy_review.json",
             "configs/quality/external_resource_inventory_pr13554_review.json",
             "configs/quality/external_resource_inventory_pr13555_review.json",
             "configs/quality/external_resource_inventory_pr13502_review.json",
@@ -2282,6 +2284,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/reports/run-reports.md": (
         DOCUMENTATION_SYNC_TEST,
         RUN_REPORT_CONTRACTS_TEST,
+    ),
+    "docs/04-reference/selected-run-status.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/unit/interfaces/http/test_selected_run_status.py",
+        "tests/unit/interfaces/http/test_selected_run_status_cache.py",
     ),
     ".github/workflows/docker.yml": (DOCKER_RUNTIME_CONTRACT_TEST,),
     ".github/workflows/docker-publish.yml": (
