@@ -11,8 +11,10 @@ from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
     ChEMBLTargetGoldSchema,
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
+    ChEMBLTargetGoldSchemaV33,
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 from bioetl.domain.entities.chembl_structures_foundation import Target
 from bioetl.domain.entities.chembl_target_classification import (
