@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "34944278c0fbd04e25026d211b4a25ce04f6e338",
-  "source_ref": "72f5b0711296caf8874b77c4334ba3523f5f1f0d",
+  "catalog_ref": "a2332956080d146861025242dc362a48704b193f",
+  "source_ref": "abafe2901e8a95b3886d19cc0ee74dfe09c13b3c",
   "source_reviews": {
     "src/bioetl/application/services/quality/_quarantine_service_replay_purge_sync.py": "Adds preview_purge that delegates to the existing quarantine port with dry_run; no new acquisition.",
     "src/bioetl/domain/ports/quality/quarantine.py": "Adds dry_run to the quarantine port contract; no resource acquisition.",
