@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T12:17:54.574582+00:00",
+  "generated_at": "2026-11-30T12:58:16.074930+00:00",
   "summary": {
     "total_scripts": 787,
     "status_counts": {
@@ -15329,7 +15329,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 372,
+      "reference_count": 373,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15353,7 +15353,7 @@
           "path": ".github/workflows/docs.yml",
           "line": 100,
           "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json"
+          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles"
         },
         {
           "path": ".github/workflows/docs.yml",
@@ -17382,7 +17382,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 322,
+          "line": 323,
           "source_group": "scripts",
           "text": "`generate_hotspot_degradation_report.py` performance-evidence owner. It has a"
         },
@@ -18348,7 +18348,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 245,
+          "line": 246,
           "source_group": "scripts",
           "text": "python scripts/engineering/qa/report_architecture_quality_scorecard.py"
         },
@@ -19122,7 +19122,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 248,
+          "line": 249,
           "source_group": "scripts",
           "text": "python scripts/engineering/qa/report_duplication_baseline.py"
         },
@@ -20186,7 +20186,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 264,
+          "line": 265,
           "source_group": "scripts",
           "text": "coverage acceptance is based on `python -m scripts.engineering.qa.run_local_coverage_verify`"
         }
