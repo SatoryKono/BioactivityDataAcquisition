@@ -1667,7 +1667,7 @@
         "bioetl.infrastructure.storage.target_candidates -> _safe_output -> path.iterdir",
         "bioetl.infrastructure.storage.target_candidates -> build_target_candidates -> checked[name].iterdir"
       ],
-      "closer": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
+      "closer": "any() stops after the first entry of a nonempty directory; empty directories are exhausted. Iterator cleanup is not runtime verified.",
       "configuration_predicates": [],
       "creator": [
         "_safe_output",
@@ -1711,7 +1711,7 @@
         }
       },
       "shutdown_by_site": {},
-      "shutdown_contract": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
+      "shutdown_contract": "any() stops after the first entry of a nonempty directory; empty directories are exhausted. Iterator cleanup is not runtime verified.",
       "type": "directory-enumeration",
       "creation_sites": [
         {
@@ -1981,7 +1981,7 @@
       "call_path": [
         "bioetl.infrastructure.storage.target_classification_guard -> _target_table_fields -> path.iterdir"
       ],
-      "closer": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
+      "closer": "any() stops after the first entry of a nonempty directory; empty directories are exhausted. Iterator cleanup is not runtime verified.",
       "configuration_predicates": [],
       "creator": [
         "_target_table_fields"
@@ -2024,7 +2024,7 @@
         }
       },
       "shutdown_by_site": {},
-      "shutdown_contract": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
+      "shutdown_contract": "any() stops after the first entry of a nonempty directory; empty directories are exhausted. Iterator cleanup is not runtime verified.",
       "type": "directory-enumeration",
       "creation_sites": [
         {
