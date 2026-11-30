@@ -34,7 +34,7 @@ class TargetClassifiedTransformer(TargetTransformer):
 
     def _classification_contract(self) -> str:
         version = getattr(self._contract_policy, "active_version", None)
-        if version in {"3.1.0", "3.2.0", "3.3.0"}:
+        if isinstance(version, str) and version in {"3.1.0", "3.2.0", "3.3.0"}:
             return version
         raise ValueError(f"unknown classified target table contract: {version}")
 

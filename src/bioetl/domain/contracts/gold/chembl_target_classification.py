@@ -7,6 +7,8 @@ from collections.abc import Callable
 from copy import copy
 from typing import cast
 
+import pandera.pandas as pa
+
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
 from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
     ChEMBLTargetGoldSchema,
@@ -30,18 +32,27 @@ from bioetl.domain.schemas.chembl.target import (
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
 
-ChEMBLTargetGoldSchemaV33 = type(
-    "ChEMBLTargetGoldSchemaV33",
-    (ChEMBLTargetGoldSchemaV32,),
-    {
-        "__module__": "bioetl.domain.contracts.gold._chembl_target_lookup_schemas",
-        "__annotations__": TargetSchemaV33.__annotations__.copy(),
-        **{
-            name: copy(TargetSchemaV33.__dict__[name])
-            for name in TARGET_CLASSIFICATION_V33_FIELDS
+
+def _build_chembl_target_gold_schema_v33() -> type[pa.DataFrameModel]:
+    """Add additive 3.3.0 Gold columns after the V32 contract."""
+    model = type(
+        "ChEMBLTargetGoldSchemaV33",
+        (ChEMBLTargetGoldSchemaV32,),
+        {
+            "__module__": "bioetl.domain.contracts.gold._chembl_target_lookup_schemas",
+            "__annotations__": TargetSchemaV33.__annotations__.copy(),
+            **{
+                name: copy(TargetSchemaV33.__dict__[name])
+                for name in TARGET_CLASSIFICATION_V33_FIELDS
+            },
         },
-    },
-)
+    )
+    if not issubclass(model, pa.DataFrameModel):
+        raise TypeError("V33 gold schema must be a Pandera model")
+    return model
+
+
+ChEMBLTargetGoldSchemaV33 = _build_chembl_target_gold_schema_v33()
 
 
 def target_v33_schema_hash() -> str:

@@ -292,12 +292,25 @@ TargetSchemaV32 = build_target_classification_detail_model(
     __name__,
 )
 
-TargetSchemaV33 = type(
-    "TargetSchemaV33",
-    (TargetSchemaV32,),
-    {
-        "__module__": __name__,
-        "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, Series[str]),
-        **{name: pa.Field(nullable=True) for name in TARGET_CLASSIFICATION_V33_FIELDS},
-    },
-)
+def _build_target_schema_v33() -> type[pa.DataFrameModel]:
+    """Add additive 3.3.0 reference-annotation columns after V32."""
+    model = type(
+        "TargetSchemaV33",
+        (TargetSchemaV32,),
+        {
+            "__module__": __name__,
+            "__annotations__": dict.fromkeys(
+                TARGET_CLASSIFICATION_V33_FIELDS, Series[str]
+            ),
+            **{
+                name: pa.Field(nullable=True)
+                for name in TARGET_CLASSIFICATION_V33_FIELDS
+            },
+        },
+    )
+    if not issubclass(model, pa.DataFrameModel):
+        raise TypeError("V33 schema must be a Pandera model")
+    return model
+
+
+TargetSchemaV33 = _build_target_schema_v33()
