@@ -1,6 +1,6 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/coverage.xml",
-  "additive_coverage_xml_sha256": "839515d11f950f34a577f7576677951e9c36d2b9d5d55d96b8ab9fc9911152ed",
+  "additive_coverage_xml_path": "reports/quality/pr13589-new-modules-coverage.xml",
+  "additive_coverage_xml_sha256": "0536178b7f852595043d5b577d7f158d9d206b6be81e3566af37feb6578d5d92",
   "additive_measured_module_count": 2,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -16409,11 +16409,11 @@
       "source_lines": 90
     },
     {
-      "coverage_percent": 92.59,
+      "coverage_percent": 96.3,
       "coverage_status": "partially_covered",
-      "covered_lines": 25,
+      "covered_lines": 26,
       "executable_lines": 27,
-      "missing_lines": 2,
+      "missing_lines": 1,
       "module": "bioetl.domain.schemas.chembl._target_classification_detail_fields",
       "path": "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py",
       "source_lines": 83
@@ -43181,11 +43181,11 @@
       "source_lines": 90
     },
     {
-      "coverage_percent": 92.59,
+      "coverage_percent": 96.3,
       "coverage_status": "partially_covered",
-      "covered_lines": 25,
+      "covered_lines": 26,
       "executable_lines": 27,
-      "missing_lines": 2,
+      "missing_lines": 1,
       "module": "bioetl.domain.schemas.chembl._target_classification_detail_fields",
       "path": "src/bioetl/domain/schemas/chembl/_target_classification_detail_fields.py",
       "source_lines": 83
