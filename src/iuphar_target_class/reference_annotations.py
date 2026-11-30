@@ -75,6 +75,8 @@ def _dictionary(
 ) -> tuple[dict[str, set[str]], dict[str, str]]:
     definitions: dict[str, set[str]] = {}
     for family in accepted_reference.families:
+        if not family.name.strip():
+            raise ValueError("invalid family definition")
         definitions.setdefault(family.family_id, set()).add(family.name)
     aliases: dict[str, str] = {}
     for alias in accepted_reference.family_aliases:
@@ -96,17 +98,23 @@ def _family_ancestors(
     path: frozenset[str],
     parents: dict[str, set[str]],
     definitions: dict[str, set[str]],
+    cache: dict[str, set[str]],
 ) -> set[str]:
     # Reject cycles, dangling endpoints, and synthetic-to-official graph edges.
     if node in path or node not in definitions or len(definitions[node]) != 1:
         raise ValueError("invalid family graph")
+    if node in cache:
+        return cache[node]
     result = {node}
     for parent in parents.get(node, ()):
         if not is_synthetic_local_family_id(node) and is_synthetic_local_family_id(
             parent
         ):
             raise ValueError("synthetic parent of official family")
-        result.update(_family_ancestors(parent, path | {node}, parents, definitions))
+        result.update(
+            _family_ancestors(parent, path | {node}, parents, definitions, cache)
+        )
+    cache[node] = result
     return result
 
 
@@ -117,6 +125,7 @@ def _candidate_family(
     definitions: dict[str, set[str]],
     aliases: dict[str, str],
     parents: dict[str, set[str]],
+    cache: dict[str, set[str]],
 ) -> str | None:
     ids = {
         aliases.get(m.family_id, m.family_id)
@@ -124,7 +133,9 @@ def _candidate_family(
         if (m.target_id, m.taxon, m.entity, m.component)
         == (candidate, base["taxon"], base["entity"], base["component"])
     }
-    chains = {i: _family_ancestors(i, frozenset(), parents, definitions) for i in ids}
+    chains = {
+        i: _family_ancestors(i, frozenset(), parents, definitions, cache) for i in ids
+    }
     specific = [i for i in ids if all(other in chains[i] for other in ids)]
     return specific[0] if len(specific) == 1 else None
 
@@ -134,17 +145,20 @@ def _family_consensus(
     catalog: ReferenceCatalog,
     definitions: dict[str, set[str]],
     aliases: dict[str, str],
-) -> tuple[str | None, bool]:
+) -> tuple[str | None, bool, set[str]]:
     parents: dict[str, set[str]] = {}
     for edge in catalog.family_graph:
         parents.setdefault(edge.child_family_id, set()).add(edge.parent_family_id)
 
     graph_invalid = False
+    cache: dict[str, set[str]] = {}
     try:
         for node in parents:
-            _family_ancestors(node, frozenset(), parents, definitions)
+            _family_ancestors(node, frozenset(), parents, definitions, cache)
         per_candidate = [
-            _candidate_family(candidate, base, catalog, definitions, aliases, parents)
+            _candidate_family(
+                candidate, base, catalog, definitions, aliases, parents, cache
+            )
             for candidate in base["candidate_ids"]
         ]
     except (ValueError, RecursionError):
@@ -159,7 +173,7 @@ def _family_consensus(
     # A local key is not an official IUPHAR family identifier.
     if family_id is not None and is_synthetic_local_family_id(family_id):
         family_id = None
-    return family_id, graph_invalid
+    return family_id, graph_invalid, set(cache)
 
 
 def _type_consensus(
@@ -172,8 +186,9 @@ def _type_consensus(
             for t in catalog.type_assertions
             if (t.target_id, t.taxon, t.entity, t.component)
             == (candidate, base["taxon"], base["entity"], base["component"])
-            and t.type_name
+            and t.type_name.strip()
             and t.type_index
+            and t.type_index.strip()
         }
         # Incomplete assertions must not hide contradictory or missing evidence.
         relevant = [
@@ -184,7 +199,11 @@ def _type_consensus(
         ]
         type_pairs.append(
             next(iter(pairs))
-            if len(pairs) == 1 and all(t.type_name and t.type_index for t in relevant)
+            if len(pairs) == 1
+            and all(
+                t.type_name.strip() and t.type_index and t.type_index.strip()
+                for t in relevant
+            )
             else None
         )
     return (
@@ -199,6 +218,7 @@ def _evidence(
     accepted_reference: AcceptedReference,
     family_id: str | None,
     pair: tuple[str, str] | None,
+    family_definitions_used: set[str],
 ) -> tuple[Provenance, ...]:
     catalog = accepted_reference.catalog
     candidates = base["candidate_ids"]
@@ -208,7 +228,7 @@ def _evidence(
         evidence.update(
             f.provenance
             for f in accepted_reference.families
-            if f.family_id == family_id
+            if f.family_id in family_definitions_used
         )
         evidence.update(
             m.provenance
@@ -276,7 +296,9 @@ def resolve_reference_annotations(
         definitions, aliases = _dictionary(accepted_reference)
     except ValueError:
         return ReferenceProjection(**base, status="invalid_dictionary")
-    family_id, graph_invalid = _family_consensus(base, catalog, definitions, aliases)
+    family_id, graph_invalid, family_definitions_used = _family_consensus(
+        base, catalog, definitions, aliases
+    )
     pair = _type_consensus(base, catalog)
     scope = "target" if component is None else "component"
     status = "unknown"
@@ -292,7 +314,9 @@ def resolve_reference_annotations(
         iuphar_type_index=pair[1] if pair else None,
         family_scope=scope if family_id else None,
         type_scope=scope if pair else None,
-        provenance=_evidence(base, accepted_reference, family_id, pair),
+        provenance=_evidence(
+            base, accepted_reference, family_id, pair, family_definitions_used
+        ),
         status=status,
     )
 

@@ -1,5 +1,7 @@
 """Verify literal source records and candidate provenance."""
 
+from __future__ import annotations
+
 import csv
 from collections import Counter
 

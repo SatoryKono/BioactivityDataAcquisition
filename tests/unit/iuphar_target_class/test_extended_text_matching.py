@@ -100,6 +100,27 @@ def test_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
     assert result.matched_target_id is None
 
 
+def test_extended_conflicting_uniprot_is_not_hidden_by_species_filter():
+    catalog = (
+        CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
+        CatalogTarget("2", ("P22222",), None, None, "10090", (), ()),
+    )
+    query = MatchQuery(
+        "1", ("P22222",), None, None, "9606", None, (), extended_policy=True
+    )
+
+    assert (
+        resolve_match(query, catalog, snapshot_complete=True).match_status
+        == "identity_conflict"
+    )
+    assert (
+        resolve_match(
+            replace(query, uniprot_ids=("P11111",)), catalog, snapshot_complete=True
+        ).match_status
+        == "matched"
+    )
+
+
 def test_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
     """approved_hgnc_symbols must not bypass HGNC_NAME evidence checks."""
     target = CatalogTarget(

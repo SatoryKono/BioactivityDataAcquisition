@@ -1,5 +1,7 @@
 """Isolation and source verification for unreviewed EX-007 candidates."""
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import json

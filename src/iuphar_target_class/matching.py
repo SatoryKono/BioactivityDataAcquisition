@@ -550,10 +550,14 @@ def _extended_strong_decision(
         (method, _ids_of(candidates, method))
         for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE)
     ]
+    unfiltered = list(strong)
     # Each primary UniProt accession is its own exact channel; merging them
     # would let an explicit target mask a contradictory accession.
     targets = _species_targets(query, catalog)
     for accession in query.uniprot_ids:
+        unfiltered.append(
+            (UNIPROT, _ids(t.target_id for t in catalog if accession in t.uniprot_ids))
+        )
         strong.append(
             (
                 UNIPROT,
@@ -565,7 +569,7 @@ def _extended_strong_decision(
             )
         )
     strong = [(method, ids) for method, ids in strong if ids]
-    conflict = _identity_conflict(strong)
+    conflict = _identity_conflict([(method, ids) for method, ids in unfiltered if ids])
     if conflict is not None:
         return conflict
     if strong:
