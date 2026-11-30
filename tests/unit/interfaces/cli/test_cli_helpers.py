@@ -571,7 +571,7 @@ class TestCliCommands:
                     "--pipeline",
                     "chembl_activity",
                     "--resume-run-id",
-                    "run-123",
+                    "12345678-1234-5678-1234-567812345678",
                     "--no-health-server",
                 ],
             )
@@ -582,7 +582,7 @@ class TestCliCommands:
         options = call_args[1]["options"]
         assert isinstance(options, RunOptions)
         assert options.resume is True
-        assert options.resume_run_id == "run-123"
+        assert options.resume_run_id == "12345678-1234-5678-1234-567812345678"
 
     @pytest.mark.parametrize(
         "extra_args", [[], ["--use-cached-bronze"], ["--replay-of-run-id", "parent"]]
