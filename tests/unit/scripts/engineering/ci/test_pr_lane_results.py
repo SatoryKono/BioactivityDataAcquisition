@@ -1073,6 +1073,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
         "configs/quality/external_resource_inventory_qm09_review.json": (
             catalog_and_requalify_tests
         ),
+        "configs/quality/external_resource_inventory_issue13547_review.json": (
+            catalog_and_requalify_tests
+        ),
         "configs/quality/external_resource_inventory_pr12688_rf002_review.json": (
             catalog_and_requalify_tests
         ),
