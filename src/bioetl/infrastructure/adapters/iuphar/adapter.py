@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from bioetl.domain.config.target_classification import (
+from bioetl.infrastructure.config.target_classification_profile import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     target_classification_fields_for_version,
 )

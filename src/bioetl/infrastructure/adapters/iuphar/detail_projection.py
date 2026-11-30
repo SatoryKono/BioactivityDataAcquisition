@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
+from bioetl.infrastructure.config.target_classification_profile import (
+    TARGET_CLASSIFICATION_V33_FIELDS,
+)
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
     TargetClassificationResult,
