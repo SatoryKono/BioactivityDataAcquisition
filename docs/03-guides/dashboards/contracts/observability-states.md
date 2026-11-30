@@ -133,7 +133,7 @@ time nor a retained Pushgateway sample supplies an event observation timestamp.
 | Individual checks | pass/fail/unknown/n/a describe one named check, not the entire run. |
 | Provider Check | NOT PROBED means cached Bronze was used and the provider API was not called. It is neither a healthy probe nor missing evidence. |
 | Freshness | Cache FRESH/STALE is the HTTP snapshot age against the returned cache policy; it does not certify freshness of the saved assessment or a provider probe. |
-| Source or selection gaps | SELECT RUN, NO RUNS, VALID EMPTY, UNKNOWN and Source unavailable retain distinct meanings above; none is automatically OK. |
+| Source or selection gaps | SELECT RUN, NO RUNS, VALID EMPTY, UNKNOWN, SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR retain distinct meanings above; none is automatically OK. A known run verdict (OK/WARN/ERROR/INCOMPLETE) must not be conflated with those source labels. |
 
 Run Context shows the saved assessment timestamp separately from Context checked
 at and HTTP cache freshness. The selected-status cache is fresh for less than

@@ -465,13 +465,21 @@ def test_current_status_cards_fail_closed_no_value() -> None:
             ):
                 assert no_value == (
                     "SELECT RUN if no Run ID is selected. "
-                    "Source unavailable if the request failed."
+                    "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
                 )
                 mappings = defaults["mappings"]
                 values = next(m["options"] for m in mappings if m["type"] == "value")
                 assert values["QUERY ERROR"] == {
-                    "text": "Source unavailable",
+                    "text": "SOURCE ERROR",
                     "color": "red",
+                }
+                assert values["SOURCE TIMEOUT"] == {
+                    "text": "SOURCE TIMEOUT",
+                    "color": "orange",
+                }
+                assert values["SOURCE QUEUE"] == {
+                    "text": "SOURCE QUEUE",
+                    "color": "orange",
                 }
                 null = next(m["options"] for m in mappings if m["type"] == "special")
                 assert null["match"] == "null"

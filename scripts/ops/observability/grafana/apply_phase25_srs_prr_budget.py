@@ -27,6 +27,11 @@ from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
 )
+from scripts.ops.observability.grafana._source_ui_states import (
+    SOURCE_ERROR,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+)
 from scripts.ops.observability.grafana.render_nav_bus import write_dashboard_source
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -45,7 +50,8 @@ RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
 )
 FRAME = "_bioetl_frame"
 VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
-VIEW_PANEL_TRUST_SIBLING = "viewPanel=9414"
+# Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
+# to 9414 (Review Manifest Validation) — Codex P2 / F-03 operator path.
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = "NO RUNS"
 _NO_RECORDS = "NO RECORDS"
@@ -187,48 +193,55 @@ def _tag_rows(expr: str, frame: str) -> str:
 
 # --- Overview multi-section JSONata (single SRS HTTP) ---------------------
 
-_OV_DOMAINS = (
-    "($s := presentation_summary[0]; "
-    "$t := presentation_trust[0].trust_status; "
-    "$r := presentation_trust[0].reasons_display; "
-    "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
-    "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
-    "$map(presentation_domains, function($d) { $merge([$d, {"
-    "'status_display': ($d.domain = 'Workflow' or $d.domain = 'Provider') "
-    "and $d.verdict = 'N/A' ? '—' : $d.verdict, "
-    "'reason_display': $d.reason_display, "
-    "'run_execution': $s.execution_state, "
-    "'execution_state': $s.execution_state, "
-    "'run_verdict': $s.verdict, "
-    "'saved_trust': $t, "
-    "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { "
-    "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
-    "'Result not recorded' : $d.reason_display) }), '; ') : "
-    "(($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or "
-    "$s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason)"
-    # f-string doubles braces; trailing `)` closes the outer `(` block.
-    f", '{FRAME}': 'domains'}}]) }}))"
-)
+
+def _ov_domains_projection() -> str:
+    """Overview domain rows with F-03 status_display projection."""
+    from scripts.ops.observability.grafana._source_ui_states import (
+        jsonata_status_display_expr,
+    )
+
+    status_expr = jsonata_status_display_expr()
+    return (
+        "($s := presentation_summary[0]; "
+        "$t := presentation_trust[0].trust_status; "
+        "$r := presentation_trust[0].reasons_display; "
+        "$issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
+        "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
+        "$map(presentation_domains, function($d) { $merge([$d, {"
+        f"'status_display': {status_expr}, "
+        "'reason_display': $d.reason_display, "
+        "'run_execution': $s.execution_state, "
+        "'execution_state': $s.execution_state, "
+        "'run_verdict': ($exists($s.status_display) and $s.status_display != null "
+        "and $s.status_display != '' ? $s.status_display : $s.verdict), "
+        "'saved_trust': $t, "
+        "'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { "
+        "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
+        "'Result not recorded' : $d.reason_display) }), '; ') : "
+        "(($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or "
+        "$s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason)"
+        f", '{FRAME}': 'domains'}}]) }}))"
+    )
 
 
-# Keep the full explanation for Inspect; the verdict card has a bounded preview.
+_OV_DOMAINS = _ov_domains_projection()
+
+
+# Operator-facing Reason cells keep aliases; F-06 shows the complete text
+# (no $substring truncation). Raw codes stay in Reason details for Inspect.
 _RUN_REASON_PREVIEW = (
     "function($reason){("
-    "$display := $reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? "
+    "$reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? "
     "'Workflow failed' : $reason = 'Workflow: workflow_parent_not_finalized' or "
     "$reason = 'workflow_parent_not_finalized' ? "
     "'Parent workflow completion has not been recorded' : "
     "$reason = 'Provider: run_preflight_provider_observation' ? "
-    "'Provider: saved preflight observation' : $reason; "
-    "$type($display) = 'string' and $length($display) > 20 ? "
-    "$substring($display, 0, 19) & '…' : $display)}"
+    "'Provider: saved preflight observation' : $reason)}"
 )
 _DOMAIN_REASON_PREVIEW = (
     "function($reason){("
-    "$display := $reason = 'run_preflight_provider_observation' ? "
-    "'Provider preflight check' : $reason; "
-    "$type($display) = 'string' and $length($display) > 32 ? "
-    "$substring($display, 0, 31) & '…' : $display)}"
+    "$reason = 'run_preflight_provider_observation' ? "
+    "'Provider preflight check' : $reason)}"
 )
 _OV_DOMAINS = (
     "($preview := "
@@ -241,6 +254,24 @@ _OV_DOMAINS = (
     "'domain_reason_brief': $domainPreview($row.reason_display), "
     "'run_reason_brief': $preview($row.run_reason)}])}))"
 )
+_REASON_PREVIEW_NOTE_LEGACY = (
+    " Reason is a shortened preview; Inspect Data retains complete Reason details."
+)
+_REASON_FULL_TEXT_NOTE = (
+    " Reason shows the complete operator-facing explanation; Inspect Data "
+    "retains the raw Reason details."
+)
+
+
+def _stamp_reason_full_text_note(panel: dict[str, Any]) -> None:
+    """Replace the legacy shortened-preview note with the F-06 full-text note."""
+    description = str(panel.get("description") or "")
+    if _REASON_PREVIEW_NOTE_LEGACY in description:
+        description = description.replace(_REASON_PREVIEW_NOTE_LEGACY, "")
+    if _REASON_FULL_TEXT_NOTE not in description:
+        description += _REASON_FULL_TEXT_NOTE
+    panel["description"] = description
+
 
 _OV_IDENTITY = (
     "($v := function($x){$exists($x) and $x != '' ? $string($x) : "
@@ -289,8 +320,12 @@ _OV_PROVIDER = (
     "? 'Provider check' : 'UNKNOWN')); "
     "$performed := $cached ? 'No' : ($p.evidence = 'PRESENT' ? 'Yes' : 'UNKNOWN'); "
     "$result := $cached ? '—' : "
-    "($p.check_result = 'QUERY ERROR' ? 'Source unavailable' : "
-    "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')); "
+    "($exists($p.check_result_display) and $p.check_result_display != null "
+    "and $p.check_result_display != '' ? $p.check_result_display : "
+    "($p.check_result = 'QUERY ERROR' ? 'SOURCE ERROR' : "
+    "($p.check_result = 'SOURCE TIMEOUT' or $p.check_result = 'SOURCE QUEUE' "
+    "or $p.check_result = 'SOURCE ERROR' ? $p.check_result : "
+    "($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')))); "
     "$reason := $d.reason_display; "
     "$label := $saved or $cached ? 'Open report' : '—'; "
     "$merge([$p, {'data_source': $source, 'check_performed': $performed, "
@@ -492,8 +527,27 @@ _MERGED_PRR = (
 
 # --- DQ donor -------------------------------------------------------------
 
+
+def _status_frame_display_expr(summary_expr: str = "presentation_summary[0]") -> str:
+    """Prefer summary status_display; else map QUERY ERROR by reason (F-03).
+
+    TIMEOUT/QUEUE only for known reasons; otherwise keep ``verdict`` so Overall
+    verdict is not collapsed to SOURCE ERROR ahead of value maps.
+    """
+    return (
+        f"($s := {summary_expr}; "
+        f"$exists($s.status_display) and $s.status_display != null "
+        f"and $s.status_display != '' ? $s.status_display : "
+        f"($s.verdict = 'QUERY ERROR' ? "
+        f"($s.reason = 'deadline_exceeded' ? '{SOURCE_TIMEOUT}' : "
+        f"($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' "
+        f"? '{SOURCE_QUEUE}' : $s.verdict)) : $s.verdict))"
+    )
+
+
 _DQ_STATUS = (
     "[$merge([presentation_summary[0], {"
+    f"'status_display': {_status_frame_display_expr()}, "
     "'saved_trust': presentation_trust[0].trust_status, "
     "'reason_display': ($issues := presentation_domains[verdict != 'OK' and "
     "verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
@@ -549,6 +603,7 @@ _INC_STATUS = (
     "($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
     "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
     "[$merge([presentation_summary[0], {"
+    f"'status_display': {_status_frame_display_expr()}, "
     "'saved_trust': presentation_trust[0].trust_status, "
     "'reason_display': $count($issues) > 0 ? $join($map($issues, function($d) { "
     "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
@@ -812,9 +867,56 @@ _LEGACY_STATUS_OVERRIDE_REMAP = {
 }
 _DEAD_STATUS_OVERRIDE_NAMES = frozenset({"Rules", "Evidence", "Result", "Status"})
 
+_COL_QUARANTINED = "Quarantined"
+_COL_EXCLUDED = "Excluded"
+_COL_DEDUPLICATED = "Deduplicated"
+_COL_FILTERED_OUT = "Filtered out"
+
+_REMOVAL_COUNTER_DISPLAY_NAMES = (
+    _COL_QUARANTINED,
+    _COL_EXCLUDED,
+    _COL_DEDUPLICATED,
+    _COL_FILTERED_OUT,
+)
+
+_REMOVAL_COUNTER_RENAMES = {
+    "quarantined": _COL_QUARANTINED,
+    "excluded": _COL_EXCLUDED,
+    "deduplicated": _COL_DEDUPLICATED,
+    "filtered_out": _COL_FILTERED_OUT,
+}
+
+
+def _stamp_removal_counter_unknown(panel: dict[str, Any]) -> None:
+    """Keep UNKNOWN for null removal counters; panel noValue diagnoses no result."""
+    field_config = panel.setdefault("fieldConfig", {})
+    overrides = field_config.setdefault("overrides", [])
+    for name in _REMOVAL_COUNTER_DISPLAY_NAMES:
+        existing = next(
+            (
+                item
+                for item in overrides
+                if item.get("matcher") == {"id": "byName", "options": name}
+            ),
+            None,
+        )
+        if existing is None:
+            existing = {
+                "matcher": {"id": "byName", "options": name},
+                "properties": [],
+            }
+            overrides.append(existing)
+        props = existing.setdefault("properties", [])
+        props[:] = [prop for prop in props if prop.get("id") != "noValue"]
+        props.append({"id": "noValue", "value": "UNKNOWN"})
+
 
 def _status_donor_transforms() -> list[dict[str, Any]]:
-    """Shared Review Selected Run Status organize chain (DQ + Incident donors)."""
+    """Shared Review Selected Run Status organize chain (DQ + Incident donors).
+
+    Overall verdict reads ``status_display`` (F-03 TIMEOUT/QUEUE/ERROR) so
+    QUERY ERROR is not collapsed to SOURCE ERROR by value maps alone.
+    """
     return [
         _filter_frame("status"),
         {"id": "limit", "options": {"limitField": 1}},
@@ -824,7 +926,7 @@ def _status_donor_transforms() -> list[dict[str, Any]]:
                 "include": {
                     "names": [
                         "execution_state",
-                        "verdict",
+                        "status_display",
                         "saved_trust",
                         "reason_display",
                     ]
@@ -837,13 +939,13 @@ def _status_donor_transforms() -> list[dict[str, Any]]:
                 "excludeByName": {},
                 "indexByName": {
                     "execution_state": 0,
-                    "verdict": 1,
+                    "status_display": 1,
                     "saved_trust": 2,
                     "reason_display": 3,
                 },
                 "renameByName": {
                     "execution_state": _COL_PROCESSING,
-                    "verdict": _COL_OVERALL_VERDICT,
+                    "status_display": _COL_OVERALL_VERDICT,
                     "saved_trust": _COL_TRUST,
                     "reason_display": _COL_REASON,
                 },
@@ -899,10 +1001,10 @@ def _align_status_donor_overrides(panel: dict[str, Any]) -> None:
     """Retarget byName overrides to post-organize column titles on status donors.
 
     Phase 2.5 organize renames ``execution_state``→Processing and
-    ``verdict``→Overall verdict. Legacy Result/Status/Rules/Evidence matchers
-    miss the frame; Evidence is intentionally out of the donor field filter
-    (no ``evidence_completeness`` column), so drop that override rather than
-    widening the first-screen contract.
+    ``status_display``→Overall verdict. Legacy Result/Status/Rules/Evidence
+    matchers miss the frame; Evidence is intentionally out of the donor field
+    filter (no ``evidence_completeness`` column), so drop that override rather
+    than widening the first-screen contract.
     """
     field_config = panel.setdefault("fieldConfig", {})
     overrides = field_config.setdefault("overrides", [])
@@ -952,7 +1054,7 @@ def _replace_with_handoff(
 
 
 def _configure_overview_donor(data: dict[str, Any]) -> None:
-    """Keep complete donor evidence behind its bounded visible preview."""
+    """Project domain rows with full operator-facing Reason text (F-06)."""
     donor = _by_id(data, 9002)
     donor["datasource"] = dict(OPS)
     donor["targets"] = [_infinity_uql(_OV_DONOR, parser="backend")]
@@ -1011,15 +1113,11 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
             ],
         }
     )
-    note = (
-        " Reason is a shortened preview; Inspect Data retains complete Reason details."
-    )
-    if note not in donor["description"]:
-        donor["description"] += note
+    _stamp_reason_full_text_note(donor)
 
 
 def _configure_overview_summary(summary: dict[str, Any]) -> None:
-    """Project canonical execution and retain full reasons for Inspect Data."""
+    """Project canonical execution with full Reason text; raw for Inspect."""
     # Use the canonical execution column shared with the context block.
     _ensure_field_projection(
         summary,
@@ -1057,11 +1155,7 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
             ],
         }
     )
-    note = (
-        " Reason is a shortened preview; Inspect Data retains complete Reason details."
-    )
-    if note not in summary["description"]:
-        summary["description"] += note
+    _stamp_reason_full_text_note(summary)
 
 
 def apply_overview(data: dict[str, Any]) -> None:
@@ -1098,9 +1192,11 @@ def apply_overview(data: dict[str, Any]) -> None:
         # Preserve the red failure color for the projected value and legacy frames.
         options = mappings[0]["options"]
         options.setdefault("—", {"text": "—", "color": "gray"})
-        unavailable = {"text": "Source unavailable", "color": "red"}
-        options["QUERY ERROR"] = unavailable
-        options["Source unavailable"] = unavailable
+        from scripts.ops.observability.grafana._source_ui_states import (
+            stamp_source_ui_value_map,
+        )
+
+        stamp_source_ui_value_map(options)
     recon = _by_id(data, 9483)
     if not any(t.get("id") == "organize" for t in recon.get("transformations") or []):
         recon.setdefault("transformations", []).append(
@@ -1191,12 +1287,7 @@ def apply_overview(data: dict[str, Any]) -> None:
                     "excluded_pct": 11,
                     "saved_pct": 12,
                 },
-                "renameByName": {
-                    "quarantined": "Quarantined",
-                    "excluded": "Excluded",
-                    "deduplicated": "Deduplicated",
-                    "filtered_out": "Filtered out",
-                },
+                "renameByName": dict(_REMOVAL_COUNTER_RENAMES),
                 "excludeByName": {
                     "reason": True,
                     "source": True,
@@ -1227,6 +1318,11 @@ def apply_dq(data: dict[str, Any]) -> None:
     stages = _by_id(data, 9460)
     stages["datasource"] = dict(DASH_DS)
     stages["targets"] = [_dash_target(9406)]
+    # Panel-level noValue diagnoses a missing donor result; removal counters that
+    # legitimately return null (incomplete tracking) keep UNKNOWN via overrides.
+    stages.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
+        "No result · inspect source panel 9406"
+    )
     stages["transformations"] = [
         _filter_frame("stages"),
         {"id": "limit", "options": {"limitField": 12}},
@@ -1266,19 +1362,18 @@ def apply_dq(data: dict[str, Any]) -> None:
                     "duration_seconds": 9,
                     "source": 10,
                 },
-                "renameByName": {
-                    "quarantined": "Quarantined",
-                    "excluded": "Excluded",
-                    "deduplicated": "Deduplicated",
-                    "filtered_out": "Filtered out",
-                },
+                "renameByName": dict(_REMOVAL_COUNTER_RENAMES),
             },
         },
     ]
+    _stamp_removal_counter_unknown(stages)
 
     domains = _by_id(data, 9451)
     domains["datasource"] = dict(DASH_DS)
     domains["targets"] = [_dash_target(9406)]
+    domains.setdefault("fieldConfig", {}).setdefault("defaults", {})["noValue"] = (
+        "No result · inspect source panel 9406"
+    )
     _prepend_frame_filter(domains, "domains")
 
     processed = _by_id(data, 9403)
@@ -1318,6 +1413,8 @@ def apply_dq(data: dict[str, Any]) -> None:
                         "?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
                     ),
                     "url_options": {"method": "GET", "data": ""},
+                    # parser=backend evaluates root_selector; do not leave a
+                    # stale uql twin (metric-semantics StageInput contract).
                     "datasource": dict(OPS),
                 }
             )
@@ -1495,21 +1592,34 @@ def _fix_reasons_count_visibility(overrides: list[Any]) -> None:
             _unhide_reasons_count(override)
 
 
-def _rewrite_link_urls(links: list[Any]) -> None:
-    for link in links:
-        if not isinstance(link, dict):
-            continue
-        url = link.get("url") or ""
-        if VIEW_PANEL_TRUST_SELF in url:
-            link["url"] = url.replace(VIEW_PANEL_TRUST_SELF, VIEW_PANEL_TRUST_SIBLING)
+def _trust_reasons_link_needs_9418(link: dict[str, Any]) -> bool:
+    """True when a Trust-reasons action still points at Manifest Validation."""
+    if "trust" not in str(link.get("title", "")).lower():
+        return False
+    return "viewPanel=9414" in str(link.get("url") or "")
 
 
-def _rewrite_trust_self_links(overrides: list[Any]) -> None:
-    """Self-link viewPanel=9418 → 9414 on trust_reasons_action."""
+def _retarget_trust_reasons_link(link: object) -> None:
+    if not isinstance(link, dict) or not _trust_reasons_link_needs_9418(link):
+        return
+    link["url"] = str(link.get("url") or "").replace(
+        "viewPanel=9414", VIEW_PANEL_TRUST_SELF
+    )
+
+
+def _retarget_trust_links_in_prop(prop: dict[str, Any]) -> None:
+    if prop.get("id") != "links":
+        return
+    for link in prop.get("value") or []:
+        _retarget_trust_reasons_link(link)
+
+
+def _preserve_trust_reasons_links(overrides: list[Any]) -> None:
+    """Keep View trust reasons on panel 9418 (not Manifest Validation 9414)."""
     for override in overrides:
         for prop in override.get("properties") or []:
-            if prop.get("id") == "links":
-                _rewrite_link_urls(prop.get("value") or [])
+            if isinstance(prop, dict):
+                _retarget_trust_links_in_prop(prop)
 
 
 def _stamp_checkpoint_empty_rows(data: dict[str, Any]) -> None:
@@ -1623,8 +1733,7 @@ def apply_control_plane(data: dict[str, Any]) -> None:
 
     overrides = donor.setdefault("fieldConfig", {}).setdefault("overrides", [])
     _fix_reasons_count_visibility(overrides)
-    if VIEW_PANEL_TRUST_SELF in json.dumps(donor):
-        _rewrite_trust_self_links(overrides)
+    _preserve_trust_reasons_links(overrides)
 
     for pid, frame in ((9422, "replay_readiness"), (9423, "replay_checks")):
         panel = _by_id(data, pid)

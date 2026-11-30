@@ -68,7 +68,7 @@ def test_provider_status_uses_filtered_vectors_in_severity_order():
     assert value_maps["QUERY ERROR"]["color"] == "red"
     description = panel["description"]
     assert "not live fleet health" in description
-    assert "Source unavailable" in description
+    assert "SOURCE ERROR" in description or "SOURCE TIMEOUT" in description
     assert "VALID EMPTY" in description
     assert "SELECT RUN" in description
     # The canvas displays the saved categorical result and a separate probe
