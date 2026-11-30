@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "7d7240830129410a9e72f4fa7cb5b35e8e90194c",
-  "source_ref": "0c461880b151893833c30afa4a8b40e17c93bdc4",
+  "catalog_ref": "4509464455618ffc7d28965719b1281e4ce71ce6",
+  "source_ref": "5e317625cf365eb0a597463d5d14d96f23be1412",
   "source_reviews": {
     "src/bioetl/application/composite/coordinator.py": "Registers signal handling and drains existing enricher tasks on shutdown; no new task creation site.",
     "src/bioetl/application/composite/coordinator_planning.py": "Moves drain outcome logic; existing task creation and owner remain in _build_enricher_task.",
@@ -14,6 +14,7 @@
     "src/bioetl/application/core/runner.py": "Registers shutdown handler around lifecycle and propagates terminal shutdown after cleanup; existing managed resources retain cleanup.",
     "src/bioetl/application/core/runner_execution_flow.py": "Checks shutdown before and after execution stages, preserving stage ownership and stopping before further stages.",
     "src/bioetl/application/services/execution/pipeline_run_execution_service.py": "Retains checkpointed shutdown type in result, no new acquisition.",
+    "src/bioetl/application/services/run_reports/composite.py": "Preserves report write errors during checkpointed shutdown; no new resource acquisition.",
     "src/bioetl/composition/_pipeline_execution.py": "Retains checkpointed shutdown type in result, no new acquisition.",
     "src/bioetl/composition/bootstrap/runtime/composite_child_runner.py": "Restores checkpointed result and propagates report failure, no new acquisition.",
     "src/bioetl/domain/exceptions/pipeline_shutdown.py": "Adds checkpointed shutdown exception type, no resource acquisition.",
