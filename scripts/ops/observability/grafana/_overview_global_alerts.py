@@ -18,15 +18,23 @@ _INCIDENT_URL = build_handoff_url(
     extras={"viewPanel": "22005"},
 )
 
-# First-window subtitle band (F-05): kept out of nav bus id=1000 so chips stay
-# inside h=2 without vertical overflow; geometry owned by place_overview_evidence.
-OVERVIEW_ALERT_SUBTITLE_ID = 1001
+# F-05/F-07: fleet/saved-run note stays visible on the nav-bus chrome (id=1000).
+# A separate text panel at h=1 needed a min_height allowlist (tech-debt growth,
+# forbidden); h=2 plus F-30 domains h∈[7,8] overflows first-window ≤18. Folding
+# into the existing bus keeps visibility without a new exception.
+OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
 OVERVIEW_ALERT_SUBTITLE_TEXT = (
     "Saved run outcome and current pipeline health are separate; "
     "review global alerts below."
 )
 OVERVIEW_ALERT_SUBTITLE_HTML = (
-    f'<div class="bioetl-nav-subtitle" style="font-size:16px;line-height:18px;'
+    f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:14px;'
+    f"line-height:16px;overflow-wrap:anywhere;white-space:normal;"
+    f'max-width:96ch;text-align:left">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
+)
+_LEGACY_SUBTITLE_HTML = (
+    '<div class="bioetl-nav-subtitle" style="font-size:16px;line-height:18px;'
     f'overflow-wrap:anywhere;white-space:normal;max-width:96ch">'
     f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
 )
@@ -68,46 +76,28 @@ def _reserve_alert_band(panels: list[dict[str, Any]], bottom: int) -> None:
 
 
 def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
-    """Keep the fleet/saved-run note on its own first-window text surface."""
+    """Keep the fleet/saved-run note on the nav-bus chrome (no extra text panel)."""
     navigation = next(panel for panel in panels if panel["id"] == 1000)
     content = str(navigation.get("options", {}).get("content", ""))
-    # Strip legacy in-bus subtitle so nav containment stays chip-only (F-05).
     for stale in (
         OVERVIEW_ALERT_SUBTITLE_HTML,
+        _LEGACY_SUBTITLE_HTML,
         f'<div style="font-size:16px;line-height:18px">{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>',
     ):
         content = content.replace(stale, "")
-    navigation["options"]["content"] = content
-    subtitle = next(
-        (panel for panel in panels if panel.get("id") == OVERVIEW_ALERT_SUBTITLE_ID),
-        None,
-    )
-    if subtitle is None:
-        subtitle = {
-            "id": OVERVIEW_ALERT_SUBTITLE_ID,
-            "type": "text",
-            "title": "",
-            "gridPos": {"x": 0, "y": 2, "w": 24, "h": 1},
-            "transparent": True,
-            "description": (
-                "Reminds operators that saved-run verdicts and fleet alert "
-                "urgency are independent evidence surfaces."
-            ),
-            "options": {
-                "mode": "html",
-                "content": OVERVIEW_ALERT_SUBTITLE_HTML,
-            },
-        }
-        panels.append(subtitle)
+    # Drop the legacy dedicated subtitle panel (T-07 h=1 / allowlist debt).
+    panels[:] = [
+        panel for panel in panels if panel.get("id") != OVERVIEW_ALERT_SUBTITLE_ID
+    ]
+    if "</div>" in content:
+        # Insert as a full-width flex child inside the bus so chips + note share
+        # the existing h=2 chrome without a second root text panel.
+        head, _, tail = content.rpartition("</div>")
+        navigation["options"]["content"] = (
+            f"{head}{OVERVIEW_ALERT_SUBTITLE_HTML}</div>{tail}"
+        )
     else:
-        subtitle["type"] = "text"
-        subtitle["title"] = ""
-        subtitle["transparent"] = True
-        subtitle.setdefault("options", {})
-        subtitle["options"]["mode"] = "html"
-        subtitle["options"]["content"] = OVERVIEW_ALERT_SUBTITLE_HTML
-        subtitle.setdefault("gridPos", {"x": 0, "y": 2, "w": 24, "h": 1})
-        subtitle["gridPos"].update(x=0, w=24, h=1)
+        navigation["options"]["content"] = content + OVERVIEW_ALERT_SUBTITLE_HTML
 
 
 def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> None:

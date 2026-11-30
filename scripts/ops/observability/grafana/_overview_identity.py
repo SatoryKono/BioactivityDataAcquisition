@@ -703,17 +703,9 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
-    from scripts.ops.observability.grafana._overview_global_alerts import (
-        OVERVIEW_ALERT_SUBTITLE_ID,
-    )
-
-    # F-05: subtitle band (id=1001) sits under the nav bus; reclaim one row from
-    # the identity/domain tables so first-window max(y+h) stays ≤18.
-    if OVERVIEW_ALERT_SUBTITLE_ID in panels:
-        panels[OVERVIEW_ALERT_SUBTITLE_ID]["gridPos"].update(x=0, y=2, w=24, h=1)
-        card_y, mid_y, table_y, table_h = 3, 6, 11, 7
-    else:
-        card_y, mid_y, table_y, table_h = 2, 5, 10, 8
+    # F-05/F-07: fleet/saved-run note lives inside nav-bus chrome (id=1000), so
+    # first-window cards start at y=2. Domains keep F-30 h∈[7,8] and max(y+h)≤18.
+    card_y, mid_y, table_y, table_h = 2, 5, 10, 8
     if 9604 in panels:
         panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
     panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=5)

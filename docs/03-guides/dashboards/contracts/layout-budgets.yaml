@@ -226,13 +226,7 @@ allowlists:
   first_window_overflow: []
   synthetic_zero: []
   horizontal_scroll: []
-  min_height:
-  - dashboard: bioetl-overview-v2.json
-    id: 1001
-    owner: '@bioetl-observability'
-    rationale: Untitled first-window subtitle strip (T-07) stays h=1 so cards+tables keep
-      max(y+h)=18 under DASH-FIT-001; body copy lives in HTML, not a Grafana header.
-    retire_when: the subtitle can use text min-height 2 without pushing first-window past 18
+  min_height: []
   scalar_density:
   - dashboard: bioetl-incident-v1.json
     id: 8808

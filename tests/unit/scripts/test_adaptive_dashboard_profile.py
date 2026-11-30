@@ -332,9 +332,9 @@ def test_overview_verdict_is_first_when_columns_stack_without_changing_semantics
         if before["id"] not in {9604, 9603, 9300}:
             position_changes = {"x", "w"}
             if before["id"] == 9002:
-                # F-05 subtitle panel 1001 keeps native table_h at 7 so
-                # first-window max(y+h)≤18; adaptive still pads domains to h=9.
-                assert before["gridPos"]["h"] == 7
+                # F-05/F-07: subtitle lives in nav chrome; native domains keep
+                # F-30 h=8 and first-window max(y+h)≤18; adaptive pads to h=9.
+                assert before["gridPos"]["h"] == 8
                 assert after["gridPos"]["h"] == 9
                 domain_pad_delta = after["gridPos"]["h"] - before["gridPos"]["h"]
                 position_changes.add("h")

@@ -154,9 +154,8 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
         for pid in ids:
             panel = panels[pid]
             if filename == "bioetl-overview-v2.json":
-                # F-05 subtitle band (id=1001) at y=2 shifts cards to y=3 and
-                # context table to y=6 while keeping first-window max(y+h)≤18.
-                expected_y = 6 if pid == 99 else 3
+                # F-05/F-07: subtitle is nav-bus chrome; cards at y=2, context at y=5.
+                expected_y = 5 if pid == 99 else 2
             else:
                 expected_y = 2
             assert panel["gridPos"]["y"] == expected_y
@@ -492,7 +491,7 @@ def test_first_screen_scope_and_cta_panels_document_role_and_scope() -> None:
         content = panel["options"].get("content", panel["description"])
         assert badge in content or (badge == "SELECTED RUN" and "${run_id}" in content)
         assert panel["gridPos"]["y"] <= (
-            6 if filename == "bioetl-overview-v2.json" else 4
+            5 if filename == "bioetl-overview-v2.json" else 4
         )
         assert "overflow:hidden" not in content
         if filename == "bioetl-incident-v1.json":
