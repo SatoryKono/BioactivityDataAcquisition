@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4509464455618ffc7d28965719b1281e4ce71ce6",
+  "source_ref": "0b788381cd00ec68bd23475135b1a9f8acc90dae",
+  "source_reviews": {
+    "src/bioetl/interfaces/cli/commands/report.py": "Reject conflicting CLI selectors before loading reports. No resource acquisitions or ownership change; existing report reads and their lifetimes are unchanged."
+  }
+}
