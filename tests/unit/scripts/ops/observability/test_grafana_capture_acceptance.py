@@ -3,6 +3,7 @@
 import copy
 import pytest
 from scripts.ops.observability.grafana.capture_acceptance import (
+    SHIPPED_DASHBOARD_UIDS,
     contrast_summary,
     assess_dashboard,
     matrix_coverage,
@@ -10,6 +11,8 @@ from scripts.ops.observability.grafana.capture_acceptance import (
 )
 
 pytestmark = pytest.mark.unit
+
+_SHIPPED_UIDS = tuple(sorted(SHIPPED_DASHBOARD_UIDS))
 
 
 def test_native_zoom_requires_browser_api_proof_not_only_emulated_dimensions():
@@ -85,6 +88,21 @@ def test_reported_first_panel_list_cannot_hide_missing_model_coverage():
     assert result["accessibility"]["color_only_encoding_count"] is None
 
 
+def _dashboard(uid: str, theme: str, *, width: int, height: int, zoom: int) -> dict:
+    return {
+        "uid": uid,
+        "actualTheme": theme,
+        "browserState": {
+            "layoutViewport": {
+                "width": int(width / (zoom / 100)),
+                "height": int(height / (zoom / 100)),
+            },
+            "devicePixelRatio": zoom / 100,
+        },
+        "layoutGeometry": {"horizontalOverflow": False},
+    }
+
+
 def _matrix():
     profiles = {
         (w, h, theme, 100, "full")
@@ -96,6 +114,7 @@ def _matrix():
         for theme in ("dark", "light")
         for zoom in (100, 200)
     }
+    profiles |= {(900, 768, theme, 100, "viewport") for theme in ("dark", "light")}
     return [
         {
             "source": {"commit_sha": "a" * 40},
@@ -107,17 +126,8 @@ def _matrix():
                 "capture_surface": surface,
             },
             "dashboards": [
-                {
-                    "uid": "test",
-                    "actualTheme": theme,
-                    "browserState": {
-                        "layoutViewport": {
-                            "width": int(w / (zoom / 100)),
-                            "height": int(h / (zoom / 100)),
-                        },
-                        "devicePixelRatio": zoom / 100,
-                    },
-                }
+                _dashboard(uid, theme, width=w, height=h, zoom=zoom)
+                for uid in _SHIPPED_UIDS
             ],
         }
         for w, h, theme, zoom, surface in profiles
@@ -134,6 +144,54 @@ def test_matrix_requires_every_viewport_theme_zoom_profile_and_matching_context(
     changed = copy.deepcopy(manifests)
     changed[0]["dashboards"][0]["browserState"]["devicePixelRatio"] = 0.5
     assert matrix_coverage(changed)["status"] == "NOT_PROVEN"
+
+
+def test_matrix_rejects_missing_900x768_theme_uid_or_horizontal_overflow():
+    manifests = _matrix()
+    assert matrix_coverage(manifests)["status"] == "PASS"
+
+    without_dark = [
+        manifest
+        for manifest in manifests
+        if not (
+            manifest["requested"]["viewport"] == {"width": 900, "height": 768}
+            and manifest["requested"]["theme"] == "dark"
+            and manifest["requested"]["capture_surface"] == "viewport"
+        )
+    ]
+    missing_theme = matrix_coverage(without_dark)
+    assert missing_theme["status"] == "NOT_PROVEN"
+    assert (900, 768, "dark", 100, "viewport") in missing_theme["missing_profiles"]
+
+    without_uid = copy.deepcopy(manifests)
+    narrow = next(
+        manifest
+        for manifest in without_uid
+        if manifest["requested"]["viewport"] == {"width": 900, "height": 768}
+        and manifest["requested"]["theme"] == "light"
+    )
+    dropped = narrow["dashboards"].pop()
+    missing_uid = matrix_coverage(without_uid)
+    assert missing_uid["status"] == "NOT_PROVEN"
+    assert any(
+        "missing dashboard uids" in error and dropped["uid"] in error
+        for error in missing_uid["errors"]
+    )
+
+    overflowed = copy.deepcopy(manifests)
+    narrow = next(
+        manifest
+        for manifest in overflowed
+        if manifest["requested"]["viewport"] == {"width": 900, "height": 768}
+        and manifest["requested"]["theme"] == "dark"
+    )
+    narrow["dashboards"][0]["layoutGeometry"]["horizontalOverflow"] = True
+    overflow = matrix_coverage(overflowed)
+    assert overflow["status"] == "NOT_PROVEN"
+    assert any(
+        "page horizontal overflow or missing measurement" in error
+        for error in overflow["errors"]
+    )
 
 
 def test_later_terminal_pass_cannot_validate_an_earlier_loading_png():

@@ -25,6 +25,8 @@ from scripts.ops.observability.grafana import (
 
 DEFAULT_OUTPUT_DIR = Path("reports/observability/grafana/render-matrix")
 STANDARD_VIEWPORTS = ((1366, 768), (1440, 900), (1920, 1080))
+# Narrow first-screen viewport profiles (F-10); viewport capture only.
+NARROW_VIEWPORTS = ((900, 768),)
 KIOSK_VIEWPORTS = ((2560, 1440), (3840, 2160))
 THEMES = ("dark", "light")
 _RENDER_MANIFEST = "render-manifest.json"
@@ -43,7 +45,7 @@ class RenderProfile:
 
 
 def build_profiles(*, include_kiosk: bool = True) -> tuple[RenderProfile, ...]:
-    """Return the required standard, full-surface, kiosk, and repeat groups."""
+    """Return the required standard, narrow, full-surface, kiosk, and repeat groups."""
     profiles = [
         RenderProfile(
             name=f"{width}x{height}-{theme}",
@@ -54,6 +56,17 @@ def build_profiles(*, include_kiosk: bool = True) -> tuple[RenderProfile, ...]:
         for width, height in STANDARD_VIEWPORTS
         for theme in THEMES
     ]
+    profiles.extend(
+        RenderProfile(
+            name=f"{width}x{height}-{theme}",
+            width=width,
+            height=height,
+            theme=theme,
+            capture_surface="viewport",
+        )
+        for width, height in NARROW_VIEWPORTS
+        for theme in THEMES
+    )
     profiles.extend(
         RenderProfile(
             name=f"{width}x{height}-{theme}-full",
@@ -105,6 +118,7 @@ def _profile_argv(
     output_dir: Path,
     timeout_seconds: float,
     uids: tuple[str, ...],
+    dashboard_profile: str,
 ) -> list[str]:
     argv = [
         "--output-dir",
@@ -125,6 +139,8 @@ def _profile_argv(
         profile.kiosk_mode,
         "--browser-zoom",
         str(profile.browser_zoom),
+        "--dashboard-profile",
+        dashboard_profile,
     ]
     argv.append(
         "--expand-collapsed-rows"
@@ -189,6 +205,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action=argparse.BooleanOptionalAction,
         default=True,
     )
+    parser.add_argument(
+        "--dashboard-profile",
+        choices=("native", "adaptive"),
+        default="native",
+        help="Dashboard JSON profile forwarded to the renderer (default: native).",
+    )
     return parser.parse_args(argv)
 
 
@@ -231,12 +253,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     results: list[dict[str, object]] = []
 
+    dashboard_profile = str(args.dashboard_profile)
     for profile in profiles:
         render_args = _profile_argv(
             profile,
             output_dir=output_dir,
             timeout_seconds=float(args.timeout_seconds),
             uids=tuple(str(uid) for uid in args.uids),
+            dashboard_profile=dashboard_profile,
         )
         render_args.extend(
             [
@@ -284,6 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "status": status,
         "scope": "selected-profiles" if args.profiles else "full-matrix",
+        "dashboard_profile": dashboard_profile,
         "expected_profiles": [profile.name for profile in profiles],
         "profiles": results,
         "consistency": consistency,
