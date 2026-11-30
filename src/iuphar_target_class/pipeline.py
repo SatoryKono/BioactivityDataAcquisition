@@ -746,7 +746,7 @@ def classify_target(
         taxon=row.taxon,
         entity=row.target_kind,
     )
-    result = replace(
+    result: ClassificationResult = replace(
         output.result,
         iuphar_family_name=projection.family_name,
         iuphar_family_id=projection.family_id,
@@ -759,7 +759,8 @@ def classify_target(
     validate_reference_projection(
         result, extended_reference, taxon=row.taxon, entity=row.target_kind
     )
-    return replace(output, result=result)
+    projected: RowResult = replace(output, result=result)
+    return projected
 
 
 def _source_business(row: ValidatedInput) -> Mapping[str, object]:

@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Callable
+from copy import copy
 from typing import cast
-
-import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_V33_FIELDS
 from bioetl.domain.contracts.gold._chembl_target_lookup_schemas import (
@@ -37,8 +35,11 @@ ChEMBLTargetGoldSchemaV33 = type(
     (ChEMBLTargetGoldSchemaV32,),
     {
         "__module__": "bioetl.domain.contracts.gold._chembl_target_lookup_schemas",
-        "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, Series[str]),
-        **{name: pa.Field(nullable=True) for name in TARGET_CLASSIFICATION_V33_FIELDS},
+        "__annotations__": TargetSchemaV33.__annotations__.copy(),
+        **{
+            name: copy(TargetSchemaV33.__dict__[name])
+            for name in TARGET_CLASSIFICATION_V33_FIELDS
+        },
     },
 )
 
