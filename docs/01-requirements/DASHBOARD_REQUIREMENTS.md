@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: normative
 Owner: BioETL Team
-Last verified: 2026-08-21
+Last verified: 2026-11-30
 
 ______________________________________________________________________
 
@@ -241,16 +241,18 @@ and are loaded by `tests/integration/_dashboard_layout_budgets.py`.
 
 ### 7.1 Canonical answer-panel map (`DASH-FIT-003` input)
 
-The §7 answers map to these root first-window panels. Ids are locked by
-`DASH-FIT-003` against the shipped JSON and `layout-budgets.yaml`.
+The §7 answers map to these root first-window panels. Panel ids **and** titles
+are locked by `DASH-FIT-003` against the shipped JSON and
+[`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)
+`answer_panels` (three-way parity; F-11 locks `9603` / `9002` / `3010`).
 
 | UID | Answer panel (title / id) | Notes |
 | --- | --- | --- |
 | `bioetl-control-plane-v1` | `Review Exact Replay Readiness` (`9422`) | exact-run readiness from saved inputs; CURRENT `9401` is not this answer |
-| `bioetl-overview-v2` | `Selected Run Status` (`9603`) + `Run Domains` (`9002`) | Saved HTTP evidence for the selected Run ID. Provider evidence/check remains available at `9480` / `9481`. |
+| `bioetl-overview-v2` | `Review Selected Run Status` (`9603`) + `Review Run Domains` (`9002`) | Saved HTTP evidence for the selected Run ID. Provider evidence/check remains available at `9480` / `9481`. |
 | `bioetl-dq-v2` | `Review Selected Run Status` (`9406`) | saved HTTP evidence for the selected Run ID |
 | `bioetl-incident-v1` | `Inspect Ranked Suspects` (`2010`) | highest-confidence suspect matrix |
-| `bioetl-run-explorer-v1` | `Inspect Recent Runs` (`3010`) | Browse/select the exact run via picker `3010` only. Identity and processed records are on destination dashboards, not this UID. |
+| `bioetl-run-explorer-v1` | `Inspect Recent Runs (last 20)` (`3010`) | Browse/select the exact run via picker `3010` only. Identity and processed records are on destination dashboards, not this UID. |
 
 ## 8. Verification contract
 

@@ -32,7 +32,11 @@ BioETL не использует один монолитный файл «все
 
 - [DASHBOARD_REQUIREMENTS.md](../01-requirements/DASHBOARD_REQUIREMENTS.md) —
   scoped testable dashboard presentation contract delegated by `RULES.md`
-  §3.2.3
+  §3.2.3. §7.1 answer-panel titles/`id`s MUST match shipped
+  `grafana/dashboards/*.json` and
+  [`layout-budgets.yaml`](../03-guides/dashboards/contracts/layout-budgets.yaml)
+  `answer_panels` (DASH-FIT-003; F-11 locks Overview `9603`/`9002` and Run
+  Explorer `3010`)
 - [rules-summary.md](rules-summary.md) — краткая выжимка RULES
 - [00-map.md](00-map.md) — навигатор документации
 - [architecture-index.md](architecture-index.md) — архитектурные entry points

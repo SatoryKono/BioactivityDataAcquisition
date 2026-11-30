@@ -64,6 +64,9 @@ _FORBIDDEN_URL_RE = re.compile(
 )
 _DASHBOARD_UID_RE = re.compile(r"^/d/([^/?]+)")
 _SECTION_7_ROW_RE = re.compile(r"\| `([^`]+)` \| ([^|]+) \|")
+_SECTION_71_PANEL_RE = re.compile(r"`([^`]+)`\s*\(`(\d+)`\)")
+# F-11 acceptance: Overview 9603/9002 + Run Explorer 3010 title parity.
+SECTION_71_TITLE_LOCK_PANEL_IDS: frozenset[int] = frozenset({9603, 9002, 3010})
 _CONFLATION_RE = re.compile(
     r"processing_status\s*=\s*success.{0,80}"
     r"(trust_status\s*=\s*OK|replay[- ]ready|lineage closure)",
@@ -211,6 +214,82 @@ def section_7_questions() -> dict[str, str]:
     for match in _SECTION_7_ROW_RE.finditer(text[start:end]):
         questions[match.group(1).strip()] = match.group(2).strip()
     return questions
+
+
+def section_7_1_answer_panel_tuples(
+    text: str | None = None,
+) -> list[tuple[str, int, str]]:
+    """Parse (uid, panel_id, title) triples from DASHBOARD_REQUIREMENTS.md §7.1.
+
+    Only the Answer-panel column is scanned so Notes backticks (e.g. ``9480``)
+    do not become false panel ids.
+    """
+    source = text if text is not None else REQUIREMENTS_PATH.read_text(encoding="utf-8")
+    start = source.index("### 7.1")
+    end = source.index("## 8.", start)
+    block = source[start:end]
+    tuples: list[tuple[str, int, str]] = []
+    for match in _SECTION_7_ROW_RE.finditer(block):
+        uid = match.group(1).strip()
+        if uid.lower() == "uid":
+            continue
+        answer_cell = match.group(2)
+        for panel_match in _SECTION_71_PANEL_RE.finditer(answer_cell):
+            title = panel_match.group(1).strip()
+            panel_id = int(panel_match.group(2))
+            tuples.append((uid, panel_id, title))
+    return tuples
+
+
+def section_71_title_parity_violations(
+    *,
+    section_tuples: list[tuple[str, int, str]],
+    json_titles: dict[tuple[str, int], str],
+    contract_titles: dict[tuple[str, int], str],
+    locked_ids: frozenset[int] = SECTION_71_TITLE_LOCK_PANEL_IDS,
+) -> list[str]:
+    """Compare §7.1 / JSON / layout-budgets titles for the F-11 locked panel ids."""
+    section_by_id = {
+        panel_id: (uid, title)
+        for uid, panel_id, title in section_tuples
+        if panel_id in locked_ids
+    }
+    violations: list[str] = []
+    missing = sorted(locked_ids - set(section_by_id))
+    if missing:
+        violations.append(f"§7.1 missing locked panel ids: {missing}")
+    for panel_id in sorted(locked_ids):
+        if panel_id not in section_by_id:
+            continue
+        uid, section_title = section_by_id[panel_id]
+        key = (uid, panel_id)
+        json_title = json_titles.get(key)
+        contract_title = contract_titles.get(key)
+        if json_title is None:
+            violations.append(f"{uid}:id={panel_id}: missing root panel in shipped JSON")
+        elif json_title != section_title:
+            violations.append(
+                f"{uid}:id={panel_id}: §7.1 title {section_title!r} != JSON {json_title!r}"
+            )
+        if contract_title is None:
+            violations.append(
+                f"{uid}:id={panel_id}: missing from layout-budgets answer_panels"
+            )
+        elif contract_title != section_title:
+            violations.append(
+                f"{uid}:id={panel_id}: §7.1 title {section_title!r} != "
+                f"layout-budgets {contract_title!r}"
+            )
+        if (
+            json_title is not None
+            and contract_title is not None
+            and json_title != contract_title
+        ):
+            violations.append(
+                f"{uid}:id={panel_id}: JSON title {json_title!r} != "
+                f"layout-budgets {contract_title!r}"
+            )
+    return violations
 
 
 def _datasource_type(obj: object) -> str:
