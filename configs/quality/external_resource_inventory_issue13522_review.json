@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "205c564a850e8d8e39112b741216d34c25b8409c",
-  "source_ref": "6c93b53aec4db80c60effe89c8194f31a3d024c3",
+  "catalog_ref": "ff6a0999cda7272bb33842f6692b67cb76f86c27",
+  "source_ref": "588a596e30d742b574fc8b17098139f8debc1986",
   "source_reviews": {
     "src/bioetl/application/pipelines/chembl/target_classified_transformer.py": "Select V33 entity and normalization; no resource acquisition.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Select V33 schema and normalization identities; no resource acquisition.",
@@ -22,5 +22,14 @@
     "src/bioetl/infrastructure/config/target_classification_profile.py": "Select the V33 physical schema tuple and hash fields; no resource acquisition.",
     "src/bioetl/infrastructure/schemas/silver_chembl_target_classification.py": "Add V33 Arrow fields; no resource acquisition.",
     "src/bioetl/infrastructure/storage/target_classification_guard.py": "Check V33 table compatibility; existing Delta schema inspection is unchanged."
-  }
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
 }
