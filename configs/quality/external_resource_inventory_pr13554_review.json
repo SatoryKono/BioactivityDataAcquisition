@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "14fe78b2e850c1e574a61749c3ce9158514f14aa",
-  "source_ref": "431f04b80be9818d58ce31bfa78e96973a415eed",
+  "catalog_ref": "08b421ffebb424ef2bb3763e760d8d0c7791544a",
+  "source_ref": "7c803c17dde853381b343acbe4d41f30e72c368d",
   "source_reviews": {
     "src/bioetl/interfaces/cli/commands/run_manifest.py": "Move existing claim gates before persistence, without changing resource acquisition or ownership; persistence is skipped when a required gate fails."
   }
