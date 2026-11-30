@@ -1,5 +1,7 @@
 """Physical Delta round-trip for the opt-in ChEMBL target V33 schemas."""
 
+from __future__ import annotations
+
 from datetime import UTC, datetime
 from pathlib import Path
 
