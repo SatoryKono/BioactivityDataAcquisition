@@ -5,19 +5,14 @@ Aligned with RULES.md v5.24 and ChEMBL 34 schema.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import cast
-
 import pandas as pd
 import pandera.pandas as pa
 from pandera.typing import Series
 
-from bioetl.domain.normalization.target_classification_values import (
-    detail_is_canonical,
-)
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
-    DETAIL_FIELD_SPECS as _DETAIL_FIELD_SPECS,
+    build_target_classification_detail_model,
+    register_canonical_classification_detail,
 )
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
@@ -232,62 +227,7 @@ class TargetSchemaV31(TargetSchema):
     )
 
 
-def register_canonical_classification_detail() -> None:
-    """Register the 3.2.0 column check on the schema boundary, once."""
-    if hasattr(pa.Check, "canonical_classification_detail"):
-        return
-
-    register = cast(
-        Callable[[Callable[..., bool]], Callable[..., bool]],
-        pa.extensions.register_check_method(
-            statistics=["field_name"], check_type="element_wise"
-        ),
-    )
-
-    @register
-    def canonical_classification_detail(value: object, *, field_name: str) -> bool:
-        return detail_is_canonical(field_name, value)
-
-
 register_canonical_classification_detail()
-
-
-def _detail_field(name: str, description: str) -> object:
-    return pa.Field(
-        nullable=True,
-        description=description,
-        canonical_classification_detail=name,
-    )
-
-
-def build_target_classification_detail_model(
-    base: type[pa.DataFrameModel],
-    name: str,
-    doc: str,
-    module: str,
-) -> type[pa.DataFrameModel]:
-    """Add the shared detail columns after the columns of ``base``."""
-    annotations: dict[str, object] = {}
-    namespace: dict[str, object] = {
-        "__annotations__": annotations,
-        "__module__": module,
-        "__doc__": doc,
-    }
-    for field_name, description in _DETAIL_FIELD_SPECS:
-        annotations[field_name] = Series[str]
-        namespace[field_name] = _detail_field(field_name, description)
-    model = type(name, (base,), namespace)
-    if not issubclass(model, pa.DataFrameModel):
-        raise TypeError("detail schema must be a Pandera model")
-    return model
-
-
-TargetSchemaV32 = build_target_classification_detail_model(
-    TargetSchemaV31,
-    "TargetSchemaV32",
-    "Persist IUPHAR detail as canonical JSON strings. Null means not computed.",
-    __name__,
-)
 
 
 def build_target_classification_scalar_model(
@@ -318,6 +258,13 @@ def build_target_classification_scalar_model(
         namespace[field] = pa.Field(nullable=True, str_matches=r"^\S(?:.*\S)?$")
     return type(name, (base,), namespace)
 
+
+TargetSchemaV32 = build_target_classification_detail_model(
+    TargetSchemaV31,
+    "TargetSchemaV32",
+    "Persist IUPHAR detail as canonical JSON strings. Null means not computed.",
+    __name__,
+)
 
 TargetSchemaV33 = build_target_classification_scalar_model(
     TargetSchemaV32, "TargetSchemaV33", __name__
