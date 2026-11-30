@@ -94,9 +94,7 @@ def _python_runner_env() -> dict[str, str]:
     inherited = [
         part for part in child_env.get("PYTHONPATH", "").split(os.pathsep) if part
     ]
-    child_env["PYTHONPATH"] = os.pathsep.join(
-        [str(resolve_repo_root()), *inherited]
-    )
+    child_env["PYTHONPATH"] = os.pathsep.join([str(resolve_repo_root()), *inherited])
     return child_env
 
 
