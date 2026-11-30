@@ -733,9 +733,7 @@ async def test_endpoint_timeout_is_query_error(
     assert payload["evidence_availability"] == "UNAVAILABLE"
     assert payload["http_disposition"] == disposition
     assert payload["domains"][0]["reason_display"]
-    expected_ui = (
-        "SOURCE TIMEOUT" if reason == "deadline_exceeded" else "SOURCE QUEUE"
-    )
+    expected_ui = "SOURCE TIMEOUT" if reason == "deadline_exceeded" else "SOURCE QUEUE"
     assert payload["status_display"] == expected_ui
     assert payload["domains"][0]["status_display"] == expected_ui
 

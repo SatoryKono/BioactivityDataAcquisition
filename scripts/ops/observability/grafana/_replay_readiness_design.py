@@ -212,8 +212,7 @@ def apply_replay_readiness_design(payload: dict) -> None:
             "description": (
                 "SELECTED RUN · One row per readiness check for this Run ID. "
                 "Fail blocks replay. Unknown is not a pass. "
-                "Valid-empty check output stays VALID EMPTY. "
-                + SOURCE_FAILURE_COPY
+                "Valid-empty check output stays VALID EMPTY. " + SOURCE_FAILURE_COPY
             ),
             "datasource": card["datasource"],
             "targets": [target],

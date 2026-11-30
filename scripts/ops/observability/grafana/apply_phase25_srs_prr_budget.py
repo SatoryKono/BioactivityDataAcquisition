@@ -188,6 +188,7 @@ def _tag_rows(expr: str, frame: str) -> str:
 
 # --- Overview multi-section JSONata (single SRS HTTP) ---------------------
 
+
 def _ov_domains_projection() -> str:
     """Overview domain rows with F-03 status_display projection."""
     from scripts.ops.observability.grafana._source_ui_states import (

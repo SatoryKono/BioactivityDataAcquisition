@@ -316,8 +316,7 @@ def _stage_panel(grid: dict[str, int]) -> dict[str, object]:
             "SUCCESS with missing stage evidence stays INCOMPLETE. "
             "A recorded zero stays 0. An unknown count is empty, not 0. "
             "UNFINISHED means no terminal event. "
-            "Prometheus does not change this table. "
-            + SOURCE_FAILURE_COPY
+            "Prometheus does not change this table. " + SOURCE_FAILURE_COPY
         ),
         "options": {
             "showHeader": True,
@@ -714,8 +713,7 @@ def _style_provider_check(panels: list[dict]) -> None:
         "Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays "
         "UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health."
         " SELECT RUN means no Run ID is selected. VALID EMPTY means no saved "
-        "provider check. "
-        + SOURCE_FAILURE_COPY
+        "provider check. " + SOURCE_FAILURE_COPY
     )
     # Align with Review Provider Evidence: display field, not raw check_result.
     review["transformations"] = [
@@ -777,7 +775,9 @@ def _style_provider_check(panels: list[dict]) -> None:
         },
         "overrides": [],
     }
-    stamp_source_ui_value_map(review["fieldConfig"]["defaults"]["mappings"][0]["options"])
+    stamp_source_ui_value_map(
+        review["fieldConfig"]["defaults"]["mappings"][0]["options"]
+    )
     evidence = by_id[9460]
     evidence["gridPos"].update(y=5)
     if not any(t["id"] == "convertFieldType" for t in evidence["transformations"]):

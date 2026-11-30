@@ -121,9 +121,7 @@ def apply_overall_verdict(payload: dict) -> None:
                         "options": {
                             value: {
                                 "text": (
-                                    "SOURCE ERROR"
-                                    if value == _QUERY_ERROR
-                                    else value
+                                    "SOURCE ERROR" if value == _QUERY_ERROR else value
                                 ),
                                 "color": color,
                             }
