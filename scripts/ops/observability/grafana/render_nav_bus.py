@@ -155,6 +155,42 @@ def build_adaptive_profile_outputs(root: Path) -> dict[Path, str]:
     return outputs
 
 
+def _profile_provenance_drift(
+    *, expected: dict[str, Any], actual: dict[str, Any], rel: str
+) -> list[str]:
+    """Emit one token per drifted provenance field, else content drift."""
+    field_hits = [
+        f"{field}:{rel}"
+        for field in _ADAPTIVE_PROFILE_FIELDS
+        if actual.get(field) != expected.get(field)
+    ]
+    return field_hits or [f"content:{rel}"]
+
+
+def _single_adaptive_path_drift(
+    path: Path,
+    content: str,
+    *,
+    root: Path,
+    profile_path: Path,
+) -> list[str]:
+    """Classify drift for one derived adaptive artifact."""
+    rel = str(path.relative_to(root))
+    if not path.is_file():
+        return [f"missing:{rel}"]
+    existing = path.read_text(encoding="utf-8")
+    if existing == content:
+        return []
+    if path.resolve() != profile_path:
+        return [f"content:{rel}"]
+    expected = json.loads(content)
+    try:
+        actual = json.loads(existing)
+    except json.JSONDecodeError:
+        return [f"content:{rel}"]
+    return _profile_provenance_drift(expected=expected, actual=actual, rel=rel)
+
+
 def collect_adaptive_profile_drift(
     outputs: dict[Path, str], *, root: Path
 ) -> list[str]:
@@ -162,29 +198,11 @@ def collect_adaptive_profile_drift(
     profile_path = (root / "grafana/dashboards-adaptive/profile.json").resolve()
     drift: list[str] = []
     for path, content in outputs.items():
-        rel = str(path.relative_to(root))
-        if not path.is_file():
-            drift.append(f"missing:{rel}")
-            continue
-        existing = path.read_text(encoding="utf-8")
-        if existing == content:
-            continue
-        if path.resolve() == profile_path:
-            expected = json.loads(content)
-            try:
-                actual = json.loads(existing)
-            except json.JSONDecodeError:
-                drift.append(f"content:{rel}")
-                continue
-            field_hit = False
-            for field in _ADAPTIVE_PROFILE_FIELDS:
-                if actual.get(field) != expected.get(field):
-                    drift.append(f"{field}:{rel}")
-                    field_hit = True
-            if not field_hit:
-                drift.append(f"content:{rel}")
-        else:
-            drift.append(f"content:{rel}")
+        drift.extend(
+            _single_adaptive_path_drift(
+                path, content, root=root, profile_path=profile_path
+            )
+        )
     return drift
 
 

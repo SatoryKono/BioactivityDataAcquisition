@@ -265,16 +265,21 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from scripts.engineering.common.repo_paths import confined_io_path
+
     args = _parser().parse_args(argv)
+    # Confine CLI/LLM path args before any read/write sink (pythonsecurity:S8707).
+    json_out = confined_io_path(args.json_out, allow_external_absolute=True)
+    md_out = confined_io_path(args.md_out, allow_external_absolute=True)
     payload = build_payload()
     json_text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     md_text = _render_markdown(payload)
     if args.check:
         if (
-            not args.json_out.exists()
-            or args.json_out.read_text(encoding="utf-8") != json_text
-            or not args.md_out.exists()
-            or args.md_out.read_text(encoding="utf-8") != md_text
+            not json_out.exists()
+            or json_out.read_text(encoding="utf-8") != json_text
+            or not md_out.exists()
+            or md_out.read_text(encoding="utf-8") != md_text
         ):
             raise SystemExit("Scenes parity ledger is stale; rerun without --check")
         summary = payload["summary"]
@@ -284,13 +289,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"Scenes parity_status={summary.get('parity_status')!r}; expected 'pass'"
             )
     else:
-        args.json_out.parent.mkdir(parents=True, exist_ok=True)
-        tmp_json = args.json_out.with_suffix(args.json_out.suffix + ".tmp")
-        tmp_md = args.md_out.with_suffix(args.md_out.suffix + ".tmp")
+        json_out.parent.mkdir(parents=True, exist_ok=True)
+        tmp_json = json_out.with_suffix(json_out.suffix + ".tmp")
+        tmp_md = md_out.with_suffix(md_out.suffix + ".tmp")
+        tmp_json = confined_io_path(tmp_json, allow_external_absolute=True)
+        tmp_md = confined_io_path(tmp_md, allow_external_absolute=True)
         tmp_json.write_text(json_text, encoding="utf-8")
         tmp_md.write_text(md_text, encoding="utf-8")
-        os.replace(tmp_json, args.json_out)
-        os.replace(tmp_md, args.md_out)
+        os.replace(tmp_json, json_out)
+        os.replace(tmp_md, md_out)
     return 0
 
 
