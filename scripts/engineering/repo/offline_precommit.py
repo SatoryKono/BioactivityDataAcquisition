@@ -569,7 +569,7 @@ class _CoalescedPrecommit:
         "scripts/engineering/common/__init__.py": "b6de99ffe4e904b01bcd5d14fb8baf352c21ce16e7df6bd20ec72f0f606b2476",
         "scripts/engineering/repo/__init__.py": "b1466ec2a923038d19d5318b26af9938ab845aa91ce9623d016ab4feb7c15723",
         "scripts/engineering/dev/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "scripts/engineering/common/cli_dispatch.py": "ba6497eb3082cede709411e0a13c8fd13fc4b7f715a0d36f0f39b5a613af3f75",
+        "scripts/engineering/common/cli_dispatch.py": "72bb4b5705654b1609ada603cef50b707997e81491a3db8a5bc5ac685f32866e",
         "scripts/engineering/common/repo_paths.py": "9a9c55bfbdcdd983e542594b8941e6ce7deda3a0afab1f887a42e3581ef2a4b9",
         "scripts/engineering/dev/run_project_python.py": "f471ba96238e014edfd7220daf6cfd53ea65efcb3e4fc03b506a7b94a085640d",
         "scripts/engineering/repo/__main__.py": "b3742415ad9389c86bfd01c08e33c7bd47438a750966f267aaafffb159a61b35",

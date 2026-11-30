@@ -1,4 +1,4 @@
-"""Bounded native Codex config/read capture without starting an MCP session.
+"""Bounded native Codex config and skill discovery without starting an MCP session.
 
 Configuration resolution stays owned by Codex. This client creates only its own
 diagnostic app-server process: it never starts a thread, model turn, or MCP tool.
@@ -206,20 +206,34 @@ class NativeConfigClient:
             "native config observation timeout; no restart or replay"
         )
 
-    def read(self) -> ConfigCapture:
-        """Read effective config and origins with the same native resolver as Codex."""
+    def _initialize(self, name: str) -> str | None:
         self._send(
             {
                 "id": 0,
                 "method": "initialize",
                 "params": {
-                    "clientInfo": {"name": "bioetl_mcp_config", "version": "1"},
+                    "clientInfo": {"name": name, "version": "1"},
                     "capabilities": {"experimentalApi": True},
                 },
             }
         )
         initialized = self._response(0)
         self._send({"method": "initialized", "params": {}})
+        user_agent = initialized.get("userAgent", "")
+        if not isinstance(user_agent, str):
+            return None
+        product, _, version = user_agent.partition(" ")[0].partition("/")
+        if product != name and "codex" not in product.lower():
+            return None
+        return (
+            version
+            if re.fullmatch(r"\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?", version)
+            else None
+        )
+
+    def read(self) -> ConfigCapture:
+        """Read effective config and origins with the same native resolver as Codex."""
+        version = self._initialize("bioetl_mcp_config")
         self._send(
             {
                 "id": 1,
@@ -232,17 +246,28 @@ class NativeConfigClient:
             payload.get("origins"), dict
         ):
             raise NativeConfigError("native config/origins contract unavailable")
-        user_agent = initialized.get("userAgent", "")
-        version = (
-            re.search(r"\b\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\b", user_agent)
-            if isinstance(user_agent, str) and "codex" in user_agent.lower()
-            else None
+        return ConfigCapture(self.workspace, payload, native_version=version)
+
+    def list_skills(self) -> tuple[str | None, dict[str, Any]]:
+        """Read native skill metadata for the selected workspace without a model turn."""
+        version = self._initialize("bioetl_skill_discovery")
+        self._send(
+            {
+                "id": 1,
+                "method": "skills/list",
+                "params": {"cwds": [str(self.workspace)], "forceReload": True},
+            }
         )
-        return ConfigCapture(
-            self.workspace,
-            payload,
-            native_version=version.group(0) if version else None,
-        )
+        data = self._response(1).get("data")
+        if (
+            not isinstance(data, list)
+            or len(data) != 1
+            or not isinstance(data[0], dict)
+            or not isinstance(data[0].get("cwd"), str)
+            or Path(data[0]["cwd"]).resolve() != self.workspace
+        ):
+            raise NativeConfigError("native skill result does not match the workspace")
+        return version, data[0]
 
     def __exit__(self, *_: object) -> None:
         process = self._process
