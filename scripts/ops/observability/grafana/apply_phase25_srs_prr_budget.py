@@ -27,6 +27,11 @@ from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
     _TIMESTAMP_SECONDS,
 )
+from scripts.ops.observability.grafana._source_ui_states import (
+    SOURCE_ERROR,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+)
 from scripts.ops.observability.grafana.render_nav_bus import write_dashboard_source
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -507,8 +512,27 @@ _MERGED_PRR = (
 
 # --- DQ donor -------------------------------------------------------------
 
+
+def _status_frame_display_expr(summary_expr: str = "presentation_summary[0]") -> str:
+    """Prefer summary status_display; else map QUERY ERROR by reason (F-03).
+
+    TIMEOUT/QUEUE only for known reasons; otherwise keep ``verdict`` so Overall
+    verdict is not collapsed to SOURCE ERROR ahead of value maps.
+    """
+    return (
+        f"($s := {summary_expr}; "
+        f"$exists($s.status_display) and $s.status_display != null "
+        f"and $s.status_display != '' ? $s.status_display : "
+        f"($s.verdict = 'QUERY ERROR' ? "
+        f"($s.reason = 'deadline_exceeded' ? '{SOURCE_TIMEOUT}' : "
+        f"($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' "
+        f"? '{SOURCE_QUEUE}' : $s.verdict)) : $s.verdict))"
+    )
+
+
 _DQ_STATUS = (
     "[$merge([presentation_summary[0], {"
+    f"'status_display': {_status_frame_display_expr()}, "
     "'saved_trust': presentation_trust[0].trust_status, "
     "'reason_display': ($issues := presentation_domains[verdict != 'OK' and "
     "verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
@@ -564,6 +588,7 @@ _INC_STATUS = (
     "($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' "
     "and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; "
     "[$merge([presentation_summary[0], {"
+    f"'status_display': {_status_frame_display_expr()}, "
     "'saved_trust': presentation_trust[0].trust_status, "
     "'reason_display': $count($issues) > 0 ? $join($map($issues, function($d) { "
     "$d.domain & ': ' & ($d.reason = 'run_observation_missing' ? "
@@ -829,7 +854,11 @@ _DEAD_STATUS_OVERRIDE_NAMES = frozenset({"Rules", "Evidence", "Result", "Status"
 
 
 def _status_donor_transforms() -> list[dict[str, Any]]:
-    """Shared Review Selected Run Status organize chain (DQ + Incident donors)."""
+    """Shared Review Selected Run Status organize chain (DQ + Incident donors).
+
+    Overall verdict reads ``status_display`` (F-03 TIMEOUT/QUEUE/ERROR) so
+    QUERY ERROR is not collapsed to SOURCE ERROR by value maps alone.
+    """
     return [
         _filter_frame("status"),
         {"id": "limit", "options": {"limitField": 1}},
@@ -839,7 +868,7 @@ def _status_donor_transforms() -> list[dict[str, Any]]:
                 "include": {
                     "names": [
                         "execution_state",
-                        "verdict",
+                        "status_display",
                         "saved_trust",
                         "reason_display",
                     ]
@@ -852,13 +881,13 @@ def _status_donor_transforms() -> list[dict[str, Any]]:
                 "excludeByName": {},
                 "indexByName": {
                     "execution_state": 0,
-                    "verdict": 1,
+                    "status_display": 1,
                     "saved_trust": 2,
                     "reason_display": 3,
                 },
                 "renameByName": {
                     "execution_state": _COL_PROCESSING,
-                    "verdict": _COL_OVERALL_VERDICT,
+                    "status_display": _COL_OVERALL_VERDICT,
                     "saved_trust": _COL_TRUST,
                     "reason_display": _COL_REASON,
                 },
@@ -914,10 +943,10 @@ def _align_status_donor_overrides(panel: dict[str, Any]) -> None:
     """Retarget byName overrides to post-organize column titles on status donors.
 
     Phase 2.5 organize renames ``execution_state``→Processing and
-    ``verdict``→Overall verdict. Legacy Result/Status/Rules/Evidence matchers
-    miss the frame; Evidence is intentionally out of the donor field filter
-    (no ``evidence_completeness`` column), so drop that override rather than
-    widening the first-screen contract.
+    ``status_display``→Overall verdict. Legacy Result/Status/Rules/Evidence
+    matchers miss the frame; Evidence is intentionally out of the donor field
+    filter (no ``evidence_completeness`` column), so drop that override rather
+    than widening the first-screen contract.
     """
     field_config = panel.setdefault("fieldConfig", {})
     overrides = field_config.setdefault("overrides", [])

@@ -4,9 +4,9 @@
   "native_fallback": "grafana/dashboards",
   "canonical_sha256": {
     "bioetl-control-plane-v1.json": "abab5ceb784dcc69e3b4ca76dcc01a2aa8fc81ae541b268803c0b64f127c94e0",
-    "bioetl-dq-v2.json": "c33c002199bb7970e9a8228f4b188fa20d53f469bf5feaf5940d4fb5124daa87",
-    "bioetl-incident-v1.json": "ca6add0331be448f9e201587586c4a324b470e47add4ab61e4deb7c9bbf2b782",
-    "bioetl-overview-v2.json": "7c2cc0465198167880faf74288f0c4b8709cca2438e61fb8680893da9af993ee",
+    "bioetl-dq-v2.json": "69bb0171f428ac4627077337cbb05da2420b13974f304597962e8733ba924614",
+    "bioetl-incident-v1.json": "93f551ad399d5e3d68bf5486e6da664a11db37a08e58df6c6e431f83b09fccd0",
+    "bioetl-overview-v2.json": "eb7c45d7881277ea4b0b131653c0901d9a94f9b81ce0e26606589b66039867dc",
     "bioetl-run-explorer-v1.json": "8f63e6df81efb62b545dfd99974ecd68acd356161454bdb4041fd3483c7352cd"
   },
   "plugin_version": "1.1.10",

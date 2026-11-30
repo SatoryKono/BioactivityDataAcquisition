@@ -12,11 +12,37 @@ from bioetl.domain.run_reports.selected_status import (
 )
 from bioetl.domain.run_reports.stage_diagnostics import project_stage_diagnostics
 from bioetl.interfaces.http._selected_run_report_assessment import _saved_trust
+from bioetl.interfaces.http._selected_run_source_ui import (
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+)
 
 _CONTROL_PLANE = "Control Plane"
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = "NO RUNS"
+_QUERY_ERROR = "QUERY ERROR"
 _RUN_EXPLORER_SELECT_PATH = "d/bioetl-run-explorer-v1/1-run-explorer?var-run_id=-"
+
+
+def _saved_status_display(row: Mapping[str, object]) -> str:
+    """Prefer payload status_display; else map saved QUERY ERROR by reason (F-03).
+
+    ``deadline_exceeded`` → SOURCE TIMEOUT; ``capacity_exhausted`` /
+    ``shutting_down`` → SOURCE QUEUE; otherwise keep ``verdict``. Does not
+    touch the live unavailable path (ForensicEndpointUnavailable).
+    """
+    existing = row.get("status_display")
+    if existing is not None and str(existing) != "":
+        return str(existing)
+    verdict = str(row.get("verdict", ""))
+    if verdict != _QUERY_ERROR:
+        return verdict
+    reason = str(row.get("reason", ""))
+    if reason == "deadline_exceeded":
+        return SOURCE_TIMEOUT
+    if reason in {"capacity_exhausted", "shutting_down"}:
+        return SOURCE_QUEUE
+    return verdict
 
 
 def presentation_rows(
@@ -164,11 +190,17 @@ def present_saved_status(
             **row,
             "run_verdict": summary["verdict"],
             "display_verdict": row["verdict"],
-            "status_display": row.get("status_display", row["verdict"]),
+            "status_display": _saved_status_display(row),
             "reason_display": display_reason(str(row.get("reason", ""))),
         }
         for row in domain_rows
     ]
+    summary_display = _saved_status_display(summary)
+    summary = {
+        **summary,
+        "status_display": summary_display,
+        "display_verdict": summary_display,
+    }
     trust = _saved_trust(report, summary, rows)
     for row in rows:
         if row["domain"] == _CONTROL_PLANE:
