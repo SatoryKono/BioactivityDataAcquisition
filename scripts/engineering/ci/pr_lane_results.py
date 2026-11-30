@@ -46,6 +46,10 @@ TEST_FILE_GLOB = "test_*.py"
 DASHBOARD_UX_REPORT_FRESHNESS_TEST = (
     "tests/integration/test_dashboard_ux_report_freshness.py"
 )
+MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS = (
+    "tests/architecture/test_module_coverage_inventory_freshness.py",
+    "tests/unit/scripts/qa/test_report_module_coverage_inventory.py",
+)
 DASHBOARD_OPERATOR_READABILITY_TEST = (
     "tests/integration/test_dashboard_operator_readability.py"
 )
@@ -1446,6 +1450,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_issue13518_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13591_coderabbit_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13591_ex010_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_issue13547_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
@@ -1658,6 +1674,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "reports/quality/low-coverage-6045-revalidation.xml": (
         "tests/unit/scripts/qa/test_refresh_governance_artifacts.py",
+    ),
+    **dict.fromkeys(
+        (
+            "reports/coverage/pr12323-missing-modules-coverage.xml",
+            "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+            "reports/coverage/runtime-basics-targeted-5795.xml",
+        ),
+        MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
     ),
     "reports/quality/response-body-13160-coverage.xml": (
         "tests/architecture/test_module_coverage_inventory_freshness.py",

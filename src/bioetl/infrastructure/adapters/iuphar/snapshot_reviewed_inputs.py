@@ -12,6 +12,10 @@ from iuphar_target_class.reviewed_classes import ReviewedClass, ReviewKey
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from ._manifest import header, object_document, require_sha256, text
+from ._snapshot_draft_review import parse_draft_observations as parse_draft_observations
+from ._snapshot_extended_review import (
+    parse_extended_reviewed_inputs as parse_extended_reviewed_inputs,
+)
 from ._snapshot_payloads import parse_target_species_payloads
 
 _SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
