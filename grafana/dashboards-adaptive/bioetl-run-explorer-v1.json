@@ -41,7 +41,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
-        "description": "Workflow values come from the shared control-plane run catalog. All includes every workflow. A [STALE catalog] label identifies an option served from a stale catalog snapshot; it does not describe source-data freshness. Filters the recent pipeline-run list.",
+        "description": "Browse scope from the local control-plane catalog. Default All includes every workflow. Filters the recent-launches table.",
         "hide": 0,
         "includeAll": true,
         "label": "Workflow",
@@ -316,7 +316,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:inline-block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a></div>"
       },
       "links": [
         {
@@ -368,7 +368,7 @@
           "tags": []
         }
       ],
-      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (19.5% each): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chip colors are theme-safe for dark and light."
+      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light."
     },
     {
       "id": 1,
@@ -1458,6 +1458,111 @@
               {
                 "id": "custom.hidden",
                 "value": true
+              },
+              {
+                "id": "custom.wrapText",
+                "value": false
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": false
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "OK": {
+                        "text": "OK",
+                        "color": "#73BF69"
+                      },
+                      "WARN": {
+                        "text": "WARN",
+                        "color": "#F2CC0C"
+                      },
+                      "ERROR": {
+                        "text": "ERROR",
+                        "color": "#F2495C"
+                      },
+                      "INCOMPLETE": {
+                        "text": "INCOMPLETE",
+                        "color": "#FF9830"
+                      },
+                      "IN PROGRESS": {
+                        "text": "IN PROGRESS",
+                        "color": "#5794F2"
+                      },
+                      "N/A": {
+                        "text": "N/A",
+                        "color": "#9CA3AF"
+                      },
+                      "QUERY ERROR": {
+                        "text": "QUERY ERROR",
+                        "color": "#F2495C"
+                      },
+                      "success": {
+                        "text": "success",
+                        "color": "#73BF69"
+                      },
+                      "failed": {
+                        "text": "failed",
+                        "color": "#F2495C"
+                      },
+                      "fail": {
+                        "text": "fail",
+                        "color": "#F2495C"
+                      },
+                      "partial": {
+                        "text": "partial",
+                        "color": "#F2CC0C"
+                      },
+                      "running": {
+                        "text": "running",
+                        "color": "#5794F2"
+                      },
+                      "unfinished": {
+                        "text": "unfinished",
+                        "color": "#FF9830"
+                      },
+                      "shutdown": {
+                        "text": "shutdown",
+                        "color": "#F2CC0C"
+                      },
+                      "dry_run": {
+                        "text": "dry_run",
+                        "color": "#B877D9"
+                      },
+                      "unknown": {
+                        "text": "unknown",
+                        "color": "#9CA3AF"
+                      },
+                      "TREE_MISSING": {
+                        "text": "TREE_MISSING",
+                        "color": "#F2495C"
+                      },
+                      "LAYOUT_UNHEALTHY": {
+                        "text": "LAYOUT_UNHEALTHY",
+                        "color": "#F2495C"
+                      },
+                      "IDENTITY_UNHEALTHY": {
+                        "text": "IDENTITY_UNHEALTHY",
+                        "color": "#F2495C"
+                      }
+                    }
+                  }
+                ]
               },
               {
                 "id": "custom.wrapText",

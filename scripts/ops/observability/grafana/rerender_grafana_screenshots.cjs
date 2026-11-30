@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const crypto = require("node:crypto");
 const path = require("node:path");
+const {probeEllipsis} = require("./probe_ellipsis.cjs");
 
 // Lazy-load Playwright so pure helpers (e.g. classifyPanelTerminalEvidence) can be
 // required from unit tests without paying Chromium package resolve cost. On this
@@ -1853,7 +1854,16 @@ async function collectPanelContainment(page, dashboard) {
   });
 }
 
-function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkCount} = {}) {
+function navigationValidationFromDom({
+  expectedNavigationHtml = "",
+  expectedLinkCount,
+} = {}) {
+    // Installed by collectNavigationValidation / Node tests — page.evaluate cannot
+    // close over module scope (Codex P2). Body lives once in probe_ellipsis.cjs.
+    const probeEllipsis = globalThis.__bioetlProbeEllipsis;
+    if (typeof probeEllipsis !== "function") {
+      throw new TypeError("globalThis.__bioetlProbeEllipsis must be installed before navigationValidationFromDom");
+    }
     const panel =
       document.querySelector('[data-panelid="1000"]') ||
       document.querySelector('[data-viz-panel-key="panel-1000"]') ||
@@ -1882,18 +1892,25 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
     const name = link => (link.textContent || "").trim().replace(/\s+/g, " ");
     const linkNames = links.map(name);
     const expectedLinkNames = expectedLinks.map(name);
+    const linkMatchesExpected = (link, expected) => {
+      if (name(link) !== name(expected)) return false;
+      // Grafana sanitizes title/aria attributes on spans, but not anchors.
+      if (expected.matches('span.bioetl-nav-current')) {
+        return link.matches('span.bioetl-nav-current') && !link.hasAttribute('href');
+      }
+      return (
+        link.matches('a.bioetl-nav-link[href]') &&
+        link.getAttribute("title") === expected.getAttribute("title")
+      );
+    };
     const canonicalLinksMatch = expectedLinks.length > 0 &&
-      links.length === expectedLinks.length && links.every((link, index) =>
-        name(link) === name(expectedLinks[index]) &&
-        (expectedLinks[index].matches('span.bioetl-nav-current')
-          // Grafana sanitizes title/aria attributes on spans, but not anchors.
-          ? link.matches('span.bioetl-nav-current') && !link.hasAttribute('href')
-          : link.matches('a.bioetl-nav-link[href]') &&
-            link.getAttribute("title") === expectedLinks[index].getAttribute("title")));
+      links.length === expectedLinks.length &&
+      links.every((link, index) => linkMatchesExpected(link, expectedLinks[index]));
     const panelRect = panel?.getBoundingClientRect() || null;
     const navRect = nav?.getBoundingClientRect() || null;
     const linkRects = links.map((link) => link.getBoundingClientRect());
     const tolerance = 1;
+    const containmentTolerance = 2;
     const rectInside = (inner, outer) =>
       Boolean(
         inner &&
@@ -1903,38 +1920,99 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
           inner.top >= outer.top - tolerance &&
           inner.bottom <= outer.bottom + tolerance,
       );
-    const linkTextFits = links.every(link => link.scrollWidth <= link.clientWidth + tolerance && link.scrollHeight <= link.clientHeight + tolerance);
+    const linkEllipsis = links.map((link) => probeEllipsis(link, {tolerance: containmentTolerance}));
+    const linkTextFits = linkEllipsis.every((probe) => !probe.truncated && !probe.verticalOverflow);
     const linksInsidePanel = linkRects.every((rect) =>
       rectInside(rect, panelRect),
     );
     const contentInsidePanel =
       rectInside(navRect, panelRect);
-    const focusTarget = nav?.querySelector('a.bioetl-nav-link[href*="/d/"]') || null;
-    focusTarget?.focus();
-    const focusStyle = focusTarget ? getComputedStyle(focusTarget) : null;
-    const focusOutlineWidthPx = Number.parseFloat(
-      focusStyle?.outlineWidth || "0",
-    );
-    const focusBoxShadow = (focusStyle?.boxShadow || "").trim().toLowerCase();
-    // Multiple transparent shadows are still invisible. Inspect each computed
-    // color rather than comparing against one serialized shadow string.
-    const opaqueFocusColor = color => {
-      if (!color || color === 'transparent') return false;
-      const rgba = color.match(/^rgba?\(([^)]+)\)$/);
-      if (!rgba) return false;
-      const values = rgba[1].split(',').map(Number);
-      return values.length === 3 || values[3] > 0;
+    const busProbe = probeEllipsis(panel, {tolerance: containmentTolerance});
+    const busFits =
+      Boolean(panel) &&
+      !busProbe.verticalOverflow &&
+      !busProbe.horizontalOverflow;
+    const measureSubtitle = () => {
+      const subtitle =
+        document.querySelector('[data-panelid="1001"] .bioetl-nav-subtitle') ||
+        document.querySelector('[data-viz-panel-key="panel-1001"] .bioetl-nav-subtitle') ||
+        document.querySelector('.bioetl-nav-subtitle');
+      if (!subtitle) {
+        return {subtitleFound: false, subtitleVisible: true, subtitleProbe: null};
+      }
+      const subtitleProbe = probeEllipsis(subtitle, {tolerance: containmentTolerance});
+      const subtitleRect = subtitle.getBoundingClientRect();
+      const subtitleVisible = Boolean(
+        subtitleRect &&
+          subtitleRect.width > 0 &&
+          subtitleRect.height > 0 &&
+          (subtitle.textContent || "").trim().length > 0 &&
+          !subtitleProbe.truncated &&
+          !subtitleProbe.verticalOverflow,
+      );
+      return {subtitleFound: true, subtitleVisible, subtitleProbe};
     };
-    const visibleShadow = [...focusBoxShadow.matchAll(/rgba?\([^)]+\)/g)]
-      .some(match => opaqueFocusColor(match[0]));
-    const focusIndicatorVisible = Boolean(
-      focusTarget &&
-        document.activeElement === focusTarget &&
-        ((focusStyle?.outlineStyle || "").toLowerCase() !== "none" &&
-          Number.isFinite(focusOutlineWidthPx) &&
-          focusOutlineWidthPx > 0 && opaqueFocusColor(focusStyle?.outlineColor) ||
-          visibleShadow),
-    );
+    const measureFocus = () => {
+      const focusTarget = nav?.querySelector('a.bioetl-nav-link[href*="/d/"]') || null;
+      focusTarget?.focus();
+      const focusStyle = focusTarget ? getComputedStyle(focusTarget) : null;
+      const focusOutlineWidthPx = Number.parseFloat(
+        focusStyle?.outlineWidth || "0",
+      );
+      const focusBoxShadow = (focusStyle?.boxShadow || "").trim().toLowerCase();
+      // Multiple transparent shadows are still invisible. Inspect each computed
+      // color rather than comparing against one serialized shadow string.
+      const opaqueFocusColor = color => {
+        if (!color || color === 'transparent') return false;
+        const rgba = color.match(/^rgba?\(([^)]+)\)$/);
+        if (!rgba) return false;
+        const values = rgba[1].split(',').map(Number);
+        return values.length === 3 || values[3] > 0;
+      };
+      const visibleShadow = [...focusBoxShadow.matchAll(/rgba?\([^)]+\)/g)]
+        .some(match => opaqueFocusColor(match[0]));
+      const outlineVisible =
+        (focusStyle?.outlineStyle || "").toLowerCase() !== "none" &&
+        Number.isFinite(focusOutlineWidthPx) &&
+        focusOutlineWidthPx > 0 &&
+        opaqueFocusColor(focusStyle?.outlineColor);
+      const focusIndicatorVisible = Boolean(
+        focusTarget &&
+          document.activeElement === focusTarget &&
+          (outlineVisible || visibleShadow),
+      );
+      return {
+        focusTargetFound: Boolean(focusTarget),
+        focusInsideNavigation: Boolean(focusTarget?.closest(".bioetl-nav")),
+        focusIndicatorVisible,
+        focusOutlineStyle: focusStyle?.outlineStyle || null,
+        focusOutlineWidthPx: Number.isFinite(focusOutlineWidthPx)
+          ? focusOutlineWidthPx
+          : null,
+        focusBoxShadow: focusStyle?.boxShadow || null,
+      };
+    };
+    const navigationStatus = (evidence) => {
+      const expectedCount = expectedLinkCount ?? expectedLinks.length;
+      const ok =
+        evidence.panelFound &&
+        evidence.navigationFound &&
+        !evidence.titleFound &&
+        evidence.linkNamesPresent &&
+        evidence.canonicalLinksMatch &&
+        evidence.linkCount === expectedCount &&
+        evidence.contentInsidePanel &&
+        evidence.linksInsidePanel &&
+        evidence.linkTextFits &&
+        evidence.busFits &&
+        evidence.subtitleVisible &&
+        evidence.focusTargetFound &&
+        evidence.focusInsideNavigation &&
+        evidence.focusIndicatorVisible;
+      return ok ? "ok" : "error";
+    };
+    const subtitleEvidence = measureSubtitle();
+    const focusEvidence = measureFocus();
     const evidence = {
       panelFound: Boolean(panel),
       navigationFound: Boolean(nav),
@@ -1949,35 +2027,26 @@ function navigationValidationFromDom({expectedNavigationHtml = "", expectedLinkC
       contentInsidePanel,
       linksInsidePanel,
       linkTextFits,
-      focusTargetFound: Boolean(focusTarget),
-      focusInsideNavigation: Boolean(focusTarget?.closest(".bioetl-nav")),
-      focusIndicatorVisible,
-      focusOutlineStyle: focusStyle?.outlineStyle || null,
-      focusOutlineWidthPx: Number.isFinite(focusOutlineWidthPx)
-        ? focusOutlineWidthPx
-        : null,
-      focusBoxShadow: focusStyle?.boxShadow || null,
+      busFits,
+      busProbe,
+      linkEllipsis,
+      ...subtitleEvidence,
+      ...focusEvidence,
       panelHeightPx: panelRect?.height ?? null,
       navigationHeightPx: navRect?.height ?? null,
     };
     return {
-      status:
-        evidence.panelFound &&
-        evidence.navigationFound &&
-        !evidence.titleFound &&
-        evidence.linkNamesPresent &&
-        evidence.canonicalLinksMatch &&
-        evidence.linkCount === (expectedLinkCount ?? expectedLinks.length) &&
-        evidence.contentInsidePanel &&
-        evidence.linksInsidePanel &&
-        evidence.linkTextFits &&
-        evidence.focusTargetFound &&
-        evidence.focusInsideNavigation &&
-        evidence.focusIndicatorVisible
-          ? "ok"
-          : "error",
+      status: navigationStatus(evidence),
       ...evidence,
     };
+}
+
+async function installProbeEllipsisInPage(page) {
+  // Trusted local helper only — Playwright string evaluate avoids Function()/eval
+  // in this module (javascript:S1523) while loading the helper into browser context.
+  await page.evaluate(
+    `globalThis.__bioetlProbeEllipsis = (${probeEllipsis.toString()});`,
+  );
 }
 
 async function collectNavigationValidation(page, dashboard) {
@@ -1992,7 +2061,11 @@ async function collectNavigationValidation(page, dashboard) {
   // Grafana's native focus shadow has a 200 ms transition. Sampling in the
   // focus event frame observes its transparent start rather than the indicator.
   await page.waitForTimeout(250);
-  return page.evaluate(navigationValidationFromDom, {expectedNavigationHtml: dashboard.navigationHtml, expectedLinkCount: dashboard.navigationLinkCount});
+  await installProbeEllipsisInPage(page);
+  return page.evaluate(navigationValidationFromDom, {
+    expectedNavigationHtml: dashboard.navigationHtml,
+    expectedLinkCount: dashboard.navigationLinkCount,
+  });
 }
 
 function typographyValidationFromDom({
@@ -2884,6 +2957,7 @@ module.exports = {
   mergeTerminalObservations,
   mergeTypographyObservations,
   layoutFitMeasurementsFromDom,
+  probeEllipsis,
   navigationValidationFromDom,
   collectNavigationValidation,
   graphicsMeasurementsFromDom,
