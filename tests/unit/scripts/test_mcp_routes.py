@@ -227,6 +227,78 @@ def test_native_exchange_only_reads_config_and_closes_owned_process(
     assert client._process.poll() is not None
 
 
+def test_native_skill_discovery_reports_conflicts_without_exposing_personal_paths(
+    tmp_path: Path,
+) -> None:
+    from scripts.ai.codex.doctor import _skill_discovery
+
+    skill_root = tmp_path / ".codex/skills"
+    for name in ("grilling", "other-skill", "missing-skill"):
+        entry = skill_root / name / "SKILL.md"
+        entry.parent.mkdir(parents=True)
+        entry.write_text(
+            f"---\nname: {name}\ndescription: Test entry.\n---\n", encoding="utf-8"
+        )
+    personal = tmp_path / "private-home"
+    entries = [
+        {
+            "name": "grilling",
+            "path": str(skill_root / "grilling/SKILL.md"),
+            "enabled": True,
+        },
+        {
+            "name": "grilling",
+            "path": str(personal / "grilling/SKILL.md"),
+            "enabled": True,
+        },
+        {
+            "name": "other-skill",
+            "path": str(skill_root / "other-skill/SKILL.md"),
+            "enabled": False,
+        },
+        {
+            "name": "other-skill",
+            "path": str(personal / "other-skill/SKILL.md"),
+            "enabled": False,
+        },
+    ]
+    payload = {"data": [{"cwd": str(tmp_path), "skills": entries, "errors": []}]}
+    reply = (
+        "if 'id' in request:\n result="
+        + repr(payload)
+        + " if request['method']=='skills/list' else "
+        "{'userAgent':request['params']['clientInfo']['name']+'/1.2.3 (Windows 10.0.19045)'}\n"
+        " print(json.dumps({'id':request['id'],'result':result}),flush=True)"
+    )
+    with NativeConfigClient(
+        server_command(tmp_path, reply), tmp_path, timeout=4
+    ) as client:
+        version, inventory = client.list_skills()
+        result = _skill_discovery(tmp_path, inventory)
+
+    requests = [
+        json.loads(line)
+        for line in (tmp_path / "requests.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert [item["method"] for item in requests] == [
+        "initialize",
+        "initialized",
+        "skills/list",
+    ]
+    assert requests[-1]["params"] == {"cwds": [str(tmp_path)], "forceReload": True}
+    assert version == "1.2.3"
+    assert result["enabled_project"] == ["grilling"]
+    assert result["disabled_project"] == ["other-skill"]
+    assert result["undiscovered_project"] == ["missing-skill"]
+    assert result["enabled_external_copies"] == ["grilling"]
+    assert result["enabled_conflicts"] == ["grilling"]
+    assert result["disabled_copies"] == ["other-skill"]
+    assert result["selection_and_execution"] == "NOT_PROVEN"
+    assert "private-home" not in json.dumps(result)
+
+
 class _ReplyReadyClient(NativeConfigClient):
     """Exercise real reader errors after the fixture reply has been read.
 
