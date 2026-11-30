@@ -74,6 +74,17 @@ def merge_reviewed_catalog(
             reference_catalog,
             tuple(sorted(reviewed_annotations.items())),
         )
+    return _merge_legacy(
+        official, official_annotations, reviewed_catalog, reviewed_annotations
+    )
+
+
+def _merge_legacy(
+    official: tuple[CatalogTarget, ...],
+    official_annotations: Mapping[tuple[str, str], ProviderAnnotation],
+    reviewed_catalog: tuple[CatalogTarget, ...],
+    reviewed_annotations: Mapping[tuple[str, str], ProviderAnnotation],
+) -> CatalogProjection:
     catalog = {(row.target_id, row.species or ""): row for row in official}
     owners: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     for row in official:

@@ -217,22 +217,30 @@ class ReferenceCatalog:
             return SearchResult(
                 "resource_limit", candidates, entries, complete, fingerprint
             )
-        accepted = {e.target_id for e in edges}
-        unresolved = {e.target_id for e in entries if e.decision == "unresolved"}
-        rejected = {e.target_id for e in entries if e.decision == "rejected_with_proof"}
-        # Contradictory decisions are retained and cannot prove uniqueness.
-        missing_edges = any(
-            e.decision == "accepted" and e.target_id not in accepted for e in entries
-        )
-        status: SearchStatus
-        if unresolved or (accepted & rejected) or missing_edges:
-            status = "unknown" if len(candidates) <= 1 else "ambiguous"
-        elif len(accepted) > 1:
-            status = "ambiguous"
-        elif accepted:
-            status = "matched" if stable_id or complete else "unknown"
-        elif rejected:
-            status = "incompatible"
-        else:
-            status = "no_hit" if complete else "unknown"
+        status = _search_status(edges, entries, candidates, complete, stable_id)
         return SearchResult(status, candidates, entries, complete, fingerprint)
+
+
+def _search_status(
+    edges: tuple[IdentityEdge, ...],
+    entries: tuple[LedgerEntry, ...],
+    candidates: tuple[str, ...],
+    complete: bool,
+    stable_id: bool,
+) -> SearchStatus:
+    accepted = {e.target_id for e in edges}
+    unresolved = {e.target_id for e in entries if e.decision == "unresolved"}
+    rejected = {e.target_id for e in entries if e.decision == "rejected_with_proof"}
+    # Contradictory decisions are retained and cannot prove uniqueness.
+    missing_edges = any(
+        e.decision == "accepted" and e.target_id not in accepted for e in entries
+    )
+    if unresolved or (accepted & rejected) or missing_edges:
+        return "unknown" if len(candidates) <= 1 else "ambiguous"
+    if len(accepted) > 1:
+        return "ambiguous"
+    if accepted:
+        return "matched" if stable_id or complete else "unknown"
+    if rejected:
+        return "incompatible"
+    return "no_hit" if complete else "unknown"
