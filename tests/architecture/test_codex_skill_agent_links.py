@@ -12,7 +12,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 
 import pytest
@@ -157,35 +156,6 @@ def test_codex_active_skills_have_openai_metadata_or_explicit_tombstone() -> Non
 
     assert missing == []
     assert invalid == []
-
-
-def test_codex_project_skills_do_not_have_user_global_duplicates() -> None:
-    """Project `.codex/skills` must win over confusing user-global BioETL copies."""
-    root = _project_root()
-    home = Path(os.environ.get("HOME", "")).expanduser()
-    global_skills_root = home / ".codex" / "skills"
-    if not global_skills_root.exists():
-        return
-
-    project_names = {_frontmatter(path)["name"] for path in _skill_files(root)}
-    assert project_names
-    duplicate_names: list[str] = []
-    for global_skill in sorted(global_skills_root.rglob("SKILL.md")):
-        if ".system" in global_skill.parts:
-            continue
-        frontmatter = _frontmatter(global_skill)
-        name = frontmatter.get("name")
-        if name in project_names:
-            duplicate_names.append(str(name))
-
-    # This is a local environment check, not a project code error.
-    # Warn instead of fail to avoid blocking CI on user-global state.
-    if duplicate_names:
-        pytest.skip(
-            f"User-global BioETL skills shadow project skills: {', '.join(duplicate_names)}. "
-            "This is a local environment state, not a project code error. "
-            "Consider removing or renaming conflicting skills in ~/.codex/skills/."
-        )
 
 
 def _runtime_skill_names(root: Path) -> set[str]:

@@ -489,6 +489,114 @@ def _governed_report_path(repo_root: Path, requested: Path) -> Path:
     return resolved
 
 
+def _skill_discovery(repo_root: Path, payload: dict[str, Any]) -> dict[str, Any]:
+    """Project native metadata onto known project skills without exporting paths."""
+    from scripts.ai.codex.native_mcp_config import NativeConfigError
+    from scripts.ai.codex.native_runtime_contract import canonical_skills
+
+    skills = payload.get("skills")
+    errors = payload.get("errors")
+    if not isinstance(skills, list) or not isinstance(errors, list):
+        raise NativeConfigError("invalid native skill inventory")
+    root = repo_root / ".codex/skills"
+    declared = canonical_skills(repo_root)
+    expected = {name: (root / name / "SKILL.md").resolve() for name in declared}
+    project: dict[str, bool] = {}
+    external: dict[str, set[bool]] = {}
+    for skill in skills:
+        if not isinstance(skill, dict) or not isinstance(skill.get("name"), str):
+            raise NativeConfigError("invalid skill metadata")
+        name = skill["name"]
+        if name not in expected:
+            continue
+        enabled, path = skill.get("enabled"), skill.get("path")
+        if not isinstance(enabled, bool) or not isinstance(path, str):
+            raise NativeConfigError("incomplete project skill metadata")
+        if Path(path).resolve() == expected[name]:
+            project[name] = enabled
+        else:
+            external.setdefault(name, set()).add(enabled)
+    return {
+        "declared_project": sorted(declared),
+        "enabled_project": sorted(name for name, enabled in project.items() if enabled),
+        "disabled_project": sorted(
+            name for name, enabled in project.items() if not enabled
+        ),
+        "undiscovered_project": sorted(expected.keys() - project.keys()),
+        "disabled_copies": sorted(
+            name for name, states in external.items() if False in states
+        ),
+        "enabled_external_copies": sorted(
+            name for name, states in external.items() if True in states
+        ),
+        "enabled_conflicts": sorted(
+            name
+            for name, states in external.items()
+            if True in states and project.get(name)
+        ),
+        "project_skill_errors": sum(
+            isinstance(error, dict)
+            and isinstance(error.get("path"), str)
+            and Path(error["path"]).resolve().is_relative_to(root.resolve())
+            for error in errors
+        ),
+        "native_error_count": len(errors),
+        "selection_and_execution": "NOT_PROVEN",
+    }
+
+
+def run_skills(
+    repo_root: Path, *, codex_executable: Path | None, output_json: bool
+) -> int:
+    """Observe native skills/list metadata without starting a thread or MCP tool."""
+    from scripts.ai.codex.native_mcp_config import NativeConfigClient
+
+    executable = str(codex_executable) if codex_executable else shutil.which("codex")
+    if not executable:
+        print(
+            json.dumps({"status": "NOT_TESTED", "detail": "native Codex unavailable"})
+        )
+        return 2
+    try:
+        with NativeConfigClient(
+            [executable, "app-server", "--stdio"], repo_root
+        ) as client:
+            version, inventory = client.list_skills()
+        report = _skill_discovery(repo_root, inventory)
+    except (OSError, RuntimeError, ValueError):
+        print(
+            json.dumps(
+                {
+                    "status": "NOT_TESTED",
+                    "detail": "native skill discovery unavailable or invalid",
+                }
+            )
+        )
+        return 2
+    attention = any(
+        report[key]
+        for key in (
+            "disabled_project",
+            "undiscovered_project",
+            "enabled_conflicts",
+            "project_skill_errors",
+        )
+    )
+    status = "ATTENTION" if attention else "DISCOVERED"
+    if output_json:
+        print(
+            json.dumps(
+                {"status": status, "native_version": version, **report}, indent=2
+            )
+        )
+    else:
+        print(f"[{status}] Codex skill discovery (selection and execution NOT_PROVEN)")
+        for key, value in report.items():
+            if key != "selection_and_execution":
+                print(f"{key}: {value}")
+    return int(attention)
+
+
 def _print_rule_inventory(repo_root: Path, *, output_json: bool) -> int:
     """Report declared candidates without claiming native loading or execution."""
     payload = rule_loading_inventory(repo_root)
@@ -505,7 +613,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "mode",
-        choices=("static", "hooks", "mcp", "all", "rules", "routes", "transport"),
+        choices=(
+            "static",
+            "hooks",
+            "mcp",
+            "all",
+            "rules",
+            "routes",
+            "skills",
+            "transport",
+        ),
         nargs="?",
         default="static",
     )
@@ -513,7 +630,7 @@ def main() -> int:
     parser.add_argument(
         "--codex-executable",
         type=Path,
-        help="installed native Codex executable for routes mode",
+        help="installed native Codex executable for routes or skills mode",
     )
     parser.add_argument(
         "--probe-plan",
@@ -561,7 +678,7 @@ def _validate_options(
 ) -> None:
     if args.no_write and args.output is not None:
         parser.error("--no-write and --output are mutually exclusive")
-    if args.output is not None and args.mode in {"static", "rules"}:
+    if args.output is not None and args.mode in {"static", "rules", "skills"}:
         parser.error("--output is only valid for mcp, all, or routes mode")
 
     if args.mode != "transport" and (
@@ -577,6 +694,10 @@ def _validate_options(
 def _dispatch(args: argparse.Namespace, repo_root: Path, profile: str) -> int:
     if args.mode == "rules":
         return _print_rule_inventory(repo_root, output_json=args.json)
+    if args.mode == "skills":
+        return run_skills(
+            repo_root, codex_executable=args.codex_executable, output_json=args.json
+        )
     if args.mode == "transport":
         return run_transport(
             repo_root,
