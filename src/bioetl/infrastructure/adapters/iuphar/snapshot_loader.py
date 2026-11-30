@@ -13,14 +13,6 @@ from iuphar_target_class.pipeline import IndexedSnapshot
 from iuphar_target_class.reviewed_catalog import merge_reviewed_catalog
 from iuphar_target_class.snapshot import Completeness, assess_completeness
 
-from ._extended_candidate import (
-    IsolatedExtendedCandidate,
-    load_isolated_extended_candidate,
-)
-from ._extended_qualification import (
-    IsolatedExtendedQualification,
-    load_isolated_extended_qualification,
-)
 from ._manifest import (
     checked_bytes,
     checked_document,
@@ -242,12 +234,8 @@ def _load_current_snapshot(
 __all__ = [
     "OUTPUT_NAMES",
     "REQUIRED_ACCEPTANCE_CHECKS",
-    "IsolatedExtendedCandidate",
-    "IsolatedExtendedQualification",
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
-    "load_isolated_extended_candidate",
-    "load_isolated_extended_qualification",
     "load_snapshot_manifest",
     "parse_target_payloads",
 ]

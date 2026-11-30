@@ -7,8 +7,10 @@ import json
 import pytest
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
-from bioetl.infrastructure.adapters.iuphar.snapshot_loader import (
+from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
     load_isolated_extended_candidate,
+)
+from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
 )
 from iuphar_target_class.reference_catalog import Limits, Scope

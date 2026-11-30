@@ -844,6 +844,7 @@ def classify_target(
         annotation=output.annotation,
         match_methods=output.match_methods,
         provider_release=output.provider_release,
+        reference_projection=output.reference_projection,
     )
 
 
