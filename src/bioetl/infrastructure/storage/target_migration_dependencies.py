@@ -136,6 +136,8 @@ class _DependencyCollector:
         handlers = {
             "profile": self.profile,
             "snapshot": self.snapshot,
+            "candidate_profile": self.candidate_profile,
+            "candidate_snapshot": self.candidate_snapshot,
             "acquisition": self.acquisition,
             "coverage": self.coverage,
             "scope_review": self.scope_review,
@@ -165,6 +167,42 @@ class _DependencyCollector:
         self.reference(path.parent, document.get("snapshot"), "snapshot")
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
+
+    def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
+        _header(document, "bioetl_iuphar_extended_candidate_profile", (1,))
+        if (
+            set(document) != {"artifact", "schema_version", "snapshot", "acceptance"}
+            or document["acceptance"] is not None
+        ):
+            raise ValueError("unsupported extended candidate profile")
+        self.reference(path.parent, document["snapshot"], "candidate_snapshot")
+
+    def candidate_snapshot(self, path: Path, document: Mapping[str, object]) -> None:
+        _header(document, "bioetl_iuphar_extended_snapshot_candidate", (1,))
+        if (
+            set(document)
+            != {
+                "artifact",
+                "schema_version",
+                "format",
+                "base_snapshot",
+                "reviewed_inputs",
+                "admission_policy",
+                "supplemental_csvs",
+                "normalization_sha256",
+            }
+            or document["format"] != "gtopdb_extended_candidate_v1"
+        ):
+            raise ValueError("unsupported extended candidate snapshot")
+        _digest(document["normalization_sha256"])
+        self.reference(path.parent, document["base_snapshot"], "snapshot")
+        self.reference(path.parent, document["reviewed_inputs"])
+        self.reference(path.parent, document["admission_policy"])
+        sources = _mapping(document["supplemental_csvs"])
+        if set(sources) != {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}:
+            raise ValueError("unsupported extended candidate sources")
+        for reference in sources.values():
+            self.reference(path.parent, reference)
 
     def snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_snapshot", (1, 2))
@@ -351,6 +389,19 @@ def collect_target_dependencies(
     return dict(sorted(collector.dependencies.items()))
 
 
+def collect_target_candidate_dependencies(
+    *, workspace: Path, profile: Path, profile_sha256: str
+) -> dict[str, str]:
+    """Collect a pinned experimental candidate without admitting it for runtime use."""
+    collector = _DependencyCollector(_workspace(workspace))
+    collector.document(
+        _safe_path(collector.workspace, profile),
+        "candidate_profile",
+        _digest(profile_sha256),
+    )
+    return dict(sorted(collector.dependencies.items()))
+
+
 def collect_target_profile_runtime_files(
     path: Path, digest: str, *, on_file: Callable[[str, bytes], None] | None = None
 ) -> dict[str, str]:
@@ -416,6 +467,7 @@ def _copy_verified(
 
 __all__ = [
     "backup_target_dependencies",
+    "collect_target_candidate_dependencies",
     "collect_target_dependencies",
     "verify_target_dependencies",
 ]

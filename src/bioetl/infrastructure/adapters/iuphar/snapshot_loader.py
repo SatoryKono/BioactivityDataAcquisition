@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 
 from iuphar_target_class.identifier_roles import normalize_hgnc_ids
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
+from iuphar_target_class.reference_catalog import ReferenceCatalog
 from iuphar_target_class.reviewed_catalog import merge_reviewed_catalog
 from iuphar_target_class.snapshot import Completeness, assess_completeness
 
@@ -17,8 +18,10 @@ from ._manifest import (
     checked_bytes,
     checked_document,
     header,
+    object_document,
     referenced_path,
     require_sha256,
+    sha256,
     text,
 )
 from ._official_targets_csv import _groups, _read_export
@@ -27,14 +30,66 @@ from ._snapshot_payloads import (
     parse_target_payloads,
     parse_target_species_payloads,
 )
+from .admission_policy import AdmissionPolicy, validate_admission_policy
 from .snapshot_models import (
     OUTPUT_NAMES,
     REQUIRED_ACCEPTANCE_CHECKS,
     LoadedIupharProfile,
     LoadedIupharSnapshot,
 )
-from .snapshot_payload import SNAPSHOT_FORMAT, verify_snapshot_sources
-from .snapshot_reviewed_inputs import parse_reviewed_inputs
+from .snapshot_payload import (
+    SNAPSHOT_FORMAT,
+    verify_extended_snapshot_bundle,
+    verify_snapshot_sources,
+)
+from .snapshot_reviewed_inputs import (
+    parse_draft_observations,
+    parse_extended_reviewed_inputs,
+    parse_reviewed_inputs,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedIupharCandidate:
+    """Verified offline candidate; it is not an admitted live profile."""
+
+    base: LoadedIupharSnapshot
+    reference_catalog: ReferenceCatalog
+    admission_policy: AdmissionPolicy
+    profile_sha256: str
+    snapshot_sha256: str
+
+
+def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCandidate:
+    """Load a candidate for qualification only, after rebuilding its entire closure."""
+    path = path.resolve()
+    if path.name != "profile.json":
+        raise ValueError("extended candidate profile must be named profile.json")
+    bundle = verify_extended_snapshot_bundle(path.parent, expected_sha256)
+    sources = {
+        name: bundle.files[f"sources/reviewed/{name}"]
+        for name in ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
+    }
+    review = bundle.files["reviewed-inputs.json"]
+    policy = validate_admission_policy(
+        object_document(bundle.files["admission-policy.json"])
+    )
+    if object_document(review).get("artifact") == "bioetl_iuphar_draft_observations":
+        catalog = parse_draft_observations(
+            review, sources=sources, limits=policy.limits
+        )
+    else:
+        catalog = parse_extended_reviewed_inputs(review, sources=sources)
+    return LoadedIupharCandidate(
+        base=load_snapshot_manifest(
+            path.parent / "base-snapshot.json",
+            sha256(bundle.files["base-snapshot.json"]),
+        ),
+        reference_catalog=catalog,
+        admission_policy=policy,
+        profile_sha256=bundle.profile_sha256,
+        snapshot_sha256=bundle.snapshot_sha256,
+    )
 
 
 def _required_strings(document: Mapping[str, object], key: str) -> tuple[str, ...]:
@@ -228,8 +283,10 @@ def _load_current_snapshot(
 __all__ = [
     "OUTPUT_NAMES",
     "REQUIRED_ACCEPTANCE_CHECKS",
+    "LoadedIupharCandidate",
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
+    "load_extended_candidate",
     "load_snapshot_manifest",
     "parse_target_payloads",
 ]

@@ -72,6 +72,26 @@ def test_builder_is_deterministic_and_preserves_raw_receipt_bytes(tmp_path):
     ).read_bytes() == original.read_bytes()
 
 
+def test_official_species_payload_preserves_raw_row_and_hash():
+    from bioetl.infrastructure.adapters.iuphar._snapshot_payloads import (
+        parse_target_species_payloads,
+    )
+
+    row = {
+        "targetId": "123",
+        "taxonId": "9606",
+        "familyIds": ["456"],
+        "name": "example",
+        "providerExtra": {"nested": ["unchanged", 2]},
+    }
+    _, annotations = parse_target_species_payloads(canonical_json_bytes([row]))
+    annotation = annotations[("123", "9606")]
+    assert annotation.raw_payload is not None
+    assert json.loads(annotation.raw_payload) == row
+    assert annotation.payload_sha256 == sha256(annotation.raw_payload.encode("utf-8"))
+    assert annotation.family_ids == ("456",)
+
+
 def _assert_reviewed_snapshot_backup(workspace, profile_digest, reviewed_files):
     config = workspace / "target.yaml"
     config.write_text(
