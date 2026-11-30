@@ -2545,6 +2545,42 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-11"
     },
+    "scripts/ops/runtime/mcp/shared_deja_owner.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the read-only attachment functions imported by the protected Deja wrapper while Deja is a registered shared route.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
+    "scripts/ops/runtime/mcp/shared_env_proxy.mjs": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the imported stdio proxy factory for the authenticated Windows launcher.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
+    "scripts/ops/runtime/mcp/shared_owner_binding.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the verified owner connection factory behind the protected Windows shared launcher.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
+    "scripts/ops/runtime/mcp/shared_owner_http.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain as the imported HTTP server factory for the verified owner launcher and its tests.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
+    "scripts/ops/runtime/mcp/shared_owner_tcp.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep native Windows TCP owner lookup as an importable verification helper for the owner connection factory.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
+    "scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the synthetic Node test fixture with the environment-authenticated Windows proxy.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-11"
+    },
     "scripts/ops/runtime/mcp/start-shared.sh": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the Linux/WSL companion launcher for the shared MCP runtime plane while cross-platform local tooling depends on it; keep it supporting until it gains a governed direct caller or is retired with the shared-plane workflow.",
