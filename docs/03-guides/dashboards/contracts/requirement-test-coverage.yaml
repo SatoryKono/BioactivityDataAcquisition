@@ -114,6 +114,7 @@ requirements:
   tests:
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_reported_first_panel_list_cannot_hide_missing_model_coverage
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_requires_every_viewport_theme_zoom_profile_and_matching_context
+  - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_rejects_missing_900x768_theme_uid_or_horizontal_overflow
   - tests/integration/test_dashboard_first_window_noscroll.py::test_first_window_has_no_internal_scroll
   - tests/integration/test_dashboard_operator_readability.py::test_first_window_panels_do_not_declare_internal_scroll
   - tests/integration/test_dashboard_first_window_containment.py::test_first_window_overflow_allowlist_stays_empty
