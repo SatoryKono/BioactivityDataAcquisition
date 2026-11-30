@@ -411,6 +411,7 @@ def test_composite_lazy_exports_and_bootstrap_wrappers_delegate(
 def test_composite_bootstrap_plan_and_runner_entrypoint_delegate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from bioetl.application.composite.runtime_models import CompositeRuntimeConfig
     from bioetl.composition.bootstrap.runtime import composite
 
     captured: dict[str, object] = {}
@@ -426,14 +427,13 @@ def test_composite_bootstrap_plan_and_runner_entrypoint_delegate(
     )
     plan = composite._build_composite_bootstrap_plan(
         config=mock.sentinel.config,
-        runtime=mock.sentinel.runtime,
+        runtime=CompositeRuntimeConfig(log_level="DEBUG"),
         run_id="run-1",
     )
     assert plan is mock.sentinel.plan
-    assert (
-        captured["plan_kwargs"]["bootstrap_runtime_basics_fn"]
-        is composite._bootstrap_runtime_basics
-    )
+    bootstrap = captured["plan_kwargs"]["bootstrap_runtime_basics_fn"]
+    assert bootstrap.func is composite._bootstrap_runtime_basics
+    assert bootstrap.keywords == {"log_level": "DEBUG"}
 
     patch_calls: list[str] = []
     monkeypatch.setattr(
