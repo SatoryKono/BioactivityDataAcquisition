@@ -114,6 +114,7 @@ def bootstrap_runtime_basics_impl(
     *,
     config: CompositeConfig,
     run_id: str | None,
+    log_level: str = "INFO",
     bootstrap_runtime_basics_builder_fn: Callable[..., CompositeInfrastructureContext],
     settings_provider: Callable[[], Settings],
     logger_bootstrapper: Callable[[str, UUID, str], LoggerPort],
@@ -125,6 +126,7 @@ def bootstrap_runtime_basics_impl(
     return bootstrap_runtime_basics_builder_fn(
         config=config,
         run_id=run_id,
+        log_level=log_level,
         settings_provider=settings_provider,
         logger_bootstrapper=logger_bootstrapper,
         tracer_bootstrapper=tracer_bootstrapper,

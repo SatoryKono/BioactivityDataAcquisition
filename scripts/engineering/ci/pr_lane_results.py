@@ -956,6 +956,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",
     ),
+    "src/iuphar_target_class/reference_catalog.py": (
+        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/reviewed_catalog.py",
