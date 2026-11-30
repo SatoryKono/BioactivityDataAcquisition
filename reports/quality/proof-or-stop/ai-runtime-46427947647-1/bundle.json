@@ -1,0 +1,220 @@
+{
+  "acceptance": {
+    "require_full_trust": false,
+    "required_evidence": [
+      "tests",
+      "governance",
+      "docs_runtime",
+      "debt"
+    ]
+  },
+  "actor": "github-actions",
+  "bundle_digest": "41dd435d2cf26b1cc407f900f5654c08328a7d46c054e5d9e2680cc99c801b65",
+  "claim": "done",
+  "receipts": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/architecture/test_codex_native_runtime.py",
+        "tests/architecture/test_runtime_agent_docs_drift.py",
+        "tests/architecture/test_junie_runtime_ci_contract.py",
+        "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
+        "tests/architecture/test_runtime_orchestration_surfaces.py",
+        "tests/unit/scripts/engineering/ci/test_pr_lane_results.py::test_shadow_compare_routes_devin_permission_configuration",
+        "tests/unit/scripts/engineering/ci/test_pr_lane_results.py::test_shadow_compare_routes_guardrail_checker_contract",
+        "tests/unit/scripts/test_hook_inventory.py",
+        "tests/unit/scripts/test_mcp_routes.py",
+        "tests/unit/scripts/test_parallel_precommit.py",
+        "tests/unit/scripts/test_coalesced_precommit.py",
+        "tests/unit/scripts/test_partitioned_diff.py",
+        "tests/unit/scripts/test_owned_guard_execution.py",
+        "tests/unit/scripts/test_readonly_message.py",
+        "tests/unit/scripts/test_offline_precommit.py",
+        "tests/unit/scripts/test_hook_installation.py",
+        "tests/unit/scripts/repo/test_hook_receipts.py",
+        "tests/unit/scripts/repo/test_check_no_partial_tree.py",
+        "tests/unit/scripts/repo/test_process_deadline.py",
+        "-q",
+        "--no-cov",
+        "--junitxml=reports/quality/proof-or-stop/ai-runtime-46427947647-1/tests.xml"
+      ],
+      "command": "python -m pytest tests/architecture/test_codex_native_runtime.py tests/architecture/test_runtime_agent_docs_drift.py tests/architecture/test_junie_runtime_ci_contract.py tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py tests/architecture/test_runtime_orchestration_surfaces.py tests/unit/scripts/engineering/ci/test_pr_lane_results.py::test_shadow_compare_routes_devin_permission_configuration tests/unit/scripts/engineering/ci/test_pr_lane_results.py::test_shadow_compare_routes_guardrail_checker_contract tests/unit/scripts/test_hook_inventory.py tests/unit/scripts/test_mcp_routes.py tests/unit/scripts/test_parallel_precommit.py tests/unit/scripts/test_coalesced_precommit.py tests/unit/scripts/test_partitioned_diff.py tests/unit/scripts/test_owned_guard_execution.py tests/unit/scripts/test_readonly_message.py tests/unit/scripts/test_offline_precommit.py tests/unit/scripts/test_hook_installation.py tests/unit/scripts/repo/test_hook_receipts.py tests/unit/scripts/repo/test_check_no_partial_tree.py tests/unit/scripts/repo/test_process_deadline.py -q --no-cov --junitxml=reports/quality/proof-or-stop/ai-runtime-46427947647-1/tests.xml",
+      "cwd": "/home/runner/work/BioactivityDataAcquisition/BioactivityDataAcquisition",
+      "duration_ms": 46602,
+      "evidence_kind": "tests",
+      "execution_attestation": "ci_identity",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "49ea868b90041ae8f779ce3a26ca93b186680f9e53a4a545ccaa1c995206be5d",
+      "producer": "test_health",
+      "receipt_digest": "26e83822e651a8306e4883000aa37ff23d2036b23581effddd0a17d488245034",
+      "receipt_id": "tests",
+      "repository": {
+        "branch": "codex/mcp-recovery-13498",
+        "ci_run_id": "46427947647",
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "a493bd7312d42bd8"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+        "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T13:25:07Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "bash",
+        "scripts/engineering/dev/pretest_guardrails.sh",
+        "--mode",
+        "check",
+        "--scope",
+        "light",
+        "--skip-cleanup",
+        "--skip-memory",
+        "--skip-architecture",
+        "--report-json",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/governance.json"
+      ],
+      "command": "bash scripts/engineering/dev/pretest_guardrails.sh --mode check --scope light --skip-cleanup --skip-memory --skip-architecture --report-json reports/quality/proof-or-stop/ai-runtime-46427947647-1/governance.json",
+      "cwd": "/home/runner/work/BioactivityDataAcquisition/BioactivityDataAcquisition",
+      "duration_ms": 19679,
+      "evidence_kind": "governance",
+      "execution_attestation": "ci_identity",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "8e38af4e9a24524fc480c325ba0d1b08084d6d9b4c4a557dc0d8572222efd606",
+      "producer": "pretest_guardrails",
+      "receipt_digest": "d41a5e731474abdc7f596e9289423008e78357ea3b3673e9803a6282d82f84a3",
+      "receipt_id": "governance",
+      "repository": {
+        "branch": "codex/mcp-recovery-13498",
+        "ci_run_id": "46427947647",
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "a493bd7312d42bd8"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+        "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T13:25:54Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "scripts.docs",
+        "check-links"
+      ],
+      "command": "python -m scripts.docs check-links",
+      "cwd": "/home/runner/work/BioactivityDataAcquisition/BioactivityDataAcquisition",
+      "duration_ms": 2566,
+      "evidence_kind": "docs_runtime",
+      "execution_attestation": "ci_identity",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "af29368f60c4bef48c5c239248d6a46aa2da85af203857a70c63cc4384da9128",
+      "producer": "docs_runtime_checks",
+      "receipt_digest": "8a2339d5238617ef29958cdac1ca8035b0105fbcd8fe4a3009df1d3d742e3d18",
+      "receipt_id": "docs",
+      "repository": {
+        "branch": "codex/mcp-recovery-13498",
+        "ci_run_id": "46427947647",
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "a493bd7312d42bd8"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+        "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T13:26:15Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "scripts.engineering.qa",
+        "report-debt-governance-gates",
+        "--source-only",
+        "--check",
+        "--changed-from-ref",
+        "origin/main"
+      ],
+      "command": "python -m scripts.engineering.qa report-debt-governance-gates --source-only --check --changed-from-ref origin/main",
+      "cwd": "/home/runner/work/BioactivityDataAcquisition/BioactivityDataAcquisition",
+      "duration_ms": 1021,
+      "evidence_kind": "debt",
+      "execution_attestation": "ci_identity",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "21fe1fc66df1e71e60358e05bd53daa1f497071a5783ffe90c9f17715b7a7555",
+      "producer": "debt_governance_gates",
+      "receipt_digest": "b8b697844f0f045c64cd5698ad91d625184618ccd62f781b99298f5d54377fda",
+      "receipt_id": "debt",
+      "repository": {
+        "branch": "codex/mcp-recovery-13498",
+        "ci_run_id": "46427947647",
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "a493bd7312d42bd8"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+        "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T13:26:19Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    }
+  ],
+  "repository": {
+    "branch": "codex/mcp-recovery-13498",
+    "ci_run_id": "46427947647",
+    "repo_id": "bioactivitydataacquisition",
+    "worktree_id": "a493bd7312d42bd8"
+  },
+  "run_id": "ai-runtime-46427947647-1",
+  "runtime": "github-actions",
+  "schema_version": 1,
+  "source": {
+    "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+    "dirty": false,
+    "head_sha": "f68a58696b8f023720ebf0d07fa163267c4c6619",
+    "material_hash": "b5dfc5751ea21ad6a38c28e0c3ba7fcc4127f2716e041f93e53b1ec6f296d7e5",
+    "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+    "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+    "untracked_paths": []
+  },
+  "task_id": "RF-005-13498",
+  "trust_tier": "ci"
+}

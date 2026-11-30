@@ -1,0 +1,12 @@
+{
+  "bundle": "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+  "bundle_digest": "41dd435d2cf26b1cc407f900f5654c08328a7d46c054e5d9e2680cc99c801b65",
+  "claim": "done",
+  "claim_qualified": true,
+  "degradations": [],
+  "errors": [],
+  "exit_code": 0,
+  "outcome": "ADMIT",
+  "run_id": "ai-runtime-46427947647-1",
+  "schema_version": 1
+}
