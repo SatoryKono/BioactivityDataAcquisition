@@ -2737,7 +2737,7 @@ provisioning, or exported/deployed snapshots:
 
 ```bash
 uv run python -m scripts.engineering.qa report-dashboard-inventory --json
-uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json
+uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 uv run python -m scripts.engineering.qa report-dashboard-inventory --health-summary --json
 uv run python -m scripts.engineering.qa report-dashboard-inventory --deployed-dir /path/to/grafana-exports --check --json
 ```
