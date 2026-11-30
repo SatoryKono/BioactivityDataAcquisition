@@ -725,9 +725,7 @@ def test_9460_removal_columns_use_per_stage_removals() -> None:
     )
     removal_unknown = {
         item["matcher"]["options"]: next(
-            prop["value"]
-            for prop in item["properties"]
-            if prop.get("id") == "noValue"
+            prop["value"] for prop in item["properties"] if prop.get("id") == "noValue"
         )
         for item in dq_panel["fieldConfig"]["overrides"]
         if item.get("matcher", {}).get("options")
