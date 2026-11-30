@@ -1,0 +1,198 @@
+{
+  "acceptance": {
+    "require_full_trust": false,
+    "required_evidence": [
+      "tests",
+      "governance",
+      "docs_runtime",
+      "debt"
+    ]
+  },
+  "actor": "amp",
+  "bundle_digest": "c41b1ddaa293c2e765753d21d9364a646d8c97810ac9b0fb531164ecc6d5e5e5",
+  "claim": "done",
+  "receipts": [
+    {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/architecture/test_proof_or_stop_contract.py",
+        "-q",
+        "--no-cov",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "command": "python -m pytest tests/architecture/test_proof_or_stop_contract.py -q --no-cov -p no:cacheprovider",
+      "cwd": "/home/user/workspace/repo",
+      "duration_ms": 2916,
+      "evidence_kind": "tests",
+      "execution_attestation": "digest_only",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "700bc0322b00f8e8db3ce495047983b54ab27ab59ed1fedac05f3aeba47dae24",
+      "producer": "test_health",
+      "receipt_digest": "7c7189fb46d0f0dcf7e8158e40f3b0bab74ec82b4e16b2bf1fde38fc73191bd6",
+      "receipt_id": "tests",
+      "repository": {
+        "branch": "task/rf-005-mcp-acceptance",
+        "ci_run_id": null,
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "f328a3c381cb8023"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "3147670e565880cd6b2fd66eb6d2717c8aec598a",
+        "material_hash": "35d29c86b3e0f9b4242953d5c7359f1123705da32e9a2c9c7ba8967caafb5957",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T08:43:47Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "bash",
+        "scripts/engineering/dev/pretest_guardrails.sh",
+        "--mode",
+        "check",
+        "--scope",
+        "governance",
+        "--skip-cleanup",
+        "--report-json",
+        "/home/user/workspace/repo/.amp/in/orb-backup/rf005-13498-3147670e/governance.json"
+      ],
+      "command": "bash scripts/engineering/dev/pretest_guardrails.sh --mode check --scope governance --skip-cleanup --report-json /home/user/workspace/repo/.amp/in/orb-backup/rf005-13498-3147670e/governance.json",
+      "cwd": "/home/user/workspace/repo",
+      "duration_ms": 20339,
+      "evidence_kind": "governance",
+      "execution_attestation": "digest_only",
+      "exit_code": 1,
+      "follow_up": null,
+      "output_digest": "1a0dafb14b49ba7dce6af214915a8cd8aa8403939c7298931717596ba016a734",
+      "producer": "pretest_guardrails",
+      "receipt_digest": "a00ff09fcb74ef2593886651cfc96cd916a96b54f72ed735b35918734a4c33da",
+      "receipt_id": "governance",
+      "repository": {
+        "branch": "task/rf-005-mcp-acceptance",
+        "ci_run_id": null,
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "f328a3c381cb8023"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "3147670e565880cd6b2fd66eb6d2717c8aec598a",
+        "material_hash": "35d29c86b3e0f9b4242953d5c7359f1123705da32e9a2c9c7ba8967caafb5957",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T08:43:47Z",
+      "status": "fail",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "scripts.docs",
+        "check-links"
+      ],
+      "command": "python -m scripts.docs check-links",
+      "cwd": "/home/user/workspace/repo",
+      "duration_ms": 2481,
+      "evidence_kind": "docs_runtime",
+      "execution_attestation": "digest_only",
+      "exit_code": 0,
+      "follow_up": null,
+      "output_digest": "af29368f60c4bef48c5c239248d6a46aa2da85af203857a70c63cc4384da9128",
+      "producer": "docs_runtime_checks",
+      "receipt_digest": "fd3fa0aab85badfc8ddd09a33eeb04e25b68dc2dd11e84c636a2ed6059a38b24",
+      "receipt_id": "docs_runtime",
+      "repository": {
+        "branch": "task/rf-005-mcp-acceptance",
+        "ci_run_id": null,
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "f328a3c381cb8023"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "3147670e565880cd6b2fd66eb6d2717c8aec598a",
+        "material_hash": "35d29c86b3e0f9b4242953d5c7359f1123705da32e9a2c9c7ba8967caafb5957",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T08:43:47Z",
+      "status": "pass",
+      "task_id": "RF-005-13498"
+    },
+    {
+      "argv": [
+        "python",
+        "-m",
+        "scripts.engineering.qa",
+        "report-debt-governance-gates",
+        "--check"
+      ],
+      "command": "python -m scripts.engineering.qa report-debt-governance-gates --check",
+      "cwd": "/home/user/workspace/repo",
+      "duration_ms": 10052,
+      "evidence_kind": "debt",
+      "execution_attestation": "digest_only",
+      "exit_code": 1,
+      "follow_up": null,
+      "output_digest": "a1ec13627477a84194247cf13d59cb499673f6bba2db5476d7df68a0bb989519",
+      "producer": "debt_governance_gates",
+      "receipt_digest": "673723bd5c307374f5eb960cd35367c46d26e20c8cfd75b0c54d233add8bd059",
+      "receipt_id": "debt",
+      "repository": {
+        "branch": "task/rf-005-mcp-acceptance",
+        "ci_run_id": null,
+        "repo_id": "bioactivitydataacquisition",
+        "worktree_id": "f328a3c381cb8023"
+      },
+      "skip_reason": null,
+      "source": {
+        "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+        "dirty": false,
+        "head_sha": "3147670e565880cd6b2fd66eb6d2717c8aec598a",
+        "material_hash": "35d29c86b3e0f9b4242953d5c7359f1123705da32e9a2c9c7ba8967caafb5957",
+        "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+        "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+        "untracked_paths": []
+      },
+      "started_at": "2026-11-30T08:43:47Z",
+      "status": "fail",
+      "task_id": "RF-005-13498"
+    }
+  ],
+  "repository": {
+    "branch": "task/rf-005-mcp-acceptance",
+    "ci_run_id": null,
+    "repo_id": "bioactivitydataacquisition",
+    "worktree_id": "f328a3c381cb8023"
+  },
+  "run_id": "rf005-13498-3147670e",
+  "runtime": "amp",
+  "schema_version": 1,
+  "source": {
+    "command_set_hash": "9f11325175042d49ad087893918b360776e80be01c7649b11b37a3c0e0765a08",
+    "dirty": false,
+    "head_sha": "3147670e565880cd6b2fd66eb6d2717c8aec598a",
+    "material_hash": "35d29c86b3e0f9b4242953d5c7359f1123705da32e9a2c9c7ba8967caafb5957",
+    "policy_hash": "7788f64822d084ec40c6576d3015165ec2128fca628597ba7863de970fa7ec26",
+    "task_diff_hash": "eaf35483fe882bebd2d5e115ce41e3d44a295556031017e09d2e79880f5d3811",
+    "untracked_paths": []
+  },
+  "task_id": "RF-005-13498",
+  "trust_tier": "local_single_host"
+}
