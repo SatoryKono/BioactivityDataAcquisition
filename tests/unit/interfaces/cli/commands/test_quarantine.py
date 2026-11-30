@@ -1130,7 +1130,7 @@ class TestQuarantinePurge:
         mock_quarantine_service: MagicMock,
     ) -> None:
         """Test quarantine purge in dry-run mode."""
-        mock_quarantine_service.get_stats = AsyncMock(return_value={"total_count": 50})
+        mock_quarantine_service.preview_purge.return_value = 50
 
         with patch(
             "bioetl.interfaces.cli.commands.quarantine.get_quarantine_service",
@@ -1143,7 +1143,7 @@ class TestQuarantinePurge:
 
         assert result.exit_code == 0
         assert "Would purge records older than 30 days" in result.output
-        assert "Current total in quarantine: 50" in result.output
+        assert "Matching records: 50" in result.output
         assert "Use without --dry-run" in result.output
 
     def test_purge_with_confirmation(

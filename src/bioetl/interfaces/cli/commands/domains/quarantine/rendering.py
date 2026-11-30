@@ -256,6 +256,6 @@ def build_purge_preview_lines(
     """Build dry-run preview lines for quarantine purge."""
     return [
         f"\nWould purge records older than {older_than_days} days.",
-        f"Current total in quarantine: {total_count}",
+        f"Matching records: {total_count}",
         "\nUse without --dry-run to actually purge.",
     ]
