@@ -272,6 +272,7 @@ def _stamp_reason_full_text_note(panel: dict[str, Any]) -> None:
         description += _REASON_FULL_TEXT_NOTE
     panel["description"] = description
 
+
 _OV_IDENTITY = (
     "($v := function($x){$exists($x) and $x != '' ? $string($x) : "
     "'Not recorded'}; "

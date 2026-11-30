@@ -369,9 +369,7 @@ def test_long_reason_shows_complete_operator_facing_text():
         ),
     ],
 )
-def test_run_reason_alias_is_applied_without_truncation(
-    domain_name, reason, display
-):
+def test_run_reason_alias_is_applied_without_truncation(domain_name, reason, display):
     payload = donor_payload(None, None)
     payload["presentation_domains"] = [
         {
