@@ -697,14 +697,22 @@ def test_snapshot_tamper_invalidates_assessment():
     assert not verify_snapshot(snapshot)
 
 
-@pytest.mark.parametrize("reason", ["timeout", "queue_full"])
-async def test_endpoint_timeout_is_query_error(monkeypatch, reason):
+@pytest.mark.parametrize(
+    ("reason", "status_code", "disposition"),
+    [
+        ("deadline_exceeded", 504, 504),
+        ("capacity_exhausted", 503, 503),
+    ],
+)
+async def test_endpoint_timeout_is_query_error(
+    monkeypatch, reason, status_code, disposition
+):
     from bioetl.interfaces.http._forensic_request_budget import (
         ForensicEndpointUnavailable,
     )
 
     async def fail(**kwargs):
-        raise ForensicEndpointUnavailable(reason=reason, status_code=504)
+        raise ForensicEndpointUnavailable(reason=reason, status_code=status_code)
 
     monkeypatch.setattr(
         "bioetl.interfaces.http.selected_run_status.run_bounded_forensic_operation",
@@ -716,9 +724,40 @@ async def test_endpoint_timeout_is_query_error(monkeypatch, reason):
     host._forensic_endpoint_limiter = asyncio.Semaphore(2)
     host._send_payload_response = AsyncMock()
     await handle_selected_run_status(host, MagicMock(), {})
+    http_status = host._send_payload_response.call_args.args[1]
     payload = host._send_payload_response.call_args.args[2]
+    # Until Grafana Infinity migration: HTTP 200 with machine reason in payload.
+    assert http_status == 200
     assert payload["verdict"] == "QUERY ERROR"
     assert payload["reason"] == reason
+    assert payload["evidence_availability"] == "UNAVAILABLE"
+    assert payload["http_disposition"] == disposition
+    assert payload["domains"][0]["reason_display"]
+
+
+async def test_ten_identical_requests_return_same_verdict_and_reason_display(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """F-02: ten consecutive identical scopes stay bit-stable on verdict text."""
+    persist(tmp_path)
+    monkeypatch.setattr(
+        "bioetl.interfaces.http.run_report_ops._effective_root", lambda root: tmp_path
+    )
+    host = _bind_status_cache(MagicMock())
+    host._read_required_param.side_effect = lambda query, key: query[key]
+    host._read_optional_param.side_effect = lambda query, key: query.get(key)
+    host._forensic_endpoint_limiter = asyncio.Semaphore(4)
+    host._send_payload_response = AsyncMock()
+    query = {"pipeline": "chembl_activity", "run_id": "run-a"}
+    snapshots: list[tuple[object, object]] = []
+    for _ in range(10):
+        await handle_selected_run_status(host, MagicMock(), query)
+        payload = host._send_payload_response.call_args.args[2]
+        domain = payload["domains"][0]
+        snapshots.append((payload["verdict"], domain["reason_display"]))
+    assert len(set(snapshots)) == 1
+    assert snapshots[0][0] == "OK"
+    assert snapshots[0][1] not in {None, ""}
 
 
 def test_workflow_completion_creates_explicit_child_revision(tmp_path):
@@ -1263,7 +1302,10 @@ def test_unavailable_response_keeps_status_dimensions(tmp_path):
     assert value["execution_state"] == "UNKNOWN"
     assert value["checks_verdict"] == "UNKNOWN"
     assert value["evidence_completeness"] == "INCOMPLETE"
-    assert value["evidence_availability"] == "run_not_found"
+    # Evidence source state is independent of the machine reason / verdict.
+    assert value["evidence_availability"] == "UNAVAILABLE"
+    assert value["reason"] == "run_not_found"
+    assert value["verdict"] == "UNKNOWN"
     assert value["replay_readiness_now"] == "INSUFFICIENT"
 
 
@@ -1644,7 +1686,8 @@ def test_scope_mismatch_and_selected_status_defensive_paths(
     payload = json.loads(path.read_text(encoding="utf-8"))
     payload["identity"]["status"] = "failed"
     path.write_text(json.dumps(payload), encoding="utf-8")
-    assert read(tmp_path)["evidence_availability"] == "evidence_corrupt"
+    assert read(tmp_path)["evidence_availability"] == "UNAVAILABLE"
+    assert read(tmp_path)["reason"] == "evidence_corrupt"
 
     persist(tmp_path)
     original_resolve = Path.resolve
@@ -1655,7 +1698,8 @@ def test_scope_mismatch_and_selected_status_defensive_paths(
         return original_resolve(candidate, *args, **kwargs)
 
     monkeypatch.setattr(Path, "resolve", escaped_revision)
-    assert read(tmp_path)["evidence_availability"] == "evidence_corrupt"
+    assert read(tmp_path)["evidence_availability"] == "UNAVAILABLE"
+    assert read(tmp_path)["reason"] == "evidence_corrupt"
 
 
 async def test_selected_status_handler_covers_selector_and_request_failures(

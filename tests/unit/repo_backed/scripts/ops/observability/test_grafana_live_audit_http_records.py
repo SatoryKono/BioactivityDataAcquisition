@@ -51,7 +51,8 @@ def test_live_audit_blocks_forensic_error_rows_over_http_200(
         app_base_url="http://127.0.0.1:8000",
     )
     assert result.status == "error"
-    assert result.classification == "endpoint_execution_error"
+    # Typed forensic reasons surface as their own classification (F-02).
+    assert result.classification == reason
     assert reason in result.detail
     assert result.response == payload
     assert audit_subject.semantic_gate_evidence([result])["blocking_count"] == 1
