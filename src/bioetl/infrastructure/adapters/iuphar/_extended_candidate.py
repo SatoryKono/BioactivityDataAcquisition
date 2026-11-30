@@ -64,7 +64,7 @@ def _load_snapshot(path: Path, profile: Mapping[str, object]) -> tuple[bytes, st
 
 def _load_sources(
     path: Path, profile: Mapping[str, object]
-) -> tuple[dict[str, bytes], dict]:
+) -> tuple[dict[str, bytes], Mapping[str, object]]:
     sources = profile.get("sources")
     names = (_EXTENDED_FAMILY_CSV, _EXTENDED_TARGET_CSV)
     if not isinstance(sources, dict) or set(sources) != set(names):
