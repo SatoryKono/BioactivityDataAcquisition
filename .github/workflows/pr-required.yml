@@ -928,7 +928,9 @@ jobs:
 
   pr-gate-evidence:
     name: PR gate evidence (advisory)
-    if: ${{ github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
+    # always()/!cancelled(): skipped ancestors (e.g. docs-only docker-lane) must
+    # not suppress evidence when pr-gate-complete still succeeds (#13596 P2).
+    if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [classify-changes, pr-gate-complete]
