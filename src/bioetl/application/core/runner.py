@@ -12,7 +12,11 @@ from bioetl.application.core._runner_dependency_support import (
 )
 from bioetl.application.core._runner_finalize import _RUN_FAILURE_EXCEPTIONS
 from bioetl.application.core._runner_support import PipelineRunnerSupportMixin
-from bioetl.application.core.lifecycle.shutdown import PipelineShutdownError
+from bioetl.application.core.lifecycle.shutdown import (
+    PipelineShutdownError,
+    ShutdownReason,
+    shutdown_handlers,
+)
 from bioetl.application.core.pipeline_span_lifecycle import (
     _TracingProvider,
     build_pipeline_span_attributes,
@@ -25,6 +29,7 @@ from bioetl.application.services.export_lineage.debug_export_service import (
 from bioetl.application.services.lineage.manifest_successor import (
     bind_manifest_successor_observer,
 )
+from bioetl.domain.exceptions.pipeline_shutdown import CheckpointedShutdownError
 from bioetl.domain.run_reports.context import get_stage_accounting
 from bioetl.domain.types import JsonDict
 
@@ -187,13 +192,24 @@ class PipelineRunner(PipelineRunnerSupportMixin):
 
     async def run(self) -> None:
         """Execute the pipeline and always finalize shutdown/telemetry cleanup."""
+        with shutdown_handlers(self._shutdown_signal):
+            await self._run_with_cleanup()
+
+    async def _run_with_cleanup(self) -> None:
         record_run_started(self)
         debug_export_status = "success"
         try:
             await self._run_pipeline_lifecycle()
-        except (PipelineShutdownError, CancelledError):
+        except (PipelineShutdownError, CancelledError) as exc:
             debug_export_status = "shutdown"
             self._record_terminal_shutdown()
+            if isinstance(
+                exc, CheckpointedShutdownError
+            ) and self._shutdown_signal.reason not in (
+                ShutdownReason.SIGNAL_SIGINT,
+                ShutdownReason.SIGNAL_SIGTERM,
+            ):
+                raise PipelineShutdownError(str(exc), reason=exc.reason) from exc
             raise
         except _RUN_FAILURE_EXCEPTIONS as exc:
             debug_export_status = "failed"
@@ -231,14 +247,3 @@ class PipelineRunner(PipelineRunnerSupportMixin):
                     await self._run_managed_pipeline()
             finally:
                 self._observer.capture_execution_metrics(self.execution_metrics)
-
-    def _finalize_contract_evidence(self) -> None:
-        """Write the immutable sidecar after lock acquire and before extract."""
-        from bioetl.application.core._runner_finalize import finalize_contract_evidence
-
-        finalize_contract_evidence(self)
-
-    async def _finalize_debug_export(self, status: str) -> None:
-        from bioetl.application.core._runner_finalize import finalize_debug_export
-
-        await finalize_debug_export(self, status)

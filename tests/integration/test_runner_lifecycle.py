@@ -74,6 +74,7 @@ def _build_runner(
     pipeline=None,
 ) -> PipelineRunner:
     """Build PipelineRunner using the current grouped dependency seam."""
+    shutdown_signal.is_requested = False
     dependencies = PipelineRunnerDependencies(
         executor=executor,
         checkpoint_manager=checkpoint_manager,
