@@ -2918,7 +2918,6 @@ OWNER_STEPS: dict[str, dict[str, tuple[str, ...]]] = {
             "ruff-isort",
             "c901",
             "lint-imports",
-            "arch-pytest",
         ),
         "tests": ("affected-pytest", "impact-shadow-compare"),
         "type-checking": ("mypy", "newtype-protocol", "any-usage"),
