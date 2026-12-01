@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
@@ -91,6 +92,7 @@ __all__ = [
     "load_contract_registry_entry",
     "load_contract_registry_payload",
     "resolve_contract_registry_path",
+    "select_contract_registry_identity",
     "try_load_contract_registry_entries",
     "try_load_contract_registry_payload",
 ]
@@ -191,3 +193,56 @@ def load_contract_registry_entry(
             f"Contract registry entry not found for contract_ref: {contract_ref}"
         )
     return entry
+
+
+def select_contract_registry_identity(
+    entry: dict[str, object], contract_version: str | None = None
+) -> dict[str, object]:
+    """Select the active identity or an explicitly requested prepared identity.
+
+    Prepared identities are metadata only: they do not authorize rollout writes.
+    """
+    active = entry.get("identity")
+    if not isinstance(active, dict):
+        raise ValueError("Contract registry identity must be a mapping")
+    if contract_version is None or contract_version == active.get("contract_version"):
+        return dict(active)
+    versions = entry.get("prepared_versions")
+    if not isinstance(versions, dict) or contract_version not in versions:
+        raise ValueError(f"Unknown contract descriptor version: {contract_version}")
+    descriptor = versions[contract_version]
+    if not isinstance(descriptor, dict) or descriptor.get("status") != "inactive":
+        raise ValueError(f"Invalid prepared contract descriptor: {contract_version}")
+    identity = descriptor.get("identity")
+    return _validate_prepared_identity(identity, contract_version)
+
+
+def _validate_prepared_identity(
+    identity: object, contract_version: str
+) -> dict[str, object]:
+    """Validate and copy an inactive descriptor's identity."""
+    required = (
+        "contract_version",
+        "compatibility_level",
+        "schema_hash",
+        "dq_policy_ref",
+        "rule_bundle_version",
+        "normalization_profile_ref",
+        "normalization_profile_version",
+        "normalization_profile_hash",
+    )
+    if not isinstance(identity, dict) or any(
+        not isinstance(identity.get(key), str) or not identity[key].strip()
+        for key in required
+    ):
+        raise ValueError(f"Incomplete prepared contract identity: {contract_version}")
+    if (
+        identity["contract_version"] != contract_version
+        or any(
+            re.fullmatch(r"[0-9a-f]{64}", identity[key]) is None
+            for key in ("schema_hash", "normalization_profile_hash")
+        )
+        or identity["compatibility_level"] not in {"major", "minor", "patch"}
+    ):
+        raise ValueError(f"Invalid prepared contract identity: {contract_version}")
+    return dict(identity)

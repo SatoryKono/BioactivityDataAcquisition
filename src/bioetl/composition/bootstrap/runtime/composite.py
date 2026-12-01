@@ -105,11 +105,14 @@ def __getattr__(name: str) -> object:
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def _resolve_composite_gold_schema(composite_name: str) -> type | None:
+def _resolve_composite_gold_schema(
+    composite_name: str, *, version: str | None = None
+) -> type | None:
     """Resolve composite Gold contract by composite pipeline name."""
     return _resolve_composite_gold_schema_impl(
         composite_name,
         schema_registry=DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY,
+        version=version,
     )
 
 

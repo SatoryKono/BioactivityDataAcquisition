@@ -137,6 +137,7 @@ def test_composite_config_to_dict_snapshot() -> None:
         "dependencies",
     }
     assert payload["expected_normalization_profile_hash"] is None
+    assert "gold_contract_version" not in payload
 
 
 def test_composite_config_from_dict_roundtrip_snapshot() -> None:

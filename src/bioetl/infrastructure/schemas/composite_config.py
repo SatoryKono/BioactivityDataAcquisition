@@ -145,6 +145,7 @@ class CompositeConfigSchema(BaseModel):
     version: str = Field(
         ..., min_length=1, description="Configuration version (semver)"
     )
+    gold_contract_version: str | None = Field(default=None, min_length=1)
     expected_normalization_profile_hash: str | None = Field(
         default=None, description="Expected normalization profile hash."
     )
@@ -218,6 +219,7 @@ class CompositeConfigSchema(BaseModel):
             lineage=self.lineage.to_domain(),
             cross_validation=self.cross_validation.to_domain(),
             expected_normalization_profile_hash=self.expected_normalization_profile_hash,
+            gold_contract_version=self.gold_contract_version,
         )
 
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from bioetl.infrastructure.config.contract_registry_loader import (
     DEFAULT_CONTRACT_REGISTRY_PATH,
     load_contract_registry_entries,
+    select_contract_registry_identity,
 )
 
 CONTRACT_IDENTITY_FIELD_NAMES: tuple[str, ...] = (
@@ -48,12 +49,13 @@ def resolve_contract_identity(
     provider: str,
     entity: str,
     strict: bool = False,
+    contract_version: str | None = None,
 ) -> RunManifestContractIdentity:
     """Resolve contract identity fields from canonical registry when available."""
     contract_ref = f"{provider}.{entity}"
     registry_path = DEFAULT_CONTRACT_REGISTRY_PATH
     if not registry_path.exists():
-        if strict:
+        if strict or contract_version is not None:
             raise RuntimeError(
                 "Strict reproducibility contexts require "
                 f"{registry_path.as_posix()} to resolve contract identity for '{contract_ref}'"
@@ -64,10 +66,10 @@ def resolve_contract_identity(
     entry = _load_contract_registry_entry(
         registry_path,
         contract_ref,
-        strict=strict,
+        strict=strict or contract_version is not None,
     )
     if entry is None:
-        if strict:
+        if strict or contract_version is not None:
             raise RuntimeError(
                 "Strict reproducibility contexts require a contract registry entry "
                 f"for '{contract_ref}' in {registry_path.as_posix()}"
@@ -75,6 +77,8 @@ def resolve_contract_identity(
         return RunManifestContractIdentity(
             contract_ref, None, None, None, None, None, None, None
         )
+    if contract_version is not None:
+        entry = {"identity": select_contract_registry_identity(entry, contract_version)}
     fields = _extract_contract_identity_fields(entry)
     if strict:
         ensure_complete_contract_identity(contract_ref, fields)
