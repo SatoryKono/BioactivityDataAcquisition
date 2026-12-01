@@ -830,11 +830,20 @@ def test_unknown_classification_contract_fails_before_classification() -> None:
 
 
 @pytest.mark.asyncio
-async def test_evidence_publication_failure_keeps_failed_and_pending_rows() -> None:
+async def test_evidence_publication_failure_keeps_failed_and_pending_rows(
+    tmp_path: Path,
+) -> None:
     stage, _classifier, evidence = _stage()
     frame = pl.DataFrame({"target_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"]})
     stage.apply(frame, run_id="partial", started_at=_STARTED)
     original = evidence.publish_result
+    output = tmp_path / "written.parquet"
+    writes = 0
+
+    async def write() -> None:
+        nonlocal writes
+        writes += 1
+        frame.write_parquet(output)
 
     def fail_second(result: TargetClassificationResult, **kwargs: str):
         if result.input_row_id == "composite.target:CHEMBL2":
@@ -842,12 +851,14 @@ async def test_evidence_publication_failure_keeps_failed_and_pending_rows() -> N
         return original(result, **kwargs)
 
     evidence.publish_result = fail_second
-    write = AsyncMock()
     with pytest.raises(OSError, match="evidence write error"):
         await commit_joined_classification(stage, "partial", write)
+    assert pl.read_parquet(output).equals(frame)
+    assert not any(event[0] == "finalize" for event in evidence.events)
     evidence.publish_result = original
     stage.commit("partial")
-    write.assert_awaited_once()
+    assert writes == 1
+    assert pl.read_parquet(output).equals(frame)
     assert [event[3] for event in evidence.events if event[0] == "publish"] == [
         "composite.target:CHEMBL1",
         "composite.target:CHEMBL2",
