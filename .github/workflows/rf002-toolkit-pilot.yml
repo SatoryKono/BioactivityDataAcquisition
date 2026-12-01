@@ -70,6 +70,12 @@ jobs:
           release = json.loads(
               (repo / "configs/quality/engineering_release_set.json").read_text(encoding="utf-8")
           )
+          built_revision = subprocess.check_output(
+              ["git", "-C", str(source), "rev-parse", "--verify", "HEAD^{commit}"],
+              text=True,
+          ).strip()
+          if built_revision != release["revision"]:
+              raise SystemExit(f"toolkit checkout {built_revision} differs from release manifest")
           def stamp_install_revision(python_path):
               # Prefer METADATA.locate() so direct_url.json lands in *.dist-info
               # (PathDistribution.locate_file('METADATA') can resolve under site-packages).
@@ -84,7 +90,7 @@ jobs:
                   "}), encoding='utf-8');"
                   "assert dist.read_text('direct_url.json') and "
                   "'commit_id' in dist.read_text('direct_url.json')"
-              ) % (release["revision"],)
+              ) % (built_revision,)
               subprocess.run([str(python_path), "-I", "-c", stamp], check=True)
           stamp_install_revision(python)
           subprocess.run([str(python), "-I", "-c", "from research_devkit import ProjectContext"], cwd=work, check=True)
