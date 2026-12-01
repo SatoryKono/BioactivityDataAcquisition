@@ -194,9 +194,13 @@ def _check_reference_case(
             )
 
 
-def _check_evidence(batch: BatchResult) -> None:
+def _check_evidence(batch: BatchResult, run_id: str) -> None:
     for row in batch.rows:
+        if row.evidence.run_id != run_id:
+            raise AssertionError("evidence table belongs to another run")
         ids = {item.evidence_id for item in row.evidence.records}
+        if len(ids) != len(row.evidence.records):
+            raise AssertionError("duplicate evidence references")
         wanted = {*row.result.match_evidence_ids, *row.result.local_evidence_ids}
         if not wanted.issubset(ids):
             raise AssertionError("classification has dangling evidence references")
@@ -207,6 +211,8 @@ def _check_evidence(batch: BatchResult) -> None:
             for item in row.evidence.records
         ):
             raise AssertionError("evidence belongs to another input row")
+        if any(item.run_id != row.evidence.run_id for item in row.evidence.records):
+            raise AssertionError("evidence belongs to another run")
 
 
 def verify_pipeline_proof(
@@ -429,7 +435,7 @@ def _verify_batch_outputs(
         raise
     checks["reference_cases"] = "PASS"
     try:
-        _check_evidence(batch)
+        _check_evidence(batch, request.run_id)
     except AssertionError:
         checks["evidence_integrity"] = "FAIL"
         raise

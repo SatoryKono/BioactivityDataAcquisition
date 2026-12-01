@@ -624,6 +624,10 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
         "def test_contract():\n    assert True\n",
         encoding="utf-8",
     )
+    (owner / "test_extended_model_contract.py").write_text(
+        "def test_contract():\n    assert True\n",
+        encoding="utf-8",
+    )
     report = build_shadow_compare(
         [
             "src/iuphar_target_class/models.py",
@@ -632,7 +636,8 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
         repo_root=tmp_path,
     )
     assert report["selected"] == [
-        "tests/unit/iuphar_target_class/test_normalization.py"
+        "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_model_contract.py",
     ]
     assert report["covers_full_suite"] is False
     with pytest.raises(ValueError, match="unmapped paths"):

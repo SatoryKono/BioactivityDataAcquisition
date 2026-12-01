@@ -246,6 +246,9 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
+    "tests/unit/iuphar_target_class/test_integration_acceptance.py"
+)
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
@@ -845,6 +848,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         IUPHAR_POLICY_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     **dict.fromkeys(
         (
@@ -931,6 +935,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/models.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_model_contract.py",
     ),
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
@@ -943,6 +948,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/matching.py": (
         "tests/unit/iuphar_target_class/test_matching.py",
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
@@ -1017,7 +1023,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
-        "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
     ),
@@ -1027,7 +1033,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/iuphar_target_class/pipeline_proof.py",
             "src/iuphar_target_class/integration_acceptance.py",
         ),
-        ("tests/unit/iuphar_target_class/test_integration_acceptance.py",),
+        (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
@@ -1062,6 +1068,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/contracts/composite/target.yaml": (
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_classification_post_join.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
@@ -2701,6 +2708,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         CONFIG_VALIDATION_SURFACE_TEST,
         "tests/unit/composition/test_target_classification_admission.py",
         "tests/unit/composition/test_target_classification_runtime.py",
+    ),
+    "configs/reference/iuphar/extended-v1/": (
+        IUPHAR_PIPELINE_TEST,
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
+        "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+        "tests/integration/composite/test_target_classification_post_join.py",
     ),
     "configs/ide/zed/": (
         "tests/integration/ide/test_zed_portability.py",
