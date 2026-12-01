@@ -322,7 +322,7 @@ def test_policy_survives_when_its_server_is_inactive(routes, monkeypatch, tmp_pa
     config = home / ".codex/config.toml"
     config.parent.mkdir(parents=True)
     config.write_text(
-        "[mcp_servers.prometheus]\n"
+        "[mcp_servers.github-actions]\n"
         'url = "http://localhost/fixture"\n'
         'disabled_tools = ["dangerous_operation"]\n'
         "tool_timeout_sec = 0.5\n",
@@ -331,12 +331,12 @@ def test_policy_survives_when_its_server_is_inactive(routes, monkeypatch, tmp_pa
     monkeypatch.setattr(Path, "home", lambda: home)
     setup_mcp._write_codex_config(root, profile="stable", transport_mode="shared")
     stable = config.read_text(encoding="utf-8")
-    assert "prometheus" not in tomllib.loads(stable)["mcp_servers"]
+    assert "github-actions" not in tomllib.loads(stable)["mcp_servers"]
     assert "http://localhost/fixture" not in stable
     setup_mcp._write_codex_config(root, profile="full", transport_mode="shared")
     restored = tomllib.loads(config.read_text(encoding="utf-8"))["mcp_servers"]
-    assert restored["prometheus"]["disabled_tools"] == ["dangerous_operation"]
-    assert restored["prometheus"]["tool_timeout_sec"] == 0.5
+    assert restored["github-actions"]["disabled_tools"] == ["dangerous_operation"]
+    assert restored["github-actions"]["tool_timeout_sec"] == 0.5
 
 
 def test_strip_managed_inline_server_keeps_other_entries():

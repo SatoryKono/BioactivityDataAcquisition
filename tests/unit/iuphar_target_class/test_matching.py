@@ -880,3 +880,72 @@ def test_explicit_other_species_id_is_not_replaced_by_shared_accession(
     result = resolve_match(query, catalog, snapshot_complete=True)
     assert result.match_status != "matched"
     assert result.matched_target_id is None
+
+
+def test_extended_stable_sets_intersect_without_first_hit():
+    from iuphar_target_class.reference_catalog import (
+        IdentityEdge,
+        Limits,
+        Provenance,
+        ReferenceCatalog,
+        Scope,
+    )
+
+    provenance = Provenance("fixture", "row", "hash", "decision")
+    ensembl = Scope("ensembl", "gene_id", "9606", "target")
+    entrez = Scope("entrez", "gene_id", "9606", "target")
+    catalog = (
+        replace(_target("a", species="9606"), ensembl_gene_ids=("e",)),
+        replace(
+            _target("b", species="9606"),
+            ensembl_gene_ids=("e",),
+            entrez_gene_ids=("n",),
+        ),
+        replace(_target("c", species="9606"), entrez_gene_ids=("n",)),
+    )
+    ref = ReferenceCatalog(
+        tuple(
+            IdentityEdge(t.target_id, scope, value, provenance)
+            for t in catalog
+            for scope, value, field in (
+                (ensembl, "e", t.ensembl_gene_ids),
+                (entrez, "n", t.entrez_gene_ids),
+            )
+            if value in field
+        ),
+        (),
+        (),
+        (),
+        (),
+        (),
+        Limits(10, 10),
+    )
+    query = replace(
+        _query(organism="9606"),
+        extended_policy=True,
+        ensembl_gene_ids=("e",),
+        entrez_gene_ids=("n",),
+        reference_results=(
+            ("ensembl_gene", "e", ref.search(ensembl, "e", stable_id=True)),
+            ("entrez_gene", "n", ref.search(entrez, "n", stable_id=True)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=False)
+    assert result.match_status == "matched" and result.matched_target_id == "b"
+    assert result == resolve_match(
+        query, tuple(reversed(catalog)), snapshot_complete=False
+    )
+    assert (
+        resolve_match(
+            replace(query, reference_results=()), catalog, snapshot_complete=True
+        ).match_status
+        == "source_unavailable"
+    )
+
+
+def test_extended_explicit_id_cannot_override_species():
+    catalog = (_target("2", species="10090"),)
+    query = replace(_query(target_id="2", organism="9606"), extended_policy=True)
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None

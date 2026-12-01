@@ -420,7 +420,33 @@ global_explorer_reset:
 navigation_surfaces:
   header_bus:
     panel_id: 1000
+    # Default short band for link-only buses without embedded subtitle chrome.
+    # Per-UID overrides below are authoritative for gates (RF-001 / DASH-NAV-001).
     height: 2
+    width: 24
+    by_uid:
+      bioetl-run-explorer-v1:
+        width: 16
+        height: 3
+        rationale: >
+          Dual-band first row with scope banner panel id=1; bus reserves three
+          rows for wrapped chips at 16 columns.
+      bioetl-control-plane-v1:
+        width: 24
+        height: 2
+      bioetl-overview-v2:
+        width: 24
+        height: 3
+        rationale: >
+          Chip wrap plus saved-vs-fleet subtitle share nav chrome (generator
+          OVERVIEW_NAV_HEIGHT=3); separate h=1 subtitle panel was rejected to
+          avoid min_height allowlist growth.
+      bioetl-dq-v2:
+        width: 24
+        height: 2
+      bioetl-incident-v1:
+        width: 24
+        height: 2
     uids:
     - bioetl-run-explorer-v1
     - bioetl-control-plane-v1

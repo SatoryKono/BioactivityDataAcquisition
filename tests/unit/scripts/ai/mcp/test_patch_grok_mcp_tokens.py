@@ -12,6 +12,9 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -22,8 +25,48 @@ from scripts.ai.mcp._patch_grok_mcp_tokens import (
     main,
     wire_ref,
 )
+from scripts.engineering.common.repo_paths import REPO_ROOT
 
 pytestmark = pytest.mark.unit
+
+
+def test_shared_grok_projection_disables_retired_observability_routes(
+    tmp_path: Path,
+) -> None:
+    powershell = shutil.which("pwsh") or shutil.which("powershell")
+    if powershell is None:
+        pytest.skip("PowerShell is required to run the Grok projector")
+    config = tmp_path / "config.toml"
+    config.write_text(
+        '[mcp_servers."grafana"] # legacy route\n'
+        "enabled = true # keep this comment\n"
+        'command = "docker"\n'
+        "  [mcp_servers.'prometheus']\n"
+        'url = "http://127.0.0.1:8822/mcp"\n'
+        "[mcp_servers.custom]\n"
+        'command = "custom-mcp"\n',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [
+            powershell,
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            str(REPO_ROOT / "scripts/ops/runtime/mcp/apply-shared-to-grok.ps1"),
+            "-GrokConfig",
+            str(config),
+        ],
+        check=True,
+        capture_output=True,
+        timeout=30,
+    )
+    rendered = config.read_text(encoding="utf-8")
+    servers = tomllib.loads(rendered)["mcp_servers"]
+    assert servers["grafana"]["enabled"] is False
+    assert servers["prometheus"]["enabled"] is False
+    assert servers["custom"] == {"command": "custom-mcp"}
+    assert "enabled = false # keep this comment" in rendered
 
 
 def test_main_never_prints_configuration_content(

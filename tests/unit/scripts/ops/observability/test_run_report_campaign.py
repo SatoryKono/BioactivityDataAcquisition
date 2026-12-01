@@ -572,10 +572,10 @@ def test_preflight_queries_grafana_before_launch(monkeypatch, attempt, status):
                 }
             }
         assert grafana and path == "/api/ds/query"
-        assert (
-            "lookup_run_id=00000000-0000-0000-0000-000000000000"
-            in body["queries"][0]["url"]
+        params = parse_qs(
+            urlsplit(body["queries"][0]["url"]).query, keep_blank_values=True
         )
+        assert params["lookup_run_id"] == [""]
         return {"results": {"A": {"status": status, "frames": []}}}
 
     monkeypatch.setattr(DashboardAccess, "request", request)

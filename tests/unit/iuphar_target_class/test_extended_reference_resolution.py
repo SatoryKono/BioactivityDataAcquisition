@@ -1,28 +1,16 @@
-"""Synthetic engineering fixtures; no real reference admission is implied."""
-
-from __future__ import annotations
-
 from dataclasses import replace
 
 import pytest
 
-from iuphar_target_class.hierarchy import FamilyNode
-from iuphar_target_class.matching import CatalogTarget
-from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.normalization import validate_input
-from iuphar_target_class.pipeline import (
-    IndexedSnapshot,
-    classify_batch,
-    classify_target,
-)
-from iuphar_target_class.pipeline_io import render_batch
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
-    FamilyName,
-    resolve_reference_projection,
+    FamilyDefinition,
+    FamilyIdentifierAlias,
+    resolve_reference_annotations,
     validate_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
+    FamilyEdge,
     Limits,
     Membership,
     Provenance,
@@ -30,157 +18,205 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 
-P = Provenance("fixture", "row", "hash", "decision")
+P = Provenance("source", "row", "hash", "accepted")
 
 
-def reference(*, memberships=None, types=None, names=None, limit=20):
-    return AcceptedReference(
-        "fixture",
-        "test-dictionary-v1",
-        ReferenceCatalog(
-            (),
-            tuple(
-                memberships
-                if memberships is not None
-                else (Membership("1", "0320", "Human", "protein", None, P),)
-            ),
-            (),
-            tuple(
-                types
-                if types is not None
-                else (
-                    TypeAssertion("1", "Receptor", "1-02", "Human", "protein", None, P),
-                )
-            ),
-            (),
-            (),
-            Limits(limit, 20),
-        ),
-        tuple(names if names is not None else (FamilyName("0320", "Family", P),)),
-    )
+def reference(memberships=(), graph=(), types=(), families=()):
+    catalog = ReferenceCatalog((), memberships, graph, types, (), (), Limits(100, 10))
+    return AcceptedReference("v1", catalog, families)
 
 
-def snapshot():
-    return IndexedSnapshot.build(
-        snapshot_id="fixture",
-        mapping_version="fixture",
-        complete=True,
-        catalog=(CatalogTarget("1", ("P12345",), "GENE", "10", "Human", (), ()),),
-        annotations={},
-        family_nodes=(FamilyNode("family", (), ""),),
-        type_to_class={},
-        family_to_class={},
-    )
+def resolve(ref, *ids):
+    return resolve_reference_annotations(ids, ref, taxon="human", entity="target")
 
 
-def batch(ref=None, *, required=False):
-    return classify_batch(
-        (RawTargetRow("row", {"uniprot": "P12345", "organism": "Human"}, "protein"),),
-        snapshot=snapshot(),
-        provenance=RunProvenance("fixture", "v1", "v1", "v1", "t", "t"),
-        run_id="test",
-        extended_reference=ref,
-        require_extended_reference=required,
-    )
-
-
-def test_explicit_reference_projection_and_legacy_bytes():
-    legacy = batch()
-    extended = batch(reference(), required=True)
-    result = extended.rows[0].result
-    assert result.matched_target_id == "1"
-    assert (result.iuphar_family_id, result.iuphar_family_name) == ("0320", "Family")
-    assert (result.iuphar_type_name, result.iuphar_type_index) == ("Receptor", "1-02")
-    validate_reference_projection(result, reference(), taxon="Human", entity="protein")
-    with pytest.raises(ValueError, match="not accepted"):
-        validate_reference_projection(
-            replace(result, iuphar_family_name="invented"),
-            reference(),
-            taxon="Human",
-            entity="protein",
-        )
-    assert render_batch(legacy) == render_batch(extended)
-    with pytest.raises(ValueError, match="not validated"):
-        render_batch(extended, output_version="3.3.0")
-
-
-def test_missing_reference_and_dictionary_fail_closed():
-    with pytest.raises(ValueError, match="reference is required"):
-        batch(required=True)
-    with pytest.raises(ValueError, match="reference is required"):
-        classify_batch(
-            (),
-            snapshot=snapshot(),
-            provenance=RunProvenance("fixture", "v1", "v1", "3.3.0", "t", "t"),
-            run_id="test",
-        )
-    with pytest.raises(ValueError, match="dictionary is incomplete"):
-        batch(reference(names=()), required=True)
-    with pytest.raises(ValueError, match="snapshot"):
-        batch(replace(reference(), snapshot_id="wrong"), required=True)
-
-
-def test_scope_conflicts_and_resource_limit():
-    facts = (
-        Membership("1", "0320", "Human", "protein", None, P),
-        Membership("1", "0853", "Human", "protein", None, P),
+def test_chain_consensus_and_validator():
+    memberships = (
+        Membership("a", "1", "human", "target", None, P),
+        Membership("a", "2", "human", "target", None, P),
+        Membership("b", "2", "human", "target", None, P),
     )
     ref = reference(
-        memberships=facts,
-        names=(FamilyName("0320", "A", P), FamilyName("0853", "B", P)),
+        memberships,
+        (FamilyEdge("2", "1", P),),
+        (
+            TypeAssertion("a", "Transferase", "3-02", "human", "target", None, P),
+            TypeAssertion("b", "Transferase", "3-02", "human", "target", None, P),
+        ),
+        (FamilyDefinition("1", "parent", P), FamilyDefinition("2", "child", P)),
     )
-    projection = resolve_reference_projection(
-        ref, target_id="1", taxon="Human", entity="protein"
-    )
-    assert projection.family_id is None and projection.family_name is None
-    assert projection.type_index == "1-02"
-    assert (
-        resolve_reference_projection(
-            ref, target_id="1", taxon="Mouse", entity="protein"
-        ).family_id
-        is None
-    )
-    with pytest.raises(ValueError, match="resource limit"):
-        resolve_reference_projection(
-            replace(ref, catalog=replace(ref.catalog, limits=Limits(1, 20))),
-            target_id="1",
-            taxon="Human",
-            entity="protein",
+    result = resolve(ref, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_type_name) == ("2", "Transferase")
+    validate_reference_projection(result, ref)
+    for bad in (
+        replace(result, iuphar_family_name="fabricated"),
+        replace(result, iuphar_type_index=None),
+        replace(result, dictionary_version="other"),
+        replace(result, provenance=()),
+    ):
+        with pytest.raises(ValueError):
+            validate_reference_projection(bad, ref)
+    assert resolve(ref, "a", "unknown").iuphar_family_id is None
+    assert resolve(ref, "a", "unknown").iuphar_type_name is None
+
+
+def test_incomparable_and_graph_defects_fail_closed():
+    families = (FamilyDefinition("1", "one", P), FamilyDefinition("2", "two", P))
+    members = tuple(Membership("a", x, "human", "target", None, P) for x in ("1", "2"))
+    assert resolve(reference(members, families=families), "a").iuphar_family_id is None
+    for graph in (
+        (FamilyEdge("1", "missing", P),),
+        (FamilyEdge("1", "2", P), FamilyEdge("2", "1", P)),
+    ):
+        assert (
+            resolve(reference(members, graph, families=families), "a").status
+            == "invalid_graph"
         )
 
 
-def test_extended_ids_block_uniprot_projection_until_scoped():
-    """Fail-closed: UniProt match must not project while extended IDs are present."""
-    snap = snapshot()
-    provenance = RunProvenance("fixture", "v1", "v1", "v1", "t", "t")
-    row = validate_input(
-        RawTargetRow("row", {"uniprot": "P12345", "organism": "Human"}, "protein"),
-        provenance=provenance,
-        catalog=frozenset({"1"}),
+def test_scope_and_nonunique_type_index():
+    types = (
+        TypeAssertion("a", "first", "3-02", "human", "target", None, P),
+        TypeAssertion("a", "second", "3-02", "human", "target", None, P),
     )
-    assert row.input_validation_status == "valid"
-    # Control: without extended IDs the UniProt channel still matches and projects.
-    matched = classify_target(
-        row,
-        snapshot=snap,
-        run_id="test",
-        extended_reference=reference(),
-        require_extended_reference=True,
-    )
-    assert matched.result.match_status == "matched"
-    assert matched.result.iuphar_family_id == "0320"
+    assert resolve(reference(types=types), "a").iuphar_type_name is None
+    assert resolve(reference(types=types[:1]), "b").iuphar_type_name is None
 
-    blocked = classify_target(
-        replace(row, ensembl_gene_ids=("ENSG00000000001",)),
-        snapshot=snap,
-        run_id="test",
-        extended_reference=reference(),
-        require_extended_reference=True,
+
+def test_synthetic_key_is_not_published_as_official_family_id():
+    ref = reference(
+        (Membership("a", "local:1", "human", "target", None, P),),
+        families=(FamilyDefinition("local:1", "local family", P),),
     )
-    assert blocked.result.match_status == "source_unavailable"
-    assert blocked.result.matched_target_id is None
-    assert blocked.result.iuphar_family_id is None
-    assert blocked.result.iuphar_family_name is None
-    assert blocked.result.iuphar_type_name is None
-    assert blocked.result.iuphar_type_index is None
-    assert blocked.result.accepted_annotation_ids == ()
+    result = resolve(ref, "a")
+    assert result.iuphar_family_id is None
+    assert result.iuphar_family_name is None
+    validate_reference_projection(result, ref)
+
+
+def test_target_type_survives_unrelated_family_graph_defect():
+    ref = reference(
+        graph=(FamilyEdge("1", "missing", P),),
+        types=(TypeAssertion("a", "Transferase", "3-02", "human", "target", None, P),),
+        families=(FamilyDefinition("1", "family", P),),
+    )
+    result = resolve(ref, "a")
+    assert result.status == "invalid_graph"
+    assert result.iuphar_family_id is None
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (
+        "Transferase",
+        "3-02",
+    )
+    validate_reference_projection(result, ref)
+
+
+def test_family_ids_are_not_implicitly_normalized_or_inferred():
+    ref = reference(
+        (Membership("a", "104", "human", "target", None, P),),
+        families=(FamilyDefinition("0104", "Isomerase", P),),
+    )
+    assert resolve(ref, "a").iuphar_family_id is None
+
+
+def test_family_identifier_alias_requires_explicit_provenance():
+    ref = reference(
+        (Membership("a", "104", "human", "target", None, P),),
+        families=(FamilyDefinition("0104", "Isomerase", P),),
+    )
+    normalization = Provenance("normalizer", "rule-104", "hash", "approved")
+    ref = replace(
+        ref,
+        family_aliases=(FamilyIdentifierAlias("104", "0104", normalization),),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("0104", "Isomerase")
+    assert normalization in result.provenance
+    validate_reference_projection(result, ref)
+    assert resolve(replace(ref, family_aliases=()), "a").iuphar_family_id is None
+
+
+def test_type_pair_is_target_specific_even_if_index_is_shared():
+    ref = reference(
+        types=(
+            TypeAssertion("2435", "Transferase", "3-02", "human", "target", None, P),
+            TypeAssertion("other", "Isomerase", "3-02", "human", "target", None, P),
+        ),
+    )
+    result = resolve(ref, "2435")
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (
+        "Transferase",
+        "3-02",
+    )
+    validate_reference_projection(result, ref)
+
+
+@pytest.mark.parametrize("name", ["", "  "])
+def test_blank_family_name_invalidates_dictionary(name):
+    ref = reference(
+        (Membership("a", "1", "human", "target", None, P),),
+        families=(FamilyDefinition("1", name, P),),
+    )
+    assert resolve(ref, "a").status == "invalid_dictionary"
+
+
+@pytest.mark.parametrize(
+    "name,index", [(" ", "3"), ("name", " "), ("", "3"), ("name", None)]
+)
+def test_incomplete_type_blocks_consensus(name, index):
+    ref = reference(
+        types=(
+            TypeAssertion("a", " name ", " 3 ", "human", "target", None, P),
+            TypeAssertion("a", name, index, "human", "target", None, P),
+        )
+    )
+    assert resolve(ref, "a").iuphar_type_name is None
+    valid = resolve(
+        reference(
+            types=(TypeAssertion("a", " name ", " 3 ", "human", "target", None, P),)
+        ),
+        "a",
+    )
+    assert (valid.iuphar_type_name, valid.iuphar_type_index) == (" name ", " 3 ")
+
+
+def test_family_provenance_includes_ancestor_definitions():
+    parent = Provenance("source", "parent", "hash", "parent-decision")
+    child = Provenance("source", "child", "hash", "child-decision")
+    edge = Provenance("source", "edge", "hash", "edge-decision")
+    ref = reference(
+        tuple(Membership("a", i, "human", "target", None, P) for i in ("1", "2")),
+        (FamilyEdge("2", "1", edge),),
+        families=(
+            FamilyDefinition("1", "parent", parent),
+            FamilyDefinition("2", "child", child),
+        ),
+    )
+    result = resolve(ref, "a")
+    assert result.iuphar_family_id == "2"
+    assert {parent, child, edge} <= set(result.provenance)
+    validate_reference_projection(result, ref)
+
+
+def test_shared_graph_ancestors_and_cycle_detection():
+    nodes = ["root"]
+    edges = []
+    previous = ["root"]
+    for level in range(20):
+        current = [f"{level}-{side}" for side in range(2)]
+        nodes.extend(current)
+        edges.extend(
+            FamilyEdge(child, parent, P) for child in current for parent in previous
+        )
+        previous = current
+    families = tuple(FamilyDefinition(node, node, P) for node in nodes)
+    members = (Membership("a", previous[0], "human", "target", None, P),)
+    ref = reference(members, tuple(edges), families=families)
+    ref = replace(ref, catalog=replace(ref.catalog, limits=Limits(200, 10)))
+    assert resolve(ref, "a").iuphar_family_id == previous[0]
+    cyclic = replace(
+        ref,
+        catalog=replace(
+            ref.catalog, family_graph=(*edges, FamilyEdge("root", previous[1], P))
+        ),
+    )
+    assert resolve(cyclic, "a").status == "invalid_graph"

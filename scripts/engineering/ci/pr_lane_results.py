@@ -246,6 +246,9 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
+    "tests/unit/iuphar_target_class/test_integration_acceptance.py"
+)
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
@@ -845,6 +848,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         IUPHAR_POLICY_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     **dict.fromkeys(
         (
@@ -931,6 +935,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/models.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_model_contract.py",
     ),
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
@@ -943,6 +948,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/matching.py": (
         "tests/unit/iuphar_target_class/test_matching.py",
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
@@ -994,6 +1000,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/reference_annotations.py": (
         "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         IUPHAR_PIPELINE_TEST,
     ),
@@ -1016,7 +1023,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
-        "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
     ),
@@ -1026,7 +1033,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/iuphar_target_class/pipeline_proof.py",
             "src/iuphar_target_class/integration_acceptance.py",
         ),
-        ("tests/unit/iuphar_target_class/test_integration_acceptance.py",),
+        (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
@@ -1061,6 +1068,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/contracts/composite/target.yaml": (
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_classification_post_join.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
@@ -1115,6 +1123,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_codex_agent_catalog_inventory.py",
         CODEX_SKILL_AGENT_LINKS_TEST,
         "tests/architecture/test_grok_subagent_least_privilege.py",
+    ),
+    **dict.fromkeys(
+        (
+            "docs/00-project/ai/grok/README.md",
+            "docs/00-project/ai/grok/agents/obs-dashboard.md",
+        ),
+        (
+            "tests/architecture/test_grok_subagent_least_privilege.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    "docs/00-project/ai/mcp-token-configuration.md": (
+        "tests/architecture/test_mcp_token_configuration.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/00-project/NORMATIVE_SOURCES.md": (
         TECH_DEBT_ISSUE_6038_GOVERNANCE_TAXONOMY_TEST,
@@ -1455,6 +1477,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_issue13518_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_issue13520_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13608_ex008_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13608_ex008_mypy_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -1816,6 +1850,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
             DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+        ),
+    ),
+    **dict.fromkeys(
+        (
+            "docs/00-project/ai/prompts/library/audit/grafana-data.md",
+            "docs/00-project/ai/prompts/library/audit/grafana-master.md",
+        ),
+        (
+            GRAFANA_DASHBOARD_PROVISIONING_TEST,
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
     ),
     **dict.fromkeys(
@@ -2414,6 +2458,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
+    # Keep exact routes so deleting the retired launchers still selects their
+    # replacement catalog and projection contracts in the same diff.
+    **dict.fromkeys(
+        (
+            "scripts/ai/mcp/mcp_grafana_wrapper.ps1",
+            "scripts/ai/mcp/mcp_grafana_wrapper.sh",
+            "scripts/ai/mcp/mcp_prometheus_wrapper.ps1",
+            "scripts/ai/mcp/mcp_prometheus_wrapper.sh",
+        ),
+        (
+            "tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py",
+            MCP_SETUP_COPILOT_CODEX_TEST,
+        ),
+    ),
     "scripts/ai/mcp/support/uv_resolver.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/support/run_owned_stdio.ps1": (
         NPM_RUNTIME_TEST,
@@ -2651,6 +2709,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/composition/test_target_classification_admission.py",
         "tests/unit/composition/test_target_classification_runtime.py",
     ),
+    "configs/reference/iuphar/extended-v1/": (
+        IUPHAR_PIPELINE_TEST,
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
+        "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+        "tests/integration/composite/test_target_classification_post_join.py",
+    ),
     "configs/ide/zed/": (
         "tests/integration/ide/test_zed_portability.py",
         ZED_WORKSPACE_CONFIG_TEST,
@@ -2672,6 +2736,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
     "data/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
+    "tests/unit/iuphar_target_class/baselines/": (
+        "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
+    ),
     "data/iuphar_target_class/acceptance/": (
         "tests/unit/iuphar_target_class/test_acceptance.py",
     ),
