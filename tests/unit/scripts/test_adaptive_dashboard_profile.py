@@ -479,10 +479,15 @@ def test_adaptive_title_deltas_match_allowlist_exactly() -> None:
             if n_title != a_title:
                 observed[(uid, panel_id)] = (n_title, a_title)
 
+    changed = {
+        key: (expected[key], observed[key])
+        for key in sorted(set(expected) & set(observed))
+        if expected[key] != observed[key]
+    }
     assert observed == expected, (
         "Unexpected adaptive title deltas vs "
         "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml:\n"
         f"extra={sorted(set(observed) - set(expected))}\n"
         f"missing={sorted(set(expected) - set(observed))}\n"
-        f"changed={{{k: (expected[k], observed[k]) for k in sorted(set(expected) & set(observed)) if expected[k] != observed[k]}}}"
+        f"changed={changed}"
     )
