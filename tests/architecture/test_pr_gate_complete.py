@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -164,6 +165,61 @@ def test_architecture_runs_in_parallel_on_the_ci_sha() -> None:
         )
         == 1
     )
+
+
+@pytest.mark.parametrize("architecture", ["success", "skipped"])
+def test_pr_gate_artifact_links_current_sha_and_run_attempt(
+    tmp_path: Path, architecture: str
+) -> None:
+    head = "a" * 40
+    job = _load_yaml(COORDINATOR)["jobs"]["pr-gate-evidence"]
+    writer, uploader = job["steps"]
+    assert job["permissions"] == {}
+    assert "reports/quality/pr-gate-review.md" in uploader["with"]["path"]
+    assert writer["shell"] == "python"
+    assert writer["env"]["PR_HEAD_SHA"] == ("${{ github.event.pull_request.head.sha }}")
+    assert writer["env"]["ARCHITECTURE_RESULT"] == (
+        "${{ needs.architecture-lane.result }}"
+    )
+    env = {
+        "PR_HEAD_SHA": head,
+        "DECISION_MATRIX": json.dumps({"head_sha": head}),
+        "AGGREGATE_RESULTS": "{}",
+        "ARCHITECTURE_RESULT": architecture,
+        "GITHUB_REPOSITORY": "owner/repo",
+        "GITHUB_SERVER_URL": "https://github.com",
+        "GITHUB_API_URL": "https://api.github.com",
+        "GITHUB_RUN_ID": "1234",
+        "GITHUB_RUN_ATTEMPT": "2",
+        "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md"),
+    }
+    result = subprocess.run(
+        [sys.executable, "-c", writer["run"]],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    report = (tmp_path / "reports/quality/pr-gate-review.md").read_text(
+        encoding="utf-8"
+    )
+    assert (tmp_path / "summary.md").read_text(encoding="utf-8") == report
+    assert "https://github.com/owner/repo/actions/runs/1234/attempts/2" in report
+    assert f"https://api.github.com/repos/owner/repo/commits/{head}/status" in report
+    assert f"Architecture tests`: `{architecture}`" in report
+
+    wrong_head = subprocess.run(
+        [sys.executable, "-c", writer["run"]],
+        cwd=tmp_path,
+        env={**env, "PR_HEAD_SHA": "b" * 40},
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert wrong_head.returncode != 0
+    assert "does not match the current head SHA" in wrong_head.stderr
 
 
 @pytest.mark.parametrize(

@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 if __package__ in {None, ""}:
@@ -357,6 +358,16 @@ def collect_snapshot(
     )
     security_analysis = repo_payload.get("security_and_analysis") or {}
     default_branch_ref = identity.get("defaultBranchRef") or {}
+    default_branch = default_branch_ref.get("name") or repo_payload.get(
+        "default_branch"
+    )
+    default_branch_rules = (
+        client.api_optional(
+            f"repos/{repository}/rules/branches/{quote(default_branch, safe='')}"
+        )
+        if default_branch
+        else {"available": False, "reason": "default branch could not be discovered"}
+    )
 
     return {
         "schema_version": "1.0",
@@ -371,8 +382,7 @@ def collect_snapshot(
         },
         "repository": {
             "name_with_owner": repository,
-            "default_branch": default_branch_ref.get("name")
-            or repo_payload.get("default_branch"),
+            "default_branch": default_branch,
             "visibility": repo_payload.get("visibility"),
             "archived": repo_payload.get("archived"),
         },
@@ -405,6 +415,7 @@ def collect_snapshot(
             }
             for item in rulesets
         ],
+        "default_branch_rules": default_branch_rules,
         "actions_permissions": client.api_optional(
             f"repos/{repository}/actions/permissions"
         ),
@@ -470,15 +481,76 @@ def _optional_payload_value(container: dict[str, Any], key: str) -> Any:
     return payload.get(key) if isinstance(payload, dict) else None
 
 
+def _default_branch_rules(
+    snapshot: dict[str, Any],
+) -> tuple[list[dict[str, Any]] | None, str]:
+    response = snapshot.get("default_branch_rules", {})
+    if not response.get("available"):
+        return None, response.get(
+            "reason"
+        ) or "effective branch rules were not collected"
+    payload = response.get("payload")
+    if not isinstance(payload, list) or not all(
+        isinstance(rule, dict) for rule in payload
+    ):
+        return None, "unexpected effective branch rules payload"
+    return payload, ""
+
+
 def _control_active_ruleset(
     snapshot: dict[str, Any], _policy: dict[str, Any]
 ) -> ControlResult:
-    active = [
-        item["name"]
-        for item in snapshot["rulesets"]
-        if item.get("enforcement") == "active"
+    rules, reason = _default_branch_rules(snapshot)
+    if rules is None:
+        return None, reason
+    active = sorted(
+        {
+            rule["ruleset_id"]
+            for rule in rules
+            if isinstance(rule.get("ruleset_id"), int)
+        }
+    )
+    return bool(active), f"active rulesets on default branch: {active or 'none'}"
+
+
+def _control_default_branch_required_checks(
+    snapshot: dict[str, Any], policy: dict[str, Any]
+) -> ControlResult:
+    rules, reason = _default_branch_rules(snapshot)
+    if rules is None:
+        return None, reason
+    expected = policy["default_branch_required_checks"]
+    ruleset_id = expected["ruleset_id"]
+    status_rules = [
+        rule
+        for rule in rules
+        if rule.get("type") == "required_status_checks"
+        and rule.get("ruleset_id") == ruleset_id
     ]
-    return bool(active), f"active rulesets: {active or 'none'}"
+    if len(status_rules) != 1:
+        return (
+            False,
+            f"ruleset {ruleset_id}: expected one effective required-status rule, found {len(status_rules)}",
+        )
+    parameters = status_rules[0].get("parameters")
+    if not isinstance(parameters, dict) or not isinstance(
+        parameters.get("required_status_checks"), list
+    ):
+        return None, f"ruleset {ruleset_id}: required-status parameters unavailable"
+    checks = parameters["required_status_checks"]
+    publishers = {
+        check["context"]: check.get("integration_id")
+        for check in checks
+        if isinstance(check, dict) and isinstance(check.get("context"), str)
+    }
+    strict = parameters.get("strict_required_status_checks_policy")
+    evidence = f"ruleset {ruleset_id}; strict={strict}; contexts={dict(sorted(publishers.items()))}"
+    return (
+        strict is True
+        and publishers == expected["contexts"]
+        and len(checks) == len(publishers),
+        evidence,
+    )
 
 
 def _control_sha_pinning_required(
@@ -814,6 +886,7 @@ _CONTROL_CHECKS: dict[
     str, Callable[[dict[str, Any], dict[str, Any]], ControlResult]
 ] = {
     "active_ruleset": _control_active_ruleset,
+    "default_branch_required_checks": _control_default_branch_required_checks,
     "sha_pinning_required": _control_sha_pinning_required,
     "protected_environments": _control_protected_environments,
     "dependabot_security_updates": _control_dependabot_security_updates,
