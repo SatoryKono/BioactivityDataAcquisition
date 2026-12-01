@@ -1,0 +1,12 @@
+[
+  {
+    "input_row_id": "egfr:1",
+    "match_method": "uniprot_xref",
+    "target_id": "1"
+  },
+  {
+    "input_row_id": "egfr:1",
+    "match_method": "exact_name",
+    "target_id": "1"
+  }
+]

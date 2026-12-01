@@ -150,6 +150,11 @@ def project_target_fields(
             "utf-8"
         ),
     }
+    # Source-owned extended identity only when the producer supplied the keys.
+    # HGNC xref IDs are not HGNC_NAME; gene synonyms never become gene_name.
+    for field in ("ensembl_gene_id", "entrez_gene_id", "hgnc_name", "gene_name"):
+        if field in data:
+            projected[field] = "|".join(_tokens(data.get(field))) or None
     keyword_ids = "|".join(_tokens(data.get("controlled_keyword_ids"))) or None
     if keyword_ids is not None:
         projected["keywords"] = keyword_ids
