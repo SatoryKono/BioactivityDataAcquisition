@@ -12,6 +12,13 @@ CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
 ARROW_SOURCE_FORMAT = "chembl_target_silver_arrow_ipc_v1"
 KERNEL_V1: Final = "chembl_target_kernel_v1"
 KERNEL_EXTENDED_V1: Final = "chembl_target_kernel_extended_v1"
+CanonicalFormatVersion = Literal[
+    "bioetl_target_kernel_csv_v1", "bioetl_target_kernel_csv_v2"
+]
+CANONICAL_FORMAT_V1: CanonicalFormatVersion = "bioetl_target_kernel_csv_v1"
+CANONICAL_FORMAT_V2: CanonicalFormatVersion = "bioetl_target_kernel_csv_v2"
+COHORT_PRODUCER_V1 = "bioetl-target-cohort-export-v1"
+COHORT_PRODUCER_V2 = "bioetl-target-cohort-export-v2"
 _RESERVED = frozenset(
     {
         "input_row_id",
@@ -33,7 +40,7 @@ _REQUIRED = frozenset(
         "component_accessions",
     }
 )
-_COLUMNS = (
+_COLUMNS_V1 = (
     "input_row_id",
     "target_kind",
     "target_chembl_id",
@@ -50,6 +57,22 @@ _COLUMNS = (
     "gene_id",
     "source_business_data",
 )
+_EXTENDED_IDENTITY_COLUMNS = (
+    "ensembl_gene_id",
+    "entrez_gene_id",
+    "hgnc_name",
+    "gene_name",
+)
+_COLUMNS_V2 = (*_COLUMNS_V1, *_EXTENDED_IDENTITY_COLUMNS)
+_COLUMNS = _COLUMNS_V1
+_CANONICAL_COLUMNS = {
+    CANONICAL_FORMAT_V1: _COLUMNS_V1,
+    CANONICAL_FORMAT_V2: _COLUMNS_V2,
+}
+_CANONICAL_PRODUCERS = {
+    CANONICAL_FORMAT_V1: COHORT_PRODUCER_V1,
+    CANONICAL_FORMAT_V2: COHORT_PRODUCER_V2,
+}
 _EXTENDED_COLUMNS = (
     *_COLUMNS,
     "ensembl_gene",
@@ -88,6 +111,7 @@ class CohortExportRequest:
     input_contract_version: Literal[
         "chembl_target_kernel_v1", "chembl_target_kernel_extended_v1"
     ] = KERNEL_V1
+    canonical_format_version: CanonicalFormatVersion = CANONICAL_FORMAT_V1
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +142,8 @@ def _validate_request(request: CohortExportRequest) -> None:
         raise ValueError("explicit normalized ChEMBL target v1 protein schema required")
     if request.source_format not in {CSV_SOURCE_FORMAT, ARROW_SOURCE_FORMAT}:
         raise ValueError("unsupported normalized target source format")
+    if request.canonical_format_version not in _CANONICAL_COLUMNS:
+        raise ValueError("unsupported canonical cohort format version")
     if not request.approval_reference.strip() or not request.environment.strip():
         raise ValueError(
             "technical mapping reference and execution environment required"
@@ -126,6 +152,11 @@ def _validate_request(request: CohortExportRequest) -> None:
         raise ValueError("expected pinned normalized source SHA-256")
     if request.input_contract_version not in {KERNEL_V1, KERNEL_EXTENDED_V1}:
         raise ValueError("unsupported canonical input contract version")
+    if (
+        request.input_contract_version == KERNEL_EXTENDED_V1
+        and request.canonical_format_version != CANONICAL_FORMAT_V1
+    ):
+        raise ValueError("extended input contract cannot use canonical format v2")
     if request.direct_iuphar_id_column in {
         "target_id",
         "target_chembl_id",

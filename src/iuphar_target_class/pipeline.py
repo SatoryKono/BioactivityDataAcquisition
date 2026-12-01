@@ -873,8 +873,14 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
         row, extended
     )
-    # Non-extended: pass typed EX-006 fields so they fail closed until
-    # extended_policy resolves them (EX-010 / #13587).
+    legacy_input = (
+        row.provenance.matching_policy_version is None
+        and row.provenance.schema_version in {"3.0.0", "3.1.0"}
+        and not row.raw_fields.get("input_contract_version")
+        and row.identity_channels_json is None
+    )
+    # Historical schemas retain their original matching inputs; explicitly
+    # extended or newer inputs remain fail-closed without an extended policy.
     query = MatchQuery(
         row.target_id,
         row.uniprot_accessions,
@@ -902,10 +908,16 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         extended_policy=extended,
         hgnc_names=hgnc_names,
-        ensembl_gene_ids=ensembl_ids if extended else row.ensembl_gene_ids,
-        entrez_gene_ids=entrez_ids if extended else row.entrez_gene_ids,
-        approved_hgnc_symbols=() if extended else row.approved_hgnc_symbols,
-        gene_names=gene_names if extended else row.gene_names,
+        ensembl_gene_ids=ensembl_ids
+        if extended
+        else (() if legacy_input else row.ensembl_gene_ids),
+        entrez_gene_ids=entrez_ids
+        if extended
+        else (() if legacy_input else row.entrez_gene_ids),
+        approved_hgnc_symbols=()
+        if extended or legacy_input
+        else row.approved_hgnc_symbols,
+        gene_names=gene_names if extended else (() if legacy_input else row.gene_names),
     )
     if extended:
         query = replace(

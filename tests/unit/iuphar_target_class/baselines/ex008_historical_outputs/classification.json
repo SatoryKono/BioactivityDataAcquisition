@@ -1,0 +1,118 @@
+[
+  {
+    "candidate_target_ids": [
+      "1"
+    ],
+    "component_ids": [],
+    "conflict_codes": [],
+    "decision_status": "resolved",
+    "diagnostics": [
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": "Receptor",
+    "effective_source": "iuphar_normalized",
+    "effective_subclasses": [],
+    "input_errors": [],
+    "input_row_id": "egfr:1",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": "family_only",
+    "iuphar_annotation_status": "available",
+    "iuphar_class": "Receptor",
+    "iuphar_class_candidates": [
+      "Receptor"
+    ],
+    "iuphar_family_ids": [],
+    "iuphar_family_paths": [],
+    "iuphar_mapping_rule_id": "iuphar_type:Receptor",
+    "iuphar_mapping_version": "ex008-pin-map",
+    "iuphar_subclass": null,
+    "iuphar_subclasses": [],
+    "iuphar_type_raw": "gpcr",
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [
+      "egfr:1/iuphar_mapping/1/0005",
+      "egfr:1/iuphar_raw/1/0004",
+      "egfr:1/match/1/0001",
+      "egfr:1/match/1/0002",
+      "egfr:1/match/primary_uniprot/0003"
+    ],
+    "match_method": [
+      "uniprot_xref",
+      "exact_name"
+    ],
+    "match_status": "matched",
+    "matched_target_id": "1",
+    "multiple_ec_categories": false,
+    "name": "EGFR",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "EGFR",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": "P00533",
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": "b95d14362596551c2a49ba62ca72164c52b473b5955fca5683f01e4e6b28e750",
+    "provenance": {
+      "matching_policy_version": null,
+      "normalization_version": "ex008-norm",
+      "retrieved_at": "2020-01-01T00:00:00Z",
+      "rules_version": "ex008-rules",
+      "run_started_at": "2020-01-01T00:00:00Z",
+      "schema_version": "3.1.0",
+      "snapshot_id": "ex008-pin-snap"
+    },
+    "provider_release": "ex008-pin-map",
+    "raw_fields": {
+      "ensembl_gene_id": "ENSG00000146648",
+      "entrez_gene_id": "1956",
+      "gene_name": "EGFR",
+      "hgnc_name": "EGFR",
+      "name": "EGFR",
+      "organism": "9606",
+      "uniprot": "P00533"
+    },
+    "row_sha256": "f323ff8073176520dec8cb505a63d9ed72b1b5440d59556d0483d7a85ff7dd51",
+    "snapshot_id": "ex008-pin-snap",
+    "target_chembl_id": null,
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [
+      "P00533"
+    ],
+    "upstream_confidence": null
+  }
+]

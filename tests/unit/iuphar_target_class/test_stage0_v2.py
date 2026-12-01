@@ -14,8 +14,13 @@ import pytest
 from iuphar_target_class.bioetl_input import (
     project_target_fields,
 )
+from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
+    CanonicalFormatVersion,
+)
 from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
     ARROW_SOURCE_FORMAT,
+    CANONICAL_FORMAT_V1,
+    CANONICAL_FORMAT_V2,
     CSV_SOURCE_FORMAT,
     NORMALIZED_TARGET_SCHEMA,
     CohortExportRequest,
@@ -28,6 +33,7 @@ from iuphar_target_class.pipeline_acceptance import (
 )
 from iuphar_target_class.pipeline_io import (
     BIOETL_TARGET_KERNEL_CSV_V1,
+    BIOETL_TARGET_KERNEL_CSV_V2,
     read_bioetl_target_kernel_csv_v1,
 )
 from iuphar_target_class.stage0.io import sha256_file
@@ -72,7 +78,12 @@ def _source(tmp_path: Path, **updates: str) -> tuple[Path, dict[str, str]]:
     return source, row
 
 
-def _export(tmp_path: Path, **updates: str):
+def _export(
+    tmp_path: Path,
+    *,
+    canonical_format_version: CanonicalFormatVersion = CANONICAL_FORMAT_V1,
+    **updates: str,
+):
     source, row = _source(tmp_path, **updates)
     request = CohortExportRequest(
         source,
@@ -81,6 +92,7 @@ def _export(tmp_path: Path, **updates: str):
         NORMALIZED_TARGET_SCHEMA,
         "synthetic technical mapping only",
         "unit-test",
+        canonical_format_version=canonical_format_version,
     )
     return (
         export_canonical_cohort(request, output_dir=tmp_path / "export"),
@@ -89,16 +101,33 @@ def _export(tmp_path: Path, **updates: str):
     )
 
 
-def _bundle(tmp_path: Path, **updates: str):
-    export, _, _ = _export(tmp_path, **updates)
+def _bundle(
+    tmp_path: Path,
+    *,
+    canonical_format_version: CanonicalFormatVersion = CANONICAL_FORMAT_V1,
+    **updates: str,
+):
+    export, _, _ = _export(
+        tmp_path, canonical_format_version=canonical_format_version, **updates
+    )
     proof = tmp_path / "review.txt"
     proof.write_bytes(b"synthetic engineering evidence, not biological review")
+    kernel_format = (
+        BIOETL_TARGET_KERNEL_CSV_V2
+        if canonical_format_version == CANONICAL_FORMAT_V2
+        else BIOETL_TARGET_KERNEL_CSV_V1
+    )
+    ledger_format = (
+        "bioetl_target_cohort_conversion_v2"
+        if canonical_format_version == CANONICAL_FORMAT_V2
+        else "bioetl_target_cohort_conversion_v1"
+    )
     materials = (
         Stage0MaterialV2(
             "export/cohort.csv",
             export.canonical_sha256,
             "cohort",
-            BIOETL_TARGET_KERNEL_CSV_V1,
+            kernel_format,
             "protein",
             "export/conversion-ledger.json",
         ),
@@ -109,7 +138,7 @@ def _bundle(tmp_path: Path, **updates: str):
             "export/conversion-ledger.json",
             export.conversion_ledger_sha256,
             "evidence",
-            "bioetl_target_cohort_conversion_v1",
+            ledger_format,
         ),
         Stage0MaterialV2("review.txt", sha256_file(proof), "evidence", "text/plain"),
     )
@@ -137,7 +166,7 @@ def _bundle(tmp_path: Path, **updates: str):
         1,
         "synthetic software test scope",
         "unit-test",
-        (SourceImport("export/cohort.csv", BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
+        (SourceImport("export/cohort.csv", kernel_format, "protein"),),
     )
     return manifest, plan, export
 
@@ -277,6 +306,74 @@ def test_v2_selects_all_cohort_and_keeps_bound_evidence_separate(tmp_path: Path)
     document = json.loads(manifest.read_bytes())
     assert document["provenance_bindings"][0]["source_role"] == "evidence"
     assert document["biological_accuracy_accepted"] is False
+
+
+def test_canonical_v2_export_admits_through_stage0_load_admitted_cohort(
+    tmp_path: Path,
+) -> None:
+    """Governed path: export v2 → Stage-0 publish/verify → load_admitted_cohort."""
+    manifest, plan, export = _bundle(
+        tmp_path,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+        ensembl_gene_id="ENSG00000146648",
+        entrez_gene_id="1956",
+        hgnc_name="EGFR",
+        gene_name="EGFR",
+    )
+    ledger = json.loads(export.conversion_ledger_path.read_bytes())
+    assert ledger["schema_version"] == 2
+    assert ledger["canonical"]["format_version"] == BIOETL_TARGET_KERNEL_CSV_V2
+    frozen = verify_stage0_v2(
+        manifest, plan.manifest_sha256, plan.selected_source_paths
+    )
+    cohort = load_admitted_cohort(manifest, plan)
+    assert dict(frozen.cohort_digests)["export/cohort.csv"] == export.canonical_sha256
+    assert len(cohort.rows) == 1
+    assert cohort.rows[0].fields["ensembl_gene_id"] == "ENSG00000146648"
+    assert cohort.rows[0].fields["entrez_gene_id"] == "1956"
+    assert cohort.rows[0].fields["hgnc_name"] == "EGFR"
+    assert cohort.rows[0].fields["gene_name"] == "EGFR"
+    assert cohort.schema_version == 2
+
+
+def test_canonical_v2_material_rejects_ledger_schema_mismatch(tmp_path: Path) -> None:
+    export, _, _ = _export(tmp_path, canonical_format_version=CANONICAL_FORMAT_V2)
+    with pytest.raises(ValueError, match="cohort needs an explicit protein import"):
+        Stage0MaterialV2(
+            "export/cohort.csv",
+            export.canonical_sha256,
+            "cohort",
+            "chembl_target_csv_v1",
+            "protein",
+            "export/conversion-ledger.json",
+        )
+    materials = (
+        Stage0MaterialV2(
+            "export/cohort.csv",
+            export.canonical_sha256,
+            "cohort",
+            BIOETL_TARGET_KERNEL_CSV_V1,
+            "protein",
+            "export/conversion-ledger.json",
+        ),
+        Stage0MaterialV2(
+            "export/raw-source.bin", export.raw_sha256, "evidence", CSV_SOURCE_FORMAT
+        ),
+        Stage0MaterialV2(
+            "export/conversion-ledger.json",
+            export.conversion_ledger_sha256,
+            "evidence",
+            "bioetl_target_cohort_conversion_v2",
+        ),
+    )
+    request = Stage0V2Request(
+        "synthetic-cohort",
+        "synthetic software test scope",
+        "unit-test",
+        materials,
+    )
+    with pytest.raises(ValueError, match="unsupported cohort conversion ledger"):
+        publish_stage0_v2(request, repo_root=tmp_path, output_dir=tmp_path / "bad")
 
 
 def test_tampered_unselected_evidence_fails_closed(tmp_path: Path):

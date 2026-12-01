@@ -50,6 +50,7 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 from iuphar_target_class.pipeline_io import (
+    parity_rows_from_batch,
     publish_batch,
     read_legacy_batch,
     read_chembl_target_csv_v1,
@@ -628,6 +629,16 @@ def test_reference_projection_validation_failure_stops_pipeline(monkeypatch):
             RawTargetRow("row", {"target_id": "1"}, "protein"),
             snapshot=replace(_snapshot(), accepted_reference=ref),
         )
+
+
+def test_parity_distinguishes_historical_absence_from_extended_null():
+    batch = _run(RawTargetRow("row", {"uniprot": "P12345"}, "protein"))
+    old = parity_rows_from_batch(batch)[0]
+    extended = parity_rows_from_batch(batch, output_version="3.3.0")[0]
+    assert "iuphar_family_id" not in old
+    assert extended["iuphar_family_id"] == "null"
+    assert json.loads(extended["accepted_annotation_ids"]) == []
+    assert json.loads(extended["match_method"])
 
 
 def test_reviewed_ec_subclass_ignores_unverified_prediction():
