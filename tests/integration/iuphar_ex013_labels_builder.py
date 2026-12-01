@@ -60,6 +60,7 @@ def _identity_index(records):
         for species, (_, gene, prefix) in SPECIES.items():
             for method, field in [
                 ("gene_id", gene + " id"),
+                ("gene_symbol", gene + " symbol"),
                 ("ensembl_gene", prefix + " Ensembl Gene"),
                 ("entrez_gene", prefix + " Entrez Gene"),
                 ("uniprot_xref", prefix + " SwissProt"),
@@ -92,6 +93,7 @@ def _candidate_labels(records, indexes):
         for species, (taxon, gene, prefix) in SPECIES.items():
             for method, field in [
                 ("gene_id", gene + " id"),
+                ("gene_symbol", gene + " symbol"),
                 ("ensembl_gene", prefix + " Ensembl Gene"),
                 ("entrez_gene", prefix + " Entrez Gene"),
                 ("uniprot_xref", prefix + " SwissProt"),
