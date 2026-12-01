@@ -36,6 +36,7 @@ from .policy import BASE_MISSING_MARKERS, EC_CATEGORIES
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
 _NAMED_MARKERS = frozenset(marker for marker in BASE_MISSING_MARKERS if marker)
+_GENE_NAME_MISSING = frozenset({"", "-", "na", "null", "n/a", "#n/a"})
 _EC_NAMES = dict(EC_CATEGORIES)
 _MULTI_FIELDS = (
     "uniprot",
@@ -517,7 +518,7 @@ def _values_from_present_channels(
             tuple(
                 value
                 for value in channel.values
-                if value.casefold() not in {"-", "na", "null"}
+                if value.strip().casefold() not in _GENE_NAME_MISSING
             )
             if channel.channel == "gene_name"
             else channel.values
@@ -547,7 +548,7 @@ def _parse_gene_name_field(raw: str, diagnostics: list[Diagnostic]) -> tuple[str
     parsed = tuple(
         token
         for token in parse_channel_tokens("gene_name", raw)
-        if token.raw_token.strip().casefold() not in {"-", "na", "null"}
+        if token.raw_token.strip().casefold() not in _GENE_NAME_MISSING
     )
     for item in parsed:
         if item.value is None:

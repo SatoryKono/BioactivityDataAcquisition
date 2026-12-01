@@ -96,7 +96,7 @@ def test_gene_name_html_pipe_remains_one_search_token() -> None:
     assert result.result.matched_target_id == "1"
 
 
-@pytest.mark.parametrize("marker", ["-", "NA", "null"])
+@pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])
 @pytest.mark.parametrize("with_channels", [False, True])
 def test_missing_gene_name_does_not_block_direct_identity(
     marker: str, with_channels: bool
