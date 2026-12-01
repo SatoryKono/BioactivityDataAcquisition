@@ -574,21 +574,25 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
-        codes = (
-            _independent_symbol_conflict_codes(
-                tuple(
-                    c
-                    for c in candidates
-                    if c.match_method not in _GROUP_METHODS.values()
-                ),
-                ids[0],
-            )
-            if query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id
-            else ()
+        # Required-group identity still surfaces independent symbol conflicts.
+        codes = _independent_symbol_conflict_codes(
+            tuple(
+                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+            ),
+            ids[0],
         )
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
+    nonempty = [group for group in groups.values() if group]
+    if len(nonempty) >= 2:
+        return _result(
+            "identity_conflict",
+            None,
+            _ids(set.union(*nonempty)),
+            methods,
+            ("identity_conflict",),
+        )
     return _result("not_found", None, (), methods, ())
 
 
@@ -606,18 +610,32 @@ def _constrain_group_anchors(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     strong = _extended_strong_decision(query, catalog, non_group, methods)
     if strong is not None:
-        if strong.match_status != "matched" or strong.matched_target_id is None:
-            return strong
-        if strong.matched_target_id not in shared:
+        if strong.match_status == "matched" and strong.matched_target_id is not None:
+            if strong.matched_target_id not in shared:
+                return _result(
+                    "identity_conflict",
+                    None,
+                    _ids(shared | {strong.matched_target_id}),
+                    methods,
+                    ("identity_conflict",),
+                )
+            shared.intersection_update({strong.matched_target_id})
+            return None
+        if strong.match_status == "ambiguous":
+            # Required groups may uniquely resolve an otherwise ambiguous anchor.
+            before = set(shared)
+            shared.intersection_update(strong.candidate_target_ids)
+            if shared:
+                return None
             return _result(
                 "identity_conflict",
                 None,
-                _ids(shared | {strong.matched_target_id}),
+                _ids(before | set(strong.candidate_target_ids)),
                 methods,
                 ("identity_conflict",),
             )
-        shared.intersection_update({strong.matched_target_id})
-    elif query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
+        return strong
+    if query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     return None
 
