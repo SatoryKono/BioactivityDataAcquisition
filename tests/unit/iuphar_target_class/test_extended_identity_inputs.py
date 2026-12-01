@@ -118,6 +118,46 @@ def test_t01_t03_typed_channels_are_reachable_and_chembl_gaps_are_explicit() -> 
     assert offline["hgnc_name"] == "TP53"
 
 
+@pytest.mark.parametrize(
+    ("field", "channel", "value"),
+    [
+        ("ensembl_gene_id", "ensembl_gene", "ENSG00000141510"),
+        ("entrez_gene_id", "entrez_gene", "7157"),
+    ],
+)
+def test_declared_legacy_identity_preserves_source_provenance(
+    field: str, channel: str, value: str
+) -> None:
+    projected = project_target_fields(
+        _chembl_row(**{field: value}),
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        source_record="17",
+        source_hash="a" * 64,
+    )
+    selected = next(
+        item
+        for item in channels_from_json(projected["identity_channels"])
+        if item.channel == channel
+    )
+    assert selected.status == "present"
+    assert selected.values == (value,)
+    assert selected.source_field == field
+    assert selected.source_record == "17"
+    assert selected.source_hash == "a" * 64
+
+
+def test_conflicting_declared_identity_aliases_fail_closed() -> None:
+    with pytest.raises(ValueError, match="conflicting declared source fields"):
+        project_target_fields(
+            _chembl_row(
+                ensembl_gene="ENSG00000141510", ensembl_gene_id="ENSG00000146648"
+            ),
+            "9606",
+            input_contract_version=KERNEL_EXTENDED_V1,
+        )
+
+
 def test_t09_t20_hgnc_taxon_isolation_and_component_scope() -> None:
     projected = project_target_fields(
         {

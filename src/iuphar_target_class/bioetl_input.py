@@ -242,15 +242,16 @@ def _extended_identity_channels(
         )
     }
     for name in EXTENDED_IDENTITY_CHANNELS:
-        raw = declared.get(name)
-        if raw is None:
+        declaration = declared.get(name)
+        if declaration is None:
             channels.append(defaults[name])
             continue
+        field, raw = declaration
         channels.append(
             declared_channel_projection(
                 channel=name,
                 raw_field_value=raw,
-                source_field=CHANNEL_KERNEL_FIELDS[name],
+                source_field=field,
                 source_record=source_record,
                 source_hash=source_hash,
                 taxon=taxon,
@@ -262,14 +263,23 @@ def _extended_identity_channels(
 
 def _declared_channel_values(
     data: Mapping[str, object],
-) -> dict[ChannelName, str]:
+) -> dict[ChannelName, tuple[str, str]]:
     """Collect explicitly declared channel fields without guessing namespaces."""
-    declared: dict[ChannelName, str] = {}
+    declared: dict[ChannelName, tuple[str, str]] = {}
     for channel in EXTENDED_IDENTITY_CHANNELS:
         field = CHANNEL_KERNEL_FIELDS[channel]
-        text = _text(data.get(field)) or _text(data.get(channel))
-        if text is not None:
-            declared[channel] = text
+        aliases = (field, channel)
+        if channel in {"ensembl_gene", "entrez_gene"}:
+            aliases = (*aliases, f"{channel}_id")
+        supplied = [
+            (key, text)
+            for key in dict.fromkeys(aliases)
+            if (text := _text(data.get(key))) is not None
+        ]
+        if len({text for _, text in supplied}) > 1:
+            raise ValueError(f"conflicting declared source fields for {channel}")
+        if supplied:
+            declared[channel] = supplied[0]
     return declared
 
 
