@@ -1342,11 +1342,19 @@ function finalizeStalledEmptyQueryPanels(panelStates) {
   // table) can keep a loading aria and empty body well after the backend
   // returned zero series. After the bounded poll that empty paint is terminal
   // incomplete evidence, not an in-flight query (GD-28 Incident scroll-tiles).
+  // Missing containers stay non-terminal: do not invent an empty result when
+  // the panel never mounted.
   return panelStates.map((state) => {
     if (!new Set(["blank", "loading"]).has(state.classification)) {
       return state;
     }
     if (state.type === "text" || state.type === "row") {
+      return state;
+    }
+    if (state.missingReason || !state.selector) {
+      return state;
+    }
+    if (state.classification === "blank" && state.hasLoadingMarker !== true) {
       return state;
     }
     if (state.bodyText || state.hasVisualEvidence || state.hasErrorIcon) {
@@ -3029,6 +3037,7 @@ module.exports = {
   browserAndKioskStateFromDom,
   accessibilityMeasurementsFromDom,
   classifyPanelTerminalEvidence,
+  finalizeStalledEmptyQueryPanels,
   evaluateContainmentResults,
   evaluatePanelContainment,
   isFirstWindowPanel,

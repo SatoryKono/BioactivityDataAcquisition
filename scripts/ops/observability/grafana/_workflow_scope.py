@@ -458,22 +458,28 @@ def apply_workflow_scope(payload: dict) -> None:
                         'step_kind="pipeline",pipeline_context=~"$pipeline",run_type_context=~"$run_type",',
                     )
         if panel.get("type") == "text" and panel.get("id") in {99, 9400}:
-            suffix = (
-                "GLOBAL tables below cover all pipelines; suspects are not verified causes. VALID EMPTY is an empty suspect list, not a healthy fleet."
-                if payload["uid"] == "bioetl-incident-v1"
-                else (
+            # Incident scope banner must stay single-line (GD-28 containment):
+            # a <br> in h=3 overflows under Playwright panelContainment.
+            if payload["uid"] == "bioetl-incident-v1":
+                panel["options"]["content"] = (
+                    '<div style="max-width:96ch;white-space:normal;padding:4px 10px;'
+                    "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
+                    'overflow-wrap:anywhere">'
+                    "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
+                    "Run ID does not filter this card. GLOBAL tables cover all pipelines; "
+                    "suspects are not verified causes. VALID EMPTY is an empty suspect list, "
+                    "not a healthy fleet.</div>"
+                )
+            else:
+                panel["options"]["content"] = (
+                    '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
+                    'font-size:16px;line-height:1.2;overflow-wrap:anywhere">'
+                    "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
+                    "Run ID does not filter this card.<br>"
                     "Open First Action; VERIFY means evidence is missing. "
                     "SELECTED RUN is persisted history. "
-                    "A concrete Run ID hides this fleet card."
+                    "A concrete Run ID hides this fleet card.</div>"
                 )
-            )
-            panel["options"]["content"] = (
-                '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
-                'font-size:16px;line-height:1.2;overflow-wrap:anywhere">'
-                "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; Run ID does not filter this card.<br>"
-                + suffix
-                + "</div>"
-            )
         if panel.get("title") in {"Monitor Scope Health", "Monitor Scope Status"}:
             panel["targets"] = [
                 {

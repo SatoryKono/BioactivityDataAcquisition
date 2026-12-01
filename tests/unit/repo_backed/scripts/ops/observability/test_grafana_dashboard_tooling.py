@@ -785,7 +785,9 @@ def test_playwright_screenshot_script_uses_multiple_panel_readiness_selectors() 
     assert "validateDashboardTerminalStates" in script
     assert "terminalStateValidation" in script
     assert "requiredTerminalPanelIds" in script
-    assert "Math.min(CONFIG.timeoutMs, 60000)" in script
+    assert 'CONFIG.captureSurface === "full" ? 90000 : 60000' in script
+    assert "Math.min(CONFIG.timeoutMs, timeoutCapMs)" in script
+    assert "finalizeStalledEmptyQueryPanels" in script
     assert 'refresh: "off"' in script
     assert 'classification: "contradictory"' in script
     assert 'classification: "valid-empty"' in script
@@ -888,6 +890,25 @@ const markerWithoutEvidence = classify({
   hasVisualEvidence: false,
 }).classification;
 if (markerWithoutEvidence !== "loading") throw new Error(markerWithoutEvidence);
+const { finalizeStalledEmptyQueryPanels: finalize } = require(process.argv[1]);
+const missing = finalize([{
+  id: 2006, type: "state-timeline", classification: "loading", bodyText: "",
+  hasLoadingMarker: true, hasVisualEvidence: false, hasErrorIcon: false,
+  selector: "", missingReason: "panel container is not rendered yet",
+}])[0];
+if (missing.classification !== "loading") throw new Error("missing panel must stay loading");
+const stalled = finalize([{
+  id: 2006, type: "state-timeline", classification: "loading", bodyText: "",
+  hasLoadingMarker: true, hasVisualEvidence: false, hasErrorIcon: false,
+  selector: '[data-viz-panel-key="panel-2006"]',
+}])[0];
+if (stalled.classification !== "incomplete") throw new Error(stalled.classification);
+const blankUnstarted = finalize([{
+  id: 18940, type: "stat", classification: "blank", bodyText: "",
+  hasLoadingMarker: false, hasVisualEvidence: false, hasErrorIcon: false,
+  selector: '[data-viz-panel-key="panel-18940"]',
+}])[0];
+if (blankUnstarted.classification !== "blank") throw new Error(blankUnstarted.classification);
 """
     env = os.environ.copy()
     rerender_subject._apply_playwright_runtime_env(env)
