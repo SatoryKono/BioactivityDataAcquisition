@@ -173,9 +173,11 @@ def _identity_channels_error(value: str | None) -> str | None:
     if not value:
         return None
     try:
-        channels_from_json(value)
+        channels = channels_from_json(value)
     except (TypeError, ValueError, KeyError, RecursionError):
         return "identity_channels must be a valid channel array"
+    if any(channel.multiplicity_role == "required_group" for channel in channels):
+        return "identity_channels required_group is not supported"
     return None
 
 

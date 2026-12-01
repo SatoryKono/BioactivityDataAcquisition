@@ -82,6 +82,48 @@ def test_bad_channel_payload_is_isolated_from_other_rows(bad: str) -> None:
     assert batch.rows[1].result.matched_target_id == "1"
 
 
+@pytest.mark.parametrize("include_target_id", [False, True])
+def test_required_channel_groups_fail_closed_without_affecting_next_row(
+    include_target_id: bool,
+) -> None:
+    channel = declared_channel_projection(
+        channel="gene_name",
+        raw_field_value="alpha&#124;beta",
+        source_field="gene_name",
+        source_record=None,
+        source_hash=None,
+        taxon="9606",
+    )
+    channels = (
+        replace(channel, origin_group="first", multiplicity_role="required_group"),
+        replace(
+            channel,
+            origin_group="second",
+            multiplicity_role="required_group",
+            values=("unmatched",),
+            raw_tokens=("unmatched",),
+        ),
+    )
+    fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    if include_target_id:
+        fields["target_id"] = "1"
+    batch = classify_batch(
+        (
+            RawTargetRow("bad", fields, "protein"),
+            RawTargetRow(
+                "good", {"organism": "9606", "gene_name": "alpha&#124;beta"}, "protein"
+            ),
+        ),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    )
+    assert batch.rows[0].result.input_validation_status == "invalid_input"
+    assert batch.rows[0].result.matched_target_id is None
+    assert batch.rows[0].result.effective_class is None
+    assert batch.rows[1].result.matched_target_id == "1"
+
+
 def test_gene_name_html_pipe_remains_one_search_token() -> None:
     result = classify_batch(
         (
@@ -110,6 +152,49 @@ def test_gene_name_backslash_escaped_pipe_matches_catalog() -> None:
     assert result.result.matched_target_id == "1"
     assert result.validated.gene_names == ("alpha|beta",)
     assert result.validated.raw_fields["gene_name"] == r"alpha\|beta"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [r"alpha\|beta", [r"alpha\|beta"], (r"alpha\|beta",), json.dumps([r"alpha\|beta"])],
+)
+def test_projected_gene_name_keeps_escaped_separator(value: object) -> None:
+    fields = project_target_fields(
+        {"gene_name": value}, "9606", input_contract_version=KERNEL_EXTENDED_V1
+    )
+    channels = json.loads(fields["identity_channels"])
+    channel = next(item for item in channels if item["channel"] == "gene_name")
+    assert channel["source_field"] == "gene_name"
+    assert channel["raw_tokens"] == [r"alpha\|beta"]
+    assert channel["values"] == ["alpha|beta"]
+    row = classify_batch(
+        (RawTargetRow("row", fields, "protein"),),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert row.result.matched_target_id == "1"
+
+
+def test_projected_aliases_preserve_source_and_reject_conflicts() -> None:
+    fields = project_target_fields(
+        {"ensembl_gene_id": ["ENSG00000000001", "ENSG00000000002"]},
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+    )
+    channel = next(
+        item
+        for item in json.loads(fields["identity_channels"])
+        if item["channel"] == "ensembl_gene"
+    )
+    assert channel["source_field"] == "ensembl_gene_id"
+    assert channel["values"] == ["ENSG00000000001", "ENSG00000000002"]
+    with pytest.raises(ValueError, match="conflicting declared source fields"):
+        project_target_fields(
+            {"ensembl_gene": ["ENSG00000000001"], "ensembl_gene_id": "ENSG00000000002"},
+            "9606",
+            input_contract_version=KERNEL_EXTENDED_V1,
+        )
 
 
 @pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])

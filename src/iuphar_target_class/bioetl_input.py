@@ -199,7 +199,12 @@ def project_target_fields(
     }
     # Source-owned extended identity only when the producer supplied the keys.
     # HGNC xref IDs are not HGNC_NAME; gene synonyms never become gene_name.
-    projected.update(_declared_projection_fields(clean))
+    if input_contract_version == KERNEL_EXTENDED_V1:
+        keyword_ids = "|".join(_tokens(clean.get("controlled_keyword_ids"))) or None
+        if keyword_ids is not None:
+            projected["keywords"] = keyword_ids
+    else:
+        projected.update(_declared_projection_fields(clean))
     if input_contract_version == KERNEL_EXTENDED_V1:
         channels = _extended_identity_channels(
             clean,
@@ -265,6 +270,19 @@ def _declared_channel_values(
     data: Mapping[str, object],
 ) -> dict[ChannelName, tuple[str, str]]:
     """Collect explicitly declared channel fields without guessing namespaces."""
+
+    def raw_value(value: object) -> str | None:
+        if isinstance(value, (list, tuple)):
+            parts = [part for item in value if (part := raw_value(item)) is not None]
+            return "|".join(parts) or None
+        text = _text(value)
+        if text is not None and text.startswith("["):
+            loaded = json.loads(text)
+            if not isinstance(loaded, list):
+                raise ValueError("expected a JSON identifier array")
+            return raw_value(loaded)
+        return text
+
     declared: dict[ChannelName, tuple[str, str]] = {}
     for channel in EXTENDED_IDENTITY_CHANNELS:
         field = CHANNEL_KERNEL_FIELDS[channel]
@@ -274,7 +292,7 @@ def _declared_channel_values(
         supplied = [
             (key, text)
             for key in dict.fromkeys(aliases)
-            if (text := _text(data.get(key))) is not None
+            if (text := raw_value(data.get(key))) is not None
         ]
         if len({text for _, text in supplied}) > 1:
             raise ValueError(f"conflicting declared source fields for {channel}")
