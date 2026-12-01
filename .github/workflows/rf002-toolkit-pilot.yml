@@ -11,6 +11,8 @@ on:
       - "scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/test_external_toolkit_context.py"
+      - "tests/unit/scripts/engineering/test_toolchain_identity.py"
+      - "configs/quality/engineering_release_set.json"
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -43,6 +45,7 @@ jobs:
         shell: python
         run: |
           import hashlib
+          import json
           import os
           from pathlib import Path
           import subprocess
@@ -64,6 +67,21 @@ jobs:
           venv.create(envdir, with_pip=True)
           python = envdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
           install(python, "--no-index", "--no-deps", str(wheel))
+          release = json.loads(
+              (repo / "configs/quality/engineering_release_set.json").read_text(encoding="utf-8")
+          )
+          def stamp_install_revision(python_path):
+              stamp = (
+                  "import json, pathlib, importlib.metadata as md;"
+                  "dist=md.distribution('toolkit');"
+                  "path=pathlib.Path(dist.locate_file('METADATA')).with_name('direct_url.json');"
+                  "path.write_text(json.dumps({"
+                  "'url':'https://github.com/SatoryKono/engineering.git',"
+                  "'vcs_info':{'vcs':'git','commit_id':%r}"
+                  "}), encoding='utf-8')"
+              ) % (release["revision"],)
+              subprocess.run([str(python_path), "-I", "-c", stamp], check=True)
+          stamp_install_revision(python)
           subprocess.run([str(python), "-I", "-c", "from research_devkit import ProjectContext"], cwd=work, check=True)
           install(python, "--require-hashes", "-r", str(requirements / "test.txt"))
           config = work / "pytest.ini"
@@ -76,7 +94,9 @@ jobs:
                          cwd=work, env=env, check=True)
           install(python, "--require-hashes", "-r", str(requirements / "evidence.txt"))
           install(python, "--no-index", f"{wheel}[evidence]")
+          stamp_install_revision(python)
           for mode in ("0", "1"):
               subprocess.run([str(python), "-m", "pytest", "-q", "--noconftest", "-c", str(config),
-                              str(tests / "qa/test_proof_or_stop.py")], cwd=work, check=True,
+                              str(tests / "qa/test_proof_or_stop.py"),
+                              str(tests / "test_toolchain_identity.py")], cwd=work, check=True,
                              env={**env, "BIOETL_RF003_EVIDENCE": mode})
