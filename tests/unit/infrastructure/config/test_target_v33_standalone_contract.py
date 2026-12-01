@@ -166,6 +166,17 @@ def test_matched_status_requires_identity(schema: type) -> None:
         schema.validate(_row(schema, iuphar_target_id="1797"))
 
 
+@pytest.mark.parametrize("name", SCALARS)
+def test_v33_scalar_normalizers_reject_blank_and_nonstring(name: str) -> None:
+    rule = target_v33_normalization_profile().field_rules[name]
+    assert rule.normalizer(None) is None
+    assert rule.normalizer("0320") == "0320"
+    with pytest.raises(ValueError):
+        rule.normalizer("  ")
+    with pytest.raises(TypeError):
+        rule.normalizer(320)
+
+
 def test_v33_hash_scope_and_legacy_contracts() -> None:
     profile = target_v33_normalization_profile()
     profile.assert_covers_schema(tuple(TargetSchemaV33.to_schema().columns))
