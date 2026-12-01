@@ -12,7 +12,7 @@ from bioetl.infrastructure.adapters.common.source_metadata_capability import (
     consume_source_metadata,
     get_request_count,
 )
-from bioetl.infrastructure.adapters.pubchem.client_builders import PUBCHEM_DTO_MODELS
+from bioetl.infrastructure.adapters.pubchem.client_components import PUBCHEM_DTO_MODELS
 from bioetl.infrastructure.adapters.pubchem.constants import PUBCHEM_API_BASE
 
 if TYPE_CHECKING:

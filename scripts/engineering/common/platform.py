@@ -141,3 +141,13 @@ def ensure_user_executable(path: Path, *, host: PlatformInfo | None = None) -> N
         return
     current_mode = path.stat().st_mode
     path.chmod(current_mode | stat.S_IXUSR)
+
+
+if os.environ.get("BIOETL_RF002_TOOLKIT") == "1":
+    from research_devkit.platform import (
+        PlatformInfo as PlatformInfo,
+        PlatformKind as PlatformKind,
+        detect_platform as detect_platform,
+        ensure_user_executable as ensure_user_executable,
+        script_command as script_command,
+    )

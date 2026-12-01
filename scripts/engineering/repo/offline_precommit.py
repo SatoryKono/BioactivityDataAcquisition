@@ -566,11 +566,11 @@ class _CoalescedPrecommit:
     SOURCES: ClassVar[dict[str, str]] = {
         "scripts/__init__.py": "444b824c8b993ab9b8611686b5f199018ee879cc15b6c3ce6a34652747e55393",
         "scripts/engineering/__init__.py": "3e3e8f6480fb369be9a40fa9ba94c1242c95a2dd9206b38ab2920ddf44bddb88",
-        "scripts/engineering/common/__init__.py": "b6de99ffe4e904b01bcd5d14fb8baf352c21ce16e7df6bd20ec72f0f606b2476",
+        "scripts/engineering/common/__init__.py": "f91e5125ac62005dd8d8a621fb96f1bd32251b7f363021612583ef842abeea86",
         "scripts/engineering/repo/__init__.py": "b1466ec2a923038d19d5318b26af9938ab845aa91ce9623d016ab4feb7c15723",
         "scripts/engineering/dev/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "scripts/engineering/common/cli_dispatch.py": "72bb4b5705654b1609ada603cef50b707997e81491a3db8a5bc5ac685f32866e",
-        "scripts/engineering/common/repo_paths.py": "9a9c55bfbdcdd983e542594b8941e6ce7deda3a0afab1f887a42e3581ef2a4b9",
+        "scripts/engineering/common/cli_dispatch.py": "0a2ac4bb1a164bdbf8d8abf368eb20338ce8922889c07893838259376b11cc7a",
+        "scripts/engineering/common/repo_paths.py": "e04b3b076815743ef22e54458fb7b3d240bc247247e93af8d6d41bb5d86c3efe",
         "scripts/engineering/dev/run_project_python.py": "f471ba96238e014edfd7220daf6cfd53ea65efcb3e4fc03b506a7b94a085640d",
         "scripts/engineering/repo/__main__.py": "b3742415ad9389c86bfd01c08e33c7bd47438a750966f267aaafffb159a61b35",
         "scripts/engineering/repo/audit_root_cleanliness.py": "26b9951d197b059e307cd7d6b2e0eceacf1e350f70850abc13abd7d88bc5edca",
@@ -590,6 +590,9 @@ class _CoalescedPrecommit:
 
     @classmethod
     def _sources_match(cls, root: Path) -> bool:
+        # The approved source set covers the locked implementation only.
+        if os.environ.get("BIOETL_RF002_TOOLKIT") == "1":
+            return False
         for relative, expected in cls.SOURCES.items():
             path = root / relative
             if (

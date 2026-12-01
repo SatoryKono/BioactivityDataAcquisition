@@ -165,11 +165,11 @@ modules:
     owner_tests:
       - tests/unit/infrastructure/adapters/pubchem/test_fetch_flow.py
 
-  - source: src/bioetl/infrastructure/adapters/pubchem/query_builder.py
+  - source: src/bioetl/infrastructure/adapters/pubchem/query_helpers.py
     ownership: direct_test
     rationale: "PubChem query-building logic already has a direct same-path owner suite."
     owner_tests:
-      - tests/unit/infrastructure/adapters/pubchem/test_query_builder.py
+      - tests/unit/infrastructure/adapters/pubchem/test_query_helpers.py
 
   - source: src/bioetl/infrastructure/storage/silver/runtime_helpers.py
     ownership: cluster_owner

@@ -434,7 +434,6 @@ class TestPIIHandling:
             "pipeline_config_provider.py",  # Technical email config for API identification
             "client_builders.py",  # CrossRef mailto for polite pool (EXC-010)
             "health_probe.py",  # OpenAlex mailto for API identification (EXC-010)
-            "query_builder.py",  # OpenAlex mailto for API identification (EXC-010)
             "constants.py",  # NCBI API docstring mentions Email requirement (EXC-010)
         }
     )
@@ -444,6 +443,8 @@ class TestPIIHandling:
             "infrastructure/adapters/pubmed/_adapter_support.py",
             # stdlib email.utils for HTTP Retry-After dates, not a PII field.
             "infrastructure/adapters/http/client_retry_policy.py",
+            # OpenAlex mailto is technical API identification, not user PII.
+            "infrastructure/adapters/openalex/query_helpers.py",
         }
     )
 
@@ -474,6 +475,12 @@ class TestPIIHandling:
             pattern_name == "email"
             and py_file.relative_to(SRC_DIR).as_posix()
             in self.KNOWN_TECHNICAL_EMAIL_PATHS
+        ):
+            return True
+        if (
+            pattern_name == "address"
+            and py_file.relative_to(SRC_DIR).as_posix()
+            == "infrastructure/adapters/openalex/query_helpers.py"
         ):
             return True
         if (

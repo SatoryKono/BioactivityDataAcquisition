@@ -1,4 +1,4 @@
-"""OpenAlex query parameter builders."""
+"""OpenAlex query parameter helpers."""
 
 from __future__ import annotations
 

@@ -481,9 +481,9 @@ class _ReadOnlyMessage:
     SOURCE_HASHES: ClassVar[dict[str, str]] = {
         "scripts/__init__.py": "444b824c8b993ab9b8611686b5f199018ee879cc15b6c3ce6a34652747e55393",
         "scripts/engineering/__init__.py": "3e3e8f6480fb369be9a40fa9ba94c1242c95a2dd9206b38ab2920ddf44bddb88",
-        "scripts/engineering/common/__init__.py": "b6de99ffe4e904b01bcd5d14fb8baf352c21ce16e7df6bd20ec72f0f606b2476",
+        "scripts/engineering/common/__init__.py": "f91e5125ac62005dd8d8a621fb96f1bd32251b7f363021612583ef842abeea86",
         "scripts/engineering/dev/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "scripts/engineering/common/repo_paths.py": "9a9c55bfbdcdd983e542594b8941e6ce7deda3a0afab1f887a42e3581ef2a4b9",
+        "scripts/engineering/common/repo_paths.py": "e04b3b076815743ef22e54458fb7b3d240bc247247e93af8d6d41bb5d86c3efe",
         "scripts/engineering/dev/run_project_python.py": "f471ba96238e014edfd7220daf6cfd53ea65efcb3e4fc03b506a7b94a085640d",
         "scripts/engineering/dev/check_commit_message.py": "070c7d1197852a7dd653f564dc544b910cd504af8056e5266f777f440413fc2e",
     }
@@ -520,6 +520,9 @@ class _ReadOnlyMessage:
 
     @classmethod
     def _sources_match(cls, root: Path) -> bool:
+        # The approved source set covers the locked implementation only.
+        if os.environ.get("BIOETL_RF002_TOOLKIT") == "1":
+            return False
         canonical = root.resolve()
         for name, expected in cls.SOURCE_HASHES.items():
             path = root / name

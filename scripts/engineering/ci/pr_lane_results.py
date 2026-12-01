@@ -137,6 +137,9 @@ ISSUE_12475_PHYSICAL_PARITY_TESTS = (
     "tests/integration/infrastructure/storage/test_gold_writer_versioning.py",
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
 )
+EXTERNAL_TOOLKIT_CONTEXT_TEST = (
+    "tests/unit/scripts/engineering/test_external_toolkit_context.py"
+)
 TYPE_CHECKING_WORKFLOW = ".github/workflows/type-checking.yml"
 TYPE_CHECKING_COLD_WORKFLOW = ".github/workflows/type-checking-cold.yml"
 
@@ -765,6 +768,26 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         MEMORY_BASELINE_TEST_TARGETS,
     ),
+    **dict.fromkeys(
+        (
+            ".github/workflows/rf002-toolkit-pilot.yml",
+            ".github/tooling/rf002/build.txt",
+            ".github/tooling/rf002/test.txt",
+        ),
+        (
+            EXTERNAL_TOOLKIT_CONTEXT_TEST,
+            GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+            "tests/architecture/test_workflow_yaml_syntax.py",
+        ),
+    ),
+    "src/bioetl_engineering/context.py": (
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
+        "tests/unit/scripts/engineering/common/test_repo_paths.py",
+    ),
+    "src/memory/fs_confine.py": (
+        "tests/security/test_memory_path_confinement.py",
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
+    ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
         "tests/unit/scripts/repo/test_closeout_git_safety.py",
@@ -1371,6 +1394,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "configs/quality/layered_suffix_policy.yaml": (
         "tests/architecture/test_layer_aware_suffix_policy.py",
+    ),
+    "configs/quality/source_test_owner_inventory.yaml": (
+        "tests/architecture/test_curated_source_test_ownership.py",
+        "tests/architecture/test_source_test_facade_ownership.py",
     ),
     "configs/quality/architecture_acceptance_baseline.yaml": (
         "tests/architecture/test_architecture_acceptance_baseline.py",
