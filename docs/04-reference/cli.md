@@ -932,6 +932,8 @@ bioetl export [TABLE] [OPTIONS]
 | `--output`, `-o`  | path   | `data/exports` | Директория для экспорта              |
 | `--limit`         | int    | None           | Максимальное количество строк        |
 | `--columns`, `-c` | str    | None           | Колонки для экспорта (через запятую) |
+| `--table-version` | int    | None           | Точная версия Delta для экспорта |
+| `--manifest-generated-at` | str | None      | Время ISO-8601 для детерминированного manifest |
 | `--requester`     | str    | None           | Requester identity for governed export audit metadata |
 | `--role`          | choice | `viewer`       | `viewer`, `investigator`, `exporter`, `admin` |
 | `--filters-hash`  | str    | None           | Stable SHA/hash of query filters for parity auditing |
