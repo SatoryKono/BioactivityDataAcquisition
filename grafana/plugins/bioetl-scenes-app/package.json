@@ -70,7 +70,6 @@
     "@grafana/ui": "13.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "7.18.7",
     "react-router-dom-v5-compat": "file:../../tooling/router-v7-bridge/bioetl-grafana-router-v7-bridge-0.3.0.tgz",
     "rxjs": "^7.8.2"
   },
@@ -83,15 +82,13 @@
     },
     "postcss-selector-parser": "7.1.6",
     "@grafana/scenes": {
-      "react-router-dom": "7.18.7"
+      "react-router-dom": "7.18.4"
     },
     "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
-    "react-router-v7": "npm:react-router@7.18.7",
     "braces": "$braces",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
     },
-    "picomatch": "$picomatch",
-    "cross-spawn": "7.1.0"
+    "picomatch": "$picomatch"
   }
 }

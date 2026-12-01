@@ -19,7 +19,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "react-router-v7": "npm:react-router@7.18.7",
+    "react-router-v7": "npm:react-router@7.18.4",
     "react-router-dom-v5": "npm:react-router-dom@5.3.4",
     "@types/react-router-dom-v5": "npm:@types/react-router-dom@5.3.3"
   },
