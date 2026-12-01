@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .identifier_normalization import approved_symbol_key, normalize_text
+from .identity_channels import IdentityChannel, parse_channel_tokens
 from .models import Diagnostic, MatchResult
 from .reference_catalog import SearchResult
 
@@ -88,6 +89,7 @@ class MatchQuery:
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
+    identity_channels: tuple[IdentityChannel, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -535,6 +537,9 @@ def _extended_decide(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
 
+    required = _decide_required_groups(query, catalog, candidates, methods)
+    if required is not None:
+        return required
     strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
         return strong_result
@@ -556,6 +561,167 @@ def _extended_decide(
     ):
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _decide_required_groups(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
+    required = [
+        c for c in query.identity_channels if c.multiplicity_role == "required_group"
+    ]
+    if not required:
+        return None
+    if _unattributed_group_values(query):
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    groups = _required_group_candidates(query, required)
+    if groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    shared = set.intersection(*groups.values())
+    anchor_error = _constrain_group_anchors(query, catalog, candidates, methods, shared)
+    if anchor_error is not None:
+        return anchor_error
+    ids = _ids(shared)
+    if len(ids) == 1:
+        optional = _check_optional_groups(query, ids[0], methods)
+        if optional is not None:
+            return optional
+        return _result("matched", ids[0], ids, _methods(candidates, shared), ())
+    if ids:
+        return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
+    return _result("not_found", None, (), methods, ())
+
+
+def _constrain_group_anchors(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+) -> MatchResult | None:
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    if _required_anchor_gap(query, catalog, non_group):
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    strong = _extended_strong_decision(query, catalog, non_group, methods)
+    if strong is not None:
+        if strong.match_status != "matched" or strong.matched_target_id is None:
+            return strong
+        if strong.matched_target_id not in shared:
+            return _result(
+                "identity_conflict",
+                None,
+                _ids(shared | {strong.matched_target_id}),
+                methods,
+                ("identity_conflict",),
+            )
+        shared.intersection_update({strong.matched_target_id})
+    elif query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    return None
+
+
+def _required_anchor_gap(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+) -> bool:
+    for supplied, method in (
+        (query.target_id, EXPLICIT),
+        (query.hgnc_ids, HGNC),
+        (query.gene_id, GENE_ID),
+    ):
+        if supplied and not _ids_of(candidates, method):
+            return True
+    targets = _species_targets(query, catalog)
+    return any(
+        not any(value in row.uniprot_ids for row in targets)
+        for value in query.uniprot_ids
+    )
+
+
+_GROUP_METHODS = {
+    "HGNC_NAME": HGNC_NAME,
+    "ensembl_gene": ENSEMBL_GENE,
+    "entrez_gene": ENTREZ_GENE,
+    "gene_name": GENE_NAME,
+}
+
+
+def _unattributed_group_values(query: MatchQuery) -> bool:
+    declared: dict[str, set[str]] = {
+        method: set() for method in _GROUP_METHODS.values()
+    }
+    for channel in query.identity_channels:
+        if channel.status == "present":
+            declared[_GROUP_METHODS[channel.channel]].update(channel.values)
+    return any(
+        not set(values).issubset(declared[method])
+        for method, values in (
+            (ENSEMBL_GENE, query.ensembl_gene_ids),
+            (ENTREZ_GENE, query.entrez_gene_ids),
+            (HGNC_NAME, (*query.hgnc_names, *query.approved_hgnc_symbols)),
+            (GENE_NAME, query.gene_names),
+        )
+    )
+
+
+def _required_group_candidates(
+    query: MatchQuery, required: list[IdentityChannel]
+) -> dict[str, set[str]] | None:
+    results = {
+        (method, value): result for method, value, result in query.reference_results
+    }
+    groups: dict[str, set[str]] = {}
+    for channel in required:
+        parsed = {
+            item.value
+            for raw in channel.raw_tokens
+            for item in parse_channel_tokens(channel.channel, raw)
+            if item.value is not None
+        }
+        if (
+            channel.status != "present"
+            or not channel.values
+            or not channel.source_field
+            or not channel.source_record
+            or not channel.source_hash
+            or set(channel.values) != parsed
+            or channel.taxon not in (None, query.organism)
+            or channel.entity_scope not in (None, "target")
+            or channel.component_scope not in (None, "single_protein", "unspecified")
+        ):
+            return None
+        group = groups.setdefault(channel.origin_group, set())
+        method = _GROUP_METHODS[channel.channel]
+        for value in channel.values:
+            result = results.get((method, value))
+            if result is None or not _reference_result_available(method, result):
+                return None
+            group.update(result.candidates)
+    return groups
+
+
+def _check_optional_groups(
+    query: MatchQuery, target: str, methods: tuple[str, ...]
+) -> MatchResult | None:
+    optional = [
+        c
+        for c in query.identity_channels
+        if c.multiplicity_role == "alternative" and c.status == "present" and c.values
+    ]
+    groups = _required_group_candidates(query, optional)
+    if groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for group in groups.values():
+        if group and target not in group:
+            return _result(
+                "ambiguous", None, _ids({target, *group}), methods, ("ambiguous_match",)
+            )
+    return None
 
 
 def _extended_strong_decision(

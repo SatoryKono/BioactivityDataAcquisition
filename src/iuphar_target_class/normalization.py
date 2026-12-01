@@ -13,7 +13,7 @@ from .identifier_normalization import (
     parse_entrez_gene,
     split_tokens,
 )
-from .identifier_roles import RANKED_CLASS_POLICIES
+from .identifier_roles import EXTENDED_POLICY_VERSION, RANKED_CLASS_POLICIES
 from .identity_channels import (
     CHANNEL_KERNEL_FIELDS,
     IdentityChannel,
@@ -176,8 +176,11 @@ def _identity_channels_error(value: str | None) -> str | None:
         channels = channels_from_json(value)
     except (TypeError, ValueError, KeyError, RecursionError):
         return "identity_channels must be a valid channel array"
-    if any(channel.multiplicity_role == "required_group" for channel in channels):
-        return "identity_channels required_group is not supported"
+    roles: dict[str, str] = {}
+    for channel in channels:
+        role = roles.setdefault(channel.origin_group, channel.multiplicity_role)
+        if role != channel.multiplicity_role:
+            return "identity_channels origin has conflicting roles"
     return None
 
 
@@ -200,6 +203,17 @@ def validate_input(
     row = _copy_input_row(row)
     fixtures: tuple[GlueFixture, ...] = glue_fixtures
     normalized, errors = _normalized_input_fields(row, glue_fixtures=fixtures)
+    raw_channels = normalized.get("identity_channels")
+    if (
+        raw_channels
+        and not errors
+        and provenance.matching_policy_version != EXTENDED_POLICY_VERSION
+        and any(
+            c.multiplicity_role == "required_group"
+            for c in channels_from_json(raw_channels)
+        )
+    ):
+        errors.append("required identity groups require extended matching policy")
     row_hash = sha256_bytes(canonical_json_bytes(row.fields))
     if errors:
         return _invalid(
