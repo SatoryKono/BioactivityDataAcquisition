@@ -323,8 +323,16 @@ def apply_dq_accounting_layout(payload: dict) -> None:
     if payload.get("uid") != "bioetl-dq-v2":
         return
     by_id = {panel["id"]: panel for panel in payload["panels"]}
-    by_id[9402]["gridPos"].update(x=0, y=18, w=24, h=3)
-    by_id[9403]["gridPos"].update(x=0, y=10, w=24, h=8)
+    # GD-27: status h>=6 for wrapping Reason; pack processed under it so
+    # identity stays at y=18 inside the first-window fold.
+    status = by_id[9406]
+    status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
+    identity_y = 18
+    by_id[9402]["gridPos"].update(x=0, y=identity_y, w=24, h=3)
+    processed_y = int(status["gridPos"]["y"]) + int(status["gridPos"]["h"])
+    by_id[9403]["gridPos"].update(
+        x=0, y=processed_y, w=24, h=max(1, identity_y - processed_y)
+    )
     by_id[9403]["options"]["footer"]["enablePagination"] = True
     # Old aliases share the renamed numeric column; pin its displayed name only.
     for override in by_id[9403]["fieldConfig"]["overrides"]:
