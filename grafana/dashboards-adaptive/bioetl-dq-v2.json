@@ -889,6 +889,10 @@
                 }
               },
               {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
                 "id": "links",
                 "value": []
               },

@@ -75,9 +75,6 @@ def stamp_run_selection_context(payload: dict) -> None:
             if other["gridPos"]["y"] >= old_bottom:
                 other["gridPos"]["y"] += delta
                 _shift_children(other, delta)
-        # Accounting already paginates. Keep its row budget and all values;
-        # the first page adapts to the space left by the context block.
-        next(p for p in payload["panels"] if p["id"] == 9403)["gridPos"]["h"] = 6
     else:
         # Only the domains under the left-hand banner need to move. Preserve
         # the right-hand status/identity stack so all five identity rows fit.
@@ -87,11 +84,20 @@ def stamp_run_selection_context(payload: dict) -> None:
         # Retain the compact eight-row budget; full reasons remain inspectable.
         next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"]["h"] = 8
     if payload["uid"] == "bioetl-dq-v2":
-        # Close the two-row gap left when accounting shrinks from eight to six.
-        next(p for p in payload["panels"] if p["id"] == 9402)["gridPos"]["y"] = 18
+        # GD-27: keep identity at y=18; pack processed under status h>=6.
+        status = next(p for p in payload["panels"] if p["id"] == 9406)
+        processed = next(p for p in payload["panels"] if p["id"] == 9403)
+        identity = next(p for p in payload["panels"] if p["id"] == 9402)
+        status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
+        identity["gridPos"]["y"] = 18
+        processed["gridPos"]["y"] = int(status["gridPos"]["y"]) + int(
+            status["gridPos"]["h"]
+        )
+        processed["gridPos"]["h"] = max(
+            1, int(identity["gridPos"]["y"]) - int(processed["gridPos"]["y"])
+        )
         # Anchor disclosure below identity; repeated generation must not drift.
         disclosure = next(p for p in payload["panels"] if p["id"] == 9450)
-        identity = next(p for p in payload["panels"] if p["id"] == 9402)
         target_y = identity["gridPos"]["y"] + identity["gridPos"]["h"]
         disclosure_delta = target_y - disclosure["gridPos"]["y"]
         disclosure["gridPos"]["y"] = target_y
