@@ -3319,10 +3319,19 @@
         "merged": true,
         "merged_at": "2026-12-01T18:03:29Z",
         "merge_commit_sha": "c77dc78b3a75821a6f39c6424be6148fa95d005c",
-        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
-        "head": {"sha": "6b551177f924b31f6fca9f7d97010b172782686d"}
+        "base": {
+          "ref": "main",
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "6b551177f924b31f6fca9f7d97010b172782686d"
+        }
       },
-      "reviewed_source_commits": ["e316d197f698afbb9152d2f03a866fa10f1a82b2"]
+      "reviewed_source_commits": [
+        "e316d197f698afbb9152d2f03a866fa10f1a82b2"
+      ]
     }
   ],
   "schema_version": 1,

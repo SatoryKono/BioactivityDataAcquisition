@@ -1,8 +1,0 @@
-{
-  "schema_version": 1,
-  "catalog_ref": "9630aa83bfa023136ed0a6b8cc47a1202d2c5cf7",
-  "source_ref": "48cf797c845d366678f96bf1c2c69af6e4466caa",
-  "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select the existing pure input projection contract using the matching policy; no external resources or lifecycle ownership changes."
-  }
-}

@@ -7,7 +7,10 @@ from pathlib import Path
 import pyarrow as pa
 import pytest
 
-from bioetl.application.pipelines.chembl.target_helpers import XrefHelper
+from bioetl.application.pipelines.chembl.target_helpers import (
+    SynonymHelper,
+    XrefHelper,
+)
 from bioetl.domain.behavior._dq_rule_evaluators_vocab import (
     TARGET_XREF_SOURCE_DB_VALUES,
 )
@@ -27,6 +30,7 @@ from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.identifier_normalization import (
     normalize_text,
     parse_ensembl_gene,
+    parse_uniprot_isoform,
     split_tokens,
 )
 from iuphar_target_class.identity_channels import (
@@ -453,10 +457,37 @@ def test_f033_xrefhelper_has_no_ensembl_or_entrez_binding() -> None:
             {"xref_src_db": "Ensembl", "xref_id": "ENSG1"},
             {"xref_src_db": "Entrez Gene", "xref_id": "1"},
             {"xref_src_db": "HGNC", "xref_id": "123"},
+            {"xref_src_db": "HGNC", "xref_id": "12|34"},
         ]
     )
     assert all("ENSG" not in value for value in projection.values())
-    assert projection["target_xref_hgnc_ids"] == "123"
+    assert projection["target_xref_hgnc_ids"] == r"123|12\|34"
+    assert split_tokens(projection["target_xref_hgnc_ids"]) == ("123", r"12\|34")
+    synonyms = SynonymHelper.project_component_synonyms(
+        [
+            {
+                "target_component_synonyms": [
+                    {"syn_type": "GENE_SYMBOL", "component_synonym": "alpha|beta"},
+                    {"syn_type": "GENE_SYMBOL", "component_synonym": "gamma"},
+                ]
+            }
+        ]
+    )
+    assert synonyms["target_gene_synonyms"] == r"alpha\|beta|gamma"
+    assert split_tokens(synonyms["target_gene_synonyms"]) == (r"alpha\|beta", "gamma")
+
+
+def test_t09_t20_ensembl_version_and_isoform_suffix_are_retained() -> None:
+    ensembl = parse_ensembl_gene("ENSG00000141510.16")
+    assert ensembl.valid
+    assert ensembl.value == "ENSG00000141510"
+    assert ensembl.version == "16"
+    assert ensembl.raw_token == "ENSG00000141510.16"
+    isoform = parse_uniprot_isoform("P04637-2")
+    assert isoform.valid
+    assert isoform.value == "P04637"
+    assert isoform.isoform_suffix == "-2"
+    assert isoform.raw_token == "P04637-2"
 
 
 def test_provenance_fields_cover_source_taxon_scope_origin_and_multiplicity() -> None:
