@@ -98,8 +98,6 @@ def test_token_validation_helpers_are_used_by_token_bearing_wrappers() -> None:
     required_shell_wrappers = {
         "scripts/ai/mcp/github-mcp-wrapper.sh": "mcp_validate_required_token",
         "scripts/ai/mcp/mcp_brave_search_wrapper.sh": "mcp_validate_required_token",
-        "scripts/ai/mcp/mcp_grafana_wrapper.sh": "mcp_validate_optional_token",
-        "scripts/ai/mcp/mcp_prometheus_wrapper.sh": "mcp_validate_optional_token",
         "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh": "mcp_validate_neo4j_credentials",
         "scripts/ai/mcp/mcp_neo4j_memory_wrapper.sh": "mcp_validate_neo4j_credentials",
     }
@@ -112,8 +110,6 @@ def test_token_validation_helpers_are_used_by_token_bearing_wrappers() -> None:
     required_powershell_wrappers = {
         "scripts/ai/mcp/github-mcp-wrapper.ps1": "Test-McpRequiredToken",
         "scripts/ai/mcp/mcp_brave_search_wrapper.ps1": "Test-McpRequiredToken",
-        "scripts/ai/mcp/mcp_grafana_wrapper.ps1": "Test-McpOptionalToken",
-        "scripts/ai/mcp/mcp_prometheus_wrapper.ps1": "Test-McpOptionalToken",
         "scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1": "Test-McpNeo4jCredentials",
         "scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1": "Test-McpNeo4jCredentials",
     }

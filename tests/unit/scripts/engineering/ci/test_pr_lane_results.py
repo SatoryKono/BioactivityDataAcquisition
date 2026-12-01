@@ -1389,6 +1389,38 @@ def test_native_runtime_checker_uses_architecture_owners() -> None:
     assert "tests/unit/repo_backed/scripts" not in report["selected"]
 
 
+def test_shadow_compare_routes_observability_mcp_retirement_diff() -> None:
+    root = Path(__file__).resolve().parents[5]
+    grok_test = "tests/architecture/test_grok_subagent_least_privilege.py"
+    dashboard_test = "tests/integration/test_grafana_dashboard_provisioning.py"
+    wrapper_test = "tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py"
+    owners = {
+        "docs/00-project/ai/grok/README.md": grok_test,
+        "docs/00-project/ai/grok/agents/obs-dashboard.md": grok_test,
+        "docs/00-project/ai/mcp-token-configuration.md": (
+            "tests/architecture/test_mcp_token_configuration.py"
+        ),
+        "docs/00-project/ai/prompts/library/audit/grafana-data.md": dashboard_test,
+        "docs/00-project/ai/prompts/library/audit/grafana-master.md": dashboard_test,
+        "scripts/ai/mcp/mcp_grafana_wrapper.ps1": wrapper_test,
+        "scripts/ai/mcp/mcp_grafana_wrapper.sh": wrapper_test,
+        "scripts/ai/mcp/mcp_prometheus_wrapper.ps1": wrapper_test,
+        "scripts/ai/mcp/mcp_prometheus_wrapper.sh": wrapper_test,
+    }
+    for path, owner in owners.items():
+        assert owner in build_shadow_compare([path], repo_root=root)["selected"], path
+
+    report = build_shadow_compare(list(owners), repo_root=root)
+    assert set(owners.values()) <= set(report["selected"])
+    assert "tests/unit/scripts/test_setup_copilot_codex_mcp.py" in report["selected"]
+    assert not report["covers_full_suite"]
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare(
+            [*owners, "docs/00-project/ai/grok/unknown-retirement-policy.md"],
+            repo_root=root,
+        )
+
+
 @pytest.mark.parametrize(
     "path,owner",
     [

@@ -56,9 +56,10 @@ Unavailable original evidence is CANNOT_VERIFY; CLOSED child issues are not rete
 Artifact names are `provenance`, `layout`, `lineage`, `integrity`, `text_contrast`,
 `graphics_contrast`, `color_only`, `semantic_parity`, `regression_search`,
 `windows_full_profile`, `operator`, `findings`, and `new_regressions`.
-Each artifact repeats candidate/occurrence/window/matrix/viewports and all seven
-`dashboard_uids`. Each measurement inventory is `{checks: [...]}` with exact IDs
-and agreed comparison/expected/tolerance. Candidate measurement rows add `actual`,
+Each artifact repeats candidate/occurrence/window/matrix/viewports and the five
+portfolio `dashboard_uids` from `performance-budgets.yaml` `primary_uids`.
+Each measurement inventory is `{checks: [...]}` with exact IDs and agreed
+comparison/expected/tolerance. Candidate measurement rows add `actual`,
 `reference` and `evidence` descriptors pointing to JSON evidence (which may index
 screenshots or raw responses). The verifier calculates `eq`/`ge`/`le`; a claimed
 PASS cannot substitute for measured values. Ordered comparisons allow no tolerance.
@@ -85,7 +86,11 @@ All observations must be `AI_AGENT`, with null `first_correct_seconds`; human N 
 zero. Every task needs a successful first recorded attempt, measured `elapsed_seconds`,
 reviewer, answer, hashed answer-key and observation evidence, path, clicks,
 interactions, diagnostic depth, back-navigation and context-loss count/disposition.
-Each Q3 additionally requires `destination_verified=true` and `return_verified=true`.
+Tasks with `navigation_scenario: true` in
+[operator-task-protocol.json](contracts/operator-task-protocol.json) additionally
+require `destination_verified=true` and `return_verified=true` (do not infer this
+from a `:Q3` suffix alone). The verifier loads the exact 21 `task_id` set from that
+protocol and rejects retired UIDs / invalid `not_applicable` replacements.
 Page-goal approval and the primary role remain required. AI elapsed time includes
 tool/model latency and is descriptive; it cannot satisfy a human insight target.
 

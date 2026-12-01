@@ -108,9 +108,9 @@ class DashboardAccess:
                 f"Dashboard report root is missing its matching marker or identity: {target}"
             )
         query = self._panel_query()
-        self._query_result(
-            query, _query_url(query, lookup="00000000-0000-0000-0000-000000000000")
-        )
+        # Probe the panel's normal browse route. A fake run ID bypasses the
+        # recent-run snapshot and forces an unbounded catalog lookup.
+        self._query_result(query, _query_url(query))
         return source_id, query
 
     def _panel_query(self) -> dict:

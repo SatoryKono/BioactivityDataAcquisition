@@ -69,8 +69,9 @@ and then invokes the installed `devin` CLI.
 Tracked `.devin/mcp_config.json` remains the **full** portable inventory (do
 not slim that file without a `setup_mcp.py` review). The daily overlay
 `.devin/mcp_config.local.json` is machine-local and **must** be the slim/stable
-profile: no Grafana/Prometheus/neo4j in the default Devin day, and no MCP
-`github` on `py-*` children. Do not commit `.devin/mcp_config.local.json`.
+profile, with Neo4j disabled by default and no MCP `github` on `py-*`
+children. Use the existing Grafana and Prometheus HTTP APIs in every profile.
+Do not commit `.devin/mcp_config.local.json`.
 
 The logical `py-test-bot` tests-only write scope (including VCR cassettes)
 is carried out by the authorized parent while native delegation is blocked.

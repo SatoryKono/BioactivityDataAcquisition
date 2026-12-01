@@ -39,6 +39,10 @@ from bioetl.domain.contracts import gold as gold_contracts
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
 )
+from bioetl.domain.contracts.gold.chembl_target_classification import (
+    ChEMBLTargetGoldSchemaV31,
+    ChEMBLTargetGoldSchemaV32,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLD_SNAPSHOT_REGISTRY_PATH = (
@@ -50,6 +54,29 @@ ENTITY_CONTRACT_VERSIONS: dict[str, str] = {
     "chembl_target_protein_classification": "2.2.0",
     "composite_target": COMPOSITE_TARGET_GOLD_VERSION,
 }
+# Explicitly bounded to versions with existing classes and published contracts.
+VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
+    ("chembl_target", "3.1.0"): (
+        ChEMBLTargetGoldSchemaV31,
+        "docs/04-reference/contracts/gold/chembl_target_v3.1.json",
+    ),
+    ("chembl_target", "3.2.0"): (
+        ChEMBLTargetGoldSchemaV32,
+        "docs/04-reference/contracts/gold/chembl_target_v3.2.json",
+    ),
+}
+
+
+def versioned_gold_schema(entity: str, version: str) -> tuple[type[Any], str]:
+    """Resolve only explicitly registered entity/version pairs; never fall back."""
+    try:
+        return VERSIONED_GOLD_SCHEMAS[(entity, version)]
+    except KeyError as exc:
+        raise KeyError(
+            f"Missing Gold schema registration: {entity!r} {version!r}"
+        ) from exc
+
+
 _ALLOWED_TYPE_NAMES = frozenset({"bool", "float64", "int64", "str"})
 _DQ_BUNDLE_POLICY: dict[str, Any] = {
     "scope": "dq_sensitive_outputs",
