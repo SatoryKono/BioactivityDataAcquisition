@@ -29,22 +29,58 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from pathlib import Path
 
 import pytest
 
+from bioetl.domain.transformations import canonical_json_dumps
 from tests.contract._gold_schema_snapshot_registry import (
+    VERSIONED_GOLD_SCHEMAS,
     assert_gold_schema_entity_matches_snapshot,
     assert_gold_schema_snapshot_registry_shape,
     gold_schema_entities,
     load_gold_schema_snapshot_registry,
+    versioned_gold_schema,
 )
 
 UPDATE_SNAPSHOTS = os.environ.get("UPDATE_SNAPSHOTS", "0") == "1"
 ROOT = Path(__file__).resolve().parents[2]
 
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
+
+
+def test_versioned_gold_schema_registry_contains_retained_versions() -> None:
+    assert {
+        ("chembl_target", "3.1.0"),
+        ("chembl_target", "3.2.0"),
+    } <= VERSIONED_GOLD_SCHEMAS.keys()
+
+
+@pytest.mark.parametrize("entity,version", sorted(VERSIONED_GOLD_SCHEMAS))
+def test_versioned_gold_schema_matches_published_contract(
+    entity: str, version: str
+) -> None:
+    schema, path = versioned_gold_schema(entity, version)
+    contract = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    digest = hashlib.sha256(
+        canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+    ).hexdigest()
+    assert contract["$version"] == version
+    assert contract["x-bioetl-schema-sha256"] == digest
+
+
+@pytest.mark.parametrize(
+    "entity,version",
+    [("unknown_entity", "3.1.0"), ("chembl_target", "0.0.0")],
+)
+def test_versioned_gold_schema_rejects_unregistered_pair(
+    entity: str, version: str
+) -> None:
+    with pytest.raises(KeyError, match="Missing Gold schema registration"):
+        versioned_gold_schema(entity, version)
 
 
 def test_gold_schema_snapshot_registry_shape() -> None:
