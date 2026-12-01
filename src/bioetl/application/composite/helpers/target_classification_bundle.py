@@ -205,9 +205,9 @@ def _business(
         put_value(
             business, name, first_present(row, (f"chembl.target.{name}", name))[1]
         )
-    origins = gene_origins(row, hashes, target_id=target_id, accession=accession)
-    if origins:
-        business["scoped_identifiers"] = origins
+    scoped_origins = gene_origins(row, hashes, target_id=target_id, accession=accession)
+    if scoped_origins:
+        business["scoped_identifiers"] = scoped_origins
     if ec_value is not None:
         business["target_ec_numbers"] = ec_value
     if keyword_ids:
