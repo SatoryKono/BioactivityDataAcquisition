@@ -311,14 +311,51 @@ def test_required_group_keeps_symbol_conflict_without_other_anchors() -> None:
     assert result.decision_status == "requires_review"
 
 
-def test_disjoint_required_groups_are_identity_conflict_not_not_found() -> None:
+@pytest.mark.parametrize(
+    ("entrez_target", "expected"),
+    [
+        ("2", "identity_conflict"),
+        ("1", "not_found"),
+    ],
+)
+def test_required_group_conflict_requires_disjoint_nonempty_hits(
+    entrez_target: str, expected: str
+) -> None:
+    """Empty required-group hits are not conflicts; only disagreeing nonempty sets are."""
     ensembl = "ENSG00000141510"
     entrez = "7157"
+    missing = "999999"
     ensembl_scope = _scope("ensembl", "gene_id")
     entrez_scope = _scope("entrez", "gene_id")
+    gene_scope = _scope("gene", "gene_name")
     catalog = (
-        CatalogTarget("1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)),
-        CatalogTarget("2", (), None, None, "9606", (), (), entrez_gene_ids=(entrez,)),
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            ensembl_gene_ids=(ensembl,),
+            entrez_gene_ids=("7157",) if entrez_target == "1" else (),
+            gene_names=("alpha",),
+        ),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            entrez_gene_ids=(entrez,) if entrez_target == "2" else (),
+        ),
+    )
+    edges = (
+        ("1", ensembl_scope, ensembl),
+        (entrez_target, entrez_scope, entrez),
+        ("1", gene_scope, "alpha"),
     )
     result = _classify(
         {
@@ -328,18 +365,17 @@ def test_disjoint_required_groups_are_identity_conflict_not_not_found() -> None:
                 (
                     _required_channel("ensembl_gene", ensembl, origin_group="ensembl"),
                     _required_channel("entrez_gene", entrez, origin_group="entrez"),
+                    _required_channel("gene_name", missing, origin_group="empty"),
                 )
             ),
         },
-        _snapshot_for(
-            catalog,
-            _reference((("1", ensembl_scope, ensembl), ("2", entrez_scope, entrez))),
-        ),
+        _snapshot_for(catalog, _reference(edges)),
     )
-    assert result.match_status == "identity_conflict"
+    assert result.match_status == expected
     assert result.matched_target_id is None
-    assert result.effective_class is None
-    assert result.decision_status == "requires_review"
+    if expected == "identity_conflict":
+        assert result.decision_status == "requires_review"
+        assert result.effective_class is None
 
 
 def test_required_group_disambiguates_ambiguous_uniprot_anchor() -> None:

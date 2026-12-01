@@ -585,7 +585,9 @@ def _decide_required_groups(
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     nonempty = [group for group in groups.values() if group]
-    if len(nonempty) >= 2:
+    # Empty required-group hits are not conflicts by themselves. Conflict only
+    # when at least two nonempty groups disagree (empty intersection).
+    if len(nonempty) >= 2 and not set.intersection(*nonempty):
         return _result(
             "identity_conflict",
             None,
