@@ -843,7 +843,9 @@ def _overview_share_envelope(summary: dict, source: dict) -> list[str]:
     summary["targets"] = [{"panelId": 9002, "refId": "A", "withTransforms": False}]
     _apply_f15_status_organize_renames(summary)
     _retarget_legacy_status_overrides(summary)
-    return ["run_execution", "run_verdict", "saved_trust", "run_reason"]
+    # Prefer brief reason in the first window; full joined reasons overflow
+    # narrow Overview status (GD-27 vertical-overflow).
+    return ["run_execution", "run_verdict", "saved_trust", "run_reason_brief"]
 
 
 def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
@@ -855,15 +857,21 @@ def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
                 name: index for index, name in enumerate(fields)
             }
             transform["options"]["renameByName"]["reason_display"] = "Reason"
+            transform["options"]["renameByName"]["run_reason_brief"] = "Reason"
             transform["options"]["renameByName"]["saved_trust"] = "Trust"
-    _override(panel, "Reason", _WRAP, True)
-    _override(panel, "Reason", _CELL, {"type": "auto", "wrapText": True})
+    # GD-27: Overview status/domains are narrow — wrapping blows past
+    # first-window height. DQ status is full-width and can wrap with h>=6.
+    wrap_reason = panel.get("id") not in {9603, 9002}
+    _override(panel, "Reason", _WRAP, wrap_reason)
+    _override(panel, "Reason", _CELL, {"type": "auto", "wrapText": wrap_reason})
+    _override(panel, "Reason", "custom.inspect", True)
     _override(panel, "Reason", "displayName", "Reason")
     if panel.get("title") == "Review Selected Run Status":
-        # Linked table text is ellipsized even with wrapping enabled. Keep the
-        # existing panel-header Run Explorer link and make the reason readable.
+        # Keep the panel-header Run Explorer link.
         _override(panel, "Reason", "links", [])
-        panel["options"]["cellHeight"] = "lg"
+        panel["options"]["cellHeight"] = "sm"
+        if panel.get("id") == 9406:
+            panel["gridPos"]["h"] = max(int(panel["gridPos"]["h"]), 6)
     _override(
         panel,
         "Reason",
@@ -913,12 +921,13 @@ def _overview_selected_run_layout(p: dict[int, dict], summary: dict) -> None:
     )
     _override(summary, _COL_TRUST, "displayName", _COL_TRUST)
     _override(summary, _COL_TRUST, _WIDTH, 150)
-    # Auto-wrapped content grows each table independently. Use the same fixed
-    # row height for the paired first-window tables; full reasons stay inspectable.
+    # GD-27: single-line first-window rows; full reasons stay inspectable.
+    # Domains paginate so six exact-run rows stay inside table_h=7.
+    summary["options"].setdefault("footer", {})["enablePagination"] = False
+    p[9002]["options"].setdefault("footer", {})["enablePagination"] = True
+    p[9002]["options"]["enablePagination"] = True
     for panel in (summary, p[9002]):
-        panel["options"]["cellHeight"] = "lg"
-        panel["options"].setdefault("footer", {})["enablePagination"] = False
-        panel["gridPos"]["h"] = 11
+        panel["options"]["cellHeight"] = "sm"
         custom = panel["fieldConfig"]["defaults"]["custom"]
         custom.update(wrapText=False, inspect=True)
         custom.setdefault("cellOptions", {})["wrapText"] = False
@@ -929,9 +938,8 @@ def _overview_selected_run_layout(p: dict[int, dict], summary: dict) -> None:
                 elif prop["id"] == _CELL:
                     prop["value"]["wrapText"] = False
         _override(panel, "Reason", "custom.inspect", True)
-    for panel in (summary, p[9002]):
-        _override(panel, "Reason", _WRAP, True)
-        _override(panel, "Reason", _CELL, {"type": "auto", "wrapText": True})
+        _override(panel, "Reason", _WRAP, False)
+        _override(panel, "Reason", _CELL, {"type": "auto", "wrapText": False})
     _override(
         summary, _COL_PROCESSING, _CELL, {"type": "color-text", "wrapText": False}
     )
@@ -966,10 +974,12 @@ def _selected_verdict_reasons(p: dict[int, dict], *, overview: bool) -> None:
         summary_fields = _overview_share_envelope(summary, source)
     views = [(summary, summary_fields)]
     if overview:
-        views.append((p[9002], ["domain", "status_display", "reason_display"]))
+        # GD-27: brief reason keeps domain table inside first-window height.
+        views.append((p[9002], ["domain", "status_display", "domain_reason_brief"]))
         for transform in p[9002]["transformations"]:
             if transform["id"] == "organize":
                 transform["options"]["renameByName"]["status_display"] = "Status"
+                transform["options"]["renameByName"]["domain_reason_brief"] = "Reason"
     for panel, fields in views:
         _apply_reason_columns(panel, fields)
     # F-15: organize titles are already Processing / Overall verdict on all three

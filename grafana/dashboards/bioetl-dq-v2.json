@@ -715,7 +715,7 @@
       "type": "table",
       "title": "Review Selected Run Status",
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 24,
         "x": 0,
         "y": 7
@@ -928,6 +928,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
               }
             ]
           },
@@ -1041,6 +1045,12 @@
               "execution_state": "Processing",
               "status_display": "Overall verdict",
               "saved_trust": "Trust",
+              "run_execution": "Processing",
+              "run_verdict": "Overall verdict",
+              "domain_reason_brief": "Reason",
+              "domain": "Domain",
+              "parameter": "Parameter",
+              "value": "Value",
               "reason_display": "Reason"
             }
           }
@@ -1078,9 +1088,9 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 13,
         "w": 24,
-        "h": 6
+        "h": 5
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -1674,7 +1684,7 @@
       "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), and full identity (Inspect Selected Run Identity) of the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 21,
+        "y": 22,
         "w": 24,
         "h": 1
       },

@@ -96,23 +96,35 @@ def apply_overview_identity(payload: dict) -> None:
         "SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR."
     )
     identity["options"] = {
-        "showHeader": True,
+        # GD-27: header + five sm rows exceed h=7 by ~6px; Parameter labels the rows.
+        "showHeader": False,
         "cellHeight": "sm",
         "footer": {"show": False, "enablePagination": False},
     }
+    # GD-27: default wrap on Value (full UUID) grows scrollHeight past h=7.
+    # Keep Parameter wrap for the operator_critical_tables named-field contract;
+    # inspect retains full values without vertical overflow.
     identity["fieldConfig"] = {
         "defaults": {
             "custom": {
                 "align": "left",
                 "inspect": True,
-                "wrapText": True,
-                "cellOptions": {"type": "auto", "wrapText": True},
+                "wrapText": False,
+                "wrapHeaderText": False,
+                "cellOptions": {"type": "auto", "wrapText": False},
             }
         },
         "overrides": [
             {
                 "matcher": {"id": "byName", "options": "Parameter"},
-                "properties": [{"id": CUSTOM_WIDTH, "value": 100}],
+                "properties": [
+                    {"id": CUSTOM_WIDTH, "value": 100},
+                    {"id": "custom.wrapText", "value": True},
+                    {
+                        "id": "custom.cellOptions",
+                        "value": {"type": "auto", "wrapText": True},
+                    },
+                ],
             }
         ],
     }
