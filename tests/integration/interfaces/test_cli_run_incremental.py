@@ -20,7 +20,6 @@ from unittest.mock import patch
 
 import pytest
 from click.testing import CliRunner
-from bioetl.interfaces.cli.exit_codes import ExitCode
 
 pytestmark = pytest.mark.integration
 
@@ -171,7 +170,7 @@ class TestCliRunIncremental:
         assert result.exit_code == 0
         assert "0.1.0" in result.output or "version" in result.output.lower()
 
-    def test_run_exact_replay_requires_cached_bronze(
+    def test_run_rejects_exact_replay_without_execution_identity(
         self,
         cli_runner: CliRunner,
         temp_env: dict[str, str],
@@ -181,8 +180,8 @@ class TestCliRunIncremental:
             ["run", "--pipeline", "chembl_activity", "--exact-replay"],
         )
 
-        assert result.exit_code == ExitCode.CONFIG_ERROR
-        assert "--exact-replay currently requires --use-cached-bronze" in result.output
+        assert result.exit_code == 2
+        assert "--exact-replay requires an explicit execution run_id" in result.output
 
 
 class TestCliRunTypes:
