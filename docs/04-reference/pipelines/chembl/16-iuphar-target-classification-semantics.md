@@ -69,6 +69,74 @@ Ordinary runs use the RF-008 accepted profile in `enrich` mode. The match count
 measures IUPHAR identifier coverage.
 `biological_accuracy_accepted` stays `false` unless independently proven.
 
+## Extended classification: release contract
+
+Epic #13513 and task #13528 specify R1–R6 for an extended release. Individual
+components are being implemented independently; their presence is not proof of
+end-to-end qualification, migration, or activation. T01–T80 require actual
+execution evidence rather than an inferred result from issue status.
+
+The current standalone config selects `enrich`, table contract `3.1.0`, and the
+pinned `configs/reference/iuphar/2026.3.1/profile.json`; that profile selects
+`hgnc-uniprot-reviewed-target-class-v1`. Its base contract/hash settings describe
+historical V30 and shadow runs; the classifier selects the active write/hash
+contract from `table_contract`. The extended policy is not selected by this
+active configuration. Preserve the historical profile and its snapshot, acceptance and raw
+dependencies byte-for-byte for replay and rollback; a future release is separate.
+
+`matching.py` contains extended identifier and gene-name channels, while
+`pipeline.py` still fails closed for scoped extended-ID resolution. The legacy
+ranked text path requires gene-ID or gene-symbol corroboration for a synonym;
+this is not the R3 fallback. Channel definitions do not establish end-to-end
+provider bindings or full R1–R6 qualification.
+
+### Planned R1–R6
+
+1. **R1 — direct identifiers.** Add direct matching for `HGNC_NAME` (a verified
+   human approved HGNC symbol, not an HGNC full name or ID), `ensembl_gene` and
+   `entrez_gene`. Keep their namespaces distinct from each other and from the
+   existing IUPHAR ID, HGNC ID and primary UniProt channels. Do not infer a
+   namespace, species or component from adjacent values.
+2. **R2 — gene name.** In the absence of a stronger admissible decision, accept
+   a single compatible `gene_name` candidate without a second identifier or
+   manual confirmation. Gene name text is neither a stable ID nor automatically
+   an approved HGNC symbol; do not apply R3's EC gate to it.
+3. **R3 — synonym.** Use a synonym when there is no valid EC and require
+   corroboration by an identifier or gene symbol. If no other matching options
+   exist, a synonym may be used without corroboration. Lack of corroboration
+   alone does not imply `requires_review`; ambiguity, conflicts and scope still
+   matter. This exception does not permit bypassing the valid-EC gate.
+4. **R4 — reference relationships.** Use accepted `_IUPHAR_target.csv` and
+   `_IUPHAR_family.csv` relationships for missing or multiple candidates and
+   incomplete annotation. Preserve unresolved alternatives in the candidate
+   ledger; do not delete them to manufacture uniqueness. Partial consensus
+   must not manufacture a matched identity or a provider annotation.
+5. **R5 — family pair.** `iuphar_family_name` and `iuphar_family_id` are an
+   atomic scalar pair: do not publish one without its corresponding other.
+   Incomparable families default to null rather than an arbitrary choice;
+   a synthetic local family key is not an official family ID.
+6. **R6 — type pair.** `iuphar_type_name` and `iuphar_type_index` are an atomic
+   scalar pair. `iuphar_type_index` is a local string index, not a universal
+   official code or unique lookup key. Do not substitute a family type for a
+   target-specific type without an explicit rule.
+
+Identity, family, type and `effective_class` are separate outcomes: a decision
+in one does not imply completion or uniqueness in the others. Preserve string
+IDs, including leading zeros, and null semantics. Apply accepted species,
+entity/component and source-coverage scopes; the ordinary cohort remains
+`SINGLE PROTEIN`, and one component must not identify an entire complex.
+Scoped exclusions, missing sources and resource limits cannot be flattened into
+an unconditional `not_found` or truncated `matched`. Evaluate independent
+stable channels together: alternatives within a group are OR, mandatory
+independent groups are AND; disjoint hits are `identity_conflict`, while a
+no-hit channel alone is not a conflict. These are future requirements, not a
+claim of current provider coverage or broad biological accuracy.
+
+The proposed standalone V33 and composite 1.2 field counts and version pins
+must be confirmed on the implementation commit. Qualification, migration and
+activation require their own evidence; no thresholds, approvals or actual
+table contents are implied by this page.
+
 ## Paths, missing markers, legacy Other
 
 - Canonical path direction is **root → leaf** (`root_to_leaf`).

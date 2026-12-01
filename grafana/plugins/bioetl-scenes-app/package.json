@@ -20,6 +20,7 @@
     "@swc/core": "^1.16.21",
     "@swc/helpers": "^0.5.24",
     "@swc/jest": "^0.2.0",
+    "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
@@ -70,19 +71,24 @@
     "@grafana/ui": "13.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-router-dom": "7.18.7",
     "react-router-dom-v5-compat": "file:../../tooling/router-v7-bridge/bioetl-grafana-router-v7-bridge-0.3.0.tgz",
     "rxjs": "^7.8.2"
   },
   "packageManager": "npm@11.18.0",
   "overrides": {
-    "glob@>=9.0.0 <=14.0.1": "14.0.3",
+    "glob@>=9.0.0 <=14.0.5": "14.0.6",
+    "cross-spawn@^7": "7.1.0",
     "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+    "test-exclude": {
+      "minimatch": "11.0.1"
+    },
     "i18next-pseudo": {
       "i18next": "26.3.4"
     },
     "postcss-selector-parser": "7.1.6",
     "@grafana/scenes": {
-      "react-router-dom": "7.18.4"
+      "react-router-dom": "7.18.7"
     },
     "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
     "braces": "$braces",

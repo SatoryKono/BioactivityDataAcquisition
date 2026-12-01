@@ -23,6 +23,8 @@ src_sidecars:
   approved_roots:
     - path: src/bioetl
       role: canonical_runtime_tree
+    - path: src/bioetl_engineering
+      role: project_owned_engineering_consumer_adapters
     - path: src/memory
       role: approved_sidecar_memory_subsystem
     - path: src/iuphar_target_class
