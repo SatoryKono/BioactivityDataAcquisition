@@ -266,23 +266,30 @@ def _extended_identity_channels(
     return tuple(channels)
 
 
+def _declared_identity_raw(value: object) -> str | None:
+    """Normalize list/tuple/JSON-array identity payloads for channel projection.
+
+    Container elements stay atomic so escaped separators inside a token are not
+    opened as new boundaries; plain strings keep escape-aware ``split_tokens``.
+    """
+    if isinstance(value, (list, tuple)):
+        parts = [
+            part for item in value if (part := _declared_identity_raw(item)) is not None
+        ]
+        return "|".join(parts) or None
+    text = _text(value)
+    if text is not None and text.startswith("["):
+        loaded = json.loads(text)
+        if not isinstance(loaded, list):
+            raise ValueError("expected a JSON identifier array")
+        return _declared_identity_raw(loaded)
+    return text
+
+
 def _declared_channel_values(
     data: Mapping[str, object],
 ) -> dict[ChannelName, tuple[str, str]]:
     """Collect explicitly declared channel fields without guessing namespaces."""
-
-    def raw_value(value: object) -> str | None:
-        if isinstance(value, (list, tuple)):
-            parts = [part for item in value if (part := raw_value(item)) is not None]
-            return "|".join(parts) or None
-        text = _text(value)
-        if text is not None and text.startswith("["):
-            loaded = json.loads(text)
-            if not isinstance(loaded, list):
-                raise ValueError("expected a JSON identifier array")
-            return raw_value(loaded)
-        return text
-
     declared: dict[ChannelName, tuple[str, str]] = {}
     for channel in EXTENDED_IDENTITY_CHANNELS:
         field = CHANNEL_KERNEL_FIELDS[channel]
@@ -292,7 +299,7 @@ def _declared_channel_values(
         supplied = [
             (key, text)
             for key in dict.fromkeys(aliases)
-            if (text := raw_value(data.get(key))) is not None
+            if (text := _declared_identity_raw(data.get(key))) is not None
         ]
         if len({text for _, text in supplied}) > 1:
             raise ValueError(f"conflicting declared source fields for {channel}")
