@@ -925,7 +925,6 @@ def test_shadow_compare_routes_current_policy_and_test_health_evidence() -> None
     changed_paths = [
         "configs/quality/layered_suffix_policy.yaml",
         "configs/quality/source_test_owner_inventory.yaml",
-        "configs/quality/external_resource_inventory_pr13611_review.json",
         "docs/reports/evidence/project-test-health/SUMMARY.md",
         "docs/reports/evidence/project-test-health/metadata.yaml",
         "docs/reports/evidence/project-test-health/shard_registry.yaml",

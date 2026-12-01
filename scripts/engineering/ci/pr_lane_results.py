@@ -1373,10 +1373,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_curated_source_test_ownership.py",
         "tests/architecture/test_source_test_facade_ownership.py",
     ),
-    "configs/quality/external_resource_inventory_pr13611_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
     "configs/quality/architecture_acceptance_baseline.yaml": (
         "tests/architecture/test_architecture_acceptance_baseline.py",
     ),
@@ -1664,7 +1660,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "reports/coverage/pr12323-missing-modules-coverage.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
-            "reports/coverage/pr13611-rename-modules-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
