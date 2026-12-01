@@ -31,9 +31,13 @@ def normalize_text(value: str) -> str:
     """Canonicalize Unicode, HTML entities, case and whitespace, retaining signs."""
     # Unicode normalization can itself introduce an HTML entity.
     while True:
-        normalized = " ".join(
-            unicodedata.normalize("NFKC", html.unescape(value)).casefold().split()
-        )
+        decoded = value
+        while True:
+            transformed = unicodedata.normalize("NFKC", html.unescape(decoded))
+            if transformed == decoded:
+                break
+            decoded = transformed
+        normalized = " ".join(decoded.casefold().split())
         if normalized == value:
             return normalized
         value = normalized

@@ -63,3 +63,4 @@ def test_text_canonicalization_is_idempotent_and_retains_punctuation() -> None:
     assert normalized == "alpha & beta receptor-1"
     assert normalize_text(normalized) == normalized
     assert normalize_text("\uff06amp;") == "&"
+    assert normalize_text("&amp;NotEqual;") == normalize_text("&NotEqual;") == "≠"
