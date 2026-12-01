@@ -110,16 +110,31 @@ def _required_channel(
     )
 
 
+def _row(fields: dict[str, object], snapshot: IndexedSnapshot):
+    return classify_batch(
+        (RawTargetRow("row", fields, "protein"),),
+        snapshot=snapshot,
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+
+
 def _classify(fields: dict[str, object], snapshot: IndexedSnapshot):
-    return (
-        classify_batch(
-            (RawTargetRow("row", fields, "protein"),),
-            snapshot=snapshot,
-            provenance=PROVENANCE,
-            run_id="fixture",
-        )
-        .rows[0]
-        .result
+    return _row(fields, snapshot).result
+
+
+def _extended_query(**kwargs: object) -> MatchQuery:
+    """Build an extended MatchQuery with the common empty scalar prefix."""
+    return MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        **kwargs,
     )
 
 
@@ -150,15 +165,7 @@ def test_extended_gene_candidates_are_emitted_once_per_method() -> None:
             gene_names=("tumor protein p53",),
         ),
     )
-    query = MatchQuery(
-        None,
-        (),
-        None,
-        None,
-        "9606",
-        None,
-        (),
-        extended_policy=True,
+    query = _extended_query(
         ensembl_gene_ids=("ENSG00000141510",),
         entrez_gene_ids=("7157",),
         gene_names=("tumor protein p53",),
@@ -394,7 +401,7 @@ def test_required_group_never_uses_invalid_or_blocked_value(failure: str) -> Non
 
 
 def test_unattributed_direct_ensembl_cannot_be_ignored() -> None:
-    from iuphar_target_class.matching import MatchQuery, resolve_match
+    from iuphar_target_class.matching import resolve_match
 
     source = Provenance("provider", "record", "hash", "review")
     gene_scope = Scope("gene", "gene_name", "9606", "target")
@@ -427,15 +434,7 @@ def test_unattributed_direct_ensembl_cannot_be_ignored() -> None:
         ),
         multiplicity_role="required_group",
     )
-    query = MatchQuery(
-        None,
-        (),
-        None,
-        None,
-        "9606",
-        None,
-        (),
-        extended_policy=True,
+    query = _extended_query(
         gene_names=("a",),
         ensembl_gene_ids=(ensembl,),
         identity_channels=(channel,),
@@ -501,15 +500,13 @@ def test_required_origins_intersect_reference_sets(
         )
         for origin, values in (("first", "a|b"), ("second", "c|d"))
     )
-    fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    fields: dict[str, object] = {
+        "organism": "9606",
+        "identity_channels": channels_to_json(channels),
+    }
     if anchor:
         fields["target_id"] = anchor
-    row = classify_batch(
-        (RawTargetRow("row", fields, "protein"),),
-        snapshot=replace(snapshot, reference_catalog=reference),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
+    row = _row(fields, replace(snapshot, reference_catalog=reference))
     if not complete:
         assert row.result.match_status == "source_unavailable"
     elif anchor:
@@ -519,34 +516,21 @@ def test_required_origins_intersect_reference_sets(
         assert row.result.matched_target_id == "2"
 
 
-def test_gene_name_html_pipe_remains_one_search_token() -> None:
-    result = classify_batch(
-        (
-            RawTargetRow(
-                "gene", {"organism": "9606", "gene_name": "alpha&#124;beta"}, "protein"
-            ),
-        ),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
-    assert result.result.matched_target_id == "1"
-
-
-def test_gene_name_backslash_escaped_pipe_matches_catalog() -> None:
-    result = classify_batch(
-        (
-            RawTargetRow(
-                "gene", {"organism": "9606", "gene_name": r"alpha\|beta"}, "protein"
-            ),
-        ),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
-    assert result.result.matched_target_id == "1"
-    assert result.validated.gene_names == ("alpha|beta",)
-    assert result.validated.raw_fields["gene_name"] == r"alpha\|beta"
+@pytest.mark.parametrize(
+    ("raw", "expected", "keep_raw"),
+    [
+        ("alpha&#124;beta", "alpha|beta", False),
+        (r"alpha\|beta", "alpha|beta", True),
+    ],
+)
+def test_gene_name_escaped_pipe_matches_catalog(
+    raw: str, expected: str, keep_raw: bool
+) -> None:
+    row = _row({"organism": "9606", "gene_name": raw}, _snapshot())
+    assert row.result.matched_target_id == "1"
+    assert row.validated.gene_names == (expected,)
+    if keep_raw:
+        assert row.validated.raw_fields["gene_name"] == raw
 
 
 @pytest.mark.parametrize(
@@ -562,13 +546,7 @@ def test_projected_gene_name_keeps_escaped_separator(value: object) -> None:
     assert channel["source_field"] == "gene_name"
     assert channel["raw_tokens"] == [r"alpha\|beta"]
     assert channel["values"] == ["alpha|beta"]
-    row = classify_batch(
-        (RawTargetRow("row", fields, "protein"),),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
-    assert row.result.matched_target_id == "1"
+    assert _classify(fields, _snapshot()).matched_target_id == "1"
 
 
 def test_projected_aliases_preserve_source_and_reject_conflicts() -> None:
@@ -594,28 +572,34 @@ def test_projected_aliases_preserve_source_and_reject_conflicts() -> None:
 
 @pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])
 @pytest.mark.parametrize("with_channels", [False, True])
-def test_missing_hgnc_name_does_not_block_direct_identity(
-    marker: str, with_channels: bool
+@pytest.mark.parametrize(
+    ("field", "channel_name", "empty_attr"),
+    [
+        ("hgnc_name", "HGNC_NAME", "approved_hgnc_symbols"),
+        ("gene_name", "gene_name", "gene_names"),
+    ],
+)
+def test_missing_identity_field_does_not_block_direct_identity(
+    marker: str,
+    with_channels: bool,
+    field: str,
+    channel_name: ChannelName,
+    empty_attr: str,
 ) -> None:
-    fields = {"organism": "9606", "target_id": "1", "hgnc_name": marker}
+    fields: dict[str, object] = {"organism": "9606", "target_id": "1", field: marker}
     if with_channels:
         channel = declared_channel_projection(
-            channel="HGNC_NAME",
+            channel=channel_name,
             raw_field_value=marker,
-            source_field="hgnc_name",
+            source_field=field,
             source_record="1",
             source_hash="a" * 64,
             taxon="9606",
         )
         fields["identity_channels"] = channels_to_json((channel,))
-    row = classify_batch(
-        (RawTargetRow("row", fields, "protein"),),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
+    row = _row(fields, _snapshot())
     assert row.result.matched_target_id == "1"
-    assert row.validated.approved_hgnc_symbols == ()
+    assert getattr(row.validated, empty_attr) == ()
 
 
 @pytest.mark.parametrize(
@@ -625,44 +609,9 @@ def test_missing_hgnc_name_does_not_block_direct_identity(
 def test_invalid_extended_token_does_not_block_direct_identity(
     field: str, invalid: str
 ) -> None:
-    row = classify_batch(
-        (
-            RawTargetRow(
-                "row", {"organism": "9606", "target_id": "1", field: invalid}, "protein"
-            ),
-        ),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
+    row = _row({"organism": "9606", "target_id": "1", field: invalid}, _snapshot())
     assert row.result.matched_target_id == "1"
     assert any(d.code == "invalid_identity_token" for d in row.validated.diagnostics)
-
-
-@pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])
-@pytest.mark.parametrize("with_channels", [False, True])
-def test_missing_gene_name_does_not_block_direct_identity(
-    marker: str, with_channels: bool
-) -> None:
-    fields = {"organism": "9606", "target_id": "1", "gene_name": marker}
-    if with_channels:
-        channel = declared_channel_projection(
-            channel="gene_name",
-            raw_field_value=marker,
-            source_field="gene_name",
-            source_record="1",
-            source_hash="a" * 64,
-            taxon="9606",
-        )
-        fields["identity_channels"] = channels_to_json((channel,))
-    row = classify_batch(
-        (RawTargetRow("row", fields, "protein"),),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
-    assert row.result.matched_target_id == "1"
-    assert row.validated.gene_names == ()
 
 
 @pytest.mark.parametrize(
@@ -676,27 +625,21 @@ def test_missing_gene_name_does_not_block_direct_identity(
 def test_incompatible_channel_scope_cannot_identify_target(
     scope: dict[str, str],
 ) -> None:
-    channel = declared_channel_projection(
-        channel="gene_name",
-        raw_field_value="alpha&#124;beta",
-        source_field="gene_name",
-        source_record="1",
-        source_hash="a" * 64,
-        taxon="9606",
-    )
-    channel = replace(channel, **scope)
-    row = classify_batch(
-        (
-            RawTargetRow(
-                "row",
-                {"organism": "9606", "identity_channels": channels_to_json((channel,))},
-                "protein",
-            ),
+    channel = replace(
+        declared_channel_projection(
+            channel="gene_name",
+            raw_field_value="alpha&#124;beta",
+            source_field="gene_name",
+            source_record="1",
+            source_hash="a" * 64,
+            taxon="9606",
         ),
-        snapshot=_snapshot(),
-        provenance=PROVENANCE,
-        run_id="fixture",
-    ).rows[0]
+        **scope,
+    )
+    row = _row(
+        {"organism": "9606", "identity_channels": channels_to_json((channel,))},
+        _snapshot(),
+    )
     assert row.result.matched_target_id is None
     assert row.validated.gene_names == ()
     assert any(
