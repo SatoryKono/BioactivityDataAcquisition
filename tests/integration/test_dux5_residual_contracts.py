@@ -9,6 +9,11 @@ from typing import Any
 
 import pytest
 
+from scripts.ops.observability.grafana.lint_dashboard_phase2 import (
+    _nav_chip_width_findings,
+    _nav_chips,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 DASH = ROOT / "grafana" / "dashboards"
 DOCS = ROOT / "docs" / "03-guides" / "dashboards"
@@ -55,8 +60,8 @@ def test_nav_bus_complete_without_truncation() -> None:
             assert retired not in content
         assert "aria-current" in content
         assert 'class="bioetl-nav-current"' in content
-        assert content.count("flex:1 1 9.5rem") == 5
-        assert "flex-wrap:wrap" in content
+        findings = _nav_chip_width_findings(path.name, _nav_chips(content), content)
+        assert not findings, "\n".join(findings)
 
 
 def test_no_raw_endpoints_or_valid_empty_tokens_in_text_bodies() -> None:

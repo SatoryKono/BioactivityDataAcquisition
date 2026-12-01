@@ -164,7 +164,7 @@ def test_dq_10253_selected_run_summary_is_first_window() -> None:
     )
     assert organize["options"]["indexByName"] == {
         "execution_state": 0,
-        "verdict": 1,
+        "status_display": 1,
         "saved_trust": 2,
         "reason_display": 3,
     }
