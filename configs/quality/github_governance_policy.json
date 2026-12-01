@@ -2,6 +2,13 @@
   "schema_version": "1.0",
   "owner": "@SatoryKono",
   "cadence": "quarterly and after repository-setting migrations",
+  "default_branch_required_checks": {
+    "ruleset_id": 13643213,
+    "contexts": {
+      "bioetl/no-partial-tree": 15368,
+      "pr-gate-complete": 15368
+    }
+  },
   "migration": {
     "started_on": "2026-08-30",
     "delete_not_before": "2026-11-30",
@@ -139,6 +146,15 @@
       "id": "GH-RULESET-001",
       "title": "At least one active ruleset protects the discovered default branch",
       "check": "active_ruleset",
+      "owner": "Repository administrators",
+      "risk": "high",
+      "known_issue": null,
+      "due_days": 30
+    },
+    {
+      "id": "GH-RULESET-002",
+      "title": "The governed default branch ruleset enforces both checks in strict mode",
+      "check": "default_branch_required_checks",
       "owner": "Repository administrators",
       "risk": "high",
       "known_issue": null,

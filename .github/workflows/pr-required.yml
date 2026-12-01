@@ -873,17 +873,11 @@ jobs:
     name: Docker lane
     needs: classify-changes
     if: needs['classify-changes'].outputs['docker'] == 'required'
-    # GitHub validates nested job permissions at startup. docker-build asks for
-    # security-events, and docker-push asks for packages, id-token,
-    # attestations, and actions:read, even when the publish job is skipped on
-    # pull requests.
+    # The pinned reusable workflow validates the image and uploads scan
+    # results. Publication runs separately from main.
     permissions:
       contents: read
-      actions: read
       security-events: write
-      packages: write
-      id-token: write
-      attestations: write
     uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml@cfc518a21c94eba702157209946b38cd21a9ce7a
 
   pr-gate-complete:
@@ -981,20 +975,47 @@ jobs:
     if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [classify-changes, pr-gate-complete]
+    needs: [classify-changes, architecture-lane, pr-gate-complete]
     permissions: {}
     steps:
       - name: Write successful PR gate evidence
+        shell: python
         env:
           DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
           AGGREGATE_RESULTS: ${{ needs.pr-gate-complete.outputs.aggregate_results }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ARCHITECTURE_RESULT: ${{ needs.architecture-lane.result }}
         run: |
-          set -euo pipefail
-          test -n "$DECISION_MATRIX"
-          test -n "$AGGREGATE_RESULTS"
-          mkdir -p reports/quality
-          printf '%s\n' "$DECISION_MATRIX" > reports/quality/pr-gate-decisions.json
-          printf '%s\n' "$AGGREGATE_RESULTS" > reports/quality/pr-gate-aggregate-results.json
+          import json
+          import os
+          from pathlib import Path
+
+          head = os.environ["PR_HEAD_SHA"]
+          matrix = os.environ["DECISION_MATRIX"]
+          results = os.environ["AGGREGATE_RESULTS"]
+          if json.loads(matrix)["head_sha"] != head or not results:
+              raise SystemExit("PR gate evidence does not match the current head SHA")
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{repo}/actions/runs/{run_id}/attempts/{attempt}"
+          status_url = f"{os.environ['GITHUB_API_URL']}/repos/{repo}/commits/{head}/status"
+          architecture = os.environ["ARCHITECTURE_RESULT"]
+          review = (
+              f"### PR gate evidence for {head}\n\n"
+              f"- [CI run and jobs, attempt {attempt}]({run_url})\n"
+              f"- Architecture tests: {architecture}\n"
+              f"- [Verify bioetl/no-partial-tree on this exact SHA]({status_url})\n"
+          )
+
+          output = Path("reports/quality")
+          output.mkdir(parents=True, exist_ok=True)
+          (output / "pr-gate-decisions.json").write_text(matrix + "\n", encoding="utf-8")
+          (output / "pr-gate-aggregate-results.json").write_text(results + "\n", encoding="utf-8")
+          (output / "pr-gate-review.md").write_text(review, encoding="utf-8")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write(review)
 
       - name: Upload successful PR gate evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1003,5 +1024,6 @@ jobs:
           path: |
             reports/quality/pr-gate-decisions.json
             reports/quality/pr-gate-aggregate-results.json
+            reports/quality/pr-gate-review.md
           if-no-files-found: error
           retention-days: 3
