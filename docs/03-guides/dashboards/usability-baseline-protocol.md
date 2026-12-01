@@ -57,9 +57,11 @@ human comprehension measurement. The remaining regression gates are unchanged.
 
 ### Scenario inventory
 
-Execute Q1–Q3 for each of the seven current dashboards in the linked scenario
-guide. Use at least one first attempt per task, with first/repeat statistics kept
-separate. One participant is a descriptive pilot, not population-level evidence.
+Execute the exact 21 `task_id` rows from
+[operator-task-protocol.json](contracts/operator-task-protocol.json) on the five
+portfolio dashboards (T-06/F-04 remapping, owner-approved 2026-12-01). Use at
+least one first attempt per task, with first/repeat statistics kept separate. One
+participant is a descriptive pilot, not population-level evidence.
 All/single/multi variables, selected run inside/outside range, 900×768 and expanded
 lower rows belong to the additional regression matrix; 21 tasks do not cover it.
 
