@@ -90,8 +90,8 @@ def stamp_run_selection_context(payload: dict) -> None:
         identity = next(p for p in payload["panels"] if p["id"] == 9402)
         status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
         identity["gridPos"]["y"] = 18
-        processed["gridPos"]["y"] = (
-            int(status["gridPos"]["y"]) + int(status["gridPos"]["h"])
+        processed["gridPos"]["y"] = int(status["gridPos"]["y"]) + int(
+            status["gridPos"]["h"]
         )
         processed["gridPos"]["h"] = max(
             1, int(identity["gridPos"]["y"]) - int(processed["gridPos"]["y"])
