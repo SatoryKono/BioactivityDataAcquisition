@@ -125,6 +125,16 @@ class CompositeInputCapture:
 class CompositeReplayInputReader(DeltaReaderPort):
     """Read verified inputs with no live reader or datasource dependency."""
 
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> object:
+        """Reject Delta version reads against captured Arrow inputs."""
+        raise NotImplementedError("captured replay inputs are not Delta versions")
+
     def __init__(self, root: Path, *, envelope_sha256: str) -> None:
         self._tables: dict[str, pa.Table] = {}
         envelope = (root / "inputs.json").read_bytes()

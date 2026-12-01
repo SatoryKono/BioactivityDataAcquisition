@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
+from typing import TYPE_CHECKING, Any, cast
 
 from bioetl.application.services.export_lineage.export_manifests import (
     write_export_sidecar_manifests,
@@ -14,6 +14,7 @@ from bioetl.application.services.export_lineage.export_manifests import (
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
     ExportResult,
+    _SelectableTable,
 )
 
 if TYPE_CHECKING:
@@ -34,32 +35,6 @@ _SENSITIVE_COLUMN_TOKENS = frozenset(
         "credential",
     }
 )
-
-
-class _SchemaField(Protocol):
-    """Named field surface exposed by export table schemas."""
-
-    @property
-    def name(self) -> str: ...
-
-
-class _ExportSchema(Protocol):
-    """Iterable schema surface used by export governance."""
-
-    def __iter__(self) -> Iterator[_SchemaField]: ...
-
-
-@runtime_checkable
-class _SelectableTable(Protocol):
-    """Minimal table surface needed by export redaction helpers."""
-
-    @property
-    def schema(self) -> _ExportSchema: ...
-
-    @property
-    def num_rows(self) -> int: ...
-
-    def select(self, columns: list[str]) -> _SelectableTable: ...
 
 
 async def export_existing_table(
@@ -85,11 +60,25 @@ async def export_existing_table(
     table_path_str = (
         table_path if isinstance(table_path, str) else table_path.as_posix()
     )
-    table_payload = await reader.read_table(
-        table_path_str, columns=options.columns, limit=options.limit
-    )
+    if options.table_version is None:
+        table_payload = await reader.read_table(
+            table_path_str, columns=options.columns, limit=options.limit
+        )
+    else:
+        table_payload = await reader.read_table_at_version(
+            table_path_str,
+            options.table_version,
+            columns=options.columns,
+            limit=options.limit,
+        )
     if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
+    if options.table_version is not None:
+        metadata = getattr(table_payload.schema, "metadata", None) or {}
+        if metadata.get(b"bioetl.table_version") != str(options.table_version).encode(
+            "ascii"
+        ):
+            raise ValueError("Delta reader did not confirm the requested table version")
     export_table, redacted_columns = apply_redaction_policy(
         table=table_payload,
         options=options,
