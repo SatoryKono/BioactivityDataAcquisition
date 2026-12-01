@@ -345,6 +345,45 @@ def test_interrupted_artifact_publication_leaves_no_final_partial_file(
     assert list(root.rglob("row-manifest.json"))
 
 
+def test_partial_row_cannot_be_finalized_as_empty_after_restart(
+    classification_boundary, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, result, _, root = classification_boundary
+    write = evidence_store._write_same
+    calls = 0
+
+    def interrupted(path, payload):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise OSError("injected publication failure")
+        write(path, payload)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(evidence_store, "_write_same", interrupted)
+        with pytest.raises(OSError, match="injected publication failure"):
+            store.publish_result(result, run_id="run-a", batch_id="batch-1")
+
+    restarted = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    with pytest.raises(ValueError, match="incomplete classification row"):
+        restarted.finalize_run(run_id="run-a", expected_row_ids=())
+    assert not (root / "run-a/manifest.json").exists()
+    restarted.publish_result(result, run_id="run-a", batch_id="batch-1")
+    first = restarted.finalize_run(
+        run_id="run-a", expected_row_ids=(result.input_row_id,)
+    )
+    assert (
+        restarted.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))
+        == first
+    )
+
+
 def test_detached_publication_failure_requires_repair_before_finalize(
     classification_boundary, monkeypatch
 ):
