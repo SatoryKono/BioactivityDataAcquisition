@@ -1,0 +1,22 @@
+{
+  "distribution": "toolkit",
+  "version": "0.1.0",
+  "revision": "26eff27fe159f5fdbeba387f50fef007c032992b",
+  "namespace": "research_devkit",
+  "files": {
+    "__init__.py": "204031dfd8fdfb7ca0a721edca1cfdb6fdad14fb7c81c97f34a4dd4a299303d4",
+    "cli.py": "39ad9e725d2d11671a5a61f6c2360f729be9f3efdcd816e91c1874aee3381f19",
+    "cli_dispatch.py": "ce032e39c1b79f75c729d1a6908f025750897bb2ba15a9de0479ead34e6742b8",
+    "confinement.py": "fcb38f8af05d08c9fb25a14efaa81776c2c9eacff11765707a76af8c2c03250d",
+    "context.py": "dbac26a0e1931f03431cf9bc09557e16df4844e2a625bc96e64628c002c0ca41",
+    "evidence/__init__.py": "ae19098e11812b2f5bfdf1b4adac8ee6511be77a7b9802eb4a8b6a4bb1297e72",
+    "evidence/bundle.py": "35090529b21988084eb3f6ed795baa5c22602fa6fbc3c85c34cef0b1df1d2eec",
+    "evidence/serialization.py": "998b12dc47d4a2fad36bd2393c56c4a0f1f2f528afc13924ae268eb8cc52a6e6",
+    "evidence/verify.py": "1a086489035cceec1646082392322bcc3fee56112dfd89ae165ee83f37fe8537",
+    "file_merger.py": "4babd18750ed232cc3c8dcd4517199a1311299276f9375fcf8b3f0a39dbe0597",
+    "paths.py": "1cd70a2db131f90985acb0595afa20c1637b6cd5ad1818377af96cf8a3eb440c",
+    "platform.py": "db939baddee4cdb330c6b608ff3c342f98a4a0684fd666443371be13c577d85c",
+    "py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "report_outputs.py": "d2ee54b9f7f5fda2d91dedfb5bf8c56e1b7edd5d5d192901c6a883070d0370cd"
+  }
+}
