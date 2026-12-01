@@ -268,32 +268,17 @@ def test_repo_draft_builds_without_admitting_review_queue(candidate_inputs, tmp_
         load_profile(output / "profile.json", bundle.profile_sha256)
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "profile.json",
-        "snapshot.json",
-        "base-snapshot.json",
-        "reviewed-inputs.json",
-        "admission-policy.json",
-        "targets.json",
-        "projection-audit.json",
-        "sources/acquisition/acquisition.json",
-        "sources/acquisition/official-fixture.csv",
-        "sources/coverage/coverage.json",
-        "sources/coverage/scope-review.json",
-        "sources/reviewed/_IUPHAR_family.csv",
-    ],
-)
-def test_reload_rejects_tampered_closure(candidate_inputs, tmp_path, name):
+def test_reload_rejects_tampered_closure(candidate_inputs, tmp_path):
     evidence, kwargs = candidate_inputs
     bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
-    root = tmp_path / "published"
-    publish_extended_snapshot_bundle(bundle, root)
-    assert name in bundle.files
-    (root / name).write_bytes(b"tampered")
-    with pytest.raises((ValueError, UnicodeDecodeError)):
-        verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+    for index, name in enumerate(sorted(bundle.files)):
+        root = tmp_path / str(index)
+        publish_extended_snapshot_bundle(bundle, root)
+        (root / name).write_bytes(b"tampered")
+        with pytest.raises((ValueError, UnicodeDecodeError)):
+            verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+        with pytest.raises((ValueError, UnicodeDecodeError)):
+            load_extended_candidate(root / "profile.json", bundle.profile_sha256)
 
 
 def test_review_source_names_reject_traversal(candidate_inputs):
