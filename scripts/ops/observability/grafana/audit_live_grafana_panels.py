@@ -232,6 +232,25 @@ def _semantic_outcome_for_result(
     }
 
 
+# Optional empty Prometheus frames on a fresh TSDB may auto-pass the release
+# gate. NaN / unknown-denominator / annotated mixes stay review_required.
+_AUTO_PASS_REVIEW_CLASSIFICATIONS = frozenset({"empty_result"})
+
+
+def _review_outcomes_are_expected_empties(
+    outcomes: list[dict[str, Any]],
+) -> bool:
+    """True when every review row is an optional expected-empty residual."""
+    reviews = [item for item in outcomes if item.get("decision") == "review"]
+    if not reviews:
+        return True
+    return all(
+        (not item.get("required"))
+        and item.get("canonical_classification") in _AUTO_PASS_REVIEW_CLASSIFICATIONS
+        for item in reviews
+    )
+
+
 def semantic_gate_evidence(results: list[AuditResult]) -> dict[str, Any]:
     """Build panel-attributable semantic gate evidence from live results."""
     required_by_panel = {
@@ -959,23 +978,6 @@ def _fetch_json(url: str, *, timeout_seconds: float) -> object:
         return json.loads(response.read().decode("utf-8"))
 
 
-def _forensic_error_payload(exc: HTTPError) -> dict[str, object] | None:
-    """Parse a forensic_endpoint_error_v1 body from an HTTPError, if present."""
-    try:
-        raw = exc.read().decode("utf-8")
-    except (OSError, UnicodeError):
-        return None
-    try:
-        payload = json.loads(raw)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(payload, dict):
-        return None
-    if payload.get("contract") != "forensic_endpoint_error_v1":
-        return None
-    return payload
-
-
 def _fetch_text(url: str, *, timeout_seconds: float) -> str:
     with urlopen(url, timeout=timeout_seconds) as response:
         return response.read().decode("utf-8")
@@ -1510,6 +1512,12 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         selected = str(row.get("run_id") or "").strip() if isinstance(row, dict) else ""
         if selected in {"", "-"}:
             return ("no_data", f"{verdict}: no selected replay evidence")
+        # Panel 9423 renders the replay_checks frame — still reject malformed
+        # check rows. Empty / all-unknown checks are expected for incomplete.
+        if panel_id == 9423:
+            problem = _replay_checks_problem(payload)
+            if problem is not None and problem[0] == "invalid_shape":
+                return problem
         return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
     if verdict not in ("READY", "BLOCKED", "UNSUPPORTED"):
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
@@ -2028,27 +2036,8 @@ def _audit_http_panel(
             timeout_seconds=config.request_timeout_seconds,
         )
     except HTTPError as exc:
-        forensic = _forensic_error_payload(exc)
-        if forensic is not None and forensic.get("reason") == "manifest_missing":
-            # Exact-run seed without control-plane manifest: typed empty, not a
-            # datasource outage (RF-005 processed-records / panel 9403).
-            return AuditResult(
-                dashboard_uid=spec.dashboard_uid,
-                panel_id=spec.panel_id,
-                title=spec.title,
-                source_kind=spec.source_kind,
-                semantic_kind=spec.semantic_kind,
-                status="ok",
-                classification="expected_empty",
-                detail=(
-                    "Forensic manifest_missing for selected run; "
-                    f"app_base_url={_redact_url(app_base_url)}"
-                ),
-                query_preview=rendered_url,
-                target_ref_id=spec.target_ref_id,
-                request_url=_redact_url(request_url),
-                response=forensic,
-            )
+        # Keep forensic/HTTP errors as audit failures — Infinity panels still
+        # surface 404 to operators; do not greenwash as expected_empty.
         failure = _panel_audit_exception_result(spec, exc)
         return AuditResult(
             dashboard_uid=failure.dashboard_uid,
@@ -2614,10 +2603,16 @@ def main(argv: list[str] | None = None) -> int:
             f"{result.dashboard_uid}#{result.panel_id} {result.title}: "
             f"{result.status}/{result.classification}"
         )
-    # review_required (blocking_count=0) is an honest residual, not a hard fail:
-    # optional Prometheus empties on a fresh TSDB must not block RF-005 exact-run.
-    gate_status = semantic_gate_evidence(results)["status"]
-    return 0 if gate_status in {"pass", "review_required"} else 1
+    evidence = semantic_gate_evidence(results)
+    gate_status = evidence["status"]
+    if gate_status == "pass":
+        return 0
+    # Only optional empty_result reviews auto-pass; NaN / unknown denominator stay 1.
+    if gate_status == "review_required" and _review_outcomes_are_expected_empties(
+        evidence["panel_outcomes"]
+    ):
+        return 0
+    return 1
 
 
 if __name__ == "__main__":

@@ -240,6 +240,18 @@ def test_replay_audit_uses_projected_frames_instead_of_donor_rows() -> None:
             "ok",
             "replay_not_ready",
         )
+    malformed = {
+        **incomplete,
+        "replay_checks": [{"unexpected": "no code or result"}],
+    }
+    assert audit_subject._classify_http_panel_payload(specs[9422], malformed)[:2] == (
+        "ok",
+        "replay_not_ready",
+    )
+    assert audit_subject._classify_http_panel_payload(specs[9423], malformed)[:2] == (
+        "error",
+        "invalid_shape",
+    )
     available["replay_checks"] = [{"code": "identity", "result": "pass"}]
     assert audit_subject._classify_http_panel_payload(specs[9423], available)[:2] == (
         "ok",
