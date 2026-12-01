@@ -83,8 +83,8 @@ max_body_lines: 260
 
 Не запускай monitoring stack, если `{{MONITORING}} != true`. Даже при
 `MONITORING=true` сначала выполни repository preflight и используй
-`{{GRAFANA_URL}}` только как явно разрешённый endpoint. Все операции Grafana,
-MCP и datasource должны оставаться read-only. Не печатай токены, cookies,
+`{{GRAFANA_URL}}` только как явно разрешённый endpoint. Для запросов к Grafana
+и источникам данных используй доступ на чтение. Не печатай токены, cookies,
 пароли, connection strings или secret-bearing headers.
 
 ### 1. Установи фактический контракт
@@ -173,15 +173,11 @@ labels, filters и timestamps не скрывай.
 
 ### 3. Воспроизведи exact panel request
 
-Если разрешён read-only Grafana MCP, используй минимальный набор инструментов:
-поиск dashboard, summary/property, panel queries, datasource metadata и
-`run_panel_query` только для target panels. Передай тот же fixed time range и
-variable overrides.
-
-Если используется HTTP API, сначала определи поддерживаемую модель текущей
-версии. Для datasource применяй UID-based metadata/health endpoints и
-воспроизводи фактический `POST /api/ds/query` request из panel JSON или Query
-Inspector. Не конструируй datasource-specific payload по памяти.
+Используй HTTP API существующей Grafana с доступом на чтение. Сначала
+определи поддерживаемую модель API. Для источника данных примени запросы
+метаданных и состояния по UID. Для целевой панели воспроизведи фактический
+`POST /api/ds/query` из JSON панели или Query Inspector с тем же диапазоном
+времени и значениями переменных. Не составляй тело запроса по памяти.
 
 Для каждого запуска сохрани redacted request fingerprint:
 
@@ -195,9 +191,9 @@ Inspector. Не конструируй datasource-specific payload по памя
 - response status/schema/cardinality/freshness;
 - raw evidence path.
 
-Недоступный UI/API/MCP — `BLOCKED` или `NOT_VERIFIABLE`, а не `PASS` и не data
-`FAIL`. JSON mismatch может доказать configuration defect; screenshot alone —
-никогда data correctness.
+При недоступности UI или HTTP API укажи `BLOCKED` или `NOT_VERIFIABLE`.
+По расхождению в JSON можно установить дефект конфигурации. Скриншот сам по
+себе не подтверждает корректность данных.
 
 ### 4. Выполни минимальный integrity suite
 

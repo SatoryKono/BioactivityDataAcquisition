@@ -91,22 +91,24 @@ Wave `SUBAGENT-20260910` (#10313 / #10314). Daily **parent** connected MCP:
 
 Optional if actually live: `memory` (MCP file), `fetch`.
 
-**Off** on daily parent: `grafana`, `prometheus`, `google_drive`, `tasks`,
-`neo4j-*`, `deepwiki`, `brave-search`, `filesystem`, `docker`, `github-actions`.
-FAIL handshake servers stay **off** (do not keep a dead server "just in case").
-`grafana`/`prometheus` stay off here even after Grok-only `obs-dashboard`
-(#10319) — that agent named-inherits them.
+**Off** on daily parent: `google_drive`, `tasks`, `neo4j-*`, `deepwiki`,
+`brave-search`, `filesystem`, `docker`, `github-actions`.
+Leave servers with a failed handshake off. The Grok projector disables saved
+Grafana and Prometheus MCP routes. For observability, use the existing HTTP
+services.
 
 Parent skills KEEP (≤7): `bioetl-session`, `bioetl-closeout`,
 `bioetl-post-change`, `long-running-background-tasks`, `pr-babysit`, `review`,
 `gh-address-comments`. Disable the non-BioETL catalog (`pc-agent-session`,
 deploy/office/imagegen/`resume-*`, …) via `[skills] disabled`.
 
-Child Grok agents (`docs/00-project/ai/grok/agents/`): `mcpInheritance.named`
-**without** `github`; no `gh` / `hub` / `api.github.com`. Grok-only extras:
-`implementer` (worktree write, no GitHub) and `obs-dashboard` (grafana +
-prometheus MCP, not daily parent). Personas `rca-handoff` /
-`closeout-table` are overlays via `/personas`, not spawn types. Install:
+Grok child agents under `docs/00-project/ai/grok/agents/` inherit only the
+declared MCP routes. `obs-dashboard` uses `mcpInheritance: none`. Child agents
+have no GitHub MCP, `gh`, `hub` or `api.github.com`. Grok-only roles include
+`implementer` for worktree changes and `obs-dashboard` for dashboard and rule
+work against the existing HTTP services. Personas `rca-handoff` and
+`closeout-table` are overlays selected through `/personas`.
+Install the role files with:
 
 ```powershell
 .\scripts\ai\grok\install_skills.ps1

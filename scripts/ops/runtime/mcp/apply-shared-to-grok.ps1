@@ -17,6 +17,8 @@
 
   Always forces enabled = true for catalog shared servers and removes those
   names from disabled_mcp_servers if present.
+  Always disables existing Grafana and Prometheus MCP sections. Operators use
+  the HTTP APIs of the existing observability services.
   -DisableDockerGateways disables thrash stdio gateways that are NOT on the
   shared catalog (never disables catalog entries).
 
@@ -49,6 +51,7 @@ if (-not (Test-Path $catalogPath)) {
 $catalog = Get-Content $catalogPath -Raw | ConvertFrom-Json
 
 $sharedNames = @($catalog.servers.PSObject.Properties.Name)
+$retiredObservabilityNames = @('grafana', 'prometheus')
 
 function Get-SharedBlock {
     param([string]$Name, [int]$Port, [string]$Path = '/mcp', [int]$Timeout = 180)
@@ -64,9 +67,10 @@ startup_timeout_sec = $Timeout
 
 function Get-McpServerSectionPattern {
     param([string]$Name)
-    # Section body: lines that do NOT start a new TOML table. No Singleline
-    # bleed into the next [mcp_servers.*] (W1.1 root-cause fix).
-    return "(?m)^\[mcp_servers\.$([regex]::Escape($Name))\]\r?\n(?:(?!^\[).*\r?\n?)*"
+    $key = [regex]::Escape($Name)
+    $member = "(?:$key|`"$key`"|'$key')"
+    # Preserve the next TOML table even if the user indents its header.
+    return "(?m)^[ \t]*\[mcp_servers[ \t]*\.[ \t]*$member[ \t]*\][ \t]*(?:#[^\r\n]*)?(?:\r?\n|$)(?:(?!^[ \t]*\[)[^\r\n]*(?:\r?\n|$))*"
 }
 
 function Set-SectionEnabled {
@@ -81,15 +85,16 @@ function Set-SectionEnabled {
         return @{ Text = $Text; Changed = $false }
     }
     $section = $Matches[0]
-    if ($section -match '(?m)^enabled\s*=') {
-        $newSection = [regex]::Replace($section, '(?m)^enabled\s*=\s*.*$', "enabled = $val", 1)
+    $enabledPattern = [regex]'(?m)^(?<prefix>[ \t]*(?:enabled|"enabled"|''enabled'')[ \t]*=[ \t]*)(?:true|false)\b'
+    if ($enabledPattern.IsMatch($section)) {
+        $newSection = $enabledPattern.Replace($section, '${prefix}' + $val, 1)
     } else {
-        $newSection = [regex]::Replace(
-            $section,
-            "(?m)^(\[mcp_servers\.$([regex]::Escape($Name))\])\r?\n",
-            "`$1`r`nenabled = $val`r`n",
-            1
-        )
+        $headerEnd = $section.IndexOf("`n")
+        $newSection = if ($headerEnd -ge 0) {
+            $section.Insert($headerEnd + 1, "enabled = $val`n")
+        } else {
+            "$section`nenabled = $val`n"
+        }
     }
     if ($newSection -eq $section) {
         return @{ Text = $Text; Changed = $false }
@@ -166,6 +171,14 @@ function Invoke-SharedServerRewrite {
             Write-Information "  append $name -> http://127.0.0.1:$port$path (enabled=true)"
         }
     }
+    foreach ($name in $retiredObservabilityNames) {
+        $retired = Set-SectionEnabled -Text $updated -Name $name -Enabled $false
+        $updated = $retired.Text
+        if ($retired.Changed) {
+            $changed += $name
+            Write-Information "  disable retired MCP route: $name"
+        }
+    }
     return @{ Text = $updated; Changed = $changed }
 }
 
@@ -185,7 +198,7 @@ function Assert-SharedServersEnabled {
 function Disable-GatewayThrash {
     param([string]$Text)
     $updated = $Text
-    foreach ($gw in @('docker', 'mermaid', 'dockerhub', 'grafana', 'prometheus')) {
+    foreach ($gw in @('docker', 'mermaid', 'dockerhub')) {
         if ($sharedNames -contains $gw) {
             Write-Information "  skip disable $gw (present on shared catalog)"
             continue
@@ -219,6 +232,12 @@ function Test-SharedPlaneVerification {
         }
         if ($sec -notmatch [regex]::Escape($expectUrl)) {
             $verifyFailed += "$name (url missing $expectUrl)"
+        }
+    }
+    foreach ($name in $retiredObservabilityNames) {
+        $pat = Get-McpServerSectionPattern -Name $name
+        if (($Text -match $pat) -and ($Matches[0] -notmatch '(?m)^[ \t]*(?:enabled|"enabled"|''enabled'')[ \t]*=[ \t]*false[ \t]*(?:#[^\r\n]*)?\r?$')) {
+            $verifyFailed += "$name (retired route must be disabled)"
         }
     }
     return ,$verifyFailed

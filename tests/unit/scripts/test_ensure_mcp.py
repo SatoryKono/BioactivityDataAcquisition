@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,96 @@ def _to_bash_path(path: Path) -> str:
 
 
 SCRIPT = _to_bash_path(ROOT / "scripts" / "ai" / "codex" / "helper" / "ensure-mcp.sh")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="native Bash test runs on Linux")
+@pytest.mark.parametrize(
+    "retired",
+    [
+        None,
+        ("grafana", {"command": "docker", "args": ["run", "mcp/grafana"]}),
+        ("renamed", {"url": "http://localhost:8822/mcp"}),
+    ],
+)
+def test_native_diagnostic_checks_selected_profile_without_starting_retired_routes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, retired
+) -> None:
+    monkeypatch.delenv("BIOETL_CODEX_ROUTES_FILE", raising=False)
+    diag = ROOT / "scripts/ai/mcp"
+    fixture_diag = tmp_path / "scripts/ai/mcp"
+    support = fixture_diag / "support"
+    support.mkdir(parents=True)
+    shutil.copy(diag / "check.sh", fixture_diag)
+    (support / "load_repo_env.sh").write_text(
+        "load_repo_env_if_present() { :; }\n", encoding="utf-8"
+    )
+    seed = tmp_path / "docs/00-project/ai/memory/mcp-memory.json"
+    seed.parent.mkdir(parents=True)
+    seed.write_text("", encoding="utf-8")
+    wrapper_calls = tmp_path / "wrapper-calls"
+    for server in ("filesystem", "fetch"):
+        for suffix in ("sh", "ps1"):
+            wrapper = fixture_diag / f"mcp_{server}_wrapper.{suffix}"
+            wrapper.write_text(
+                "#!/bin/bash\n"
+                f"# mcp_{server}_wrapper.ps1\n"
+                '[[ "$BIOETL_MCP_VALIDATE_ONLY" == 1 ]] || exit 1\n'
+                'echo validate >> "$WRAPPER_CALLS"\n',
+                encoding="utf-8",
+            )
+            wrapper.chmod(0o700)
+    servers = setup_mcp._codex_runtime_servers(
+        tmp_path, profile="stable", transport_mode="shared"
+    )
+    if retired is not None:
+        name, transport = retired
+        servers[name] = transport
+    inventory_file = tmp_path / "inventory.json"
+    inventory_file.write_text(
+        json.dumps(
+            [
+                {"name": name, "enabled": True, "transport": route}
+                for name, route in servers.items()
+            ]
+        ),
+        encoding="utf-8",
+    )
+    codex = tmp_path / "codex"
+    codex.write_text(
+        '#!/bin/bash\n[[ "$*" == "mcp list --json" ]] || exit 1\n'
+        'cat "$INVENTORY_FILE"\n',
+        encoding="utf-8",
+    )
+    codex.chmod(0o700)
+    env = {
+        "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+        "HOME": str(tmp_path),
+        "PYTHONPATH": str(ROOT),
+        "CODEX_MCP_PROFILE": "stable",
+        "CODEX_MCP_TRANSPORT_MODE": "shared",
+        "INVENTORY_FILE": str(inventory_file),
+        "WRAPPER_CALLS": str(wrapper_calls),
+        "BIOETL_MCP_SKIP_PROTOCOL_SMOKE": "1",
+    }
+    result = subprocess.run(
+        ["bash", str(fixture_diag / "check.sh")],
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=45,
+    )
+    if retired is None:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "Server 'memory' uses its stable/shared route" in result.stderr
+        assert wrapper_calls.read_text(encoding="utf-8").splitlines() == [
+            "validate",
+            "validate",
+        ]
+    else:
+        assert result.returncode == 1
+        assert f"Retired MCP route '{retired[0]}'" in result.stderr
+        assert not wrapper_calls.exists()
 
 
 def _prepare_workspace(root: Path, home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -156,7 +247,7 @@ def test_check_accepts_managed_config_with_active_and_dormant_policies(
     config = _write_codex_config(home, workspace, valid=False)
     config.write_text(
         '[mcp_servers.memory]\ncommand = "fixture"\ndisabled_tools = ["fixture-tool"]\n'
-        '[mcp_servers.prometheus]\nurl = "http://localhost/fixture"\ntool_timeout_sec = 0.5\n',
+        '[mcp_servers.github-actions]\nurl = "http://localhost/fixture"\ntool_timeout_sec = 0.5\n',
         encoding="utf-8",
     )
     setup_mcp._write_codex_config(workspace, profile="stable", transport_mode="shared")
