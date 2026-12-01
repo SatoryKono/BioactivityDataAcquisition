@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "41b0249d06531c1fd138b74192ad9bab9eae29db",
+  "source_ref": "7a5697e1c6db77dc0882b82c93024f695c34ce52",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "Reconcile EX-004 input channel projection with EX-008 canonical CSV versions; no new external acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Reconcile EX-004 input contract selector with EX-008 canonical format selector; no external acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "Reconcile versioned ledger and source decoding with EX-008 producer contracts; existing file acquisitions retain their owners."
+  }
+}
