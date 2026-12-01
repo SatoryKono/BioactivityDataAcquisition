@@ -263,3 +263,5 @@ ddc7bbbf4d0d9c9c13c12687cb19df86eb1653e4:configs/quality/external_resource_inven
 
 # PR #13625: verified Git blob OID of src/bioetl/infrastructure/config/composite_config_api.py.
 87a4ea271bfb050adbd586a5c6356a16ca3105a0:configs/quality/external_resource_inventory.json:generic-api-key:4153
+# Same source blob OID after the PR #13626 inventory requalification.
+dd92345b467fa06fb2931f958c453d158da951a7:configs/quality/external_resource_inventory.json:generic-api-key:4153
