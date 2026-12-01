@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
+from .identifier_normalization import approved_symbol_key, normalize_text
+
 SearchStatus = Literal[
     "matched", "ambiguous", "no_hit", "unknown", "incompatible", "resource_limit"
 ]
@@ -22,6 +24,14 @@ class Scope:
     taxon: str | None
     entity: str
     component: str | None = None
+
+
+def _lookup_value(scope: Scope, value: str) -> str:
+    if (scope.namespace, scope.field) == ("gene", "gene_name"):
+        return normalize_text(value)
+    if (scope.namespace, scope.field) == ("hgnc", "name"):
+        return approved_symbol_key(value)
+    return value
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -161,9 +171,9 @@ class ReferenceCatalog:
         entries: dict[tuple[Scope, str], list[LedgerEntry]] = defaultdict(list)
         coverage: dict[Scope, list[Coverage]] = defaultdict(list)
         for edge in self.identity_edges:
-            edges[edge.scope, edge.value].append(edge)
+            edges[edge.scope, _lookup_value(edge.scope, edge.value)].append(edge)
         for entry in self.ledger:
-            entries[entry.scope, entry.value].append(entry)
+            entries[entry.scope, _lookup_value(entry.scope, entry.value)].append(entry)
         for item in self.coverage:
             coverage[item.scope].append(item)
         object.__setattr__(
@@ -186,16 +196,21 @@ class ReferenceCatalog:
         self, scope: Scope, value: str, *, stable_id: bool = False, indexed: bool = True
     ) -> SearchResult:
         """Search an exact scope; stable IDs need no completeness for positive hits."""
+        value = _lookup_value(scope, value)
         if indexed:
             edges = self._edge_index.get((scope, value), ())
             entries = self._ledger_index.get((scope, value), ())
             coverage = self._coverage_index.get(scope, ())
         else:
             edges = tuple(
-                e for e in self.identity_edges if e.scope == scope and e.value == value
+                e
+                for e in self.identity_edges
+                if e.scope == scope and _lookup_value(scope, e.value) == value
             )
             entries = tuple(
-                e for e in self.ledger if e.scope == scope and e.value == value
+                e
+                for e in self.ledger
+                if e.scope == scope and _lookup_value(scope, e.value) == value
             )
             coverage = tuple(c for c in self.coverage if c.scope == scope)
         complete = bool(coverage) and all(c.complete for c in coverage)
