@@ -2,15 +2,38 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol, runtime_checkable
 
 from bioetl.domain.types import JsonDict
 
 ExportFormat = Literal["csv", "xlsx", "tsv"]
 ExportRole = Literal["viewer", "investigator", "exporter", "admin"]
 ExportRedactionProfile = Literal["default", "none"]
+
+
+class _SchemaField(Protocol):
+    @property
+    def name(self) -> str: ...
+
+
+class _ExportSchema(Protocol):
+    def __iter__(self) -> Iterator[_SchemaField]: ...
+
+
+@runtime_checkable
+class SelectableTable(Protocol):
+    """Minimal table surface needed by export redaction helpers."""
+
+    @property
+    def schema(self) -> _ExportSchema: ...
+
+    @property
+    def num_rows(self) -> int: ...
+
+    def select(self, columns: list[str]) -> SelectableTable: ...
 
 
 @dataclass(frozen=True, slots=True)

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, cast, runtime_checkable
+from typing import TYPE_CHECKING, Any, cast
 
 from bioetl.application.services.export_lineage.export_manifests import (
     write_export_sidecar_manifests,
@@ -14,6 +14,7 @@ from bioetl.application.services.export_lineage.export_manifests import (
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
     ExportResult,
+    SelectableTable,
 )
 
 if TYPE_CHECKING:
@@ -34,32 +35,6 @@ _SENSITIVE_COLUMN_TOKENS = frozenset(
         "credential",
     }
 )
-
-
-class _SchemaField(Protocol):
-    """Named field surface exposed by export table schemas."""
-
-    @property
-    def name(self) -> str: ...
-
-
-class _ExportSchema(Protocol):
-    """Iterable schema surface used by export governance."""
-
-    def __iter__(self) -> Iterator[_SchemaField]: ...
-
-
-@runtime_checkable
-class _SelectableTable(Protocol):
-    """Minimal table surface needed by export redaction helpers."""
-
-    @property
-    def schema(self) -> _ExportSchema: ...
-
-    @property
-    def num_rows(self) -> int: ...
-
-    def select(self, columns: list[str]) -> _SelectableTable: ...
 
 
 async def export_existing_table(
@@ -96,7 +71,7 @@ async def export_existing_table(
             columns=options.columns,
             limit=options.limit,
         )
-    if not isinstance(table_payload, _SelectableTable):
+    if not isinstance(table_payload, SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
     if options.table_version is not None:
         metadata = getattr(table_payload.schema, "metadata", None) or {}
@@ -166,7 +141,7 @@ async def export_existing_table(
 def write_export_manifests_if_enabled(
     *,
     writer: ExportWriterPort,
-    table: _SelectableTable,
+    table: SelectableTable,
     table_name: str,
     layer: str,
     options: ExportOptions,
@@ -301,9 +276,9 @@ def get_layer_base_path(*, layer: str, silver_path: Path, gold_path: Path) -> Pa
 
 def apply_redaction_policy(
     *,
-    table: _SelectableTable,
+    table: SelectableTable,
     options: ExportOptions,
-) -> tuple[_SelectableTable, tuple[str, ...]]:
+) -> tuple[SelectableTable, tuple[str, ...]]:
     """Apply deterministic role-sensitive column redaction."""
     column_names = tuple(field.name for field in table.schema)
     sensitive_columns = _sensitive_export_columns(column_names)
