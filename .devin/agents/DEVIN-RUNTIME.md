@@ -69,7 +69,9 @@ and then invokes the installed `devin` CLI.
 Tracked `.devin/mcp_config.json` remains the **full** portable inventory (do
 not slim that file without a `setup_mcp.py` review). The daily overlay
 `.devin/mcp_config.local.json` is machine-local and **must** be the slim/stable
-profile, with Neo4j disabled by default and no MCP `github` on `py-*`
+profile. Deja, DeepWiki, Docker, and Neo4j are disabled in the daily overlay.
+Deja is an explicit opt-in and uses only an existing approved owner.
+Keep MCP `github` off `py-*`
 children. Use the existing Grafana and Prometheus HTTP APIs in every profile.
 Do not commit `.devin/mcp_config.local.json`.
 

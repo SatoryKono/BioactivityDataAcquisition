@@ -5,12 +5,15 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlencode
+from uuid import UUID
 
 from bioetl.application.runtime_clock import current_utc_time
 from bioetl.application.services.evidence_location.resolver import (
     EvidenceLocationResolver,
 )
+from bioetl.domain.control_plane import RunManifest
 from bioetl.domain.ports import RunManifestPort, RunReportStorePort
+from bioetl.domain.types import RunID
 from bioetl.interfaces.http._control_plane_selector_records import (
     RunLedgerLookup,
     SelectorRecord,
@@ -129,6 +132,29 @@ def _merge_record(row: dict[str, object], record: SelectorRecord) -> dict[str, o
     return merged
 
 
+def _catalog_manifests(
+    manifest_port: RunManifestPort, lookup_run_id: str | None
+) -> tuple[RunManifest, ...]:
+    if lookup_run_id is None:
+        return manifest_port.list_all()
+    try:
+        run_id = RunID(UUID(lookup_run_id))
+    except ValueError:
+        return ()
+    if str(run_id) != lookup_run_id:
+        return ()
+    get_by_run_id = getattr(manifest_port, "get_by_run_id", None)
+    if not callable(get_by_run_id):
+        # Older read-only catalogs may expose only enumeration.
+        return tuple(
+            manifest
+            for manifest in manifest_port.list_all()
+            if manifest.run_id == run_id
+        )
+    manifest = manifest_port.get_by_run_id(run_id)
+    return (manifest,) if manifest is not None and manifest.run_id == run_id else ()
+
+
 def _merge_catalog_rows(
     rows: dict[tuple[str, str], dict[str, object]],
     *,
@@ -136,10 +162,11 @@ def _merge_catalog_rows(
     ledger_port: RunLedgerLookup | None,
     pipelines: tuple[str, ...],
     run_types: tuple[str, ...],
+    lookup_run_id: str | None,
 ) -> None:
     try:
         manifests = narrow_manifest_catalog(
-            manifest_port.list_all(),
+            _catalog_manifests(manifest_port, lookup_run_id),
             selected_pipelines=pipelines,
             selected_workflows=(),
             selected_run_types=run_types,
@@ -188,13 +215,15 @@ def list_recent_pipeline_runs(
     store: RunReportStorePort | None = None,
     resolver: EvidenceLocationResolver | None = None,
 ) -> dict[str, object]:
-    """Filter and rank all identities before taking one global bounded page.
+    """Look up one run or rank recent identities before taking a bounded page.
 
     Retention/CLI listing keeps its existing mtime ordering. Report previews
     remain the source for orphan reports; the catalog adds unfinished runs.
     """
+    lookup_run_id = (lookup_run_id or "").strip()
     payload: dict[str, object] = list_pipeline_run_report_payloads(
         pipeline_name=pipeline,
+        lookup_run_id=lookup_run_id or None,
         limit=None,
         root=root,
         selected_run_id=selected_run_id,
@@ -225,8 +254,8 @@ def list_recent_pipeline_runs(
         ledger_port=ledger_port,
         pipelines=pipelines,
         run_types=run_types,
+        lookup_run_id=lookup_run_id or None,
     )
-    lookup_run_id = (lookup_run_id or "").strip()
     items = [
         row
         for row in rows.values()

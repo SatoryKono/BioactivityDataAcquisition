@@ -5,7 +5,7 @@ set -euo pipefail
 
 # Source the resolver functions
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../../../.." && pwd)"
 # shellcheck source=/dev/null
 source "${REPO_ROOT}/scripts/ai/mcp/support/uv_resolver.sh"
 
@@ -18,30 +18,37 @@ TESTS_FAILED=0
 test_passed() {
   local message="$1"
   echo "✓ ${message}"
-  ((TESTS_PASSED++))
-  ((TESTS_RUN++))
+  ((++TESTS_PASSED))
+  ((++TESTS_RUN))
   return 0
 }
 
 test_failed() {
   local message="$1"
   echo "✗ ${message}"
-  ((TESTS_FAILED++))
-  ((TESTS_RUN++))
+  ((++TESTS_FAILED))
+  ((++TESTS_RUN))
   return 0
 }
 
-# Mock functions for testing
-command() {
-  local cmd="$1"
-  if [[ "${cmd}" == "uvx" ]]; then
-    return 0
-  fi
-  return 1
-}
+# Mock availability checks for uv and uvx without running either tool.
+UVX_FIXTURE_PATH="/usr/bin/uvx"
+UVX_FIXTURE_ON_PATH=1
 
-dirname() {
-  echo "/usr/bin"
+command() {
+  if [[ $# -eq 2 && $1 == "-v" ]]; then
+    case "$2" in
+      uvx)
+        if [[ "$UVX_FIXTURE_ON_PATH" == "1" ]]; then
+          printf '%s\n' "$UVX_FIXTURE_PATH"
+          return 0
+        fi
+        return 1
+        ;;
+      uv) return 1 ;;
+    esac
+  fi
+  builtin command "$@"
 }
 
 # Test: bioetl_enable_uvx_network_bypass is opt-in
@@ -74,8 +81,9 @@ test_network_bypass_with_opt_in() {
 
 # Test: bioetl_resolve_uvx_bin returns uvx when on PATH
 test_resolve_uvx_on_path() {
+  local result
   result=$(bioetl_resolve_uvx_bin)
-  if [[ "${result}" == "/usr/bin/uvx" ]]; then
+  if [[ "$result" == "$UVX_FIXTURE_PATH" ]]; then
     test_passed "resolve_uvx_on_path: returns uvx when on PATH"
   else
     test_failed "resolve_uvx_on_path: should return uvx when on PATH"
@@ -84,10 +92,12 @@ test_resolve_uvx_on_path() {
 
 # Test: bioetl_resolve_uvx_bin handles unset HOME
 test_resolve_uvx_unset_home() {
-  unset HOME
-  # This should not fail with set -u
-  result=$(bioetl_resolve_uvx_bin 2>&1 || true)
-  if [[ "${result}" == "uvx" ]]; then
+  local result resolver_status=0
+  result=$(
+    unset HOME LOCALAPPDATA
+    UVX_FIXTURE_ON_PATH=0 bioetl_resolve_uvx_bin
+  ) || resolver_status=$?
+  if [[ "$resolver_status" -eq 1 && "$result" == "uvx" ]]; then
     test_passed "resolve_uvx_unset_home: handles unset HOME gracefully"
   else
     test_failed "resolve_uvx_unset_home: should handle unset HOME gracefully"
@@ -96,15 +106,14 @@ test_resolve_uvx_unset_home() {
 
 # Test: bioetl_resolve_uvx_bin uses HOME:- for safety
 test_resolve_uvx_home_default() {
-  export HOME="/home/test"
-  result=$(bioetl_resolve_uvx_bin 2>&1 || true)
-  # Should not error even if paths don't exist
-  if [[ -n "${result}" ]]; then
+  local result resolver_status=0
+  result=$(UVX_FIXTURE_ON_PATH=0 bioetl_resolve_uvx_bin) || resolver_status=$?
+  if [[ "$resolver_status" -eq 0 && -x "$result" ]] ||
+     [[ "$resolver_status" -eq 1 && "$result" == "uvx" ]]; then
     test_passed "resolve_uvx_home_default: uses HOME:- safely"
   else
     test_failed "resolve_uvx_home_default: should use HOME:- safely"
   fi
-  unset HOME
 }
 
 # Run tests

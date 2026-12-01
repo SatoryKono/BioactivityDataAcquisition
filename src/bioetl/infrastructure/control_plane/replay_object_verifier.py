@@ -3,16 +3,168 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote
 
-from bioetl.domain.control_plane import RunManifest
+from bioetl.domain.control_plane import RunManifest, RunSourceRef
+from bioetl.domain.control_plane.run_evidence_location import (
+    EvidenceLocationInvalidError,
+)
 from bioetl.domain.normalization.json import stable_json_hash
+from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
+    assert_path_within_trusted_base,
+)
 from bioetl.infrastructure.control_plane.file_effective_config_artifact_store import (
     FileEffectiveConfigArtifactStore,
 )
 from bioetl.infrastructure.storage.atomic import atomic_write_bytes
+
+_PROFILE_REFERENCE = re.compile(
+    r"configs/reference/iuphar/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?/profile\.json"
+)
+_LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
+_INVALID_WINDOWS_SEGMENT = re.compile(r'[/\\:<>"|?*\x00-\x1f]')
+
+
+def portable_iuphar_references(
+    configured_profile: str | None,
+    profile_uri: str,
+    snapshot_uri: str,
+    *,
+    configs_root: Path,
+) -> tuple[str, str]:
+    """Keep a repository-relative reference only for the loaded release pair."""
+    original = (profile_uri, snapshot_uri)
+    if (
+        configured_profile is None
+        or _PROFILE_REFERENCE.fullmatch(configured_profile) is None
+    ):
+        return original
+    reference = PurePosixPath(configured_profile)
+    local_profile = configs_root.joinpath(*reference.parts[1:])
+    if original != (
+        local_profile.as_uri(),
+        local_profile.with_name("snapshot.json").as_uri(),
+    ):
+        return original
+    return reference.as_posix(), reference.with_name("snapshot.json").as_posix()
+
+
+def iuphar_profile_pin(manifest: RunManifest) -> tuple[PurePosixPath, str] | None:
+    """Accept the exact profile and raw digest from the saved target config."""
+    if getattr(manifest, "pipeline_name", None) != "chembl_target":
+        return None
+    classification = manifest.resolved_config.get("target_classification")
+    if not isinstance(classification, dict):
+        return None
+    path = classification.get("snapshot_manifest")
+    digest = classification.get("snapshot_manifest_sha256")
+    if not isinstance(path, str) or _PROFILE_REFERENCE.fullmatch(path) is None:
+        return None
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        return None
+    return PurePosixPath(path), digest
+
+
+def _matches_reference(uri: str | None, reference: PurePosixPath, path: Path) -> bool:
+    if uri is None:
+        return False
+    if uri in {reference.as_posix(), path.as_uri()}:
+        return True
+    legacy = _LEGACY_WINDOWS_FILE.fullmatch(uri)
+    if legacy is None:
+        return False
+    try:
+        # Decode segments separately so an encoded separator cannot add a component.
+        parts = tuple(
+            unquote(part, errors="strict") for part in legacy["path"].split("/")
+        )
+    except UnicodeDecodeError:
+        return False
+    if any(
+        part in {"", ".", ".."} or _INVALID_WINDOWS_SEGMENT.search(part)
+        for part in parts
+    ):
+        return False
+    return len(parts) > len(reference.parts) and (
+        tuple(part.casefold() for part in parts[-len(reference.parts) :])
+        == tuple(part.casefold() for part in reference.parts)
+    )
+
+
+def _checked_document(
+    path: Path, digest: str
+) -> tuple[bool | None, dict[str, object] | None]:
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        return None, None
+    if hashlib.sha256(raw).hexdigest() != digest:
+        return False, None
+    try:
+        document = json.loads(raw)
+    except (UnicodeError, ValueError):
+        return None, None
+    return (True, document) if isinstance(document, dict) else (None, None)
+
+
+def verify_iuphar_source(
+    source: RunSourceRef,
+    pin: tuple[PurePosixPath, str],
+    *,
+    configs_root: Path,
+) -> bool | None:
+    """Verify only the profile and snapshot pair emitted by the IUPHAR producer."""
+    if len(source.input_snapshots) != 2:
+        return None
+    profile_ref, snapshot_ref = sorted(
+        source.input_snapshots,
+        key=lambda ref: not ref.snapshot_id.startswith("profile:"),
+    )
+    profile_reference, profile_digest = pin
+    if (
+        profile_ref.snapshot_id != f"profile:{profile_digest}"
+        or profile_ref.content_hash != profile_digest
+    ):
+        return None
+
+    snapshot_reference = profile_reference.with_name("snapshot.json")
+    profile_path = configs_root.joinpath(*profile_reference.parts[1:])
+    snapshot_path = configs_root.joinpath(*snapshot_reference.parts[1:])
+    try:
+        profile_path = assert_path_within_trusted_base(
+            profile_path, trusted_base=configs_root, field_name="IUPHAR profile"
+        )
+        snapshot_path = assert_path_within_trusted_base(
+            snapshot_path, trusted_base=configs_root, field_name="IUPHAR snapshot"
+        )
+    except EvidenceLocationInvalidError:
+        return None
+    if not (
+        _matches_reference(profile_ref.immutable_uri, profile_reference, profile_path)
+        and _matches_reference(
+            snapshot_ref.immutable_uri, snapshot_reference, snapshot_path
+        )
+    ):
+        return None
+
+    verdict, profile = _checked_document(profile_path, profile_digest)
+    if profile is None:
+        return verdict
+    if profile.get("artifact") != "bioetl_iuphar_profile" or profile.get(
+        "snapshot"
+    ) != {"path": "snapshot.json", "sha256": snapshot_ref.content_hash}:
+        return None
+    verdict, snapshot = _checked_document(snapshot_path, snapshot_ref.content_hash)
+    if snapshot is None:
+        return verdict
+    return (
+        snapshot.get("artifact") == "bioetl_iuphar_snapshot"
+        and snapshot.get("snapshot_id") == snapshot_ref.snapshot_id
+    )
 
 
 def _digest(value: str | None) -> str | None:
@@ -43,6 +195,7 @@ class ReplayObjectVerifier:
     # Optional evidence-location trust anchor; when set, absolute/file URI
     # snapshot paths must resolve under this base (RF-003/RF-004).
     trusted_base: Path | None = None
+    iuphar_configs_root: Path | None = None
 
     def verify(self, manifest: RunManifest) -> dict[str, bool]:
         """Return current object checks; never trust historical boolean flags."""
@@ -168,7 +321,20 @@ class ReplayObjectVerifier:
 
     def _snapshots(self, manifest: RunManifest) -> bool | None:
         results: list[bool | None] = []
+        configs_root = self.iuphar_configs_root
+        pin = iuphar_profile_pin(manifest) if configs_root is not None else None
         for source in manifest.source_refs:
+            if (
+                configs_root is not None
+                and pin is not None
+                and (source.provider, source.entity)
+                == ("iuphar", "target_classification")
+                and getattr(source, "pipeline_name", None) == "chembl_target"
+            ):
+                results.append(
+                    verify_iuphar_source(source, pin, configs_root=configs_root)
+                )
+                continue
             for snapshot in source.input_snapshots:
                 path = self._snapshot_path(
                     snapshot.immutable_uri or "",

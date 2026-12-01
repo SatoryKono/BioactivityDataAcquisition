@@ -77,9 +77,9 @@ Ordinary links use #93C5FD and ordinary values #E5E7EB.
 
 ## Generation and verification
 
-`python -m scripts.ops.observability.grafana._run_explorer_columns` applies only
-this presentation contract; `--check` detects drift. The full navigation generator
-also invokes this contract last, after older layout migrations.
+The navigation generator applies this presentation contract after older layout
+migrations. Check both dashboard profiles with
+`python -m pytest tests/integration/test_run_explorer_columns.py`.
 
 Run the recent-run API tests, presentation tests, dashboard operator-readability,
 first-window no-scroll and selection-action tests. Verify twenty populated rows,

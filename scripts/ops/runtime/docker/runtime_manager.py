@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -2591,11 +2592,19 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--tail", type=int, default=100)
     parser.add_argument("--confirm-destructive", default="")
     parser.add_argument(
+        "--existing-only",
+        action="store_true",
+        help="Start or recover required services by verified existing container ID.",
+    )
+    parser.add_argument(
         "--allow-transient-origin",
         action="store_true",
         help="Allow start/recover of main from /tmp/bioetl-issues* worktrees.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.existing_only and args.action not in {"start", "recover"}:
+        parser.error("--existing-only requires start or recover")
+    return args
 
 
 _STATUS_ORIGIN_CODES = frozenset(
@@ -2840,6 +2849,266 @@ def _recover_renderer_action(
     return 0 if report.ok else 1
 
 
+_FULL_CONTAINER_ID = re.compile(r"[0-9a-f]{64}")
+_DOCKER_CONTEXT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+_COMPOSE_LABEL = "com.docker.compose."
+_COMPOSE_IDENTITY_FIELDS = (
+    "project",
+    "service",
+    "oneoff",
+    "project.working_dir",
+    "project.config_files",
+)
+_COMPOSE_IDENTITY_FORMAT = ",".join(
+    f'"{_COMPOSE_LABEL}{field}":'
+    f'{{{{json (index .Config.Labels "{_COMPOSE_LABEL}{field}")}}}}'
+    for field in _COMPOSE_IDENTITY_FIELDS
+)
+_EXISTING_INSPECT_FORMAT = (
+    '{"id":{{json .Id}},"labels":{' + _COMPOSE_IDENTITY_FORMAT + "},"
+    '"state":{"Status":{{json .State.Status}},"OOMKilled":{{json .State.OOMKilled}},'
+    '"Health":{"Status":{{if .State.Health}}{{json .State.Health.Status}}'
+    '{{else}}"none"{{end}}}},"restart_count":{{.RestartCount}},'
+    '"image":{{json .Config.Image}}}'
+)
+
+
+class _ExistingOnlyBlocked(RuntimeError):
+    """An existing container operation cannot safely proceed."""
+
+
+@dataclass(frozen=True, slots=True)
+class _ExistingDocker:
+    context: str
+    runner: Runner
+    deadline: float
+    clock: Clock
+
+    def run(self, *args: str) -> CommandResult:
+        timeout = _remaining_timeout(self.deadline, self.clock)
+        if timeout <= 0:
+            raise _ExistingOnlyBlocked("Existing container operation timed out")
+        return self.runner(["docker", "--context", self.context, *args], ROOT, timeout)
+
+
+def _compose_origin_matches(labels: Mapping[str, Any], spec: StackSpec) -> bool:
+    actual_files = str(labels.get(f"{_COMPOSE_LABEL}project.config_files") or "").split(
+        ","
+    )
+    working_dir = str(labels.get(f"{_COMPOSE_LABEL}project.working_dir") or "")
+    expected_files = [spec.compose_file]
+    if spec.compose_overlay is not None:
+        expected_files.append(spec.compose_overlay)
+
+    def normalize(path: str | Path) -> str:
+        return runtime_preflight.normalise_host_path(path, root=ROOT)
+
+    actual_paths = [working_dir, *actual_files]
+    if any(
+        not re.match(r"^(?:/|[A-Za-z]:[/\\]|\\\\)", p.strip()) for p in actual_paths
+    ):
+        return False
+    return normalize(working_dir) == normalize(spec.compose_file.parent) and [
+        normalize(path) for path in actual_files
+    ] == [normalize(path) for path in expected_files]
+
+
+def _inspect_existing_container(
+    docker: _ExistingDocker, spec: StackSpec, container_id: str
+) -> ServiceSnapshot | None:
+    result = docker.run(
+        "container", "inspect", "--format", _EXISTING_INSPECT_FORMAT, container_id
+    )
+    if result.returncode != 0:
+        raise _ExistingOnlyBlocked(f"Cannot inspect existing container {container_id}")
+    try:
+        item = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise _ExistingOnlyBlocked(f"Invalid inspection for {container_id}") from exc
+    if not isinstance(item, dict) or item.get("id") != container_id:
+        raise _ExistingOnlyBlocked(f"Container ID mismatch for {container_id}")
+    labels = item.get("labels")
+    if (
+        not isinstance(labels, dict)
+        or labels.get(f"{_COMPOSE_LABEL}project") != spec.project
+    ):
+        raise _ExistingOnlyBlocked(f"Compose project mismatch for {container_id}")
+    service = labels.get(f"{_COMPOSE_LABEL}service")
+    one_off = str(labels.get(f"{_COMPOSE_LABEL}oneoff") or "").lower()
+    if service not in spec.required_services or one_off == "true":
+        return None
+    if one_off != "false" or not _compose_origin_matches(labels, spec):
+        raise _ExistingOnlyBlocked(f"Compose origin mismatch for {service}")
+    state = item.get("state")
+    restart_count = item.get("restart_count")
+    image = item.get("image")
+    if not isinstance(state, dict) or type(restart_count) is not int or not image:
+        raise _ExistingOnlyBlocked(f"Incomplete inspection for {service}")
+    health = state.get("Health") or {}
+    return ServiceSnapshot(
+        service=service,
+        container_id=container_id,
+        state=str(state.get("Status") or "unknown"),
+        health=str(health.get("Status") or "none"),
+        restart_count=restart_count,
+        oom_killed=state.get("OOMKilled") is True,
+        image=str(image),
+    )
+
+
+def _existing_required_containers(
+    docker: _ExistingDocker, spec: StackSpec
+) -> dict[str, ServiceSnapshot]:
+    result = docker.run(
+        "container",
+        "ls",
+        "--all",
+        "--no-trunc",
+        "--filter",
+        f"label={_COMPOSE_LABEL}project={spec.project}",
+        "--format",
+        "{{.ID}}",
+    )
+    if result.returncode != 0:
+        raise _ExistingOnlyBlocked("Cannot list existing Compose project containers")
+    snapshots: dict[str, ServiceSnapshot] = {}
+    for container_id in result.stdout.split():
+        if not _FULL_CONTAINER_ID.fullmatch(container_id):
+            raise _ExistingOnlyBlocked("Docker did not return full container IDs")
+        snapshot = _inspect_existing_container(docker, spec, container_id)
+        if snapshot is None:
+            continue
+        if snapshot.service in snapshots:
+            raise _ExistingOnlyBlocked(f"Multiple containers for {snapshot.service}")
+        snapshots[snapshot.service] = snapshot
+    missing = [
+        service for service in spec.required_services if service not in snapshots
+    ]
+    if missing:
+        raise _ExistingOnlyBlocked(f"Missing required containers: {', '.join(missing)}")
+    return snapshots
+
+
+def _existing_container_actions(
+    spec: StackSpec, snapshots: Mapping[str, ServiceSnapshot], *, recover: bool
+) -> list[tuple[str, ServiceSnapshot]]:
+    actions = []
+    for service in spec.required_services:
+        snapshot = snapshots[service]
+        if not _image_matches_expected(snapshot, spec.expected_images.get(service)):
+            raise _ExistingOnlyBlocked(f"Image identity mismatch for {service}")
+        if snapshot.state in {"created", "exited"}:
+            actions.append(("start", snapshot))
+        elif snapshot.state != "running":
+            raise _ExistingOnlyBlocked(f"Service {service} is {snapshot.state}")
+        elif recover and snapshot.health == "unhealthy":
+            actions.append(("restart", snapshot))
+    return actions
+
+
+def _wait_for_existing_containers(
+    docker: _ExistingDocker,
+    spec: StackSpec,
+    initial: Mapping[str, ServiceSnapshot],
+    *,
+    poll_interval: float,
+    stabilization_seconds: float,
+) -> list[ServiceSnapshot]:
+    baseline = {
+        service: snapshot.restart_count for service, snapshot in initial.items()
+    }
+    stable_since: float | None = None
+    while True:
+        snapshots = []
+        for service, previous in initial.items():
+            snapshot = _inspect_existing_container(docker, spec, previous.container_id)
+            if snapshot is None or snapshot.service != service:
+                raise _ExistingOnlyBlocked(f"Container identity changed for {service}")
+            snapshots.append(snapshot)
+        findings = readiness_findings(spec, snapshots, baseline)
+        now = docker.clock()
+        if findings:
+            stable_since = None
+        else:
+            stable_since = now if stable_since is None else stable_since
+            if now - stable_since >= stabilization_seconds and now < docker.deadline:
+                return snapshots
+        remaining = docker.deadline - now
+        if remaining <= 0:
+            raise _ExistingOnlyBlocked(
+                f"Existing containers did not stabilize: {primary_cause(findings)}"
+            )
+        pause = poll_interval
+        if stable_since is not None:
+            pause = min(pause, stabilization_seconds - (now - stable_since))
+        time.sleep(min(pause, remaining))
+
+
+def _existing_only_action(
+    args: argparse.Namespace, *, spec: StackSpec, report_dir: Path, runner: Runner
+) -> int:
+    report: dict[str, Any] = {
+        "action": args.action,
+        "stack": spec.name,
+        "project": spec.project,
+        "mode": "existing-only",
+        "ok": False,
+        "operations": [],
+    }
+    try:
+        if not math.isfinite(args.timeout) or args.timeout <= 0:
+            raise _ExistingOnlyBlocked(
+                "Existing-only requires a finite positive timeout"
+            )
+        if os.environ.get("DOCKER_HOST"):
+            raise _ExistingOnlyBlocked(
+                "Existing-only requires a named Docker context without DOCKER_HOST"
+            )
+        deadline = time.monotonic() + args.timeout
+        selected = runner(["docker", "context", "show"], ROOT, args.timeout)
+        context = selected.stdout.strip()
+        if selected.returncode != 0 or not _DOCKER_CONTEXT_NAME.fullmatch(context):
+            raise _ExistingOnlyBlocked("Cannot verify active Docker context")
+        report["context"] = context
+        docker = _ExistingDocker(context, runner, deadline, time.monotonic)
+        initial = _existing_required_containers(docker, spec)
+        report["verified_container_ids"] = {
+            service: snapshot.container_id for service, snapshot in initial.items()
+        }
+        actions = _existing_container_actions(
+            spec, initial, recover=args.action == "recover"
+        )
+        for operation, snapshot in actions:
+            report["operations"].append(
+                {
+                    "action": operation,
+                    "service": snapshot.service,
+                    "container_id": snapshot.container_id,
+                }
+            )
+            if (
+                docker.run("container", operation, snapshot.container_id).returncode
+                != 0
+            ):
+                raise _ExistingOnlyBlocked(
+                    f"Docker {operation} failed for {snapshot.service}"
+                )
+        snapshots = _wait_for_existing_containers(
+            docker,
+            spec,
+            initial,
+            poll_interval=max(0.1, args.poll_interval),
+            stabilization_seconds=max(0.0, args.stabilization_seconds),
+        )
+        report.update(ok=True, services=[asdict(snapshot) for snapshot in snapshots])
+    except _ExistingOnlyBlocked as exc:
+        report["error"] = str(exc)
+    path = report_dir / f"docker-runtime-{spec.name}-existing-only.json"
+    write_report(path, report)
+    print(json.dumps(_redact({**report, "report": str(path)}), sort_keys=True))
+    return 0 if report["ok"] else 1
+
+
 def _start_or_recover_action(
     args: argparse.Namespace,
     *,
@@ -2857,6 +3126,10 @@ def _start_or_recover_action(
         if blocked is not None:
             print(json.dumps(blocked, sort_keys=True))
             return 2
+    if getattr(args, "existing_only", False):
+        return _existing_only_action(
+            args, spec=spec, report_dir=report_dir, runner=runner
+        )
     _materialize_report_source_identity(spec=spec, contract_path=contract_path)
     result = start_or_recover(
         spec,
@@ -3045,7 +3318,12 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner = _run) -> int:
     report_dir = args.report_dir.resolve()
     try:
         spec = resolve_stack(contract_path, args.stack)
-        with _dashboard_runtime_environment(contract_path):
+        environment = (
+            nullcontext()
+            if args.existing_only
+            else _dashboard_runtime_environment(contract_path)
+        )
+        with environment:
             return _dispatch_action(
                 args,
                 spec=spec,
