@@ -241,7 +241,15 @@ def build_target_classification_scalar_model(
         family_id = frame["iuphar_family_id"].notna()
         type_name = frame["iuphar_type_name"].notna()
         type_index = frame["iuphar_type_index"].notna()
-        return (family == family_id) & (type_name == type_index)
+        match = frame["iuphar_match_status"]
+        identity = frame["iuphar_target_id"].notna()
+        annotation = frame["iuphar_annotation_status"].notna()
+        return (
+            (family == family_id)
+            & (type_name == type_index)
+            & match.eq("matched").fillna(False).eq(identity)
+            & (~annotation | (match.eq("matched") & identity))
+        ).fillna(False)
 
     fields = (
         "iuphar_family_name",
