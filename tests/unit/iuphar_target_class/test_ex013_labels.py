@@ -1,0 +1,80 @@
+"""Integrity checks for the EX-013 draft source-only corpus, not qualification."""
+
+import hashlib
+import importlib.util
+import json
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+DIRECTORY = ROOT / "configs/reference/iuphar/extended-v1"
+spec = importlib.util.spec_from_file_location(
+    "ex013_labels_build", DIRECTORY / "ex013-labels-build.py"
+)
+builder = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(builder)
+
+
+def test_exact_reconstruction_and_provenance():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    artifact = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )
+    assert artifact == builder.build(raw)
+    assert artifact["status"] == "DRAFT_UNREVIEWED"
+    assert artifact["labels"]
+    lines = raw.splitlines(keepends=True)
+    for row in artifact["labels"]:
+        assert (
+            hashlib.sha256(
+                b"".join(lines[row["line_start"] - 1 : row["line_end"]])
+            ).hexdigest()
+            == row["record_sha256"]
+        )
+
+
+def test_rejects_altered_source():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    with pytest.raises(ValueError, match="unexpected raw source bytes"):
+        builder.build(raw + b" ")
+
+
+def test_no_cross_species_fields_or_duplicate_channel_inputs():
+    artifact = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )
+    seen = set()
+    for row in artifact["labels"]:
+        taxon, gene, prefix = builder.SPECIES[row["species"]]
+        assert row["taxon_id"] == taxon
+        assert row["input_field"] in {
+            gene + " id",
+            prefix + " Ensembl Gene",
+            prefix + " Entrez Gene",
+            prefix + " SwissProt",
+        }
+        key = row["species"], row["method_candidate"], row["input_value"]
+        assert key not in seen
+        seen.add(key)
+
+
+def test_report_counts_match_candidates():
+    rows = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )["labels"]
+    counts = json.loads(
+        (DIRECTORY / "ex013-labels-counts.json").read_text(encoding="utf-8")
+    )
+    assert counts["total"] == len(rows)
+    assert counts["distinct_target_ids"] == len({row["target_id"] for row in rows})
+    for name, field in [
+        ("by_method", "method_candidate"),
+        ("by_species", "species"),
+        ("by_raw_type", "source_type"),
+    ]:
+        assert counts[name] == dict(Counter(row[field] for row in rows))
+    assert {
+        (x["family_id"], x["family_name"]): x["count"] for x in counts["by_family"]
+    } == Counter((row["family_id"], row["family_name"]) for row in rows)

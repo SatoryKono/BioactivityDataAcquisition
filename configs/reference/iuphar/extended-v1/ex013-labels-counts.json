@@ -1,0 +1,3579 @@
+{
+  "note": "Counts are candidate rows, not independent support. Family counts group by raw id and name.",
+  "total": 34611,
+  "distinct_target_ids": 3156,
+  "by_method": {
+    "ensembl_gene": 8990,
+    "entrez_gene": 8797,
+    "gene_id": 9050,
+    "uniprot_xref": 7774
+  },
+  "by_species": {
+    "human": 12519,
+    "mouse": 11635,
+    "rat": 10457
+  },
+  "by_raw_type": {
+    "catalytic_receptor": 2789,
+    "enzyme": 14783,
+    "gpcr": 4321,
+    "lgic": 924,
+    "nhr": 573,
+    "other_ic": 626,
+    "other_protein": 2833,
+    "transporter": 6090,
+    "vgic": 1672
+  },
+  "by_family": [
+    {
+      "family_id": "1",
+      "family_name": "5-Hydroxytryptamine receptors",
+      "count": 147
+    },
+    {
+      "family_id": "10",
+      "family_name": "Bradykinin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "100",
+      "family_name": "5A. Fushi tarazu F1-like receptors",
+      "count": 24
+    },
+    {
+      "family_id": "1000",
+      "family_name": "CD33-related SIGLECs",
+      "count": 37
+    },
+    {
+      "family_id": "1001",
+      "family_name": "Nuclear export proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1003",
+      "family_name": "Transglutaminases",
+      "count": 11
+    },
+    {
+      "family_id": "1004",
+      "family_name": "Itaconate biosynthesis",
+      "count": 11
+    },
+    {
+      "family_id": "1005",
+      "family_name": "SLC53 Phosphate carriers",
+      "count": 11
+    },
+    {
+      "family_id": "1006",
+      "family_name": "SLC54 Mitochondrial pyruvate carriers",
+      "count": 31
+    },
+    {
+      "family_id": "1007",
+      "family_name": "SLC55 Mitochondrial cation/proton exchangers",
+      "count": 35
+    },
+    {
+      "family_id": "1008",
+      "family_name": "SLC56 Sideroflexins",
+      "count": 46
+    },
+    {
+      "family_id": "1009",
+      "family_name": "SLC57 NiPA-like magnesium transporter family",
+      "count": 65
+    },
+    {
+      "family_id": "101",
+      "family_name": "6A. Germ cell nuclear factor receptors",
+      "count": 12
+    },
+    {
+      "family_id": "1010",
+      "family_name": "SLC58 MagT-like magnesium transporter family",
+      "count": 22
+    },
+    {
+      "family_id": "1011",
+      "family_name": "SLC59 Sodium-dependent lysophosphatidylcholine symporter family",
+      "count": 21
+    },
+    {
+      "family_id": "1012",
+      "family_name": "SLC60 Glucose transporters",
+      "count": 22
+    },
+    {
+      "family_id": "1013",
+      "family_name": "SLC61 Molybdate transporter family",
+      "count": 11
+    },
+    {
+      "family_id": "1014",
+      "family_name": "SLC62 Pyrophosphate transporters",
+      "count": 12
+    },
+    {
+      "family_id": "1015",
+      "family_name": "SLC63 Sphingosine phosphate transporters",
+      "count": 34
+    },
+    {
+      "family_id": "1016",
+      "family_name": "SLC64 Golgi Ca<sup>2+</sup>/H<sup>+</sup> exchangers",
+      "count": 12
+    },
+    {
+      "family_id": "1017",
+      "family_name": "SLC65 NPC-type cholesterol transporters",
+      "count": 23
+    },
+    {
+      "family_id": "1018",
+      "family_name": "Paraoxonase (PON) family",
+      "count": 36
+    },
+    {
+      "family_id": "1019",
+      "family_name": "Basic leucine zipper domain TFs",
+      "count": 12
+    },
+    {
+      "family_id": "102",
+      "family_name": "0B. DAX-like receptors",
+      "count": 24
+    },
+    {
+      "family_id": "1020",
+      "family_name": "DNA glycosylases",
+      "count": 12
+    },
+    {
+      "family_id": "1021",
+      "family_name": "Abscisic acid receptor complex",
+      "count": 23
+    },
+    {
+      "family_id": "1023",
+      "family_name": "E3 ubiquitin ligase components",
+      "count": 136
+    },
+    {
+      "family_id": "1025",
+      "family_name": "Rho GEFs",
+      "count": 23
+    },
+    {
+      "family_id": "1026",
+      "family_name": "Glycine recycling",
+      "count": 12
+    },
+    {
+      "family_id": "1027",
+      "family_name": "Methionine turnover",
+      "count": 24
+    },
+    {
+      "family_id": "1028",
+      "family_name": "Cytolytic pore-forming proteins",
+      "count": 4
+    },
+    {
+      "family_id": "1029",
+      "family_name": "Nucleotide turnover",
+      "count": 35
+    },
+    {
+      "family_id": "1031",
+      "family_name": "Glutathione transferases",
+      "count": 11
+    },
+    {
+      "family_id": "1036",
+      "family_name": "Acyl-CoA synthetases",
+      "count": 4
+    },
+    {
+      "family_id": "1038",
+      "family_name": "Mitofusin proteins",
+      "count": 10
+    },
+    {
+      "family_id": "104",
+      "family_name": "Lanosterol biosynthesis pathway",
+      "count": 179
+    },
+    {
+      "family_id": "1040",
+      "family_name": "Pyrimidine salvage",
+      "count": 4
+    },
+    {
+      "family_id": "1041",
+      "family_name": "Metal-dependent protein phosphatase (PPM) family",
+      "count": 4
+    },
+    {
+      "family_id": "1042",
+      "family_name": "Membrane bound O-acyltransferases",
+      "count": 11
+    },
+    {
+      "family_id": "1043",
+      "family_name": "Hypoxia-inducible factors",
+      "count": 12
+    },
+    {
+      "family_id": "1045",
+      "family_name": "P2B P-type ATPases: Ca<sup>2+</sup>-ATPases",
+      "count": 68
+    },
+    {
+      "family_id": "1046",
+      "family_name": "P5 P-type ATPases: Mn<sup>2+</sup>-ATPases",
+      "count": 53
+    },
+    {
+      "family_id": "1048",
+      "family_name": "SLC66 Lysosomal amino acid transporters",
+      "count": 56
+    },
+    {
+      "family_id": "1049",
+      "family_name": "Cyclic GMP-AMP turnover",
+      "count": 23
+    },
+    {
+      "family_id": "106",
+      "family_name": "Adiponectin receptors",
+      "count": 16
+    },
+    {
+      "family_id": "1062",
+      "family_name": "CYP2 family: physiological enzymes subset",
+      "count": 44
+    },
+    {
+      "family_id": "1066",
+      "family_name": "Human endogenous retrovirus (HERV) proteins",
+      "count": 4
+    },
+    {
+      "family_id": "1067",
+      "family_name": "Acylated lysine reader proteins",
+      "count": 10
+    },
+    {
+      "family_id": "1068",
+      "family_name": "Aldehyde oxidase",
+      "count": 11
+    },
+    {
+      "family_id": "1069",
+      "family_name": "Complement system regulators",
+      "count": 12
+    },
+    {
+      "family_id": "1070",
+      "family_name": "Phosphodiesterases (other)",
+      "count": 12
+    },
+    {
+      "family_id": "1071",
+      "family_name": "C65: Otubains",
+      "count": 12
+    },
+    {
+      "family_id": "1073",
+      "family_name": "Autophagy receptors",
+      "count": 11
+    },
+    {
+      "family_id": "1077",
+      "family_name": "Dual specificity phosphatases",
+      "count": 11
+    },
+    {
+      "family_id": "1078",
+      "family_name": "E2 ubiquitin-conjugating enzymes",
+      "count": 23
+    },
+    {
+      "family_id": "1079",
+      "family_name": "DNA polymerases",
+      "count": 34
+    },
+    {
+      "family_id": "1080",
+      "family_name": "Sugar kinases",
+      "count": 11
+    },
+    {
+      "family_id": "1081",
+      "family_name": "&beta;-catenin destruction complex proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1082",
+      "family_name": "Phospholipid scramblases (PLSCR)",
+      "count": 12
+    },
+    {
+      "family_id": "1083",
+      "family_name": "Selenoenzymes",
+      "count": 12
+    },
+    {
+      "family_id": "1085",
+      "family_name": "TEAD (transcriptional enhanced associate domain) transcription factors",
+      "count": 43
+    },
+    {
+      "family_id": "1086",
+      "family_name": "Citrate metabolism",
+      "count": 24
+    },
+    {
+      "family_id": "1087",
+      "family_name": "Scavenger receptors",
+      "count": 10
+    },
+    {
+      "family_id": "1088",
+      "family_name": "Lipid transfer/lipopolysaccharide binding proteins",
+      "count": 4
+    },
+    {
+      "family_id": "1089",
+      "family_name": "Carnitine palmitoyltransferases",
+      "count": 48
+    },
+    {
+      "family_id": "1090",
+      "family_name": "Diacylglycerol kinases",
+      "count": 18
+    },
+    {
+      "family_id": "1091",
+      "family_name": "RecQ helicases",
+      "count": 16
+    },
+    {
+      "family_id": "1092",
+      "family_name": "Protein phosphatase catalytic subunits",
+      "count": 24
+    },
+    {
+      "family_id": "1094",
+      "family_name": "SIGLECs (conserved)",
+      "count": 12
+    },
+    {
+      "family_id": "1096",
+      "family_name": "Mono-ADP-ribosylating PARPs",
+      "count": 45
+    },
+    {
+      "family_id": "1097",
+      "family_name": "Gasdermins (GSDM)",
+      "count": 10
+    },
+    {
+      "family_id": "1098",
+      "family_name": "High Mobility Group (HMG) proteins",
+      "count": 8
+    },
+    {
+      "family_id": "1099",
+      "family_name": "NF-kappa B TF proteins",
+      "count": 40
+    },
+    {
+      "family_id": "11",
+      "family_name": "Calcitonin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "1100",
+      "family_name": "Synuclein proteins",
+      "count": 26
+    },
+    {
+      "family_id": "1101",
+      "family_name": "N6-methyladenosine readers",
+      "count": 9
+    },
+    {
+      "family_id": "1102",
+      "family_name": "Zinc finger TFs",
+      "count": 20
+    },
+    {
+      "family_id": "1103",
+      "family_name": "Cholesterol biosynthesis pathway",
+      "count": 23
+    },
+    {
+      "family_id": "1104",
+      "family_name": "Sortilin family proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1105",
+      "family_name": "Thioredoxin (Trx) system proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1106",
+      "family_name": "T-box transcription factors",
+      "count": 11
+    },
+    {
+      "family_id": "1107",
+      "family_name": "N-myristoyltransferases",
+      "count": 23
+    },
+    {
+      "family_id": "1108",
+      "family_name": "GPR143",
+      "count": 11
+    },
+    {
+      "family_id": "1109",
+      "family_name": "COMMD proteins",
+      "count": 11
+    },
+    {
+      "family_id": "1111",
+      "family_name": "Class A Orphans with no pharmacology",
+      "count": 224
+    },
+    {
+      "family_id": "1112",
+      "family_name": "Class A Orphans with only surrogate ligands",
+      "count": 57
+    },
+    {
+      "family_id": "1113",
+      "family_name": "Class A Orphans with emerging pharmacology",
+      "count": 429
+    },
+    {
+      "family_id": "1114",
+      "family_name": "Mas1, BB<sub>3</sub>/Brs3, GPR17",
+      "count": 24
+    },
+    {
+      "family_id": "1115",
+      "family_name": "GPR42, GPR84",
+      "count": 11
+    },
+    {
+      "family_id": "1116",
+      "family_name": "LGR4, LGR5, LGR6",
+      "count": 34
+    },
+    {
+      "family_id": "1117",
+      "family_name": "TAAR2, TAAR3, TAAR4p, TAAR5, TAAR6, TAAR8, TAAR9",
+      "count": 83
+    },
+    {
+      "family_id": "1118",
+      "family_name": "SLC25 mitochondrial vitamin and co-factor carriers subfamily",
+      "count": 96
+    },
+    {
+      "family_id": "1119",
+      "family_name": "SLC25 mitochondrial iron transporters subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "1120",
+      "family_name": "Mitochondrial calcium uniporter (MCU) complex",
+      "count": 22
+    },
+    {
+      "family_id": "1121",
+      "family_name": "Basic helix-loop-helix (BHLH) TFs",
+      "count": 59
+    },
+    {
+      "family_id": "1123",
+      "family_name": "RNA-binding proteins (RBPs)",
+      "count": 23
+    },
+    {
+      "family_id": "1124",
+      "family_name": "Kinetochore proteins",
+      "count": 9
+    },
+    {
+      "family_id": "1125",
+      "family_name": "Gelsolin/villin cytoskeleton proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1126",
+      "family_name": "Macrophage migration inhibitory factor (MIF) family proteins",
+      "count": 12
+    },
+    {
+      "family_id": "1127",
+      "family_name": "Ataxin proteins",
+      "count": 4
+    },
+    {
+      "family_id": "1128",
+      "family_name": "CDK5 regulatory proteins",
+      "count": 23
+    },
+    {
+      "family_id": "1129",
+      "family_name": "Homeobox TFs",
+      "count": 9
+    },
+    {
+      "family_id": "113",
+      "family_name": "Other non-GPCR 7TM proteins",
+      "count": 47
+    },
+    {
+      "family_id": "1130",
+      "family_name": "Translational GTPases",
+      "count": 12
+    },
+    {
+      "family_id": "1131",
+      "family_name": "Cyclins (CCN)",
+      "count": 24
+    },
+    {
+      "family_id": "1133",
+      "family_name": "Myosin heavy chains, class II (MYH)",
+      "count": 12
+    },
+    {
+      "family_id": "1135",
+      "family_name": "Major cadherins",
+      "count": 12
+    },
+    {
+      "family_id": "114",
+      "family_name": "GPR18, GPR55 and GPR119",
+      "count": 36
+    },
+    {
+      "family_id": "116",
+      "family_name": "Taste 1 receptors",
+      "count": 32
+    },
+    {
+      "family_id": "117",
+      "family_name": "Taste 2 receptors",
+      "count": 100
+    },
+    {
+      "family_id": "118",
+      "family_name": "Acid-sensing (proton-gated) ion channels (ASICs)",
+      "count": 36
+    },
+    {
+      "family_id": "119",
+      "family_name": "Aquaporins",
+      "count": 136
+    },
+    {
+      "family_id": "12",
+      "family_name": "Calcium-sensing receptor",
+      "count": 12
+    },
+    {
+      "family_id": "121",
+      "family_name": "Connexins and Pannexins",
+      "count": 269
+    },
+    {
+      "family_id": "122",
+      "family_name": "Epithelial sodium channel (ENaC)",
+      "count": 40
+    },
+    {
+      "family_id": "123",
+      "family_name": "IP<sub>3</sub> receptors",
+      "count": 36
+    },
+    {
+      "family_id": "124",
+      "family_name": "Voltage-gated proton channel  (H<sub>v</sub>1)",
+      "count": 10
+    },
+    {
+      "family_id": "125",
+      "family_name": "Ryanodine receptors (RyR)",
+      "count": 35
+    },
+    {
+      "family_id": "126",
+      "family_name": "Sodium leak channel, non-selective  (NALCN)",
+      "count": 12
+    },
+    {
+      "family_id": "128",
+      "family_name": "ClC family",
+      "count": 107
+    },
+    {
+      "family_id": "129",
+      "family_name": "CFTR",
+      "count": 12
+    },
+    {
+      "family_id": "13",
+      "family_name": "Cannabinoid receptors",
+      "count": 24
+    },
+    {
+      "family_id": "130",
+      "family_name": "Calcium activated chloride channel (CaCC)",
+      "count": 11
+    },
+    {
+      "family_id": "135",
+      "family_name": "Lysophospholipid (S1P) receptors",
+      "count": 58
+    },
+    {
+      "family_id": "14",
+      "family_name": "Chemokine receptors",
+      "count": 279
+    },
+    {
+      "family_id": "15",
+      "family_name": "Cholecystokinin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "151",
+      "family_name": "ABCA subfamily",
+      "count": 126
+    },
+    {
+      "family_id": "152",
+      "family_name": "ABCB subfamily",
+      "count": 125
+    },
+    {
+      "family_id": "153",
+      "family_name": "ABCC subfamily",
+      "count": 120
+    },
+    {
+      "family_id": "154",
+      "family_name": "ABCD subfamily of peroxisomal ABC transporters",
+      "count": 35
+    },
+    {
+      "family_id": "155",
+      "family_name": "ABCG subfamily",
+      "count": 57
+    },
+    {
+      "family_id": "156",
+      "family_name": "F-type ATPase",
+      "count": 150
+    },
+    {
+      "family_id": "157",
+      "family_name": "V-type ATPase",
+      "count": 260
+    },
+    {
+      "family_id": "158",
+      "family_name": "Na<sup>+</sup>/K<sup>+</sup>-ATPases",
+      "count": 119
+    },
+    {
+      "family_id": "159",
+      "family_name": "P2A P-type ATPases: Ca<sup>2+</sup>-ATPases",
+      "count": 36
+    },
+    {
+      "family_id": "160",
+      "family_name": "H<sup>+</sup>/K<sup>+</sup>-ATPases",
+      "count": 36
+    },
+    {
+      "family_id": "161",
+      "family_name": "P1B P-type ATPases: Cu<sup>+</sup>-ATPases",
+      "count": 24
+    },
+    {
+      "family_id": "162",
+      "family_name": "P4 P-type ATPases: Phospholipid-transporting ATPases",
+      "count": 158
+    },
+    {
+      "family_id": "163",
+      "family_name": "Glutamate transporter subfamily",
+      "count": 59
+    },
+    {
+      "family_id": "164",
+      "family_name": "Alanine/serine/cysteine transporter subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "165",
+      "family_name": "Class I transporters",
+      "count": 52
+    },
+    {
+      "family_id": "166",
+      "family_name": "Class II transporters",
+      "count": 82
+    },
+    {
+      "family_id": "167",
+      "family_name": "Proton-coupled inositol transporter",
+      "count": 12
+    },
+    {
+      "family_id": "168",
+      "family_name": "SLC3 family",
+      "count": 24
+    },
+    {
+      "family_id": "169",
+      "family_name": "SLC7 family",
+      "count": 152
+    },
+    {
+      "family_id": "17",
+      "family_name": "Adhesion Class GPCRs",
+      "count": 349
+    },
+    {
+      "family_id": "170",
+      "family_name": "Anion exchangers",
+      "count": 47
+    },
+    {
+      "family_id": "171",
+      "family_name": "Sodium-dependent HCO<sub>3</sub><sup>-</sup> transporters",
+      "count": 70
+    },
+    {
+      "family_id": "172",
+      "family_name": "Choline transporter",
+      "count": 12
+    },
+    {
+      "family_id": "173",
+      "family_name": "Hexose transporter family",
+      "count": 57
+    },
+    {
+      "family_id": "174",
+      "family_name": "Sodium iodide symporter, sodium-dependent multivitamin transporter and sodium-coupled monocarboxylate transporters",
+      "count": 46
+    },
+    {
+      "family_id": "175",
+      "family_name": "Sodium <i>myo</i>-inositol cotransporter transporters",
+      "count": 23
+    },
+    {
+      "family_id": "176",
+      "family_name": "Monoamine transporter subfamily",
+      "count": 35
+    },
+    {
+      "family_id": "177",
+      "family_name": "GABA transporter subfamily",
+      "count": 72
+    },
+    {
+      "family_id": "178",
+      "family_name": "Glycine transporter subfamily",
+      "count": 47
+    },
+    {
+      "family_id": "179",
+      "family_name": "Neutral amino acid transporter subfamily",
+      "count": 68
+    },
+    {
+      "family_id": "18",
+      "family_name": "Class C Orphans",
+      "count": 91
+    },
+    {
+      "family_id": "180",
+      "family_name": "SLC8 family of sodium/calcium exchangers",
+      "count": 33
+    },
+    {
+      "family_id": "181",
+      "family_name": "SLC9 family of sodium/hydrogen exchangers",
+      "count": 138
+    },
+    {
+      "family_id": "182",
+      "family_name": "SLC10 family of sodium-bile acid co-transporters",
+      "count": 83
+    },
+    {
+      "family_id": "183",
+      "family_name": "SLC11 family of proton-coupled metal ion transporters",
+      "count": 24
+    },
+    {
+      "family_id": "184",
+      "family_name": "SLC12 family of cation-coupled chloride transporters",
+      "count": 105
+    },
+    {
+      "family_id": "185",
+      "family_name": "SLC13 family of sodium-dependent sulphate/carboxylate transporters",
+      "count": 58
+    },
+    {
+      "family_id": "186",
+      "family_name": "SLC14 family of facilitative urea transporters",
+      "count": 24
+    },
+    {
+      "family_id": "187",
+      "family_name": "SLC15 family of peptide transporters",
+      "count": 48
+    },
+    {
+      "family_id": "188",
+      "family_name": "SLC16 family of monocarboxylate transporters",
+      "count": 156
+    },
+    {
+      "family_id": "189",
+      "family_name": "Type I sodium-phosphate co-transporters",
+      "count": 43
+    },
+    {
+      "family_id": "19",
+      "family_name": "Corticotropin-releasing factor receptors",
+      "count": 24
+    },
+    {
+      "family_id": "190",
+      "family_name": "Sialic acid transporter",
+      "count": 11
+    },
+    {
+      "family_id": "191",
+      "family_name": "Vesicular glutamate transporters (VGLUTs)",
+      "count": 36
+    },
+    {
+      "family_id": "192",
+      "family_name": "Vesicular nucleotide transporter",
+      "count": 11
+    },
+    {
+      "family_id": "193",
+      "family_name": "SLC18 family of vesicular amine transporters",
+      "count": 46
+    },
+    {
+      "family_id": "194",
+      "family_name": "SLC19 family of vitamin transporters",
+      "count": 33
+    },
+    {
+      "family_id": "195",
+      "family_name": "SLC20 family of sodium-dependent phosphate transporters",
+      "count": 24
+    },
+    {
+      "family_id": "196",
+      "family_name": "Organic cation transporters (OCT)",
+      "count": 36
+    },
+    {
+      "family_id": "197",
+      "family_name": "Organic zwitterions/cation transporters (OCTN)",
+      "count": 31
+    },
+    {
+      "family_id": "198",
+      "family_name": "Organic anion transporters (OATs)",
+      "count": 50
+    },
+    {
+      "family_id": "199",
+      "family_name": "Urate transporter",
+      "count": 12
+    },
+    {
+      "family_id": "2",
+      "family_name": "Acetylcholine receptors (muscarinic)",
+      "count": 60
+    },
+    {
+      "family_id": "20",
+      "family_name": "Dopamine receptors",
+      "count": 60
+    },
+    {
+      "family_id": "200",
+      "family_name": "Orphan or poorly characterized SLC22 family members",
+      "count": 100
+    },
+    {
+      "family_id": "201",
+      "family_name": "SLC23 family of ascorbic acid transporters",
+      "count": 42
+    },
+    {
+      "family_id": "202",
+      "family_name": "SLC24 family of sodium/potassium/calcium exchangers",
+      "count": 67
+    },
+    {
+      "family_id": "203",
+      "family_name": "Mitochondrial di- and tri-carboxylic acid transporter subfamily",
+      "count": 69
+    },
+    {
+      "family_id": "204",
+      "family_name": "Mitochondrial amino acid transporter subfamily",
+      "count": 122
+    },
+    {
+      "family_id": "205",
+      "family_name": "Mitochondrial phosphate transporters",
+      "count": 12
+    },
+    {
+      "family_id": "206",
+      "family_name": "Mitochondrial nucleotide transporter subfamily",
+      "count": 138
+    },
+    {
+      "family_id": "207",
+      "family_name": "Mitochondrial uncoupling proteins",
+      "count": 69
+    },
+    {
+      "family_id": "209",
+      "family_name": "Miscellaneous SLC25 mitochondrial transporters",
+      "count": 54
+    },
+    {
+      "family_id": "21",
+      "family_name": "Endothelin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "210",
+      "family_name": "Selective sulphate transporters",
+      "count": 24
+    },
+    {
+      "family_id": "211",
+      "family_name": "Chloride/bicarbonate exchangers",
+      "count": 33
+    },
+    {
+      "family_id": "212",
+      "family_name": "Anion channels",
+      "count": 22
+    },
+    {
+      "family_id": "213",
+      "family_name": "Other SLC26 anion exchangers",
+      "count": 45
+    },
+    {
+      "family_id": "214",
+      "family_name": "SLC27 family of fatty acid transporters",
+      "count": 68
+    },
+    {
+      "family_id": "215",
+      "family_name": "SLC28 family",
+      "count": 35
+    },
+    {
+      "family_id": "216",
+      "family_name": "SLC29 family",
+      "count": 47
+    },
+    {
+      "family_id": "217",
+      "family_name": "SLC30 zinc transporter family",
+      "count": 116
+    },
+    {
+      "family_id": "218",
+      "family_name": "SLC31 family of copper transporters",
+      "count": 23
+    },
+    {
+      "family_id": "219",
+      "family_name": "SLC32 vesicular inhibitory amino acid transporter",
+      "count": 12
+    },
+    {
+      "family_id": "22",
+      "family_name": "G protein-coupled estrogen receptor",
+      "count": 12
+    },
+    {
+      "family_id": "220",
+      "family_name": "SLC33 acetylCoA transporter",
+      "count": 12
+    },
+    {
+      "family_id": "221",
+      "family_name": "SLC34 family of sodium phosphate co-transporters",
+      "count": 36
+    },
+    {
+      "family_id": "222",
+      "family_name": "SLC35 family of nucleotide sugar transporters",
+      "count": 316
+    },
+    {
+      "family_id": "223",
+      "family_name": "SLC36 family of proton-coupled amino acid transporters",
+      "count": 47
+    },
+    {
+      "family_id": "224",
+      "family_name": "SLC37 family of phosphosugar/phosphate exchangers",
+      "count": 42
+    },
+    {
+      "family_id": "225",
+      "family_name": "System A-like transporters",
+      "count": 36
+    },
+    {
+      "family_id": "226",
+      "family_name": "System N-like transporters",
+      "count": 24
+    },
+    {
+      "family_id": "227",
+      "family_name": "Orphan SLC38 transporters",
+      "count": 68
+    },
+    {
+      "family_id": "228",
+      "family_name": "SLC39 family of metal ion transporters",
+      "count": 160
+    },
+    {
+      "family_id": "229",
+      "family_name": "SLC40 iron transporter",
+      "count": 11
+    },
+    {
+      "family_id": "23",
+      "family_name": "Formylpeptide receptors",
+      "count": 33
+    },
+    {
+      "family_id": "230",
+      "family_name": "SLC41 family of divalent cation transporters",
+      "count": 32
+    },
+    {
+      "family_id": "231",
+      "family_name": "SLC42 family of Rhesus glycoprotein ammonium transporters",
+      "count": 36
+    },
+    {
+      "family_id": "232",
+      "family_name": "SLC43 family of large neutral amino acid transporters",
+      "count": 33
+    },
+    {
+      "family_id": "233",
+      "family_name": "SLC44 choline transporter-like family",
+      "count": 55
+    },
+    {
+      "family_id": "234",
+      "family_name": "SLC45 family of putative sugar transporters",
+      "count": 45
+    },
+    {
+      "family_id": "235",
+      "family_name": "SLC46 family of folate transporters",
+      "count": 35
+    },
+    {
+      "family_id": "236",
+      "family_name": "SLC47 family of multidrug and toxin extrusion transporters",
+      "count": 21
+    },
+    {
+      "family_id": "237",
+      "family_name": "SLC48 heme transporter",
+      "count": 12
+    },
+    {
+      "family_id": "238",
+      "family_name": "SLCO family of organic anion transporting polypeptides",
+      "count": 106
+    },
+    {
+      "family_id": "24",
+      "family_name": "Free fatty acid receptors",
+      "count": 52
+    },
+    {
+      "family_id": "248",
+      "family_name": "Adenosine turnover",
+      "count": 109
+    },
+    {
+      "family_id": "249",
+      "family_name": "Amino acid hydroxylases",
+      "count": 48
+    },
+    {
+      "family_id": "25",
+      "family_name": "Class Frizzled GPCRs",
+      "count": 125
+    },
+    {
+      "family_id": "250",
+      "family_name": "Arginase",
+      "count": 24
+    },
+    {
+      "family_id": "251",
+      "family_name": "Arginine:glycine amidinotransferase",
+      "count": 12
+    },
+    {
+      "family_id": "252",
+      "family_name": "Dimethylarginine dimethylaminohydrolases",
+      "count": 24
+    },
+    {
+      "family_id": "253",
+      "family_name": "Nitric oxide synthases",
+      "count": 36
+    },
+    {
+      "family_id": "254",
+      "family_name": "Protein arginine N-methyltransferases",
+      "count": 126
+    },
+    {
+      "family_id": "255",
+      "family_name": "Carboxylases",
+      "count": 69
+    },
+    {
+      "family_id": "256",
+      "family_name": "Decarboxylases",
+      "count": 93
+    },
+    {
+      "family_id": "257",
+      "family_name": "Adenylyl cyclases (ACs)",
+      "count": 116
+    },
+    {
+      "family_id": "259",
+      "family_name": "Exchange proteins activated by cyclic AMP (EPACs)",
+      "count": 24
+    },
+    {
+      "family_id": "26",
+      "family_name": "GABA<sub>B</sub> receptors",
+      "count": 24
+    },
+    {
+      "family_id": "260",
+      "family_name": "Phosphodiesterases, 3',5'-cyclic nucleotide (PDEs)",
+      "count": 271
+    },
+    {
+      "family_id": "261",
+      "family_name": "CYP1 family",
+      "count": 36
+    },
+    {
+      "family_id": "262",
+      "family_name": "CYP2 family: drug metabolising subset",
+      "count": 56
+    },
+    {
+      "family_id": "263",
+      "family_name": "CYP3 family",
+      "count": 16
+    },
+    {
+      "family_id": "264",
+      "family_name": "CYP4 family",
+      "count": 64
+    },
+    {
+      "family_id": "265",
+      "family_name": "CYP5, CYP7 and CYP8 families",
+      "count": 59
+    },
+    {
+      "family_id": "266",
+      "family_name": "CYP11, CYP17, CYP19, CYP20 and CYP21 families",
+      "count": 77
+    },
+    {
+      "family_id": "267",
+      "family_name": "CYP24, CYP26 and CYP27 families",
+      "count": 73
+    },
+    {
+      "family_id": "268",
+      "family_name": "CYP39, CYP46 and CYP51 families",
+      "count": 34
+    },
+    {
+      "family_id": "269",
+      "family_name": "Cyclooxygenase",
+      "count": 24
+    },
+    {
+      "family_id": "27",
+      "family_name": "Galanin receptors",
+      "count": 36
+    },
+    {
+      "family_id": "270",
+      "family_name": "Prostaglandin synthases",
+      "count": 93
+    },
+    {
+      "family_id": "271",
+      "family_name": "Lipoxygenases",
+      "count": 71
+    },
+    {
+      "family_id": "272",
+      "family_name": "Leukotriene and lipoxin metabolism",
+      "count": 43
+    },
+    {
+      "family_id": "273",
+      "family_name": "<i>N</i>-Acylethanolamine turnover",
+      "count": 28
+    },
+    {
+      "family_id": "274",
+      "family_name": "Phosphoinositide-specific phospholipase C",
+      "count": 151
+    },
+    {
+      "family_id": "275",
+      "family_name": "Phospholipase A<sub>2</sub>",
+      "count": 178
+    },
+    {
+      "family_id": "276",
+      "family_name": "Phosphatidylcholine-specific phospholipase D",
+      "count": 12
+    },
+    {
+      "family_id": "277",
+      "family_name": "Lipid phosphate phosphatases",
+      "count": 80
+    },
+    {
+      "family_id": "278",
+      "family_name": "Haem oxygenase",
+      "count": 24
+    },
+    {
+      "family_id": "279",
+      "family_name": "Hydrogen sulphide synthesis",
+      "count": 48
+    },
+    {
+      "family_id": "28",
+      "family_name": "Ghrelin receptor",
+      "count": 12
+    },
+    {
+      "family_id": "280",
+      "family_name": "Inositol 1,4,5-trisphosphate 3-kinases",
+      "count": 35
+    },
+    {
+      "family_id": "281",
+      "family_name": "Inositol polyphosphate phosphatases",
+      "count": 149
+    },
+    {
+      "family_id": "282",
+      "family_name": "Inositol monophosphatase",
+      "count": 24
+    },
+    {
+      "family_id": "284",
+      "family_name": "Protein kinase A (PKA) family",
+      "count": 91
+    },
+    {
+      "family_id": "285",
+      "family_name": "Akt (Protein kinase B, PKB) family",
+      "count": 36
+    },
+    {
+      "family_id": "287",
+      "family_name": "Protein kinase G (PKG) family",
+      "count": 22
+    },
+    {
+      "family_id": "289",
+      "family_name": "Rho kinase",
+      "count": 24
+    },
+    {
+      "family_id": "29",
+      "family_name": "Glucagon receptor family",
+      "count": 72
+    },
+    {
+      "family_id": "3",
+      "family_name": "Adenosine receptors",
+      "count": 48
+    },
+    {
+      "family_id": "30",
+      "family_name": "Glycoprotein hormone receptors",
+      "count": 36
+    },
+    {
+      "family_id": "305",
+      "family_name": "IL-2 receptor family",
+      "count": 126
+    },
+    {
+      "family_id": "306",
+      "family_name": "IL-3 receptor family",
+      "count": 40
+    },
+    {
+      "family_id": "307",
+      "family_name": "IL-6 receptor family",
+      "count": 99
+    },
+    {
+      "family_id": "308",
+      "family_name": "IL-12 receptor family",
+      "count": 32
+    },
+    {
+      "family_id": "309",
+      "family_name": "Prolactin receptor family",
+      "count": 58
+    },
+    {
+      "family_id": "31",
+      "family_name": "Gonadotrophin-releasing hormone receptors",
+      "count": 16
+    },
+    {
+      "family_id": "310",
+      "family_name": "Interferon receptor family",
+      "count": 40
+    },
+    {
+      "family_id": "311",
+      "family_name": "IL-10 receptor family",
+      "count": 77
+    },
+    {
+      "family_id": "312",
+      "family_name": "Immunoglobulin-like family of IL-1 receptors",
+      "count": 68
+    },
+    {
+      "family_id": "313",
+      "family_name": "IL-17 receptor family",
+      "count": 56
+    },
+    {
+      "family_id": "314",
+      "family_name": "GDNF Family Receptor (GFR)",
+      "count": 57
+    },
+    {
+      "family_id": "316",
+      "family_name": "Toll-like receptor family",
+      "count": 110
+    },
+    {
+      "family_id": "317",
+      "family_name": "NOD-like receptor family",
+      "count": 195
+    },
+    {
+      "family_id": "318",
+      "family_name": "Type I receptor serine/threonine kinases",
+      "count": 82
+    },
+    {
+      "family_id": "319",
+      "family_name": "Type II receptor serine/threonine kinases",
+      "count": 59
+    },
+    {
+      "family_id": "320",
+      "family_name": "Type I RTKs: ErbB (epidermal growth factor) receptor family",
+      "count": 47
+    },
+    {
+      "family_id": "321",
+      "family_name": "Type II RTKs: Insulin receptor family",
+      "count": 36
+    },
+    {
+      "family_id": "322",
+      "family_name": "Type III RTKs: PDGFR, CSFR, Kit, FLT3 receptor family",
+      "count": 58
+    },
+    {
+      "family_id": "323",
+      "family_name": "Type V RTKs: FGF (fibroblast growth factor) receptor family",
+      "count": 46
+    },
+    {
+      "family_id": "324",
+      "family_name": "Type IV RTKs: VEGF (vascular endothelial growth factor) receptor family",
+      "count": 36
+    },
+    {
+      "family_id": "325",
+      "family_name": "Type X RTKs: HGF (hepatocyte growth factor) receptor family",
+      "count": 22
+    },
+    {
+      "family_id": "326",
+      "family_name": "Type VII RTKs: Neurotrophin receptor/Trk family",
+      "count": 36
+    },
+    {
+      "family_id": "327",
+      "family_name": "Type XIII RTKs: Ephrin receptor family",
+      "count": 157
+    },
+    {
+      "family_id": "328",
+      "family_name": "Type XI RTKs: TAM (TYRO3-, AXL- and MER-TK) receptor family",
+      "count": 35
+    },
+    {
+      "family_id": "329",
+      "family_name": "Type XIX RTKs: Leukocyte tyrosine kinase (LTK) receptor family",
+      "count": 21
+    },
+    {
+      "family_id": "33",
+      "family_name": "Histamine receptors",
+      "count": 48
+    },
+    {
+      "family_id": "330",
+      "family_name": "Type XII RTKs: TIE family of angiopoietin receptors",
+      "count": 22
+    },
+    {
+      "family_id": "331",
+      "family_name": "Type XVI RTKs: DDR (collagen receptor) family",
+      "count": 23
+    },
+    {
+      "family_id": "332",
+      "family_name": "Type VIII RTKs: ROR family ",
+      "count": 22
+    },
+    {
+      "family_id": "333",
+      "family_name": "Receptor tyrosine phosphatase (RTP) family",
+      "count": 226
+    },
+    {
+      "family_id": "334",
+      "family_name": "Tumour necrosis factor (TNF) receptor family",
+      "count": 282
+    },
+    {
+      "family_id": "335",
+      "family_name": "SLC49 family of FLVCR-related heme transporters",
+      "count": 31
+    },
+    {
+      "family_id": "336",
+      "family_name": "SLC50 sugar transporter",
+      "count": 9
+    },
+    {
+      "family_id": "337",
+      "family_name": "SLC51 family of steroid-derived molecule transporters",
+      "count": 16
+    },
+    {
+      "family_id": "338",
+      "family_name": "Chemerin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "34",
+      "family_name": "Kisspeptin receptor",
+      "count": 12
+    },
+    {
+      "family_id": "35",
+      "family_name": "Leukotriene receptors",
+      "count": 52
+    },
+    {
+      "family_id": "36",
+      "family_name": "Lysophospholipid (LPA) receptors",
+      "count": 69
+    },
+    {
+      "family_id": "37",
+      "family_name": "Melanin-concentrating hormone receptors",
+      "count": 16
+    },
+    {
+      "family_id": "38",
+      "family_name": "Melanocortin receptors",
+      "count": 58
+    },
+    {
+      "family_id": "39",
+      "family_name": "Melatonin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "4",
+      "family_name": "Adrenoceptors",
+      "count": 108
+    },
+    {
+      "family_id": "40",
+      "family_name": "Metabotropic glutamate receptors",
+      "count": 96
+    },
+    {
+      "family_id": "41",
+      "family_name": "Motilin receptor",
+      "count": 4
+    },
+    {
+      "family_id": "42",
+      "family_name": "Neuromedin U receptors",
+      "count": 24
+    },
+    {
+      "family_id": "43",
+      "family_name": "Neuropeptide FF/neuropeptide AF receptors",
+      "count": 23
+    },
+    {
+      "family_id": "44",
+      "family_name": "Neuropeptide S receptor",
+      "count": 12
+    },
+    {
+      "family_id": "446",
+      "family_name": "Succinate receptor",
+      "count": 12
+    },
+    {
+      "family_id": "447",
+      "family_name": "Oxoglutarate receptor",
+      "count": 12
+    },
+    {
+      "family_id": "45",
+      "family_name": "Neuropeptide W/neuropeptide B receptors",
+      "count": 16
+    },
+    {
+      "family_id": "46",
+      "family_name": "Neuropeptide Y receptors",
+      "count": 56
+    },
+    {
+      "family_id": "468",
+      "family_name": "ABC1-A subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "469",
+      "family_name": "ABC1-B subfamily",
+      "count": 46
+    },
+    {
+      "family_id": "47",
+      "family_name": "Neurotensin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "470",
+      "family_name": "Twinfilin subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "472",
+      "family_name": "eEF2K subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "473",
+      "family_name": "Meta subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "474",
+      "family_name": "AMPK subfamily",
+      "count": 81
+    },
+    {
+      "family_id": "475",
+      "family_name": "BRSK subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "476",
+      "family_name": "CHK1 subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "477",
+      "family_name": "HUNK subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "478",
+      "family_name": "LKB subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "479",
+      "family_name": "MARK subfamily",
+      "count": 47
+    },
+    {
+      "family_id": "48",
+      "family_name": "Hydroxycarboxylic acid receptors",
+      "count": 27
+    },
+    {
+      "family_id": "480",
+      "family_name": "MELK subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "481",
+      "family_name": "NuaK subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "482",
+      "family_name": "PASK subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "483",
+      "family_name": "QIK subfamily",
+      "count": 31
+    },
+    {
+      "family_id": "484",
+      "family_name": "SNRK subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "485",
+      "family_name": "CCRK subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "488",
+      "family_name": "CDK4 subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "489",
+      "family_name": "CDK9 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "490",
+      "family_name": "CRK7 subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "491",
+      "family_name": "TAIRE subfamily",
+      "count": 57
+    },
+    {
+      "family_id": "492",
+      "family_name": "CDK1 subfamily",
+      "count": 32
+    },
+    {
+      "family_id": "494",
+      "family_name": "CDK10 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "495",
+      "family_name": "CDK5 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "496",
+      "family_name": "CDK7 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "497",
+      "family_name": "CDK8 subfamily",
+      "count": 19
+    },
+    {
+      "family_id": "498",
+      "family_name": "PITSLRE subfamily",
+      "count": 16
+    },
+    {
+      "family_id": "5",
+      "family_name": "Complement peptide receptors",
+      "count": 36
+    },
+    {
+      "family_id": "50",
+      "family_name": "Opioid receptors",
+      "count": 48
+    },
+    {
+      "family_id": "500",
+      "family_name": "GEK subfamily",
+      "count": 46
+    },
+    {
+      "family_id": "503",
+      "family_name": "Dyrk1 subfamily",
+      "count": 34
+    },
+    {
+      "family_id": "504",
+      "family_name": "Dyrk2 subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "505",
+      "family_name": "HIPK subfamily",
+      "count": 47
+    },
+    {
+      "family_id": "506",
+      "family_name": "PRP4 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "507",
+      "family_name": "Beta-adrenergic receptor kinases (&beta;ARKs)",
+      "count": 24
+    },
+    {
+      "family_id": "508",
+      "family_name": "Opsin/rhodopsin kinases",
+      "count": 16
+    },
+    {
+      "family_id": "509",
+      "family_name": "GSK subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "51",
+      "family_name": "Orexin receptors",
+      "count": 23
+    },
+    {
+      "family_id": "510",
+      "family_name": "LIMK subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "511",
+      "family_name": "TESK subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "512",
+      "family_name": "MAPKAPK subfamily",
+      "count": 34
+    },
+    {
+      "family_id": "513",
+      "family_name": "MKN subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "514",
+      "family_name": "ERK subfamily",
+      "count": 60
+    },
+    {
+      "family_id": "515",
+      "family_name": "Erk7 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "518",
+      "family_name": "JNK subfamily",
+      "count": 36
+    },
+    {
+      "family_id": "519",
+      "family_name": "p38 subfamily",
+      "count": 47
+    },
+    {
+      "family_id": "52",
+      "family_name": "P2Y receptors",
+      "count": 88
+    },
+    {
+      "family_id": "520",
+      "family_name": "nmo subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "521",
+      "family_name": "HH498 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "522",
+      "family_name": "ILK subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "523",
+      "family_name": "LZK subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "524",
+      "family_name": "MLK subfamily",
+      "count": 45
+    },
+    {
+      "family_id": "525",
+      "family_name": "TAK1 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "526",
+      "family_name": "GCN2 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "527",
+      "family_name": "PEK subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "528",
+      "family_name": "ATR subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "529",
+      "family_name": "FRAP subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "53",
+      "family_name": "Parathyroid hormone receptors",
+      "count": 24
+    },
+    {
+      "family_id": "530",
+      "family_name": "SMG1 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "531",
+      "family_name": "TRRAP subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "532",
+      "family_name": "Alpha subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "533",
+      "family_name": "Delta subfamily",
+      "count": 36
+    },
+    {
+      "family_id": "534",
+      "family_name": "Eta subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "535",
+      "family_name": "Iota subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "536",
+      "family_name": "RIO1 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "537",
+      "family_name": "RIO2 subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "538",
+      "family_name": "RIO3 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "539",
+      "family_name": "MSK subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "54",
+      "family_name": "QRFP receptor",
+      "count": 12
+    },
+    {
+      "family_id": "540",
+      "family_name": "p70 subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "541",
+      "family_name": "RSK subfamily",
+      "count": 45
+    },
+    {
+      "family_id": "542",
+      "family_name": "FRAY subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "543",
+      "family_name": "KHS subfamily",
+      "count": 45
+    },
+    {
+      "family_id": "544",
+      "family_name": "MSN subfamily",
+      "count": 45
+    },
+    {
+      "family_id": "545",
+      "family_name": "MST subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "546",
+      "family_name": "NinaC subfamily",
+      "count": 22
+    },
+    {
+      "family_id": "547",
+      "family_name": "PAKA subfamily",
+      "count": 36
+    },
+    {
+      "family_id": "548",
+      "family_name": "PAKB subfamily",
+      "count": 34
+    },
+    {
+      "family_id": "549",
+      "family_name": "SLK subfamily",
+      "count": 24
+    },
+    {
+      "family_id": "55",
+      "family_name": "Platelet-activating factor receptor",
+      "count": 12
+    },
+    {
+      "family_id": "550",
+      "family_name": "STLK subfamily",
+      "count": 23
+    },
+    {
+      "family_id": "551",
+      "family_name": "TAO subfamily",
+      "count": 36
+    },
+    {
+      "family_id": "552",
+      "family_name": "YSK subfamily",
+      "count": 34
+    },
+    {
+      "family_id": "553",
+      "family_name": "Abl family",
+      "count": 22
+    },
+    {
+      "family_id": "554",
+      "family_name": "Ack family",
+      "count": 23
+    },
+    {
+      "family_id": "556",
+      "family_name": "Other alpha kinase family kinases",
+      "count": 22
+    },
+    {
+      "family_id": "557",
+      "family_name": "Aurora kinase (Aur) family",
+      "count": 35
+    },
+    {
+      "family_id": "558",
+      "family_name": "Bromodomain kinase (BRDK) family",
+      "count": 77
+    },
+    {
+      "family_id": "559",
+      "family_name": "Bub family",
+      "count": 22
+    },
+    {
+      "family_id": "56",
+      "family_name": "Prokineticin receptors",
+      "count": 24
+    },
+    {
+      "family_id": "560",
+      "family_name": "Bud32 family",
+      "count": 11
+    },
+    {
+      "family_id": "561",
+      "family_name": "CAMK1 family",
+      "count": 59
+    },
+    {
+      "family_id": "562",
+      "family_name": "CAMK2 family",
+      "count": 48
+    },
+    {
+      "family_id": "563",
+      "family_name": "CAMK-unique family",
+      "count": 35
+    },
+    {
+      "family_id": "564",
+      "family_name": "Casein kinase 1 (CK1) family",
+      "count": 75
+    },
+    {
+      "family_id": "565",
+      "family_name": "Casein kinase 2 (CK2) family",
+      "count": 35
+    },
+    {
+      "family_id": "566",
+      "family_name": "CASK family",
+      "count": 12
+    },
+    {
+      "family_id": "567",
+      "family_name": "CDC7 family",
+      "count": 11
+    },
+    {
+      "family_id": "568",
+      "family_name": "CLK family",
+      "count": 45
+    },
+    {
+      "family_id": "569",
+      "family_name": "Csk family",
+      "count": 24
+    },
+    {
+      "family_id": "57",
+      "family_name": "Prolactin-releasing peptide receptor",
+      "count": 12
+    },
+    {
+      "family_id": "570",
+      "family_name": "Cyclin-dependent kinase-like (CDKL) family",
+      "count": 58
+    },
+    {
+      "family_id": "571",
+      "family_name": "DCAMKL family",
+      "count": 35
+    },
+    {
+      "family_id": "572",
+      "family_name": "Death-associated kinase (DAPK) family",
+      "count": 50
+    },
+    {
+      "family_id": "573",
+      "family_name": "Other DMPK family kinases",
+      "count": 11
+    },
+    {
+      "family_id": "574",
+      "family_name": "Fak family",
+      "count": 24
+    },
+    {
+      "family_id": "575",
+      "family_name": "Fer family",
+      "count": 23
+    },
+    {
+      "family_id": "576",
+      "family_name": "G11 family",
+      "count": 11
+    },
+    {
+      "family_id": "577",
+      "family_name": "Haspin family",
+      "count": 8
+    },
+    {
+      "family_id": "578",
+      "family_name": "IKK family",
+      "count": 45
+    },
+    {
+      "family_id": "579",
+      "family_name": "Interleukin-1 receptor-associated kinase (IRAK) family",
+      "count": 46
+    },
+    {
+      "family_id": "58",
+      "family_name": "Prostanoid receptors",
+      "count": 107
+    },
+    {
+      "family_id": "580",
+      "family_name": "IRE family",
+      "count": 22
+    },
+    {
+      "family_id": "581",
+      "family_name": "Janus kinase (JakA) family",
+      "count": 46
+    },
+    {
+      "family_id": "582",
+      "family_name": "Leucine-rich repeat kinase (LRRK) family",
+      "count": 22
+    },
+    {
+      "family_id": "583",
+      "family_name": "MAST family",
+      "count": 56
+    },
+    {
+      "family_id": "584",
+      "family_name": "MOS family",
+      "count": 12
+    },
+    {
+      "family_id": "585",
+      "family_name": "Myosin Light Chain Kinase (MLCK) family",
+      "count": 54
+    },
+    {
+      "family_id": "586",
+      "family_name": "NAK family",
+      "count": 24
+    },
+    {
+      "family_id": "587",
+      "family_name": "NDR family",
+      "count": 43
+    },
+    {
+      "family_id": "588",
+      "family_name": "NIMA (never in mitosis gene a)- related kinase (NEK) family",
+      "count": 123
+    },
+    {
+      "family_id": "589",
+      "family_name": "NKF1 family",
+      "count": 32
+    },
+    {
+      "family_id": "59",
+      "family_name": "Proteinase-activated receptors",
+      "count": 48
+    },
+    {
+      "family_id": "590",
+      "family_name": "NKF2 family",
+      "count": 11
+    },
+    {
+      "family_id": "591",
+      "family_name": "NKF4 family",
+      "count": 22
+    },
+    {
+      "family_id": "592",
+      "family_name": "NKF5 family",
+      "count": 12
+    },
+    {
+      "family_id": "593",
+      "family_name": "NRBP family",
+      "count": 19
+    },
+    {
+      "family_id": "594",
+      "family_name": "Numb-associated kinase (NAK) family",
+      "count": 23
+    },
+    {
+      "family_id": "595",
+      "family_name": "Other-unique family",
+      "count": 46
+    },
+    {
+      "family_id": "596",
+      "family_name": "PDHK family",
+      "count": 46
+    },
+    {
+      "family_id": "597",
+      "family_name": "Other PEK family kinases",
+      "count": 24
+    },
+    {
+      "family_id": "598",
+      "family_name": "Other PIKK family kinases",
+      "count": 22
+    },
+    {
+      "family_id": "599",
+      "family_name": "Phosphorylase kinase (PHK) family",
+      "count": 24
+    },
+    {
+      "family_id": "6",
+      "family_name": "Angiotensin receptors",
+      "count": 16
+    },
+    {
+      "family_id": "60",
+      "family_name": "Relaxin family peptide receptors",
+      "count": 44
+    },
+    {
+      "family_id": "600",
+      "family_name": "PIM family",
+      "count": 35
+    },
+    {
+      "family_id": "601",
+      "family_name": "Protein kinase N (PKN) family",
+      "count": 34
+    },
+    {
+      "family_id": "602",
+      "family_name": "Polo-like kinase (PLK) family",
+      "count": 48
+    },
+    {
+      "family_id": "604",
+      "family_name": "PDK1 family",
+      "count": 12
+    },
+    {
+      "family_id": "605",
+      "family_name": "Protein kinase D (PKD) family",
+      "count": 35
+    },
+    {
+      "family_id": "607",
+      "family_name": "PSK family",
+      "count": 15
+    },
+    {
+      "family_id": "608",
+      "family_name": "Pyruvate dehydrogenase kinase (PDHK) family",
+      "count": 11
+    },
+    {
+      "family_id": "61",
+      "family_name": "Somatostatin receptors",
+      "count": 60
+    },
+    {
+      "family_id": "610",
+      "family_name": "RAF family",
+      "count": 58
+    },
+    {
+      "family_id": "612",
+      "family_name": "RCK family",
+      "count": 35
+    },
+    {
+      "family_id": "613",
+      "family_name": "Receptor interacting protein kinase (RIPK) family",
+      "count": 56
+    },
+    {
+      "family_id": "614",
+      "family_name": "RSKL family",
+      "count": 22
+    },
+    {
+      "family_id": "615",
+      "family_name": "SCY1 family",
+      "count": 23
+    },
+    {
+      "family_id": "616",
+      "family_name": "SGK family",
+      "count": 35
+    },
+    {
+      "family_id": "617",
+      "family_name": "SgK493 family",
+      "count": 11
+    },
+    {
+      "family_id": "618",
+      "family_name": "Slob family",
+      "count": 12
+    },
+    {
+      "family_id": "619",
+      "family_name": "Src family",
+      "count": 129
+    },
+    {
+      "family_id": "62",
+      "family_name": "Tachykinin receptors",
+      "count": 36
+    },
+    {
+      "family_id": "620",
+      "family_name": "SRPK family",
+      "count": 33
+    },
+    {
+      "family_id": "621",
+      "family_name": "STE11 family",
+      "count": 78
+    },
+    {
+      "family_id": "622",
+      "family_name": "STE20 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "623",
+      "family_name": "STE7 family",
+      "count": 82
+    },
+    {
+      "family_id": "624",
+      "family_name": "STE-unique family",
+      "count": 23
+    },
+    {
+      "family_id": "625",
+      "family_name": "Syk family",
+      "count": 23
+    },
+    {
+      "family_id": "626",
+      "family_name": "TAF1 family",
+      "count": 15
+    },
+    {
+      "family_id": "627",
+      "family_name": "Tau tubulin kinase (TTBK) family",
+      "count": 23
+    },
+    {
+      "family_id": "628",
+      "family_name": "TBCK family",
+      "count": 11
+    },
+    {
+      "family_id": "629",
+      "family_name": "Tec family",
+      "count": 55
+    },
+    {
+      "family_id": "63",
+      "family_name": "Thyrotropin-releasing hormone receptors",
+      "count": 18
+    },
+    {
+      "family_id": "630",
+      "family_name": "Testis specific kinase (TSSK) family",
+      "count": 55
+    },
+    {
+      "family_id": "631",
+      "family_name": "TIF1 family",
+      "count": 34
+    },
+    {
+      "family_id": "632",
+      "family_name": "TKL-unique family",
+      "count": 11
+    },
+    {
+      "family_id": "633",
+      "family_name": "TOPK family",
+      "count": 11
+    },
+    {
+      "family_id": "634",
+      "family_name": "Tousled-like kinase (TLK) family",
+      "count": 22
+    },
+    {
+      "family_id": "635",
+      "family_name": "Trbl family",
+      "count": 34
+    },
+    {
+      "family_id": "636",
+      "family_name": "Trio family",
+      "count": 46
+    },
+    {
+      "family_id": "637",
+      "family_name": "TTK family",
+      "count": 11
+    },
+    {
+      "family_id": "638",
+      "family_name": "1-phosphatidylinositol 4-kinase family",
+      "count": 22
+    },
+    {
+      "family_id": "639",
+      "family_name": "Unc-51-like kinase (ULK) family",
+      "count": 56
+    },
+    {
+      "family_id": "64",
+      "family_name": "Trace amine receptor",
+      "count": 12
+    },
+    {
+      "family_id": "640",
+      "family_name": "Vaccina related kinase (VRK) family",
+      "count": 33
+    },
+    {
+      "family_id": "642",
+      "family_name": "WEE family",
+      "count": 34
+    },
+    {
+      "family_id": "643",
+      "family_name": "Wnk family",
+      "count": 46
+    },
+    {
+      "family_id": "644",
+      "family_name": "YANK family",
+      "count": 33
+    },
+    {
+      "family_id": "65",
+      "family_name": "Urotensin receptor",
+      "count": 12
+    },
+    {
+      "family_id": "658",
+      "family_name": "Type XVIII RTKs: LMR family",
+      "count": 30
+    },
+    {
+      "family_id": "66",
+      "family_name": "Vasopressin and oxytocin receptors",
+      "count": 47
+    },
+    {
+      "family_id": "662",
+      "family_name": "Transmembrane guanylyl cyclases",
+      "count": 78
+    },
+    {
+      "family_id": "668",
+      "family_name": "Type XX RTKs: STYK1",
+      "count": 12
+    },
+    {
+      "family_id": "67",
+      "family_name": "VIP and PACAP receptors",
+      "count": 36
+    },
+    {
+      "family_id": "671",
+      "family_name": "Phosphatidylinositol-4-phosphate 3-kinase family",
+      "count": 33
+    },
+    {
+      "family_id": "672",
+      "family_name": "Phosphatidylinositol 3-kinase family",
+      "count": 12
+    },
+    {
+      "family_id": "673",
+      "family_name": "Phosphatidylinositol-4,5-bisphosphate 3-kinase family",
+      "count": 45
+    },
+    {
+      "family_id": "68",
+      "family_name": "5-HT<sub>3</sub> receptors",
+      "count": 36
+    },
+    {
+      "family_id": "69",
+      "family_name": "Calcium- and sodium-activated potassium channels (K<sub>Ca</sub>, K<sub>Na</sub>)",
+      "count": 94
+    },
+    {
+      "family_id": "7",
+      "family_name": "Apelin receptor",
+      "count": 12
+    },
+    {
+      "family_id": "70",
+      "family_name": "CatSper and Two-Pore channels (TPC)",
+      "count": 68
+    },
+    {
+      "family_id": "700",
+      "family_name": "NIM1 subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "705",
+      "family_name": "RSKR subfamily",
+      "count": 11
+    },
+    {
+      "family_id": "71",
+      "family_name": "Cyclic nucleotide-regulated channels (CNG)",
+      "count": 116
+    },
+    {
+      "family_id": "72",
+      "family_name": "GABA<sub>A</sub> receptors",
+      "count": 225
+    },
+    {
+      "family_id": "726",
+      "family_name": "A1: Pepsin",
+      "count": 76
+    },
+    {
+      "family_id": "727",
+      "family_name": "A22: Presenilin",
+      "count": 24
+    },
+    {
+      "family_id": "728",
+      "family_name": "C1: Papain",
+      "count": 99
+    },
+    {
+      "family_id": "729",
+      "family_name": "C12: Ubiquitin C-terminal hydrolase",
+      "count": 34
+    },
+    {
+      "family_id": "73",
+      "family_name": "Glycine receptors",
+      "count": 59
+    },
+    {
+      "family_id": "730",
+      "family_name": "C19: Ubiquitin-specific protease",
+      "count": 104
+    },
+    {
+      "family_id": "731",
+      "family_name": "C2: Calpain",
+      "count": 24
+    },
+    {
+      "family_id": "732",
+      "family_name": "C54: Aut2 peptidase",
+      "count": 11
+    },
+    {
+      "family_id": "733",
+      "family_name": "C13: Legumain",
+      "count": 12
+    },
+    {
+      "family_id": "734",
+      "family_name": "C14: Caspase",
+      "count": 125
+    },
+    {
+      "family_id": "735",
+      "family_name": "C48: Ulp1 endopeptidase",
+      "count": 44
+    },
+    {
+      "family_id": "736",
+      "family_name": "M79: Prenyl protease 2",
+      "count": 12
+    },
+    {
+      "family_id": "737",
+      "family_name": "M1: Aminopeptidase N",
+      "count": 107
+    },
+    {
+      "family_id": "738",
+      "family_name": "M10: Matrix metallopeptidase",
+      "count": 258
+    },
+    {
+      "family_id": "739",
+      "family_name": "M12: Astacin/Adamalysin",
+      "count": 429
+    },
+    {
+      "family_id": "74",
+      "family_name": "Inwardly rectifying potassium channels (K<sub>IR</sub>)",
+      "count": 180
+    },
+    {
+      "family_id": "740",
+      "family_name": "M13: Neprilysin",
+      "count": 35
+    },
+    {
+      "family_id": "741",
+      "family_name": "M2: Angiotensin-converting enzymes (ACE and ACE2)",
+      "count": 24
+    },
+    {
+      "family_id": "742",
+      "family_name": "M49: Dipeptidyl-peptidase III",
+      "count": 12
+    },
+    {
+      "family_id": "743",
+      "family_name": "M14: Carboxypeptidase A",
+      "count": 208
+    },
+    {
+      "family_id": "744",
+      "family_name": "M16: Pitrilysin",
+      "count": 12
+    },
+    {
+      "family_id": "745",
+      "family_name": "M17: Leucyl aminopeptidase",
+      "count": 23
+    },
+    {
+      "family_id": "746",
+      "family_name": "M24: Methionyl aminopeptidase",
+      "count": 82
+    },
+    {
+      "family_id": "747",
+      "family_name": "M18: Aminopeptidase I",
+      "count": 12
+    },
+    {
+      "family_id": "748",
+      "family_name": "M28: Aminopeptidase Y",
+      "count": 59
+    },
+    {
+      "family_id": "75",
+      "family_name": "Ionotropic glutamate receptors",
+      "count": 215
+    },
+    {
+      "family_id": "750",
+      "family_name": "M67: PSMD14 peptidase",
+      "count": 11
+    },
+    {
+      "family_id": "751",
+      "family_name": "S1: Chymotrypsin",
+      "count": 500
+    },
+    {
+      "family_id": "752",
+      "family_name": "T1: Proteasome",
+      "count": 72
+    },
+    {
+      "family_id": "753",
+      "family_name": "T2: Glycosylasparaginase precursor",
+      "count": 11
+    },
+    {
+      "family_id": "754",
+      "family_name": "C26: Gamma-glutamyl hydrolase",
+      "count": 12
+    },
+    {
+      "family_id": "755",
+      "family_name": "S8: Subtilisin",
+      "count": 119
+    },
+    {
+      "family_id": "756",
+      "family_name": "S10: Carboxypeptidase Y",
+      "count": 36
+    },
+    {
+      "family_id": "757",
+      "family_name": "S28: Lysosomal Pro-Xaa carboxypeptidase",
+      "count": 24
+    },
+    {
+      "family_id": "758",
+      "family_name": "S9: Prolyl oligopeptidase",
+      "count": 80
+    },
+    {
+      "family_id": "76",
+      "family_name": "Nicotinic acetylcholine receptors  (nACh)",
+      "count": 190
+    },
+    {
+      "family_id": "760",
+      "family_name": "Integrins",
+      "count": 286
+    },
+    {
+      "family_id": "764",
+      "family_name": "GABA turnover",
+      "count": 36
+    },
+    {
+      "family_id": "765",
+      "family_name": "Acetylcholine turnover",
+      "count": 33
+    },
+    {
+      "family_id": "766",
+      "family_name": "Catecholamine turnover",
+      "count": 84
+    },
+    {
+      "family_id": "768",
+      "family_name": "Alkaline ceramidases",
+      "count": 33
+    },
+    {
+      "family_id": "769",
+      "family_name": "Acid ceramidase",
+      "count": 12
+    },
+    {
+      "family_id": "77",
+      "family_name": "P2X receptors",
+      "count": 83
+    },
+    {
+      "family_id": "770",
+      "family_name": "Neutral ceramidases",
+      "count": 16
+    },
+    {
+      "family_id": "771",
+      "family_name": "Ceramide kinase",
+      "count": 11
+    },
+    {
+      "family_id": "772",
+      "family_name": "Neutral sphingomyelinase coupling factors",
+      "count": 22
+    },
+    {
+      "family_id": "773",
+      "family_name": "Sphingomyelin phosphodiesterase",
+      "count": 71
+    },
+    {
+      "family_id": "774",
+      "family_name": "Sphingomyelin synthase",
+      "count": 36
+    },
+    {
+      "family_id": "775",
+      "family_name": "Ceramide glucosyltransferase",
+      "count": 12
+    },
+    {
+      "family_id": "777",
+      "family_name": "Sphingosine 1-phosphate lyase",
+      "count": 12
+    },
+    {
+      "family_id": "778",
+      "family_name": "Sphingosine 1-phosphate phosphatase",
+      "count": 23
+    },
+    {
+      "family_id": "779",
+      "family_name": "Thyroid hormone turnover",
+      "count": 60
+    },
+    {
+      "family_id": "78",
+      "family_name": "Transient Receptor Potential channels (TRP)",
+      "count": 318
+    },
+    {
+      "family_id": "781",
+      "family_name": "Phosphatidylinositol kinases",
+      "count": 94
+    },
+    {
+      "family_id": "782",
+      "family_name": "Phosphatidylinositol phosphate kinases",
+      "count": 71
+    },
+    {
+      "family_id": "783",
+      "family_name": "Fatty acid-binding proteins",
+      "count": 206
+    },
+    {
+      "family_id": "784",
+      "family_name": "Heat shock proteins",
+      "count": 122
+    },
+    {
+      "family_id": "785",
+      "family_name": "Sigma receptors",
+      "count": 24
+    },
+    {
+      "family_id": "786",
+      "family_name": "SLC52 family of riboflavin transporters",
+      "count": 28
+    },
+    {
+      "family_id": "787",
+      "family_name": "Sphingosine kinase",
+      "count": 24
+    },
+    {
+      "family_id": "788",
+      "family_name": "Serine palmitoyltransferase",
+      "count": 60
+    },
+    {
+      "family_id": "789",
+      "family_name": "Ceramide synthase",
+      "count": 70
+    },
+    {
+      "family_id": "79",
+      "family_name": "Two-pore domain potassium channels  (K<sub>2P</sub>)",
+      "count": 161
+    },
+    {
+      "family_id": "790",
+      "family_name": "Sphingolipid &Delta;<sup>4</sup>-desaturase",
+      "count": 24
+    },
+    {
+      "family_id": "791",
+      "family_name": "3-ketodihydrosphingosine reductase",
+      "count": 12
+    },
+    {
+      "family_id": "792",
+      "family_name": "Type VI RTKs: PTK7/CCK4",
+      "count": 11
+    },
+    {
+      "family_id": "793",
+      "family_name": "Type IX RTKs: MuSK",
+      "count": 12
+    },
+    {
+      "family_id": "794",
+      "family_name": "Type XIV RTKs: RET",
+      "count": 11
+    },
+    {
+      "family_id": "795",
+      "family_name": "Type XV RTKs: RYK",
+      "count": 11
+    },
+    {
+      "family_id": "796",
+      "family_name": "Type XVII RTKs: ROS receptors",
+      "count": 12
+    },
+    {
+      "family_id": "798",
+      "family_name": "Type III receptor serine/threonine kinases",
+      "count": 12
+    },
+    {
+      "family_id": "799",
+      "family_name": "Hydrolases &amp; Lipases",
+      "count": 236
+    },
+    {
+      "family_id": "8",
+      "family_name": "Bile acid receptor",
+      "count": 12
+    },
+    {
+      "family_id": "80",
+      "family_name": "Voltage-gated calcium channels  (Ca<sub>V</sub>)",
+      "count": 117
+    },
+    {
+      "family_id": "81",
+      "family_name": "Voltage-gated potassium channels (K<sub>v</sub>)",
+      "count": 468
+    },
+    {
+      "family_id": "82",
+      "family_name": "Voltage-gated sodium channels (Na<sub>V</sub>)",
+      "count": 105
+    },
+    {
+      "family_id": "83",
+      "family_name": "ZAC",
+      "count": 4
+    },
+    {
+      "family_id": "84",
+      "family_name": "1A. Thyroid hormone receptors",
+      "count": 24
+    },
+    {
+      "family_id": "840",
+      "family_name": "Oxidoreductases",
+      "count": 181
+    },
+    {
+      "family_id": "841",
+      "family_name": "Glycosidases",
+      "count": 64
+    },
+    {
+      "family_id": "842",
+      "family_name": "Carbonic anhydrases",
+      "count": 100
+    },
+    {
+      "family_id": "843",
+      "family_name": "Methyltransferases",
+      "count": 50
+    },
+    {
+      "family_id": "844",
+      "family_name": "Acyltransferases",
+      "count": 79
+    },
+    {
+      "family_id": "845",
+      "family_name": "Peptidyl-prolyl cis/trans isomerases",
+      "count": 94
+    },
+    {
+      "family_id": "847",
+      "family_name": "Cyclo-ligases",
+      "count": 11
+    },
+    {
+      "family_id": "848",
+      "family_name": "Histone deacetylases (HDACs)",
+      "count": 205
+    },
+    {
+      "family_id": "849",
+      "family_name": "Isomerases",
+      "count": 22
+    },
+    {
+      "family_id": "85",
+      "family_name": "1B. Retinoic acid receptors",
+      "count": 34
+    },
+    {
+      "family_id": "850",
+      "family_name": "Carboxylic ester hydrolases",
+      "count": 71
+    },
+    {
+      "family_id": "851",
+      "family_name": "DNA topoisomerases",
+      "count": 36
+    },
+    {
+      "family_id": "852",
+      "family_name": "CD molecules",
+      "count": 497
+    },
+    {
+      "family_id": "853",
+      "family_name": "Blood coagulation components",
+      "count": 76
+    },
+    {
+      "family_id": "858",
+      "family_name": "Tubulins",
+      "count": 64
+    },
+    {
+      "family_id": "859",
+      "family_name": "Atypical SLC22B subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "86",
+      "family_name": "1C. Peroxisome proliferator-activated receptors",
+      "count": 35
+    },
+    {
+      "family_id": "860",
+      "family_name": "M20: Carnosine dipeptidase",
+      "count": 24
+    },
+    {
+      "family_id": "867",
+      "family_name": "Non-enzymatic BRD containing proteins",
+      "count": 248
+    },
+    {
+      "family_id": "868",
+      "family_name": "Immunoglobulins",
+      "count": 6
+    },
+    {
+      "family_id": "869",
+      "family_name": "Histone demethylases",
+      "count": 232
+    },
+    {
+      "family_id": "87",
+      "family_name": "1D. Rev-Erb receptors",
+      "count": 24
+    },
+    {
+      "family_id": "871",
+      "family_name": "Histone methyltransferases (HMTs)",
+      "count": 293
+    },
+    {
+      "family_id": "872",
+      "family_name": "Histone acetyltransferases (HATs)",
+      "count": 168
+    },
+    {
+      "family_id": "873",
+      "family_name": "ATPases",
+      "count": 22
+    },
+    {
+      "family_id": "874",
+      "family_name": "BCR family",
+      "count": 11
+    },
+    {
+      "family_id": "875",
+      "family_name": "Ribosomal factors",
+      "count": 12
+    },
+    {
+      "family_id": "876",
+      "family_name": "Kelch-like proteins",
+      "count": 12
+    },
+    {
+      "family_id": "878",
+      "family_name": "C44: Phosphoribosyl pyrophosphate amidotransferase",
+      "count": 11
+    },
+    {
+      "family_id": "88",
+      "family_name": "1F. Retinoic acid-related orphans",
+      "count": 34
+    },
+    {
+      "family_id": "880",
+      "family_name": "Ester bond enzymes",
+      "count": 21
+    },
+    {
+      "family_id": "883",
+      "family_name": "Poly ADP-ribosylating PARPs and poly(ADP-ribose) glycohydrolase",
+      "count": 57
+    },
+    {
+      "family_id": "888",
+      "family_name": "Kinesins",
+      "count": 11
+    },
+    {
+      "family_id": "889",
+      "family_name": "Inhibitors of apoptosis (IAP) protein family",
+      "count": 76
+    },
+    {
+      "family_id": "89",
+      "family_name": "1H. Liver X receptor-like receptors",
+      "count": 45
+    },
+    {
+      "family_id": "890",
+      "family_name": "Hexokinases",
+      "count": 12
+    },
+    {
+      "family_id": "892",
+      "family_name": "RZ family",
+      "count": 34
+    },
+    {
+      "family_id": "893",
+      "family_name": "R4 family",
+      "count": 114
+    },
+    {
+      "family_id": "894",
+      "family_name": "R7 family",
+      "count": 48
+    },
+    {
+      "family_id": "895",
+      "family_name": "R12 family",
+      "count": 36
+    },
+    {
+      "family_id": "897",
+      "family_name": "RAS subfamily",
+      "count": 56
+    },
+    {
+      "family_id": "898",
+      "family_name": "Protein farnesyltransferase",
+      "count": 24
+    },
+    {
+      "family_id": "899",
+      "family_name": "Dioxygenases",
+      "count": 35
+    },
+    {
+      "family_id": "9",
+      "family_name": "Bombesin receptors",
+      "count": 36
+    },
+    {
+      "family_id": "90",
+      "family_name": "1I. Vitamin D receptor-like receptors",
+      "count": 36
+    },
+    {
+      "family_id": "900",
+      "family_name": "Prolyl hydroxylases",
+      "count": 36
+    },
+    {
+      "family_id": "902",
+      "family_name": "Methyllysine reader proteins",
+      "count": 21
+    },
+    {
+      "family_id": "903",
+      "family_name": "WD repeat-containing proteins",
+      "count": 23
+    },
+    {
+      "family_id": "904",
+      "family_name": "Tumour-associated antigens",
+      "count": 55
+    },
+    {
+      "family_id": "905",
+      "family_name": "Reticulons and associated proteins",
+      "count": 23
+    },
+    {
+      "family_id": "907",
+      "family_name": "Serum pentraxins",
+      "count": 12
+    },
+    {
+      "family_id": "909",
+      "family_name": "Complement factor D",
+      "count": 12
+    },
+    {
+      "family_id": "91",
+      "family_name": "2A. Hepatocyte nuclear factor-4 receptors",
+      "count": 23
+    },
+    {
+      "family_id": "910",
+      "family_name": "B-cell lymphoma 2 (Bcl-2) protein family",
+      "count": 46
+    },
+    {
+      "family_id": "911",
+      "family_name": "Transthyretin",
+      "count": 12
+    },
+    {
+      "family_id": "912",
+      "family_name": "Lysyl oxidases",
+      "count": 23
+    },
+    {
+      "family_id": "913",
+      "family_name": "1-phosphatidylinositol-3-phosphate 5-kinase family",
+      "count": 11
+    },
+    {
+      "family_id": "914",
+      "family_name": "Notch receptors",
+      "count": 47
+    },
+    {
+      "family_id": "915",
+      "family_name": "EF-hand domain containing proteins",
+      "count": 34
+    },
+    {
+      "family_id": "916",
+      "family_name": "Circadian clock proteins",
+      "count": 12
+    },
+    {
+      "family_id": "918",
+      "family_name": "Peptidyl arginine deiminases (PADI)",
+      "count": 36
+    },
+    {
+      "family_id": "919",
+      "family_name": "Mitochondrial-associated proteins",
+      "count": 9
+    },
+    {
+      "family_id": "92",
+      "family_name": "2B. Retinoid X receptors",
+      "count": 36
+    },
+    {
+      "family_id": "920",
+      "family_name": "Nucleoside synthesis and metabolism",
+      "count": 117
+    },
+    {
+      "family_id": "921",
+      "family_name": "Myosin binding proteins",
+      "count": 4
+    },
+    {
+      "family_id": "922",
+      "family_name": "Isocitrate dehydrogenases",
+      "count": 12
+    },
+    {
+      "family_id": "923",
+      "family_name": "Kynurenine 3-monooxygenase",
+      "count": 12
+    },
+    {
+      "family_id": "924",
+      "family_name": "Lymphocyte antigens",
+      "count": 22
+    },
+    {
+      "family_id": "925",
+      "family_name": "Glutaminases",
+      "count": 12
+    },
+    {
+      "family_id": "926",
+      "family_name": "Branched-chain-amino-acid transaminase",
+      "count": 23
+    },
+    {
+      "family_id": "928",
+      "family_name": "LPA synthesis",
+      "count": 12
+    },
+    {
+      "family_id": "929",
+      "family_name": "Other pattern recognition receptors",
+      "count": 11
+    },
+    {
+      "family_id": "93",
+      "family_name": "2C. Testicular receptors",
+      "count": 24
+    },
+    {
+      "family_id": "930",
+      "family_name": "Claudins",
+      "count": 10
+    },
+    {
+      "family_id": "931",
+      "family_name": "C101: OTULIN peptidase",
+      "count": 11
+    },
+    {
+      "family_id": "932",
+      "family_name": "Repulsive guidance molecules",
+      "count": 11
+    },
+    {
+      "family_id": "933",
+      "family_name": "AAA ATPases",
+      "count": 35
+    },
+    {
+      "family_id": "934",
+      "family_name": "Leucine-rich repeat proteins",
+      "count": 9
+    },
+    {
+      "family_id": "935",
+      "family_name": "G-alpha family G(q) subfamily",
+      "count": 12
+    },
+    {
+      "family_id": "937",
+      "family_name": "GRK4 subfamily",
+      "count": 36
+    },
+    {
+      "family_id": "938",
+      "family_name": "RAB subfamily",
+      "count": 20
+    },
+    {
+      "family_id": "939",
+      "family_name": "Nitric oxide (NO)-sensitive (soluble) guanylyl cyclase",
+      "count": 46
+    },
+    {
+      "family_id": "94",
+      "family_name": "2E. Tailless-like receptors",
+      "count": 19
+    },
+    {
+      "family_id": "940",
+      "family_name": "RIG-I-like receptor family",
+      "count": 32
+    },
+    {
+      "family_id": "942",
+      "family_name": "Absent in melanoma (AIM)-like receptors (ALRs)",
+      "count": 26
+    },
+    {
+      "family_id": "944",
+      "family_name": "2-Acylglycerol ester turnover",
+      "count": 82
+    },
+    {
+      "family_id": "945",
+      "family_name": "C-type lectin-like receptors (CLRs)",
+      "count": 66
+    },
+    {
+      "family_id": "946",
+      "family_name": "Fc epsilon receptors",
+      "count": 47
+    },
+    {
+      "family_id": "948",
+      "family_name": "Sugar phosphatases",
+      "count": 11
+    },
+    {
+      "family_id": "949",
+      "family_name": "Other immune checkpoint proteins",
+      "count": 31
+    },
+    {
+      "family_id": "95",
+      "family_name": "2F. COUP-TF-like receptors",
+      "count": 35
+    },
+    {
+      "family_id": "953",
+      "family_name": "Immune checkpoint catalytic receptors",
+      "count": 21
+    },
+    {
+      "family_id": "96",
+      "family_name": "3A. Estrogen receptors",
+      "count": 24
+    },
+    {
+      "family_id": "966",
+      "family_name": "Butyrophilin and butyrophilin-like proteins",
+      "count": 12
+    },
+    {
+      "family_id": "967",
+      "family_name": "Piezo channels",
+      "count": 23
+    },
+    {
+      "family_id": "97",
+      "family_name": "3B. Estrogen-related receptors",
+      "count": 36
+    },
+    {
+      "family_id": "973",
+      "family_name": "BTB (POZ) domain containing TFs",
+      "count": 11
+    },
+    {
+      "family_id": "974",
+      "family_name": "Forkhead box TFs",
+      "count": 11
+    },
+    {
+      "family_id": "975",
+      "family_name": "Opsin receptors",
+      "count": 75
+    },
+    {
+      "family_id": "977",
+      "family_name": "Orai channels",
+      "count": 34
+    },
+    {
+      "family_id": "979",
+      "family_name": "RING-type E3 ubiquitin transferase",
+      "count": 20
+    },
+    {
+      "family_id": "98",
+      "family_name": "3C. 3-Ketosteroid receptors",
+      "count": 48
+    },
+    {
+      "family_id": "980",
+      "family_name": "Protein tyrosine phosphatases non-receptor type (PTPN)",
+      "count": 34
+    },
+    {
+      "family_id": "981",
+      "family_name": "Chitinases",
+      "count": 23
+    },
+    {
+      "family_id": "984",
+      "family_name": "Immunoglobulin like domain containing proteins",
+      "count": 83
+    },
+    {
+      "family_id": "985",
+      "family_name": "Immunoglobulin C1-set domain-containing proteins",
+      "count": 12
+    },
+    {
+      "family_id": "986",
+      "family_name": "Chitinase-like proteins",
+      "count": 12
+    },
+    {
+      "family_id": "987",
+      "family_name": "Immunoglobulin C2-set domain-containing proteins",
+      "count": 16
+    },
+    {
+      "family_id": "988",
+      "family_name": "UDP glucuronosyltransferases (UGT)",
+      "count": 12
+    },
+    {
+      "family_id": "99",
+      "family_name": "4A. Nerve growth factor IB-like receptors",
+      "count": 36
+    },
+    {
+      "family_id": "990",
+      "family_name": "STAT transcription factors",
+      "count": 46
+    },
+    {
+      "family_id": "991",
+      "family_name": "Neuropilins and Plexins",
+      "count": 23
+    },
+    {
+      "family_id": "993",
+      "family_name": "NADPH oxidases",
+      "count": 74
+    },
+    {
+      "family_id": "994",
+      "family_name": "Pyruvate kinases (EC 2.7.1.40)",
+      "count": 23
+    },
+    {
+      "family_id": "996",
+      "family_name": "Inhibitors of NF-kappaB (I&kappa;B) family proteins",
+      "count": 22
+    },
+    {
+      "family_id": "998",
+      "family_name": "Lipid binding chaperones",
+      "count": 12
+    }
+  ]
+}

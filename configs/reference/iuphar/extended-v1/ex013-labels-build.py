@@ -1,0 +1,164 @@
+"""Build an unapproved, raw-source-only EX-013 candidate identity corpus."""
+
+import csv
+import hashlib
+import io
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[4]
+SOURCE = (
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+)
+SHA = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+SPECIES = {
+    "human": ("9606", "HGNC", "Human"),
+    "rat": ("10116", "RGD", "Rat"),
+    "mouse": ("10090", "MGI", "Mouse"),
+}
+
+
+def build(raw):
+    if hashlib.sha256(raw).hexdigest() != SHA:
+        raise ValueError("unexpected raw source bytes")
+    lines = raw.splitlines(keepends=True)
+    reader = csv.reader(io.StringIO(raw.decode("utf-8"), newline=""))
+    version = next(reader)
+    header = next(reader)
+    if version != ["# GtoPdb Version: 2026.3.1 - published: 2026-10-12"]:
+        raise ValueError("unexpected version")
+    records = []
+    previous = reader.line_num
+    for ordinal, values in enumerate(reader, 1):
+        start, end = previous + 1, reader.line_num
+        previous = end
+        if len(values) != len(header):
+            raise ValueError("invalid CSV row")
+        row = dict(zip(header, values, strict=True))
+        records.append(
+            (
+                ordinal,
+                start,
+                end,
+                hashlib.sha256(b"".join(lines[start - 1 : end])).hexdigest(),
+                row,
+            )
+        )
+    # An identifier must resolve to one target throughout the entire raw file,
+    # including rows excluded from selection. Composite fields are never split.
+    indexes = defaultdict(set)
+    for _, _, _, _, row in records:
+        for species, (_, gene, prefix) in SPECIES.items():
+            for method, field in [
+                ("gene_id", gene + " id"),
+                ("ensembl_gene", prefix + " Ensembl Gene"),
+                ("entrez_gene", prefix + " Entrez Gene"),
+                ("uniprot_xref", prefix + " SwissProt"),
+            ]:
+                value = row[field]
+                if value and row["Target id"]:
+                    indexes[(species, method, value)].add(row["Target id"])
+    output, used = [], set()
+    for ordinal, start, end, record_sha, row in records:
+        if (
+            not all(
+                row[k]
+                for k in (
+                    "Type",
+                    "Family id",
+                    "Family name",
+                    "Target id",
+                    "Target name",
+                )
+            )
+            or row["Subunit id"]
+            or row["Subunit name"]
+        ):
+            continue
+        for species, (taxon, gene, prefix) in SPECIES.items():
+            for method, field in [
+                ("gene_id", gene + " id"),
+                ("ensembl_gene", prefix + " Ensembl Gene"),
+                ("entrez_gene", prefix + " Entrez Gene"),
+                ("uniprot_xref", prefix + " SwissProt"),
+            ]:
+                value = row[field]
+                key = (species, method, value)
+                # Exclude multi-value entries and shared identifiers, rather than
+                # guessing equivalence or target identity.
+                if not value or "|" in value or len(indexes[key]) != 1 or key in used:
+                    continue
+                used.add(key)
+                output.append(
+                    {
+                        "method_candidate": method,
+                        "species": species,
+                        "taxon_id": taxon,
+                        "input_field": field,
+                        "input_value": value,
+                        "target_id": row["Target id"],
+                        "target_name": row["Target name"],
+                        "source_type": row["Type"],
+                        "family_id": row["Family id"],
+                        "family_name": row["Family name"],
+                        "record": ordinal,
+                        "line_start": start,
+                        "line_end": end,
+                        "record_sha256": record_sha,
+                    }
+                )
+    return {
+        "artifact": "ex013_source_backed_candidate_labels",
+        "status": "DRAFT_UNREVIEWED",
+        "source_commit": "5369041d0fbff8e29e68e5f9d7f98ccfcd70a205",
+        "source_path": SOURCE,
+        "source_sha256": SHA,
+        "selection": (
+            "all unique unambiguous identifiers per species and method in source record order; "
+            "rows with no subunit fields; see ex013-labels-build.py"
+        ),
+        "limitations": (
+            "Candidate target identity and raw family/type only; not adjudicated, approved, "
+            "independent biological evidence, method qualification, negative coverage, or acceptance. "
+            "Methods are candidate channels, not admitted policy scopes. Same target may recur across "
+            "methods/species and records; never count rows as independent support. Missing subunit fields "
+            "do not prove single-protein identity. Raw Type is not a classifier type/index. Family is not "
+            "adjudicated. Selection is not representative and excludes ambiguous/multivalue identifiers. "
+            "No no-hit or rejection oracle is implied."
+        ),
+        "labels": output,
+    }
+
+
+if __name__ == "__main__":
+    data = build((ROOT / SOURCE).read_bytes())
+    rows = data.pop("labels")
+    header = json.dumps(data, ensure_ascii=False, indent=2)
+    encoded_rows = ",\n".join(
+        "    " + json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+        for row in rows
+    )
+    (Path(__file__).parent / "ex013-labels-candidates.json").write_text(
+        header[:-2] + ',\n  "labels": [\n' + encoded_rows + "\n  ]\n}\n",
+        encoding="utf-8",
+    )
+    counts = {
+        "note": "Counts are candidate rows, not independent support. Family counts group by raw id and name.",
+        "total": len(rows),
+        "distinct_target_ids": len({row["target_id"] for row in rows}),
+    }
+    for name, field in [
+        ("by_method", "method_candidate"),
+        ("by_species", "species"),
+        ("by_raw_type", "source_type"),
+    ]:
+        counts[name] = dict(sorted(Counter(row[field] for row in rows).items()))
+    families = Counter((row["family_id"], row["family_name"]) for row in rows)
+    counts["by_family"] = [
+        {"family_id": family_id, "family_name": name, "count": count}
+        for (family_id, name), count in sorted(families.items())
+    ]
+    (Path(__file__).parent / "ex013-labels-counts.json").write_text(
+        json.dumps(counts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
