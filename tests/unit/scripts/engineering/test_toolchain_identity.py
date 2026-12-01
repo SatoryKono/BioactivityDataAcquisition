@@ -196,3 +196,17 @@ def test_load_verified_evidence_verifier_executes_source_over_valid_pyc(
     assert module.LOADED_DEP == "source-dep"
     markers = sys.modules["research_devkit.evidence.markers"]
     assert markers.DEP_MARKER == "source-dep"
+
+
+def test_load_verified_evidence_verifier_is_reentrant(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A second RF-003 load must not see __spec__ is None as unavailable."""
+    _root, manifest = _install_fixture(tmp_path, monkeypatch)
+    first_error, first = identity.load_verified_evidence_verifier(manifest)
+    assert first_error is None and first is not None
+    assert sys.modules["research_devkit"].__spec__ is None
+    second_error, second = identity.load_verified_evidence_verifier(manifest)
+    assert second_error is None and second is not None
+    assert second.VERIFIER_MARKER == "source-verifier"
+    assert second is not first

@@ -17,6 +17,7 @@ _VERIFIER_MODULE = "research_devkit.evidence.verify"
 _PACKAGE_NAME = "research_devkit"
 _INIT_MODULE = "__init__.py"
 _REVISION_HEX = 40
+_HEX_DIGITS = frozenset("0123456789abcdef")
 
 
 def evidence_toolchain_error(manifest: Path = _RELEASE_SET) -> str | None:
@@ -54,41 +55,16 @@ def _verified_toolchain_root(
     try:
         release = json.loads(manifest.read_bytes())
         dist = distribution("toolkit")
-        if release["distribution"] != "toolkit" or dist.version != release["version"]:
-            return None, None, "toolchain_version_mismatch"
-        namespace = release["namespace"]
-        revision = release["revision"]
-        if not isinstance(namespace, str) or not namespace:
-            return None, None, "toolchain_unavailable"
-        if namespace != _PACKAGE_NAME:
-            return None, None, "toolchain_namespace_mismatch"
-        if not isinstance(revision, str) or len(revision) != _REVISION_HEX:
-            return None, None, "toolchain_unavailable"
-        if not all(ch in "0123456789abcdef" for ch in revision):
-            return None, None, "toolchain_unavailable"
-        installed_revision = _installed_revision(dist)
-        if installed_revision != revision:
-            return None, None, "toolchain_revision_mismatch"
-        root = Path(dist.locate_file(namespace)).resolve(strict=True)
-        if root.name != namespace:
-            return None, None, "toolchain_namespace_mismatch"
-        spec = find_spec(namespace)
-        if (
-            spec is None
-            or not spec.origin
-            or Path(spec.origin).resolve() != root / _INIT_MODULE
-        ):
-            return None, None, "toolchain_import_location_mismatch"
-        expected = release["files"]
-        if not isinstance(expected, dict) or not expected:
-            return None, None, "toolchain_unavailable"
-        actual = {
-            p.relative_to(root).as_posix(): _digest(p.read_bytes())
-            for p in root.rglob("*")
-            if p.is_file() and "__pycache__" not in p.relative_to(root).parts
-        }
-        if actual != expected:
-            return None, None, "toolchain_content_mismatch"
+        bound = _bind_release_identity(release, dist)
+        if isinstance(bound, str):
+            return None, None, bound
+        namespace, expected = bound
+        located = _locate_import_root(dist, namespace)
+        if isinstance(located, str):
+            return None, None, located
+        matched = _match_release_files(located, expected)
+        if isinstance(matched, str):
+            return None, None, matched
     except (
         OSError,
         PackageNotFoundError,
@@ -99,7 +75,71 @@ def _verified_toolchain_root(
         json.JSONDecodeError,
     ):
         return None, None, "toolchain_unavailable"
-    return root, {str(key): str(value) for key, value in expected.items()}, None
+    return located, matched, None
+
+
+def _bind_release_identity(
+    release: dict[str, object], dist: object
+) -> tuple[str, dict[str, object]] | str:
+    version = getattr(dist, "version", None)
+    if release.get("distribution") != "toolkit" or version != release.get("version"):
+        return "toolchain_version_mismatch"
+    namespace = release.get("namespace")
+    revision = release.get("revision")
+    expected = release.get("files")
+    if not isinstance(namespace, str) or not namespace:
+        return "toolchain_unavailable"
+    if namespace != _PACKAGE_NAME:
+        return "toolchain_namespace_mismatch"
+    if not isinstance(revision, str) or len(revision) != _REVISION_HEX:
+        return "toolchain_unavailable"
+    if not all(ch in _HEX_DIGITS for ch in revision):
+        return "toolchain_unavailable"
+    if not isinstance(expected, dict) or not expected:
+        return "toolchain_unavailable"
+    if _installed_revision(dist) != revision:
+        return "toolchain_revision_mismatch"
+    return namespace, expected
+
+
+def _locate_import_root(dist: object, namespace: str) -> Path | str:
+    # Drop any previously exec'd package graph so find_spec resolves the
+    # installed distribution instead of a ModuleType with __spec__ is None.
+    _purge_package_modules()
+    locate_file = getattr(dist, "locate_file", None)
+    if not callable(locate_file):
+        raise TypeError("locate_file")
+    root = Path(locate_file(namespace)).resolve(strict=True)
+    if root.name != namespace:
+        return "toolchain_namespace_mismatch"
+    spec = find_spec(namespace)
+    if (
+        spec is None
+        or not spec.origin
+        or Path(spec.origin).resolve() != root / _INIT_MODULE
+    ):
+        return "toolchain_import_location_mismatch"
+    return root
+
+
+def _match_release_files(
+    root: Path, expected: dict[str, object]
+) -> dict[str, str] | str:
+    actual = {
+        path.relative_to(root).as_posix(): _digest(path.read_bytes())
+        for path in root.rglob("*")
+        if path.is_file() and "__pycache__" not in path.relative_to(root).parts
+    }
+    canonical = {str(key): str(value) for key, value in expected.items()}
+    if actual != canonical:
+        return "toolchain_content_mismatch"
+    return canonical
+
+
+def _purge_package_modules() -> None:
+    for key in tuple(sys.modules):
+        if key == _PACKAGE_NAME or key.startswith(f"{_PACKAGE_NAME}."):
+            del sys.modules[key]
 
 
 def _installed_revision(dist: object) -> str:
@@ -127,9 +167,7 @@ def _load_verified_package_graph(
     """Exec every verified ``.py`` under ``root``, then return ``target``."""
     if target != _PACKAGE_NAME and not target.startswith(f"{_PACKAGE_NAME}."):
         raise ValueError(f"refusing to load unscoped module: {target}")
-    for key in tuple(sys.modules):
-        if key == _PACKAGE_NAME or key.startswith(f"{_PACKAGE_NAME}."):
-            del sys.modules[key]
+    _purge_package_modules()
     py_files = sorted(
         (
             relative
