@@ -13,6 +13,7 @@ from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
     verify_pipeline_proof,
+    _check_evidence,
     _check_reference_case,
     _verified_labels,
 )
@@ -41,6 +42,33 @@ pytestmark = pytest.mark.unit
 def _write(path, document):
     path.write_bytes(canonical_json_bytes(document))
     return sha256_file(path)
+
+
+@pytest.mark.parametrize("defect", ["wrong_run", "wrong_table_run", "duplicate"])
+def test_reference_acceptance_rejects_evidence_from_another_run_or_duplicate(
+    acceptance_inputs, defect
+):
+    request, snapshot = acceptance_inputs
+    batch = classify_batch(
+        (RawTargetRow("r1", {"uniprot": "P12345", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="reference-fixture",
+    )
+    row = batch.rows[0]
+    assert row.evidence.records
+    _check_evidence(batch, "reference-fixture")
+    records = row.evidence.records
+    if defect == "wrong_run":
+        records = (replace(records[0], run_id="other-run"), *records[1:])
+    elif defect == "duplicate":
+        records = (*records, records[0])
+    table = replace(row.evidence, records=records)
+    if defect == "wrong_table_run":
+        table = replace(table, run_id="other-run")
+    mutated = replace(batch, rows=(replace(row, evidence=table),))
+    with pytest.raises(AssertionError, match="another run|duplicate"):
+        _check_evidence(mutated, "reference-fixture")
 
 
 @pytest.mark.parametrize("codes", [[], ["conflicting_sources"]])
