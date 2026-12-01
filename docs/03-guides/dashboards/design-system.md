@@ -199,7 +199,7 @@ all existing numeric layout, typography and coverage budgets remain unchanged.
 
 | Dashboard | First-screen responsibility | Data source | Lower evidence |
 | --- | --- | --- | --- |
-| `bioetl-run-explorer-v1` | Browse the last 10 launches and select a full Run ID | Ops HTTP disk-backed index, independent of dashboard time range | Row passports, Report, and exact-run handoffs |
+| `bioetl-run-explorer-v1` | Browse the last 20 launches and select a full Run ID | Ops HTTP disk-backed index, independent of dashboard time range | Row passports, Report, and exact-run handoffs |
 | `bioetl-overview-v2` | Saved overall/domain assessment, processing, Trust, and identity | One selected-run-status response, reused by summary and headline | Saved Provider Evidence, stages, and DQ canvas |
 | `bioetl-control-plane-v1` | Exact replay readiness and all checks for selected Run ID | Ops HTTP replay_readiness / replay_checks | All identity anchors, Trust reasons, manifest, lineage, retention and checkpoint |
 | `bioetl-dq-v2` | Saved DQ assessment and run identity | Ops HTTP selected-run-status / identity-table | Full-width saved stage/outcome accounting and saved validation |
