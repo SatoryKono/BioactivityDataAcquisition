@@ -1,5 +1,7 @@
 """Validate reviewed input provenance pins and admission decisions."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 from typing import Literal
 

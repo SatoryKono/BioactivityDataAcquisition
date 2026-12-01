@@ -1,5 +1,7 @@
 """Validate reviewed inputs for extended snapshot candidates."""
 
+from __future__ import annotations
+
 from ._manifest import object_document
 from ._snapshot_extended_review import ReviewedReferenceCatalog
 from .admission_policy import validate_admission_policy
