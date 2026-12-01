@@ -219,7 +219,13 @@ def load_profile(
             )
     extended_reference = None
     if document.get("extended_reference") is not None:
-        # Optional verified ExactScope overlay; does not admit extended policy.
+        # Overlay may accompany qualification/shadow loads only. Production
+        # enrich still lacks an acceptance receipt bound to the dictionary, so
+        # a prior snapshot receipt must not admit arbitrary new family/type facts.
+        if require_acceptance:
+            raise ValueError(
+                "exact-scope overlay has no production acceptance contract"
+            )
         extended_reference = load_exact_scope_reference(
             path.parent,
             document.get("extended_reference"),

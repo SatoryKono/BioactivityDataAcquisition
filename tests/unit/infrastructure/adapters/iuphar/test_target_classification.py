@@ -417,6 +417,23 @@ def test_load_profile_binds_verified_exact_scope_reference(tmp_path):
     assert result.projection["iuphar_family_id"] == "471"
 
 
+def test_load_profile_rejects_exact_scope_overlay_for_production_enrich(tmp_path):
+    profile = _profile(tmp_path, accepted=True)
+    root = _profile_path(profile).parent
+    reference = _write(
+        root,
+        "exact-scope.json",
+        _exact_scope_document(profile.snapshot.snapshot.snapshot_id),
+    )
+    document = json.loads(_profile_path(profile).read_bytes())
+    document["extended_reference"] = reference
+    pin = _write(root, "profile-with-reference.json", document)
+    with pytest.raises(ValueError, match="no production acceptance contract"):
+        load_profile(root / pin["path"], pin["sha256"], require_acceptance=True)
+    loaded = load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
+    assert loaded.extended_reference is not None
+
+
 def test_load_profile_rejects_mismatched_exact_scope_snapshot(tmp_path):
     profile = _profile(tmp_path)
     root = _profile_path(profile).parent
