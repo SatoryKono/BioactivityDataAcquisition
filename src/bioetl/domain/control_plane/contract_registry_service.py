@@ -165,11 +165,7 @@ class ContractRegistry:
         issues = entry.validate()
         if any(issue.severity.value == "blocking" for issue in issues):
             raise ValueError(f"Invalid inactive version descriptor for {ref}: {issues}")
-        current = self.entries.get(ref)
-        if (current is not None and current.identity.contract_version == version) or (
-            ref,
-            version,
-        ) in self.inactive_versions:
+        if self.get_entry_by_version(ref, version) is not None:
             raise ValueError(f"Duplicate contract version: {ref} {version}")
         self.inactive_versions[(ref, version)] = entry
 
