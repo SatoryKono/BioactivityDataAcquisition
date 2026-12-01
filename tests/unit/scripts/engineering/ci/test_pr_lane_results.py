@@ -288,6 +288,35 @@ def test_shadow_compare_rejects_unmapped_runtime_guide() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (
+            ".github/workflows/labeler.yml",
+            ["tests/architecture/test_github_actions_runtime_policy.py"],
+        ),
+        (
+            "configs/quality/github_governance_policy.json",
+            ["tests/architecture/test_github_governance_review.py"],
+        ),
+        (
+            "docs/00-project/governance/github-label-taxonomy.md",
+            [
+                "tests/architecture/test_documentation_sync.py",
+                "tests/architecture/test_github_governance_review.py",
+            ],
+        ),
+    ],
+)
+def test_shadow_compare_routes_github_governance_changes(
+    path: str, expected: list[str]
+) -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=repo_root)
+
+    assert report["selected"] == expected
+
+
 def test_shadow_compare_routes_billing_pr_non_code_changes() -> None:
     """Billing documentation and its manifest have explicit test routes."""
     repo_root = Path(__file__).resolve().parents[5]
