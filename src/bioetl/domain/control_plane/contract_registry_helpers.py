@@ -209,7 +209,9 @@ def _validate_inactive_identity(ref: str, payload: JsonDict) -> ContractRegistry
     return entry
 
 
-def _parse_inactive_ref(ref: str, by_version: dict) -> list[ContractRegistryEntry]:
+def _parse_inactive_ref(
+    ref: str, by_version: dict[object, object]
+) -> list[ContractRegistryEntry]:
     entries = []
     for version, payload in by_version.items():
         if not isinstance(version, str) or not isinstance(payload, dict):
