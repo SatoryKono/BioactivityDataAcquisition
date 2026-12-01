@@ -124,12 +124,13 @@ def validate_target_runtime_dependency(
     stored = None if historical else get_target_classification_dependency()
     if stored is None or profile is None:
         return
-    stored_pins = stored.get("reference_pins") or {}
+    raw_pins = stored.get("reference_pins")
+    stored_pins = dict(raw_pins) if isinstance(raw_pins, Mapping) else {}
     if (
         stored.get("profile_sha256") != profile.profile_sha256
         or stored.get("snapshot_manifest_sha256")
         != profile.snapshot.snapshot_manifest_sha256
-        or dict(stored_pins) != dict(profile.reference_pins)
+        or stored_pins != dict(profile.reference_pins)
         or stored.get("classification_schema_version")
         not in (None, profile.classification_schema_version)
     ):
