@@ -1,6 +1,6 @@
-"""Schema 3.1, 3.2 and 3.3 transformers selected only by the enrich profile.
+"""Versioned target transformers selected only by the enrich profile.
 
-Default contract 3.1.0; later versions are opt-in.
+Default contract 3.1.0; explicit 3.2.0 is opt-in.
 """
 
 from __future__ import annotations
@@ -36,14 +36,15 @@ class TargetClassifiedTransformer(TargetTransformer):
         version = getattr(self._contract_policy, "active_version", None)
         if isinstance(version, str) and version in {"3.1.0", "3.2.0", "3.3.0"}:
             return version
-        raise ValueError(f"unknown classified target table contract: {version}")
+        raise ValueError(f"unknown classified target contract: {version}")
 
     def _build_record_normalizer(self) -> RecordNormalizationProcessor:
-        profile = {
+        profiles = {
             "3.1.0": target_v31_normalization_profile,
             "3.2.0": target_v32_normalization_profile,
             "3.3.0": target_v33_normalization_profile,
-        }[self._classification_contract()]()
+        }
+        profile = profiles[self._classification_contract()]()
         return RecordNormalizationProcessor(
             provider=self.provider,
             entity_type=self.entity_type,
@@ -94,15 +95,13 @@ class TargetClassifiedTransformer(TargetTransformer):
         cls, contract_version: str
     ) -> type[TargetClassifiedTransformer]:
         """Return the enrich transformer for one physical contract."""
-        if contract_version == "3.3.0":
-            return TargetClassifiedV33Transformer
         if contract_version == "3.2.0":
             return TargetClassifiedDetailTransformer
+        if contract_version == "3.3.0":
+            return TargetClassifiedV33Transformer
         if contract_version == "3.1.0":
             return cls
-        raise ValueError(
-            f"unknown classified target table contract: {contract_version}"
-        )
+        raise ValueError(f"unknown classified target contract: {contract_version}")
 
 
 class TargetClassifiedDetailTransformer(TargetClassifiedTransformer):
@@ -110,9 +109,19 @@ class TargetClassifiedDetailTransformer(TargetClassifiedTransformer):
 
     entity_class = TargetV32
 
+    def _build_record_normalizer(self) -> RecordNormalizationProcessor:
+        return RecordNormalizationProcessor(
+            provider=self.provider,
+            entity_type=self.entity_type,
+            profile=target_v32_normalization_profile(),
+            content_hash_policy_authoritative=True,
+            content_hash_include_fields=frozenset(self._contract_policy.hash_include),
+            content_hash_exclude_fields=frozenset(self._contract_policy.hash_exclude),
+        )
+
 
 class TargetClassifiedV33Transformer(TargetClassifiedTransformer):
-    """Select the 3.3.0 entity and reference annotations."""
+    """Select the 3.3.0 entity and canonical reference normalization."""
 
     entity_class = TargetV33
 

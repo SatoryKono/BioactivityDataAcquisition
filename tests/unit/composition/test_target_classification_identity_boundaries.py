@@ -170,15 +170,24 @@ def test_preflight_rejects_unsupported_physical_tuple(tmp_path):
     )
     shadow = config.model_copy(update={"target_classification": classification})
     assert load_target_runtime_profile(shadow) is not None
-    extended = config.model_copy(
+    # Physical 3.3.0 null projection is admitted for historical profiles.
+    v33 = config.model_copy(
         update={
             "target_classification": classification.model_copy(
                 update={"mode": "enrich", "table_contract": "3.3.0"}
             )
         }
     )
-    with pytest.raises(ValueError, match="unsupported target table contract"):
-        load_target_runtime_profile(extended, require_new_admission=False)
+    assert load_target_runtime_profile(v33, require_new_admission=False) is not None
+    unknown = config.model_copy(
+        update={
+            "target_classification": classification.model_copy(
+                update={"mode": "enrich", "table_contract": "9.9.9"}
+            )
+        }
+    )
+    with pytest.raises(ValueError, match="target table contract must be"):
+        load_target_runtime_profile(unknown, require_new_admission=False)
 
 
 def test_rf002_projection_keeps_primary_and_auxiliary_roles_distinct() -> None:

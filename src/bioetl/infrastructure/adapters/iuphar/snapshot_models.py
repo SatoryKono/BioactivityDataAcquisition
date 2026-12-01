@@ -135,7 +135,9 @@ def validate_adapter_compatibility(
     enforced by the profile loader and composition. Extended tuples are not
     yet implemented and cannot be activated merely by supplying a receipt hash.
     """
-    if table_contract not in {"3.0.0", "3.1.0", "3.2.0"}:
+    # Physical 3.3.0 projects explicit nulls for V33 reference fields; extended
+    # computational tuples remain fail-closed via acceptance_contract below.
+    if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
         raise ValueError("unknown or unsupported target table contract")
     versions = (
         profile.normalization_version,
