@@ -162,26 +162,6 @@
       "launch_mode": "windows_npx_streaming",
       "remote_port": 18818
     },
-    "prometheus": {
-      "port": 8822,
-      "path": "/mcp",
-      "wrapper": "mcp_prometheus_wrapper",
-      "wrapper_order": 9,
-      "priority": 6,
-      "daily": false,
-      "readiness_timeout_sec": 300,
-      "state_model": "shared_optional_upstream"
-    },
-    "grafana": {
-      "port": 8823,
-      "path": "/mcp",
-      "wrapper": "mcp_grafana_wrapper",
-      "wrapper_order": 10,
-      "priority": 6,
-      "daily": false,
-      "readiness_timeout_sec": 300,
-      "state_model": "shared_optional_upstream"
-    },
     "neo4j-cypher": {
       "port": 8824,
       "path": "/mcp",
