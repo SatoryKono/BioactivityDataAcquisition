@@ -912,6 +912,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
     ),
+    "src/iuphar_target_class/identifier_normalization.py": (
+        "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
+    ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
     ),

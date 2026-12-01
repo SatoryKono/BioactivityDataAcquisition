@@ -26,3 +26,14 @@ def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
         build_shadow_compare(
             ["src/iuphar_target_class/unreviewed_projection.py"], repo_root=root
         )
+
+
+def test_identifier_normalizer_selects_its_contract_tests():
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["src/iuphar_target_class/identifier_normalization.py"], repo_root=root
+    )
+    assert set(report["selected"]) == {
+        "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py"
+    }
+    assert report["covers_full_suite"] is False
