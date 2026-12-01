@@ -86,6 +86,16 @@ class RequestReader(DeltaReaderPort):
     ) -> object:
         return await self._captures["active"].read_table(table_path, columns, limit)
 
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> object:
+        """Reject version reads not represented in the replay capture contract."""
+        raise NotImplementedError("replay capture does not support Delta versions")
+
     async def get_schema(self, table_path: str) -> object:
         return await self._captures["active"].get_schema(table_path)
 
