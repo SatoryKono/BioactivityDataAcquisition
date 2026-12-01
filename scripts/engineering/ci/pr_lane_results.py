@@ -246,6 +246,9 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
+    "tests/unit/iuphar_target_class/test_integration_acceptance.py"
+)
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
@@ -1020,7 +1023,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
-        "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
     ),
@@ -1030,7 +1033,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/iuphar_target_class/pipeline_proof.py",
             "src/iuphar_target_class/integration_acceptance.py",
         ),
-        ("tests/unit/iuphar_target_class/test_integration_acceptance.py",),
+        (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
@@ -2662,7 +2665,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "configs/reference/iuphar/extended-v1/": (
         IUPHAR_PIPELINE_TEST,
-        "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
         "tests/integration/composite/test_target_classification_post_join.py",
     ),
