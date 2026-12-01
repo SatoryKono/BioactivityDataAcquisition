@@ -18,6 +18,10 @@ from bioetl.infrastructure.storage.target_migration_row_ops import scoped_target
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
 )
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    classification_fields,
+    classification_input,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -277,6 +281,17 @@ def test_restored_v32_rows_accept_only_the_selected_classification_fields():
         validation._assert_restored_values(
             "CHEMBL1", restored, {**current, "target_id": "CHEMBL2"}, contract="3.2.0"
         )
+
+
+def test_fresh_classification_excludes_all_prior_derived_versions() -> None:
+    fields = classification_fields("3.3.0")
+    assert len(fields) == 24
+    row = {"target_id": "CHEMBL1", **dict.fromkeys(fields, "prior")}
+    assert classification_input(row, classification_fields("3.1.0")) == {
+        "target_id": "CHEMBL1"
+    }
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        classification_fields("9.9.9")
 
 
 def test_source_drift_refuses_before_any_candidate_write(source_bundle):
