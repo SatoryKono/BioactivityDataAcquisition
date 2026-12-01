@@ -293,6 +293,7 @@ def test_pr_gate_coordinator_materializes_on_every_pr_without_duplicate_owners()
     assert aggregate_needs == {
         "classify-changes",
         "fast-governance",
+        "architecture-lane",
         "class-lane",
         "docs-lane",
         "docker-lane",
