@@ -210,6 +210,27 @@ class DeltaReader:
 
         return await asyncio.to_thread(_read)
 
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> pa.Table:
+        """Read an exact historical version without producer-pin semantics."""
+        if isinstance(version, bool) or not isinstance(version, int) or version < 0:
+            raise ValueError("Delta version must be a non-negative integer")
+        resolved_path = self._resolve_path(table_path)
+
+        def _read() -> pa.Table:
+            opened = DeltaTable(str(resolved_path), version=version)
+            scanner = opened.to_pyarrow_dataset().scanner(columns=columns)
+            return _with_table_version(
+                _materialize_scanner(scanner, opened, limit), opened.version()
+            )
+
+        return await asyncio.to_thread(_read)
+
     async def read_versioned_table(
         self,
         logical_table: str,
