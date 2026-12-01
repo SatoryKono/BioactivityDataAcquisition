@@ -229,6 +229,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
             locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
         )
         assert locked["node_modules/minimatch"]["version"] == "11.0.10"
+        assert locked["node_modules/ws"]["version"] == "8.23.1"
+        assert locked["node_modules/websocket-driver"]["version"] == "0.8.2"
         assert not any(key.endswith("/sprintf-js") for key in locked)
         assert not any(
             key.endswith("/js-yaml") and row["version"].startswith("3.")

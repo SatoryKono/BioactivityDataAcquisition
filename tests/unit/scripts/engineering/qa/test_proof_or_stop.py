@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import copy
+import os
+import shutil
 from collections.abc import Callable
+from importlib.metadata import distribution
 from pathlib import Path
 from typing import Any
 
@@ -113,6 +116,85 @@ def test_ci_receipt_admits_matching_tested_claim(proof_repo: Path) -> None:
 
     assert result.outcome == "ADMIT"
     assert result.claim_qualified is True
+
+
+@pytest.mark.skipif(
+    os.getenv("BIOETL_RF003_EVIDENCE") != "1",
+    reason="requires the installed toolkit[evidence] pilot",
+)
+@pytest.mark.parametrize(
+    ("change", "outcome"),
+    [("valid", "ADMIT"), ("digest", "STOP"), ("scope", "STOP")],
+)
+def test_installed_verifier_matches_legacy_on_same_bundle(
+    proof_repo: Path, monkeypatch: pytest.MonkeyPatch, change: str, outcome: str
+) -> None:
+    from bioetl_engineering.toolchain_identity import load_verified_evidence_verifier
+
+    error, verifier = load_verified_evidence_verifier()
+    assert error is None and verifier is not None
+    bundle = _bundle(proof_repo)
+    if change == "scope":
+        bundle["receipts"][0]["repository"]["ci_run_id"] = "another-workflow"
+        _resign(bundle)
+    content = {key: value for key, value in bundle.items() if key != "bundle_digest"}
+    expected_digest = canonical_digest(content)
+    assert (
+        verifier.canonical_digest(content) == expected_digest == bundle["bundle_digest"]
+    )
+    if change == "digest":
+        bundle["bundle_digest"] = "0" * 64
+
+    policy, schema = load_policy(), load_schema()
+    monkeypatch.setenv("BIOETL_RF003_EVIDENCE", "0")
+    legacy = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    monkeypatch.setenv("BIOETL_RF003_EVIDENCE", "1")
+    external = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    assert legacy.outcome == outcome
+    assert external == legacy
+
+
+@pytest.mark.skipif(
+    os.getenv("BIOETL_RF003_EVIDENCE") != "1",
+    reason="requires the installed toolkit[evidence] pilot",
+)
+def test_installed_file_drift_stops_previously_valid_bundle(
+    proof_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Check the same receipt and lock against an isolated copy of the wheel."""
+    dist = distribution("toolkit")
+    package = tmp_path / "research_devkit"
+    shutil.copytree(Path(dist.locate_file("research_devkit")), package)
+    (metadata,) = (
+        entry
+        for entry in dist.files or ()
+        if entry.name == "METADATA" and entry.parent.name.endswith(".dist-info")
+    )
+    metadata_dir = Path(metadata.locate()).parent
+    shutil.copytree(metadata_dir, tmp_path / metadata_dir.name)
+    monkeypatch.syspath_prepend(str(tmp_path))
+
+    bundle = _bundle(proof_repo)
+    policy, schema = load_policy(), load_schema()
+    lock = Path(proof.__file__).resolve().parents[2] / "uv.lock"
+    lock_before = lock.read_bytes()
+    admitted = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    assert admitted.outcome == "ADMIT"
+    verifier = package / "evidence" / "verify.py"
+    with verifier.open("ab") as stream:
+        stream.write(b"\\n# installed-file drift\\n")
+    rejected = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    assert rejected.outcome == "STOP"
+    assert rejected.errors == ("toolchain_content_mismatch",)
+    assert lock.read_bytes() == lock_before
 
 
 @pytest.mark.parametrize("other_worktree", [False, True])
