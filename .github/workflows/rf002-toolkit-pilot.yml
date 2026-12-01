@@ -71,14 +71,19 @@ jobs:
               (repo / "configs/quality/engineering_release_set.json").read_text(encoding="utf-8")
           )
           def stamp_install_revision(python_path):
+              # Prefer METADATA.locate() so direct_url.json lands in *.dist-info
+              # (PathDistribution.locate_file('METADATA') can resolve under site-packages).
               stamp = (
                   "import json, pathlib, importlib.metadata as md;"
                   "dist=md.distribution('toolkit');"
-                  "path=pathlib.Path(dist.locate_file('METADATA')).with_name('direct_url.json');"
+                  "meta=next(p for p in (dist.files or ()) if p.name=='METADATA');"
+                  "path=pathlib.Path(meta.locate()).with_name('direct_url.json');"
                   "path.write_text(json.dumps({"
                   "'url':'https://github.com/SatoryKono/engineering.git',"
                   "'vcs_info':{'vcs':'git','commit_id':%r}"
-                  "}), encoding='utf-8')"
+                  "}), encoding='utf-8');"
+                  "assert dist.read_text('direct_url.json') and "
+                  "'commit_id' in dist.read_text('direct_url.json')"
               ) % (release["revision"],)
               subprocess.run([str(python_path), "-I", "-c", stamp], check=True)
           stamp_install_revision(python)
