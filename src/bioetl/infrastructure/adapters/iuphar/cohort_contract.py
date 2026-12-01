@@ -201,11 +201,6 @@ def _validate_request(request: CohortExportRequest) -> None:
         raise ValueError("expected pinned normalized source SHA-256")
     if request.input_contract_version not in {KERNEL_V1, KERNEL_EXTENDED_V1}:
         raise ValueError("unsupported canonical input contract version")
-    if (
-        request.input_contract_version == KERNEL_EXTENDED_V1
-        and request.canonical_format_version != CANONICAL_FORMAT_V1
-    ):
-        raise ValueError("extended input contract cannot use canonical format v2")
     if request.direct_iuphar_id_column in {
         "target_id",
         "target_chembl_id",

@@ -509,6 +509,20 @@ def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> N
             expected["input_contract_version"] = "chembl_target_kernel_extended_v1"
             if row.get("input_contract_version") != expected["input_contract_version"]:
                 raise ValueError("conversion row input contract mismatch")
+            if metadata.get("format_version") == "bioetl_target_kernel_csv_v2":
+                channels = json.loads(row.get("identity_channels") or "null")
+                raw = cast(JsonObject, ledger["raw_source"])
+                if (
+                    not isinstance(channels, list)
+                    or not channels
+                    or any(
+                        not isinstance(channel, dict)
+                        or channel.get("source_hash") != raw.get("sha256")
+                        or channel.get("source_record") != str(index)
+                        for channel in channels
+                    )
+                ):
+                    raise ValueError("conversion identity channels lack source binding")
         if record != expected:
             raise ValueError("conversion ledger row binding mismatch")
 
