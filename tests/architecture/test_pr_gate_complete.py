@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -131,6 +133,7 @@ def test_coordinator_has_classify_and_aggregate_jobs() -> None:
     assert needs == {
         "classify-changes",
         "fast-governance",
+        "architecture-lane",
         "class-lane",
         "docs-lane",
         "docker-lane",
@@ -138,6 +141,78 @@ def test_coordinator_has_classify_and_aggregate_jobs() -> None:
     classify = jobs["classify-changes"]
     assert "head_sha" in str(classify.get("outputs", {}))
     assert int(classify.get("timeout-minutes", 0)) >= 15
+
+
+def test_architecture_runs_in_parallel_on_the_ci_sha() -> None:
+    jobs = _load_yaml(COORDINATOR)["jobs"]
+    architecture = jobs["architecture-lane"]
+    assert architecture["needs"] == jobs["class-lane"]["needs"] == "classify-changes"
+    assert (
+        architecture["if"]
+        == "needs['classify-changes'].outputs['lint-arch'] == 'required'"
+    )
+    assert architecture["steps"][0]["with"]["ref"] == "${{ github.sha }}"
+    assert architecture["steps"][0]["with"]["fetch-depth"] == 0
+    assert (
+        architecture["outputs"]["pytest_outcome"] == "${{ steps.arch-pytest.outcome }}"
+    )
+    assert (
+        sum(
+            step.get("id") == "arch-pytest"
+            for job in jobs.values()
+            for step in job.get("steps", [])
+        )
+        == 1
+    )
+
+
+@pytest.mark.parametrize(
+    ("decision", "job_status", "step_status", "accepted"),
+    [
+        ("required", "success", "success", True),
+        ("required", "failure", "failure", False),
+        ("required", "skipped", "", False),
+        ("required", "success", "skipped", False),
+        ("required", "cancelled", "", False),
+        ("required", "success", "", False),
+        ("not_applicable", "skipped", "", True),
+        ("", "skipped", "", False),
+    ],
+)
+def test_pr_gate_requires_architecture_success(
+    decision: str, job_status: str, step_status: str, *, accepted: bool
+) -> None:
+    jobs = _load_yaml(COORDINATOR)["jobs"]
+    steps = jobs["pr-gate-complete"]["steps"]
+    index = next(
+        i for i, step in enumerate(steps) if step.get("id") == "require-architecture"
+    )
+    guard = steps[index]
+    assert guard["shell"] == "python"
+    assert "if" not in guard and "continue-on-error" not in guard
+    assert steps[index + 1]["id"] == "validate-aggregate"
+    assert guard["env"] == {
+        "ARCHITECTURE_DECISION": "${{ needs.classify-changes.outputs['lint-arch'] }}",
+        "ARCHITECTURE_RESULT": "${{ needs.architecture-lane.result }}",
+        "ARCHITECTURE_PYTEST_OUTCOME": "${{ needs.architecture-lane.outputs.pytest_outcome }}",
+    }
+    assert (
+        "needs.pr-gate-complete.result == 'success'" in jobs["pr-gate-evidence"]["if"]
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", guard["run"]],
+        env={
+            "ARCHITECTURE_DECISION": decision,
+            "ARCHITECTURE_RESULT": job_status,
+            "ARCHITECTURE_PYTEST_OUTCOME": step_status,
+        },
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+    assert (result.returncode == 0) is accepted, result.stderr
+    if not accepted:
+        assert "Unexpected architecture pytest result" in result.stderr
 
 
 def test_leaf_workflows_expose_workflow_call() -> None:
