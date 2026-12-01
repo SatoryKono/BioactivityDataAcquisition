@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / "configs/reference/iuphar/extended-v1"
 spec = importlib.util.spec_from_file_location(
-    "ex013_labels_build", DIRECTORY / "ex013-labels-build.py"
+    "ex013_labels_build", ROOT / "tests/integration/iuphar_ex013_labels_builder.py"
 )
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)

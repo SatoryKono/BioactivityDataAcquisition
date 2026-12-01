@@ -7,7 +7,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[2]
+OUTPUT = ROOT / "configs/reference/iuphar/extended-v1"
 SOURCE = (
     "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"
 )
@@ -131,7 +132,7 @@ def build(raw):
         "source_sha256": SHA,
         "selection": (
             "all unique unambiguous identifiers per species and method in source record order; "
-            "rows with no subunit fields; see ex013-labels-build.py"
+            "rows with no subunit fields; see tests/integration/iuphar_ex013_labels_builder.py"
         ),
         "limitations": (
             "Candidate target identity and raw family/type only; not adjudicated, approved, "
@@ -154,7 +155,7 @@ if __name__ == "__main__":
         "    " + json.dumps(row, ensure_ascii=False, separators=(",", ":"))
         for row in rows
     )
-    (Path(__file__).parent / "ex013-labels-candidates.json").write_text(
+    (OUTPUT / "ex013-labels-candidates.json").write_text(
         header[:-2] + ',\n  "labels": [\n' + encoded_rows + "\n  ]\n}\n",
         encoding="utf-8",
     )
@@ -174,6 +175,6 @@ if __name__ == "__main__":
         {"family_id": family_id, "family_name": name, "count": count}
         for (family_id, name), count in sorted(families.items())
     ]
-    (Path(__file__).parent / "ex013-labels-counts.json").write_text(
+    (OUTPUT / "ex013-labels-counts.json").write_text(
         json.dumps(counts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

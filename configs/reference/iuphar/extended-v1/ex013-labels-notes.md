@@ -10,7 +10,8 @@ claim to extend its approval.
 The build script pins raw GtoPdb release 2026.3.1 at origin/main commit
 `5369041d0fbff8e29e68e5f9d7f98ccfcd70a205`, SHA-256
 `9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb`.
-Run the script from this checkout to reproduce the JSON. Record ordinal counts
+Run `python tests/integration/iuphar_ex013_labels_builder.py` from this checkout
+to reproduce the JSON. Record ordinal counts
 data records after the version and header; line numbers are inclusive physical
 lines and record hashes include original terminators. Input values come only
 from the named species-specific raw column; target, raw type and family come

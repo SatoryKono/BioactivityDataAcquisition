@@ -4,7 +4,7 @@
   "source_commit": "5369041d0fbff8e29e68e5f9d7f98ccfcd70a205",
   "source_path": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
   "source_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
-  "selection": "all unique unambiguous identifiers per species and method in source record order; rows with no subunit fields; see ex013-labels-build.py",
+  "selection": "all unique unambiguous identifiers per species and method in source record order; rows with no subunit fields; see tests/integration/iuphar_ex013_labels_builder.py",
   "limitations": "Candidate target identity and raw family/type only; not adjudicated, approved, independent biological evidence, method qualification, negative coverage, or acceptance. Methods are candidate channels, not admitted policy scopes. Same target may recur across methods/species and records; never count rows as independent support. Missing subunit fields do not prove single-protein identity. Raw Type is not a classifier type/index. Family is not adjudicated. Selection is not representative and excludes ambiguous/multivalue identifiers. No no-hit or rejection oracle is implied.",
   "labels": [
     {"method_candidate":"gene_id","species":"human","taxon_id":"9606","input_field":"HGNC id","input_value":"5286","target_id":"1","target_name":"5-HT<sub>1A</sub> receptor","source_type":"gpcr","family_id":"1","family_name":"5-Hydroxytryptamine receptors","record":1,"line_start":3,"line_end":3,"record_sha256":"9eee95bf267c8bee2ef57331bf9aeca8fda2d07866273842608770bccf46699b"},
