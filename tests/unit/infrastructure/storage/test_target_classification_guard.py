@@ -16,6 +16,7 @@ from bioetl.infrastructure.storage import target_classification_guard as guard
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_target_table_compatibility,
     classification_profile_name,
+    contract_version_for_profile,
     get_target_table_profile,
 )
 
@@ -166,3 +167,103 @@ def test_v32_contract_refuses_existing_v30_and_v31_tables(tmp_path: Path) -> Non
             gold_path=detailed_root / "gold",
             mode="off",
         )
+
+
+@pytest.mark.parametrize("profile", ["V30", "V31", "V32", "V33"])
+@pytest.mark.parametrize("destructive", [False, True])
+def test_v33_contract_checks_real_physical_tables(
+    tmp_path: Path, profile: str, destructive: bool
+) -> None:
+    fields = {
+        "V30": (),
+        "V31": TARGET_CLASSIFICATION_FIELDS,
+        "V32": (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS),
+        "V33": (
+            *TARGET_CLASSIFICATION_FIELDS,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+        ),
+    }[profile]
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    _table(silver, fields)
+    _table(gold, fields)
+    assert get_target_table_profile(silver_path=silver, gold_path=gold) == profile
+    assert contract_version_for_profile(profile) == f"3.{profile[-1]}.0"
+    kwargs = {
+        "silver_path": silver,
+        "gold_path": gold,
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "destructive": destructive,
+    }
+    if profile == "V33" and not destructive:
+        assert_target_table_compatibility(**kwargs)
+    else:
+        with pytest.raises(ValueError, match="migration"):
+            assert_target_table_compatibility(**kwargs)
+    assert (silver / "_delta_log").is_dir() and (gold / "_delta_log").is_dir()
+
+
+@pytest.mark.parametrize(
+    "mode,contract",
+    [("off", None), ("shadow", None), ("enrich", "3.1.0"), ("enrich", "3.2.0")],
+)
+def test_older_contracts_cannot_write_v33(
+    tmp_path: Path, mode: str, contract: str | None
+) -> None:
+    fields = (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+    _table(tmp_path / "gold", fields)
+    with pytest.raises(ValueError, match="V33"):
+        assert_target_table_compatibility(
+            silver_path=tmp_path / "silver",
+            gold_path=tmp_path / "gold",
+            mode=mode,
+            table_contract=contract,
+            destructive=True,
+        )
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        (
+            *TARGET_CLASSIFICATION_FIELDS,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            guard.TARGET_CLASSIFICATION_V33_FIELDS[0],
+        ),
+        (*TARGET_CLASSIFICATION_FIELDS, *guard.TARGET_CLASSIFICATION_V33_FIELDS),
+    ],
+)
+def test_incomplete_v33_requires_recovery(fields: tuple[str, ...]) -> None:
+    with pytest.raises(ValueError, match="incomplete target classification"):
+        classification_profile_name(frozenset(fields))
+
+
+def test_v33_accepts_empty_destinations_and_rejects_mixed_profiles(
+    tmp_path: Path,
+) -> None:
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    assert_target_table_compatibility(
+        silver_path=silver,
+        gold_path=gold,
+        mode="enrich",
+        table_contract="3.3.0",
+        destructive=True,
+    )
+    _table(
+        silver, (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
+    )
+    _table(
+        gold,
+        (
+            *TARGET_CLASSIFICATION_FIELDS,
+            *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+            *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+        ),
+    )
+    with pytest.raises(ValueError, match="mixed V32/V33"):
+        get_target_table_profile(silver_path=silver, gold_path=gold)

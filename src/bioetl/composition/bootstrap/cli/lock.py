@@ -152,7 +152,7 @@ def _validate_existing_transforms(
     target: PipelineYamlConfig,
     settings: Settings,
 ) -> None:
-    if profile in {"V31", "V32"}:
+    if profile in {"V31", "V32", "V33"}:
         for step in transforms:
             _validate_target_transform(config, step, intents, paths, target, settings)
 
@@ -201,7 +201,7 @@ def _validate_pipeline_writers(
     target: PipelineYamlConfig,
     profile: str,
 ) -> None:
-    if profile in {"V31", "V32"} and any(
+    if profile in {"V31", "V32", "V33"} and any(
         item.step.pipeline_name != "chembl_target" for item in writers
     ):
         raise ValueError(
