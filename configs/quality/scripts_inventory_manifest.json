@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T09:34:52.588619+00:00",
+  "generated_at": "2026-12-01T10:06:45.267119+00:00",
   "summary": {
     "total_scripts": 785,
     "status_counts": {
@@ -3619,7 +3619,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 153,
+          "line": 155,
           "source_group": "scripts",
           "text": "validate_wrapper_if_possible github github-mcp-wrapper.sh GITHUB_PERSONAL_ACCESS_TOKEN || status=1"
         },
@@ -3855,7 +3855,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 156,
+          "line": 158,
           "source_group": "scripts",
           "text": "validate_wrapper_if_possible brave-search mcp_brave_search_wrapper.sh BRAVE_API_KEY || status=1"
         },
@@ -4336,7 +4336,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 155,
+          "line": 157,
           "source_group": "scripts",
           "text": "validate_wrapper_if_possible fetch mcp_fetch_wrapper.sh || status=1"
         },
@@ -4424,7 +4424,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 154,
+          "line": 156,
           "source_group": "scripts",
           "text": "validate_wrapper_if_possible filesystem mcp_filesystem_wrapper.sh || status=1"
         },
@@ -4664,7 +4664,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 149,
+          "line": 151,
           "source_group": "scripts",
           "text": "! grep -Fq -- \"mcp-mermaid@0.4.1\" \"${SCRIPT_DIR}/mcp_mermaid_wrapper.sh\"; then"
         }
@@ -4795,7 +4795,7 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 157,
+          "line": 159,
           "source_group": "scripts",
           "text": "validate_wrapper_if_possible neo4j-cypher mcp_neo4j_cypher_wrapper.sh || status=1"
         },
@@ -5081,7 +5081,7 @@
       "references": [
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 166,
+          "line": 168,
           "source_group": "scripts",
           "text": "if PYTHONPATH=\"${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}\" python3 \"${SCRIPT_DIR}/protocol_smoke.py\" --config \"${protocol_config}\" --server memory --timeout 15 >/dev/null; then"
         },

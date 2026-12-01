@@ -120,9 +120,10 @@ fi
 validate_wrapper_if_possible() {
   local server="$1"
   local wrapper="$2"
+  local token_env="${3:-}"
   grep -Fxq -- "$server" <<<"$selected_servers" || return 0
-  if [[ -n "${3:-}" && -z "${!3:-}" ]]; then
-    warn "Skipping ${server} wrapper token preflight; missing env: $3"
+  if [[ -n "$token_env" && -z "${!token_env:-}" ]]; then
+    warn "Skipping ${server} wrapper token preflight; missing env: $token_env"
     return 0
   fi
   if BIOETL_MCP_VALIDATE_ONLY=1 "${SCRIPT_DIR}/${wrapper}" >/dev/null; then
@@ -135,9 +136,10 @@ validate_wrapper_if_possible() {
 status=0
 check_windows_owner_launcher() {
   local server="$1"
+  local success_message="$2"
   if [[ -f "${SCRIPT_DIR}/mcp_${server}_wrapper.ps1" ]] &&
     grep -Fq -- "mcp_${server}_wrapper.ps1" "${SCRIPT_DIR}/mcp_${server}_wrapper.sh"; then
-    ok "$2"
+    ok "$success_message"
   else
     fail "${server} Windows owner launcher is missing"
   fi
