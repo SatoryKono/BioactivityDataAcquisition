@@ -1003,10 +1003,10 @@ jobs:
           status_url = f"{os.environ['GITHUB_API_URL']}/repos/{repo}/commits/{head}/status"
           architecture = os.environ["ARCHITECTURE_RESULT"]
           review = (
-              f"### PR gate evidence for `{head}`\n\n"
+              f"### PR gate evidence for {head}\n\n"
               f"- [CI run and jobs, attempt {attempt}]({run_url})\n"
-              f"- `Architecture tests`: `{architecture}`\n"
-              f"- [Verify `bioetl/no-partial-tree` on this exact SHA]({status_url})\n"
+              f"- Architecture tests: {architecture}\n"
+              f"- [Verify bioetl/no-partial-tree on this exact SHA]({status_url})\n"
           )
 
           output = Path("reports/quality")

@@ -208,7 +208,7 @@ def test_pr_gate_artifact_links_current_sha_and_run_attempt(
     assert (tmp_path / "summary.md").read_text(encoding="utf-8") == report
     assert "https://github.com/owner/repo/actions/runs/1234/attempts/2" in report
     assert f"https://api.github.com/repos/owner/repo/commits/{head}/status" in report
-    assert f"Architecture tests`: `{architecture}`" in report
+    assert f"Architecture tests: {architecture}" in report
 
     wrong_head = subprocess.run(
         [sys.executable, "-c", writer["run"]],

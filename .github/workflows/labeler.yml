@@ -53,9 +53,11 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]
           endpoint = f"repos/{repo}/pulls/{number}"
 
-          def get(path, *flags):
+          def get(resource, *cli_args):
               return json.loads(
-                  subprocess.check_output(["gh", "api", "--method", "GET", path, *flags])
+                  subprocess.check_output(
+                      ["gh", "api", "--method", "GET", resource, *cli_args]
+                  )
               )
 
           pr = get(endpoint)
@@ -75,7 +77,9 @@ jobs:
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
               output.write(f"head_sha={head}\nlabels={json.dumps(labels)}\n")
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
-              summary.write(f"PR #{number} at `{head}`: {', '.join(labels) or 'no pilot labels'}\n")
+              summary.write(
+                  f"PR #{number} at {head}: {', '.join(labels) or 'no pilot labels'}\n"
+              )
 
   apply:
     needs: preview
