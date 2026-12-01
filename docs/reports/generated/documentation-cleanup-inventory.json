@@ -37289,6 +37289,34 @@
       "lifecycle": null,
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "03-guides",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".yaml",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "docs/03-guides/dashboards/contracts/current-card-disposition.yaml",
       "recommended_action": "keep",
       "root_doc_kind": null,
@@ -119141,7 +119169,7 @@
     "by_recommended_action": {
       "archive-after-migration": 441,
       "generate-automatically": 1073,
-      "keep": 2710
+      "keep": 2711
     },
     "by_section": {
       ".github": 6,
@@ -119149,7 +119177,7 @@
       "01-requirements": 4,
       "02-architecture": 1003,
       "03-data-model": 2,
-      "03-guides": 128,
+      "03-guides": 129,
       "04-reference": 339,
       "05-engineering": 3,
       "05-operations": 105,
@@ -119170,21 +119198,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 784,
+      "Active": 785,
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1073,
       "Working": 735
     },
     "by_surface_family": {
-      "active": 784,
+      "active": 785,
       "archive": 1554,
       "canonical": 78,
       "generated": 1073,
       "working": 735
     },
     "by_tracking_state": {
-      "tracked": 4224
+      "tracked": 4225
     },
     "docs_reports_local_count": 84,
     "duplicate_group_count": 80,
@@ -119197,8 +119225,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4224,
+    "total_doc_like": 4225,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4224
+    "total_doc_like_tracked": 4225
   }
 }

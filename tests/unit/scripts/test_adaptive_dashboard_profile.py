@@ -431,3 +431,63 @@ def test_current_consumer_uses_raw_donor_queries_and_preserves_its_own_transform
     assert ranked["gridPos"]["x"] + ranked["gridPos"]["w"] <= alerts["gridPos"]["x"]
     for panel in (ranked, alerts):
         assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= 15
+
+
+def test_adaptive_title_deltas_match_allowlist_exactly() -> None:
+    """RF-004: only contracted native↔adaptive title deltas are permitted."""
+    import yaml
+
+    contract = yaml.safe_load(
+        (
+            _REPO_ROOT
+            / "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml"
+        ).read_text(encoding="utf-8")
+    )
+    expected = {
+        (row["uid"], int(row["panel_id"])): (
+            row["native_title"],
+            row["adaptive_title"],
+        )
+        for row in contract["expected_deltas"]
+    }
+
+    def walk(items: list) -> list:
+        out: list = []
+        for item in items:
+            out.append(item)
+            out.extend(walk(item.get("panels", [])))
+        return out
+
+    observed: dict[tuple[str, int], tuple[str, str]] = {}
+    for path in sorted((_REPO_ROOT / "grafana/dashboards").glob("*.json")):
+        native_dash = json.loads(path.read_text(encoding="utf-8"))
+        uid = str(native_dash.get("uid") or path.stem)
+        adaptive_dash = project(native_dash)
+        native_titles = {
+            int(panel["id"]): str(panel.get("title") or "")
+            for panel in walk(native_dash.get("panels", []))
+            if "id" in panel
+        }
+        adaptive_titles = {
+            int(panel["id"]): str(panel.get("title") or "")
+            for panel in walk(adaptive_dash.get("panels", []))
+            if "id" in panel
+        }
+        for panel_id in sorted(set(native_titles) | set(adaptive_titles)):
+            n_title = native_titles.get(panel_id, "")
+            a_title = adaptive_titles.get(panel_id, "")
+            if n_title != a_title:
+                observed[(uid, panel_id)] = (n_title, a_title)
+
+    changed = {
+        key: (expected[key], observed[key])
+        for key in sorted(set(expected) & set(observed))
+        if expected[key] != observed[key]
+    }
+    assert observed == expected, (
+        "Unexpected adaptive title deltas vs "
+        "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml:\n"
+        f"extra={sorted(set(observed) - set(expected))}\n"
+        f"missing={sorted(set(expected) - set(observed))}\n"
+        f"changed={changed}"
+    )
