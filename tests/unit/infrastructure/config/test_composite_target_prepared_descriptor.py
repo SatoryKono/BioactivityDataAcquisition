@@ -1,5 +1,7 @@
 """Prepared target contract identity remains opt-in and consistent with DQ."""
 
+from __future__ import annotations
+
 import copy
 import hashlib
 from pathlib import Path

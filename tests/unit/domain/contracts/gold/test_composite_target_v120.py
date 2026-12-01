@@ -1,5 +1,7 @@
 """Versioned composite target contract and selection checks."""
 
+from __future__ import annotations
+
 import pandera.pandas as pa
 import pytest
 

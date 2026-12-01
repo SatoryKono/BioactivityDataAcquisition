@@ -1,5 +1,7 @@
 """Exercise the configured target version through bootstrap and a real Gold write."""
 
+from __future__ import annotations
+
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -40,11 +42,17 @@ async def test_target_version_survives_replay_and_selects_gold_write(
         "bioetl.composition.bootstrap.runtime.composite_merge_service_builder.build_composite_target_classification_stage",
         lambda *args, **kwargs: None,
     )
+
+    def default_resolver(name: str) -> type | None:
+        return resolve_composite_gold_schema(name)
+
     writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
     merger = build_composite_merge_service(
         config=config,
         storage=writer,
-        resolve_gold_schema=resolve_composite_gold_schema,
+        resolve_gold_schema=(
+            default_resolver if version is None else resolve_composite_gold_schema
+        ),
         delta_reader=MagicMock(),
         field_group_registry=None,
         cross_validator=None,

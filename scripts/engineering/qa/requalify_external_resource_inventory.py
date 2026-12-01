@@ -256,6 +256,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "resource_updates",
         "additional_bindings",
         "additional_sites",
+        "refresh_shutdown_coordinates",
         "new_resources",
         "new_exclusions",
     }
@@ -419,6 +420,28 @@ def _relocate_shutdown_sites(original: dict[str, Any], payload: dict[str, Any]) 
             shutdown["file"], shutdown["line"] = next(iter(candidates))
 
 
+def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
+    """Rebind reviewed homogeneous shutdown rows to their verified creation sites."""
+    shutdowns = record["shutdown_by_site"]
+    sites = record["creation_sites"]
+    contracts = {(row["file"], row["closer"], row["contract"]) for row in shutdowns}
+    if len(contracts) != 1 or len(shutdowns) != len(sites):
+        raise ValueError("Coordinate refresh requires one shared shutdown contract")
+    for shutdown, site in zip(shutdowns, sites, strict=True):
+        if shutdown["file"] != site["file"]:
+            raise ValueError("Shutdown and creation files differ")
+        shutdown["line"] = site["line"]
+    for source in record["cleanup_sources"]:
+        old = source["cleanup_relation"]
+        label, _, line = old.rpartition(":")
+        if label.endswith(" at " + source["file"]) and line.isdecimal():
+            updated = f"{label}:{source['line']}"
+            source["cleanup_relation"] = updated
+            for owner in [record, *shutdowns]:
+                if owner["closer"] == old:
+                    owner["closer"] = updated
+
+
 def _add_reviewed_creation_sites(
     payload: dict[str, Any], review: dict[str, Any], new: Snapshot
 ) -> None:
@@ -480,6 +503,9 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
             )
     _apply_resource_reviews(payload, review, new)
     _relocate_shutdown_sites(original, payload)
+    records = {row["identity"]: row for row in payload["resources"]}
+    for identity in review.get("refresh_shutdown_coordinates", []):
+        _refresh_shutdown_coordinates(records[identity])
     _add_reviewed_creation_sites(payload, review, new)
     for ref in inventory._references(payload):
         path = ref["file"]

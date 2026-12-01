@@ -26,33 +26,36 @@
     "src/bioetl/infrastructure/config/contract_identity_resolution.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
     "src/bioetl/infrastructure/config/contract_registry_loader.py": "EX-011 #13625: select_contract_registry_identity for inactive prepared descriptors; existing YAML/read_text/ThreadPoolExecutor acquisitions retained.",
     "src/bioetl/infrastructure/config/dq_contract_config_loader.py": "EX-011 #13625: optional contract_version for prepared inactive DQ descriptors; existing open() acquisition retained after line shift.",
-    "src/bioetl/infrastructure/schemas/composite_config.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle."
+    "src/bioetl/infrastructure/schemas/composite_config.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/composition/factories/services/composite_support_services_factory.py": "EX-011: type the injected Gold schema resolver consistently; existing service wiring, resource acquisition and ownership stay unchanged.",
+    "src/bioetl/composition/bootstrap/runtime/_composite_plan_support.py": "EX-011: type the injected Gold schema resolver consistently; existing service wiring, resource acquisition and ownership stay unchanged.",
+    "src/bioetl/composition/bootstrap/runtime/composite_support_helpers.py": "EX-011: type the injected Gold schema resolver consistently; existing service wiring, resource acquisition and ownership stay unchanged."
   },
   "expression_updates": {},
   "segment_updates": {},
   "line_updates": {
     "src/bioetl/infrastructure/config/composite_config_api.py": {
       "70": 84,
-      "90": 104,
       "71": 85,
+      "80": 94,
       "89": 103,
-      "80": 94
+      "90": 104
     },
     "src/bioetl/infrastructure/config/contract_registry_loader.py": {
-      "123": 125,
-      "154": 156,
-      "77": 78,
+      "62": 63,
       "64": 65,
       "71": 72,
-      "62": 63,
-      "76": 77
+      "76": 77,
+      "77": 78,
+      "123": 125,
+      "154": 156
     },
     "src/bioetl/infrastructure/config/dq_contract_config_loader.py": {
-      "312": 352,
-      "151": 152,
-      "326": 367,
       "144": 145,
-      "145": 146
+      "145": 146,
+      "151": 152,
+      "312": 352,
+      "326": 367
     }
   },
   "reference_moves": [],
@@ -60,5 +63,10 @@
   "resource_updates": {},
   "additional_bindings": {},
   "new_resources": [],
-  "new_exclusions": []
+  "new_exclusions": [],
+  "refresh_shutdown_coordinates": [
+    "config.composite_config_api.file",
+    "config.contract_registry_loader.file",
+    "config.dq_contract_config_loader.file"
+  ]
 }

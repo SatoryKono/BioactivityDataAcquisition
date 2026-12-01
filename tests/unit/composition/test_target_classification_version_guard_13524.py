@@ -1,5 +1,7 @@
 """Unknown physical versions must not silently acquire legacy identities."""
 
+from __future__ import annotations
+
 import pytest
 
 from bioetl.composition.bootstrap.assembly import target_classification_identity

@@ -1,5 +1,7 @@
 """Composite classification provenance and physical field selection."""
 
+from __future__ import annotations
+
 import json
 
 import pytest

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
-from typing import TYPE_CHECKING, cast
+from inspect import signature
+from typing import TYPE_CHECKING, Protocol, cast
 
 from bioetl.application.composite.runtime_wiring_api import (
     JoinHow,
@@ -56,6 +57,30 @@ SYSTEM_COLUMNS_TO_DROP = frozenset(
 )
 
 
+class _VersionedGoldSchemaResolver(Protocol):
+    """Resolve the default contract by name or an explicitly selected version."""
+
+    def __call__(self, name: str, /, *, version: str | None = None) -> type | None: ...
+
+
+type CompositeGoldSchemaResolver = (
+    Callable[[str], type | None] | _VersionedGoldSchemaResolver
+)
+
+
+def _resolve_versioned_schema(
+    resolver: CompositeGoldSchemaResolver, name: str, version: str
+) -> type | None:
+    """Require version support only when the caller explicitly selects a contract."""
+    try:
+        signature(resolver).bind(name, version=version)
+    except TypeError as exc:
+        raise ValueError(
+            "Explicit Gold version requires a version-aware resolver"
+        ) from exc
+    return cast("_VersionedGoldSchemaResolver", resolver)(name, version=version)
+
+
 def _resolve_join_how(strategy: MergeStrategy) -> JoinHow:
     # Unknown strategies default to a left join (fail-open by design,
     # covered by test_resolve_join_how_defaults_unknown_strategy_to_left_join).
@@ -74,7 +99,7 @@ def build_composite_merge_service(
     *,
     config: CompositeConfig,
     storage: _CompositeMergeStorage,
-    resolve_gold_schema: Callable[..., type | None],
+    resolve_gold_schema: CompositeGoldSchemaResolver,
     delta_reader: DeltaReaderPort,
     field_group_registry: FieldGroupRegistry | None,
     cross_validator: EnrichmentCrossValidator | None,
@@ -99,7 +124,11 @@ def build_composite_merge_service(
             if config.gold_contract_version is not None
             else "1.1.0"
         )
-        gold_schema = resolve_gold_schema(config.name, version=version)
+        gold_schema = (
+            resolve_gold_schema(config.name)
+            if config.gold_contract_version is None
+            else _resolve_versioned_schema(resolve_gold_schema, config.name, version)
+        )
         if gold_schema is None:
             raise ValueError(f"No composite target Gold schema for {version}")
         load_dq_config_for_pipeline(
@@ -147,4 +176,4 @@ def build_composite_merge_service(
     return service
 
 
-__all__ = ["build_composite_merge_service"]
+__all__ = ["CompositeGoldSchemaResolver", "build_composite_merge_service"]

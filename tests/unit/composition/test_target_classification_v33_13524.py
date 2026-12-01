@@ -1,5 +1,7 @@
 """Structural V33 checks without claiming classifier admission readiness."""
 
+from __future__ import annotations
+
 from dataclasses import fields
 
 import pandas as pd
