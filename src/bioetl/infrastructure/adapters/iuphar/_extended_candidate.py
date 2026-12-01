@@ -40,7 +40,9 @@ class IsolatedExtendedCandidate:
     reference: AcceptedReference
 
 
-def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
+def _candidate_facts(
+    snapshot: bytes, limits: Limits
+) -> tuple[list[FamilyDefinition], list[FamilyEdge], list[Membership]]:
     families: list[FamilyDefinition] = []
     edges: list[FamilyEdge] = []
     memberships: list[Membership] = []
@@ -80,6 +82,20 @@ def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
                 )
             else:
                 raise ValueError("unsupported extended candidate relation")
+    return families, edges, memberships
+
+
+def _check_projection(ref: AcceptedReference, target: str) -> None:
+    projection = resolve_reference_annotations(
+        (target,), ref, taxon=None, entity="target"
+    )
+    if projection.status in {"invalid_graph", "invalid_dictionary", "resource_limit"}:
+        raise ValueError("extended candidate reference " + projection.status)
+    validate_reference_projection(projection, ref)
+
+
+def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
+    families, edges, memberships = _candidate_facts(snapshot, limits)
     catalog = ReferenceCatalog((), tuple(memberships), tuple(edges), (), (), (), limits)
     reference = AcceptedReference("extended-v1", catalog, tuple(families))
     if (
@@ -90,20 +106,8 @@ def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
     if not catalog.memberships:
         raise ValueError("extended candidate has no membership projection")
 
-    def check(ref: AcceptedReference, target: str) -> None:
-        projection = resolve_reference_annotations(
-            (target,), ref, taxon=None, entity="target"
-        )
-        if projection.status in {
-            "invalid_graph",
-            "invalid_dictionary",
-            "resource_limit",
-        }:
-            raise ValueError("extended candidate reference " + projection.status)
-        validate_reference_projection(projection, ref)
-
     # One full-catalog check validates every graph edge, including disconnected ones.
-    check(reference, catalog.memberships[0].target_id)
+    _check_projection(reference, catalog.memberships[0].target_id)
     by_target = defaultdict(list)
     by_family = defaultdict(list)
     by_child = defaultdict(list)
@@ -130,7 +134,7 @@ def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
         local_catalog = ReferenceCatalog(
             (), tuple(rows), tuple(local_edges), (), (), (), limits
         )
-        check(
+        _check_projection(
             AcceptedReference(reference.version, local_catalog, local_families), target
         )
     return reference

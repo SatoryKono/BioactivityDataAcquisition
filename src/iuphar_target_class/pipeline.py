@@ -908,6 +908,11 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     hgnc_names, ensembl_ids, entrez_ids, approved, gene_names = _query_identity_fields(
         row, extended=extended
     )
+    ec_state: Literal["absent", "present", "unknown"] = (
+        "unknown" if row.ec_input_state == "unavailable" else "absent"
+    )
+    if any(number.valid for number in row.ec_numbers):
+        ec_state = "present"
     query = MatchQuery(
         row.target_id,
         row.uniprot_accessions,
@@ -939,13 +944,7 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
-        ec_state=(
-            "present"
-            if any(number.valid for number in row.ec_numbers)
-            else "absent"
-            if row.ec_input_state != "unavailable"
-            else "unknown"
-        ),
+        ec_state=ec_state,
     )
     if extended:
         query = replace(
@@ -1020,6 +1019,10 @@ def _extended_reference_results(
     if snapshot.reference_catalog is None or query.organism is None:
         return ()
     hgnc_names = tuple(dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols)))
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        names = (query.name,) if query.name else ()
+        synonyms = tuple(dict.fromkeys((*query.synonyms, *names)))
     channels = (
         (ENSEMBL_GENE, "ensembl", "gene_id", query.ensembl_gene_ids, True),
         (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),
@@ -1030,11 +1033,7 @@ def _extended_reference_results(
             EXACT_SYNONYM,
             "text",
             "synonym",
-            tuple(
-                dict.fromkeys((*query.synonyms, *((query.name,) if query.name else ())))
-            )
-            if query.use_synonyms and query.ec_state == "absent"
-            else (),
+            synonyms,
             False,
         ),
     )

@@ -353,7 +353,11 @@ def validate_saved_reference_projection(
     dependencies, and the expected scope from the independently checked row;
     values copied from the projection itself do not establish that binding.
     """
-    if not snapshot_id or not expected_snapshot_id or snapshot_id != expected_snapshot_id:
+    if (
+        not snapshot_id
+        or not expected_snapshot_id
+        or snapshot_id != expected_snapshot_id
+    ):
         raise ValueError("reference projection snapshot mismatch")
     if (result.candidate_ids, result.taxon, result.entity, result.component) != (
         candidate_ids,

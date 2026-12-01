@@ -274,6 +274,14 @@ def _gene_candidates(
     )
 
 
+def _full_names(query: MatchQuery, target: CatalogTarget) -> tuple[str, ...]:
+    if query.extended_policy:
+        return target.full_names or ()
+    if target.full_names is None:
+        return target.names
+    return target.full_names
+
+
 def _name_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -283,13 +291,7 @@ def _name_candidates(
         wanted.add(query.name)
     for target in _species_targets(query, catalog):
         names = set(target.names)
-        full_names = (
-            (target.full_names or ())
-            if query.extended_policy
-            else target.names
-            if target.full_names is None
-            else target.full_names
-        )
+        full_names = _full_names(query, target)
         exact_name = (
             query.name in full_names
             if query.ranked_text or query.extended_policy
@@ -552,15 +554,7 @@ def _extended_decide(
     strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
         return strong_result
-    text_supplied = (
-        (EXACT_NAME, (query.name,) if query.name else ()),
-        (
-            EXACT_SYNONYM,
-            _ids((*query.synonyms, *((query.name,) if query.name else ())))
-            if query.use_synonyms and query.ec_state == "absent"
-            else (),
-        ),
-    )
+    text_supplied = _extended_text_supplied(query)
     if not _extended_references_available(query, catalog, text_supplied):
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
@@ -568,23 +562,7 @@ def _extended_decide(
     text_result = _extended_text_decision(query, candidates, everyone, methods)
     if text_result is not None:
         return text_result
-    if (
-        query.reference_results
-        and not any(
-            (
-                query.target_id,
-                query.uniprot_ids,
-                query.hgnc_ids,
-                query.gene_id,
-                query.gene_symbol,
-            )
-        )
-        and not (query.ec_state == "unknown" and (query.name or query.synonyms))
-        and all(
-            result.coverage_complete and result.status in {"no_hit", "incompatible"}
-            for _, _, result in query.reference_results
-        )
-    ):
+    if _extended_references_exclude_matches(query):
         return _result("not_found", None, (), (), ())
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
@@ -601,6 +579,39 @@ def _extended_decide(
     ):
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _extended_text_supplied(
+    query: MatchQuery,
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    names = (query.name,) if query.name else ()
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        synonyms = _ids((*query.synonyms, *names))
+    return (
+        (EXACT_NAME, names),
+        (EXACT_SYNONYM, synonyms),
+    )
+
+
+def _extended_references_exclude_matches(query: MatchQuery) -> bool:
+    return bool(
+        query.reference_results
+        and not any(
+            (
+                query.target_id,
+                query.uniprot_ids,
+                query.hgnc_ids,
+                query.gene_id,
+                query.gene_symbol,
+            )
+        )
+        and not (query.ec_state == "unknown" and (query.name or query.synonyms))
+        and all(
+            result.coverage_complete and result.status in {"no_hit", "incompatible"}
+            for _, _, result in query.reference_results
+        )
+    )
 
 
 def _extended_strong_decision(

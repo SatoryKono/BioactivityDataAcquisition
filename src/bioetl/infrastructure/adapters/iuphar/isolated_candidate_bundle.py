@@ -77,18 +77,7 @@ def write_isolated_candidate_bundle(
     return sha256(payload)
 
 
-def load_isolated_candidate_bundle(
-    path: Path, expected_sha256: str, *, usage: str, limits: Limits
-) -> IsolatedExtendedCandidate:
-    """Verify bundle, sources and computed reference without production admission."""
-    if usage != "isolated_qualification":
-        raise ValueError("extended candidate requires isolated_qualification usage")
-    document = object_document(checked_bytes(path, expected_sha256))
-    header(document, "bioetl_iuphar_isolated_candidate_bundle")
-    if document.get("acceptance", False) is not None or document.get(
-        "limits"
-    ) != asdict(limits):
-        raise ValueError("invalid isolated bundle acceptance or limits")
+def _decode_payload(document: dict) -> tuple[bytes, bytes, dict[str, bytes]]:
     try:
         profile_value = document["profile"]
         snapshot_value = document["snapshot"]
@@ -105,15 +94,10 @@ def load_isolated_candidate_bundle(
         }
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError("invalid isolated bundle payload") from exc
-    profile_hash = require_sha256(document.get("profile_sha256"))
-    snapshot_hash = require_sha256(document.get("snapshot_sha256"))
-    profile = object_document(profile_raw)
-    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2,))
-    _validate_profile(profile)
-    source_metadata = profile.get("sources")
-    snapshot_metadata = profile.get("snapshot")
-    if not isinstance(source_metadata, dict) or not isinstance(snapshot_metadata, dict):
-        raise ValueError("invalid candidate references")
+    return profile_raw, snapshot, sources
+
+
+def _validate_source_digests(sources: dict, source_metadata: dict) -> None:
     if (
         set(sources) != {_EXTENDED_FAMILY_CSV, _EXTENDED_TARGET_CSV}
         or set(sources) != set(source_metadata)
@@ -125,6 +109,31 @@ def load_isolated_candidate_bundle(
         )
     ):
         raise ValueError("isolated bundle source digest mismatch")
+
+
+def load_isolated_candidate_bundle(
+    path: Path, expected_sha256: str, *, usage: str, limits: Limits
+) -> IsolatedExtendedCandidate:
+    """Verify bundle, sources and computed reference without production admission."""
+    if usage != "isolated_qualification":
+        raise ValueError("extended candidate requires isolated_qualification usage")
+    document = object_document(checked_bytes(path, expected_sha256))
+    header(document, "bioetl_iuphar_isolated_candidate_bundle")
+    if document.get("acceptance", False) is not None or document.get(
+        "limits"
+    ) != asdict(limits):
+        raise ValueError("invalid isolated bundle acceptance or limits")
+    profile_raw, snapshot, sources = _decode_payload(document)
+    profile_hash = require_sha256(document.get("profile_sha256"))
+    snapshot_hash = require_sha256(document.get("snapshot_sha256"))
+    profile = object_document(profile_raw)
+    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2,))
+    _validate_profile(profile)
+    source_metadata = profile.get("sources")
+    snapshot_metadata = profile.get("snapshot")
+    if not isinstance(source_metadata, dict) or not isinstance(snapshot_metadata, dict):
+        raise ValueError("invalid candidate references")
+    _validate_source_digests(sources, source_metadata)
     if (
         sha256(profile_raw) != profile_hash
         or sha256(snapshot) != snapshot_hash
