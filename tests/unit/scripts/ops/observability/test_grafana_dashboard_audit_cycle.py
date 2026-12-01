@@ -1714,3 +1714,69 @@ def test_preflight_checks_selected_ops_backend_source(monkeypatch) -> None:
     )
     index = captured.index("--ops-http-base-url")
     assert captured[index + 1] == "http://localhost:8014"
+
+
+def test_review_auto_pass_allows_only_optional_empty_result() -> None:
+    """Codex P2: NaN / unknown denominator must not auto-pass the release gate."""
+    optional_empty = {
+        "decision": "review",
+        "required": False,
+        "canonical_classification": "empty_result",
+    }
+    assert audit_subject._review_outcomes_are_expected_empties([optional_empty]) is True
+
+    for classification in (
+        "nonfinite_result",
+        "zero_state_unknown_denominator",
+        "annotated_result",
+    ):
+        outcome = {
+            "decision": "review",
+            "required": False,
+            "canonical_classification": classification,
+        }
+        assert (
+            audit_subject._review_outcomes_are_expected_empties([outcome]) is False
+        ), classification
+
+    required_empty = {
+        "decision": "review",
+        "required": True,
+        "canonical_classification": "empty_result",
+    }
+    assert audit_subject._review_outcomes_are_expected_empties([required_empty]) is False
+
+
+def test_semantic_artifact_fields_keep_nonfinite_review_required() -> None:
+    """Codex P2: cycle gate maps only optional empty_result reviews to pass."""
+    empty_gate = {
+        "semantic_gate": {
+            "status": "review_required",
+            "panel_outcomes": [
+                {
+                    "decision": "review",
+                    "required": False,
+                    "canonical_classification": "empty_result",
+                }
+            ],
+        },
+        "results": [],
+    }
+    status, _scope = cycle_subject._semantic_artifact_fields(empty_gate)
+    assert status == "pass"
+
+    nonfinite_gate = {
+        "semantic_gate": {
+            "status": "review_required",
+            "panel_outcomes": [
+                {
+                    "decision": "review",
+                    "required": False,
+                    "canonical_classification": "nonfinite_result",
+                }
+            ],
+        },
+        "results": [],
+    }
+    status, _scope = cycle_subject._semantic_artifact_fields(nonfinite_gate)
+    assert status == "review_required"
