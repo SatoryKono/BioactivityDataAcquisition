@@ -7,6 +7,10 @@ import pytest
 
 from iuphar_target_class.bioetl_input import KERNEL_EXTENDED_V1, project_target_fields
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+from iuphar_target_class.identity_channels import (
+    channels_to_json,
+    declared_channel_projection,
+)
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
@@ -90,6 +94,71 @@ def test_gene_name_html_pipe_remains_one_search_token() -> None:
         run_id="fixture",
     ).rows[0]
     assert result.result.matched_target_id == "1"
+
+
+@pytest.mark.parametrize("marker", ["-", "NA", "null"])
+@pytest.mark.parametrize("with_channels", [False, True])
+def test_missing_gene_name_does_not_block_direct_identity(
+    marker: str, with_channels: bool
+) -> None:
+    fields = {"organism": "9606", "target_id": "1", "gene_name": marker}
+    if with_channels:
+        channel = declared_channel_projection(
+            channel="gene_name",
+            raw_field_value=marker,
+            source_field="gene_name",
+            source_record="1",
+            source_hash="a" * 64,
+            taxon="9606",
+        )
+        fields["identity_channels"] = channels_to_json((channel,))
+    row = classify_batch(
+        (RawTargetRow("row", fields, "protein"),),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert row.result.matched_target_id == "1"
+    assert row.validated.gene_names == ()
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [
+        {"taxon": "10090"},
+        {"entity_scope": "component"},
+        {"component_scope": "component_only"},
+    ],
+)
+def test_incompatible_channel_scope_cannot_identify_target(
+    scope: dict[str, str],
+) -> None:
+    channel = declared_channel_projection(
+        channel="gene_name",
+        raw_field_value="alpha&#124;beta",
+        source_field="gene_name",
+        source_record="1",
+        source_hash="a" * 64,
+        taxon="9606",
+    )
+    channel = replace(channel, **scope)
+    row = classify_batch(
+        (
+            RawTargetRow(
+                "row",
+                {"organism": "9606", "identity_channels": channels_to_json((channel,))},
+                "protein",
+            ),
+        ),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert row.result.matched_target_id is None
+    assert row.validated.gene_names == ()
+    assert any(
+        d.code == "identity_channel_scope_mismatch" for d in row.validated.diagnostics
+    )
 
 
 def test_qualified_classifier_outputs_are_not_business_evidence() -> None:

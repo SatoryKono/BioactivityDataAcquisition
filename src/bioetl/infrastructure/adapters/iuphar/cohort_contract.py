@@ -5,13 +5,13 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Final, Literal
 
 NORMALIZED_TARGET_SCHEMA = "chembl.target.normalized_silver.v1"
 CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
 ARROW_SOURCE_FORMAT = "chembl_target_silver_arrow_ipc_v1"
-KERNEL_V1 = "chembl_target_kernel_v1"
-KERNEL_EXTENDED_V1 = "chembl_target_kernel_extended_v1"
+KERNEL_V1: Final = "chembl_target_kernel_v1"
+KERNEL_EXTENDED_V1: Final = "chembl_target_kernel_extended_v1"
 _RESERVED = frozenset(
     {
         "input_row_id",

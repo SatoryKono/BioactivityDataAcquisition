@@ -41,6 +41,7 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
+from .identifier_normalization import normalize_text
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -476,7 +477,7 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
-        *(("gene_name", value) for value in row.gene_names),
+        *(("gene_name", normalize_text(value)) for value in row.gene_names),
         *(
             ("text", value)
             for value in (*row.names, *row.synonyms, *(row.full_names or ()))
@@ -510,7 +511,11 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
             for value in query.entrez_gene_ids
             if query.extended_policy
         ),
-        *(("gene_name", value) for value in query.gene_names if query.extended_policy),
+        *(
+            ("gene_name", normalize_text(value))
+            for value in query.gene_names
+            if query.extended_policy
+        ),
         *(("text", value) for value in query.synonyms),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
@@ -908,6 +913,13 @@ def _extended_query_fields(
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     if not extended:
         return (), (), (), ()
+    if row.identity_channels_json is not None:
+        return (
+            row.approved_hgnc_symbols,
+            row.ensembl_gene_ids,
+            row.entrez_gene_ids,
+            row.gene_names,
+        )
     return (
         # Prefer raw field tokens so catalog lookups keep source casing; typed
         # approved_hgnc_symbols remain available when the raw field is empty.

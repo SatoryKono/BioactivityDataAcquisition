@@ -31,7 +31,9 @@ from iuphar_target_class.identifier_normalization import (
 from iuphar_target_class.identity_channels import (
     CHEMBL_SILVER_CHANNEL_BINDINGS,
     channels_from_json,
+    channels_to_json,
     classify_ec_input_state,
+    declared_channel_projection,
     parse_channel_tokens,
     synonym_allowed_for_ec_state,
 )
@@ -179,6 +181,34 @@ def test_t11_mixed_namespace_in_entrez_is_diagnosed_without_cross_index() -> Non
         for item in validated.diagnostics
     )
     assert validated.raw_fields["entrez_gene"] == "309262|ENSRNOG00000057814"
+
+
+def test_multiple_channels_in_one_namespace_keep_all_distinct_values() -> None:
+    channels = tuple(
+        declared_channel_projection(
+            channel="entrez_gene",
+            raw_field_value=value,
+            source_field="gene_id",
+            source_record=record,
+            source_hash="a" * 64,
+            taxon="9606",
+        )
+        for value, record in (("123", "one"), ("456", "two"), ("123", "three"))
+    )
+    validated = validate_input(
+        RawTargetRow(
+            "row-1",
+            {"organism": "9606", "identity_channels": channels_to_json(channels)},
+            "protein",
+        ),
+        provenance=PROVENANCE,
+    )
+    assert validated.entrez_gene_ids == ("123", "456")
+    assert tuple(item.source_record for item in validated.scoped_identifiers) == (
+        "one",
+        "two",
+        "three",
+    )
 
 
 def test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters() -> None:

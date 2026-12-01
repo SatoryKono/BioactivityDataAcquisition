@@ -496,11 +496,33 @@ def _values_from_present_channels(
         if channel.status != "present":
             continue
         field = CHANNEL_KERNEL_FIELDS[channel.channel]
+        if (
+            (channel.taxon is not None and channel.taxon != taxon)
+            or channel.entity_scope not in (None, "target")
+            or channel.component_scope not in (None, "single_protein", "unspecified")
+        ):
+            diagnostics.append(
+                Diagnostic(
+                    "identity_channel_scope_mismatch",
+                    "warning",
+                    f"{channel.channel}: incompatible identity scope",
+                )
+            )
+            continue
         if channel.channel == "HGNC_NAME" and _hgnc_taxon_blocks(taxon):
             _append_hgnc_taxon_isolation(diagnostics)
             values[field] = ()
             continue
-        values[field] = channel.values
+        present = (
+            tuple(
+                value
+                for value in channel.values
+                if value.casefold() not in {"-", "na", "null"}
+            )
+            if channel.channel == "gene_name"
+            else channel.values
+        )
+        values[field] = tuple(dict.fromkeys((*values[field], *present)))
     return values
 
 
@@ -522,7 +544,11 @@ def _parse_named_channel_field(
 
 
 def _parse_gene_name_field(raw: str, diagnostics: list[Diagnostic]) -> tuple[str, ...]:
-    parsed = parse_channel_tokens("gene_name", raw)
+    parsed = tuple(
+        token
+        for token in parse_channel_tokens("gene_name", raw)
+        if token.raw_token.strip().casefold() not in {"-", "na", "null"}
+    )
     for item in parsed:
         if item.value is None:
             _append_invalid_token(diagnostics, "gene_name", item.raw_token)
