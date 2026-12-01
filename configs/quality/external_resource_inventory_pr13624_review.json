@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "38bae3841fb69adfd632b0d4b1eb6df3d2029120",
+  "source_ref": "bca2793779db70c4d636996ac1370926cc2b273e",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_extended_review.py": "EX-005 #13624: schema-3 reviewed catalog carries source-bound family definitions and type pairs; helpers _decision/_pinned_sources moved to _snapshot_review_validation. Pure parsing/validation; no new external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_review_validation.py": "EX-005 #13624: extracted pure admission decision and pinned-source digest helpers from _snapshot_extended_review. No I/O or resource ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py": "EX-005 #13624: typed candidate snapshot construction and publish path keep the existing staging mkdtemp/open/rmtree lifecycle; line shifts only. No new independently owned resource.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_loader.py": "EX-005 #13624: adds offline qualification projection onto IndexedSnapshot with verified reference_catalog; does not alter legacy snapshot indexes or live enrich admission. No acquisition sites.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_review.py": "EX-005 #13624: validates reviewed inputs for extended candidates before compile. Pure validation; no resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "EX-005 #13624: optional offline candidate pin enters prepare backup/rollback closure; existing lock/copy/journal file acquisitions retain ownership after line shifts. No new independently owned resource."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py": {
+      "197": 209,
+      "204": 216,
+      "223": 221
+    },
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": {
+      "93": 94,
+      "99": 100,
+      "101": 102,
+      "217": 241,
+      "219": 243,
+      "266": 290,
+      "364": 388
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

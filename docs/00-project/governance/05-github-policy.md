@@ -211,6 +211,12 @@ stays undismissed.
 fail-closed for any remaining HIGH/CRITICAL. Do **not** add `osv-scanner.toml`
 and do **not** grow tech-debt exemptions.
 
+`ws` `GHSA-37g9-w4hg-h9qr`, `minimatch` `GHSA-cf2h-pxjq-68xw`, and
+`websocket-driver` `GHSA-9g4r-f5gq-qjrr` / `GHSA-c4gv-fww2-jp3r` /
+`GHSA-v36f-rjg3-3v46` (published 2026-12-01) are likewise remediated without an
+OSV-gate allowlist: npm `overrides` pin `ws@8.23.1`, `minimatch@11.0.10`, and
+`websocket-driver@0.8.2` in Grafana plugin lockfiles and setup-mermaid.
+
 ### 2.3.3 GitHub supply-chain settings (#10264)
 
 The table records required values. The 2026-11-30 Actions settings readback

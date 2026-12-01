@@ -1,24 +1,24 @@
 {
   "summary": {
     "scanned_modules": 2690,
-    "total_internal_imports": 8957,
+    "total_internal_imports": 8953,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "d2aa6bb5546c2de51a8bbc06edf2ec90157a8a2ed65aa24007743df6fc2f318a"
+    "source_fingerprint": "5703afb6f5fd60c5073327cbfc390d3e349faf38ae165232d691a380cda52f50"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1704,
+      "imports": 1702,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1175,
+      "imports": 1174,
       "allowed": true
     },
     {
@@ -42,25 +42,25 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 368,
+      "imports": 365,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1340,
+      "imports": 1338,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 836,
+      "imports": 835,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1488,
+      "imports": 1493,
       "allowed": true
     },
     {
@@ -160,14 +160,14 @@
       "imports": 42
     },
     {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.config",
-      "imports": 40
-    },
-    {
       "source": "application.composite",
       "target": "domain.exceptions",
       "imports": 39
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 38
     },
     {
       "source": "composition.bootstrap",
@@ -185,11 +185,6 @@
       "imports": 36
     },
     {
-      "source": "composition.factories",
-      "target": "infrastructure.config",
-      "imports": 35
-    },
-    {
       "source": "infrastructure.control_plane",
       "target": "domain.control_plane",
       "imports": 35
@@ -197,6 +192,11 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.storage",
+      "imports": 34
+    },
+    {
+      "source": "composition.factories",
+      "target": "infrastructure.config",
       "imports": 34
     },
     {
