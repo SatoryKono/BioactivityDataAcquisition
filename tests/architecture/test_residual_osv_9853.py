@@ -131,7 +131,7 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     overrides = pkg["overrides"]
     assert overrides["svgo"] == "3.3.5"
     assert overrides["tar-fs"] == "2.1.5"
-    assert overrides["ws"] == "8.21.3"
+    assert overrides["ws"] == "8.23.1"
     assert overrides["js-yaml"] == "4.3.2"
     assert overrides["extract-zip"] == "$extract-zip"
 
@@ -140,7 +140,7 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     assert extract["version"] == "2.0.2"
     assert packages["node_modules/svgo"]["version"] == "3.3.5"
     assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
-    assert packages["node_modules/ws"]["version"] == "8.21.3"
+    assert packages["node_modules/ws"]["version"] == "8.23.1"
     assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
 
 
@@ -170,6 +170,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "braces": "$braces",
         "picomatch": "$picomatch",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "ws": "8.23.1",
+        "websocket-driver": "0.8.2",
     }
     scenes_pkg = _json(SCENES_PKG)
     bridge_ref = (
@@ -186,6 +188,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "picomatch": "$picomatch",
         "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "ws": "8.23.1",
+        "websocket-driver": "0.8.2",
     }
     # This candidate has a real adapter for Grafana's legacy history contract;
     # a lockfile major alone is never host/runtime qualification evidence.
