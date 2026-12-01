@@ -257,20 +257,6 @@ def _gene_candidates(
             for target in targets
             if query.gene_symbol is not None and target.gene_symbol == query.gene_symbol
         ),
-        *(
-            Candidate(target.target_id, method)
-            for target in targets
-            for method, wanted, recorded in (
-                (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
-                (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
-                (
-                    GENE_NAME,
-                    tuple(map(normalize_text, query.gene_names)),
-                    tuple(map(normalize_text, target.gene_names)),
-                ),
-            )
-            if query.extended_policy and set(wanted).intersection(recorded)
-        ),
     )
 
 

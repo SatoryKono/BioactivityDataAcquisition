@@ -11,7 +11,14 @@ from iuphar_target_class.identity_channels import (
     channels_to_json,
     declared_channel_projection,
 )
-from iuphar_target_class.matching import CatalogTarget
+from iuphar_target_class.matching import (
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    GENE_NAME,
+    CatalogTarget,
+    MatchQuery,
+    collect_candidates,
+)
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
 from iuphar_target_class.reference_catalog import (
@@ -62,6 +69,43 @@ def _snapshot() -> IndexedSnapshot:
         family_to_class={},
     )
     return replace(snapshot, reference_catalog=reference)
+
+
+def test_extended_gene_candidates_are_emitted_once_per_method() -> None:
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            ensembl_gene_ids=("ENSG00000141510",),
+            entrez_gene_ids=("7157",),
+            gene_names=("tumor protein p53",),
+        ),
+    )
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        ensembl_gene_ids=("ENSG00000141510",),
+        entrez_gene_ids=("7157",),
+        gene_names=("tumor protein p53",),
+    )
+    methods = [
+        item.match_method
+        for item in collect_candidates(query, catalog)
+        if item.target_id == "1"
+        and item.match_method in {ENSEMBL_GENE, ENTREZ_GENE, GENE_NAME}
+    ]
+    assert methods == [ENSEMBL_GENE, ENTREZ_GENE, GENE_NAME]
 
 
 @pytest.mark.parametrize("bad", ["{", "[{}]", '{"channel":"gene_name"}'])
