@@ -107,9 +107,9 @@ def target_v33_normalization_profile() -> NormalizationProfile:
     for name in TARGET_CLASSIFICATION_V33_FIELDS:
         rules[name] = FieldRule(
             field_name=name,
-            normalizer=normalize_profile_passthrough,
+            normalizer=_detail_normalizer(name),
             include_in_hash=True,
-            notes="Preserve the validated scalar classification value.",
+            notes="Canonical nonblank scalar reference text or null.",
         )
     result = NormalizationProfile(
         profile_name=profile.profile_name,
