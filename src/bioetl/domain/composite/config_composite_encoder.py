@@ -190,7 +190,7 @@ def _cross_validation_to_dict(
 
 def composite_to_dict(config: CompositeConfigProtocol) -> dict[str, object]:
     """Convert a composite config to a deterministic serializable mapping."""
-    return {
+    payload: dict[str, object] = {
         "name": config.name,
         "version": config.version,
         "seed": _seed_to_dict(config.seed),
@@ -205,3 +205,6 @@ def composite_to_dict(config: CompositeConfigProtocol) -> dict[str, object]:
         "cross_validation": _cross_validation_to_dict(config.cross_validation),
         "expected_normalization_profile_hash": config.expected_normalization_profile_hash,
     }
+    if config.gold_contract_version is not None:
+        payload["gold_contract_version"] = config.gold_contract_version
+    return payload

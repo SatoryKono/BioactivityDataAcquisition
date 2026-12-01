@@ -12,6 +12,9 @@ from bioetl.domain.contracts.gold.composite_molecule import CompositeMoleculeGol
 from bioetl.domain.contracts.gold.composite_publication import (
     CompositePublicationGoldSchema,
 )
+from bioetl.domain.contracts.gold.composite_target_v120 import (
+    CompositeTargetGoldSchemaV120,
+)
 
 __all__ = [
     "CompositeActivityGoldSchema",
@@ -20,4 +23,5 @@ __all__ = [
     "CompositePublicationGoldSchema",
     "CompositeTargetGoldSchema",
     "CompositeTargetGoldSchemaV12",
+    "CompositeTargetGoldSchemaV120",
 ]

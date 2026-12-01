@@ -112,6 +112,7 @@ areas:
       - src/bioetl/application/composite/helpers/target_classification_features.py
       - src/bioetl/application/composite/helpers/target_classification_stage.py
       - src/bioetl/application/composite/helpers/target_classification_values.py
+      - src/bioetl/application/composite/helpers/target_gene_origins.py
   - name: coordinator
     responsibility: "Enrichment coordination, planning, result handling."
     depends_on: [dependency, join]

@@ -289,14 +289,23 @@ def test_composite_facade_delegates_config_and_schema_helpers(
     monkeypatch.setattr(
         composite,
         "_resolve_composite_gold_schema_impl",
-        lambda composite_name, *, schema_registry: (
+        lambda composite_name, *, schema_registry, version: (
             composite_name,
             schema_registry,
+            version,
         ),
     )
     assert composite._resolve_composite_gold_schema("composite_activity") == (
         "composite_activity",
         schema_registry,
+        None,
+    )
+    assert composite._resolve_composite_gold_schema(
+        "composite_target", version="1.2.0"
+    ) == (
+        "composite_target",
+        schema_registry,
+        "1.2.0",
     )
 
     config_dir = tmp_path / "composites"
@@ -1015,3 +1024,21 @@ class TestLoadFieldGroupRegistry:
         call_args = mock_load.call_args[0][0]
         assert "molecule.yaml" in str(call_args)
         assert result is mock_registry
+
+
+def test_storage_bundle_target_schema_versions() -> None:
+    from bioetl.composition.factories.storage.bundle import StorageBundle
+    from bioetl.domain.contracts.gold import (
+        CompositeTargetGoldSchema,
+        CompositeTargetGoldSchemaV120,
+    )
+
+    assert (
+        StorageBundle.composite_target_gold_schema("1.1.0") is CompositeTargetGoldSchema
+    )
+    assert (
+        StorageBundle.composite_target_gold_schema("1.2.0")
+        is CompositeTargetGoldSchemaV120
+    )
+    with pytest.raises(ValueError):
+        StorageBundle.composite_target_gold_schema("1.9.0")
