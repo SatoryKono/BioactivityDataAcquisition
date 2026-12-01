@@ -10,8 +10,11 @@ from typing import Literal
 NORMALIZED_TARGET_SCHEMA = "chembl.target.normalized_silver.v1"
 CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
 ARROW_SOURCE_FORMAT = "chembl_target_silver_arrow_ipc_v1"
-CANONICAL_FORMAT_V1 = "bioetl_target_kernel_csv_v1"
-CANONICAL_FORMAT_V2 = "bioetl_target_kernel_csv_v2"
+CanonicalFormatVersion = Literal[
+    "bioetl_target_kernel_csv_v1", "bioetl_target_kernel_csv_v2"
+]
+CANONICAL_FORMAT_V1: CanonicalFormatVersion = "bioetl_target_kernel_csv_v1"
+CANONICAL_FORMAT_V2: CanonicalFormatVersion = "bioetl_target_kernel_csv_v2"
 COHORT_PRODUCER_V1 = "bioetl-target-cohort-export-v1"
 COHORT_PRODUCER_V2 = "bioetl-target-cohort-export-v2"
 _RESERVED = frozenset(
@@ -93,9 +96,7 @@ class CohortExportRequest:
     environment: str
     target_kind: Literal["protein"] = "protein"
     direct_iuphar_id_column: str | None = None
-    canonical_format_version: Literal[
-        "bioetl_target_kernel_csv_v1", "bioetl_target_kernel_csv_v2"
-    ] = CANONICAL_FORMAT_V1
+    canonical_format_version: CanonicalFormatVersion = CANONICAL_FORMAT_V1
 
 
 @dataclass(frozen=True, slots=True)
