@@ -5,9 +5,11 @@ from __future__ import annotations
 from typing import cast
 
 import pandera.pandas as pa
-from pandera.typing import DataFrame, Series
 
 from bioetl.domain.contracts.gold.composite_bioassay import CompositeTargetGoldSchema
+
+DataFrame = pa.typing.DataFrame
+Series = pa.typing.Series
 
 _NONBLANK_PATTERN = r".*\S.*"
 
