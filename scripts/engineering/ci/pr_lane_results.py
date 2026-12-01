@@ -931,12 +931,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/models.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
     ),
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
     ),
     "src/iuphar_target_class/identifier_normalization.py": (
         "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+    ),
+    "src/iuphar_target_class/identity_channels.py": (
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
@@ -1021,7 +1027,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
         "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": (
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": (
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
         "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
     ),
     **dict.fromkeys(

@@ -50,6 +50,7 @@ from .identifier_roles import (
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
+from .identity_channels import synonym_allowed_for_ec_state
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
@@ -879,8 +880,11 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         prioritize_anchors=prioritize_anchors,
         ranked_text=ranked or extended,
-        use_synonyms=not (ranked or extended)
-        or not any(number.valid for number in row.ec_numbers),
+        use_synonyms=synonym_allowed_for_ec_state(
+            row.ec_input_state,
+            has_valid_ec=any(number.valid for number in row.ec_numbers),
+            ranked_or_extended=ranked or extended,
+        ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
         require_known_species=(
             row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
@@ -905,10 +909,16 @@ def _extended_query_fields(
     if not extended:
         return (), (), (), ()
     return (
-        row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"),
-        row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
-        row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
-        row.gene_names or _extended_tokens(row, "gene_name"),
+        # Prefer raw field tokens so catalog lookups keep source casing; typed
+        # approved_hgnc_symbols remain available when the raw field is empty.
+        _extended_tokens(row, "hgnc_name") or row.approved_hgnc_symbols,
+        row.ensembl_gene_ids
+        or _extended_tokens(row, "ensembl_gene")
+        or _extended_tokens(row, "ensembl_gene_id"),
+        row.entrez_gene_ids
+        or _extended_tokens(row, "entrez_gene")
+        or _extended_tokens(row, "entrez_gene_id"),
+        _extended_tokens(row, "gene_name") or row.gene_names,
     )
 
 

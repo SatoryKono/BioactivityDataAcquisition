@@ -8,12 +8,15 @@ from collections.abc import Mapping, Sequence
 
 import pyarrow as pa
 
-from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
-from bioetl.infrastructure.storage.target_classification_guard import (
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
 )
+from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.csv_io import read_csv_records
+from iuphar_target_class.identity_channels import CLASSIFIER_OWNED_INPUT_FIELDS
 from iuphar_target_class.stage0.io import (
     canonical_csv_bytes,
     canonical_json_bytes,
@@ -21,18 +24,27 @@ from iuphar_target_class.stage0.io import (
 )
 
 from .cohort_contract import (
-    _COLUMNS,
     _REQUIRED,
     _RESERVED,
     ARROW_SOURCE_FORMAT,
+    KERNEL_EXTENDED_V1,
     CohortConversionError,
     CohortExportRequest,
     _validate_request,
+    columns_for_input_contract,
 )
 
 _TRUE_TOKENS = frozenset({"true", "1", "yes"})
 _FALSE_TOKENS = frozenset({"false", "0", "no"})
 _SCHEMA_FIELDS = {field.name: field.type for field in CHEMBL_TARGET_SCHEMA}
+_CLASSIFIER_OWNED = frozenset(
+    {
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        *TARGET_CLASSIFICATION_V33_FIELDS,
+        *CLASSIFIER_OWNED_INPUT_FIELDS,
+    }
+)
 
 
 def _source_rows(raw: bytes, source_format: str) -> tuple[Mapping[str, object], ...]:
@@ -56,11 +68,12 @@ def render_canonical_target_rows(
     file exporter; this projection alone is not a source/admission receipt.
     """
     _validate_request(request)
+    columns = columns_for_input_contract(request.input_contract_version)
     converted: list[dict[str, str]] = []
     ledger: list[dict[str, object]] = []
     seen: set[str] = set()
     for index, row in enumerate(rows, 1):
-        projected = _canonical_row(row, request)
+        projected = _canonical_row(row, request, columns, source_record=index)
         identity = projected["input_row_id"]
         if identity in seen:
             raise CohortConversionError(
@@ -70,17 +83,19 @@ def render_canonical_target_rows(
             )
         seen.add(identity)
         converted.append(projected)
-        ledger.append(
-            {
-                "source_record": index,
-                "canonical_row_id": identity,
-                "canonical_row_sha256": sha256_bytes(canonical_json_bytes(projected)),
-            }
-        )
+        record: dict[str, object] = {
+            "source_record": index,
+            "canonical_row_id": identity,
+            "canonical_row_sha256": sha256_bytes(canonical_json_bytes(projected)),
+        }
+        # Keep v1 ledger row bindings byte-identical; extended may annotate.
+        if request.input_contract_version == KERNEL_EXTENDED_V1:
+            record["input_contract_version"] = KERNEL_EXTENDED_V1
+        ledger.append(record)
     if not converted:
         raise ValueError("empty normalized target cohort cannot be admitted")
     return (
-        canonical_csv_bytes(_COLUMNS, converted),
+        canonical_csv_bytes(columns, converted),
         tuple(row["input_row_id"] for row in converted),
         ledger,
     )
@@ -161,10 +176,14 @@ def _as_float(value: object, field: str) -> float:
 
 
 def _canonical_row(
-    row: Mapping[str, object], request: CohortExportRequest
+    row: Mapping[str, object],
+    request: CohortExportRequest,
+    columns: tuple[str, ...],
+    *,
+    source_record: int,
 ) -> dict[str, str]:
     typed = _restore_normalized_silver_types(row)
-    _validate_source_row(typed)
+    _validate_source_row(typed, request.input_contract_version)
     data = {
         key: value
         for key, value in typed.items()
@@ -174,21 +193,34 @@ def _canonical_row(
     if direct_column is not None:
         data["iuphar_target_id"] = _direct_identity(typed, direct_column)
     taxon = str(data["taxonomy_id"])
-    fields = project_target_fields(data, taxon)
+    fields = project_target_fields(
+        data,
+        taxon,
+        input_contract_version=request.input_contract_version,
+        source_record=str(source_record),
+        source_hash=request.source_sha256,
+    )
     return {
         "input_row_id": "chembl.target:" + str(typed["target_id"]),
         "target_kind": "protein",
-        **{name: fields[name] or "" for name in _COLUMNS[2:]},
+        **{name: fields.get(name) or "" for name in columns[2:]},
     }
 
 
-def _validate_source_row(row: Mapping[str, object]) -> None:
+def _validate_source_row(
+    row: Mapping[str, object], input_contract_version: str
+) -> None:
     if not _REQUIRED.issubset(row) or _RESERVED.intersection(row):
         raise ValueError(
             "normalized target schema missing fields or reserved importer fields supplied"
         )
-    if any(key in row for key in TARGET_CLASSIFICATION_FIELDS):
-        raise ValueError("normalized V30 input cannot reuse classification outputs")
+    owned = (
+        _CLASSIFIER_OWNED
+        if input_contract_version == KERNEL_EXTENDED_V1
+        else frozenset(TARGET_CLASSIFICATION_FIELDS)
+    )
+    if any(key in row for key in owned):
+        raise ValueError("normalized input cannot reuse classification outputs")
     if row["target_type"] != "SINGLE PROTEIN":
         raise ValueError("normalized cohort requires explicit SINGLE PROTEIN rows")
     if re.fullmatch(r"CHEMBL\d+", str(row["target_id"]), flags=re.ASCII) is None:

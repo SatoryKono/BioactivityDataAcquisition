@@ -10,6 +10,8 @@ from typing import Literal
 NORMALIZED_TARGET_SCHEMA = "chembl.target.normalized_silver.v1"
 CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
 ARROW_SOURCE_FORMAT = "chembl_target_silver_arrow_ipc_v1"
+KERNEL_V1 = "chembl_target_kernel_v1"
+KERNEL_EXTENDED_V1 = "chembl_target_kernel_extended_v1"
 _RESERVED = frozenset(
     {
         "input_row_id",
@@ -48,6 +50,16 @@ _COLUMNS = (
     "gene_id",
     "source_business_data",
 )
+_EXTENDED_COLUMNS = (
+    *_COLUMNS,
+    "ensembl_gene",
+    "entrez_gene",
+    "hgnc_name",
+    "gene_name",
+    "identity_channels",
+    "input_contract_version",
+    "independent_family_assertion",
+)
 
 
 class CohortConversionError(ValueError):
@@ -73,6 +85,9 @@ class CohortExportRequest:
     environment: str
     target_kind: Literal["protein"] = "protein"
     direct_iuphar_id_column: str | None = None
+    input_contract_version: Literal[
+        "chembl_target_kernel_v1", "chembl_target_kernel_extended_v1"
+    ] = KERNEL_V1
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +99,15 @@ class CanonicalCohortExport:
     raw_sha256: str
     conversion_ledger_sha256: str
     row_ids: tuple[str, ...]
+
+
+def columns_for_input_contract(version: str) -> tuple[str, ...]:
+    """Select versioned canonical columns; v1 remains byte-stable."""
+    if version == KERNEL_V1:
+        return _COLUMNS
+    if version == KERNEL_EXTENDED_V1:
+        return _EXTENDED_COLUMNS
+    raise ValueError("unsupported canonical input contract version")
 
 
 def _validate_request(request: CohortExportRequest) -> None:
@@ -100,6 +124,8 @@ def _validate_request(request: CohortExportRequest) -> None:
         )
     if re.fullmatch(r"[0-9a-f]{64}", request.source_sha256) is None:
         raise ValueError("expected pinned normalized source SHA-256")
+    if request.input_contract_version not in {KERNEL_V1, KERNEL_EXTENDED_V1}:
+        raise ValueError("unsupported canonical input contract version")
     if request.direct_iuphar_id_column in {
         "target_id",
         "target_chembl_id",

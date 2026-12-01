@@ -11,6 +11,7 @@ from .canonical_target_rows import _source_rows, render_canonical_target_rows
 from .cohort_contract import (
     ARROW_SOURCE_FORMAT,
     CSV_SOURCE_FORMAT,
+    KERNEL_EXTENDED_V1,
     NORMALIZED_TARGET_SCHEMA,
     CanonicalCohortExport,
     CohortConversionError,
@@ -46,6 +47,7 @@ def export_canonical_cohort(
             "environment": request.environment,
             "target_kind": request.target_kind,
             "direct_iuphar_id_column": request.direct_iuphar_id_column,
+            "input_contract_version": request.input_contract_version,
             "biological_accuracy_accepted": False,
             "eligibility_approval_granted": False,
             "raw_source": {"sha256": sha256_bytes(raw), "byte_count": len(raw)},
@@ -53,7 +55,11 @@ def export_canonical_cohort(
                 "sha256": sha256_bytes(canonical),
                 "byte_count": len(canonical),
                 "row_count": len(row_ids),
-                "format_version": BIOETL_TARGET_KERNEL_CSV_V1,
+                "format_version": (
+                    KERNEL_EXTENDED_V1
+                    if request.input_contract_version == KERNEL_EXTENDED_V1
+                    else BIOETL_TARGET_KERNEL_CSV_V1
+                ),
             },
             "records": records,
         }
