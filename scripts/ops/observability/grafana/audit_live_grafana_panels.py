@@ -1482,6 +1482,7 @@ def _classify_http_table_payload(
 
 _INCOMPLETE_REPLAY_VERDICTS = frozenset({"INSUFFICIENT", "UNKNOWN", "INCOMPLETE"})
 _TERMINAL_REPLAY_VERDICTS = frozenset({"READY", "BLOCKED", "UNSUPPORTED"})
+_REPLAY_VERDICT_UNRECOGNIZED = "Replay readiness row lacks a recognized verdict"
 
 
 def _replay_checks_problem(payload: dict[str, object]) -> tuple[str, str] | None:
@@ -1571,10 +1572,10 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         return ("invalid_shape", "Replay readiness must contain one verdict row")
     row = readiness[0]
     if not isinstance(row, dict):
-        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
     verdict = row.get("verdict")
     if not isinstance(verdict, str):
-        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
     if verdict in ("SELECT RUN", "NO RUNS"):
         return ("no_data", f"{verdict}: no selected replay evidence")
     if verdict == "QUERY ERROR":
@@ -1587,7 +1588,7 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
             panel_id=panel_id,
         )
     if verdict not in _TERMINAL_REPLAY_VERDICTS:
-        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
     return _classify_terminal_replay(payload, verdict=verdict, panel_id=panel_id)
 
 
