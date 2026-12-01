@@ -397,8 +397,13 @@ def _semantic_artifact_fields(payload: dict[str, object]) -> tuple[str, list[str
         )
 
         outcomes = gate.get("panel_outcomes")
-        if isinstance(outcomes, list) and _review_outcomes_are_expected_empties(
-            [item for item in outcomes if isinstance(item, dict)]
+        # Malformed / empty panel_outcomes must not auto-pass: require typed
+        # dict rows and at least one explicit optional empty_result review.
+        if (
+            isinstance(outcomes, list)
+            and outcomes
+            and all(isinstance(item, dict) for item in outcomes)
+            and _review_outcomes_are_expected_empties(outcomes)
         ):
             status = "pass"
     results = payload.get("results")

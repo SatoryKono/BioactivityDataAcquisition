@@ -1745,6 +1745,15 @@ def test_review_auto_pass_allows_only_optional_empty_result() -> None:
         "canonical_classification": "empty_result",
     }
     assert audit_subject._review_outcomes_are_expected_empties([required_empty]) is False
+    # CodeRabbit: empty / missing required must not auto-pass.
+    assert audit_subject._review_outcomes_are_expected_empties([]) is False
+    missing_required = {
+        "decision": "review",
+        "canonical_classification": "empty_result",
+    }
+    assert (
+        audit_subject._review_outcomes_are_expected_empties([missing_required]) is False
+    )
 
 
 def test_semantic_artifact_fields_keep_nonfinite_review_required() -> None:
@@ -1779,4 +1788,14 @@ def test_semantic_artifact_fields_keep_nonfinite_review_required() -> None:
         "results": [],
     }
     status, _scope = cycle_subject._semantic_artifact_fields(nonfinite_gate)
+    assert status == "review_required"
+
+    malformed_gate = {
+        "semantic_gate": {
+            "status": "review_required",
+            "panel_outcomes": [None],
+        },
+        "results": [{"dashboard_uid": "bioetl-overview-v2", "panel_id": 1}],
+    }
+    status, _scope = cycle_subject._semantic_artifact_fields(malformed_gate)
     assert status == "review_required"

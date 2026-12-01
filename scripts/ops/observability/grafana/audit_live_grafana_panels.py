@@ -240,12 +240,16 @@ _AUTO_PASS_REVIEW_CLASSIFICATIONS = frozenset({"empty_result"})
 def _review_outcomes_are_expected_empties(
     outcomes: list[dict[str, Any]],
 ) -> bool:
-    """True when every review row is an optional expected-empty residual."""
+    """True when every review row is an optional expected-empty residual.
+
+    Requires at least one review row with an explicit ``required is False``.
+    An empty review list or a missing ``required`` field must not auto-pass.
+    """
     reviews = [item for item in outcomes if item.get("decision") == "review"]
     if not reviews:
-        return True
+        return False
     return all(
-        (not item.get("required"))
+        item.get("required") is False
         and item.get("canonical_classification") in _AUTO_PASS_REVIEW_CLASSIFICATIONS
         for item in reviews
     )
@@ -1505,7 +1509,16 @@ def _selected_replay_run_id(row: object) -> str:
 def _replay_checks_shape_error(
     payload: dict[str, object],
 ) -> tuple[str, str] | None:
-    """Return only malformed replay_checks shape errors (panel 9423)."""
+    """Return only malformed replay_checks shape errors (panel 9423).
+
+    Missing ``replay_checks`` stays allowable for incomplete verdicts (empty /
+    all-unknown lists remain non-blocking). A present non-list value is
+    ``invalid_shape``.
+    """
+    if "replay_checks" in payload and not isinstance(
+        payload.get("replay_checks"), list
+    ):
+        return ("invalid_shape", "Replay checks must be a list")
     problem = _replay_checks_problem(payload)
     if problem is not None and problem[0] == "invalid_shape":
         return problem
@@ -1560,6 +1573,8 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
     if not isinstance(row, dict):
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
     verdict = row.get("verdict")
+    if not isinstance(verdict, str):
+        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
     if verdict in ("SELECT RUN", "NO RUNS"):
         return ("no_data", f"{verdict}: no selected replay evidence")
     if verdict == "QUERY ERROR":
@@ -1568,12 +1583,12 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         return _classify_incomplete_replay(
             payload,
             row=row,
-            verdict=str(verdict),
+            verdict=verdict,
             panel_id=panel_id,
         )
     if verdict not in _TERMINAL_REPLAY_VERDICTS:
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
-    return _classify_terminal_replay(payload, verdict=str(verdict), panel_id=panel_id)
+    return _classify_terminal_replay(payload, verdict=verdict, panel_id=panel_id)
 
 
 def _classify_http_endpoint_payload(payload: object) -> tuple[str, str]:

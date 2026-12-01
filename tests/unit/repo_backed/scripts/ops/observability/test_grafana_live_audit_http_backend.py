@@ -252,6 +252,27 @@ def test_replay_audit_uses_projected_frames_instead_of_donor_rows() -> None:
         "error",
         "invalid_shape",
     )
+    non_list_checks = {**incomplete, "replay_checks": {"unexpected": "object"}}
+    assert audit_subject._classify_http_panel_payload(specs[9423], non_list_checks)[
+        :2
+    ] == (
+        "error",
+        "invalid_shape",
+    )
+    assert audit_subject._classify_http_panel_payload(specs[9422], non_list_checks)[
+        :2
+    ] == (
+        "ok",
+        "replay_not_ready",
+    )
+    bad_verdict = {
+        "replay_readiness": [{"verdict": [], "run_id": "00000000-0000-4000-8000-000000000942"}],
+        "replay_checks": [{"code": "identity", "result": "pass"}],
+    }
+    assert audit_subject._classify_http_panel_payload(specs[9422], bad_verdict)[:2] == (
+        "error",
+        "invalid_shape",
+    )
     available["replay_checks"] = [{"code": "identity", "result": "pass"}]
     assert audit_subject._classify_http_panel_payload(specs[9423], available)[:2] == (
         "ok",
