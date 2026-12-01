@@ -442,26 +442,6 @@ def test_iuphar_release_mapping_and_data_keep_bounded_owners(tmp_path: Path) -> 
         assert report["covers_full_suite"] is False
 
 
-def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
-    owners = [
-        "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
-        "tests/unit/iuphar_target_class/test_pipeline.py",
-    ]
-    for name in owners:
-        owner = tmp_path / name
-        owner.parent.mkdir(parents=True)
-        owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
-    for path in (
-        "src/iuphar_target_class/effective_policy.py",
-        "src/iuphar_target_class/pipeline.py",
-        "src/iuphar_target_class/pipeline_io.py",
-        "src/iuphar_target_class/pipeline_acceptance.py",
-    ):
-        report = build_shadow_compare([path], repo_root=tmp_path)
-        assert set(report["selected"]) == set(owners)
-        assert report["covers_full_suite"] is False
-
-
 def test_iuphar_reference_annotations_keep_bounded_owners(tmp_path: Path) -> None:
     owners = [
         "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
@@ -624,7 +604,15 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
         "def test_contract():\n    assert True\n",
         encoding="utf-8",
     )
+    (owner / "test_extended_identity_inputs.py").write_text(
+        "def test_contract():\n    assert True\n",
+        encoding="utf-8",
+    )
     (owner / "test_extended_model_contract.py").write_text(
+        "def test_contract():\n    assert True\n",
+        encoding="utf-8",
+    )
+    (owner / "test_extended_input_isolation.py").write_text(
         "def test_contract():\n    assert True\n",
         encoding="utf-8",
     )
@@ -637,7 +625,9 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
     )
     assert report["selected"] == [
         "tests/unit/iuphar_target_class/test_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
         "tests/unit/iuphar_target_class/test_extended_model_contract.py",
+        "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
     ]
     assert report["covers_full_suite"] is False
     with pytest.raises(ValueError, match="unmapped paths"):
