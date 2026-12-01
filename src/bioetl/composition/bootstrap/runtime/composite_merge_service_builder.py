@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from inspect import signature
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, cast
 
 from bioetl.application.composite.runtime_wiring_api import (
     JoinHow,
@@ -57,15 +57,7 @@ SYSTEM_COLUMNS_TO_DROP = frozenset(
 )
 
 
-class _VersionedGoldSchemaResolver(Protocol):
-    """Resolve the default contract by name or an explicitly selected version."""
-
-    def __call__(self, name: str, /, *, version: str | None = None) -> type | None: ...
-
-
-type CompositeGoldSchemaResolver = (
-    Callable[[str], type | None] | _VersionedGoldSchemaResolver
-)
+type CompositeGoldSchemaResolver = Callable[[str], type | None]
 
 
 def _resolve_versioned_schema(
@@ -73,12 +65,12 @@ def _resolve_versioned_schema(
 ) -> type | None:
     """Require version support only when the caller explicitly selects a contract."""
     try:
-        signature(resolver).bind(name, version=version)
+        bound = signature(resolver).bind(name, version=version)
     except TypeError as exc:
         raise ValueError(
             "Explicit Gold version requires a version-aware resolver"
         ) from exc
-    return cast("_VersionedGoldSchemaResolver", resolver)(name, version=version)
+    return resolver(*bound.args, **bound.kwargs)
 
 
 def _resolve_join_how(strategy: MergeStrategy) -> JoinHow:
