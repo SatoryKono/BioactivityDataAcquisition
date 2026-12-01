@@ -338,6 +338,9 @@ def test_t23_synonym_only_accepted_when_ec_absent_and_no_other_option():
     assert result.matched_target_id == "1"
     assert "exact_synonym" in result.match_method
     assert not any(item.code == "text_only" for item in result.diagnostics)
+    incomplete = resolve_match(query, (target,), snapshot_complete=False)
+    assert incomplete.match_status == "source_unavailable"
+    assert incomplete.matched_target_id is None
 
 
 def test_t24_synonym_blocked_when_use_synonyms_false_valid_ec():
@@ -355,6 +358,9 @@ def test_t25_exact_name_alone_is_admissible_text_match():
     result = resolve_match(query, (target,), snapshot_complete=True)
     assert result.match_status == "matched"
     assert result.matched_target_id == "1"
+    incomplete = resolve_match(query, (target,), snapshot_complete=False)
+    assert incomplete.match_status == "source_unavailable"
+    assert incomplete.matched_target_id is None
 
 
 def test_t26_unavailable_ec_is_not_absent_for_synonym_gate():
@@ -687,3 +693,69 @@ def test_incomplete_snapshot_without_hits_is_source_unavailable():
 def test_complete_snapshot_without_hits_is_not_found():
     result = resolve_match(_query(), (_target("1"),), snapshot_complete=True)
     assert result.match_status == "not_found"
+
+
+def test_r3_uncorroborated_synonym_does_not_narrow_other_text_options():
+    catalog = (
+        _target("1", names=("shared",), synonyms=("alias-2",)),
+        _target("2", names=("shared",), synonyms=("alias-2",)),
+    )
+    query = _query(
+        name="shared", synonyms=("alias-2",), use_synonyms=True, ranked_text=True
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_same_origin_alternatives_do_not_fake_symbol_conflict():
+    catalog = (
+        replace(_target("1"), approved_hgnc_symbols=("KEEP",), gene_names=("keep",)),
+        replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
+    )
+    query = _query(
+        approved_hgnc_symbols=("OTHER",),
+        gene_names=("keep",),
+        name="keep-name",
+        ranked_text=True,
+        evidence_origins=(("hgnc_name", "src"), ("gene_name", "src")),
+        reference_results=(
+            _ref("hgnc_name", "OTHER", candidates=("2",)),
+            _ref("gene_name", "keep", candidates=("1",)),
+        ),
+    )
+    # Catalog target 1 also exposes the exact name used below.
+    catalog = (
+        replace(
+            _target("1"),
+            approved_hgnc_symbols=("KEEP",),
+            gene_names=("keep",),
+            names=("keep-name",),
+        ),
+        replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert not any(item.code == "symbol_conflict" for item in result.diagnostics)
+
+
+def test_outside_pool_text_keeps_strong_multi_set_ambiguous():
+    catalog = (
+        _target("1", uniprot_ids=("Pshared",), names=("alpha",)),
+        _target("2", uniprot_ids=("Pshared",), names=("beta",)),
+        replace(_target("3"), gene_names=("outside",)),
+    )
+    query = _query(
+        uniprot_ids=("Pshared",),
+        name="alpha",
+        gene_names=("outside",),
+        ranked_text=True,
+        reference_results=(_ref("gene_name", "outside", candidates=("3",)),),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) >= {"1", "2", "3"}
+    assert any(item.code == "text_conflict" for item in result.diagnostics)

@@ -545,13 +545,23 @@ def _extended_decide(
         # Text may only narrow a strong multi-set; it never introduces an outsider.
         pool = set(strong_result.candidate_target_ids)
         narrowed = _extended_text_decision(
-            query, candidates, everyone, methods, pool=pool
+            query,
+            candidates,
+            everyone,
+            methods,
+            pool=pool,
+            snapshot_complete=snapshot_complete,
         )
         if narrowed is not None:
             return narrowed
         return strong_result
     text_result = _extended_text_decision(
-        query, candidates, everyone, methods, pool=None
+        query,
+        candidates,
+        everyone,
+        methods,
+        pool=None,
+        snapshot_complete=snapshot_complete,
     )
     if text_result is not None:
         return text_result
@@ -607,7 +617,7 @@ def _extended_strong_decision(
             )
         if len(shared) == 1:
             target = next(iter(shared))
-            codes = _independent_text_conflict_codes(candidates, target)
+            codes = _independent_text_conflict_codes(query, candidates, target)
             return _result(
                 "matched", target, _ids(shared), _methods(candidates, shared), codes
             )
@@ -615,21 +625,45 @@ def _extended_strong_decision(
     return None
 
 
+_SYMBOL_TEXT_METHODS = frozenset({HGNC_NAME, GENE_SYMBOL})
+_WEAK_TEXT_METHODS = frozenset({EXACT_NAME, GENE_NAME, EXACT_SYNONYM})
+_SNAPSHOT_GATED_TEXT = frozenset({EXACT_NAME, EXACT_SYNONYM, GENE_SYMBOL})
+_SYNONYM_CORROBORATORS = frozenset(
+    {
+        EXPLICIT,
+        UNIPROT,
+        HGNC,
+        GENE_ID,
+        ENSEMBL_GENE,
+        ENTREZ_GENE,
+        GENE_SYMBOL,
+        HGNC_NAME,
+    }
+)
+
+
 def _independent_text_conflict_codes(
-    candidates: tuple[Candidate, ...], target: str
+    query: MatchQuery, candidates: tuple[Candidate, ...], target: str
 ) -> tuple[str, ...]:
-    """Keep strong identity while surfacing independent text/symbol conflicts."""
+    """Surface conflicts on origin groups, not on alternative methods of one origin."""
+    origins = dict(query.evidence_origins)
+    groups: dict[str, tuple[set[str], set[str]]] = {}
+    for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
+        ids = set(_ids_of(candidates, method))
+        if not ids:
+            continue
+        origin = origins.get(method, method)
+        methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+        groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
     codes: list[str] = []
-    for method in (HGNC_NAME, GENE_SYMBOL):
-        ids = set(_ids_of(candidates, method))
-        if ids and target not in ids:
-            codes.append("symbol_conflict")
-            break
-    for method in (EXACT_NAME, GENE_NAME, EXACT_SYNONYM):
-        ids = set(_ids_of(candidates, method))
-        if ids and target not in ids:
+    for methods_in_group, ids in groups.values():
+        if target in ids:
+            continue
+        if methods_in_group & _SYMBOL_TEXT_METHODS:
+            if "symbol_conflict" not in codes:
+                codes.append("symbol_conflict")
+        elif "text_conflict" not in codes:
             codes.append("text_conflict")
-            break
     return tuple(codes)
 
 
@@ -690,27 +724,71 @@ def _reference_result_available(method: str, result: SearchResult) -> bool:
     )
 
 
-def _text_methods(query: MatchQuery) -> tuple[str, ...]:
-    """Ordered text channels. Synonym is gated by the R3 EC/use_synonyms flag."""
+def _synonym_allowed_as_text_evidence(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+) -> bool:
+    """R3: uncorroborated synonym only when no other matching options remain."""
+    if not query.use_synonyms or not _ids_of(candidates, EXACT_SYNONYM):
+        return False
+    other_text = any(
+        _ids_of(candidates, method)
+        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL)
+    )
+    if other_text or pool is not None:
+        synonym_ids = set(_ids_of(candidates, EXACT_SYNONYM))
+        return any(
+            synonym_ids & set(_ids_of(candidates, method))
+            for method in _SYNONYM_CORROBORATORS
+        )
+    return True
+
+
+def _text_methods(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+) -> tuple[str, ...]:
+    """Text channels under R2/R3. Synonym needs corroboration when options remain."""
     methods = (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL)
-    if query.use_synonyms:
+    if _synonym_allowed_as_text_evidence(query, candidates, pool=pool):
         return (*methods, EXACT_SYNONYM)
     return methods
 
 
 def _text_evidence_groups(
-    query: MatchQuery, candidates: tuple[Candidate, ...]
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
 ) -> list[tuple[str, set[str]]]:
     """Collapse same-origin text channels (OR) before AND across origins."""
     origins = dict(query.evidence_origins)
     groups: dict[str, set[str]] = {}
-    for method in _text_methods(query):
+    for method in _text_methods(query, candidates, pool=pool):
         ids = set(_ids_of(candidates, method))
         if not ids:
             continue
         origin = origins.get(method, method)
         groups.setdefault(origin, set()).update(ids)
     return list(groups.items())
+
+
+def _text_needs_snapshot_complete(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+) -> bool:
+    """Name/synonym/symbol uniqueness needs a complete catalog search."""
+    return any(
+        _ids_of(candidates, method)
+        for method in _text_methods(query, candidates, pool=pool)
+        if method in _SNAPSHOT_GATED_TEXT
+    )
 
 
 def _extended_text_decision(
@@ -720,18 +798,30 @@ def _extended_text_decision(
     methods: tuple[str, ...],
     *,
     pool: set[str] | None,
+    snapshot_complete: bool,
 ) -> MatchResult | None:
     """Apply R2/R3 text after stable IDs. Channel order never picks A over B."""
-    groups = _text_evidence_groups(query, candidates)
+    groups = _text_evidence_groups(query, candidates, pool=pool)
     if not groups:
         return None
     if pool is not None:
         narrowed: list[tuple[str, set[str]]] = []
+        outside: set[str] = set()
         for origin, ids in groups:
             inside = ids & pool
             if inside:
                 narrowed.append((origin, inside))
-            # Outside-pool text cannot replace the strong set with an outsider.
+            elif ids:
+                # Discarding an independent outside group would invent uniqueness.
+                outside |= ids
+        if outside:
+            return _result(
+                "ambiguous",
+                None,
+                _ids(pool | outside),
+                methods,
+                ("text_conflict", "ambiguous_match"),
+            )
         if not narrowed:
             return None
         groups = narrowed
@@ -747,9 +837,15 @@ def _extended_text_decision(
         )
     if len(shared) != 1:
         return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+    if (
+        _text_needs_snapshot_complete(query, candidates, pool=pool)
+        and not snapshot_complete
+    ):
+        return _result(
+            "source_unavailable", None, _ids(shared), methods, ("source_unavailable",)
+        )
     target = next(iter(shared))
-    # Strong A + independent text B keeps A and surfaces conflict diagnostics.
-    codes = _independent_text_conflict_codes(candidates, target)
+    codes = _independent_text_conflict_codes(query, candidates, target)
     return _result("matched", target, (target,), _methods(candidates, {target}), codes)
 
 
