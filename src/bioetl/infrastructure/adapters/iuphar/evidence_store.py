@@ -162,6 +162,9 @@ class LocalTargetClassificationEvidenceStore:
     ) -> tuple[set[str], dict[str, str]]:
         rows: dict[str, dict[str, str]] = {}
         artifacts: dict[str, str] = {}
+        for row_root in run_root.glob("batches/*/rows/*"):
+            if row_root.is_dir() and not (row_root / "row-manifest.json").is_file():
+                raise ValueError("incomplete classification row requires repair")
         for path in sorted(run_root.glob("batches/*/rows/*/row-manifest.json")):
             row_id, hashes = _row_manifest(path, run_root, run_id, self._profile_hash)
             if row_id in rows and rows[row_id] != hashes:
