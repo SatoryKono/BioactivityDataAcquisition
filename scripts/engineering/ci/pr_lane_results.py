@@ -1111,6 +1111,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/contracts/gold/chembl_target_v3.2.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+            "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+            "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
+            "tests/contract/_gold_schema_snapshot_registry.py",
+            "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+        ),
+        (
+            "tests/contract/test_gold_schema_snapshot_registry.py",
+            "tests/contract/test_iuphar_extended_contracts.py",
+            "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        ),
+    ),
     "configs/contracts/composite/target.yaml": (
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_classification_post_join.py",

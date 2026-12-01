@@ -295,12 +295,19 @@ class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
 
     @pa.dataframe_check
     def classification_pairs(cls, frame: pd.DataFrame) -> pd.Series:
-        """Require both halves of each pair and a target when matched."""
+        """Enforce atomic pairs and the standalone identity/status contract."""
         family = (
             frame["iuphar_family_name"].notna() == frame["iuphar_family_id"].notna()
         )
         type_pair = (
             frame["iuphar_type_name"].notna() == frame["iuphar_type_index"].notna()
         )
-        matched = frame["iuphar_match_status"].eq("matched").fillna(False)
-        return family & type_pair & (~matched | frame["iuphar_target_id"].notna())
+        match = frame["iuphar_match_status"]
+        identity = frame["iuphar_target_id"].notna()
+        annotation = frame["iuphar_annotation_status"].notna()
+        return (
+            family
+            & type_pair
+            & match.eq("matched").fillna(False).eq(identity)
+            & (~annotation | (match.eq("matched") & identity))
+        ).fillna(False)

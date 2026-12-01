@@ -101,6 +101,18 @@ def test_matched_without_target_id_is_rejected(schema_cls) -> None:
         schema_cls.validate(frame)
 
 
+@pytest.mark.parametrize("schema_cls", SCHEMAS)
+def test_target_id_and_annotation_require_matched_status(schema_cls) -> None:
+    frame = _frame(schema_cls)
+    frame["iuphar_target_id"] = "0104"
+    with pytest.raises(pa.errors.SchemaError):
+        schema_cls.validate(frame)
+    frame["iuphar_target_id"] = None
+    frame["iuphar_annotation_status"] = "partial"
+    with pytest.raises(pa.errors.SchemaError):
+        schema_cls.validate(frame)
+
+
 def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> None:
     provenance = Provenance("source", "row", "hash", "accepted")
     catalog = ReferenceCatalog(
