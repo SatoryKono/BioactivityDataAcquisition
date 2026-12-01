@@ -139,7 +139,9 @@ def test_installed_verifier_matches_legacy_on_same_bundle(
         _resign(bundle)
     content = {key: value for key, value in bundle.items() if key != "bundle_digest"}
     expected_digest = canonical_digest(content)
-    assert verifier.canonical_digest(content) == expected_digest == bundle["bundle_digest"]
+    assert (
+        verifier.canonical_digest(content) == expected_digest == bundle["bundle_digest"]
+    )
     if change == "digest":
         bundle["bundle_digest"] = "0" * 64
 
