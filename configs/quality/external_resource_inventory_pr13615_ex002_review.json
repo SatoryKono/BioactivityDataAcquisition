@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "824414daf681badd930a7106ecaec9fa51cd1ad1",
-  "source_ref": "824414daf681badd930a7106ecaec9fa51cd1ad1",
+  "catalog_ref": "c4f663dd2cd670f295a9f058bd81706080311ce2",
+  "source_ref": "c4f663dd2cd670f295a9f058bd81706080311ce2",
   "source_reviews": {
     "src/bioetl/domain/normalization/profiles/chembl_target_classification.py": "EX-002 #13615: bind V33 scalar classification fields to detail normalizers for hash-stable canonical nonblank/null text; no new external resource acquisition.",
     "src/bioetl/domain/normalization/target_classification_values.py": "EX-002 #13615: extend scalar field set with the four V33 family/type scalars for shared validation; pure domain validation without acquisition.",
