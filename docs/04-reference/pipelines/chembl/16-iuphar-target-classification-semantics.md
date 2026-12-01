@@ -84,11 +84,13 @@ contract from `table_contract`. The extended policy is not selected by this
 active configuration. Preserve the historical profile and its snapshot, acceptance and raw
 dependencies byte-for-byte for replay and rollback; a future release is separate.
 
-`matching.py` contains extended identifier and gene-name channels, while
-`pipeline.py` still fails closed for scoped extended-ID resolution. The legacy
-ranked text path requires gene-ID or gene-symbol corroboration for a synonym;
-this is not the R3 fallback. Channel definitions do not establish end-to-end
-provider bindings or full R1–R6 qualification.
+`matching.py` implements extended direct/text resolution under
+`EXTENDED_POLICY_VERSION` (R1–R3 on EX-003 reference interfaces): stable-ID AND/OR,
+gene-only without a second ID, and synonym-only when the EC gate allows it and no
+other option remains. Legacy policy still fails closed for isolated extended
+inputs. The legacy ranked text path still requires gene-ID or gene-symbol
+corroboration for a synonym and is not the R3 fallback. Channel definitions do
+not establish end-to-end provider bindings or full R1–R6 qualification.
 
 ### Planned R1–R6
 

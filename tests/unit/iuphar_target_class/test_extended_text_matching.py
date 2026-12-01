@@ -1,4 +1,6 @@
-"""Extended candidate channels remain separate and fail closed pending resolution."""
+"""EX-006 extended direct/text matching: R1–R3 without false uniqueness."""
+
+from __future__ import annotations
 
 from dataclasses import replace
 
@@ -20,6 +22,70 @@ from iuphar_target_class.reference_catalog import (
 
 pytestmark = pytest.mark.unit
 
+P = Provenance("fixture", "row", "hash", "accepted")
+
+
+def _target(
+    target_id: str,
+    *,
+    species: str = "9606",
+    uniprot_ids: tuple[str, ...] = (),
+    gene_symbol: str | None = None,
+    gene_id: str | None = None,
+    names: tuple[str, ...] = (),
+    synonyms: tuple[str, ...] = (),
+    **fields: object,
+) -> CatalogTarget:
+    return CatalogTarget(
+        target_id,
+        uniprot_ids,
+        gene_symbol,
+        gene_id,
+        species,
+        names,
+        synonyms,
+        **fields,
+    )
+
+
+def _ref(
+    method: str,
+    value: str,
+    *,
+    candidates: tuple[str, ...] = (),
+    status: str = "matched",
+    ledger: tuple[LedgerEntry, ...] = (),
+    coverage_complete: bool = True,
+) -> tuple[str, str, SearchResult]:
+    return (
+        method,
+        value,
+        SearchResult(
+            status=status,
+            candidates=candidates,
+            ledger=ledger,
+            coverage_complete=coverage_complete,
+            limits_fingerprint="test",
+        ),
+    )
+
+
+def _query(**kwargs: object) -> MatchQuery:
+    base = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+    )
+    return replace(base, **kwargs)
+
+
+# --- T01–T10: direct namespaces, intersections, species ----------------
+
 
 @pytest.mark.parametrize(
     ("field", "method", "value"),
@@ -30,11 +96,11 @@ pytestmark = pytest.mark.unit
         ("gene_names", "gene_name", "gene one"),
     ],
 )
-def test_scoped_candidate_channels_fail_closed(field, method, value):
-    target = CatalogTarget("1", (), None, None, "9606", (), ())
-    query = MatchQuery(None, (), None, None, "9606", None, ())
-    target = replace(target, **{field: (value,)})
-    query = replace(query, **{field: (value,)})
+def test_t01_scoped_candidate_channels_fail_closed_without_extended(
+    field, method, value
+):
+    target = replace(_target("1"), **{field: (value,)})
+    query = replace(_query(extended_policy=False), **{field: (value,)})
     assert collect_candidates(query, (target,)) == (Candidate("1", method),)
     result = resolve_match(query, (target,), snapshot_complete=True)
     assert result.match_status == "source_unavailable"
@@ -43,42 +109,24 @@ def test_scoped_candidate_channels_fail_closed(field, method, value):
     assert collect_candidates(replace(query, organism="10090"), (target,)) == ()
 
 
-def test_namespaces_are_not_interchangeable():
-    target = CatalogTarget(
-        "1", (), None, None, "9606", (), (), entrez_gene_ids=("123",)
-    )
-    query = MatchQuery(
-        None, (), None, None, "9606", None, (), ensembl_gene_ids=("123",)
-    )
+def test_t02_namespaces_are_not_interchangeable():
+    target = replace(_target("1"), entrez_gene_ids=("123",))
+    query = _query(ensembl_gene_ids=("123",))
     assert collect_candidates(query, (target,)) == ()
 
 
-def test_hgnc_symbol_requires_human_taxon():
-    target = CatalogTarget(
-        "1", (), None, None, "10090", (), (), approved_hgnc_symbols=("GENE1",)
-    )
-    query = MatchQuery(
-        None, (), None, None, "10090", None, (), approved_hgnc_symbols=("GENE1",)
-    )
+def test_t03_hgnc_symbol_requires_human_taxon():
+    target = replace(_target("1", species="10090"), approved_hgnc_symbols=("GENE1",))
+    query = _query(organism="10090", approved_hgnc_symbols=("GENE1",))
     assert collect_candidates(query, (target,)) == ()
 
 
-def test_extended_primary_uniprot_accessions_are_independent_channels():
-    """Merging UniProt hits must not hide identity_conflict under extended policy."""
+def test_t04_extended_primary_uniprot_accessions_are_independent_channels():
     catalog = (
-        CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
-        CatalogTarget("2", ("P22222",), None, None, "9606", (), ()),
+        _target("1", uniprot_ids=("P11111",)),
+        _target("2", uniprot_ids=("P22222",)),
     )
-    query = MatchQuery(
-        "1",
-        ("P11111", "P22222"),
-        None,
-        None,
-        "9606",
-        None,
-        (),
-        extended_policy=True,
-    )
+    query = _query(target_id="1", uniprot_ids=("P11111", "P22222"))
     extended = resolve_match(query, catalog, snapshot_complete=True)
     legacy = resolve_match(
         replace(query, extended_policy=False), catalog, snapshot_complete=True
@@ -87,112 +135,77 @@ def test_extended_primary_uniprot_accessions_are_independent_channels():
     assert extended.matched_target_id is None
 
 
-def test_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
+def test_t05_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
     catalog = (
-        CatalogTarget("1", (), None, "10", "9606", (), ()),
-        CatalogTarget("2", (), None, "20", "9606", (), ()),
+        _target("1", gene_id="10"),
+        _target("2", gene_id="20"),
     )
-    query = MatchQuery("1", (), None, "20", "9606", None, (), extended_policy=True)
-
-    result = resolve_match(query, catalog, snapshot_complete=True)
-
+    result = resolve_match(
+        _query(target_id="1", gene_id="20"), catalog, snapshot_complete=True
+    )
     assert result.match_status == "identity_conflict"
     assert result.matched_target_id is None
 
 
-def test_legacy_hgnc_names_fail_closed_even_with_explicit_target():
-    target = CatalogTarget("1", (), None, None, "9606", (), ())
-    query = MatchQuery("1", (), None, None, "9606", None, (), hgnc_names=("OTHER",))
-
-    result = resolve_match(query, (target,), snapshot_complete=False)
-
+def test_t06_legacy_hgnc_names_fail_closed_even_with_explicit_target():
+    result = resolve_match(
+        replace(
+            _query(extended_policy=False, target_id="1"),
+            hgnc_names=("OTHER",),
+        ),
+        (_target("1"),),
+        snapshot_complete=False,
+    )
     assert result.match_status == "source_unavailable"
     assert result.matched_target_id is None
 
 
-def test_extended_conflicting_uniprot_is_not_hidden_by_species_filter():
+def test_t07_extended_conflicting_uniprot_is_not_hidden_by_species_filter():
     catalog = (
-        CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
-        CatalogTarget("2", ("P22222",), None, None, "10090", (), ()),
+        _target("1", uniprot_ids=("P11111",)),
+        _target("2", species="10090", uniprot_ids=("P22222",)),
     )
-    query = MatchQuery(
-        "1", ("P22222",), None, None, "9606", None, (), extended_policy=True
-    )
-
     assert (
-        resolve_match(query, catalog, snapshot_complete=True).match_status
+        resolve_match(
+            _query(target_id="1", uniprot_ids=("P22222",)),
+            catalog,
+            snapshot_complete=True,
+        ).match_status
         == "identity_conflict"
     )
     assert (
         resolve_match(
-            replace(query, uniprot_ids=("P11111",)), catalog, snapshot_complete=True
+            _query(target_id="1", uniprot_ids=("P11111",)),
+            catalog,
+            snapshot_complete=True,
         ).match_status
         == "matched"
     )
 
 
-def test_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
-    """approved_hgnc_symbols must not bypass HGNC_NAME evidence checks."""
-    target = CatalogTarget(
-        "1", (), None, None, "9606", (), (), approved_hgnc_symbols=("GENE1",)
-    )
-    query = MatchQuery(
-        None,
-        (),
-        None,
-        None,
-        "9606",
-        None,
-        (),
-        extended_policy=True,
-        approved_hgnc_symbols=("GENE1",),
-    )
+def test_t08_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy():
+    target = replace(_target("1"), approved_hgnc_symbols=("GENE1",))
+    query = _query(approved_hgnc_symbols=("GENE1",))
     result = resolve_match(query, (target,), snapshot_complete=False)
     assert result.match_status == "source_unavailable"
     assert result.matched_target_id is None
-    via_hgnc_names = resolve_match(
-        replace(query, approved_hgnc_symbols=(), hgnc_names=("GENE1",)),
-        (replace(target, approved_hgnc_symbols=(), hgnc_names=("GENE1",)),),
-        snapshot_complete=False,
-    )
-    assert via_hgnc_names.match_status == "source_unavailable"
 
 
-def test_extended_hgnc_name_unify_approved_and_hgnc_name_fields():
-    """Query hgnc_names must match catalog approved_hgnc_symbols (and reverse)."""
-    p = Provenance("fixture", "row", "hash", "accepted")
+def test_t09_extended_hgnc_name_unify_approved_and_hgnc_name_fields():
     scope = Scope("hgnc", "name", "9606", "target")
     ref = SearchResult(
         status="matched",
         candidates=("1",),
-        ledger=(LedgerEntry(scope, "GENE1", "1", "accepted", p, "admitted"),),
+        ledger=(LedgerEntry(scope, "GENE1", "1", "accepted", P, "admitted"),),
         coverage_complete=True,
         limits_fingerprint="test",
     )
 
     def with_ref(query: MatchQuery) -> MatchQuery:
-        return replace(
-            query,
-            reference_results=(("hgnc_name", "GENE1", ref),),
-        )
+        return replace(query, reference_results=(("hgnc_name", "GENE1", ref),))
 
-    # Query via hgnc_names, catalog only on approved_hgnc_symbols.
-    target_approved = CatalogTarget(
-        "1", (), None, None, "9606", (), (), approved_hgnc_symbols=("GENE1",)
-    )
-    query_names = with_ref(
-        MatchQuery(
-            None,
-            (),
-            None,
-            None,
-            "9606",
-            None,
-            (),
-            extended_policy=True,
-            hgnc_names=("GENE1",),
-        )
-    )
+    target_approved = replace(_target("1"), approved_hgnc_symbols=("GENE1",))
+    query_names = with_ref(_query(hgnc_names=("GENE1",)))
     assert collect_candidates(query_names, (target_approved,)) == (
         Candidate("1", "hgnc_name"),
     )
@@ -200,26 +213,477 @@ def test_extended_hgnc_name_unify_approved_and_hgnc_name_fields():
     assert matched.match_status == "matched"
     assert matched.matched_target_id == "1"
 
-    # Reverse: query via approved_hgnc_symbols, catalog only on hgnc_names.
-    target_names = CatalogTarget(
-        "1", (), None, None, "9606", (), (), hgnc_names=("GENE1",)
-    )
-    query_approved = with_ref(
-        MatchQuery(
-            None,
-            (),
-            None,
-            None,
-            "9606",
-            None,
-            (),
-            extended_policy=True,
-            approved_hgnc_symbols=("GENE1",),
-        )
-    )
-    assert collect_candidates(query_approved, (target_names,)) == (
-        Candidate("1", "hgnc_name"),
-    )
+    target_names = replace(_target("1"), hgnc_names=("GENE1",))
+    query_approved = with_ref(_query(approved_hgnc_symbols=("GENE1",)))
     reverse = resolve_match(query_approved, (target_names,), snapshot_complete=True)
     assert reverse.match_status == "matched"
     assert reverse.matched_target_id == "1"
+
+
+def test_t10_stable_intersection_and_permutation_are_deterministic():
+    catalog = (
+        replace(_target("a"), ensembl_gene_ids=("e",)),
+        replace(_target("b"), ensembl_gene_ids=("e",), entrez_gene_ids=("n",)),
+        replace(_target("c"), entrez_gene_ids=("n",)),
+    )
+    query = _query(
+        ensembl_gene_ids=("e",),
+        entrez_gene_ids=("n",),
+        reference_results=(
+            _ref("ensembl_gene", "e", candidates=("a", "b")),
+            _ref("entrez_gene", "n", candidates=("b", "c")),
+        ),
+    )
+    forward = resolve_match(query, catalog, snapshot_complete=False)
+    reverse = resolve_match(query, tuple(reversed(catalog)), snapshot_complete=False)
+    assert forward == reverse
+    assert forward.match_status == "matched"
+    assert forward.matched_target_id == "b"
+
+
+# --- T17–T20: alternatives vs components / complex ---------------------
+
+
+def test_t17_alternative_accessions_of_one_target_are_or():
+    target = _target("1", uniprot_ids=("P11111", "P22222"))
+    query = _query(uniprot_ids=("P11111", "P22222"))
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t18_component_ids_do_not_identify_the_complex():
+    complex_row = _target("complex", names=("receptor complex",))
+    component = replace(_target("comp"), ensembl_gene_ids=("ENSG1",))
+    query = _query(
+        ensembl_gene_ids=("ENSG1",),
+        reference_results=(_ref("ensembl_gene", "ENSG1", candidates=("comp",)),),
+    )
+    result = resolve_match(query, (complex_row, component), snapshot_complete=True)
+    assert result.matched_target_id == "comp"
+    assert result.matched_target_id != "complex"
+
+
+def test_t19_disjoint_stable_sets_are_identity_conflict():
+    catalog = (
+        replace(_target("1"), ensembl_gene_ids=("e1",)),
+        replace(_target("2"), entrez_gene_ids=("n2",)),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            entrez_gene_ids=("n2",),
+            reference_results=(
+                _ref("ensembl_gene", "e1", candidates=("1",)),
+                _ref("entrez_gene", "n2", candidates=("2",)),
+            ),
+        ),
+        catalog,
+        snapshot_complete=True,
+    )
+    assert result.match_status == "identity_conflict"
+    assert result.matched_target_id is None
+
+
+def test_t20_empty_index_hit_is_not_identity_conflict():
+    target = replace(_target("1"), ensembl_gene_ids=("e1",))
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            entrez_gene_ids=("missing",),
+            reference_results=(
+                _ref("ensembl_gene", "e1", candidates=("1",)),
+                _ref("entrez_gene", "missing", candidates=(), status="no_hit"),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+# --- T21–T26 / T80: gene-only, synonym-only, EC gate --------------------
+
+
+def test_t21_gene_only_matches_without_second_identifier():
+    target = replace(_target("1"), gene_names=("tumor protein p53",))
+    query = _query(
+        gene_names=("tumor protein p53",),
+        reference_results=(_ref("gene_name", "tumor protein p53", candidates=("1",)),),
+    )
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert result.match_method == ("gene_name",)
+
+
+def test_t22_valid_ec_does_not_block_gene_only():
+    target = replace(_target("1"), gene_names=("kinase",))
+    query = _query(
+        gene_names=("kinase",),
+        use_synonyms=False,  # valid EC present in pipeline → synonyms off
+        reference_results=(_ref("gene_name", "kinase", candidates=("1",)),),
+    )
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t23_synonym_only_accepted_when_ec_absent_and_no_other_option():
+    target = _target("1", synonyms=("alias-x",))
+    query = _query(synonyms=("alias-x",), use_synonyms=True)
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "exact_synonym" in result.match_method
+    assert not any(item.code == "text_only" for item in result.diagnostics)
+
+
+def test_t24_synonym_blocked_when_use_synonyms_false_valid_ec():
+    target = _target("1", synonyms=("alias-x",))
+    query = _query(synonyms=("alias-x",), use_synonyms=False)
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "not_found"
+    assert result.matched_target_id is None
+    assert collect_candidates(query, (target,)) == ()
+
+
+def test_t25_exact_name_alone_is_admissible_text_match():
+    target = _target("1", names=("full receptor name",))
+    query = _query(name="full receptor name", ranked_text=True)
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t26_unavailable_ec_is_not_absent_for_synonym_gate():
+    # Pipeline maps unavailable → use_synonyms=False via synonym_allowed_for_ec_state.
+    target = _target("1", synonyms=("alias-x",))
+    blocked = resolve_match(
+        _query(synonyms=("alias-x",), use_synonyms=False),
+        (target,),
+        snapshot_complete=True,
+    )
+    allowed = resolve_match(
+        _query(synonyms=("alias-x",), use_synonyms=True),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert blocked.match_status == "not_found"
+    assert allowed.match_status == "matched"
+
+
+def test_t80_gene_only_does_not_require_second_id_or_manual_review_flag():
+    target = replace(_target("1"), gene_names=("unique gene",))
+    result = resolve_match(
+        _query(
+            gene_names=("unique gene",),
+            reference_results=(_ref("gene_name", "unique gene", candidates=("1",)),),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert not any("requires_review" in item.code for item in result.diagnostics)
+
+
+# --- T27–T33: origin, text conflict, exclusion, circular family --------
+
+
+def test_t27_same_origin_hgnc_name_and_gene_name_are_one_evidence_unit():
+    target = replace(
+        _target("1"),
+        approved_hgnc_symbols=("GENE1",),
+        gene_names=("gene one",),
+    )
+    query = _query(
+        approved_hgnc_symbols=("GENE1",),
+        gene_names=("gene one",),
+        evidence_origins=(("hgnc_name", "src-a"), ("gene_name", "src-a")),
+        reference_results=(
+            _ref("hgnc_name", "GENE1", candidates=("1",)),
+            _ref("gene_name", "gene one", candidates=("1",)),
+        ),
+    )
+    result = resolve_match(query, (target,), snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t28_independent_text_conflict_is_not_hidden_by_channel_order():
+    catalog = (
+        replace(_target("1"), approved_hgnc_symbols=("AAA",), gene_names=("name-a",)),
+        replace(_target("2"), approved_hgnc_symbols=("BBB",), gene_names=("name-b",)),
+    )
+    # Independent origins disagree on a singleton: channel order must not pick AAA.
+    query = _query(
+        approved_hgnc_symbols=("AAA",),
+        gene_names=("name-b",),
+        evidence_origins=(("hgnc_name", "o1"), ("gene_name", "o2")),
+        reference_results=(
+            _ref("hgnc_name", "AAA", candidates=("1",)),
+            _ref("gene_name", "name-b", candidates=("2",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+    assert any(item.code == "text_conflict" for item in result.diagnostics)
+    # AND narrowing remains valid when one independent channel is multi-hit.
+    narrowed = resolve_match(
+        _query(
+            approved_hgnc_symbols=("AAA",),
+            gene_names=("shared",),
+            evidence_origins=(("hgnc_name", "o1"), ("gene_name", "o2")),
+            reference_results=(
+                _ref("hgnc_name", "AAA", candidates=("1",)),
+                _ref("gene_name", "shared", candidates=("1", "2")),
+            ),
+        ),
+        (
+            replace(
+                _target("1"), approved_hgnc_symbols=("AAA",), gene_names=("shared",)
+            ),
+            replace(_target("2"), gene_names=("shared",)),
+        ),
+        snapshot_complete=True,
+    )
+    assert narrowed.match_status == "matched"
+    assert narrowed.matched_target_id == "1"
+
+
+def test_t29_strong_set_is_not_replaced_by_foreign_text_candidate():
+    catalog = (
+        _target("1", uniprot_ids=("P11111",), gene_symbol="SYM1"),
+        replace(_target("2"), gene_names=("foreign",)),
+    )
+    query = _query(
+        uniprot_ids=("P11111",),
+        gene_names=("foreign",),
+        reference_results=(_ref("gene_name", "foreign", candidates=("2",)),),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert any(item.code == "text_conflict" for item in result.diagnostics)
+
+
+def test_t30_unresolved_exclusion_blocks_unique_match():
+    target = replace(_target("1"), ensembl_gene_ids=("e1",))
+    ledger = (
+        LedgerEntry(
+            Scope("ensembl", "gene_id", "9606", "target"),
+            "e1",
+            "2",
+            "unresolved",
+            P,
+            "pending",
+        ),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            reference_results=(
+                _ref(
+                    "ensembl_gene",
+                    "e1",
+                    candidates=("1",),
+                    ledger=ledger,
+                ),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
+def test_t31_rejected_with_proof_alternative_does_not_block():
+    target = replace(_target("1"), ensembl_gene_ids=("e1",))
+    ledger = (
+        LedgerEntry(
+            Scope("ensembl", "gene_id", "9606", "target"),
+            "e1",
+            "2",
+            "rejected_with_proof",
+            P,
+            "incompatible",
+        ),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            reference_results=(
+                _ref(
+                    "ensembl_gene",
+                    "e1",
+                    candidates=("1",),
+                    ledger=ledger,
+                ),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t32_text_narrows_strong_multi_set_without_first_hit():
+    catalog = (
+        _target("1", uniprot_ids=("Pshared",), names=("alpha",)),
+        _target("2", uniprot_ids=("Pshared",), names=("beta",)),
+    )
+    query = _query(uniprot_ids=("Pshared",), name="beta", ranked_text=True)
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "2"
+    assert result == resolve_match(
+        query, tuple(reversed(catalog)), snapshot_complete=True
+    )
+
+
+def test_t33_circular_family_assertion_is_not_identity_evidence():
+    # Matcher has no family channel: family-only stubs cannot invent a match.
+    family_only = _target("1", names=(), synonyms=())
+    query = _query(name=None, synonyms=())
+    result = resolve_match(query, (family_only,), snapshot_complete=True)
+    assert result.match_status == "not_found"
+    assert result.matched_target_id is None
+
+
+# --- T52 / T61 / T74–T75: CALM, coverage, symbol conflict --------------
+
+
+def test_t52_calm_symbols_are_not_accepted_when_ledger_blocks():
+    target = replace(_target("2351"), approved_hgnc_symbols=("CALM1",))
+    ledger = (
+        LedgerEntry(
+            Scope("hgnc", "name", "9606", "target"),
+            "CALM1",
+            "2351",
+            "unresolved",
+            P,
+            "CALM symbol conflicts with CTSL gene_name; independent review required",
+        ),
+    )
+    result = resolve_match(
+        _query(
+            approved_hgnc_symbols=("CALM1",),
+            reference_results=(
+                _ref(
+                    "hgnc_name",
+                    "CALM1",
+                    candidates=("2351",),
+                    ledger=ledger,
+                    coverage_complete=True,
+                ),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
+def test_t61_incomplete_coverage_is_source_unavailable_not_not_found():
+    target = replace(_target("1"), gene_names=("partial",))
+    result = resolve_match(
+        _query(
+            gene_names=("partial",),
+            reference_results=(
+                _ref(
+                    "gene_name",
+                    "partial",
+                    candidates=("1",),
+                    coverage_complete=False,
+                ),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
+def test_t74_strong_match_keeps_identity_with_symbol_conflict():
+    catalog = (
+        _target("1", uniprot_ids=("P11111",), gene_symbol="KEEP"),
+        replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
+    )
+    query = _query(
+        uniprot_ids=("P11111",),
+        approved_hgnc_symbols=("OTHER",),
+        reference_results=(_ref("hgnc_name", "OTHER", candidates=("2",)),),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert any(item.code == "symbol_conflict" for item in result.diagnostics)
+
+
+def test_t75_rejected_and_unresolved_alternatives_are_distinguished():
+    target = replace(_target("1"), ensembl_gene_ids=("e1",))
+    rejected = LedgerEntry(
+        Scope("ensembl", "gene_id", "9606", "target"),
+        "e1",
+        "2",
+        "rejected_with_proof",
+        P,
+        "proof",
+    )
+    unresolved = replace(rejected, decision="unresolved", reason="pending")
+    ok = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            reference_results=(
+                _ref("ensembl_gene", "e1", candidates=("1",), ledger=(rejected,)),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    blocked = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            reference_results=(
+                _ref("ensembl_gene", "e1", candidates=("1",), ledger=(unresolved,)),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert ok.matched_target_id == "1"
+    assert blocked.match_status == "source_unavailable"
+
+
+def test_resource_limit_does_not_truncate_to_matched():
+    target = replace(_target("1"), ensembl_gene_ids=("e1",))
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("e1",),
+            reference_results=(
+                _ref("ensembl_gene", "e1", candidates=("1",), status="resource_limit"),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
+def test_incomplete_snapshot_without_hits_is_source_unavailable():
+    result = resolve_match(_query(), (_target("1"),), snapshot_complete=False)
+    assert result.match_status == "source_unavailable"
+
+
+def test_complete_snapshot_without_hits_is_not_found():
+    result = resolve_match(_query(), (_target("1"),), snapshot_complete=True)
+    assert result.match_status == "not_found"
