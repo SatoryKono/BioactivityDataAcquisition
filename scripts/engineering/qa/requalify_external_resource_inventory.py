@@ -255,6 +255,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "exclusion_moves",
         "resource_updates",
         "additional_bindings",
+        "additional_sites",
         "new_resources",
         "new_exclusions",
     }
@@ -418,6 +419,30 @@ def _relocate_shutdown_sites(original: dict[str, Any], payload: dict[str, Any]) 
             shutdown["file"], shutdown["line"] = next(iter(candidates))
 
 
+def _add_reviewed_creation_sites(
+    payload: dict[str, Any], review: dict[str, Any], new: Snapshot
+) -> None:
+    """Extend an existing owner's census without replacing historical sites."""
+    records = {row["identity"]: row for row in payload["resources"]}
+    for identity, entries in review.get("additional_sites", {}).items():
+        record = records[identity]
+        for entry in entries:
+            if set(entry) != {"site", "shutdown"} or not entry["shutdown"].strip():
+                raise ValueError(
+                    "Additional sites require an exact reviewed shutdown contract"
+                )
+            site = _locate(new, entry["site"])
+            record["creation_sites"].append(site)
+            record.setdefault("shutdown_by_site", []).append(
+                {
+                    "file": site["file"],
+                    "line": site["line"],
+                    "closer": record["closer"],
+                    "contract": entry["shutdown"],
+                }
+            )
+
+
 def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
     """Construct a candidate only after proving the old and new source closures."""
     _validate_review_schema(review)
@@ -455,6 +480,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
             )
     _apply_resource_reviews(payload, review, new)
     _relocate_shutdown_sites(original, payload)
+    _add_reviewed_creation_sites(payload, review, new)
     for ref in inventory._references(payload):
         path = ref["file"]
         ref.update(
