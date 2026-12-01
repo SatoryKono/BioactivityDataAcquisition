@@ -85,6 +85,8 @@ def test_layer_aware_suffix_policy_registers_expected_rule_ids() -> None:
         "pipeline_execution",
         "composite_execution",
         "lock_runtime_admin",
+        "checkpoint_quarantine_runtime_admin",
+        "column_ordering",
         "storage_boundary",
     }
 
@@ -242,7 +244,8 @@ def test_checkpoint_quarantine_runtime_admin_family_is_role_driven() -> None:
     family_rules = {rule.rule_id: rule for rule in policy.family_freeze_rules}
     rule = family_rules["runtime_admin_checkpoint_quarantine_family"]
 
-    allowed = {(item.symbol, item.path) for item in rule.allowed_symbols}
+    assert rule.allowed_symbols == ()
+    allowed = {(item.symbol, item.path) for item in rule.canonical_symbols}
     assert allowed == {
         (
             "CheckpointRuntimeService",
@@ -315,9 +318,6 @@ def test_non_composition_builder_suffix_policy_is_exception_free() -> None:
         "src/bioetl/domain/value_objects/dq_report_builder.py",
         "src/bioetl/infrastructure/adapters/crossref/client_builders.py",
         "src/bioetl/infrastructure/adapters/crossref/query_builder.py",
-        "src/bioetl/infrastructure/adapters/openalex/query_builder.py",
-        "src/bioetl/infrastructure/adapters/pubchem/client_builders.py",
-        "src/bioetl/infrastructure/adapters/pubchem/query_builder.py",
     }
 
 
@@ -518,7 +518,8 @@ def test_column_ordering_family_is_frozen_to_one_canonical_surface_plus_compat()
     family_rules = {rule.rule_id: rule for rule in policy.family_freeze_rules}
     rule = family_rules["column_ordering_family"]
 
-    allowed = {(item.symbol, item.path) for item in rule.allowed_symbols}
+    assert rule.allowed_symbols == ()
+    allowed = {(item.symbol, item.path) for item in rule.canonical_symbols}
     assert allowed == {
         (
             "ColumnOrderService",
@@ -635,6 +636,54 @@ def test_composite_runner_registration_is_bound_to_exact_owner(
         assert violation is not None
         assert violation.location == f"{relative_path}:7"
         assert "not registered" in violation.details
+
+
+@pytest.mark.parametrize(
+    ("rule_id", "symbol", "owner"),
+    [
+        (
+            "runtime_admin_checkpoint_quarantine_family",
+            "CheckpointRuntimeService",
+            "src/bioetl/application/core/lifecycle/checkpoint_manager.py",
+        ),
+        (
+            "runtime_admin_checkpoint_quarantine_family",
+            "QuarantineRuntimeService",
+            "src/bioetl/application/core/quarantine_manager.py",
+        ),
+        (
+            "runtime_admin_checkpoint_quarantine_family",
+            "CheckpointService",
+            "src/bioetl/application/services/checkpoint/checkpoint_service.py",
+        ),
+        (
+            "runtime_admin_checkpoint_quarantine_family",
+            "QuarantineService",
+            "src/bioetl/application/services/quality/quarantine_service.py",
+        ),
+        (
+            "column_ordering_family",
+            "ColumnOrderService",
+            "src/bioetl/application/composite/column_service.py",
+        ),
+    ],
+)
+def test_new_canonical_families_remain_bound_to_exact_owner(
+    rule_id: str, symbol: str, owner: str
+) -> None:
+    """Canonical registration permits the owner, not a duplicate elsewhere."""
+    module = _load_gate_module()
+    policy = module._load_layer_aware_suffix_policy(ROOT)
+    rule = next(rule for rule in policy.family_freeze_rules if rule.rule_id == rule_id)
+    for path, expected in ((owner, True), (owner.replace(".py", "_other.py"), False)):
+        violation = module._family_freeze_rule_violation(
+            relative_path=path,
+            symbol_name=symbol,
+            lineno=1,
+            symbol_kind="class",
+            rule=rule,
+        )
+        assert (violation is None) is expected
 
 
 @pytest.mark.parametrize(

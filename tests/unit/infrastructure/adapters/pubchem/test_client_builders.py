@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from bioetl.infrastructure.adapters.pubchem import client_builders
+from bioetl.infrastructure.adapters.pubchem import client_components as client_builders
 
 pytestmark = pytest.mark.unit
 

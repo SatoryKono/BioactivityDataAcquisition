@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import pytest
 
-from bioetl.infrastructure.adapters.pubchem.query_builder import (
+from bioetl.infrastructure.adapters.pubchem.query_helpers import (
     build_assay_endpoint,
     build_cid_batch_endpoint,
     build_compound_name_endpoint,
