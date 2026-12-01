@@ -214,6 +214,13 @@ def select_contract_registry_identity(
     if not isinstance(descriptor, dict) or descriptor.get("status") != "inactive":
         raise ValueError(f"Invalid prepared contract descriptor: {contract_version}")
     identity = descriptor.get("identity")
+    return _validate_prepared_identity(identity, contract_version)
+
+
+def _validate_prepared_identity(
+    identity: object, contract_version: str
+) -> dict[str, object]:
+    """Validate and copy an inactive descriptor's identity."""
     required = (
         "contract_version",
         "compatibility_level",

@@ -1024,3 +1024,21 @@ class TestLoadFieldGroupRegistry:
         call_args = mock_load.call_args[0][0]
         assert "molecule.yaml" in str(call_args)
         assert result is mock_registry
+
+
+def test_storage_bundle_target_schema_versions() -> None:
+    from bioetl.composition.factories.storage.bundle import StorageBundle
+    from bioetl.domain.contracts.gold import (
+        CompositeTargetGoldSchema,
+        CompositeTargetGoldSchemaV120,
+    )
+
+    assert (
+        StorageBundle.composite_target_gold_schema("1.1.0") is CompositeTargetGoldSchema
+    )
+    assert (
+        StorageBundle.composite_target_gold_schema("1.2.0")
+        is CompositeTargetGoldSchemaV120
+    )
+    with pytest.raises(ValueError):
+        StorageBundle.composite_target_gold_schema("1.9.0")

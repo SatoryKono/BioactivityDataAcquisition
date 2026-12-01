@@ -36,8 +36,8 @@ from bioetl.domain.contracts.gold.composite import (
     CompositePublicationGoldSchema,
     CompositeTargetGoldSchema,
 )
-from bioetl.infrastructure.config._composite_gold_schema_registry import (
-    resolve_composite_target_gold_schema,
+from bioetl.infrastructure.config.composite_config_api import (
+    resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.storage.bronze_writer import BronzeWriter
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
@@ -79,7 +79,10 @@ class StorageBundle(
     @staticmethod
     def composite_target_gold_schema(version: str = "1.1.0") -> type:
         """Select an explicit target schema to pass to a Gold write."""
-        return resolve_composite_target_gold_schema(version)
+        schema = resolve_composite_gold_schema("target", version=version)
+        if schema is None:
+            raise ValueError(f"No composite target Gold schema for {version}")
+        return schema
 
     def __init__(
         self,

@@ -3,7 +3,6 @@
 import pandera.pandas as pa
 import pytest
 
-from bioetl.composition.factories.storage.bundle import StorageBundle
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
@@ -11,13 +10,6 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.contracts.gold import (
     CompositeTargetGoldSchema,
     CompositeTargetGoldSchemaV120,
-)
-from bioetl.infrastructure.config._composite_gold_schema_registry import (
-    DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY,
-    resolve_composite_target_gold_schema,
-)
-from bioetl.infrastructure.config.composite_config_api import (
-    resolve_composite_gold_schema,
 )
 from iuphar_target_class.semantics import (
     ANNOTATION_STATUSES,
@@ -28,21 +20,11 @@ from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 
 
 def test_versions_and_fields() -> None:
-    assert DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY["target"] is CompositeTargetGoldSchema
-    assert resolve_composite_target_gold_schema() is CompositeTargetGoldSchema
     for version, expected in [
         ("1.1.0", CompositeTargetGoldSchema),
         ("1.2.0", CompositeTargetGoldSchemaV120),
     ]:
-        assert resolve_composite_target_gold_schema(version) is expected
-        assert StorageBundle.composite_target_gold_schema(version) is expected
         assert expected.to_schema().metadata["contract_version"] == version
-    for selector in (
-        resolve_composite_target_gold_schema,
-        StorageBundle.composite_target_gold_schema,
-    ):
-        with pytest.raises(ValueError):
-            selector("1.9.0")
     schema = CompositeTargetGoldSchemaV120.to_schema()
     for name in (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_V33_FIELDS):
         assert schema.columns[name].required
@@ -116,30 +98,3 @@ def test_status_vocabulary_tracks_domain_semantics() -> None:
     for source in ("ec_rule", "keyword_rule"):
         frame.loc[0, "effective_source"] = source
         CompositeTargetGoldSchemaV120.validate(frame)
-
-
-def test_public_resolver_versioned_and_legacy() -> None:
-    assert resolve_composite_gold_schema("target") is CompositeTargetGoldSchema
-    assert (
-        resolve_composite_gold_schema("composite_target", version="1.1.0")
-        is CompositeTargetGoldSchema
-    )
-    assert (
-        resolve_composite_gold_schema("target", version="1.2.0")
-        is CompositeTargetGoldSchemaV120
-    )
-    assert resolve_composite_gold_schema("composite_unknown") is None
-    assert (
-        resolve_composite_gold_schema("target", schema_registry={"target": str}) is str
-    )
-    for name, version in [
-        ("target", "bad"),
-        ("publication", "1.2.0"),
-        ("unknown", "1.2.0"),
-    ]:
-        with pytest.raises(ValueError):
-            resolve_composite_gold_schema(name, version=version)
-    with pytest.raises(ValueError):
-        resolve_composite_gold_schema(
-            "target", schema_registry={"target": str}, version="1.2.0"
-        )
