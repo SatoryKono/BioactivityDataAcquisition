@@ -114,6 +114,15 @@ def _read_bioetl_target_kernel_csv(
         required_columns=required_columns,
         forbidden_columns=frozenset(forbidden_columns),
     )
+    if (
+        format_version == BIOETL_TARGET_KERNEL_CSV_V1
+        and {"hgnc_name", "gene_name"}.intersection(headers)
+        and any(
+            row.get("input_contract_version") != "chembl_target_kernel_extended_v1"
+            for row in source_rows
+        )
+    ):
+        raise ValueError("invalid extended v1 input contract")
     digest = hashlib.sha256(content).hexdigest()
     rows = tuple(
         _bioetl_kernel_row(
@@ -142,7 +151,14 @@ def _require_bioetl_kernel_header(
         len(headers) != len(set(headers))
         or not required_columns.issubset(headers)
         or bool(_IMPORT_PROVENANCE_COLUMNS.intersection(headers))
-        or bool(forbidden_columns.intersection(headers))
+        or bool(
+            forbidden_columns.intersection(headers)
+            - (
+                {"hgnc_name", "gene_name"}
+                if "input_contract_version" in headers
+                else set()
+            )
+        )
         or any(not header.strip() for header in headers)
     ):
         raise ValueError(f"invalid {format_version} header")
@@ -361,7 +377,21 @@ def _classification_row(
         isoform_id=output.validated.isoform_id,
         isoform_suffix=output.validated.isoform_suffix,
         raw_fields=dict(raw),
-        normalized_fields=dict(output.validated.normalized_fields),
+        normalized_fields={
+            key: value
+            for key, value in output.validated.normalized_fields.items()
+            if output_version not in HISTORICAL_OUTPUT_VERSIONS
+            or key
+            not in {
+                "ensembl_gene",
+                "entrez_gene",
+                "hgnc_name",
+                "gene_name",
+                "identity_channels",
+                "input_contract_version",
+                "independent_family_assertion",
+            }
+        },
         match_method=output.match_methods,
         provider_release=output.provider_release,
         payload_sha256=output.annotation.payload_sha256 if output.annotation else None,

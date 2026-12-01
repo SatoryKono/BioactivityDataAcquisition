@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
+import pyarrow as pa
+
+from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
-from .canonical_target_rows import _source_rows, render_canonical_target_rows
+from .canonical_target_rows import render_canonical_target_rows
 from .cohort_contract import (
     _CANONICAL_PRODUCERS,
     ARROW_SOURCE_FORMAT,
@@ -15,12 +19,25 @@ from .cohort_contract import (
     COHORT_PRODUCER_V1,
     COHORT_PRODUCER_V2,
     CSV_SOURCE_FORMAT,
+    KERNEL_EXTENDED_V1,
     NORMALIZED_TARGET_SCHEMA,
     CanonicalCohortExport,
     CohortConversionError,
     CohortExportRequest,
     _validate_request,
 )
+
+
+def _source_rows(raw: bytes, source_format: str) -> tuple[Mapping[str, object], ...]:
+    if source_format == ARROW_SOURCE_FORMAT:
+        with pa.ipc.open_stream(pa.BufferReader(raw)) as reader:
+            return tuple(reader.read_all().to_pylist())
+    headers, rows = read_csv_records(raw)
+    if len(headers) != len(set(headers)) or not headers:
+        raise ValueError("normalized source needs distinct nonempty CSV headers")
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError("invalid normalized source CSV row width")
+    return rows
 
 
 def export_canonical_cohort(
@@ -50,6 +67,7 @@ def export_canonical_cohort(
             "artifact": "bioetl_target_cohort_conversion",
             "schema_version": 2
             if request.canonical_format_version != CANONICAL_FORMAT_V1
+            or request.input_contract_version == KERNEL_EXTENDED_V1
             else 1,
             "producer_version": producer,
             "source_schema_version": request.source_schema_version,
@@ -58,6 +76,11 @@ def export_canonical_cohort(
             "environment": request.environment,
             "target_kind": request.target_kind,
             "direct_iuphar_id_column": request.direct_iuphar_id_column,
+            **(
+                {"input_contract_version": request.input_contract_version}
+                if request.canonical_format_version == CANONICAL_FORMAT_V1
+                else {}
+            ),
             "biological_accuracy_accepted": False,
             "eligibility_approval_granted": False,
             "final_profile_identity": None,
