@@ -165,6 +165,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "braces": "$braces",
         "picomatch": "$picomatch",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "cross-spawn": "7.1.0",
+        "react-router-v7": "npm:react-router@7.18.7",
     }
     scenes_pkg = _json(SCENES_PKG)
     bridge_ref = (
@@ -175,12 +177,14 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     # PR #13385 overrides i18next-pseudo's vulnerable dependency for CVE-2026-63402.
     assert scenes_pkg["overrides"] == {
         **audited_overrides,
-        "@grafana/scenes": {"react-router-dom": "7.18.4"},
+        "@grafana/scenes": {"react-router-dom": "7.18.7"},
         "i18next-pseudo": {"i18next": "26.3.4"},
         "braces": "$braces",
         "picomatch": "$picomatch",
         "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
+        "react-router-v7": "npm:react-router@7.18.7",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "cross-spawn": "7.1.0",
     }
     # This candidate has a real adapter for Grafana's legacy history contract;
     # a lockfile major alone is never host/runtime qualification evidence.
@@ -188,7 +192,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     bridge = _json(bridge_root / "package.json")
     assert bridge["name"] == "@bioetl/grafana-router-v7-bridge"
     assert bridge["version"] == "0.3.0"
-    assert bridge["dependencies"]["react-router-v7"] == "npm:react-router@7.18.4"
+    assert bridge["dependencies"]["react-router-v7"] == "npm:react-router@7.18.7"
     assert bridge["dependencies"]["react-router-dom-v5"] == "npm:react-router-dom@5.3.4"
     assert (bridge_root / "bioetl-grafana-router-v7-bridge-0.3.0.tgz").is_file()
     scenes = _lock_packages(SCENES_LOCK)
@@ -200,9 +204,9 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     assert locked_bridge["name"] == bridge["name"]
     assert locked_bridge["version"] == bridge["version"]
     assert locked_bridge["resolved"] == bridge_ref
-    assert scenes["node_modules/react-router"]["version"] == "7.18.4"
-    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.4"
-    assert scenes["node_modules/react-router-v7"]["version"] == "7.18.4"
+    assert scenes["node_modules/react-router"]["version"] == "7.18.7"
+    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.7"
+    assert scenes["node_modules/react-router-v7"]["version"] == "7.18.7"
     # uuid comes from the declared Grafana dependency graph, without a forced
     # override or an invented security closeout.
     assert "uuid" not in scenes_pkg["overrides"]
@@ -226,7 +230,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     assert selector_bridge["resolved"] == bridge_ref
     assert selector["node_modules/react-router"]["version"] == "5.3.4"
     assert selector["node_modules/react-router-dom"]["version"] == "5.3.4"
-    assert selector["node_modules/react-router-v7"]["version"] == "7.18.4"
+    assert selector["node_modules/react-router-v7"]["version"] == "7.18.7"
 
 
 @pytest.mark.parametrize("lock_path", [SCENES_LOCK, SELECTOR_LOCK])

@@ -20,7 +20,7 @@ internal navigation, and hydration constructor injection. Passing these checks
 does not establish Grafana host compatibility or close either security issue.
 
 The npm alias `react-router-v7` points to the actual upstream `react-router`
-7.18.4 artifact; its upstream package name and version remain visible in the lock.
+7.18.7 artifact; its upstream package name and version remain visible in the lock.
 The separate `react-router-dom-v5` alias preserves legacy history contexts without a v5/v7 peer dependency conflict.
 
 Before production adoption, build the SDK and host with the candidate, verify all
