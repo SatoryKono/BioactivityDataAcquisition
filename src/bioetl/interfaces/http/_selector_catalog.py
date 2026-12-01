@@ -16,7 +16,7 @@ from bioetl.interfaces.http._selector_options_cache import SelectorOptionsCache
 
 SelectorCatalogSnapshot = tuple[tuple[RunManifest, ...], tuple[WorkflowManifest, ...]]
 SELECTOR_ENDPOINT_CONCURRENCY = 4
-SELECTOR_CATALOG_TTL_SECONDS = 5.0
+SELECTOR_CATALOG_TTL_SECONDS = 30.0
 SELECTOR_ENDPOINT_QUEUE_TIMEOUT_SECONDS = 2.0
 
 
@@ -24,7 +24,7 @@ class SelectorCatalog:
     """Share scans and briefly cache manifests, never ledger evidence or errors.
 
     Cancelling a caller cannot cancel the shared scan or start a duplicate.
-    Successful snapshots expire five seconds after completion.
+    Successful snapshots expire thirty seconds after completion.
     """
 
     def __init__(self) -> None:
