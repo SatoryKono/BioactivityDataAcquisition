@@ -92,6 +92,11 @@ Absence from local search is not, by itself, deletion approval.
 
 ## Automation consumers
 
+The manual Labeler pilot previews only ci/cd, documentation, and config for an
+open PR targeting main. Dispatch it from main with the PR number and leave
+`apply` off to inspect the preview. An explicit apply dispatch adds the pilot
+labels after checking the current PR head again. Existing labels are preserved.
+
 | Consumer | Required label posture |
 | --- | --- |
 | .github/labeler.yml | Canonical layer:*, provider:*, ci/cd, documentation, and config |
