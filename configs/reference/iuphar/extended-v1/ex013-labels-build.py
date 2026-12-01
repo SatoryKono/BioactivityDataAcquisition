@@ -12,6 +12,7 @@ SOURCE = (
     "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"
 )
 SHA = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+TARGET_ID = "Target id"
 SPECIES = {
     "human": ("9606", "HGNC", "Human"),
     "rat": ("10116", "RGD", "Rat"),
@@ -19,7 +20,7 @@ SPECIES = {
 }
 
 
-def build(raw):
+def _read_records(raw):
     if hashlib.sha256(raw).hexdigest() != SHA:
         raise ValueError("unexpected raw source bytes")
     lines = raw.splitlines(keepends=True)
@@ -45,6 +46,10 @@ def build(raw):
                 row,
             )
         )
+    return records
+
+
+def _identity_index(records):
     # An identifier must resolve to one target throughout the entire raw file,
     # including rows excluded from selection. Composite fields are never split.
     indexes = defaultdict(set)
@@ -57,8 +62,12 @@ def build(raw):
                 ("uniprot_xref", prefix + " SwissProt"),
             ]:
                 value = row[field]
-                if value and row["Target id"]:
-                    indexes[(species, method, value)].add(row["Target id"])
+                if value and row[TARGET_ID]:
+                    indexes[(species, method, value)].add(row[TARGET_ID])
+    return indexes
+
+
+def _candidate_labels(records, indexes):
     output, used = [], set()
     for ordinal, start, end, record_sha, row in records:
         if (
@@ -68,7 +77,7 @@ def build(raw):
                     "Type",
                     "Family id",
                     "Family name",
-                    "Target id",
+                    TARGET_ID,
                     "Target name",
                 )
             )
@@ -97,7 +106,7 @@ def build(raw):
                         "taxon_id": taxon,
                         "input_field": field,
                         "input_value": value,
-                        "target_id": row["Target id"],
+                        "target_id": row[TARGET_ID],
                         "target_name": row["Target name"],
                         "source_type": row["Type"],
                         "family_id": row["Family id"],
@@ -108,6 +117,12 @@ def build(raw):
                         "record_sha256": record_sha,
                     }
                 )
+    return output
+
+
+def build(raw):
+    records = _read_records(raw)
+    output = _candidate_labels(records, _identity_index(records))
     return {
         "artifact": "ex013_source_backed_candidate_labels",
         "status": "DRAFT_UNREVIEWED",
