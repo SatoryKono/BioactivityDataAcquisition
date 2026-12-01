@@ -150,6 +150,59 @@ def test_required_groups_intersect_and_deduplicate_origin() -> None:
     assert result.result.matched_target_id == "1"
 
 
+def test_required_group_preserves_independent_symbol_conflict() -> None:
+    channel = replace(
+        declared_channel_projection(
+            channel="gene_name",
+            raw_field_value="alpha&#124;beta",
+            source_field="gene_name",
+            source_record="1",
+            source_hash="hash",
+            taxon="9606",
+        ),
+        multiplicity_role="required_group",
+    )
+    snapshot = _snapshot()
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha|beta",)),
+        CatalogTarget("2", (), "OTHER", None, "9606", (), ()),
+    )
+    snapshot = replace(
+        IndexedSnapshot.build(
+            snapshot_id="fixture",
+            mapping_version="fixture",
+            complete=True,
+            catalog=catalog,
+            annotations={},
+            family_nodes=(),
+            type_to_class={},
+            family_to_class={},
+        ),
+        reference_catalog=snapshot.reference_catalog,
+    )
+    row = RawTargetRow(
+        "row",
+        {
+            "organism": "9606",
+            "target_id": "1",
+            "gene_symbol": "OTHER",
+            "identity_channels": channels_to_json((channel,)),
+        },
+        "protein",
+    )
+    result = (
+        classify_batch(
+            (row,), snapshot=snapshot, provenance=PROVENANCE, run_id="fixture"
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "symbol_conflict" in result.conflict_codes
+    assert result.decision_status == "requires_review"
+
+
 @pytest.mark.parametrize(
     "failure", ["blocked", "forged", "omitted", "mismatched_taxon"]
 )

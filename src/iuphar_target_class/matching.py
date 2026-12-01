@@ -588,7 +588,19 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
-        return _result("matched", ids[0], ids, _methods(candidates, shared), ())
+        codes = (
+            _independent_symbol_conflict_codes(
+                tuple(
+                    c
+                    for c in candidates
+                    if c.match_method not in _GROUP_METHODS.values()
+                ),
+                ids[0],
+            )
+            if query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id
+            else ()
+        )
+        return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
