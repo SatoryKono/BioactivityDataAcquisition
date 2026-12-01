@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0e3a02f86d37fd75d6ebce7b9f2a17d6946bec86
+          ref: e6c3b74648b6f6347e5510e7567f5cebc495073a
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -24,7 +24,7 @@ jobs:
           file = Path("configs/quality/external_resource_inventory_pr13625_ex011_review.json")
           data = json.loads(file.read_bytes())
           data["catalog_ref"] = "500476e32dba00596a45846e50de1b00a4a73feb"
-          data["source_ref"] = "0e3a02f86d37fd75d6ebce7b9f2a17d6946bec86"
+          data["source_ref"] = "e6c3b74648b6f6347e5510e7567f5cebc495073a"
           file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
           PY
       - name: Requalify reviewed inventory
@@ -39,6 +39,9 @@ jobs:
           .venv/bin/python -m scripts.engineering.qa.generate_architecture_dependency_map --update
           .venv/bin/python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
           .venv/bin/python -m scripts.docs generate-cleanup-inventory --update
+      - name: Check LOC limit and both public Gold contracts
+        run: |
+          .venv/bin/python -m pytest -q tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/contract/test_iuphar_extended_contracts.py
       - name: Check source and recoverable Git object identities
         run: |
           git diff --check
