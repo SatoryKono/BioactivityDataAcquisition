@@ -57,6 +57,8 @@ from .local_layer import apply_local, predictions_from_row
 from .matching import (
     ENSEMBL_GENE,
     ENTREZ_GENE,
+    EXACT_NAME,
+    EXACT_SYNONYM,
     GENE_NAME,
     HGNC,
     HGNC_NAME,
@@ -778,14 +780,7 @@ def classify_target(
         row = replace(row, taxon=annotation.taxon)
     reference_projection = None
     if snapshot.accepted_reference is not None:
-        # The legacy matcher does not establish an exhaustive alternative set.
-        # In particular, ambiguous/conflicting identities cannot safely produce
-        # a consensus from its preliminary candidate list.
-        candidates = (
-            (match.matched_target_id,)
-            if match.match_status == "matched" and match.matched_target_id
-            else ()
-        )
+        candidates = _reference_candidates(query, match)
         reference_projection = resolve_reference_annotations(
             candidates,
             snapshot.accepted_reference,
@@ -860,6 +855,46 @@ def classify_target(
     )
 
 
+def _reference_candidates(query: MatchQuery, match: MatchResult) -> tuple[str, ...]:
+    """Project ambiguous identities only when every alternative is covered."""
+    if match.match_status == "matched" and match.matched_target_id:
+        return (match.matched_target_id,)
+    if (
+        match.match_status != "ambiguous"
+        or not query.extended_policy
+        or not query.reference_results
+        or any(
+            (
+                query.target_id,
+                query.uniprot_ids,
+                query.hgnc_ids,
+                query.gene_id,
+                query.gene_symbol,
+                query.name,
+                query.synonyms,
+            )
+        )
+    ):
+        return ()
+    results = tuple(result for _, _, result in query.reference_results)
+    if any(
+        not result.coverage_complete
+        or result.status not in {"matched", "ambiguous", "no_hit", "incompatible"}
+        or any(entry.decision == "unresolved" for entry in result.ledger)
+        or any(
+            entry.decision == "rejected_with_proof"
+            and entry.target_id in result.candidates
+            for entry in result.ledger
+        )
+        for result in results
+    ):
+        return ()
+    alternatives = {target for result in results for target in result.candidates}
+    if not alternatives or alternatives != set(match.candidate_target_ids):
+        return ()
+    return tuple(sorted(alternatives))
+
+
 def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     extended = row.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
     prioritize_anchors = (
@@ -904,6 +939,13 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
+        ec_state=(
+            "present"
+            if any(number.valid for number in row.ec_numbers)
+            else "absent"
+            if row.ec_input_state != "unavailable"
+            else "unknown"
+        ),
     )
     if extended:
         query = replace(
@@ -983,6 +1025,18 @@ def _extended_reference_results(
         (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),
         (HGNC_NAME, "hgnc", "name", hgnc_names, False),
         (GENE_NAME, "gene", "gene_name", query.gene_names, False),
+        (EXACT_NAME, "text", "full_name", (query.name,) if query.name else (), False),
+        (
+            EXACT_SYNONYM,
+            "text",
+            "synonym",
+            tuple(
+                dict.fromkeys((*query.synonyms, *((query.name,) if query.name else ())))
+            )
+            if query.use_synonyms and query.ec_state == "absent"
+            else (),
+            False,
+        ),
     )
     return tuple(
         (
@@ -1075,6 +1129,7 @@ def _publication_hits(
         entrez_gene_ids=query.entrez_gene_ids,
         gene_names=query.gene_names,
         reference_results=query.reference_results,
+        ec_state=query.ec_state,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {

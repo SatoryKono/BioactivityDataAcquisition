@@ -150,6 +150,47 @@ def test_type_pair_is_target_specific_even_if_index_is_shared():
     validate_reference_projection(result, ref)
 
 
+def test_family_membership_does_not_replace_target_specific_type():
+    ref = reference(
+        memberships=(
+            Membership("1797", "0320", "human", "target", None, P),
+            Membership("2435", "0104", "human", "target", None, P),
+        ),
+        types=(
+            TypeAssertion(
+                "1797",
+                "Receptor.Catalytic Receptor",
+                "1-02",
+                "human",
+                "target",
+                None,
+                P,
+            ),
+            TypeAssertion(
+                "2435", "Enzyme.Transferase", "3-02", "human", "target", None, P
+            ),
+        ),
+        families=(
+            FamilyDefinition("0320", "EGFR family", P),
+            FamilyDefinition("0104", "Isomerase family", P),
+        ),
+    )
+    egfr = resolve(ref, "1797")
+    assert (egfr.iuphar_family_id, egfr.iuphar_type_name, egfr.iuphar_type_index) == (
+        "0320",
+        "Receptor.Catalytic Receptor",
+        "1-02",
+    )
+    kinase = resolve(ref, "2435")
+    assert (
+        kinase.iuphar_family_id,
+        kinase.iuphar_type_name,
+        kinase.iuphar_type_index,
+    ) == ("0104", "Enzyme.Transferase", "3-02")
+    validate_reference_projection(egfr, ref)
+    validate_reference_projection(kinase, ref)
+
+
 @pytest.mark.parametrize("name", ["", "  "])
 def test_blank_family_name_invalidates_dictionary(name):
     ref = reference(

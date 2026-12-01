@@ -2,9 +2,25 @@
 
 from __future__ import annotations
 
+import json
+from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+    resolve_reference_annotations,
+    validate_reference_projection,
+)
+from iuphar_target_class.reference_catalog import (
+    FamilyEdge,
+    Limits,
+    Membership,
+    Provenance,
+    ReferenceCatalog,
+)
 
 from ._extended_candidate_rebuild import (
     _EXTENDED_FAMILY_CSV,
@@ -21,6 +37,103 @@ class IsolatedExtendedCandidate:
     snapshot_bytes: bytes
     profile_sha256: str
     snapshot_sha256: str
+    reference: AcceptedReference
+
+
+def _verified_reference(snapshot: bytes, limits: Limits) -> AcceptedReference:
+    families: list[FamilyDefinition] = []
+    edges: list[FamilyEdge] = []
+    memberships: list[Membership] = []
+    for relation in json.loads(snapshot)["relations"]:
+        provenance = relation["provenance"]
+        for row in provenance["source_records"]:
+            if len(families) + len(edges) + len(memberships) >= limits.max_records:
+                raise ValueError("extended candidate reference resource_limit")
+            origin = Provenance(
+                provenance["source"],
+                str(row),
+                provenance["source_sha256"],
+                "unreviewed:" + provenance["rule_version"],
+            )
+            if relation["kind"] == "family":
+                families.append(
+                    FamilyDefinition(relation["family_id"], relation["name"], origin)
+                )
+            elif relation["kind"] == "family_edge":
+                edges.append(
+                    FamilyEdge(
+                        relation["child_family_id"],
+                        relation["parent_family_id"],
+                        origin,
+                    )
+                )
+            elif relation["kind"] == "membership":
+                memberships.append(
+                    Membership(
+                        relation["target_id"],
+                        relation["family_id"],
+                        None,
+                        "target",
+                        None,
+                        origin,
+                    )
+                )
+            else:
+                raise ValueError("unsupported extended candidate relation")
+    catalog = ReferenceCatalog((), tuple(memberships), tuple(edges), (), (), (), limits)
+    reference = AcceptedReference("extended-v1", catalog, tuple(families))
+    if (
+        len(catalog.memberships) + len(catalog.family_graph) + len(families)
+        > limits.max_records
+    ):
+        raise ValueError("extended candidate reference resource_limit")
+    if not catalog.memberships:
+        raise ValueError("extended candidate has no membership projection")
+
+    def check(ref: AcceptedReference, target: str) -> None:
+        projection = resolve_reference_annotations(
+            (target,), ref, taxon=None, entity="target"
+        )
+        if projection.status in {
+            "invalid_graph",
+            "invalid_dictionary",
+            "resource_limit",
+        }:
+            raise ValueError("extended candidate reference " + projection.status)
+        validate_reference_projection(projection, ref)
+
+    # One full-catalog check validates every graph edge, including disconnected ones.
+    check(reference, catalog.memberships[0].target_id)
+    by_target = defaultdict(list)
+    by_family = defaultdict(list)
+    by_child = defaultdict(list)
+    for membership in catalog.memberships:
+        by_target[membership.target_id].append(membership)
+    for family in families:
+        by_family[family.family_id].append(family)
+    for edge in catalog.family_graph:
+        by_child[edge.child_family_id].append(edge)
+    # A target's projection depends only on its memberships and their ancestors.
+    # Narrowing the already-checked graph avoids rescanning all targets per target.
+    for target, rows in by_target.items():
+        pending = [row.family_id for row in rows]
+        visited = set()
+        local_edges = []
+        while pending:
+            node = pending.pop()
+            if node in visited:
+                continue
+            visited.add(node)
+            local_edges.extend(by_child[node])
+            pending.extend(edge.parent_family_id for edge in by_child[node])
+        local_families = tuple(f for node in visited for f in by_family[node])
+        local_catalog = ReferenceCatalog(
+            (), tuple(rows), tuple(local_edges), (), (), (), limits
+        )
+        check(
+            AcceptedReference(reference.version, local_catalog, local_families), target
+        )
+    return reference
 
 
 def _validate_profile(profile: Mapping[str, object]) -> None:
@@ -90,12 +203,12 @@ def _load_sources(
 
 
 def load_isolated_extended_candidate(
-    path: Path, expected_sha256: str, *, usage: str
+    path: Path, expected_sha256: str, *, usage: str, limits: Limits
 ) -> IsolatedExtendedCandidate:
     """Verify the EX-007 literal candidate for isolated qualification only.
 
-    This deliberately returns bytes rather than an IndexedSnapshot or a profile:
-    provenance-tracked CSV facts are not curator-approved relations.
+    The reference is a computational container, not curator acceptance or
+    production admission. Limits must be supplied by the caller.
     """
     if usage != "isolated_qualification":
         raise ValueError("extended candidate requires isolated_qualification usage")
@@ -108,6 +221,7 @@ def load_isolated_extended_candidate(
     rebuilt = _rebuild_extended_candidate(raw_sources, sources)
     if snapshot_raw != rebuilt:
         raise ValueError("extended candidate differs from deterministic CSV rebuild")
+    reference = _verified_reference(snapshot_raw, limits)
     return IsolatedExtendedCandidate(
-        snapshot_raw, require_sha256(expected_sha256), snapshot_hash
+        snapshot_raw, require_sha256(expected_sha256), snapshot_hash, reference
     )
