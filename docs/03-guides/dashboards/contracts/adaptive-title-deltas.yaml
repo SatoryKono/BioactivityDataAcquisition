@@ -1,0 +1,34 @@
+# Allowlisted native ↔ adaptive panel title deltas (RF-004 / ADR-053).
+# Native boards use Snapshot / period-end wording for dashboard-time evaluation.
+# Adaptive CURRENT panels restore live-clock titles and drop period-end / freshness
+# template tokens after `_project_current_time` removes `$workflow_evidence_freshness`.
+# Exact title equality is NOT required for these panels; unexpected diffs FAIL closed.
+version: 1
+owner: "@bioetl-observability"
+generator: scripts/ops/observability/grafana/_audit_presentation.py::_project_current_time
+expected_deltas:
+  - uid: bioetl-overview-v2
+    panel_id: 9606
+    native_title: "Review Processing Anchor Age · 24h / 72h · period end"
+    adaptive_title: "Review Processing Anchor Age · 24h / 72h"
+    reason: adaptive CURRENT clock restores pre-snapshot title without period-end suffix
+  - uid: bioetl-incident-v1
+    panel_id: 2461
+    native_title: "Inspect Snapshot Missing Stage Signals"
+    adaptive_title: "Inspect Current Missing Stage Signals"
+    reason: Snapshot→Current for managed adaptive CURRENT view
+  - uid: bioetl-incident-v1
+    panel_id: 9700
+    native_title: "Inspect Current Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h"
+    adaptive_title: "Inspect Current Workflow Evidence · threshold 24h"
+    reason: adaptive projection strips removed workflow_evidence_freshness template token
+  - uid: bioetl-incident-v1
+    panel_id: 9701
+    native_title: "Review Snapshot Workflow Evidence · ${workflow_evidence_freshness} · threshold 24h"
+    adaptive_title: "Review Current Workflow Evidence · threshold 24h"
+    reason: Snapshot→Current plus freshness token strip; hardcoded adaptive CURRENT title
+  - uid: bioetl-incident-v1
+    panel_id: 22012
+    native_title: "Inspect Stage Snapshot Clocks · period end"
+    adaptive_title: "Inspect Stage Snapshot Clocks"
+    reason: adaptive CURRENT restores pre-period-end title
