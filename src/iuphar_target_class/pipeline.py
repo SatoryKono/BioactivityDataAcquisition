@@ -904,12 +904,32 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
+        evidence_origins=_evidence_origins(row) if extended else (),
     )
     if extended:
         query = replace(
             query, reference_results=_extended_reference_results(query, snapshot)
         )
     return query
+
+
+_NAMESPACE_TO_MATCH_METHOD = {
+    "hgnc_name": HGNC_NAME,
+    "gene_name": GENE_NAME,
+    "ensembl_gene": ENSEMBL_GENE,
+    "entrez_gene": ENTREZ_GENE,
+}
+
+
+def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str], ...]:
+    """Map scoped input namespaces to matcher methods without inventing origins."""
+    origins: dict[str, str] = {}
+    for item in row.scoped_identifiers:
+        method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
+        if method is None:
+            continue
+        origins.setdefault(method, item.origin_group)
+    return tuple(sorted(origins.items()))
 
 
 def _query_identity_fields(
@@ -1073,8 +1093,10 @@ def _publication_hits(
         hgnc_names=query.hgnc_names,
         ensembl_gene_ids=query.ensembl_gene_ids,
         entrez_gene_ids=query.entrez_gene_ids,
+        approved_hgnc_symbols=query.approved_hgnc_symbols,
         gene_names=query.gene_names,
         reference_results=query.reference_results,
+        evidence_origins=query.evidence_origins,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {

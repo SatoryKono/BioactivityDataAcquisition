@@ -88,6 +88,9 @@ class MatchQuery:
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
+    # Optional (match_method, origin_group). Same origin is one evidence unit (OR);
+    # distinct origins stay independent (AND). Missing entries default to method.
+    evidence_origins: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -381,9 +384,9 @@ def resolve_match(
     Returns
     -------
     MatchResult
-        Complete candidates and their identity decision. Multiple compatible
-        candidates remain ambiguous; shared identifiers are not silently
-        narrowed into a confirmed match.
+        Complete candidates and their identity decision. Legacy policy keeps
+        multi-candidate exact agreement ambiguous. Extended policy may narrow a
+        strong multi-set with independent text, never by first-hit or majority.
     """
     return validate_identity(
         query,
@@ -537,24 +540,24 @@ def _extended_decide(
 
     strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
+        if strong_result.match_status != "ambiguous":
+            return strong_result
+        # Text may only narrow a strong multi-set; it never introduces an outsider.
+        pool = set(strong_result.candidate_target_ids)
+        narrowed = _extended_text_decision(
+            query, candidates, everyone, methods, pool=pool
+        )
+        if narrowed is not None:
+            return narrowed
         return strong_result
-    text_result = _extended_text_decision(candidates, everyone, methods)
+    text_result = _extended_text_decision(
+        query, candidates, everyone, methods, pool=None
+    )
     if text_result is not None:
         return text_result
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    if not any(values for _, values in supplied) or any(
-        (
-            query.target_id,
-            query.uniprot_ids,
-            query.hgnc_ids,
-            query.gene_id,
-            query.gene_symbol,
-            query.name,
-            query.synonyms,
-        )
-    ):
-        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    # Complete applicable search with no remaining candidate is absence, not a gap.
     return _result("not_found", None, (), (), ())
 
 
@@ -593,11 +596,18 @@ def _extended_strong_decision(
         return conflict
     if strong:
         shared = set.intersection(*(set(ids) for _, ids in strong))
+        if not shared:
+            # Nonempty independent groups with empty AND have no admissible identity.
+            return _result(
+                "identity_conflict",
+                None,
+                _ids(tid for _, ids in strong for tid in ids),
+                methods,
+                ("identity_conflict",),
+            )
         if len(shared) == 1:
             target = next(iter(shared))
-            # Independent symbol channels must each allow the strong target;
-            # agreement in one channel must not hide a conflict in another.
-            codes = _independent_symbol_conflict_codes(candidates, target)
+            codes = _independent_text_conflict_codes(candidates, target)
             return _result(
                 "matched", target, _ids(shared), _methods(candidates, shared), codes
             )
@@ -605,15 +615,22 @@ def _extended_strong_decision(
     return None
 
 
-def _independent_symbol_conflict_codes(
+def _independent_text_conflict_codes(
     candidates: tuple[Candidate, ...], target: str
 ) -> tuple[str, ...]:
-    """Return symbol_conflict when any nonempty independent channel excludes target."""
+    """Keep strong identity while surfacing independent text/symbol conflicts."""
+    codes: list[str] = []
     for method in (HGNC_NAME, GENE_SYMBOL):
         ids = set(_ids_of(candidates, method))
         if ids and target not in ids:
-            return ("symbol_conflict",)
-    return ()
+            codes.append("symbol_conflict")
+            break
+    for method in (EXACT_NAME, GENE_NAME, EXACT_SYNONYM):
+        ids = set(_ids_of(candidates, method))
+        if ids and target not in ids:
+            codes.append("text_conflict")
+            break
+    return tuple(codes)
 
 
 def _extended_references_available(
@@ -673,33 +690,67 @@ def _reference_result_available(method: str, result: SearchResult) -> bool:
     )
 
 
+def _text_methods(query: MatchQuery) -> tuple[str, ...]:
+    """Ordered text channels. Synonym is gated by the R3 EC/use_synonyms flag."""
+    methods = (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL)
+    if query.use_synonyms:
+        return (*methods, EXACT_SYNONYM)
+    return methods
+
+
+def _text_evidence_groups(
+    query: MatchQuery, candidates: tuple[Candidate, ...]
+) -> list[tuple[str, set[str]]]:
+    """Collapse same-origin text channels (OR) before AND across origins."""
+    origins = dict(query.evidence_origins)
+    groups: dict[str, set[str]] = {}
+    for method in _text_methods(query):
+        ids = set(_ids_of(candidates, method))
+        if not ids:
+            continue
+        origin = origins.get(method, method)
+        groups.setdefault(origin, set()).update(ids)
+    return list(groups.items())
+
+
 def _extended_text_decision(
+    query: MatchQuery,
     candidates: tuple[Candidate, ...],
-    everyone: tuple[str, ...],
+    _everyone: tuple[str, ...],
     methods: tuple[str, ...],
+    *,
+    pool: set[str] | None,
 ) -> MatchResult | None:
-    # Text may only establish identity when each independently observed text
-    # channel agrees and the applicable search is known complete.
-    text = [
-        (method, set(_ids_of(candidates, method)))
-        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL, EXACT_SYNONYM)
-    ]
-    nonempty = [(method, ids) for method, ids in text if ids]
-    if nonempty:
-        all_ids = set.union(*(ids for _, ids in nonempty))
-        if len(all_ids) != 1:
-            return _result(
-                "ambiguous", None, _ids(all_ids), methods, ("ambiguous_match",)
-            )
-        if any(
-            method in {EXACT_NAME, GENE_SYMBOL, EXACT_SYNONYM} for method, _ in nonempty
-        ):
-            return _result(
-                "source_unavailable", None, everyone, methods, ("source_unavailable",)
-            )
-        target = next(iter(all_ids))
-        return _result("matched", target, (target,), _methods(candidates, {target}), ())
-    return None
+    """Apply R2/R3 text after stable IDs. Channel order never picks A over B."""
+    groups = _text_evidence_groups(query, candidates)
+    if not groups:
+        return None
+    if pool is not None:
+        narrowed: list[tuple[str, set[str]]] = []
+        for origin, ids in groups:
+            inside = ids & pool
+            if inside:
+                narrowed.append((origin, inside))
+            # Outside-pool text cannot replace the strong set with an outsider.
+        if not narrowed:
+            return None
+        groups = narrowed
+    shared = set.intersection(*(ids for _, ids in groups))
+    union = set.union(*(ids for _, ids in groups))
+    if not shared:
+        return _result(
+            "ambiguous",
+            None,
+            _ids(union),
+            methods,
+            ("text_conflict", "ambiguous_match"),
+        )
+    if len(shared) != 1:
+        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+    target = next(iter(shared))
+    # Strong A + independent text B keeps A and surfaces conflict diagnostics.
+    codes = _independent_text_conflict_codes(candidates, target)
+    return _result("matched", target, (target,), _methods(candidates, {target}), codes)
 
 
 def _anchor_identity(
