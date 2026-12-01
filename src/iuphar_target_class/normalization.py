@@ -36,7 +36,8 @@ from .policy import BASE_MISSING_MARKERS, EC_CATEGORIES
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
 _NAMED_MARKERS = frozenset(marker for marker in BASE_MISSING_MARKERS if marker)
-_GENE_NAME_MISSING = frozenset({"", "-", "na", "null", "n/a", "#n/a"})
+# Shared absence markers for gene_name and HGNC_NAME; compared casefolded.
+_CHANNEL_ABSENCE_MARKERS = frozenset({"", "-", "na", "null", "n/a", "#n/a"})
 _EC_NAMES = dict(EC_CATEGORIES)
 _MULTI_FIELDS = (
     "uniprot",
@@ -518,9 +519,9 @@ def _values_from_present_channels(
             tuple(
                 value
                 for value in channel.values
-                if value.strip().casefold() not in _GENE_NAME_MISSING
+                if value.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
             )
-            if channel.channel == "gene_name"
+            if channel.channel in {"gene_name", "HGNC_NAME"}
             else channel.values
         )
         values[field] = tuple(dict.fromkeys((*values[field], *present)))
@@ -534,7 +535,14 @@ def _parse_named_channel_field(
     diagnostics: list[Diagnostic],
 ) -> tuple[str, ...]:
     parser = _CHANNEL_PARSERS[field]
-    parsed = tuple(parser(token) for token in split_tokens(raw))
+    tokens = split_tokens(raw)
+    if field == "hgnc_name":
+        tokens = tuple(
+            token
+            for token in tokens
+            if token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
+        )
+    parsed = tuple(parser(token) for token in tokens)
     for item in parsed:
         if item.value is None:
             _append_invalid_token(diagnostics, field, item.raw_token)
@@ -548,7 +556,7 @@ def _parse_gene_name_field(raw: str, diagnostics: list[Diagnostic]) -> tuple[str
     parsed = tuple(
         token
         for token in parse_channel_tokens("gene_name", raw)
-        if token.raw_token.strip().casefold() not in _GENE_NAME_MISSING
+        if token.raw_token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
     )
     for item in parsed:
         if item.value is None:

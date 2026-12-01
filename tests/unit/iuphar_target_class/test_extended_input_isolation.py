@@ -96,6 +96,48 @@ def test_gene_name_html_pipe_remains_one_search_token() -> None:
     assert result.result.matched_target_id == "1"
 
 
+def test_gene_name_backslash_escaped_pipe_matches_catalog() -> None:
+    result = classify_batch(
+        (
+            RawTargetRow(
+                "gene", {"organism": "9606", "gene_name": r"alpha\|beta"}, "protein"
+            ),
+        ),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert result.result.matched_target_id == "1"
+    assert result.validated.gene_names == ("alpha|beta",)
+    assert result.validated.raw_fields["gene_name"] == r"alpha\|beta"
+
+
+@pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])
+@pytest.mark.parametrize("with_channels", [False, True])
+def test_missing_hgnc_name_does_not_block_direct_identity(
+    marker: str, with_channels: bool
+) -> None:
+    fields = {"organism": "9606", "target_id": "1", "hgnc_name": marker}
+    if with_channels:
+        channel = declared_channel_projection(
+            channel="HGNC_NAME",
+            raw_field_value=marker,
+            source_field="hgnc_name",
+            source_record="1",
+            source_hash="a" * 64,
+            taxon="9606",
+        )
+        fields["identity_channels"] = channels_to_json((channel,))
+    row = classify_batch(
+        (RawTargetRow("row", fields, "protein"),),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert row.result.matched_target_id == "1"
+    assert row.validated.approved_hgnc_symbols == ()
+
+
 @pytest.mark.parametrize(
     ("field", "invalid"),
     [("ensembl_gene", "ENST00000000001"), ("entrez_gene", "HGNC:123")],

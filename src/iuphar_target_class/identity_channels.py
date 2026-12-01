@@ -14,6 +14,7 @@ from typing import Literal
 
 from iuphar_target_class.identifier_normalization import (
     ParsedIdentifier,
+    decode_token_escapes,
     normalize_text,
     parse_approved_symbol,
     parse_ensembl_gene,
@@ -108,7 +109,9 @@ _PARSERS: Mapping[ChannelName, Callable[[str], ParsedIdentifier]] = {
     "ensembl_gene": parse_ensembl_gene,
     "entrez_gene": parse_entrez_gene,
     "gene_name": lambda token: ParsedIdentifier(
-        token, "gene_name", normalize_text(token) or None
+        token,
+        "gene_name",
+        normalize_text(decode_token_escapes(token)) or None,
     ),
 }
 

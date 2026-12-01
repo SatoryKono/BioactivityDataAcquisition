@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from iuphar_target_class.identifier_normalization import (
+    decode_token_escapes,
     normalize_text,
     parse_approved_symbol,
     parse_ensembl_gene,
@@ -10,6 +11,7 @@ from iuphar_target_class.identifier_normalization import (
     parse_uniprot_isoform,
     split_tokens,
 )
+from iuphar_target_class.identity_channels import parse_channel_tokens
 
 
 def test_ensembl_preserves_raw_and_version_without_cross_namespace() -> None:
@@ -38,6 +40,16 @@ def test_escaped_and_encoded_pipes_do_not_create_identifiers() -> None:
         assert len(split_tokens(raw)) == 1
         assert not parse_entrez_gene(split_tokens(raw)[0]).valid
     assert split_tokens(r"123\\|456") == (r"123\\", "456")
+
+
+def test_decode_token_escapes_keeps_raw_and_search_value_apart() -> None:
+    raw = r"alpha\|beta"
+    assert split_tokens(raw) == (raw,)
+    assert decode_token_escapes(raw) == "alpha|beta"
+    parsed = parse_channel_tokens("gene_name", raw)[0]
+    assert (parsed.raw_token, parsed.value) == (raw, "alpha|beta")
+    html = parse_channel_tokens("gene_name", "alpha&#124;beta")[0]
+    assert html.value == "alpha|beta"
 
 
 def test_symbol_syntax_not_approval_and_signs_are_preserved() -> None:

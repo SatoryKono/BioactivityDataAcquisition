@@ -64,6 +64,28 @@ def split_tokens(value: str) -> tuple[str, ...]:
     return tuple(tokens)
 
 
+def decode_token_escapes(token: str) -> str:
+    """Remove one level of backslash escaping from a tokenized value.
+
+    ``raw_token`` keeps the escaped form; search values decode after
+    ``split_tokens`` so ``alpha\\|beta`` matches catalog ``alpha|beta``.
+    A trailing lone backslash is retained.
+    """
+    chars: list[str] = []
+    escaped = False
+    for char in token:
+        if escaped:
+            chars.append(char)
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        else:
+            chars.append(char)
+    if escaped:
+        chars.append("\\")
+    return "".join(chars)
+
+
 def parse_ensembl_gene(raw_token: str) -> ParsedIdentifier:
     """Parse an Ensembl gene token; retain version separately from lookup key."""
     match = re.fullmatch(
@@ -126,6 +148,7 @@ def parse_approved_symbol(raw_token: str) -> ParsedIdentifier:
 __all__ = [
     "ParsedIdentifier",
     "approved_symbol_key",
+    "decode_token_escapes",
     "normalize_text",
     "parse_approved_symbol",
     "parse_ensembl_gene",
