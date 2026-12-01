@@ -22,7 +22,7 @@ from bioetl.infrastructure.adapters.common.source_metadata_capability import (
     consume_source_metadata,
     get_request_count,
 )
-from bioetl.infrastructure.adapters.openalex.query_builder import (
+from bioetl.infrastructure.adapters.openalex.query_helpers import (
     build_openalex_base_params,
 )
 

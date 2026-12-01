@@ -48,6 +48,22 @@ canonical_family_registry:
       - symbol: lock_manager
         path: src/bioetl/composition/factories/pipeline/runner_assembly.py
         reason: Compatibility helper retained while tests migrate to runtime naming.
+  - family_id: checkpoint_quarantine_runtime_admin
+    canonical_symbols:
+      - symbol: CheckpointRuntimeService
+        path: src/bioetl/application/core/lifecycle/checkpoint_manager.py
+      - symbol: QuarantineRuntimeService
+        path: src/bioetl/application/core/quarantine_manager.py
+      - symbol: CheckpointService
+        path: src/bioetl/application/services/checkpoint/checkpoint_service.py
+      - symbol: QuarantineService
+        path: src/bioetl/application/services/quality/quarantine_service.py
+    compatibility_symbols: []
+  - family_id: column_ordering
+    canonical_symbols:
+      - symbol: ColumnOrderService
+        path: src/bioetl/application/composite/column_service.py
+    compatibility_symbols: []
   - family_id: storage_boundary
     canonical_symbols:
       - symbol: BronzeStoragePort
@@ -130,24 +146,6 @@ suffix_boundary_rules:
         expires_on: "2027-01-30"
         removal_step: Rename module when CrossRef query planning helpers move behind adapter-owned role-neutral naming.
         reason: Existing adapter query helper module with no public *Builder symbol; retained as reviewed naming debt.
-      - path: src/bioetl/infrastructure/adapters/openalex/query_builder.py
-        issue: "#3722"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-11-30"
-        removal_step: Rename module when OpenAlex query planning helpers move behind adapter-owned role-neutral naming.
-        reason: Existing adapter query helper module with no public *Builder symbol; retained as reviewed naming debt.
-      - path: src/bioetl/infrastructure/adapters/pubchem/client_builders.py
-        issue: "#3722"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-11-30"
-        removal_step: Rename module when PubChem client component helpers move behind adapter-owned role-neutral naming.
-        reason: Existing adapter helper module with no public *Builder symbol; retained as reviewed naming debt.
-      - path: src/bioetl/infrastructure/adapters/pubchem/query_builder.py
-        issue: "#3722"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-11-30"
-        removal_step: Rename module when PubChem query planning helpers move behind adapter-owned role-neutral naming.
-        reason: Existing adapter query helper module with no public *Builder symbol; retained as reviewed naming debt.
   - rule_id: composition_infrastructure_service_suffix
     description: >
       Composition and infrastructure layers must not expose new first-party
@@ -215,35 +213,8 @@ family_freeze_rules:
       - src/bioetl/application/services/
       - src/bioetl/composition/
     match_regex: ^(CheckpointRuntimeService|QuarantineRuntimeService|CheckpointService|QuarantineService)$
-    allowed_symbols:
-      - symbol: CheckpointRuntimeService
-        path: src/bioetl/application/core/lifecycle/checkpoint_manager.py
-        issue: "#3398"
-        owner: "@bioetl-platform"
-        expires_on: "2027-01-30"
-        removal_step: Remove family exception once runtime/admin naming freeze is retired by ADR-041 follow-up.
-        reason: Canonical runtime checkpoint collaborator.
-      - symbol: QuarantineRuntimeService
-        path: src/bioetl/application/core/quarantine_manager.py
-        issue: "#3398"
-        owner: "@bioetl-platform"
-        expires_on: "2026-11-30"
-        removal_step: Remove family exception once runtime/admin naming freeze is retired by ADR-041 follow-up.
-        reason: Canonical runtime quarantine write-path collaborator.
-      - symbol: CheckpointService
-        path: src/bioetl/application/services/checkpoint/checkpoint_service.py
-        issue: "#3398"
-        owner: "@bioetl-platform"
-        expires_on: "2026-11-30"
-        removal_step: Remove family exception once runtime/admin naming freeze is retired by ADR-041 follow-up.
-        reason: Canonical operator/admin checkpoint service.
-      - symbol: QuarantineService
-        path: src/bioetl/application/services/quality/quarantine_service.py
-        issue: "#3398"
-        owner: "@bioetl-platform"
-        expires_on: "2026-11-30"
-        removal_step: Remove family exception once runtime/admin naming freeze is retired by ADR-041 follow-up.
-        reason: Canonical operator/admin quarantine service.
+    canonical_family_id: checkpoint_quarantine_runtime_admin
+    allowed_symbols: []
 
   - rule_id: column_ordering_family
     description: >
@@ -252,14 +223,8 @@ family_freeze_rules:
     include_path_prefixes:
       - src/bioetl/application/composite/
     match_regex: ^Column(?:Priority)?Order(?:er|Service)$
-    allowed_symbols:
-      - symbol: ColumnOrderService
-        path: src/bioetl/application/composite/column_service.py
-        issue: "#3402"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-11-30"
-        removal_step: Remove freeze exception once column-ordering family policy is retired with zero ambiguity aliases.
-        reason: Canonical unified column ordering surface.
+    canonical_family_id: column_ordering
+    allowed_symbols: []
 
   - rule_id: composite_canonical_alias_family
     description: >

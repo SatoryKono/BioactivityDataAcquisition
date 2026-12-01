@@ -10,26 +10,6 @@ rationale: 'Complexity exemptions are temporary reviewable debt. Every retained 
 
   '
 path_entries:
-- path: src/bioetl/infrastructure/adapters/input/
-  scopes:
-  - xenon
-  - critical_check
-  owner: '@bioetl-config'
-  expiry: '2026-11-30'
-  removal_step: Collapse CSV fallback parsing behind smaller normalization helpers.
-  progress_note: '2026-09-18 stagger review (#10527): fallback parsing still
-    compatibility-heavy, no removal completed; retained until 2026-11-30.'
-  rationale: Input adapter fallback readers remain compatibility-heavy.
-- path: src/bioetl/application/services/dq/
-  scopes:
-  - xenon
-  - critical_check
-  owner: '@bioetl-dq'
-  expiry: '2026-11-30'
-  removal_step: Extract validation rule bundles from monolithic analyzer methods.
-  progress_note: '2026-09-18 stagger review (#10527): analyzers still aggregate policy
-    checks, no removal completed; retained until 2026-11-30.'
-  rationale: DQ analyzers still aggregate many policy checks in single routines.
 - path: src/bioetl/application/composite/
   scopes:
   - xenon
@@ -143,16 +123,6 @@ path_entries:
   rationale: Quality governance validators intentionally centralize many review rules
     today.
 function_entries:
-- name: fetch_filtered_with_fallback
-  scopes:
-  - critical_check
-  max_complexity: 25
-  owner: '@bioetl-platform'
-  expiry: '2026-11-30'
-  removal_step: Split DOI/title fallback and batch routing into helper strategies.
-  progress_note: '2026-09-18 stagger review (#10527): fallback fetcher still needs the
-    higher cap, no removal completed; retained until 2026-11-30.'
-  rationale: Provider-specific fallback fetchers still need a temporary higher cap.
 - name: _request_with_retry
   scopes:
   - critical_check
