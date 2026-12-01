@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -113,6 +114,44 @@ def test_ci_receipt_admits_matching_tested_claim(proof_repo: Path) -> None:
 
     assert result.outcome == "ADMIT"
     assert result.claim_qualified is True
+
+
+@pytest.mark.skipif(
+    os.getenv("BIOETL_RF003_EVIDENCE") != "1",
+    reason="requires the installed toolkit[evidence] pilot",
+)
+@pytest.mark.parametrize(
+    ("change", "outcome"),
+    [("valid", "ADMIT"), ("digest", "STOP"), ("scope", "STOP")],
+)
+def test_installed_verifier_matches_legacy_on_same_bundle(
+    proof_repo: Path, monkeypatch: pytest.MonkeyPatch, change: str, outcome: str
+) -> None:
+    from bioetl_engineering.toolchain_identity import load_verified_evidence_verifier
+
+    error, verifier = load_verified_evidence_verifier()
+    assert error is None and verifier is not None
+    bundle = _bundle(proof_repo)
+    if change == "scope":
+        bundle["receipts"][0]["repository"]["ci_run_id"] = "another-workflow"
+        _resign(bundle)
+    content = {key: value for key, value in bundle.items() if key != "bundle_digest"}
+    expected_digest = canonical_digest(content)
+    assert verifier.canonical_digest(content) == expected_digest == bundle["bundle_digest"]
+    if change == "digest":
+        bundle["bundle_digest"] = "0" * 64
+
+    policy, schema = load_policy(), load_schema()
+    monkeypatch.setenv("BIOETL_RF003_EVIDENCE", "0")
+    legacy = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    monkeypatch.setenv("BIOETL_RF003_EVIDENCE", "1")
+    external = verify_bundle(
+        bundle=bundle, repo_root=proof_repo, policy=policy, schema=schema
+    )
+    assert legacy.outcome == outcome
+    assert external == legacy
 
 
 @pytest.mark.parametrize("other_worktree", [False, True])
