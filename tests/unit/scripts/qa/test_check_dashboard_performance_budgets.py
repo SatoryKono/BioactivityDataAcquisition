@@ -66,7 +66,7 @@ def test_primary_uids_equal_portfolio_when_aligned() -> None:
         by_uid=_by_uid(*_SHIPPED_PRIMARY_UIDS),
         primary=list(_SHIPPED_PRIMARY_UIDS),
         retired=set(),
-        budgets={"max_primary_dashboard_count": 7},
+        budgets={"max_primary_dashboard_count": 5},
     )
     assert violations == []
     assert warnings == []
@@ -78,7 +78,7 @@ def test_primary_uids_reports_missing_portfolio_uid() -> None:
         by_uid=_by_uid(*_SHIPPED_PRIMARY_UIDS),
         primary=primary,
         retired=set(),
-        budgets={"max_primary_dashboard_count": 7},
+        budgets={"max_primary_dashboard_count": 5},
     )
     assert any(
         "missing shipped portfolio uid(s)" in item and "bioetl-run-explorer-v1" in item
@@ -92,7 +92,7 @@ def test_primary_uids_reports_extra_uid_not_in_portfolio() -> None:
         by_uid=_by_uid(*_SHIPPED_PRIMARY_UIDS),
         primary=primary,
         retired=set(),
-        budgets={"max_primary_dashboard_count": 7},
+        budgets={"max_primary_dashboard_count": 5},
     )
     assert any(
         "extra uid(s) not in shipped portfolio" in item
@@ -107,7 +107,7 @@ def test_primary_uids_reports_duplicate_uid() -> None:
         by_uid=_by_uid(*_SHIPPED_PRIMARY_UIDS),
         primary=primary,
         retired=set(),
-        budgets={"max_primary_dashboard_count": 7},
+        budgets={"max_primary_dashboard_count": 5},
     )
     assert any(
         "duplicate uid(s)" in item and "bioetl-overview-v2" in item
