@@ -10,7 +10,10 @@ import pytest
 from iuphar_target_class import pipeline
 from iuphar_target_class.evidence import ContractDefect
 from iuphar_target_class.hierarchy import FamilyNode
-from iuphar_target_class.identifier_roles import REVIEWED_CLASS_POLICY_VERSION
+from iuphar_target_class.identifier_roles import (
+    EXTENDED_POLICY_VERSION,
+    REVIEWED_CLASS_POLICY_VERSION,
+)
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import (
     Diagnostic,
@@ -31,6 +34,21 @@ from iuphar_target_class.comparison import (
     seal_difference_bases,
 )
 from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+)
+from iuphar_target_class.reference_catalog import (
+    Coverage,
+    IdentityEdge,
+    LedgerEntry,
+    Limits,
+    Membership,
+    Provenance,
+    ReferenceCatalog,
+    Scope,
+    TypeAssertion,
+)
 from iuphar_target_class.pipeline_io import (
     publish_batch,
     read_legacy_batch,
@@ -85,28 +103,531 @@ def _run(*rows, snapshot=None):
     )
 
 
-def test_versioned_render_preserves_legacy_and_rejects_unverified_reference():
-    batch = _run(RawTargetRow("row", {"uniprot": "P12345"}, "protein"))
-    legacy = render_batch(batch)
-    assert legacy == render_batch(batch, output_version="3.0.0")
-    assert legacy == render_batch(batch, output_version="3.1.0")
-    extended = render_batch(batch, output_version="3.3.0")
-    row = json.loads(extended["classification.json"])[0]
-    assert row["iuphar_family_id"] is None
-    assert row["accepted_annotation_ids"] == []
-    assert all(
-        legacy[name] == extended[name]
-        for name in legacy
-        if name != "classification.json"
+def test_reference_shortlist_matches_exhaustive_scoped_search():
+    p = Provenance("fixture", "row", "hash", "accepted")
+    scopes = (
+        Scope("hgnc", "name", "9606", "target"),
+        Scope("ensembl", "gene_id", "9606", "target"),
+        Scope("entrez", "gene_id", "9606", "target"),
+        Scope("gene", "gene_name", "9606", "target"),
+        Scope("gene", "synonym", "9606", "target"),
+        Scope("gene", "gene_name", "10090", "target"),
+        Scope("gene", "gene_name", "9606", "target", "component-1"),
     )
-    changed = replace(
-        batch.rows[0],
-        result=replace(batch.rows[0].result, iuphar_family_id="0320"),
+    edges = tuple(
+        IdentityEdge(str(i), scope, "shared", p) for i, scope in enumerate(scopes)
     )
-    with pytest.raises(ValueError, match="not validated"):
-        render_batch(replace(batch, rows=(changed,)), output_version="3.3.0")
-    with pytest.raises(ValueError, match="unsupported classification output version"):
-        render_batch(replace(batch, rows=()), output_version="unknown")
+    ledger = (
+        LedgerEntry(scopes[0], "shared", "extra", "unresolved", p, "pending"),
+        LedgerEntry(scopes[1], "shared", "rejected", "rejected_with_proof", p, "proof"),
+    )
+    catalog = ReferenceCatalog(
+        edges,
+        (),
+        (),
+        (),
+        tuple(Coverage(s, True, p) for s in scopes),
+        ledger,
+        Limits(100, 10),
+    )
+    snapshot = replace(_snapshot(complete=False), reference_catalog=catalog)
+    assert not snapshot.complete
+    for scope in (*scopes, Scope("other", "gene_name", "9606", "target")):
+        for value in ("shared", "missing"):
+            for stable_id in (False, True):
+                assert snapshot.reference_shortlist(
+                    scope, value, stable_id=stable_id
+                ) == (catalog.search(scope, value, stable_id=stable_id, indexed=False))
+    assert snapshot.reference_shortlist(scopes[0], "shared").status == "ambiguous"
+    assert snapshot.reference_shortlist(scopes[1], "shared").candidates == ("1",)
+    assert snapshot.reference_shortlist(scopes[-1], "shared").candidates == ("6",)
+    assert snapshot.reference_shortlist(scopes[2], "missing").status == "no_hit"
+    assert _snapshot().reference_shortlist(scopes[0], "shared") is None
+    reordered = ReferenceCatalog(
+        tuple(reversed(edges)),
+        (),
+        (),
+        (),
+        tuple(reversed(catalog.coverage)),
+        tuple(reversed(ledger)),
+        Limits(100, 10),
+    )
+    assert replace(snapshot, reference_catalog=reordered).reference_shortlist(
+        scopes[0], "shared"
+    ) == snapshot.reference_shortlist(scopes[0], "shared")
+
+
+def test_snapshot_build_accepts_reference_catalog_without_changing_completeness():
+    ref = ReferenceCatalog((), (), (), (), (), (), Limits(100, 10))
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture-release",
+        complete=False,
+        catalog=(),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    assert snapshot.reference_catalog is ref and not snapshot.complete
+    assert (
+        snapshot.reference_shortlist(Scope("gene", "name", None, "target"), "x").status
+        == "unknown"
+    )
+
+
+def test_reference_shortlist_keeps_incomplete_and_resource_limit_states():
+    p = Provenance("fixture", "row", "hash", "accepted")
+    scope = Scope("ensembl", "gene_id", "9606", "target")
+    edge = IdentityEdge("one", scope, "id", p)
+    incomplete = ReferenceCatalog((edge,), (), (), (), (), (), Limits(100, 10))
+    snapshot = replace(_snapshot(), reference_catalog=incomplete)
+    assert snapshot.reference_shortlist(scope, "id").status == "unknown"
+    assert snapshot.reference_shortlist(scope, "id", stable_id=True).status == "matched"
+    assert snapshot.reference_shortlist(scope, "missing").status == "unknown"
+    limited = ReferenceCatalog(
+        (edge, IdentityEdge("two", scope, "id", p)), (), (), (), (), (), Limits(100, 1)
+    )
+    snapshot = replace(snapshot, reference_catalog=limited)
+    result = snapshot.reference_shortlist(scope, "id", stable_id=True)
+    assert result == limited.search(scope, "id", stable_id=True, indexed=False)
+    assert result.status == "resource_limit" and result.candidates == ("one", "two")
+
+
+@pytest.mark.parametrize(
+    ("field", "attribute", "scope", "method"),
+    (
+        (
+            "ensembl_gene_id",
+            "ensembl_gene_ids",
+            Scope("ensembl", "gene_id", "9606", "target"),
+            "ensembl_gene",
+        ),
+        (
+            "entrez_gene_id",
+            "entrez_gene_ids",
+            Scope("entrez", "gene_id", "9606", "target"),
+            "entrez_gene",
+        ),
+        (
+            "hgnc_name",
+            "hgnc_names",
+            Scope("hgnc", "name", "9606", "target"),
+            "hgnc_name",
+        ),
+        (
+            "gene_name",
+            "gene_names",
+            Scope("gene", "gene_name", "9606", "target"),
+            "gene_name",
+        ),
+    ),
+)
+def test_extended_indexed_channels_match_exhaustive(field, attribute, scope, method):
+    from iuphar_target_class.matching import (
+        MatchQuery,
+        collect_candidates,
+        resolve_match,
+    )
+
+    p = Provenance("fixture", "row", "hash", "decision")
+    target = replace(
+        CatalogTarget("1", (), None, None, "9606", (), ()), **{attribute: ("shared",)}
+    )
+    other = replace(
+        CatalogTarget("2", (), None, None, "10090", (), ()), **{attribute: ("shared",)}
+    )
+    ref = ReferenceCatalog(
+        (IdentityEdge("1", scope, "shared", p),),
+        (),
+        (),
+        (),
+        (Coverage(scope, True, p),),
+        (),
+        Limits(10, 10),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target, other),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        **{attribute: ("shared",)},
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    subset = pipeline._shortlist(query, snapshot)
+    assert collect_candidates(query, subset) == collect_candidates(
+        query, snapshot.catalog
+    )
+    assert resolve_match(query, subset, snapshot_complete=True) == resolve_match(
+        query, snapshot.catalog, snapshot_complete=True
+    )
+    result = pipeline.classify_batch(
+        (RawTargetRow("x", {field: "shared", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=replace(
+            _provenance(), matching_policy_version=EXTENDED_POLICY_VERSION
+        ),
+        run_id="test",
+    ).rows[0]
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+    assert method in result.match_methods
+    legacy = pipeline.classify_batch(
+        (RawTargetRow("x", {field: "shared", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=_provenance(),
+        run_id="test",
+    ).rows[0]
+    assert legacy.result.match_status != "matched"
+
+
+def test_extended_conflict_scope_and_exclusion_fail_closed():
+    p = Provenance("fixture", "row", "hash", "decision")
+    ensembl = Scope("ensembl", "gene_id", "9606", "target")
+    entrez = Scope("entrez", "gene_id", "9606", "target")
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), ensembl_gene_ids=("id",)),
+        CatalogTarget("2", (), None, None, "9606", (), (), entrez_gene_ids=("id",)),
+    )
+    edges = (IdentityEdge("1", ensembl, "id", p), IdentityEdge("2", entrez, "id", p))
+    ref = ReferenceCatalog(edges, (), (), (), (), (), Limits(10, 10))
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
+
+    def run(fields, snap=snapshot):
+        return (
+            pipeline.classify_batch(
+                (RawTargetRow("x", fields, "protein"),),
+                snapshot=snap,
+                provenance=provenance,
+                run_id="test",
+            )
+            .rows[0]
+            .result
+        )
+
+    assert (
+        run(
+            {"ensembl_gene_id": "id", "entrez_gene_id": "id", "organism": "9606"}
+        ).match_status
+        == "identity_conflict"
+    )
+    assert run({"ensembl_gene_id": "id"}).match_status == "insufficient_input"
+    assert (
+        run({"ensembl_gene_id": "id", "organism": "10090"}).match_status
+        == "source_unavailable"
+    )
+    unresolved = LedgerEntry(ensembl, "id", "2", "unresolved", p, "pending")
+    blocked = replace(snapshot, reference_catalog=replace(ref, ledger=(unresolved,)))
+    assert (
+        run({"ensembl_gene_id": "id", "organism": "9606"}, blocked).match_status
+        == "source_unavailable"
+    )
+    rejected = replace(unresolved, decision="rejected_with_proof", reason="proof")
+    admitted = replace(snapshot, reference_catalog=replace(ref, ledger=(rejected,)))
+    assert (
+        run({"ensembl_gene_id": "id", "organism": "9606"}, admitted).matched_target_id
+        == "1"
+    )
+    assert (
+        run(
+            {"ensembl_gene_id": "id", "organism": "9606"},
+            replace(snapshot, reference_catalog=None),
+        ).match_status
+        == "source_unavailable"
+    )
+    too_many = replace(
+        ref,
+        identity_edges=(*edges, IdentityEdge("3", ensembl, "id", p)),
+        limits=Limits(1, 1),
+    )
+    assert (
+        run(
+            {"ensembl_gene_id": "id", "organism": "9606"},
+            replace(snapshot, reference_catalog=too_many),
+        ).match_status
+        == "source_unavailable"
+    )
+
+
+def test_extended_incomplete_text_and_namespace_collision_do_not_match():
+    p = Provenance("fixture", "row", "hash", "decision")
+    gene = Scope("gene", "gene_name", "9606", "target")
+    target = CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("same",))
+    ref = ReferenceCatalog(
+        (IdentityEdge("1", gene, "same", p),), (), (), (), (), (), Limits(10, 10)
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
+    for fields in (
+        {"gene_name": "same", "organism": "9606"},
+        {"ensembl_gene_id": "same", "organism": "9606"},
+    ):
+        result = (
+            pipeline.classify_batch(
+                (RawTargetRow("x", fields, "protein"),),
+                snapshot=snapshot,
+                provenance=provenance,
+                run_id="test",
+            )
+            .rows[0]
+            .result
+        )
+        assert result.match_status == "source_unavailable"
+        assert result.matched_target_id is None
+
+
+@pytest.mark.parametrize("marker", ("n/a", "#n/a", "N/A"))
+def test_extended_missing_markers_do_not_block_confirmed_identity(marker):
+    """BASE_MISSING_MARKERS in extended fields must not become reference IDs."""
+    p = Provenance("fixture", "row", "hash", "accepted")
+    target = CatalogTarget("1", ("P12345",), None, None, "9606", (), ())
+    raw = '{"id":"1","type":"gpcr"}'
+    annotation = ProviderAnnotation(
+        "1",
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw.encode()).hexdigest(),
+        "9606",
+        raw,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={"1": annotation},
+        family_nodes=(FamilyNode("family", (), "gpcr"),),
+        type_to_class={"gpcr": "Receptor"},
+        family_to_class={},
+    )
+    # Empty reference catalog is fine: missing markers must not open a channel.
+    snapshot = replace(
+        snapshot,
+        reference_catalog=ReferenceCatalog((), (), (), (), (), (), Limits(10, 10)),
+    )
+    provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
+    result = pipeline.classify_batch(
+        (
+            RawTargetRow(
+                "x",
+                {
+                    "target_id": "1",
+                    "organism": "9606",
+                    "ensembl_gene_id": marker,
+                },
+                "protein",
+            ),
+        ),
+        snapshot=snapshot,
+        provenance=provenance,
+        run_id="test",
+    ).rows[0]
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+
+
+def test_extended_symbol_conflict_keeps_match_but_requires_review():
+    """Independent gene_symbol conflict must not drop a strong match.
+
+    Codex P2 on #13592: matched target keeps its annotation, while
+    ``symbol_conflict`` elevates ``decision_status`` to ``requires_review``.
+    A confirming ``hgnc_name`` channel must not hide a conflicting gene_symbol.
+    """
+    p = Provenance("fixture", "row", "hash", "accepted")
+    hgnc = Scope("hgnc", "name", "9606", "target")
+    catalog = (
+        CatalogTarget(
+            "1", ("P12345",), "AAA", None, "9606", ("receptor",), (), hgnc_names=("H1",)
+        ),
+        CatalogTarget(
+            "2", ("Q12345",), "BBB", None, "9606", ("enzyme",), (), hgnc_names=("H2",)
+        ),
+    )
+    raw = '{"id":"1","type":"gpcr"}'
+    annotation = ProviderAnnotation(
+        "1",
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw.encode()).hexdigest(),
+        "9606",
+        raw,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=catalog,
+        annotations={"1": annotation},
+        family_nodes=(FamilyNode("family", (), "gpcr"),),
+        type_to_class={"gpcr": "Receptor"},
+        family_to_class={},
+    )
+    snapshot = replace(
+        snapshot,
+        reference_catalog=ReferenceCatalog(
+            (IdentityEdge("1", hgnc, "H1", p),),
+            (),
+            (),
+            (),
+            (Coverage(hgnc, True, p),),
+            (),
+            Limits(10, 10),
+        ),
+    )
+    provenance = replace(_provenance(), matching_policy_version=EXTENDED_POLICY_VERSION)
+
+    def run(fields: dict[str, str]):
+        return (
+            pipeline.classify_batch(
+                (RawTargetRow("x", fields, "protein"),),
+                snapshot=snapshot,
+                provenance=provenance,
+                run_id="test",
+            )
+            .rows[0]
+            .result
+        )
+
+    symbol_only = run({"target_id": "1", "gene_symbol": "BBB", "organism": "9606"})
+    both = run(
+        {
+            "target_id": "1",
+            "hgnc_name": "H1",
+            "gene_symbol": "BBB",
+            "organism": "9606",
+        }
+    )
+    for result in (symbol_only, both):
+        assert result.match_status == "matched"
+        assert result.matched_target_id == "1"
+        assert result.effective_class == "Receptor"
+        assert result.decision_status == "requires_review"
+        assert "symbol_conflict" in result.conflict_codes
+        assert "symbol_conflict" in {item.code for item in result.diagnostics}
+
+
+def test_reference_projection_is_opt_in_scoped_and_does_not_change_legacy():
+    p = Provenance("fixture", "row", "hash", "accepted")
+    reference = AcceptedReference(
+        "test-v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "f", "9606", "target", None, p),),
+            (),
+            (
+                TypeAssertion("1", "type", "index", "9606", "target", None, p),
+                TypeAssertion("1", "component type", "c", "9606", "target", "x", p),
+            ),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("f", "family", p),),
+    )
+    row = RawTargetRow("row", {"target_id": "1", "organism": "9606"}, "protein")
+    base = _snapshot()
+    # Align catalog + annotation taxon with the accepted-reference scope.
+    catalog = tuple(replace(item, species="9606") for item in base.catalog)
+    annotation = replace(base.annotations["1"], taxon="9606")
+    base = replace(base, catalog=catalog, annotations={"1": annotation})
+    legacy = _run(row, snapshot=base)
+    enriched = _run(row, snapshot=replace(base, accepted_reference=reference))
+    projection = enriched.rows[0].reference_projection
+    assert legacy.rows[0].reference_projection is None
+    assert projection is not None
+    assert (projection.iuphar_family_id, projection.iuphar_type_name) == ("f", "type")
+    assert projection.family_scope == projection.type_scope == "target"
+    assert render_batch(legacy) == render_batch(enriched)
+    # Inferred taxon from the unique provider annotation must feed projection.
+    inferred = _run(
+        RawTargetRow("row", {"target_id": "1"}, "protein"),
+        snapshot=replace(base, accepted_reference=reference),
+    ).rows[0]
+    assert inferred.validated.taxon == "9606"
+    no_taxon = inferred.reference_projection
+    assert no_taxon is not None and no_taxon.taxon == "9606"
+    assert (no_taxon.iuphar_family_id, no_taxon.iuphar_type_name) == ("f", "type")
+
+
+def test_reference_projection_does_not_treat_legacy_ambiguity_as_consensus():
+    p = Provenance("fixture", "row", "hash", "accepted")
+    ref = AcceptedReference(
+        "test-v1",
+        ReferenceCatalog(
+            (),
+            tuple(Membership(i, "f", "Human", "target", None, p) for i in ("2", "3")),
+            (),
+            (),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("f", "family", p),),
+    )
+    output = _run(
+        RawTargetRow("row", {"uniprot": "Q12345", "organism": "Human"}, "protein"),
+        snapshot=replace(_snapshot(), accepted_reference=ref),
+    ).rows[0]
+    assert output.result.match_status == "ambiguous"
+    assert output.result.candidate_target_ids == ("2", "3")
+    assert output.reference_projection is not None
+    assert output.reference_projection.status == "unknown"
+    assert output.reference_projection.iuphar_family_id is None
+
+
+def test_reference_projection_validation_failure_stops_pipeline(monkeypatch):
+    ref = AcceptedReference(
+        "test-v1", ReferenceCatalog((), (), (), (), (), (), Limits(100, 10)), ()
+    )
+
+    def reject(*args):
+        raise ValueError("invalid projection")
+
+    monkeypatch.setattr(pipeline, "validate_reference_projection", reject)
+    with pytest.raises(ValueError, match="invalid projection"):
+        _run(
+            RawTargetRow("row", {"target_id": "1"}, "protein"),
+            snapshot=replace(_snapshot(), accepted_reference=ref),
+        )
 
 
 def test_reviewed_ec_subclass_ignores_unverified_prediction():
@@ -429,6 +950,54 @@ def test_auxiliary_xref_divergence_survives_primary_shortlist():
     assert result.matched_target_id == "1"
     assert "auxiliary_uniprot_divergence" in codes
     assert "unknown_auxiliary_uniprot" not in codes
+
+
+def test_auxiliary_shortlist_retains_same_id_distinct_variant():
+    from iuphar_target_class.matching import (
+        MatchQuery,
+        resolve_match,
+        validate_identity,
+    )
+
+    catalog = (
+        CatalogTarget("1", ("P11111",), None, None, "Human", (), ()),
+        CatalogTarget("1", ("Q88888",), None, None, "Human", (), ()),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture-release",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    query = MatchQuery(
+        None,
+        ("P11111",),
+        None,
+        None,
+        "Human",
+        None,
+        (),
+        auxiliary_uniprot_ids=("Q88888",),
+    )
+    subset = pipeline._shortlist(query, snapshot)
+    identities = pipeline._conflict_catalog(subset, snapshot)
+    # Check the diagnostic helper independently: callers may provide only the
+    # selected variant, and it must not suppress another row with the same ID.
+    auxiliary = pipeline._auxiliary_diagnostic_catalog(query, subset, snapshot)
+    assert auxiliary == catalog
+    indexed = validate_identity(
+        query,
+        identities,
+        pipeline.collect_candidates(query, subset),
+        snapshot_complete=True,
+        auxiliary_catalog=auxiliary,
+    )
+    assert indexed == resolve_match(query, catalog, snapshot_complete=True)
+    assert not indexed.diagnostics
 
 
 def test_identity_conflict_publishes_the_cross_species_witnesses():

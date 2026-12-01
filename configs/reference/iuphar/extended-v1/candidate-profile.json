@@ -1,0 +1,24 @@
+{
+  "acceptance": null,
+  "artifact": "bioetl_iuphar_extended_candidate_profile",
+  "curator_reviewed": false,
+  "data_version": "extended-v1",
+  "deterministic": true,
+  "provenance_tracked": true,
+  "rule_version": "ex-007-csv-literal-v2",
+  "schema_version": 2,
+  "snapshot": {
+    "path": "snapshot.json",
+    "sha256": "49044d9a5b420bb96ba3be5f9d361a0bbff7f5b9b1ad533947694eec6bc4a1f2"
+  },
+  "sources": {
+    "_IUPHAR_family.csv": {
+      "path": "../2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+      "sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+    },
+    "_IUPHAR_target.csv": {
+      "path": "../2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+      "sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440"
+    }
+  }
+}
