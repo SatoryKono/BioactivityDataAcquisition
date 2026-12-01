@@ -1,0 +1,137 @@
+"""Contract checks for the inactive extended IUPHAR Gold projections."""
+
+from dataclasses import replace
+
+import pandera.pandas as pa
+import pytest
+
+from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    TARGET_CLASSIFICATION_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    target_classification_fields_for_version,
+)
+from bioetl.domain.contracts.gold.chembl_target_classification import (
+    ChEMBLTargetGoldSchemaV33,
+)
+from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV12
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+    resolve_reference_annotations,
+    validate_reference_projection,
+)
+from iuphar_target_class.reference_catalog import (
+    Limits,
+    Membership,
+    Provenance,
+    ReferenceCatalog,
+    TypeAssertion,
+)
+from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
+
+pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
+
+SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV12)
+STANDALONE = target_classification_fields_for_version("3.3.0")
+COMPOSITE = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_V33_FIELDS)
+
+
+def _frame(schema_cls):
+    frame = minimal_schema_dataframe(schema_cls)
+    if "species_group_flag" in frame:
+        frame["species_group_flag"] = False
+    return frame
+
+
+def test_classification_field_sets() -> None:
+    assert len(STANDALONE) == len(set(STANDALONE)) == 24
+    assert len(COMPOSITE) == len(set(COMPOSITE)) == 13
+    assert len(TARGET_CLASSIFICATION_DETAIL_FIELDS) == 11
+    assert set(STANDALONE) == set(COMPOSITE) | set(TARGET_CLASSIFICATION_DETAIL_FIELDS)
+    assert set(STANDALONE) <= set(SCHEMAS[0].to_schema().columns)
+    assert set(COMPOSITE) <= set(SCHEMAS[1].to_schema().columns)
+    assert set(TARGET_CLASSIFICATION_DETAIL_FIELDS).isdisjoint(
+        SCHEMAS[1].to_schema().columns
+    )
+
+
+@pytest.mark.parametrize(
+    "schema_cls,fields", [(SCHEMAS[0], STANDALONE), (SCHEMAS[1], COMPOSITE)]
+)
+def test_nullable_string_fields_and_strict_extras(schema_cls, fields) -> None:
+    schema = schema_cls.to_schema()
+    assert schema.strict is True
+    for name in fields:
+        assert schema.columns[name].nullable
+        assert str(schema.columns[name].dtype) in {"str", "string[pyarrow]"}
+    frame = _frame(schema_cls)
+    schema_cls.validate(frame)
+    frame["unexpected_field"] = "extra"
+    with pytest.raises(
+        (pa.errors.SchemaError, pa.errors.SchemaErrors), match="unexpected_field"
+    ):
+        schema_cls.validate(frame)
+
+
+@pytest.mark.parametrize("schema_cls", SCHEMAS)
+@pytest.mark.parametrize("missing", TARGET_CLASSIFICATION_V33_FIELDS)
+def test_atomic_pairs(schema_cls, missing) -> None:
+    frame = _frame(schema_cls)
+    for name, value in zip(
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        ("Family", "0104", "Type", "03-02"),
+        strict=True,
+    ):
+        frame[name] = value
+    validated = schema_cls.validate(frame)
+    assert validated.loc[0, "iuphar_family_id"] == "0104"
+    assert validated.loc[0, "iuphar_type_index"] == "03-02"
+    frame[missing] = None
+    with pytest.raises(pa.errors.SchemaError):
+        schema_cls.validate(frame)
+
+
+@pytest.mark.parametrize("schema_cls", SCHEMAS)
+def test_matched_without_target_id_is_rejected(schema_cls) -> None:
+    frame = _frame(schema_cls)
+    schema_cls.validate(frame)
+    frame["iuphar_match_status"] = "matched"
+    with pytest.raises(pa.errors.SchemaError):
+        schema_cls.validate(frame)
+
+
+def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> None:
+    provenance = Provenance("source", "row", "hash", "accepted")
+    catalog = ReferenceCatalog(
+        (),
+        (Membership("target", "0104", "human", "target", None, provenance),),
+        (),
+        (
+            TypeAssertion(
+                "target", "Type", "03-02", "human", "target", None, provenance
+            ),
+        ),
+        (),
+        (),
+        Limits(100, 10),
+    )
+    reference = AcceptedReference(
+        "v1", catalog, (FamilyDefinition("0104", "Family", provenance),)
+    )
+    projection = resolve_reference_annotations(
+        ("target",), reference, taxon="human", entity="target"
+    )
+    assert (projection.iuphar_family_name, projection.iuphar_family_id) == (
+        "Family",
+        "0104",
+    )
+    assert (projection.iuphar_type_name, projection.iuphar_type_index) == (
+        "Type",
+        "03-02",
+    )
+    validate_reference_projection(projection, reference)
+    with pytest.raises(ValueError, match="accepted reference"):
+        validate_reference_projection(
+            replace(projection, iuphar_family_name="Invented"), reference
+        )

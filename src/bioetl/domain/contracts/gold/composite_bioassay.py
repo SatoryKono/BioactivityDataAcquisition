@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import cast
 
+import pandas as pd
 import pandera.pandas as pa
 from pandera.typing import Series
 
@@ -256,3 +257,50 @@ class CompositeTargetGoldSchema(CompositeLookupLineageSchema):
     target_class_profile_sha256: Series[str] | None = pa.Field(
         nullable=True, str_matches=r"^[0-9a-f]{64}$"
     )
+
+
+class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
+    """Inactive 1.2 contract with a complete scalar classification projection."""
+
+    @classmethod
+    def build_schema_(cls, **kwargs: object) -> pa.DataFrameSchema:
+        """Keep the version separate from the active 1.1 contract."""
+        schema = super().build_schema_(**kwargs)
+        schema.metadata = {"contract_version": "1.2.0"}
+        return schema
+
+    iuphar_target_id: Series[str] = pa.Field(nullable=True)
+    iuphar_class: Series[str] = pa.Field(nullable=True)
+    iuphar_match_status: Series[str] = pa.Field(nullable=True)
+    iuphar_annotation_status: Series[str] = pa.Field(nullable=True)
+    local_class: Series[str] = pa.Field(nullable=True)
+    effective_class: Series[str] = pa.Field(nullable=True)
+    effective_source: Series[str] = pa.Field(nullable=True)
+    decision_status: Series[str] = pa.Field(nullable=True)
+    target_class_profile_sha256: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^[0-9a-f]{64}$"
+    )
+    iuphar_family_name: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+    )
+    iuphar_family_id: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+    )
+    iuphar_type_name: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+    )
+    iuphar_type_index: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+    )
+
+    @pa.dataframe_check
+    def classification_pairs(cls, frame: pd.DataFrame) -> pd.Series:
+        """Require both halves of each pair and a target when matched."""
+        family = (
+            frame["iuphar_family_name"].notna() == frame["iuphar_family_id"].notna()
+        )
+        type_pair = (
+            frame["iuphar_type_name"].notna() == frame["iuphar_type_index"].notna()
+        )
+        matched = frame["iuphar_match_status"].eq("matched").fillna(False)
+        return family & type_pair & (~matched | frame["iuphar_target_id"].notna())

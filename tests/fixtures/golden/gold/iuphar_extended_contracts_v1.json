@@ -1,0 +1,574 @@
+{
+  "contracts": {
+    "chembl_target@3.3.0": {
+      "contract_version": "3.3.0",
+      "fields": {
+        "_dq_error": {
+          "description": "Hard data-quality error flag.",
+          "dtype": "bool",
+          "nullable": false
+        },
+        "_dq_warn": {
+          "description": "Soft data-quality warning flag.",
+          "dtype": "bool",
+          "nullable": false
+        },
+        "_index": {
+          "description": "",
+          "dtype": "int64",
+          "nullable": false
+        },
+        "classification_evidence_refs": {
+          "description": "Canonical JSON struct of evidence id sets.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "component_accessions": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "component_descriptions": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "component_ids": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "component_relationships": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "component_types": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "conflict_codes": {
+          "description": "Canonical JSON set of conflict codes.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "content_hash": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "cross_references": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "decision_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "description": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "effective_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "effective_source": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "effective_subclasses": {
+          "description": "Canonical JSON set of effective subclasses.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "entity_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "iuphar_annotation_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_ids": {
+          "description": "Canonical JSON set of IUPHAR family ids.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_name": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_paths": {
+          "description": "Canonical JSON set of {family_id, root_to_leaf}.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_match_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_source_completeness": {
+          "description": "typed, family_only, source_unavailable or unannotated.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_subclasses": {
+          "description": "Canonical JSON set of IUPHAR subclasses.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_target_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_type_index": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_type_name": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_type_raw": {
+          "description": "Raw IUPHAR source type. Null means not computed.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "local_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "local_rule_ids": {
+          "description": "Canonical JSON set of local rule ids.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "local_status": {
+          "description": "Local-rule status. Null means not computed.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "local_subclasses": {
+          "description": "Canonical JSON set of local subclasses.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "organism": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "organism_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "pref_name": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "primary_component_id": {
+          "description": "",
+          "dtype": "float64",
+          "nullable": true
+        },
+        "species_group_flag": {
+          "description": "",
+          "dtype": "bool",
+          "nullable": true
+        },
+        "target_class_profile_sha256": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_component_synonyms": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_components": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_ec_numbers": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_gene_synonyms": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "target_protein_synonyms": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_type": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_go_component": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_go_function": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_go_process": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_hgnc_ids": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_pdb_ids": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_reactome_ids": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_xref_uniprot_ids": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "taxonomy_id": {
+          "description": "",
+          "dtype": "float64",
+          "nullable": true
+        }
+      },
+      "published_contract_path": "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+      "schema_class": "ChEMBLTargetGoldSchemaV33",
+      "schema_hash": "3d99dbeb624bf6cd6c5ffbb5e52952948c911add3e3948a2eb30827d0caf8ff5",
+      "strict": true
+    },
+    "composite_target@1.2.0": {
+      "contract_version": "1.2.0",
+      "fields": {
+        "_dq_error": {
+          "description": "Hard data-quality error flag.",
+          "dtype": "bool",
+          "nullable": false
+        },
+        "_dq_warn": {
+          "description": "Soft data-quality warning flag.",
+          "dtype": "bool",
+          "nullable": false
+        },
+        "_enrichment_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "_index": {
+          "description": "",
+          "dtype": "int64",
+          "nullable": false
+        },
+        "_lookup_method": {
+          "description": "Lookup strategy retained as inherited provider/composite lineage metadata.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "_original_id": {
+          "description": "Original provider lookup identifier retained as lineage metadata.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "_source": {
+          "description": "Source-family lineage marker retained as composite metadata.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "_source_providers": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "canonical_top_levels": {
+          "description": "JSON array of unique canonical L1 values observed for the target.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "counted_top_levels": {
+          "description": "JSON array of canonical L1 values used for target type aggregation.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "decision_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "description": {
+          "description": "Target description retained as source-scoped metadata.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "effective_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "effective_source": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "entity_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": false
+        },
+        "ignored_top_levels": {
+          "description": "JSON array of non-counting canonical L1 values preserved for audit.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_annotation_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_family_name": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_match_status": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_target_id": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_type_index": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "iuphar_type_name": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "l1_mapping_version": {
+          "description": "Version of the canonical L1 mapping used for aggregation.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "local_class": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "major_family": {
+          "description": "JSON array of independent L2+ major family classifications.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "major_family_rule_version": {
+          "description": "Version of the L2+ major family derivation rule.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "multifunctional_origin": {
+          "description": "Origin code for multifunctional target classification.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "primary_top_level": {
+          "description": "Single informative canonical L1 when exactly one is present.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "protein_classifications": {
+          "description": "Deterministic JSON provenance for target protein classifications.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_class_profile_sha256": {
+          "description": "",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_id": {
+          "description": "ChEMBL target identifier retained as target lineage anchor.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_desc_L1": {
+          "description": "L1 target protein class description.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_desc_L2": {
+          "description": "L2 target protein class description.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_desc_L3": {
+          "description": "L3 target protein class description.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_desc_L4": {
+          "description": "L4 target protein class description.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_desc_L5": {
+          "description": "L5 target protein class description.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_id_L1": {
+          "description": "L1 target protein class ID.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_id_L2": {
+          "description": "L2 target protein class ID.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_id_L3": {
+          "description": "L3 target protein class ID.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_id_L4": {
+          "description": "L4 target protein class ID.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_id_L5": {
+          "description": "L5 target protein class ID.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_name_L1": {
+          "description": "L1 target protein class name.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_name_L2": {
+          "description": "L2 target protein class name.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_name_L3": {
+          "description": "L3 target protein class name.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_name_L4": {
+          "description": "L4 target protein class name.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_name_L5": {
+          "description": "L5 target protein class name.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_protein_class_type": {
+          "description": "Deterministic target-level protein class type from informative L1 values.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_type_reason_code": {
+          "description": "Reason code explaining target_protein_class_type derivation.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "target_type_rule_version": {
+          "description": "Version of the target_protein_class_type aggregation rule.",
+          "dtype": "str",
+          "nullable": true
+        },
+        "taxonomy_id": {
+          "description": "NCBI taxonomy identifier retained as organism lineage metadata.",
+          "dtype": "float64",
+          "nullable": true
+        },
+        "top_level_count": {
+          "description": "Count of unique informative canonical L1 protein classes.",
+          "dtype": "float64",
+          "nullable": true
+        },
+        "uniprot_accession": {
+          "description": "UniProt accession retained as partial cross-source protein lineage anchor.",
+          "dtype": "str",
+          "nullable": true
+        }
+      },
+      "published_contract_path": "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+      "schema_class": "CompositeTargetGoldSchemaV12",
+      "schema_hash": "17c74e2bd303f73c91399e3faf08edff66a094d9544882af774e72498ef739d3",
+      "strict": true
+    }
+  },
+  "surface": "iuphar_extended_gold_contracts",
+  "version": 1
+}
