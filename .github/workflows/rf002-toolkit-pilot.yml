@@ -1,0 +1,74 @@
+name: RF-002 toolkit consumer
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/rf002-toolkit-pilot.yml"
+      - ".github/tooling/rf002/**"
+      - "src/bioetl_engineering/**"
+      - "src/memory/fs_confine.py"
+      - "scripts/engineering/common/**"
+      - "tests/unit/scripts/engineering/common/**"
+      - "tests/unit/scripts/engineering/test_external_toolkit_context.py"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  installed-wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Check out the accepted engineering revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SatoryKono/engineering
+          ref: 2d5fcbe477a6621b83039cc5b9d3f91232ea6379
+          path: rf002-source
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Exercise legacy imports against the wheel outside both checkouts
+        working-directory: ${{ runner.temp }}
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+          import venv
+
+          repo = Path(os.environ["GITHUB_WORKSPACE"])
+          work = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"]))
+          source = repo / "rf002-source/src/toolkit"
+          requirements = repo / ".github/tooling/rf002"
+          def install(python, *args):
+              subprocess.run([str(python), "-I", "-m", "pip", "install", "--only-binary=:all:", *args], check=True)
+          install(sys.executable, "--require-hashes", "-r", str(requirements / "build.txt"))
+          subprocess.run([sys.executable, "-I", "-m", "build", "--no-isolation", "--outdir", str(work), str(source)], check=True)
+          wheel, = work.glob("toolkit-*.whl")
+          print(f"{wheel.name} SHA-256 {hashlib.sha256(wheel.read_bytes()).hexdigest()}", flush=True)
+          envdir = work / "env"
+          venv.create(envdir, with_pip=True)
+          python = envdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          install(python, "--no-index", "--no-deps", str(wheel))
+          subprocess.run([str(python), "-I", "-c", "from research_devkit import ProjectContext"], cwd=work, check=True)
+          install(python, "--require-hashes", "-r", str(requirements / "test.txt"))
+          config = work / "pytest.ini"
+          config.write_text("[pytest]\nmarkers =\n    unit: consumer contract\n", encoding="utf-8")
+          tests = repo / "tests/unit/scripts/engineering"
+          env = {**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (repo, repo / "src"))),
+                 "BIOETL_RF002_TOOLKIT": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+          subprocess.run([str(python), "-m", "pytest", "-q", "-ra", "--noconftest", "-c", str(config),
+                          str(tests / "test_external_toolkit_context.py"), str(tests / "common")],
+                         cwd=work, env=env, check=True)

@@ -7,15 +7,16 @@ Canonical live ADR index: `docs/02-architecture/decisions/README.md`.
 This page is a generated governance mirror and MUST be regenerated via
 `python3 scripts/generate_adr_registry.py` after ADR additions or metadata changes.
 
-**Total ADRs**: 63
-**Last Updated**: 2026-11-07
+**Total ADRs**: 64
+**Last Updated**: 2026-11-27
 
 ## 📊 Status Summary
 
 | Status | Count | Percentage |
 |--------|-------|------------|
-| `accepted` | 61 | 96.8% |
-| `superseded` | 2 | 3.2% |
+| `accepted` | 61 | 95.3% |
+| `draft` | 1 | 1.6% |
+| `superseded` | 2 | 3.1% |
 
 ## 🟢 Accepted ADRs
 
@@ -753,6 +754,24 @@ Successful child processing and intact child reports cannot establish that t...
 **Context**: Committed generated artifacts (telemetry baseline, governance artifacts, inventories, dependency maps, passports, manifests) are verified in CI by ide...
 
 [📄 View Full ADR](../decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md)
+
+---
+
+## 🟡 Draft ADRs
+
+### 1 decisions
+
+### ADR-064: Engineering Toolkit Extraction
+
+**Status**: `draft` | **Category**: `Architecture` | **Owner**: `BioETL Team`
+
+**Source status text**: `Added`
+
+**Relationships**: Related: ADR-005, ADR-014, ADR-042, ADR-056
+
+**Context**: The shared engineering utilities have consumers outside BioETL. File plan rev07 records seven inputs for RF-002. Their generic portions now ship in th...
+
+[📄 View Full ADR](../decisions/ADR-064-engineering-toolkit-extraction.md)
 
 ---
 
