@@ -11,7 +11,6 @@ from bioetl.domain.contracts.gold._composite_gold_common_schema import (
     CompositeLookupLineageSchema,
 )
 
-DataFrame = pa.typing.DataFrame
 Series = pa.typing.Series
 
 COMPOSITE_TARGET_GOLD_VERSION = "1.1.0"
@@ -289,7 +288,7 @@ class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
 
     @pa.dataframe_check
     def classification_pairs(
-        cls, df: DataFrame[CompositeTargetGoldSchema]
+        cls, df: pa.typing.DataFrame[CompositeTargetGoldSchema]
     ) -> Series[bool]:
         """Enforce atomic pairs and the standalone identity/status contract."""
         family = df["iuphar_family_name"].notna() == df["iuphar_family_id"].notna()
