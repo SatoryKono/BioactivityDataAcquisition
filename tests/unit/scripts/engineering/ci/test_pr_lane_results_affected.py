@@ -448,7 +448,11 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
         "tests/unit/iuphar_target_class/test_pipeline.py",
         "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
     ]
-    for name in owners:
+    matching_owners = [
+        "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
+        "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
+    ]
+    for name in (*owners, *matching_owners):
         owner = tmp_path / name
         owner.parent.mkdir(parents=True, exist_ok=True)
         owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
@@ -459,7 +463,12 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
         "src/iuphar_target_class/pipeline_acceptance.py",
     ):
         report = build_shadow_compare([path], repo_root=tmp_path)
-        assert set(report["selected"]) == set(owners)
+        expected = (
+            owners
+            if path.endswith("effective_policy.py")
+            else [*owners, *matching_owners]
+        )
+        assert set(report["selected"]) == set(expected)
         assert report["covers_full_suite"] is False
 
 
