@@ -1,5 +1,5 @@
 name: Labeler
-# KEEP-DISABLED (#10263): do not re-enable until live GitHub labels match
+# KEEP-DISABLED (#10263): keep the legacy automatic label job disabled until live GitHub labels match
 # `.github/labeler.yml` and `docs/00-project/governance/github-label-taxonomy.md`.
 # `pull_request_target` remains a dangerous trigger.
 
@@ -8,20 +8,108 @@ name: Labeler
 on:
   # pull_request_target removed (#11234). Dangerous trigger must stay off.
   workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Open pull request targeting main
+        required: true
+        type: number
+      apply:
+        description: Add the matching pilot labels to the verified pull request
+        type: boolean
+        default: false
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ inputs.pull_request }}
+  cancel-in-progress: false
 
 jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      head_sha: ${{ steps.labels.outputs.head_sha }}
+      labels: ${{ steps.labels.outputs.labels }}
+    steps:
+      - name: Preview labels from the PR file list
+        id: labels
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+        run: |
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          number = int(os.environ["PR_NUMBER"])
+          if number < 1:
+              raise SystemExit("A positive pull request number is required")
+          repo = os.environ["GITHUB_REPOSITORY"]
+          endpoint = f"repos/{repo}/pulls/{number}"
+
+          def get(path, *flags):
+              return json.loads(
+                  subprocess.check_output(["gh", "api", "--method", "GET", path, *flags])
+              )
+
+          pr = get(endpoint)
+          if pr["state"] != "open" or pr["base"]["ref"] != "main":
+              raise SystemExit("The pull request must be open and target main")
+          pages = get(f"{endpoint}/files?per_page=100", "--paginate", "--slurp")
+          paths = [item["filename"] for page in pages for item in page]
+          if len(paths) != pr["changed_files"]:
+              raise SystemExit("Incomplete pull request file list")
+          head = pr["head"]["sha"]
+          latest = get(endpoint)
+          if latest["head"]["sha"] != head or latest["state"] != "open" or latest["base"]["ref"] != "main":
+              raise SystemExit("The pull request changed during preview")
+
+          prefixes = {"ci/cd": ".github/", "documentation": "docs/", "config": "configs/"}
+          labels = [label for label, prefix in prefixes.items() if any(p.startswith(prefix) for p in paths)]
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"head_sha={head}\nlabels={json.dumps(labels)}\n")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write(f"PR #{number} at `{head}`: {', '.join(labels) or 'no pilot labels'}\n")
+
+  apply:
+    needs: preview
+    if: github.ref == 'refs/heads/main' && inputs.apply && needs.preview.outputs.labels != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Add pilot labels to the verified PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+          EXPECTED_HEAD: ${{ needs.preview.outputs.head_sha }}
+          PILOT_LABELS: ${{ needs.preview.outputs.labels }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          current="$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" \
+            --jq 'select(.state == "open" and .base.ref == "main") | .head.sha')"
+          if [[ "$current" != "$EXPECTED_HEAD" ]]; then
+            echo "::error::Pull request changed after the label preview"
+            exit 1
+          fi
+          printf '{"labels":%s}\n' "$PILOT_LABELS" |
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels" --input - --silent
+
   label:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ false }}
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
