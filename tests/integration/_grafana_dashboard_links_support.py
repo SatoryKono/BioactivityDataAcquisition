@@ -1580,10 +1580,32 @@ def _assert_visual_bus_base_content(
     assert options.get("bioetlDisplayTitle") == "Navigate Dashboards"
     assert panel.get("title") == ""
     assert "bioetl-panel-title" not in content
-    # Run Explorer shares the first row with its scope banner; at 16 columns
-    # the bus reserves three rows for wrapped links.
-    expected_height = 3 if dashboard_name == "bioetl-run-explorer-v1.json" else 2
+    # Geometry is authoritative in navigation-links.yaml header_bus.by_uid
+    # (Overview h=3 subtitle chrome; Run Explorer dual-band w=16 h=3).
+    header_bus = {}
+    with _NAV_LINK_CONTRACT_PATH.open("r", encoding="utf-8") as stream:
+        raw_nav = yaml.safe_load(stream)
+        if isinstance(raw_nav, dict):
+            surfaces = raw_nav.get("navigation_surfaces") or {}
+            if isinstance(surfaces, dict):
+                header_bus = surfaces.get("header_bus") or {}
+    by_uid = header_bus.get("by_uid") if isinstance(header_bus, dict) else {}
+    if not isinstance(by_uid, dict):
+        by_uid = {}
+    uid_key = dashboard_name.removesuffix(".json")
+    expected = by_uid.get(uid_key) if isinstance(by_uid.get(uid_key), dict) else {}
+    expected_height = int(
+        (expected or {}).get("height")
+        or (header_bus.get("height") if isinstance(header_bus, dict) else 2)
+        or 2
+    )
+    expected_width = int(
+        (expected or {}).get("width")
+        or (header_bus.get("width") if isinstance(header_bus, dict) else 24)
+        or 24
+    )
     assert panel["gridPos"]["h"] == expected_height
+    assert panel["gridPos"]["w"] == expected_width
     description = str(panel.get("description", ""))
     assert "Sanitizer-compatible" in description
     assert "native keyboard focus" in description
