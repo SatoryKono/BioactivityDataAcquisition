@@ -1,10 +1,11 @@
-"""Parse explicitly reviewed v2 reference facts and validate their provenance."""
+"""Parse explicitly reviewed reference facts and validate their provenance."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Literal
+from dataclasses import dataclass
 
+from iuphar_target_class.reference_annotations import FamilyDefinition
 from iuphar_target_class.reference_catalog import (
     Coverage,
     FamilyEdge,
@@ -18,7 +19,25 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 
-from ._manifest import header, object_document, require_sha256, sha256, text
+from ._manifest import header, object_document, require_sha256, text
+from ._snapshot_review_validation import _decision, _pinned_sources
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewedTypePair:
+    """One source-bound reviewed dictionary pair, not a unique index mapping."""
+
+    type_name: str
+    type_index: str
+    provenance: Provenance
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewedReferenceCatalog(ReferenceCatalog):
+    """Schema 3 catalog carrying facts for offline qualification only."""
+
+    family_definitions: tuple[FamilyDefinition, ...]
+    type_pairs: tuple[ReviewedTypePair, ...]
 
 
 def _fields(value: object, keys: set[str]) -> dict[str, object]:
@@ -67,38 +86,6 @@ def _provenance(value: object, hashes: Mapping[str, str]) -> Provenance:
         digest,
         text(row, "decision_ref"),
     )
-
-
-def _decision(
-    row: Mapping[str, object],
-) -> Literal["accepted", "rejected_with_proof", "unresolved"]:
-    decision = row["decision"]
-    if decision == "accepted":
-        return "accepted"
-    if decision == "rejected_with_proof":
-        return "rejected_with_proof"
-    if decision == "unresolved":
-        return "unresolved"
-    raise ValueError("invalid admission decision")
-
-
-def _pinned_sources(
-    doc: dict[str, object], sources: Mapping[str, bytes]
-) -> dict[str, str]:
-    pins = doc["source_sha256"]
-    if (
-        not isinstance(pins, dict)
-        or not pins
-        or any(not isinstance(k, str) or not k.strip() for k in pins)
-    ):
-        raise ValueError("extended reviewed inputs require named source digests")
-    hashes = {name: require_sha256(digest) for name, digest in pins.items()}
-    if set(sources) != set(hashes) or any(
-        not isinstance(sources[name], bytes) or sha256(sources[name]) != digest
-        for name, digest in hashes.items()
-    ):
-        raise ValueError("extended reviewed source digest mismatch")
-    return hashes
 
 
 def _limits(doc: dict[str, object]) -> Limits:
@@ -206,13 +193,14 @@ def _coverage_and_ledger(
 def parse_extended_reviewed_inputs(
     raw: bytes, *, sources: Mapping[str, bytes]
 ) -> ReferenceCatalog:
-    """Parse explicit v2 facts; source bytes prove provenance, never approval.
+    """Parse explicit v2/v3 facts; source bytes prove provenance, never approval.
 
     Unknown fields are rejected; provenance must refer to a pinned source.
     Identity edges are reviewed assertions, not inferred from other records.
     """
     doc = object_document(raw)
-    header(doc, "bioetl_iuphar_reviewed_inputs", versions=(2,))
+    header(doc, "bioetl_iuphar_reviewed_inputs", versions=(2, 3))
+    version = doc["schema_version"]
     _fields(
         doc,
         {
@@ -226,11 +214,34 @@ def parse_extended_reviewed_inputs(
             "type_assertions",
             "coverage",
             "ledger",
-        },
+        }
+        | ({"family_definitions", "type_pairs"} if version == 3 else set()),
     )
     hashes = _pinned_sources(doc, sources)
     limits = _limits(doc)
     edges, memberships = _identity_and_memberships(doc, hashes)
     graph, types = _graph_and_types(doc, hashes)
     coverage, ledger = _coverage_and_ledger(doc, hashes)
+    if version == 3:
+        families = tuple(
+            FamilyDefinition(
+                text(r, "family_id"),
+                text(r, "name"),
+                _provenance(r["provenance"], hashes),
+            )
+            for r in _records(doc, "family_definitions", {"family_id", "name"})
+        )
+        pairs = tuple(
+            ReviewedTypePair(
+                text(r, "type_name"),
+                text(r, "type_index"),
+                _provenance(r["provenance"], hashes),
+            )
+            for r in _records(doc, "type_pairs", {"type_name", "type_index"})
+        )
+        if any(not item.type_index or not item.type_index.strip() for item in types):
+            raise ValueError("schema 3 type assertions require an atomic type pair")
+        return ReviewedReferenceCatalog(
+            edges, memberships, graph, types, coverage, ledger, limits, families, pairs
+        )
     return ReferenceCatalog(edges, memberships, graph, types, coverage, ledger, limits)

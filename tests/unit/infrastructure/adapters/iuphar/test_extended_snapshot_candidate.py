@@ -9,6 +9,9 @@ import pytest
 
 from bioetl.infrastructure.adapters.iuphar import load_extended_candidate, load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
+from bioetl.infrastructure.adapters.iuphar.snapshot_candidate import (
+    normalization_fingerprint,
+)
 from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import load_source_evidence
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     compile_extended_snapshot_bundle,
@@ -70,8 +73,61 @@ def candidate_inputs(tmp_path):
         "reviewed_inputs": review,
         "admission_policy": policy,
         "supplemental_csvs": sources,
-        "normalization_sha256": "a" * 64,
+        "normalization_sha256": normalization_fingerprint(),
     }
+
+
+def test_fingerprint_is_computed_and_rejects_mismatch(
+    candidate_inputs, tmp_path, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import snapshot_candidate
+
+    evidence, kwargs = candidate_inputs
+    expected = kwargs.pop("normalization_sha256")
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    assert json.loads(bundle.files["snapshot.json"])["normalization_sha256"] == expected
+    with pytest.raises(ValueError, match="normalization fingerprint"):
+        compile_extended_snapshot_bundle(
+            evidence, **kwargs, normalization_sha256="a" * 64
+        )
+    root = tmp_path / "candidate"
+    publish_extended_snapshot_bundle(bundle, root)
+    monkeypatch.setattr(
+        snapshot_candidate, "normalization_fingerprint", lambda: "b" * 64
+    )
+    with pytest.raises(ValueError, match="normalization fingerprint"):
+        verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+
+
+def test_fingerprint_binds_normalization_source(monkeypatch):
+    from bioetl.infrastructure.adapters.iuphar import snapshot_candidate
+
+    loader = snapshot_candidate.normalization.__spec__.loader
+    original = loader.get_source
+    expected = normalization_fingerprint()
+    monkeypatch.setattr(
+        loader, "get_source", lambda name: original(name) + "\n# changed"
+    )
+    assert normalization_fingerprint() != expected
+    monkeypatch.setattr(loader, "get_source", lambda name: None)
+    with pytest.raises(ValueError, match="source unavailable"):
+        normalization_fingerprint()
+
+
+@pytest.mark.parametrize(
+    "module_name", ["identifier_normalization", "identity_channels"]
+)
+def test_fingerprint_binds_extended_normalization_modules(monkeypatch, module_name):
+    from bioetl.infrastructure.adapters.iuphar import snapshot_candidate
+
+    module = getattr(snapshot_candidate, module_name)
+    loader = module.__spec__.loader
+    original = loader.get_source
+    expected = normalization_fingerprint()
+    monkeypatch.setattr(
+        loader, "get_source", lambda name: original(name) + "\n# changed"
+    )
+    assert normalization_fingerprint() != expected
 
 
 def test_candidate_roundtrip_and_tampering(candidate_inputs, tmp_path):
@@ -109,6 +165,27 @@ def test_candidate_roundtrip_and_tampering(candidate_inputs, tmp_path):
     (root / "sources/reviewed/_IUPHAR_target.csv").write_bytes(b"tampered")
     with pytest.raises(ValueError):
         verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+
+
+def test_failed_publication_leaves_no_visible_candidate(
+    candidate_inputs, tmp_path, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import snapshot_candidate
+
+    evidence, kwargs = candidate_inputs
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    root = tmp_path / "published"
+
+    def fail_publish(staging, output):
+        assert staging.is_dir()
+        assert not output.exists()
+        raise OSError("injected publication failure")
+
+    monkeypatch.setattr(snapshot_candidate, "_publish_directory", fail_publish)
+    with pytest.raises(OSError, match="injected publication failure"):
+        publish_extended_snapshot_bundle(bundle, root)
+    assert not root.exists()
+    assert not list(tmp_path.glob(".iuphar-candidate-*"))
 
 
 @pytest.mark.parametrize(
