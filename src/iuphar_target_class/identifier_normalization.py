@@ -29,13 +29,14 @@ class ParsedIdentifier:
 
 def normalize_text(value: str) -> str:
     """Canonicalize Unicode, HTML entities, case and whitespace, retaining signs."""
-    # Repeated unescaping makes already-escaped HTML idempotent.
+    # Unicode normalization can itself introduce an HTML entity.
     while True:
-        decoded = html.unescape(value)
-        if decoded == value:
-            break
-        value = decoded
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+        normalized = " ".join(
+            unicodedata.normalize("NFKC", html.unescape(value)).casefold().split()
+        )
+        if normalized == value:
+            return normalized
+        value = normalized
 
 
 def split_tokens(value: str) -> tuple[str, ...]:
@@ -62,7 +63,7 @@ def split_tokens(value: str) -> tuple[str, ...]:
 def parse_ensembl_gene(raw_token: str) -> ParsedIdentifier:
     """Parse an Ensembl gene token; retain version separately from lookup key."""
     match = re.fullmatch(
-        r"(ENS[A-Z]*G[0-9]{11})(?:\.([1-9][0-9]*))?",
+        r"(ENS[A-Z]*G\d{11})(?:\.([1-9]\d*))?",
         raw_token.strip(),
         re.IGNORECASE | re.ASCII,
     )
@@ -77,23 +78,27 @@ def parse_ensembl_gene(raw_token: str) -> ParsedIdentifier:
 def parse_entrez_gene(raw_token: str) -> ParsedIdentifier:
     """Parse a positive ASCII GeneID, optionally explicitly prefixed GeneID:."""
     match = re.fullmatch(
-        r"(?:GeneID:\s*)?([1-9][0-9]*)", raw_token.strip(), re.IGNORECASE | re.ASCII
+        r"(?:GeneID:\s*)?([1-9]\d*)", raw_token.strip(), re.IGNORECASE | re.ASCII
     )
     return ParsedIdentifier(raw_token, "entrez_gene_id", match[1] if match else None)
 
 
 def parse_uniprot_isoform(raw_token: str) -> ParsedIdentifier:
     """Parse a UniProt accession and retain its optional isoform suffix."""
-    match = re.fullmatch(
-        r"([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(-[1-9][0-9]*)?",
-        raw_token.strip(),
+    token = raw_token.strip()
+    accession, separator, suffix = token.partition("-")
+    valid_accession = re.fullmatch(
+        r"[OPQ]\d[A-Z0-9]{3}\d|[A-NR-Z]\d(?:[A-Z][A-Z0-9]{2}\d){1,2}",
+        accession,
         re.IGNORECASE | re.ASCII,
     )
+    valid_suffix = not separator or re.fullmatch(r"[1-9]\d*", suffix, re.ASCII)
+    valid = bool(valid_accession and valid_suffix)
     return ParsedIdentifier(
         raw_token,
         "uniprot",
-        match[1].upper() if match else None,
-        isoform_suffix=match[2] if match else None,
+        accession.upper() if valid else None,
+        isoform_suffix=f"-{suffix}" if valid and separator else None,
     )
 
 
@@ -103,7 +108,7 @@ def parse_approved_symbol(raw_token: str) -> ParsedIdentifier:
     match = re.fullmatch(r"[A-Z][A-Z0-9]*(?:[._-][A-Z0-9]+)*", token, re.ASCII)
     # Stable Ensembl IDs are not symbols, even when their syntax overlaps.
     if parse_ensembl_gene(token).valid or re.fullmatch(
-        r"ENS[A-Z]*[GTP][0-9]+(?:\.[0-9]+)?", token
+        r"ENS[A-Z]*[GTP]\d+(?:\.\d+)?", token, re.ASCII
     ):
         match = None
     return ParsedIdentifier(raw_token, "approved_symbol", token if match else None)

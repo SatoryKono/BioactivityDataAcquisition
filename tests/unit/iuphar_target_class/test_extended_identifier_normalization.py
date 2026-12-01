@@ -1,5 +1,7 @@
 """Public parser contracts independent of adapters and reference data."""
 
+from __future__ import annotations
+
 from iuphar_target_class.identifier_normalization import (
     normalize_text,
     parse_approved_symbol,
@@ -60,3 +62,4 @@ def test_text_canonicalization_is_idempotent_and_retains_punctuation() -> None:
     normalized = normalize_text(value)
     assert normalized == "alpha & beta receptor-1"
     assert normalize_text(normalized) == normalized
+    assert normalize_text("\uff06amp;") == "&"
