@@ -336,6 +336,35 @@ def validate_reference_projection(
         raise ValueError("projection does not match accepted reference")
 
 
+def validate_saved_reference_projection(
+    result: ReferenceProjection,
+    accepted_reference: AcceptedReference,
+    *,
+    snapshot_id: str,
+    expected_snapshot_id: str,
+    candidate_ids: tuple[str, ...],
+    taxon: str | None,
+    entity: str,
+    component: str | None,
+) -> None:
+    """Validate a deserialized projection against independently trusted context.
+
+    The caller must obtain the reference and expected snapshot from verified
+    dependencies, and the expected scope from the independently checked row;
+    values copied from the projection itself do not establish that binding.
+    """
+    if not snapshot_id or not expected_snapshot_id or snapshot_id != expected_snapshot_id:
+        raise ValueError("reference projection snapshot mismatch")
+    if (result.candidate_ids, result.taxon, result.entity, result.component) != (
+        candidate_ids,
+        taxon,
+        entity,
+        component,
+    ):
+        raise ValueError("reference projection scope mismatch")
+    validate_reference_projection(result, accepted_reference)
+
+
 # --- EX-010 exact-scope projection (#13587); separate from consensus AcceptedReference ---
 
 

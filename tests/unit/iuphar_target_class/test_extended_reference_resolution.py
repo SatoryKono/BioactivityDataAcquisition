@@ -8,6 +8,7 @@ from iuphar_target_class.reference_annotations import (
     FamilyIdentifierAlias,
     resolve_reference_annotations,
     validate_reference_projection,
+    validate_saved_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
     FamilyEdge,
@@ -28,6 +29,39 @@ def reference(memberships=(), graph=(), types=(), families=()):
 
 def resolve(ref, *ids):
     return resolve_reference_annotations(ids, ref, taxon="human", entity="target")
+
+
+def test_saved_projection_requires_independent_snapshot_scope_and_reference():
+    ref = reference(
+        (Membership("a", "1", "human", "target", None, P),),
+        families=(FamilyDefinition("1", "family", P),),
+    )
+    saved = resolve(ref, "a")
+    context = {
+        "snapshot_id": "snapshot-1",
+        "expected_snapshot_id": "snapshot-1",
+        "candidate_ids": ("a",),
+        "taxon": "human",
+        "entity": "target",
+        "component": None,
+    }
+    validate_saved_reference_projection(saved, ref, **context)
+    for changed in (
+        {"snapshot_id": "other"},
+        {"snapshot_id": "", "expected_snapshot_id": ""},
+        {"candidate_ids": ("other",)},
+        {"taxon": "mouse"},
+        {"entity": "component"},
+        {"component": "x"},
+    ):
+        with pytest.raises(ValueError):
+            validate_saved_reference_projection(saved, ref, **(context | changed))
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(
+            replace(saved, iuphar_family_name="forged"), ref, **context
+        )
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(saved, reference(), **context)
 
 
 def test_chain_consensus_and_validator():
