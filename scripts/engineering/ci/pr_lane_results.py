@@ -1139,9 +1139,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOC_CROSSREF_INTEGRITY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "tests/fixtures/golden/gold/schema_registry.v1.json": (
-        GOLD_SCHEMA_SNAPSHOT_TEST,
-    ),
+    "tests/fixtures/golden/gold/schema_registry.v1.json": (GOLD_SCHEMA_SNAPSHOT_TEST,),
     "configs/base/contract_registry.yaml": (
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
