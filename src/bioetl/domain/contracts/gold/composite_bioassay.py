@@ -5,16 +5,15 @@ from __future__ import annotations
 
 from typing import cast
 
-import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import Series
+from pandera.typing import DataFrame, Series
 
 from bioetl.domain.contracts.gold._composite_gold_common_schema import (
     CompositeLookupLineageSchema,
 )
 
 COMPOSITE_TARGET_GOLD_VERSION = "1.1.0"
-_NONBLANK_SCALAR_PATTERN = r"^\S(?:.*\S)?$"
+_NONBLANK = r"^\S(?:.*\S)?$"
 
 
 class CompositeActivityGoldSchema(CompositeLookupLineageSchema):
@@ -281,31 +280,21 @@ class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
     target_class_profile_sha256: Series[str] = pa.Field(
         nullable=True, str_matches=r"^[0-9a-f]{64}$"
     )
-    iuphar_family_name: Series[str] = pa.Field(
-        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
-    )
-    iuphar_family_id: Series[str] = pa.Field(
-        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
-    )
-    iuphar_type_name: Series[str] = pa.Field(
-        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
-    )
-    iuphar_type_index: Series[str] = pa.Field(
-        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
-    )
+    iuphar_family_name: Series[str] = pa.Field(nullable=True, str_matches=_NONBLANK)
+    iuphar_family_id: Series[str] = pa.Field(nullable=True, str_matches=_NONBLANK)
+    iuphar_type_name: Series[str] = pa.Field(nullable=True, str_matches=_NONBLANK)
+    iuphar_type_index: Series[str] = pa.Field(nullable=True, str_matches=_NONBLANK)
 
     @pa.dataframe_check
-    def classification_pairs(cls, frame: pd.DataFrame) -> pd.Series:
+    def classification_pairs(
+        cls, df: DataFrame[CompositeTargetGoldSchema]
+    ) -> Series[bool]:
         """Enforce atomic pairs and the standalone identity/status contract."""
-        family = (
-            frame["iuphar_family_name"].notna() == frame["iuphar_family_id"].notna()
-        )
-        type_pair = (
-            frame["iuphar_type_name"].notna() == frame["iuphar_type_index"].notna()
-        )
-        match = frame["iuphar_match_status"]
-        identity = frame["iuphar_target_id"].notna()
-        annotation = frame["iuphar_annotation_status"].notna()
+        family = df["iuphar_family_name"].notna() == df["iuphar_family_id"].notna()
+        type_pair = df["iuphar_type_name"].notna() == df["iuphar_type_index"].notna()
+        match = df["iuphar_match_status"]
+        identity = df["iuphar_target_id"].notna()
+        annotation = df["iuphar_annotation_status"].notna()
         return (
             family
             & type_pair
