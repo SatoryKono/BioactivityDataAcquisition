@@ -145,6 +145,67 @@ def entry_payload(entry: ContractRegistryEntry) -> JsonDict:
     }
 
 
+def _validate_inactive_field_types(identity: JsonDict, payload: JsonDict) -> None:
+    for name in ("status", "source_path", "last_updated"):
+        if name in payload and not isinstance(payload[name], str):
+            raise ValueError(f"Inactive descriptor {name} must be a string")
+    for name in (
+        "dq_policy_ref",
+        "rule_bundle_version",
+        "normalization_profile_ref",
+        "normalization_profile_version",
+        "normalization_profile_hash",
+    ):
+        for container in (identity, payload):
+            if container.get(name) is not None and not isinstance(container[name], str):
+                raise ValueError(f"Inactive descriptor {name} must be a string")
+
+
+def _validate_inactive_identity(ref: str, payload: JsonDict) -> ContractRegistryEntry:
+    identity = payload.get("identity")
+    required = ("contract_version", "compatibility_level", "schema_hash")
+    if not isinstance(identity, dict) or any(key not in identity for key in required):
+        raise ValueError(
+            "inactive version descriptor requires explicit identity and status"
+        )
+    if "status" not in payload:
+        raise ValueError(
+            "inactive version descriptor requires explicit identity and status"
+        )
+    for name in required:
+        if not isinstance(identity[name], str):
+            raise ValueError(f"Inactive identity {name} must be a string")
+    _validate_inactive_field_types(identity, payload)
+    entry = parse_entry_payload(ref, payload)
+    serialized = entry_payload(entry)
+    serialized_identity = serialized["identity"]
+    assert isinstance(serialized_identity, dict)
+    if (
+        payload.keys() - serialized.keys()
+        or identity.keys() - serialized_identity.keys()
+    ):
+        raise ValueError(f"Unknown inactive version descriptor fields for {ref}")
+    return entry
+
+
+def parse_inactive_versions(versions: object) -> list[ContractRegistryEntry]:
+    """Parse explicitly qualified, non-default contract descriptors."""
+    if not isinstance(versions, dict):
+        raise ValueError("inactive_versions must be a mapping")
+    entries: list[ContractRegistryEntry] = []
+    for ref, by_version in versions.items():
+        if not isinstance(ref, str) or not isinstance(by_version, dict):
+            raise ValueError("inactive_versions must map references to versions")
+        for version, payload in by_version.items():
+            if not isinstance(version, str) or not isinstance(payload, dict):
+                raise ValueError("inactive version descriptor must be a mapping")
+            entry = _validate_inactive_identity(ref, payload)
+            if entry.identity.contract_version != version:
+                raise ValueError(f"Inactive version mismatch for {ref}: {version}")
+            entries.append(entry)
+    return entries
+
+
 def build_existing_version_issue(
     existing: ContractRegistryEntry,
     candidate: ContractRegistryEntry,
