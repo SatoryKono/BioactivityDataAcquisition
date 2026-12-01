@@ -1,5 +1,7 @@
 """Historical Delta export through the CLI and real storage adapters."""
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
 
@@ -19,6 +21,23 @@ from bioetl.infrastructure.export.export_writer_adapter import (
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.interfaces.cli.commands import export as export_module
+
+
+def test_invalid_manifest_timestamp_fails_before_service_is_created(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Bad evidence timestamps fail at the CLI boundary before export I/O."""
+
+    def unexpected_service() -> None:
+        pytest.fail("service must not be created for invalid options")
+
+    monkeypatch.setattr(export_module, "get_export_service", unexpected_service)
+    result = CliRunner().invoke(
+        export_module.export_command,
+        ["chembl.target", "--manifest-generated-at", "not-a-date"],
+    )
+    assert result.exit_code == 2
+    assert "ISO-8601" in result.output
 
 
 @pytest.mark.parametrize("fmt", ["csv", "xlsx"])

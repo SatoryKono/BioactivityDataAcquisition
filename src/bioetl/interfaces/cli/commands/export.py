@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import sys
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict, Unpack, cast
 
@@ -46,6 +47,18 @@ def get_export_service() -> ExportService:
     )
 
     return cast("ExportService", _impl())
+
+
+def _validate_manifest_timestamp(
+    _ctx: click.Context, _param: click.Parameter, value: str | None
+) -> str | None:
+    """Reject invalid timestamps before any export is started."""
+    if value is not None:
+        try:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise click.BadParameter("expected an ISO-8601 timestamp") from exc
+    return value
 
 
 class ExportCommandArgs(TypedDict):
@@ -119,6 +132,7 @@ class ExportCommandArgs(TypedDict):
 )
 @typed_click_option(
     "--manifest-generated-at",
+    callback=_validate_manifest_timestamp,
     help="Explicit ISO-8601 timestamp for deterministic export evidence",
 )
 @typed_click_option(
