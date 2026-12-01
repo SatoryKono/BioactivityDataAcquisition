@@ -176,9 +176,17 @@ def _same_classification(
     Python row, and a shared top-level class does not hide another field.
     JSON lists compare in canonical order, so a path permutation is not a change.
     """
-    return _class(m_row) == _class(python_row) and all(
-        _observe(m_row, field) == _observe(python_row, field)
-        for field in _STAGE0_FIELDS
+    return (
+        _class(m_row) == _class(python_row)
+        and all(
+            _observe(m_row, field) == _observe(python_row, field)
+            for field in _STAGE0_FIELDS
+        )
+        and all(
+            _observe(m_row, field) == _observe(python_row, field)
+            for field in _EXTENDED_PARITY_FIELDS
+            if field in m_row and field in python_row
+        )
     )
 
 
@@ -246,6 +254,20 @@ def _metrics(rows: tuple[Mapping[str, str], ...]) -> dict[str, int]:
 M_PARITY_SCHEMA_VERSION = "iuphar-m-parity-report-v1"
 M_PARITY_REPORT_ARTIFACT = "m-parity-report"
 M_PARITY_REPORT_FILENAME = "m-parity-report.json"
+_EXTENDED_PARITY_FIELDS = frozenset(
+    {
+        "accepted_annotation_ids",
+        "family_scope",
+        "iuphar_family_id",
+        "iuphar_family_name",
+        "iuphar_type_index",
+        "iuphar_type_name",
+        "match_method",
+        "payload_sha256",
+        "provider_release",
+        "type_scope",
+    }
+)
 PARITY_BASIS_CATEGORIES: tuple[str, ...] = (
     "ambiguity_found",
     "dictionary_change",
@@ -257,6 +279,7 @@ PARITY_BASIS_CATEGORIES: tuple[str, ...] = (
     "nondeterministic_dedup_removed",
 )
 FIELD_GROUPS: dict[str, str] = {
+    "accepted_annotation_ids": "provenance",
     "candidate_target_ids": "candidates",
     "capability": "capability",
     "conflict_codes": "local_effective",
@@ -265,15 +288,20 @@ FIELD_GROUPS: dict[str, str] = {
     "effective_source": "local_effective",
     "effective_subclasses": "subclasses",
     "family_ids": "families_paths",
+    "family_scope": "families_paths",
     "iuphar_annotation_status": "local_effective",
     "iuphar_class": "class",
     "iuphar_class_candidates": "candidates",
+    "iuphar_family_id": "families_paths",
     "iuphar_family_ids": "families_paths",
+    "iuphar_family_name": "families_paths",
     "iuphar_family_paths": "families_paths",
     "matched_target_id": "matched_target",
     "iuphar_mapping_rule_id": "provenance",
     "iuphar_mapping_version": "provenance",
     "iuphar_subclass": "subclasses",
+    "iuphar_type_index": "raw_type",
+    "iuphar_type_name": "raw_type",
     "iuphar_type_raw": "raw_type",
     "input_errors": "local_effective",
     "input_validation_status": "local_effective",
@@ -284,11 +312,15 @@ FIELD_GROUPS: dict[str, str] = {
     "local_status": "local_effective",
     "local_subclasses": "subclasses",
     "match_status": "local_effective",
+    "match_method": "provenance",
     "normalization_version": "provenance",
+    "payload_sha256": "provenance",
     "provenance": "provenance",
+    "provider_release": "provenance",
     "rules_version": "provenance",
     "schema_version": "provenance",
     "snapshot_id": "provenance",
+    "type_scope": "raw_type",
 }
 COMPARED_FIELDS: tuple[str, ...] = tuple(sorted(FIELD_GROUPS))
 PROOF_VERIFICATION_ARTIFACTS: frozenset[str] = frozenset(
@@ -308,6 +340,7 @@ PROOF_VERIFICATION_ARTIFACTS: frozenset[str] = frozenset(
 )
 _LIST_FIELDS = frozenset(
     {
+        "accepted_annotation_ids",
         "candidate_target_ids",
         "conflict_codes",
         "effective_subclasses",
@@ -319,6 +352,7 @@ _LIST_FIELDS = frozenset(
         "local_candidates",
         "local_rule_ids",
         "local_subclasses",
+        "match_method",
     }
 )
 _SOURCE_PAIRS = frozenset(

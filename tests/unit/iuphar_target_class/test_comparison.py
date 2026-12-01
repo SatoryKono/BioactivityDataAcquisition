@@ -29,6 +29,42 @@ from iuphar_target_class.rf008_qualification import evaluate_categories
 pytestmark = pytest.mark.unit
 
 
+def test_extended_parity_marks_historical_fields_unavailable() -> None:
+    result = build_m_parity_report(
+        ParityInputs(
+            original_m=({"input_row_id": "1"},),
+            new_result=(
+                {
+                    "input_row_id": "1",
+                    "iuphar_family_id": "0320",
+                    "iuphar_family_name": "Рецептор",
+                    "iuphar_type_index": "1-02",
+                    "iuphar_type_name": "Catalytic Receptor",
+                    "family_scope": "partial",
+                    "type_scope": "target",
+                    "match_method": "[]",
+                    "accepted_annotation_ids": "[]",
+                },
+            ),
+        )
+    )
+    comparison = result["comparisons"][0]
+    differences = {item["field"]: item for item in comparison["differences"]}
+    for field in (
+        "iuphar_family_id",
+        "iuphar_family_name",
+        "iuphar_type_index",
+        "iuphar_type_name",
+        "family_scope",
+        "type_scope",
+        "match_method",
+        "accepted_annotation_ids",
+    ):
+        assert differences[field]["disposition"] == "historical_unavailable"
+    assert differences["iuphar_family_id"]["new_value"] == "0320"
+    assert comparison["unexplained_count"] == 0
+
+
 def test_empty_stage0_set_is_not_a_measurement() -> None:
     reference = Stage0Reference("stage0-manifest", 0, ())
     report = compare_stage0(reference, ())

@@ -392,9 +392,14 @@ def publish_m_parity(
     return write_m_parity_report(report, _path_inside_root(directory, root))
 
 
-def parity_rows_from_batch(result: BatchResult) -> tuple[dict[str, str], ...]:
+def parity_rows_from_batch(
+    result: BatchResult, *, output_version: str = "3.1.0"
+) -> tuple[dict[str, str], ...]:
     """Project classified rows onto the string fields the parity report compares."""
-    return tuple(_parity_row(_classification_row(output)) for output in result.rows)
+    return tuple(
+        _parity_row(_classification_row(output, output_version=output_version))
+        for output in result.rows
+    )
 
 
 _PARITY_SCALAR_FIELDS = (
@@ -410,6 +415,12 @@ _PARITY_SCALAR_FIELDS = (
     "isoform_suffix",
     "iuphar_annotation_status",
     "iuphar_class",
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+    "family_scope",
+    "type_scope",
     "iuphar_mapping_rule_id",
     "iuphar_mapping_version",
     "iuphar_subclass",
@@ -421,6 +432,8 @@ _PARITY_SCALAR_FIELDS = (
     "matched_target_id",
     "normalization_version",
     "organism",
+    "payload_sha256",
+    "provider_release",
     "rules_version",
     "schema_version",
     "snapshot_id",
@@ -429,6 +442,7 @@ _PARITY_SCALAR_FIELDS = (
     "uniprot",
 )
 _PARITY_SEQUENCE_FIELDS = (
+    "accepted_annotation_ids",
     "candidate_target_ids",
     "conflict_codes",
     "effective_subclasses",
@@ -440,6 +454,7 @@ _PARITY_SEQUENCE_FIELDS = (
     "local_candidates",
     "local_rule_ids",
     "local_subclasses",
+    "match_method",
 )
 _PARITY_IDENTITY_FROM_RAW = (
     "gene_id",
@@ -462,6 +477,8 @@ def _parity_row(entry: Mapping[str, object]) -> dict[str, str]:
         text = _parity_scalar(flat.get(field))
         if text is not None:
             row[field] = text
+        elif field in EXTENDED_RESULT_FIELDS and field in flat and flat[field] is None:
+            row[field] = "null"
     for field in _PARITY_SEQUENCE_FIELDS:
         text = _parity_sequence(flat.get(field))
         if text is not None:

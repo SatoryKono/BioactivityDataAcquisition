@@ -32,6 +32,7 @@ from iuphar_target_class.comparison import (
 )
 from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
 from iuphar_target_class.pipeline_io import (
+    parity_rows_from_batch,
     publish_batch,
     read_legacy_batch,
     read_chembl_target_csv_v1,
@@ -107,6 +108,16 @@ def test_versioned_render_preserves_legacy_and_rejects_unverified_reference():
         render_batch(replace(batch, rows=(changed,)), output_version="3.3.0")
     with pytest.raises(ValueError, match="unsupported classification output version"):
         render_batch(replace(batch, rows=()), output_version="unknown")
+
+
+def test_parity_distinguishes_historical_absence_from_extended_null():
+    batch = _run(RawTargetRow("row", {"uniprot": "P12345"}, "protein"))
+    old = parity_rows_from_batch(batch)[0]
+    extended = parity_rows_from_batch(batch, output_version="3.3.0")[0]
+    assert "iuphar_family_id" not in old
+    assert extended["iuphar_family_id"] == "null"
+    assert json.loads(extended["accepted_annotation_ids"]) == []
+    assert json.loads(extended["match_method"])
 
 
 def test_reviewed_ec_subclass_ignores_unverified_prediction():
