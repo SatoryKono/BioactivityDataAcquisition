@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
 _EVIDENCE_DOMAIN = "Target Classification"
 _FAILURE_STAGES = frozenset({"publish", "finalize", "repair"})
+_EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError)
 
 
 def _record_stage(
@@ -189,7 +190,7 @@ class TargetClassificationRunState:
                 self._published.setdefault(key[0], set()).add(result.input_row_id)
                 del self._detached[key]
             return self.finalize_run_id(run_id)
-        except Exception as exc:
+        except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 run_id,
                 stage="publish" if pending else "finalize",
@@ -228,7 +229,7 @@ class TargetClassificationRunState:
         self._expected.setdefault(key[0], set()).add(result.input_row_id)
         try:
             self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
-        except Exception as exc:
+        except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 key[0],
                 stage="publish",
@@ -267,7 +268,7 @@ class TargetClassificationRunState:
             reference = self.evidence.finalize_run(
                 run_id=run_id, expected_row_ids=expected
             )
-        except Exception as exc:
+        except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 run_id,
                 stage="finalize",
@@ -323,7 +324,7 @@ class TargetClassificationRunState:
                 )
                 del self._detached[detached_key]
             return self.finalize_run_id(run_id)
-        except Exception as exc:
+        except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 run_id,
                 stage="repair",

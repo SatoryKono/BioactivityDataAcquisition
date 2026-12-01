@@ -1,12 +1,7 @@
-"""Bootstrap functions for runtime-safe storage bundle assembly.
+"""Runtime-safe storage bundle assembly for callers that own run identity.
 
-Provides storage bundle creation for callers that already own runtime identity.
-CLI preview operations must use ``composition.bootstrap.cli.storage`` wrappers
-that create explicit preview-only run context before calling this module.
-
-Note:
-    This module must not generate run identity or wall-clock timestamps.
-    The Composition Root caller owns those runtime decisions.
+CLI preview must use ``composition.bootstrap.cli.storage``. This module must
+not generate run identity or wall-clock timestamps.
 """
 
 from __future__ import annotations
@@ -263,6 +258,15 @@ def load_target_runtime_profile(
     return profile
 
 
+def _profile_versions(profile: LoadedIupharProfile) -> dict[str, str]:
+    return {
+        "normalization_version": profile.normalization_version,
+        "rules_version": profile.rules_version,
+        "classification_schema_version": profile.classification_schema_version,
+        "matching_policy_version": profile.matching_policy_version,
+    }
+
+
 def build_target_classification_session(
     config: PipelineYamlConfig, settings: Settings
 ) -> TargetClassificationRunState | None:
@@ -276,29 +280,20 @@ def build_target_classification_session(
         profile,
         table_contract=config.target_classification.to_domain().contract_version,
     )
+    versions = _profile_versions(profile)
     store = LocalTargetClassificationEvidenceStore(
         Path(settings.data_dir) / "output/control/target_classification",
         mode=mode,
         snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
         profile_sha256=classifier.profile_sha256,
-        normalization_version=profile.normalization_version,
-        rules_version=profile.rules_version,
-        classification_schema_version=profile.classification_schema_version,
-        matching_policy_version=profile.matching_policy_version,
+        **versions,
     )
-    # Projector/output/physical tuple and evidence store stay composition-owned.
     assert classifier.profile_sha256 == profile.profile_sha256
     assert classifier.snapshot_manifest_sha256 == (
         profile.snapshot.snapshot_manifest_sha256
     )
     return TargetClassificationRunState(
-        classifier=classifier,
-        evidence=store,
-        mode=mode,
-        normalization_version=profile.normalization_version,
-        rules_version=profile.rules_version,
-        classification_schema_version=profile.classification_schema_version,
-        matching_policy_version=profile.matching_policy_version,
+        classifier=classifier, evidence=store, mode=mode, **versions
     )
 
 
@@ -326,11 +321,7 @@ def preflight_workflow_target_dependencies(
     )
     plan = mutation_plan or build_workflow_mutation_plan(config)
     admission = validate_workflow_target_mutations(
-        config,
-        target,
-        runtime_settings,
-        plan,
-        load_pipeline_config,
+        config, target, runtime_settings, plan, load_pipeline_config
     )
     if not admission.required and stored is None:
         return {}
@@ -351,9 +342,7 @@ def preflight_workflow_target_dependencies(
                 "reference_pins": dict(sorted(profile.reference_pins.items())),
                 "reference_uris": dict(sorted(profile.reference_uris.items())),
                 "classification_schema_version": profile.classification_schema_version,
-                "table_contract": (
-                    target.target_classification.to_domain().contract_version
-                ),
+                "table_contract": target.target_classification.to_domain().contract_version,
             }
         )
     if isinstance(stored, Mapping) and not equivalent_target_binding(stored, binding):
