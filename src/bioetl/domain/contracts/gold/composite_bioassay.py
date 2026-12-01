@@ -295,9 +295,12 @@ class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
         match = df["iuphar_match_status"]
         identity = df["iuphar_target_id"].notna()
         annotation = df["iuphar_annotation_status"].notna()
-        return (
-            family
-            & type_pair
-            & match.eq("matched").fillna(False).eq(identity)
-            & (~annotation | (match.eq("matched") & identity))
-        ).fillna(False)
+        return cast(
+            Series[bool],
+            (
+                family
+                & type_pair
+                & match.eq("matched").fillna(False).eq(identity)
+                & (~annotation | (match.eq("matched") & identity))
+            ).fillna(False),
+        )
