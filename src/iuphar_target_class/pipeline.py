@@ -41,7 +41,7 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
-from .identifier_normalization import normalize_text
+from .identifier_normalization import approved_symbol_key, normalize_text
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -474,7 +474,10 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
         *(("hgnc", value) for value in row.hgnc_ids),
-        *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
+        *(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _target_hgnc_name_values(row)
+        ),
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
         *(("gene_name", normalize_text(value)) for value in row.gene_names),
@@ -489,7 +492,10 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
     hgnc_name_keys = (
-        tuple(("hgnc_name", value) for value in _extended_hgnc_name_values(query))
+        tuple(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _extended_hgnc_name_values(query)
+        )
         if query.extended_policy
         else ()
     )

@@ -106,9 +106,14 @@ def parse_uniprot_isoform(raw_token: str) -> ParsedIdentifier:
     )
 
 
+def approved_symbol_key(value: str) -> str:
+    """HGNC_NAME search key: NFKC, HTML unescape, strip, ASCII upper."""
+    return unicodedata.normalize("NFKC", html.unescape(value)).strip().upper()
+
+
 def parse_approved_symbol(raw_token: str) -> ParsedIdentifier:
     """Parse symbol syntax only; approval and human scope require source evidence."""
-    token = unicodedata.normalize("NFKC", html.unescape(raw_token)).strip().upper()
+    token = approved_symbol_key(raw_token)
     match = re.fullmatch(r"[A-Z][A-Z0-9]*(?:[._-][A-Z0-9]+)*", token, re.ASCII)
     # Stable Ensembl IDs are not symbols, even when their syntax overlaps.
     if parse_ensembl_gene(token).valid or re.fullmatch(
@@ -120,6 +125,7 @@ def parse_approved_symbol(raw_token: str) -> ParsedIdentifier:
 
 __all__ = [
     "ParsedIdentifier",
+    "approved_symbol_key",
     "normalize_text",
     "parse_approved_symbol",
     "parse_ensembl_gene",

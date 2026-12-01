@@ -255,6 +255,12 @@ IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST = (
 IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
     "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
 )
+IUPHAR_GENE_NAME_CASEFOLD_TEST = (
+    "tests/unit/iuphar_target_class/test_gene_name_casefold.py"
+)
+IUPHAR_HGNC_NAME_CASEFOLD_TEST = (
+    "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py"
+)
 IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
@@ -948,10 +954,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/identifier_normalization.py": (
         "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
         IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
     ),
     "src/iuphar_target_class/identity_channels.py": (
         IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
@@ -961,6 +970,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/matching.py": (
         "tests/unit/iuphar_target_class/test_matching.py",
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
@@ -1010,6 +1022,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             IUPHAR_PIPELINE_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
             IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+            IUPHAR_GENE_NAME_CASEFOLD_TEST,
+            IUPHAR_HGNC_NAME_CASEFOLD_TEST,
         ),
     ),
     "src/iuphar_target_class/reference_annotations.py": (
@@ -1024,6 +1038,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/reference_catalog.py": (
         "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
         "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py",
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
     ),
     **dict.fromkeys(
         (

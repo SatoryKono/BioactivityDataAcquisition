@@ -51,5 +51,7 @@ def test_identifier_normalizer_selects_its_contract_tests():
     assert set(report["selected"]) == {
         "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
         "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
+        "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
     }
     assert report["covers_full_suite"] is False

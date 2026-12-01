@@ -73,23 +73,31 @@ def test_mixed_case_gene_name_matches_original_case_catalog() -> None:
     assert result.matched_target_id == "1"
 
 
-def test_reference_casefold_includes_ledger_and_preserves_other_namespaces() -> None:
+def test_reference_casefold_includes_ledger_and_hgnc_name_keys() -> None:
     p = Provenance("fixture", "row", "hash", "decision")
     scope = Scope("gene", "gene_name", "9606", "target")
-    other = Scope("hgnc", "name", "9606", "target")
+    hgnc = Scope("hgnc", "name", "9606", "target")
+    ensembl = Scope("ensembl", "gene_id", "9606", "target")
     entry = LedgerEntry(scope, "GENE", "1", "unresolved", p, "review")
     ref = ReferenceCatalog(
-        (IdentityEdge("1", scope, "Gene", p), IdentityEdge("2", other, "Gene", p)),
+        (
+            IdentityEdge("1", scope, "Gene", p),
+            IdentityEdge("2", hgnc, "C12orf57", p),
+            IdentityEdge("3", ensembl, "ENSG00000141510", p),
+        ),
         (),
         (),
         (),
-        (Coverage(scope, True, p), Coverage(other, True, p)),
+        (Coverage(scope, True, p), Coverage(hgnc, True, p), Coverage(ensembl, True, p)),
         (entry,),
         Limits(10, 10),
     )
     assert ref.search(scope, "gene") == ref.search(scope, "gene", indexed=False)
     assert ref.search(scope, "gene").status == "unknown"
-    assert ref.search(other, "gene").status == "no_hit"
+    assert ref.search(hgnc, "c12orf57").status == "matched"
+    assert ref.search(hgnc, "c12orf57") == ref.search(hgnc, "C12ORF57", indexed=False)
+    # Stable ID namespaces stay exact: lowercased Ensembl must not invent a hit.
+    assert ref.search(ensembl, "ensg00000141510").status == "no_hit"
 
 
 @pytest.mark.parametrize(

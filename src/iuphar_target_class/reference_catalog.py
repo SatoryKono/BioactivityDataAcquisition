@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
 
-from .identifier_normalization import normalize_text
+from .identifier_normalization import approved_symbol_key, normalize_text
 
 SearchStatus = Literal[
     "matched", "ambiguous", "no_hit", "unknown", "incompatible", "resource_limit"
@@ -29,6 +29,8 @@ class Scope:
 def _lookup_value(scope: Scope, value: str) -> str:
     if (scope.namespace, scope.field) == ("gene", "gene_name"):
         return normalize_text(value)
+    if (scope.namespace, scope.field) == ("hgnc", "name"):
+        return approved_symbol_key(value)
     return value
 
 

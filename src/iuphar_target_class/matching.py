@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from .identifier_normalization import normalize_text
+from .identifier_normalization import approved_symbol_key, normalize_text
 from .models import Diagnostic, MatchResult
 from .reference_catalog import SearchResult
 
@@ -191,6 +191,11 @@ def _target_hgnc_name_values(target: CatalogTarget) -> tuple[str, ...]:
     return _ids((*target.hgnc_names, *target.approved_hgnc_symbols))
 
 
+def _hgnc_name_keys(values: tuple[str, ...]) -> tuple[str, ...]:
+    """Search keys for HGNC_NAME: same uppercasing contract as parse_approved_symbol."""
+    return tuple(dict.fromkeys(approved_symbol_key(value) for value in values if value))
+
+
 def _gene_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -202,7 +207,7 @@ def _gene_candidates(
     # EX-006: approved_hgnc_symbols alone (fail-closed until extended_policy).
     # Extended: hgnc_names and approved_hgnc_symbols are one HGNC_NAME channel.
     if query.extended_policy and human:
-        hgnc_name_query = _extended_hgnc_name_values(query)
+        hgnc_name_query = _hgnc_name_keys(_extended_hgnc_name_values(query))
     elif human:
         hgnc_name_query = query.approved_hgnc_symbols
     else:
@@ -227,7 +232,7 @@ def _gene_candidates(
                     HGNC_NAME,
                     hgnc_name_query,
                     (
-                        _target_hgnc_name_values(target)
+                        _hgnc_name_keys(_target_hgnc_name_values(target))
                         if query.extended_policy
                         else target.approved_hgnc_symbols
                     ),
@@ -645,7 +650,9 @@ def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> b
     if method == GENE_NAME:
         return normalize_text(value) in map(normalize_text, target.gene_names)
     if method == HGNC_NAME:
-        return value in _target_hgnc_name_values(target)
+        return approved_symbol_key(value) in _hgnc_name_keys(
+            _target_hgnc_name_values(target)
+        )
     return False
 
 
