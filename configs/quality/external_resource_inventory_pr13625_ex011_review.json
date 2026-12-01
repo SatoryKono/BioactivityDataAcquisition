@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9630aa83bfa023136ed0a6b8cc47a1202d2c5cf7",
+  "source_ref": "7facf56d96cab4bab7a2c66efbc9e58e8a46298d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/application/composite/helpers/target_gene_origins.py": "EX-011 #13625: scoped UniProt gene_primary provenance helper; pure transform, no acquisition.",
+    "src/bioetl/composition/bootstrap/runtime/_composite_control_plane_builder_support.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/composition/bootstrap/runtime/composite.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/composition/factories/storage/bundle.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/composite/config_composite_decoder.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/composite/config_composite_encoder.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/composite/config_composite_protocols.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/composite/config_models.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/contracts/gold/__init__.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/contracts/gold/composite.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/domain/contracts/gold/composite_bioassay.py": "EX-011 #13625: collapse pandera.typing import to pa.typing.Series for S8 ratchet; no acquisition change.",
+    "src/bioetl/domain/contracts/gold/composite_target_v120.py": "EX-011 #13625: opt-in Composite Target Gold 1.2 schema; pandera import collapsed to pa.typing aliases; no acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "EX-011 #13625: ExactScopeReference-checked V33 projection helper; no new external acquisition.",
+    "src/bioetl/infrastructure/config/_composite_gold_schema_registry.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/infrastructure/config/composite_config_api.py": "EX-011 #13625: version-aware resolve_composite_gold_schema for target contracts; existing config_path.open acquisition retained after line shift.",
+    "src/bioetl/infrastructure/config/contract_identity_resolution.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
+    "src/bioetl/infrastructure/config/contract_registry_loader.py": "EX-011 #13625: select_contract_registry_identity for inactive prepared descriptors; existing YAML/read_text/ThreadPoolExecutor acquisitions retained.",
+    "src/bioetl/infrastructure/config/dq_contract_config_loader.py": "EX-011 #13625: optional contract_version for prepared inactive DQ descriptors; existing open() acquisition retained after line shift.",
+    "src/bioetl/infrastructure/schemas/composite_config.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/config/composite_config_api.py": {
+      "70": 84,
+      "90": 104,
+      "71": 85,
+      "89": 103,
+      "80": 94
+    },
+    "src/bioetl/infrastructure/config/contract_registry_loader.py": {
+      "123": 125,
+      "154": 156,
+      "77": 78,
+      "64": 65,
+      "71": 72,
+      "62": 63,
+      "76": 77
+    },
+    "src/bioetl/infrastructure/config/dq_contract_config_loader.py": {
+      "312": 352,
+      "151": 152,
+      "326": 367,
+      "144": 145,
+      "145": 146
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
