@@ -927,15 +927,9 @@ def _extended_query_fields(
             row.gene_names,
         )
     return (
-        # Prefer raw field tokens so catalog lookups keep source casing; typed
-        # approved_hgnc_symbols remain available when the raw field is empty.
-        _extended_tokens(row, "hgnc_name") or row.approved_hgnc_symbols,
-        row.ensembl_gene_ids
-        or _extended_tokens(row, "ensembl_gene")
-        or _extended_tokens(row, "ensembl_gene_id"),
-        row.entrez_gene_ids
-        or _extended_tokens(row, "entrez_gene")
-        or _extended_tokens(row, "entrez_gene_id"),
+        row.approved_hgnc_symbols,
+        row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
+        row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
         row.gene_names,
     )
 

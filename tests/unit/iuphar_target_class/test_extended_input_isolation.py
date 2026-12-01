@@ -96,6 +96,27 @@ def test_gene_name_html_pipe_remains_one_search_token() -> None:
     assert result.result.matched_target_id == "1"
 
 
+@pytest.mark.parametrize(
+    ("field", "invalid"),
+    [("ensembl_gene", "ENST00000000001"), ("entrez_gene", "HGNC:123")],
+)
+def test_invalid_extended_token_does_not_block_direct_identity(
+    field: str, invalid: str
+) -> None:
+    row = classify_batch(
+        (
+            RawTargetRow(
+                "row", {"organism": "9606", "target_id": "1", field: invalid}, "protein"
+            ),
+        ),
+        snapshot=_snapshot(),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    assert row.result.matched_target_id == "1"
+    assert any(d.code == "invalid_identity_token" for d in row.validated.diagnostics)
+
+
 @pytest.mark.parametrize("marker", ["-", "NA", "null", "N/A", "#n/a"])
 @pytest.mark.parametrize("with_channels", [False, True])
 def test_missing_gene_name_does_not_block_direct_identity(
