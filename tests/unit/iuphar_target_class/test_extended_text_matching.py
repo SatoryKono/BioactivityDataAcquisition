@@ -100,6 +100,31 @@ def test_extended_gene_id_conflict_is_not_hidden_by_explicit_target():
     assert result.matched_target_id is None
 
 
+def test_stable_conflict_survives_unavailable_text_search():
+    catalog = (
+        CatalogTarget("1", ("P11111",), None, None, "9606", (), ()),
+        CatalogTarget("2", ("P22222",), None, None, "9606", (), ()),
+    )
+    query = MatchQuery(
+        "1",
+        ("P22222",),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        gene_names=("unavailable",),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=False)
+    assert result.match_status == "identity_conflict"
+    assert result.matched_target_id is None
+    agreeing = resolve_match(
+        replace(query, uniprot_ids=("P11111",)), catalog, snapshot_complete=False
+    )
+    assert agreeing.match_status == "source_unavailable"
+
+
 def test_legacy_hgnc_names_fail_closed_even_with_explicit_target():
     target = CatalogTarget("1", (), None, None, "9606", (), ())
     query = MatchQuery("1", (), None, None, "9606", None, (), hgnc_names=("OTHER",))

@@ -530,12 +530,21 @@ def _extended_decide(
         (HGNC_NAME, hgnc_names),
         (GENE_NAME, query.gene_names),
     )
+    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
+    # Contradictory stable evidence is decisive even if an unrelated text
+    # lookup is incomplete. A positive decision still requires the checks below.
+    if (
+        not query.ensembl_gene_ids
+        and not query.entrez_gene_ids
+        and strong_result is not None
+        and strong_result.match_status == "identity_conflict"
+    ):
+        return strong_result
     if not _extended_references_available(query, catalog, supplied):
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
 
-    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
         return strong_result
     text_result = _extended_text_decision(candidates, everyone, methods)
