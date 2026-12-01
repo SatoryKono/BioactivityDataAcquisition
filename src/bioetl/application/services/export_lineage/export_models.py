@@ -24,7 +24,7 @@ class _ExportSchema(Protocol):
 
 
 @runtime_checkable
-class SelectableTable(Protocol):
+class _SelectableTable(Protocol):
     """Minimal table surface needed by export redaction helpers."""
 
     @property
@@ -33,7 +33,7 @@ class SelectableTable(Protocol):
     @property
     def num_rows(self) -> int: ...
 
-    def select(self, columns: list[str]) -> SelectableTable: ...
+    def select(self, columns: list[str]) -> _SelectableTable: ...
 
 
 @dataclass(frozen=True, slots=True)

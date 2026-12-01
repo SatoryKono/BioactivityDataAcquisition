@@ -14,7 +14,7 @@ from bioetl.application.services.export_lineage.export_manifests import (
 from bioetl.application.services.export_lineage.export_models import (
     ExportOptions,
     ExportResult,
-    SelectableTable,
+    _SelectableTable,
 )
 
 if TYPE_CHECKING:
@@ -71,7 +71,7 @@ async def export_existing_table(
             columns=options.columns,
             limit=options.limit,
         )
-    if not isinstance(table_payload, SelectableTable):
+    if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
     if options.table_version is not None:
         metadata = getattr(table_payload.schema, "metadata", None) or {}
@@ -141,7 +141,7 @@ async def export_existing_table(
 def write_export_manifests_if_enabled(
     *,
     writer: ExportWriterPort,
-    table: SelectableTable,
+    table: _SelectableTable,
     table_name: str,
     layer: str,
     options: ExportOptions,
@@ -276,9 +276,9 @@ def get_layer_base_path(*, layer: str, silver_path: Path, gold_path: Path) -> Pa
 
 def apply_redaction_policy(
     *,
-    table: SelectableTable,
+    table: _SelectableTable,
     options: ExportOptions,
-) -> tuple[SelectableTable, tuple[str, ...]]:
+) -> tuple[_SelectableTable, tuple[str, ...]]:
     """Apply deterministic role-sensitive column redaction."""
     column_names = tuple(field.name for field in table.schema)
     sensitive_columns = _sensitive_export_columns(column_names)
