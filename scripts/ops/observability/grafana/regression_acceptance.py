@@ -10,21 +10,42 @@ import hashlib
 import json
 import math
 import re
+from functools import lru_cache
 from pathlib import Path
 from statistics import median
 from typing import Any
 
-UIDS = frozenset(
-    {
-        "bioetl-control-plane-v1",
-        "bioetl-overview-v2",
-        "bioetl-runtime",
-        "bioetl-provider-health-v2",
-        "bioetl-dq-v2",
-        "bioetl-incident-v1",
-        "bioetl-run-explorer-v1",
-    }
+import yaml
+
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+PROTOCOL_PATH = (
+    _REPO_ROOT / "docs/03-guides/dashboards/contracts/operator-task-protocol.json"
 )
+BUDGETS_PATH = (
+    _REPO_ROOT / "docs/03-guides/dashboards/contracts/performance-budgets.yaml"
+)
+DASHBOARDS_DIR = _REPO_ROOT / "grafana" / "dashboards"
+RETIRED_UIDS = frozenset({"bioetl-runtime", "bioetl-provider-health-v2"})
+
+
+def _load_primary_uids(path: Path = BUDGETS_PATH) -> frozenset[str]:
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("performance-budgets.yaml must be a mapping")
+    uids = payload.get("primary_uids")
+    if not isinstance(uids, list) or not uids:
+        raise ValueError("performance-budgets.yaml primary_uids required")
+    cleaned = [str(uid).strip() for uid in uids if str(uid).strip()]
+    if len(cleaned) != len(set(cleaned)):
+        raise ValueError("performance-budgets.yaml primary_uids has duplicates")
+    retired = payload.get("retired_uids") or []
+    overlap = set(cleaned) & {str(uid).strip() for uid in retired}
+    if overlap:
+        raise ValueError(f"primary_uids overlap retired_uids: {sorted(overlap)}")
+    return frozenset(cleaned)
+
+
+UIDS = _load_primary_uids()
 MEASUREMENT_GATES = (
     "provenance",
     "layout",
@@ -54,6 +75,158 @@ FINDINGS = frozenset(
         for i in range(1, n + 1)
     ]
 )
+
+
+@lru_cache(maxsize=4)
+def load_operator_task_protocol(path: str | None = None) -> dict[str, Any]:
+    """Load the hashed operator-task protocol (default: repo contract)."""
+    protocol_path = Path(path) if path else PROTOCOL_PATH
+    payload = json.loads(protocol_path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("operator-task-protocol must be an object")
+    validate_operator_task_protocol(payload)
+    return payload
+
+
+def protocol_task_ids(protocol: dict[str, Any] | None = None) -> frozenset[str]:
+    source = protocol if protocol is not None else load_operator_task_protocol()
+    return frozenset(str(task["task_id"]) for task in source["tasks"])
+
+
+def navigation_task_ids(protocol: dict[str, Any] | None = None) -> frozenset[str]:
+    source = protocol if protocol is not None else load_operator_task_protocol()
+    return frozenset(
+        str(task["task_id"])
+        for task in source["tasks"]
+        if task.get("navigation_scenario") is True
+    )
+
+
+def validate_operator_task_protocol(protocol: dict[str, Any]) -> None:
+    """Fail closed on duplicate IDs, retired UIDs, and invalid N/A replacements."""
+    if protocol.get("task_count") != 21:
+        raise ValueError("operator-task-protocol task_count must be 21")
+    tasks = protocol.get("tasks")
+    if not isinstance(tasks, list) or len(tasks) != 21:
+        raise ValueError("operator-task-protocol must contain exactly 21 tasks")
+    seen: set[str] = set()
+    for task in tasks:
+        if not isinstance(task, dict):
+            raise ValueError("operator task must be an object")
+        task_id = task.get("task_id")
+        uid = task.get("dashboard_uid")
+        if not isinstance(task_id, str) or not task_id:
+            raise ValueError("operator task missing task_id")
+        if task_id in seen:
+            raise ValueError(f"duplicate operator task_id: {task_id}")
+        seen.add(task_id)
+        if not isinstance(uid, str) or not uid:
+            raise ValueError(f"{task_id}: missing dashboard_uid")
+        if uid in RETIRED_UIDS:
+            raise ValueError(f"{task_id}: references retired UID {uid}")
+        if uid not in UIDS:
+            raise ValueError(f"{task_id}: dashboard_uid {uid} outside portfolio")
+        band = (task.get("target_first_correct_seconds") or {}).get("desired_band")
+        if band != [5, 10]:
+            raise ValueError(f"{task_id}: desired_band must remain [5, 10]")
+        maximum = (task.get("target_first_correct_seconds") or {}).get("maximum")
+        if maximum != 10:
+            raise ValueError(f"{task_id}: maximum first-correct seconds must be 10")
+        panels = task.get("target_panels")
+        if not isinstance(panels, list) or not panels:
+            raise ValueError(f"{task_id}: target_panels required")
+        active_ids = {
+            int(row["panel_id"])
+            for row in panels
+            if isinstance(row, dict)
+            and row.get("status") != "not_applicable"
+            and isinstance(row.get("panel_id"), int)
+        }
+        for row in panels:
+            if not isinstance(row, dict) or not isinstance(row.get("panel_id"), int):
+                raise ValueError(f"{task_id}: target panel requires integer panel_id")
+            status = row.get("status")
+            if status is None:
+                continue
+            if status != "not_applicable":
+                raise ValueError(f"{task_id}: unknown target panel status {status!r}")
+            replacement = row.get("replacement_panel_id")
+            if not isinstance(replacement, int):
+                raise ValueError(
+                    f"{task_id}: not_applicable requires replacement_panel_id"
+                )
+            if replacement not in active_ids:
+                raise ValueError(
+                    f"{task_id}: replacement_panel_id {replacement} must be an "
+                    "active target panel on the same task/UID"
+                )
+
+
+def _iter_dashboard_panels(panels: list[Any] | None) -> dict[int, str]:
+    found: dict[int, str] = {}
+
+    def walk(items: list[Any] | None) -> None:
+        for panel in items or []:
+            if not isinstance(panel, dict):
+                continue
+            panel_id = panel.get("id")
+            if isinstance(panel_id, int):
+                found[panel_id] = str(panel.get("title") or "")
+            nested = panel.get("panels")
+            if isinstance(nested, list):
+                walk(nested)
+
+    walk(panels)
+    return found
+
+
+def scan_operator_task_panel_drift(
+    protocol: dict[str, Any] | None = None,
+    *,
+    dashboards_dir: Path = DASHBOARDS_DIR,
+) -> dict[str, list[str]]:
+    """Compare protocol target panels to shipped dashboard JSON titles/ids."""
+    source = protocol if protocol is not None else load_operator_task_protocol()
+    validate_operator_task_protocol(source)
+    missing: list[str] = []
+    title_drift: list[str] = []
+    by_uid: dict[str, dict[int, str]] = {}
+    for uid in sorted(UIDS):
+        path = dashboards_dir / f"{uid}.json"
+        if not path.is_file():
+            missing.append(f"{uid}: dashboard JSON absent")
+            by_uid[uid] = {}
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        by_uid[uid] = _iter_dashboard_panels(payload.get("panels"))
+
+    for task in source["tasks"]:
+        task_id = str(task["task_id"])
+        uid = str(task["dashboard_uid"])
+        shipped = by_uid.get(uid, {})
+        for row in task["target_panels"]:
+            panel_id = int(row["panel_id"])
+            expected_title = str(row.get("title") or "")
+            if row.get("status") == "not_applicable":
+                replacement = int(row["replacement_panel_id"])
+                if replacement not in shipped:
+                    missing.append(
+                        f"{task_id}: replacement panel {replacement} missing on {uid}"
+                    )
+                continue
+            if panel_id not in shipped:
+                missing.append(f"{task_id}: panel {panel_id} missing on {uid}")
+                continue
+            actual_title = shipped[panel_id]
+            if expected_title != actual_title:
+                title_drift.append(
+                    f"{task_id}: panel {panel_id} title {expected_title!r} != "
+                    f"shipped {actual_title!r}"
+                )
+    return {
+        "missing": missing,
+        "title_drift": title_drift,
+    }
 
 
 def _read(root: Path, descriptor: dict[str, Any]) -> dict[str, Any]:
@@ -103,7 +276,7 @@ def _bound(payload: dict[str, Any], contract: dict[str, Any]) -> None:
         if payload.get(key) != contract[key]:
             raise ValueError(f"mismatched {key}")
     if set(payload.get("dashboard_uids", [])) != UIDS:
-        raise ValueError("incomplete seven-dashboard scope")
+        raise ValueError("incomplete portfolio dashboard scope")
 
 
 def _measurements(payload: dict[str, Any], inventory: dict[str, Any]) -> dict[str, Any]:
@@ -239,8 +412,11 @@ def _completed_human_attempt(row: dict[str, Any]) -> bool:
     )
 
 
-def _completed_ai_attempt(row: dict[str, Any]) -> bool:
+def _completed_ai_attempt(
+    row: dict[str, Any], *, navigation_ids: frozenset[str]
+) -> bool:
     elapsed = row.get("elapsed_seconds")
+    requires_navigation = row.get("task_id") in navigation_ids
     return bool(
         row.get("participant_type") == "AI_AGENT"
         and _attempt_evidence_complete(row)
@@ -248,7 +424,7 @@ def _completed_ai_attempt(row: dict[str, Any]) -> bool:
         and _number(elapsed)
         and elapsed >= 0
         and (
-            not row["task_id"].endswith(":Q3")
+            not requires_navigation
             or (
                 row.get("destination_verified") is True
                 and row.get("return_verified") is True
@@ -260,7 +436,9 @@ def _completed_ai_attempt(row: dict[str, Any]) -> bool:
 def _operator(
     payload: dict[str, Any], acceptance_mode: str = "HUMAN_USABILITY"
 ) -> dict[str, Any]:
-    expected = {f"{uid}:Q{q}" for uid in UIDS for q in (1, 2, 3)}
+    protocol = load_operator_task_protocol()
+    expected = protocol_task_ids(protocol)
+    navigation_ids = navigation_task_ids(protocol)
     observations = payload.get("observations", [])
     completed: set[str] = set()
     first_keys = [
@@ -281,9 +459,12 @@ def _operator(
         for r in observations
     ):
         raise ValueError("AI-only receipts cannot claim human measurements")
-    completed_attempt = _completed_ai_attempt if ai_only else _completed_human_attempt
     for row in observations:
-        if completed_attempt(row):
+        if ai_only:
+            ok = _completed_ai_attempt(row, navigation_ids=navigation_ids)
+        else:
+            ok = _completed_human_attempt(row)
+        if ok:
             completed.add(row["task_id"])
     approved = bool(
         payload.get("page_goals_approved_by") and payload.get("primary_role")

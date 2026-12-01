@@ -77,7 +77,7 @@ def bundle(tmp_path):
         "primary_role": "operator",
         "observations": [
             {
-                "task_id": f"{uid}:Q{q}",
+                "task_id": task_id,
                 "participant_type": "HUMAN",
                 "participant_id": "P1",
                 "attempt_kind": "first",
@@ -94,8 +94,7 @@ def bundle(tmp_path):
                 "path": ["start", "target"],
                 "evidence": evidence,
             }
-            for uid in subject.UIDS
-            for q in (1, 2, 3)
+            for task_id in sorted(subject.protocol_task_ids())
         ],
     }
 
@@ -181,10 +180,11 @@ def test_explicit_ai_scope_passes_without_claiming_human_usability(ai_bundle):
     ],
 )
 def test_incomplete_ai_task_blocks_release(ai_bundle, field, value):
+    navigation_ids = subject.navigation_task_ids()
     row = next(
         r
         for r in ai_bundle[2]["operator"]["observations"]
-        if r["task_id"].endswith(":Q3")
+        if r["task_id"] in navigation_ids
     )
     row[field] = value
     report = subject.evaluate(ai_bundle[3]())
@@ -352,3 +352,41 @@ def test_explained_empty_scope_is_na_not_percentage():
     assert result["percentage"] is None
     with pytest.raises(ValueError):
         subject._measurements({"measurements": []}, {"checks": []})
+
+
+def test_operator_protocol_has_twenty_one_unique_portfolio_tasks():
+    protocol = subject.load_operator_task_protocol()
+    ids = subject.protocol_task_ids(protocol)
+    assert len(ids) == 21
+    assert protocol["task_count"] == 21
+    assert subject.RETIRED_UIDS.isdisjoint(
+        {task["dashboard_uid"] for task in protocol["tasks"]}
+    )
+    assert {task["dashboard_uid"] for task in protocol["tasks"]} <= subject.UIDS
+    assert subject.UIDS == frozenset(
+        {
+            "bioetl-control-plane-v1",
+            "bioetl-overview-v2",
+            "bioetl-dq-v2",
+            "bioetl-incident-v1",
+            "bioetl-run-explorer-v1",
+        }
+    )
+
+
+def test_operator_task_panel_drift_scan_is_clean():
+    report = subject.scan_operator_task_panel_drift()
+    assert report["missing"] == []
+    assert report["title_drift"] == []
+
+
+def test_navigation_scenarios_use_explicit_flag_not_q3_suffix():
+    protocol = subject.load_operator_task_protocol()
+    flagged = subject.navigation_task_ids(protocol)
+    assert flagged
+    assert all(
+        task["navigation_scenario"] is True
+        for task in protocol["tasks"]
+        if task["task_id"] in flagged
+    )
+    assert any(not task_id.endswith(":Q3") for task_id in flagged)
