@@ -77,7 +77,9 @@ def write_isolated_candidate_bundle(
     return sha256(payload)
 
 
-def _decode_payload(document: dict) -> tuple[bytes, bytes, dict[str, bytes]]:
+def _decode_payload(
+    document: dict[str, object],
+) -> tuple[bytes, bytes, dict[str, bytes]]:
     try:
         profile_value = document["profile"]
         snapshot_value = document["snapshot"]
@@ -88,6 +90,11 @@ def _decode_payload(document: dict) -> tuple[bytes, bytes, dict[str, bytes]]:
         encoded_sources = document["sources"]
         if not isinstance(encoded_sources, dict):
             raise ValueError("invalid bundle sources")
+        if any(
+            not isinstance(name, str) or not isinstance(raw, str)
+            for name, raw in encoded_sources.items()
+        ):
+            raise ValueError("invalid bundle source encoding")
         sources = {
             name: base64.b64decode(raw, validate=True)
             for name, raw in encoded_sources.items()
@@ -97,7 +104,9 @@ def _decode_payload(document: dict) -> tuple[bytes, bytes, dict[str, bytes]]:
     return profile_raw, snapshot, sources
 
 
-def _validate_source_digests(sources: dict, source_metadata: dict) -> None:
+def _validate_source_digests(
+    sources: dict[str, bytes], source_metadata: dict[str, object]
+) -> None:
     if (
         set(sources) != {_EXTENDED_FAMILY_CSV, _EXTENDED_TARGET_CSV}
         or set(sources) != set(source_metadata)
