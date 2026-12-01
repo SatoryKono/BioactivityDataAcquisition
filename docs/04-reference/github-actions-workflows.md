@@ -29,7 +29,7 @@ CodeQL analysis on `main` is no more than seven days old.
 
 ## Purpose
 
-This page is the canonical published inventory of the **62** live GitHub Actions
+This page is the canonical published inventory of the **63** live GitHub Actions
 workflow files tracked under `.github/workflows/` on the default branch.
 The count is derived from those tracked `*.yml` files; it is not a separately
 maintained target and it is **not** equal to the GitHub Actions API
@@ -39,7 +39,7 @@ Live GET `2026-09-17`: API `total_count` is **79**.
 
 | Bucket | Count | Meaning |
 | --- | --- | --- |
-| Tracked `.github/workflows/*.yml` | 61 | Canonical inventory on `main`; this page |
+| Tracked `.github/workflows/*.yml` | 63 | Canonical inventory on `main`; this page |
 | GitHub-hosted `dynamic/**` | 10 | Dependabot, CodeQL default, agent reviewers; not PR gates |
 | GitHub-only orphan temp/codex IDs | 16 | Files left `main`; `disabled_manually` after #10265 |
 | GitHub-only residual deleted files | 3 | Former tracked workflows; `disabled_manually`; not gates |
@@ -104,6 +104,7 @@ retired; a current schedule owner and automatic execution are not established
 | `port-contracts.yml` | `Port Contract Tests` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Port-protocol and hypothesis contract tests |
 | `provider-contract-drift.yml` | `Provider Contract Drift` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Provider contract replay/drift gate |
 | `router-v7-bridge.yml` | `Router 7 bridge candidate` | `workflow_dispatch` | `active` | `active` | Path-filtered migration candidate tests, browser build, and dependency audit; host acceptance remains separate |
+| `rf002-toolkit-pilot.yml` | `RF-002 toolkit consumer` | `pull_request` | `active` | `active` | Builds the pinned toolkit wheel and tests BioETL facades on Ubuntu and Windows when consumer paths change |
 | `root-hygiene.yml` | `Root Hygiene` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Root-surface cleanliness and governance checks |
 | `schema-governance.yml` | `Schema Governance` | `workflow_call` | `active` | `active` | Generated artifacts, schema parity, schema drift |
 | `codeql.yml` | `CodeQL` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Advanced Python CodeQL SAST; default setup off. Monday Nightly still calls it; dispatch scans the selected ref without waiting for Monday |
