@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SatoryKono/engineering
-          ref: c899398624f00b3bcd144f684388e1e8974a0d0b
+          ref: 2d5fcbe477a6621b83039cc5b9d3f91232ea6379
           path: rf002-source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -50,7 +50,7 @@ jobs:
 
           repo = Path(os.environ["GITHUB_WORKSPACE"])
           work = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"]))
-          source = repo / "rf002-source/engineering/toolkit"
+          source = repo / "rf002-source/src/toolkit"
           requirements = repo / ".github/tooling/rf002"
           def install(python, *args):
               subprocess.run([str(python), "-I", "-m", "pip", "install", "--only-binary=:all:", *args], check=True)
