@@ -164,6 +164,26 @@ def _as_float(value: object, field: str) -> float:
     raise ValueError(f"normalized Silver field {field} must be a float")
 
 
+def _reject_classifier_owned_scalars(typed: Mapping[str, object]) -> None:
+    banned = (
+        "iuphar_family_id",
+        "iuphar_family_name",
+        "iuphar_type_name",
+        "iuphar_type_index",
+        "iuphar_class",
+        "effective_class",
+    )
+    if any(name in typed for name in banned):
+        raise ValueError("normalized V30 input cannot reuse classification outputs")
+
+
+def _extended_canonical_fields(
+    fields: Mapping[str, str | None], typed: Mapping[str, object]
+) -> dict[str, str]:
+    _reject_classifier_owned_scalars(typed)
+    return {name: fields.get(name) or "" for name in _EXTENDED_IDENTITY_COLUMNS}
+
+
 def _canonical_row(
     row: Mapping[str, object], request: CohortExportRequest
 ) -> dict[str, str]:
@@ -177,8 +197,7 @@ def _canonical_row(
     direct_column = request.direct_iuphar_id_column
     if direct_column is not None:
         data["iuphar_target_id"] = _direct_identity(typed, direct_column)
-    taxon = str(data["taxonomy_id"])
-    fields = project_target_fields(data, taxon)
+    fields = project_target_fields(data, str(data["taxonomy_id"]))
     columns = _CANONICAL_COLUMNS[request.canonical_format_version]
     projected = {
         "input_row_id": "chembl.target:" + str(typed["target_id"]),
@@ -186,23 +205,9 @@ def _canonical_row(
         **{name: fields[name] or "" for name in _COLUMNS[2:]},
     }
     if request.canonical_format_version != CANONICAL_FORMAT_V1:
-        for name in _EXTENDED_IDENTITY_COLUMNS:
-            projected[name] = fields.get(name) or ""
-        # Extended export never reuses classifier-owned family/type scalars.
-        for banned in (
-            "iuphar_family_id",
-            "iuphar_family_name",
-            "iuphar_type_name",
-            "iuphar_type_index",
-            "iuphar_class",
-            "effective_class",
-        ):
-            if banned in typed:
-                raise ValueError(
-                    "normalized V30 input cannot reuse classification outputs"
-                )
-    missing = [name for name in columns if name not in projected]
-    if missing:
+        projected.update(_extended_canonical_fields(fields, typed))
+    if any(name not in projected for name in columns):
+        missing = [name for name in columns if name not in projected]
         raise ValueError(f"canonical projection missing columns: {missing}")
     return {name: projected[name] for name in columns}
 
