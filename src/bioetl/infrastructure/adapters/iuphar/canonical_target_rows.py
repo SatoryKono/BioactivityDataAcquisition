@@ -8,15 +8,9 @@ from collections.abc import Mapping, Sequence
 
 import pyarrow as pa
 
-from bioetl.infrastructure.config.target_classification_profile import (
-    target_classification_fields_for_version,
-)
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
-from iuphar_target_class.identity_channels import (
-    CLASSIFIER_OWNED_INPUT_FIELDS,
-    _classifier_owned_field,
-)
+from iuphar_target_class.identity_channels import _classifier_owned_field
 from iuphar_target_class.stage0.io import (
     canonical_csv_bytes,
     canonical_json_bytes,
@@ -25,27 +19,21 @@ from iuphar_target_class.stage0.io import (
 
 from .cohort_contract import (
     _CANONICAL_COLUMNS,
+    _CLASSIFIER_OWNED,
     _EXTENDED_IDENTITY_COLUMNS,
-    _REQUIRED,
-    _RESERVED,
     CANONICAL_FORMAT_V1,
     KERNEL_EXTENDED_V1,
     CohortConversionError,
     CohortExportRequest,
+    _direct_identity,
     _validate_request,
+    _validate_source_row,
     columns_for_input_contract,
 )
 
 _TRUE_TOKENS = frozenset({"true", "1", "yes"})
 _FALSE_TOKENS = frozenset({"false", "0", "no"})
 _SCHEMA_FIELDS = {field.name: field.type for field in CHEMBL_TARGET_SCHEMA}
-_LEGACY_CLASSIFIER_OWNED = frozenset(target_classification_fields_for_version("3.1.0"))
-_CLASSIFIER_OWNED = frozenset(
-    {
-        *target_classification_fields_for_version("3.3.0"),
-        *CLASSIFIER_OWNED_INPUT_FIELDS,
-    }
-)
 
 
 def render_canonical_target_rows(
@@ -242,39 +230,3 @@ def _canonical_row(
         missing = [name for name in columns if name not in projected]
         raise ValueError(f"canonical projection missing columns: {missing}")
     return {name: projected[name] for name in columns}
-
-
-def _validate_source_row(
-    row: Mapping[str, object], input_contract_version: str
-) -> None:
-    if not _REQUIRED.issubset(row) or _RESERVED.intersection(row):
-        raise ValueError(
-            "normalized target schema missing fields or reserved importer fields supplied"
-        )
-    owned = (
-        _CLASSIFIER_OWNED
-        if input_contract_version == KERNEL_EXTENDED_V1
-        else _LEGACY_CLASSIFIER_OWNED
-    )
-    if any(key in row for key in owned):
-        raise ValueError("normalized input cannot reuse classification outputs")
-    if row["target_type"] != "SINGLE PROTEIN":
-        raise ValueError("normalized cohort requires explicit SINGLE PROTEIN rows")
-    if re.fullmatch(r"CHEMBL\d+", str(row["target_id"]), flags=re.ASCII) is None:
-        raise ValueError("normalized cohort requires a valid ChEMBL target identity")
-    if (
-        type(row["taxonomy_id"]) is bool
-        or re.fullmatch(r"[1-9]\d*", str(row["taxonomy_id"]), flags=re.ASCII) is None
-    ):
-        raise ValueError("normalized cohort requires confirmed canonical TaxID values")
-
-
-def _direct_identity(row: Mapping[str, object], column: str) -> str | None:
-    if column not in row:
-        raise ValueError("declared direct IUPHAR identity column is absent")
-    value = row[column]
-    if value in (None, ""):
-        return None
-    if re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII) is None:
-        raise ValueError("direct IUPHAR identity must be explicit positive ASCII text")
-    return str(value)

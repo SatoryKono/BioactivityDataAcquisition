@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal
+
+from bioetl.infrastructure.config.target_classification_profile import (
+    target_classification_fields_for_version,
+)
+from iuphar_target_class.identity_channels import CLASSIFIER_OWNED_INPUT_FIELDS
 
 NORMALIZED_TARGET_SCHEMA = "chembl.target.normalized_silver.v1"
 CSV_SOURCE_FORMAT = "chembl_target_silver_csv_v1"
@@ -38,6 +44,13 @@ _REQUIRED = frozenset(
         "pref_name",
         "organism",
         "component_accessions",
+    }
+)
+_LEGACY_CLASSIFIER_OWNED = frozenset(target_classification_fields_for_version("3.1.0"))
+_CLASSIFIER_OWNED = frozenset(
+    {
+        *target_classification_fields_for_version("3.3.0"),
+        *CLASSIFIER_OWNED_INPUT_FIELDS,
     }
 )
 _COLUMNS_V1 = (
@@ -132,6 +145,42 @@ def columns_for_input_contract(version: str) -> tuple[str, ...]:
     if version == KERNEL_EXTENDED_V1:
         return _EXTENDED_COLUMNS
     raise ValueError("unsupported canonical input contract version")
+
+
+def _validate_source_row(
+    row: Mapping[str, object], input_contract_version: str
+) -> None:
+    if not _REQUIRED.issubset(row) or _RESERVED.intersection(row):
+        raise ValueError(
+            "normalized target schema missing fields or reserved importer fields supplied"
+        )
+    owned = (
+        _CLASSIFIER_OWNED
+        if input_contract_version == KERNEL_EXTENDED_V1
+        else _LEGACY_CLASSIFIER_OWNED
+    )
+    if any(key in row for key in owned):
+        raise ValueError("normalized input cannot reuse classification outputs")
+    if row["target_type"] != "SINGLE PROTEIN":
+        raise ValueError("normalized cohort requires explicit SINGLE PROTEIN rows")
+    if re.fullmatch(r"CHEMBL\d+", str(row["target_id"]), flags=re.ASCII) is None:
+        raise ValueError("normalized cohort requires a valid ChEMBL target identity")
+    if (
+        type(row["taxonomy_id"]) is bool
+        or re.fullmatch(r"[1-9]\d*", str(row["taxonomy_id"]), flags=re.ASCII) is None
+    ):
+        raise ValueError("normalized cohort requires confirmed canonical TaxID values")
+
+
+def _direct_identity(row: Mapping[str, object], column: str) -> str | None:
+    if column not in row:
+        raise ValueError("declared direct IUPHAR identity column is absent")
+    value = row[column]
+    if value in (None, ""):
+        return None
+    if re.fullmatch(r"[1-9]\d*", str(value), flags=re.ASCII) is None:
+        raise ValueError("direct IUPHAR identity must be explicit positive ASCII text")
+    return str(value)
 
 
 def _validate_request(request: CohortExportRequest) -> None:
