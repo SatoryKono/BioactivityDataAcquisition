@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import shlex
@@ -666,14 +667,14 @@ def verify_bundle(
 ) -> VerificationResult:
     """Verify integrity, freshness, completeness, authorization, and outcome."""
     if os.environ.get("BIOETL_RF003_EVIDENCE") == "1":
-        from research_devkit.evidence.verify import EvidenceVerifier
+        verifier_module = importlib.import_module("research_devkit.evidence.verify")
 
         def authorize(command: str, argv: object) -> bool:
             if command.startswith("python -m scripts.engineering.dev"):
                 return _canonical_full_suite_command(command, argv)
             return True
 
-        result = EvidenceVerifier(discover_context, authorize).verify_bundle(
+        result = verifier_module.EvidenceVerifier(discover_context, authorize).verify_bundle(
             bundle=bundle,
             repo_root=repo_root,
             policy=policy,
