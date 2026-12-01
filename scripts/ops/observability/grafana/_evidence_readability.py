@@ -848,27 +848,39 @@ def _overview_share_envelope(summary: dict, source: dict) -> list[str]:
     return ["run_execution", "run_verdict", "saved_trust", "run_reason_brief"]
 
 
-def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
-    for transform in panel["transformations"]:
-        if transform["id"] == "filterFieldsByName":
-            transform["options"]["include"]["names"] = fields
-        elif transform["id"] == "organize":
-            transform["options"]["indexByName"] = {
-                name: index for index, name in enumerate(fields)
-            }
-            rename = transform["options"].setdefault("renameByName", {})
-            # Keep renameByName aligned with indexByName (phase-4 dead-rename gate).
-            for stale in list(rename):
-                if stale not in fields:
-                    rename.pop(stale, None)
-            if "reason_display" in fields:
-                rename["reason_display"] = "Reason"
-            if "run_reason_brief" in fields:
-                rename["run_reason_brief"] = "Reason"
-            if "domain_reason_brief" in fields:
-                rename["domain_reason_brief"] = "Reason"
-            if "saved_trust" in fields:
-                rename["saved_trust"] = "Trust"
+_REASON_FIELD_RENAMES = {
+    "reason_display": "Reason",
+    "run_reason_brief": "Reason",
+    "domain_reason_brief": "Reason",
+    "saved_trust": "Trust",
+}
+_REASON_DESCRIPTION = (
+    " Reason explains the saved assessment; missing archive evidence remains "
+    "INCOMPLETE. Evidence completeness remains available in the saved report."
+)
+
+
+def _drop_stale_renames(
+    rename: dict, keep: set[str] | list[str] | tuple[str, ...]
+) -> None:
+    keep_set = set(keep)
+    for stale in [key for key in rename if key not in keep_set]:
+        rename.pop(stale, None)
+
+
+def _sync_reason_organize(transform: dict, fields: list[str]) -> None:
+    transform["options"]["indexByName"] = {
+        name: index for index, name in enumerate(fields)
+    }
+    rename = transform["options"].setdefault("renameByName", {})
+    # Keep renameByName aligned with indexByName (phase-4 dead-rename gate).
+    _drop_stale_renames(rename, fields)
+    for field, title in _REASON_FIELD_RENAMES.items():
+        if field in fields:
+            rename[field] = title
+
+
+def _stamp_reason_field_overrides(panel: dict) -> None:
     # GD-27: Overview status/domains are narrow — wrapping blows past
     # first-window height. DQ status is full-width and can wrap with h>=6.
     wrap_reason = panel.get("id") not in {9603, 9002}
@@ -888,14 +900,21 @@ def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
         "mappings",
         [{"type": "value", "options": _REASON_MAPPINGS}],
     )
-    panel["description"] += (
-        (
-            " Reason explains the saved assessment; missing archive evidence remains "
-            "INCOMPLETE. Evidence completeness remains available in the saved report."
-        )
-        if "Reason explains the saved assessment" not in panel["description"]
-        else ""
-    )
+
+
+def _append_reason_description(panel: dict) -> None:
+    if "Reason explains the saved assessment" not in panel["description"]:
+        panel["description"] += _REASON_DESCRIPTION
+
+
+def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
+    for transform in panel["transformations"]:
+        if transform["id"] == "filterFieldsByName":
+            transform["options"]["include"]["names"] = fields
+        elif transform["id"] == "organize":
+            _sync_reason_organize(transform, fields)
+    _stamp_reason_field_overrides(panel)
+    _append_reason_description(panel)
 
 
 def _overview_selected_run_layout(p: dict[int, dict], summary: dict) -> None:
