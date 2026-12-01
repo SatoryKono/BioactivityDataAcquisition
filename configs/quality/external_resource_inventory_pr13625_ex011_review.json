@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "38bae3841fb69adfd632b0d4b1eb6df3d2029120",
-  "source_ref": "8ca948c26d1b7581cd487aa38a223ea14deaabbb",
+  "catalog_ref": "2a0c142e14fb02fb243d3c7ceea10a8d2e9010a2",
+  "source_ref": "3463e277bdca270b242d133fa089afd413fd27a2",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_bundle.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle.",

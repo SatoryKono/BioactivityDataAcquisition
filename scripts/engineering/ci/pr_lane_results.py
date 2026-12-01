@@ -1802,6 +1802,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "reports/coverage/pr12323-missing-modules-coverage.xml",
             "reports/coverage/pr13625-ex011-missing-modules.xml",
+            "reports/coverage/pr13624-reviewed-candidate-modules.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
         ),
