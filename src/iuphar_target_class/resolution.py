@@ -50,6 +50,8 @@ class ResolutionInput:
     local_vocabulary: frozenset[str] = frozenset()
     same_pairs: frozenset[tuple[str, str]] = frozenset()
     class_subclass_pairs: frozenset[tuple[str, str]] = frozenset()
+    # Matcher warnings that keep a strong match but still require review.
+    match_conflict_codes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -598,7 +600,9 @@ def _finish(
         conflict = codes
     else:
         conflict = _with_subclass_conflict(row, source, subclasses, codes)
-    if "subclass_conflict" in conflict:
+    if row.match_conflict_codes:
+        conflict = tuple(dict.fromkeys((*conflict, *row.match_conflict_codes)))
+    if "subclass_conflict" in conflict or "symbol_conflict" in conflict:
         decision = "requires_review"
     if not effective_class and (source != "none" or decision == "resolved"):
         conflict = (*conflict, "contract_error")

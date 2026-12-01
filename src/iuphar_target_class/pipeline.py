@@ -44,6 +44,7 @@ from .hierarchy import (
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
+    EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICIES,
     REVIEWED_CLASS_POLICY_VERSION,
     TRANSCRIPTION_FACTOR_POLICIES,
@@ -52,12 +53,18 @@ from .identifier_roles import (
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    GENE_NAME,
     HGNC,
+    HGNC_NAME,
     METHOD_ORDER,
     UNIPROT,
     Candidate,
     CatalogTarget,
     MatchQuery,
+    _extended_hgnc_name_values,
+    _target_hgnc_name_values,
     collect_candidates,
     validate_identity,
 )
@@ -72,7 +79,7 @@ from .models import (
     RunProvenance,
     ValidatedInput,
 )
-from .normalization import isolated_invalid_result, validate_input
+from .normalization import isolated_invalid_result, normalize_missing, validate_input
 from .policy import (
     GRAPH_MAX_DEPTH,
     GRAPH_MAX_VISITED_NODES,
@@ -82,9 +89,14 @@ from .policy import (
 )
 from .reference_annotations import (
     AcceptedReference,
+    ExactScopeReference,
+    ReferenceProjection,
+    resolve_reference_annotations,
     resolve_reference_projection,
+    validate_exact_scope_projection,
     validate_reference_projection,
 )
+from .reference_catalog import ReferenceCatalog, Scope, SearchResult
 from .resolution import Resolution, ResolutionInput, select_effective_class
 from .reviewed_classes import ReviewedClass, ReviewKey
 
@@ -116,6 +128,8 @@ class IndexedSnapshot:
         default_factory=dict
     )
     official_species: frozenset[str] | None = None
+    accepted_reference: AcceptedReference | None = None
+    reference_catalog: ReferenceCatalog | None = None
 
     def __post_init__(self) -> None:
         """Copy every mapping so a later edit of the caller's dict is ignored."""
@@ -142,6 +156,18 @@ class IndexedSnapshot:
         object.__setattr__(
             self, "reviewed_anchors", MappingProxyType(dict(self.reviewed_anchors))
         )
+
+    def reference_shortlist(
+        self, scope: Scope, value: str, *, stable_id: bool = False
+    ) -> SearchResult | None:
+        """Search exact typed scope independently of the legacy matcher.
+
+        None means no reference catalog was supplied, not a complete empty search.
+        The caller must not interpret this preliminary shortlist as a policy decision.
+        """
+        if self.reference_catalog is None:
+            return None
+        return self.reference_catalog.search(scope, value, stable_id=stable_id)
 
     @classmethod
     def from_approved_gtopdb(
@@ -234,7 +260,11 @@ class IndexedSnapshot:
             MappingProxyType({key: tuple(value) for key, value in families.items()}),
             MappingProxyType(dict(type_to_class)),
             MappingProxyType(dict(family_to_class)),
-            frozenset(value for (kind, value), _ in lookup.items() if kind != "text"),
+            frozenset(
+                value
+                for (kind, value), _ in lookup.items()
+                if kind in {"id", "uniprot", "hgnc", "gene_id", "gene_symbol"}
+            ),
             complex_ids,
             MappingProxyType(scoped),
             admission_complete,
@@ -362,7 +392,8 @@ def _scope_match(
     if not snapshot.species_annotations or row.taxon is None:
         return match
     if (
-        row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
+        row.provenance.matching_policy_version
+        in {REVIEWED_CLASS_POLICY_VERSION, EXTENDED_POLICY_VERSION}
         and match.match_status == "identity_conflict"
     ):
         return match
@@ -371,7 +402,7 @@ def _scope_match(
             return match
         species = snapshot.official_species
     else:
-        species = {taxon for _, taxon in snapshot.species_annotations}
+        species = frozenset(taxon for _, taxon in snapshot.species_annotations)
     missing_variant = _missing_variant(row, snapshot)
     outside_species = row.taxon not in species
     if outside_species or (not snapshot.complete and missing_variant):
@@ -414,6 +445,7 @@ class RowResult:
     annotation: ProviderAnnotation | None = None
     match_methods: tuple[str, ...] = ()
     provider_release: str | None = None
+    reference_projection: ReferenceProjection | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -440,6 +472,10 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
         *(("hgnc", value) for value in row.hgnc_ids),
+        *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
+        *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
+        *(("entrez_gene", value) for value in row.entrez_gene_ids),
+        *(("gene_name", value) for value in row.gene_names),
         *(
             ("text", value)
             for value in (*row.names, *row.synonyms, *(row.full_names or ()))
@@ -450,6 +486,11 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
+    hgnc_name_keys = (
+        tuple(("hgnc_name", value) for value in _extended_hgnc_name_values(query))
+        if query.extended_policy
+        else ()
+    )
     keys = (
         ("id", query.target_id),
         ("gene_id", query.gene_id),
@@ -457,6 +498,18 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
         ("text", query.name),
         *(("uniprot", value) for value in query.uniprot_ids),
         *(("hgnc", value) for value in query.hgnc_ids),
+        *hgnc_name_keys,
+        *(
+            ("ensembl_gene", value)
+            for value in query.ensembl_gene_ids
+            if query.extended_policy
+        ),
+        *(
+            ("entrez_gene", value)
+            for value in query.entrez_gene_ids
+            if query.extended_policy
+        ),
+        *(("gene_name", value) for value in query.gene_names if query.extended_policy),
         *(("text", value) for value in query.synonyms),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
@@ -494,11 +547,13 @@ def _auxiliary_diagnostic_catalog(
     }
     if not indexes:
         return identity_catalog
-    seen = {row.target_id for row in identity_catalog}
+    # An ID can have several species or accession variants.  Suppressing by
+    # target ID loses diagnostic evidence from a different variant of that ID.
+    seen = set(identity_catalog)
     extras = tuple(
         ctx.catalog[index]
         for index in sorted(indexes)
-        if ctx.catalog[index].target_id not in seen
+        if ctx.catalog[index] not in seen
     )
     if not extras:
         return identity_catalog
@@ -648,7 +703,7 @@ def _reviewed_anchor_evidence(
 def _validate_target_reference(
     row: ValidatedInput,
     snapshot: IndexedSnapshot,
-    extended_reference: AcceptedReference | None,
+    extended_reference: ExactScopeReference | None,
     require_extended_reference: bool,
 ) -> None:
     if row.provenance.snapshot_id != snapshot.snapshot_id:
@@ -669,7 +724,7 @@ def classify_target(
     *,
     snapshot: IndexedSnapshot,
     run_id: str,
-    extended_reference: AcceptedReference | None = None,
+    extended_reference: ExactScopeReference | None = None,
     require_extended_reference: bool = False,
 ) -> RowResult:
     """Orchestrate one normalized row without turning component errors into absence."""
@@ -683,41 +738,7 @@ def classify_target(
             build_evidence_table((), run_id=run_id),
             (),
         )
-    prioritize_anchors = (
-        row.provenance.matching_policy_version in ANCHOR_PRIORITY_POLICIES
-    )
-    ranked = (
-        row.provenance.matching_policy_version in RANKED_CLASS_POLICIES
-        and row.target_kind == "protein"
-    )
-    business = _source_business(row) if prioritize_anchors else {}
-    query = MatchQuery(
-        row.target_id,
-        row.uniprot_accessions,
-        row.gene_symbol,
-        row.gene_id,
-        row.taxon,
-        row.name,
-        row.synonyms,
-        auxiliary_uniprot_ids=row.auxiliary_uniprot_accessions,
-        hgnc_ids=(
-            _row_hgnc_ids(row, business)
-            if prioritize_anchors and row.taxon == "9606"
-            else ()
-        ),
-        prioritize_anchors=prioritize_anchors,
-        ranked_text=ranked,
-        use_synonyms=not ranked or not any(number.valid for number in row.ec_numbers),
-        gene_aliases=target_gene_aliases(business) if ranked else (),
-        require_known_species=(
-            row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
-        ),
-        # Fail-closed until scoped extended-ID resolution exists (EX-010).
-        ensembl_gene_ids=row.ensembl_gene_ids,
-        entrez_gene_ids=row.entrez_gene_ids,
-        approved_hgnc_symbols=row.approved_hgnc_symbols,
-        gene_names=row.gene_names,
-    )
+    query = _match_query(row, snapshot)
     subset = _shortlist(query, snapshot)
     hits = collect_candidates(query, subset)
     identity_catalog = _conflict_catalog(subset, snapshot)
@@ -734,6 +755,8 @@ def classify_target(
     hits = _publication_hits(query, subset, hits, match)
     match = _match_complex_target(row, match, snapshot)
     match, annotation = _species_match(row, match, snapshot)
+    # Confirmed taxon must be established before reference projection so family
+    # / type scope uses the same organism as the match decision (Codex P2).
     if (
         match.match_status == "matched"
         and annotation is not None
@@ -741,8 +764,27 @@ def classify_target(
         and row.taxon is None
     ):
         row = replace(row, taxon=annotation.taxon)
+    reference_projection = None
+    if snapshot.accepted_reference is not None:
+        # The legacy matcher does not establish an exhaustive alternative set.
+        # In particular, ambiguous/conflicting identities cannot safely produce
+        # a consensus from its preliminary candidate list.
+        candidates = (
+            (match.matched_target_id,)
+            if match.match_status == "matched" and match.matched_target_id
+            else ()
+        )
+        reference_projection = resolve_reference_annotations(
+            candidates,
+            snapshot.accepted_reference,
+            taxon=row.taxon,
+            entity="target",
+        )
+        validate_reference_projection(reference_projection, snapshot.accepted_reference)
     direct = _direct(snapshot, annotation)
-    output = _complete(row, snapshot, run_id, hits, match, annotation, direct)
+    output = _complete(
+        row, snapshot, run_id, hits, match, annotation, direct, reference_projection
+    )
     if extended_reference is None:
         return output
     projection = resolve_reference_projection(
@@ -789,7 +831,7 @@ def classify_target(
         type_scope=projection.type_scope,
         accepted_annotation_ids=projection.accepted_annotation_ids,
     )
-    validate_reference_projection(
+    validate_exact_scope_projection(
         result, extended_reference, taxon=row.taxon, entity=row.target_kind
     )
     return RowResult(
@@ -802,6 +844,113 @@ def classify_target(
         annotation=output.annotation,
         match_methods=output.match_methods,
         provider_release=output.provider_release,
+        reference_projection=output.reference_projection,
+    )
+
+
+def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
+    extended = row.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
+    prioritize_anchors = (
+        row.provenance.matching_policy_version in ANCHOR_PRIORITY_POLICIES
+    ) or extended
+    ranked = (
+        row.provenance.matching_policy_version in RANKED_CLASS_POLICIES
+        and row.target_kind == "protein"
+    )
+    business = _source_business(row) if prioritize_anchors else {}
+    hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
+        row, extended
+    )
+    # Non-extended: pass typed EX-006 fields so they fail closed until
+    # extended_policy resolves them (EX-010 / #13587).
+    query = MatchQuery(
+        row.target_id,
+        row.uniprot_accessions,
+        row.gene_symbol,
+        row.gene_id,
+        row.taxon,
+        row.name,
+        row.synonyms,
+        auxiliary_uniprot_ids=row.auxiliary_uniprot_accessions,
+        hgnc_ids=(
+            _row_hgnc_ids(row, business)
+            if prioritize_anchors and row.taxon == "9606"
+            else ()
+        ),
+        prioritize_anchors=prioritize_anchors,
+        ranked_text=ranked or extended,
+        use_synonyms=not (ranked or extended)
+        or not any(number.valid for number in row.ec_numbers),
+        gene_aliases=target_gene_aliases(business) if ranked else (),
+        require_known_species=(
+            row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
+        ),
+        extended_policy=extended,
+        hgnc_names=hgnc_names,
+        ensembl_gene_ids=ensembl_ids if extended else row.ensembl_gene_ids,
+        entrez_gene_ids=entrez_ids if extended else row.entrez_gene_ids,
+        approved_hgnc_symbols=() if extended else row.approved_hgnc_symbols,
+        gene_names=gene_names if extended else row.gene_names,
+    )
+    if extended:
+        query = replace(
+            query, reference_results=_extended_reference_results(query, snapshot)
+        )
+    return query
+
+
+def _extended_query_fields(
+    row: ValidatedInput, extended: bool
+) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    if not extended:
+        return (), (), (), ()
+    return (
+        row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"),
+        row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
+        row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
+        row.gene_names or _extended_tokens(row, "gene_name"),
+    )
+
+
+def _extended_tokens(row: ValidatedInput, field: str) -> tuple[str, ...]:
+    """Split CSV-like extended fields; shared missing markers never become IDs."""
+    value = row.raw_fields.get(field) or ""
+    tokens: list[str] = []
+    for part in re.split(r"[;|,]", value):
+        raw = part.strip()
+        if not raw or raw in {"-", "NA", "null"}:
+            continue
+        normalized = normalize_missing(raw)
+        if normalized is None:
+            continue
+        tokens.append(normalized)
+    return tuple(dict.fromkeys(tokens))
+
+
+def _extended_reference_results(
+    query: MatchQuery, snapshot: IndexedSnapshot
+) -> tuple[tuple[str, str, SearchResult], ...]:
+    if snapshot.reference_catalog is None or query.organism is None:
+        return ()
+    hgnc_names = tuple(dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols)))
+    channels = (
+        (ENSEMBL_GENE, "ensembl", "gene_id", query.ensembl_gene_ids, True),
+        (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),
+        (HGNC_NAME, "hgnc", "name", hgnc_names, False),
+        (GENE_NAME, "gene", "gene_name", query.gene_names, False),
+    )
+    return tuple(
+        (
+            method,
+            value,
+            snapshot.reference_catalog.search(
+                Scope(namespace, field, query.organism, "target"),
+                value,
+                stable_id=stable,
+            ),
+        )
+        for method, namespace, field, values, stable in channels
+        for value in values
     )
 
 
@@ -869,10 +1018,18 @@ def _publication_hits(
         name=query.name,
         synonyms=query.synonyms,
         auxiliary_uniprot_ids=query.auxiliary_uniprot_ids,
+        hgnc_ids=query.hgnc_ids,
+        prioritize_anchors=query.prioritize_anchors,
+        ranked_text=query.ranked_text,
+        use_synonyms=query.use_synonyms,
+        gene_aliases=query.gene_aliases,
+        require_known_species=query.require_known_species,
+        extended_policy=query.extended_policy,
+        hgnc_names=query.hgnc_names,
         ensembl_gene_ids=query.ensembl_gene_ids,
         entrez_gene_ids=query.entrez_gene_ids,
-        approved_hgnc_symbols=query.approved_hgnc_symbols,
         gene_names=query.gene_names,
+        reference_results=query.reference_results,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {
@@ -1014,6 +1171,10 @@ def _resolution_input(
         raw_type=annotation.type_raw if annotation else None,
         matched_target_id=match.matched_target_id,
         candidate_target_ids=candidate_ids,
+        # Keep a strong match, but surface independent-symbol conflicts for review.
+        match_conflict_codes=tuple(
+            item.code for item in match.diagnostics if item.code == "symbol_conflict"
+        ),
     )
 
 
@@ -1199,6 +1360,7 @@ def _complete(
     match: MatchResult,
     annotation: ProviderAnnotation | None,
     direct: HierarchyResult | None,
+    reference_projection: ReferenceProjection | None,
 ) -> RowResult:
     rules = local_rules()
     local = apply_local(
@@ -1346,6 +1508,7 @@ def _complete(
         annotation,
         match.match_method,
         snapshot.mapping_version,
+        reference_projection,
     )
 
 
@@ -1429,7 +1592,7 @@ def classify_batch(
     provenance: RunProvenance,
     run_id: str,
     glue_fixtures: tuple[GlueFixture, ...] = (),
-    extended_reference: AcceptedReference | None = None,
+    extended_reference: ExactScopeReference | None = None,
     require_extended_reference: bool = False,
 ) -> BatchResult:
     """Classify a stable order of unique input IDs and keep all row diagnostics."""
