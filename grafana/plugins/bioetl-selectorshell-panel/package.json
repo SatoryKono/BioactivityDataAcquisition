@@ -77,9 +77,9 @@
   "overrides": {
     "glob@>=9.0.0 <=14.0.5": "14.0.6",
     "cross-spawn@^7": "7.1.0",
-    "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+    "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
     "test-exclude": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     },
     "i18next-pseudo": {
       "i18next": "26.7.2"
@@ -90,6 +90,8 @@
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "4.3.2"
     },
-    "picomatch": "$picomatch"
+    "picomatch": "$picomatch",
+    "ws": "8.23.1",
+    "websocket-driver": "0.8.2"
   }
 }
