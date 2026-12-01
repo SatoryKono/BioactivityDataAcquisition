@@ -167,6 +167,8 @@ def _validate_operator_task(task: Any, seen: set[str]) -> None:
         raise ValueError(f"{task_id}: desired_band must remain [5, 10]")
     if timing.get("maximum") != 10:
         raise ValueError(f"{task_id}: maximum first-correct seconds must be 10")
+    if not isinstance(task.get("navigation_scenario"), bool):
+        raise ValueError(f"{task_id}: navigation_scenario must be a boolean")
     _validate_target_panels(task_id, task.get("target_panels"))
 
 

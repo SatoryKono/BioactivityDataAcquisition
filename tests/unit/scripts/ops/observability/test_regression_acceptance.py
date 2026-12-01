@@ -390,3 +390,16 @@ def test_navigation_scenarios_use_explicit_flag_not_q3_suffix():
         if task["task_id"] in flagged
     )
     assert any(not task_id.endswith(":Q3") for task_id in flagged)
+
+
+def test_operator_task_requires_boolean_navigation_scenario():
+    protocol = subject.load_operator_task_protocol()
+    task = dict(protocol["tasks"][0])
+    task.pop("navigation_scenario", None)
+    broken = {**protocol, "tasks": [task, *protocol["tasks"][1:]]}
+    with pytest.raises(ValueError, match="navigation_scenario must be a boolean"):
+        subject.validate_operator_task_protocol(broken)
+    task["navigation_scenario"] = "yes"
+    broken = {**protocol, "tasks": [task, *protocol["tasks"][1:]]}
+    with pytest.raises(ValueError, match="navigation_scenario must be a boolean"):
+        subject.validate_operator_task_protocol(broken)
