@@ -36,7 +36,10 @@ class LoadedIupharCandidate:
         This projection is not an admitted profile and does not confer acceptance.
         The base snapshot and its legacy indexes remain unchanged.
         """
-        return replace(self.base.snapshot, reference_catalog=self.reference_catalog)
+        snapshot: IndexedSnapshot = replace(
+            self.base.snapshot, reference_catalog=self.reference_catalog
+        )
+        return snapshot
 
 
 def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCandidate:

@@ -167,6 +167,22 @@ def _build_prepared_state(
     }
 
 
+def _add_offline_candidate_dependencies(
+    workspace: Path, dependencies: dict[str, str], candidate: tuple[Path, str] | None
+) -> dict[str, str]:
+    if candidate is None:
+        return dependencies
+    profile, digest = candidate
+    candidate_dependencies = collect_target_candidate_dependencies(
+        workspace=workspace, profile=profile, profile_sha256=digest
+    )
+    for name, candidate_digest in candidate_dependencies.items():
+        if name in dependencies and dependencies[name] != candidate_digest:
+            raise ValueError("target dependency changed during collection")
+        dependencies[name] = candidate_digest
+    return dict(sorted(dependencies.items()))
+
+
 def prepare_target_migration(
     paths: TargetMigrationPaths,
     *,
@@ -206,16 +222,9 @@ def prepare_target_migration(
             configs=(checked["config"], checked["candidate_config"]),
             restoration_manifest=restoration_manifest,
         )
-        if offline_candidate is not None:
-            profile, digest = offline_candidate
-            candidate_dependencies = collect_target_candidate_dependencies(
-                workspace=paths.workspace, profile=profile, profile_sha256=digest
-            )
-            for name, candidate_digest in candidate_dependencies.items():
-                if name in dependencies and dependencies[name] != candidate_digest:
-                    raise ValueError("target dependency changed during collection")
-                dependencies[name] = candidate_digest
-            dependencies = dict(sorted(dependencies.items()))
+        dependencies = _add_offline_candidate_dependencies(
+            paths.workspace, dependencies, offline_candidate
+        )
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
