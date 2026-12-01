@@ -10,6 +10,13 @@ from dataclasses import replace
 
 import pytest
 
+from bioetl.application.core.record_normalization_processor import (
+    RecordNormalizationProcessor,
+)
+from bioetl.domain.normalization.profiles.chembl_target_classification import (
+    target_v33_normalization_profile,
+)
+from bioetl.infrastructure.adapters.iuphar.detail_projection import row_result
 from iuphar_target_class.hierarchy import FamilyNode
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
@@ -115,6 +122,52 @@ def test_explicit_reference_projection_and_legacy_bytes():
     assert row["iuphar_family_id"] == "0320"
     assert row["iuphar_type_index"] == "1-02"
     assert row["family_scope"] == "Human:protein"
+
+
+def test_adapter_projection_requires_verified_reference():
+    result = batch(reference(), required=True)
+    with pytest.raises(ValueError, match="validation unavailable"):
+        row_result(result, "a" * 64, include_detail=True, include_extended=True)
+    with pytest.raises(ValueError, match="requires the V33"):
+        row_result(
+            result, "a" * 64, include_detail=True, extended_reference=reference()
+        )
+    projected = row_result(
+        result,
+        "a" * 64,
+        include_detail=True,
+        include_extended=True,
+        extended_reference=reference(),
+    )
+    assert projected.projection["iuphar_family_id"] == "0320"
+    assert projected.projection["iuphar_type_index"] == "1-02"
+    processor = RecordNormalizationProcessor(
+        provider="chembl",
+        entity_type="target",
+        profile=target_v33_normalization_profile(),
+    )
+    normalized = processor.normalize_business_data(dict(projected.projection))
+    digest = processor.compute_content_hash(normalized)
+    assert digest != processor.compute_content_hash(
+        {**normalized, "iuphar_family_id": None}
+    )
+    forged = replace(
+        result,
+        rows=(
+            replace(
+                result.rows[0],
+                result=replace(result.rows[0].result, iuphar_family_name="invented"),
+            ),
+        ),
+    )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            forged,
+            "a" * 64,
+            include_detail=True,
+            include_extended=True,
+            extended_reference=reference(),
+        )
 
 
 def test_missing_reference_and_dictionary_fail_closed():
