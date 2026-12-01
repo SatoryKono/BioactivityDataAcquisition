@@ -17,7 +17,10 @@ budgets:
   first_screen_range_refs: 0
   refresh_seconds: 60
   dual_status_identical_pairs: 0
-  max_primary_dashboard_count: 7
+  # ADR-053 five-UID portfolio (RF-009). Historical pre-diet ceiling was 7;
+  # do not raise this budget. Service sample rpfmFFz7z stays not_provisioned
+  # outside primary_uids / bioetl.yaml providers.
+  max_primary_dashboard_count: 5
   max_nav_targets_per_dashboard: 6
 baseline_2026_07_27_pre_diet:
   note: Offline JSON walk before
