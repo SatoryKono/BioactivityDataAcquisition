@@ -52,6 +52,29 @@ class DeltaReaderPort(Protocol):
         """
         ...
 
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> object:
+        """Read the specified historical Delta version.
+
+        Args:
+            table_path: Concrete table storage reference.
+            version: Non-negative Delta table version.
+            columns: Optional list of columns to read.
+            limit: Optional maximum number of rows to read.
+
+        Returns:
+            Opaque table payload from the specified version.
+
+        Raises:
+            An adapter-defined error if the version is unavailable.
+        """
+        ...
+
     async def get_schema(self, table_path: str) -> object:
         """Get the schema of a Delta Lake table.
 
