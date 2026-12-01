@@ -7,7 +7,7 @@ from pathlib import Path
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
-    TARGET_CLASSIFICATION_FIELDS,
+    target_classification_fields_for_version,
 )
 from bioetl.domain.normalization.profiles.base import NormalizationProfile
 from bioetl.domain.normalization.profiles.chembl_target import CHEMBL_TARGET_PROFILE
@@ -56,9 +56,7 @@ def verify_candidate_hashes(
 
 def classification_fields(contract: str) -> tuple[str, ...]:
     """Return the additive columns owned by the selected physical contract."""
-    if contract == "3.2.0":
-        return (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
-    return TARGET_CLASSIFICATION_FIELDS
+    return target_classification_fields_for_version(contract)
 
 
 def classification_input(
