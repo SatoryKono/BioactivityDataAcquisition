@@ -6,6 +6,7 @@ import json
 import math
 import re
 from collections.abc import Mapping
+from typing import Literal
 
 from iuphar_target_class.effective_policy import name_keyword_class
 from iuphar_target_class.identifier_roles import (
@@ -13,6 +14,17 @@ from iuphar_target_class.identifier_roles import (
     RANKED_CLASS_POLICIES,
     REVIEWED_CLASS_POLICY_VERSION,
     TRANSCRIPTION_FACTOR_POLICIES,
+)
+from iuphar_target_class.identity_channels import (
+    CHANNEL_KERNEL_FIELDS,
+    EXTENDED_IDENTITY_CHANNELS,
+    ChannelName,
+    IdentityChannel,
+    channels_to_json,
+    chembl_silver_channel_projection,
+    declared_channel_projection,
+    digest_source_payload,
+    strip_classifier_owned_fields,
 )
 from iuphar_target_class.normalization import parse_ec_numbers
 from iuphar_target_class.stage0.io import canonical_json_bytes
@@ -26,6 +38,11 @@ _SOURCE_TAXA = {
 
 
 _MISSING_MARKERS = frozenset({"n/a", "#n/a"})
+InputContractVersion = Literal[
+    "chembl_target_kernel_v1", "chembl_target_kernel_extended_v1"
+]
+KERNEL_V1 = "chembl_target_kernel_v1"
+KERNEL_EXTENDED_V1 = "chembl_target_kernel_extended_v1"
 
 
 def _text(value: object) -> str | None:
@@ -99,8 +116,26 @@ def target_gene_aliases(data: Mapping[str, object]) -> tuple[str, ...]:
     return _tokens(data.get("target_gene_synonyms"), allow_bracket_text=True)
 
 
+def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | None]:
+    """Project explicitly supplied identity fields and controlled keywords."""
+    result = {
+        field: "|".join(_tokens(data.get(field))) or None
+        for field in ("ensembl_gene_id", "entrez_gene_id", "hgnc_name", "gene_name")
+        if field in data
+    }
+    keyword_ids = "|".join(_tokens(data.get("controlled_keyword_ids"))) or None
+    if keyword_ids is not None:
+        result["keywords"] = keyword_ids
+    return result
+
+
 def project_target_fields(
-    data: Mapping[str, object], taxon: str | None
+    data: Mapping[str, object],
+    taxon: str | None,
+    *,
+    input_contract_version: InputContractVersion = KERNEL_V1,
+    source_record: str | None = None,
+    source_hash: str | None = None,
 ) -> dict[str, str | None]:
     """Project ChEMBL target fields onto the offline classification kernel.
 
@@ -111,49 +146,185 @@ def project_target_fields(
     ``uniprot_accession`` is a primary anchor from the dependency join, not an
     auxiliary xref. All original business fields remain in
     ``source_business_data``.
+
+    EX-004 extended contract adds source-bound HGNC_NAME / Ensembl / Entrez /
+    gene_name channels with explicit absent/blocked provenance when ChEMBL
+    Silver has no proven binding. Classifier-owned outputs are stripped from
+    the extended business payload and never become identity anchors.
     """
+    clean: Mapping[str, object] = (
+        strip_classifier_owned_fields(data)
+        if input_contract_version == KERNEL_EXTENDED_V1
+        else data
+    )
     primary = tuple(
         dict.fromkeys(
             (
-                *_tokens(data.get("component_accessions")),
-                *_tokens(data.get("uniprot_accession")),
+                *_tokens(clean.get("component_accessions")),
+                *_tokens(clean.get("uniprot_accession")),
             )
         )
     )
-    xref = tuple(dict.fromkeys(_tokens(data.get("target_xref_uniprot_ids"))))
+    xref = tuple(dict.fromkeys(_tokens(clean.get("target_xref_uniprot_ids"))))
     primary_set = set(primary)
     proven = tuple(item for item in xref if item in primary_set)
     auxiliary = tuple(item for item in xref if item not in primary_set)
     synonyms = tuple(
         dict.fromkeys(
             (
-                *_tokens(data.get("target_protein_synonyms"), allow_bracket_text=True),
-                *target_gene_aliases(data),
+                *_tokens(clean.get("target_protein_synonyms"), allow_bracket_text=True),
+                *target_gene_aliases(clean),
             )
         )
     )
+    # Independent family assertion may arrive only from a declared source role.
+    family_assertion = _text(clean.get("independent_family_assertion"))
     projected = {
-        "target_chembl_id": _text(data.get("target_id")),
+        "target_chembl_id": _text(clean.get("target_id")),
         # ChEMBL identity is never passed as the kernel's explicit IUPHAR ID.
-        "target_id": _text(data.get("iuphar_target_id")),
+        "target_id": _text(clean.get("iuphar_target_id")),
         "uniprot": "|".join(primary) or None,
         "uniprot_equivalent": "|".join(proven) or None,
         "uniprot_xref": "|".join(auxiliary) or None,
         "organism": taxon,
-        "source_organism": _text(data.get("organism")),
-        "name": _text(data.get("pref_name")),
+        "source_organism": _text(clean.get("organism")),
+        "name": _text(clean.get("pref_name")),
         "synonyms": "|".join(synonyms) or None,
-        "ec": "|".join(_tokens(data.get("target_ec_numbers"))) or None,
-        "gene_symbol": _text(data.get("gene_symbol")),
-        "gene_id": _text(data.get("gene_id")),
-        "source_business_data": canonical_json_bytes(plain_target_value(data)).decode(
+        "ec": "|".join(_tokens(clean.get("target_ec_numbers"))) or None,
+        "gene_symbol": _text(clean.get("gene_symbol")),
+        "gene_id": _text(clean.get("gene_id")),
+        "source_business_data": canonical_json_bytes(plain_target_value(clean)).decode(
             "utf-8"
         ),
     }
-    keyword_ids = "|".join(_tokens(data.get("controlled_keyword_ids"))) or None
-    if keyword_ids is not None:
-        projected["keywords"] = keyword_ids
+    # Source-owned extended identity only when the producer supplied the keys.
+    # HGNC xref IDs are not HGNC_NAME; gene synonyms never become gene_name.
+    if input_contract_version == KERNEL_EXTENDED_V1:
+        keyword_ids = "|".join(_tokens(clean.get("controlled_keyword_ids"))) or None
+        if keyword_ids is not None:
+            projected["keywords"] = keyword_ids
+    else:
+        projected.update(_declared_projection_fields(clean))
+    if input_contract_version == KERNEL_EXTENDED_V1:
+        channels = _extended_identity_channels(
+            clean,
+            taxon=taxon,
+            source_record=source_record,
+            source_hash=source_hash or digest_source_payload(plain_target_value(clean)),
+        )
+        projected.update(_channel_value_fields(channels))
+        projected["identity_channels"] = channels_to_json(channels)
+        projected["input_contract_version"] = KERNEL_EXTENDED_V1
+        if family_assertion is not None:
+            projected["independent_family_assertion"] = family_assertion
     return projected
+
+
+def _extended_identity_channels(
+    data: Mapping[str, object],
+    *,
+    taxon: str | None,
+    source_record: str | None,
+    source_hash: str | None,
+) -> tuple[IdentityChannel, ...]:
+    """Prefer declared source-owned fields; otherwise record ChEMBL absent/blocked."""
+    declared = _declared_channel_values(data)
+    if not declared:
+        return chembl_silver_channel_projection(
+            taxon=taxon,
+            source_record=source_record,
+            source_hash=source_hash,
+            component_scope=_component_scope(data),
+        )
+    channels: list[IdentityChannel] = []
+    defaults = {
+        channel.channel: channel
+        for channel in chembl_silver_channel_projection(
+            taxon=taxon,
+            source_record=source_record,
+            source_hash=source_hash,
+            component_scope=_component_scope(data),
+        )
+    }
+    for name in EXTENDED_IDENTITY_CHANNELS:
+        declaration = declared.get(name)
+        if declaration is None:
+            channels.append(defaults[name])
+            continue
+        field, raw = declaration
+        channels.append(
+            declared_channel_projection(
+                channel=name,
+                raw_field_value=raw,
+                source_field=field,
+                source_record=source_record,
+                source_hash=source_hash,
+                taxon=taxon,
+                component_scope=_component_scope(data),
+            )
+        )
+    return tuple(channels)
+
+
+def _declared_identity_raw(value: object) -> str | None:
+    """Normalize list/tuple/JSON-array identity payloads for channel projection.
+
+    Container elements stay atomic so escaped separators inside a token are not
+    opened as new boundaries; plain strings keep escape-aware ``split_tokens``.
+    """
+    if isinstance(value, (list, tuple)):
+        parts = [
+            part for item in value if (part := _declared_identity_raw(item)) is not None
+        ]
+        return "|".join(parts) or None
+    text = _text(value)
+    if text is not None and text.startswith("["):
+        loaded = json.loads(text)
+        if not isinstance(loaded, list):
+            raise ValueError("expected a JSON identifier array")
+        return _declared_identity_raw(loaded)
+    return text
+
+
+def _declared_channel_values(
+    data: Mapping[str, object],
+) -> dict[ChannelName, tuple[str, str]]:
+    """Collect explicitly declared channel fields without guessing namespaces."""
+    declared: dict[ChannelName, tuple[str, str]] = {}
+    for channel in EXTENDED_IDENTITY_CHANNELS:
+        field = CHANNEL_KERNEL_FIELDS[channel]
+        aliases = (field, channel)
+        if channel in {"ensembl_gene", "entrez_gene"}:
+            aliases = (*aliases, f"{channel}_id")
+        supplied = [
+            (key, text)
+            for key in dict.fromkeys(aliases)
+            if (text := _declared_identity_raw(data.get(key))) is not None
+        ]
+        if len({text for _, text in supplied}) > 1:
+            raise ValueError(f"conflicting declared source fields for {channel}")
+        if supplied:
+            declared[channel] = supplied[0]
+    return declared
+
+
+def _channel_value_fields(
+    channels: tuple[IdentityChannel, ...],
+) -> dict[str, str | None]:
+    fields: dict[str, str | None] = {}
+    for channel in channels:
+        field = CHANNEL_KERNEL_FIELDS[channel.channel]
+        fields[field] = "|".join(channel.values) or None
+    return fields
+
+
+def _component_scope(data: Mapping[str, object]) -> str:
+    target_type = _text(data.get("target_type"))
+    if target_type == "SINGLE PROTEIN":
+        return "single_protein"
+    if target_type is None:
+        return "unspecified"
+    return "component_only"
 
 
 def target_input_eligibility(
@@ -204,4 +375,11 @@ def _taxonomy_name_ineligibility(taxon: str | None, organism: object) -> str | N
     return None
 
 
-__all__ = ["plain_target_value", "project_target_fields", "target_input_eligibility"]
+__all__ = [
+    "KERNEL_EXTENDED_V1",
+    "KERNEL_V1",
+    "plain_target_value",
+    "project_target_fields",
+    "target_gene_aliases",
+    "target_input_eligibility",
+]

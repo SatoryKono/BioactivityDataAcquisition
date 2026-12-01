@@ -5,6 +5,7 @@ EX-010 exact-scope projection (#13587), kept alongside consensus annotation test
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 import pytest
@@ -107,6 +108,13 @@ def test_explicit_reference_projection_and_legacy_bytes():
     assert render_batch(legacy) == render_batch(extended)
     with pytest.raises(ValueError, match="not validated"):
         render_batch(extended, output_version="3.3.0")
+    rendered = render_batch(
+        extended, output_version="3.3.0", extended_reference=reference()
+    )
+    row = json.loads(rendered["classification.json"])[0]
+    assert row["iuphar_family_id"] == "0320"
+    assert row["iuphar_type_index"] == "1-02"
+    assert row["family_scope"] == "Human:protein"
 
 
 def test_missing_reference_and_dictionary_fail_closed():

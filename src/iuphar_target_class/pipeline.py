@@ -41,6 +41,7 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
+from .identifier_normalization import approved_symbol_key, normalize_text
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -50,6 +51,7 @@ from .identifier_roles import (
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
+from .identity_channels import synonym_allowed_for_ec_state
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
@@ -472,10 +474,13 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
         *(("hgnc", value) for value in row.hgnc_ids),
-        *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
+        *(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _target_hgnc_name_values(row)
+        ),
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
-        *(("gene_name", value) for value in row.gene_names),
+        *(("gene_name", normalize_text(value)) for value in row.gene_names),
         *(
             ("text", value)
             for value in (*row.names, *row.synonyms, *(row.full_names or ()))
@@ -487,7 +492,10 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
     hgnc_name_keys = (
-        tuple(("hgnc_name", value) for value in _extended_hgnc_name_values(query))
+        tuple(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _extended_hgnc_name_values(query)
+        )
         if query.extended_policy
         else ()
     )
@@ -509,7 +517,11 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
             for value in query.entrez_gene_ids
             if query.extended_policy
         ),
-        *(("gene_name", value) for value in query.gene_names if query.extended_policy),
+        *(
+            ("gene_name", normalize_text(value))
+            for value in query.gene_names
+            if query.extended_policy
+        ),
         *(("text", value) for value in query.synonyms),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
@@ -858,11 +870,9 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         and row.target_kind == "protein"
     )
     business = _source_business(row) if prioritize_anchors else {}
-    hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
-        row, extended
+    hgnc_names, ensembl_ids, entrez_ids, approved, gene_names = _query_identity_fields(
+        row, extended=extended
     )
-    # Non-extended: pass typed EX-006 fields so they fail closed until
-    # extended_policy resolves them (EX-010 / #13587).
     query = MatchQuery(
         row.target_id,
         row.uniprot_accessions,
@@ -879,18 +889,21 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         prioritize_anchors=prioritize_anchors,
         ranked_text=ranked or extended,
-        use_synonyms=not (ranked or extended)
-        or not any(number.valid for number in row.ec_numbers),
+        use_synonyms=synonym_allowed_for_ec_state(
+            row.ec_input_state,
+            has_valid_ec=any(number.valid for number in row.ec_numbers),
+            ranked_or_extended=ranked or extended,
+        ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
         require_known_species=(
             row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
         ),
         extended_policy=extended,
         hgnc_names=hgnc_names,
-        ensembl_gene_ids=ensembl_ids if extended else row.ensembl_gene_ids,
-        entrez_gene_ids=entrez_ids if extended else row.entrez_gene_ids,
-        approved_hgnc_symbols=() if extended else row.approved_hgnc_symbols,
-        gene_names=gene_names if extended else row.gene_names,
+        ensembl_gene_ids=ensembl_ids,
+        entrez_gene_ids=entrez_ids,
+        approved_hgnc_symbols=approved,
+        gene_names=gene_names,
     )
     if extended:
         query = replace(
@@ -899,16 +912,48 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     return query
 
 
+def _query_identity_fields(
+    row: ValidatedInput, *, extended: bool
+) -> tuple[
+    tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]
+]:
+    if extended:
+        hgnc, ensembl, entrez, gene_names = _extended_query_fields(row, True)
+        return hgnc, ensembl, entrez, (), gene_names
+    legacy_input = (
+        row.provenance.matching_policy_version is None
+        and row.provenance.schema_version in {"3.0.0", "3.1.0"}
+        and not row.raw_fields.get("input_contract_version")
+        and row.identity_channels_json is None
+    )
+    if legacy_input:
+        return (), (), (), (), ()
+    return (
+        (),
+        row.ensembl_gene_ids,
+        row.entrez_gene_ids,
+        row.approved_hgnc_symbols,
+        row.gene_names,
+    )
+
+
 def _extended_query_fields(
     row: ValidatedInput, extended: bool
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     if not extended:
         return (), (), (), ()
+    if row.identity_channels_json is not None:
+        return (
+            row.approved_hgnc_symbols,
+            row.ensembl_gene_ids,
+            row.entrez_gene_ids,
+            row.gene_names,
+        )
     return (
-        row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"),
+        row.approved_hgnc_symbols,
         row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
         row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
-        row.gene_names or _extended_tokens(row, "gene_name"),
+        row.gene_names,
     )
 
 

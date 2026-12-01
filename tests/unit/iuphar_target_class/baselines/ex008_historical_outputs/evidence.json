@@ -1,0 +1,42 @@
+[
+  {
+    "content": "exact_name",
+    "evidence_id": "egfr:1/match/1/0001",
+    "evidence_type": "match",
+    "input_row_id": "egfr:1",
+    "run_id": "ex008-pin-run",
+    "source_id": "1"
+  },
+  {
+    "content": "uniprot_xref",
+    "evidence_id": "egfr:1/match/1/0002",
+    "evidence_type": "match",
+    "input_row_id": "egfr:1",
+    "run_id": "ex008-pin-run",
+    "source_id": "1"
+  },
+  {
+    "content": "P00533",
+    "evidence_id": "egfr:1/match/primary_uniprot/0003",
+    "evidence_type": "match",
+    "input_row_id": "egfr:1",
+    "run_id": "ex008-pin-run",
+    "source_id": "primary_uniprot"
+  },
+  {
+    "content": "{\"id\":\"1\",\"type\":\"gpcr\"}",
+    "evidence_id": "egfr:1/iuphar_raw/1/0004",
+    "evidence_type": "iuphar_raw",
+    "input_row_id": "egfr:1",
+    "run_id": "ex008-pin-run",
+    "source_id": "1"
+  },
+  {
+    "content": "ex008-pin-map:iuphar_type:Receptor:type",
+    "evidence_id": "egfr:1/iuphar_mapping/1/0005",
+    "evidence_type": "iuphar_mapping",
+    "input_row_id": "egfr:1",
+    "run_id": "ex008-pin-run",
+    "source_id": "1"
+  }
+]

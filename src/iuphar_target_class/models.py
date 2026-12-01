@@ -88,6 +88,9 @@ class ScopedIdentifier:
     species_scope: str | None = None
     entity_scope: str | None = None
     component_scope: str | None = None
+    source_field: str | None = None
+    source_record: str | None = None
+    source_hash: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,6 +130,10 @@ class ValidatedInput:
     approved_hgnc_symbols: tuple[str, ...] = ()
     gene_names: tuple[str, ...] = ()
     scoped_identifiers: tuple[ScopedIdentifier, ...] = ()
+    # EX-004: absent / present / unavailable; never collapse unavailable into absent.
+    ec_input_state: str = "absent"
+    # Canonical JSON of IdentityChannel records when the extended input is used.
+    identity_channels_json: str | None = None
 
     def __post_init__(self) -> None:
         """Detach read-only field snapshots from caller-owned dictionaries."""

@@ -21,6 +21,16 @@ _PROVENANCE_MAP_JSON = "provenance_map.json"
 _STAGE_REPORT_JSON = "stage_report.json"
 _COHORT_MANIFEST_JSON = "cohort_manifest.json"
 _CONVERSION_LEDGERS_JSON = "conversion_ledgers.json"
+_COHORT_KERNEL_FORMATS = frozenset(
+    {
+        "bioetl_target_kernel_csv_v1",
+        "bioetl_target_kernel_csv_v2",
+    }
+)
+_LEDGER_CONTRACT_BY_FORMAT: dict[str, tuple[int, str]] = {
+    "bioetl_target_kernel_csv_v1": (1, "bioetl-target-cohort-export-v1"),
+    "bioetl_target_kernel_csv_v2": (2, "bioetl-target-cohort-export-v2"),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,7 +53,7 @@ class Stage0MaterialV2:
         if self.role == "cohort" and (
             self.target_kind != "protein"
             or not self.conversion_ledger_source
-            or self.format_version != "bioetl_target_kernel_csv_v1"
+            or self.format_version not in _COHORT_KERNEL_FORMATS
         ):
             raise ValueError(
                 "cohort needs an explicit protein import and conversion ledger"
@@ -433,9 +443,27 @@ def _verify_one_conversion(
     if ledger_name not in entries or entries[ledger_name].role != "evidence":
         raise ValueError("cohort conversion ledger must be copied evidence")
     ledger = _object(payloads[ledger_name])
-    if (ledger.get("artifact"), ledger.get("schema_version")) != (
-        "bioetl_target_cohort_conversion",
-        1,
+    expected = _LEDGER_CONTRACT_BY_FORMAT.get(entry.format_version)
+    if expected is None:
+        raise ValueError("unsupported cohort conversion ledger")
+    schema_version, producer_version = expected
+    input_version = ledger.get("input_contract_version")
+    if (
+        entry.format_version == "bioetl_target_kernel_csv_v1"
+        and input_version == "chembl_target_kernel_extended_v1"
+    ):
+        schema_version = 2
+    if (
+        ledger.get("artifact"),
+        ledger.get("schema_version"),
+        ledger.get("producer_version"),
+    ) != ("bioetl_target_cohort_conversion", schema_version, producer_version) or (
+        input_version
+        not in (None, "chembl_target_kernel_v1", "chembl_target_kernel_extended_v1")
+        or (
+            entry.format_version == "bioetl_target_kernel_csv_v2"
+            and input_version == "chembl_target_kernel_v1"
+        )
     ):
         raise ValueError("unsupported cohort conversion ledger")
     canonical = cast(JsonObject, ledger["canonical"])
@@ -474,6 +502,13 @@ def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> N
             "canonical_row_id": row["input_row_id"],
             "canonical_row_sha256": sha256_bytes(canonical_json_bytes(row)),
         }
+        if (
+            ledger.get("input_contract_version") == "chembl_target_kernel_extended_v1"
+            or row.get("input_contract_version") == "chembl_target_kernel_extended_v1"
+        ):
+            expected["input_contract_version"] = "chembl_target_kernel_extended_v1"
+            if row.get("input_contract_version") != expected["input_contract_version"]:
+                raise ValueError("conversion row input contract mismatch")
         if record != expected:
             raise ValueError("conversion ledger row binding mismatch")
 
