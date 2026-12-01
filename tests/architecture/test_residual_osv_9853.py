@@ -131,7 +131,7 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     overrides = pkg["overrides"]
     assert overrides["svgo"] == "3.3.5"
     assert overrides["tar-fs"] == "2.1.5"
-    assert overrides["ws"] == "8.21.3"
+    assert overrides["ws"] == "8.23.1"
     assert overrides["js-yaml"] == "4.3.2"
     assert overrides["extract-zip"] == "$extract-zip"
 
@@ -140,7 +140,7 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     assert extract["version"] == "2.0.2"
     assert packages["node_modules/svgo"]["version"] == "3.3.5"
     assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
-    assert packages["node_modules/ws"]["version"] == "8.21.3"
+    assert packages["node_modules/ws"]["version"] == "8.23.1"
     assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
 
 
@@ -158,8 +158,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     audited_overrides = {
         "glob@>=9.0.0 <=14.0.5": "14.0.6",
         "cross-spawn@^7": "7.1.0",
-        "minimatch@>=7.0.0 <11.0.1": "11.0.1",
-        "test-exclude": {"minimatch": "11.0.1"},
+        "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
+        "test-exclude": {"minimatch": "11.0.10"},
         "postcss-selector-parser": "7.1.6",
     }
     selector_pkg = _json(SELECTOR_PKG)
@@ -170,6 +170,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "braces": "$braces",
         "picomatch": "$picomatch",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "ws": "8.23.1",
+        "websocket-driver": "0.8.2",
     }
     scenes_pkg = _json(SCENES_PKG)
     bridge_ref = (
@@ -186,6 +188,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "picomatch": "$picomatch",
         "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
         "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
+        "ws": "8.23.1",
+        "websocket-driver": "0.8.2",
     }
     # This candidate has a real adapter for Grafana's legacy history contract;
     # a lockfile major alone is never host/runtime qualification evidence.
@@ -224,7 +228,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         assert (
             locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
         )
-        assert locked["node_modules/minimatch"]["version"] == "11.0.1"
+        assert locked["node_modules/minimatch"]["version"] == "11.0.10"
         assert not any(key.endswith("/sprintf-js") for key in locked)
         assert not any(
             key.endswith("/js-yaml") and row["version"].startswith("3.")
