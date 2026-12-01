@@ -16,6 +16,15 @@ from bioetl.interfaces.http.health_server import HealthServer
 pytestmark = pytest.mark.unit
 
 
+@pytest.fixture
+def real_to_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep worker offload for tests that block a loader on a threading event."""
+    original = getattr(
+        asyncio.to_thread, "_bioetl_original_to_thread", asyncio.to_thread
+    )
+    monkeypatch.setattr(asyncio, "to_thread", original)
+
+
 @pytest.mark.asyncio
 async def test_opt_in_reuses_projection_and_status_does_not_refresh(monkeypatch):
     host = HealthServer()
@@ -70,6 +79,7 @@ async def test_report_index_scan_is_shared_scoped_and_expires_without_caching_er
     assert loader.call_count == 4
 
 
+@pytest.mark.usefixtures("real_to_thread")
 @pytest.mark.asyncio
 async def test_report_index_scan_survives_cancelled_waiter():
     catalog = SelectorCatalog()
@@ -96,6 +106,7 @@ async def test_report_index_scan_survives_cancelled_waiter():
         release.set()
 
 
+@pytest.mark.usefixtures("real_to_thread")
 @pytest.mark.asyncio
 async def test_concurrent_readers_share_scan_and_cancelled_waiter_does_not_cancel_it():
     catalog = SelectorCatalog()
@@ -143,6 +154,7 @@ async def test_snapshot_expires_and_refresh_errors_do_not_serve_stale_catalog(
     assert manifests.list_all.call_count == 3
 
 
+@pytest.mark.usefixtures("real_to_thread")
 @pytest.mark.asyncio
 async def test_failed_scan_drains_sibling_before_retry():
     catalog = SelectorCatalog()
