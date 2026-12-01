@@ -23,6 +23,7 @@ from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
     columns_for_input_contract,
 )
 from iuphar_target_class.bioetl_input import project_target_fields
+from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.identifier_normalization import (
     normalize_text,
     parse_ensembl_gene,
@@ -294,7 +295,12 @@ def test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters() ->
 def test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anchors() -> (
     None
 ):
-    business = _chembl_row()
+    business = _chembl_row(
+        ensembl_gene="ENSG00000141510.1",
+        entrez_gene="7157",
+        hgnc_name="TP53",
+        gene_name="tumor protein p53",
+    )
     legacy = project_target_fields(business, "9606")
     legacy_again = project_target_fields(business, "9606")
     assert legacy == legacy_again
@@ -338,8 +344,26 @@ def test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anch
     extended_arrow, _, _ = render_canonical_target_rows(
         arrow_rows, request=extended_request
     )
-    assert b"identity_channels" in extended_arrow
-    assert b"ensembl_gene" in extended_arrow
+    extended_csv, _, _ = render_canonical_target_rows(
+        csv_like, request=extended_request
+    )
+    assert extended_arrow == extended_csv
+    _, canonical_rows = read_csv_records(extended_arrow)
+    runtime_fields = project_target_fields(
+        business,
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        source_record="1",
+        source_hash="a" * 64,
+    )
+    for field in (
+        "ensembl_gene",
+        "entrez_gene",
+        "hgnc_name",
+        "gene_name",
+        "identity_channels",
+    ):
+        assert canonical_rows[0][field] == (runtime_fields.get(field) or "")
     poisoned = {
         **business,
         "iuphar_family_id": "99",
@@ -359,7 +383,6 @@ def test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anch
     )
     assert asserted["independent_family_assertion"] == "Family-A"
     assert "iuphar_family_id" not in asserted
-    _ = csv_like
 
 
 def test_t73_t80_ec_states_and_gene_name_without_second_id() -> None:
