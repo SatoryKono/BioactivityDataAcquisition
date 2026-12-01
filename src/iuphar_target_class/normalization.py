@@ -7,7 +7,22 @@ import re
 from dataclasses import dataclass, replace
 from typing import cast
 
+from .identifier_normalization import (
+    parse_approved_symbol,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+    split_tokens,
+)
 from .identifier_roles import RANKED_CLASS_POLICIES
+from .identity_channels import (
+    CHANNEL_KERNEL_FIELDS,
+    IdentityChannel,
+    build_scoped_identifiers,
+    channel_diagnostics,
+    channels_from_json,
+    classify_ec_input_state,
+    parse_channel_tokens,
+)
 from .models import (
     ClassificationResult,
     Diagnostic,
@@ -21,6 +36,8 @@ from .policy import BASE_MISSING_MARKERS, EC_CATEGORIES
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
 _NAMED_MARKERS = frozenset(marker for marker in BASE_MISSING_MARKERS if marker)
+# Shared absence markers for gene_name and HGNC_NAME; compared casefolded.
+_CHANNEL_ABSENCE_MARKERS = frozenset({"", "-", "na", "null", "n/a", "#n/a"})
 _EC_NAMES = dict(EC_CATEGORIES)
 _MULTI_FIELDS = (
     "uniprot",
@@ -29,6 +46,10 @@ _MULTI_FIELDS = (
     "synonyms",
     "ec",
     "keywords",
+    "ensembl_gene",
+    "entrez_gene",
+    "hgnc_name",
+    "gene_name",
 )
 _SCALAR_FIELDS = (
     "target_id",
@@ -40,8 +61,16 @@ _SCALAR_FIELDS = (
     "name",
     "predicted_l1",
     "predicted_l2",
+    "independent_family_assertion",
+    "input_contract_version",
+    "identity_channels",
 )
 _KIND = frozenset({"protein", "complex"})
+_CHANNEL_PARSERS = {
+    "ensembl_gene": parse_ensembl_gene,
+    "entrez_gene": parse_entrez_gene,
+    "hgnc_name": parse_approved_symbol,
+}
 
 
 def normalize_missing(value: str | None) -> str | None:
@@ -78,6 +107,8 @@ def _glue_subjects(value: str | None, field: str) -> tuple[str, ...]:
         return ()
     if field not in _MULTI_FIELDS:
         return (value.strip(),)
+    if field in _CHANNEL_PARSERS or field == "gene_name":
+        return (value, *split_tokens(value))
     return (value, *_split_multi(value))
 
 
@@ -109,6 +140,8 @@ def _normalized_input_fields(
         errors.append("target_kind must be protein or complex")
     if error := _source_business_error(row.fields.get("source_business_data")):
         errors.append(error)
+    if error := _identity_channels_error(row.fields.get("identity_channels")):
+        errors.append(error)
     normalized: dict[str, str | None] = {}
     for field_name in (*_SCALAR_FIELDS, *_MULTI_FIELDS):
         original = row.fields.get(field_name)
@@ -134,6 +167,18 @@ def _source_business_error(value: str | None) -> str | None:
     return (
         None if isinstance(data, dict) else "source_business_data must be a JSON object"
     )
+
+
+def _identity_channels_error(value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        channels = channels_from_json(value)
+    except (TypeError, ValueError, KeyError, RecursionError):
+        return "identity_channels must be a valid channel array"
+    if any(channel.multiplicity_role == "required_group" for channel in channels):
+        return "identity_channels required_group is not supported"
+    return None
 
 
 def _copy_input_row(row: RawTargetRow) -> RawTargetRow:
@@ -163,17 +208,36 @@ def validate_input(
             tuple(errors),
             row_hash,
         )
-    ec_numbers = parse_ec_numbers(
-        row.fields.get("ec"),
-        allow_preliminary=provenance.matching_policy_version in RANKED_CLASS_POLICIES,
+    ec_raw = row.fields.get("ec")
+    ec_input_state = classify_ec_input_state(ec_raw)
+    ec_numbers = (
+        ()
+        if ec_input_state in {"absent", "unavailable"}
+        else parse_ec_numbers(
+            ec_raw,
+            allow_preliminary=provenance.matching_policy_version
+            in RANKED_CLASS_POLICIES,
+        )
     )
     diagnostics = _ec_diagnostics(ec_numbers)
+    if ec_input_state == "unavailable":
+        diagnostics.append(
+            Diagnostic(
+                "ec_input_unavailable",
+                "info",
+                "EC marked unavailable; not treated as absent for synonym reserve",
+            )
+        )
     taxon, taxon_diagnostic = _taxon(
         normalized.get("organism"),
         snapshot_taxon,
     )
     if taxon_diagnostic is not None:
         diagnostics.append(taxon_diagnostic)
+    channels, channel_values, channel_diagnostics = _identity_channel_state(
+        row.fields, normalized, taxon
+    )
+    diagnostics.extend(channel_diagnostics)
     supplied = _supplied_ids(normalized)
     if not supplied:
         catalog_status: str | None = "not_applicable"
@@ -197,7 +261,7 @@ def validate_input(
         keywords=_split_stored(normalized.get("keywords")),
         predicted_l1=normalized.get("predicted_l1"),
         predicted_l2=normalized.get("predicted_l2"),
-        ec_raw=row.fields.get("ec"),
+        ec_raw=ec_raw,
         ec_numbers=ec_numbers,
         target_kind=row.target_kind,
         taxon=taxon,
@@ -211,6 +275,13 @@ def validate_input(
         equivalent_uniprot_accessions=_split_stored(
             normalized.get("uniprot_equivalent")
         ),
+        ensembl_gene_ids=channel_values["ensembl_gene"],
+        entrez_gene_ids=channel_values["entrez_gene"],
+        approved_hgnc_symbols=channel_values["hgnc_name"],
+        gene_names=channel_values["gene_name"],
+        scoped_identifiers=build_scoped_identifiers(channels),
+        ec_input_state=ec_input_state,
+        identity_channels_json=normalized.get("identity_channels"),
     )
 
 
@@ -380,7 +451,171 @@ def _invalid(
         diagnostics=(),
         row_sha256=row_hash,
         provenance=provenance,
+        ec_input_state=classify_ec_input_state(row.fields.get("ec")),
     )
+
+
+def _empty_channel_values() -> dict[str, tuple[str, ...]]:
+    return {
+        "ensembl_gene": (),
+        "entrez_gene": (),
+        "hgnc_name": (),
+        "gene_name": (),
+    }
+
+
+def _hgnc_taxon_blocks(taxon: str | None) -> bool:
+    return taxon not in (None, "9606")
+
+
+def _append_invalid_token(
+    diagnostics: list[Diagnostic], field: str, raw_token: str
+) -> None:
+    diagnostics.append(
+        Diagnostic(
+            "invalid_identity_token",
+            "warning",
+            f"invalid_{field}:{raw_token}",
+        )
+    )
+
+
+def _append_hgnc_taxon_isolation(diagnostics: list[Diagnostic]) -> None:
+    diagnostics.append(
+        Diagnostic(
+            "hgnc_taxon_isolation",
+            "warning",
+            "HGNC_NAME values are not transferred to non-human taxon peers",
+        )
+    )
+
+
+def _values_from_present_channels(
+    channels: tuple[IdentityChannel, ...],
+    taxon: str | None,
+    diagnostics: list[Diagnostic],
+) -> dict[str, tuple[str, ...]]:
+    values = _empty_channel_values()
+    for channel in channels:
+        if channel.status != "present":
+            continue
+        field = CHANNEL_KERNEL_FIELDS[channel.channel]
+        if (
+            (channel.taxon is not None and channel.taxon != taxon)
+            or channel.entity_scope not in (None, "target")
+            or channel.component_scope not in (None, "single_protein", "unspecified")
+        ):
+            diagnostics.append(
+                Diagnostic(
+                    "identity_channel_scope_mismatch",
+                    "warning",
+                    f"{channel.channel}: incompatible identity scope",
+                )
+            )
+            continue
+        if channel.channel == "HGNC_NAME" and _hgnc_taxon_blocks(taxon):
+            _append_hgnc_taxon_isolation(diagnostics)
+            values[field] = ()
+            continue
+        present = (
+            tuple(
+                value
+                for value in channel.values
+                if value.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
+            )
+            if channel.channel in {"gene_name", "HGNC_NAME"}
+            else channel.values
+        )
+        values[field] = tuple(dict.fromkeys((*values[field], *present)))
+    return values
+
+
+def _parse_named_channel_field(
+    field: str,
+    raw: str,
+    taxon: str | None,
+    diagnostics: list[Diagnostic],
+    *,
+    legacy: bool,
+) -> tuple[str, ...]:
+    parser = _CHANNEL_PARSERS[field]
+    tokens = (
+        tuple(re.split(r"[;|,]", raw))
+        if legacy and field == "hgnc_name"
+        else split_tokens(raw)
+    )
+    if field == "hgnc_name":
+        tokens = tuple(
+            token
+            for token in tokens
+            if token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
+        )
+    parsed = tuple(parser(token) for token in tokens)
+    for item in parsed:
+        if item.value is None:
+            _append_invalid_token(diagnostics, field, item.raw_token)
+    if field == "hgnc_name" and _hgnc_taxon_blocks(taxon):
+        _append_hgnc_taxon_isolation(diagnostics)
+        return ()
+    return tuple(dict.fromkeys(item.value for item in parsed if item.value is not None))
+
+
+def _parse_gene_name_field(
+    raw: str, diagnostics: list[Diagnostic], *, legacy: bool
+) -> tuple[str, ...]:
+    inputs = re.findall(r"(?:\\.|&[#\w]+;|[^;,])+", raw) if legacy else (raw,)
+    parsed = tuple(
+        token
+        for value in inputs
+        for token in parse_channel_tokens("gene_name", value)
+        if token.raw_token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
+    )
+    for item in parsed:
+        if item.value is None:
+            _append_invalid_token(diagnostics, "gene_name", item.raw_token)
+    return tuple(dict.fromkeys(item.value for item in parsed if item.value is not None))
+
+
+def _identity_channel_state(
+    raw_fields: dict[str, str | None],
+    normalized: dict[str, str | None],
+    taxon: str | None,
+) -> tuple[
+    tuple[IdentityChannel, ...],
+    dict[str, tuple[str, ...]],
+    list[Diagnostic],
+]:
+    """Resolve present channel values without cross-namespace promotion."""
+    diagnostics: list[Diagnostic] = []
+    raw_json = normalized.get("identity_channels") or raw_fields.get(
+        "identity_channels"
+    )
+    if raw_json:
+        channels = channels_from_json(raw_json)
+        diagnostics.extend(channel_diagnostics(channels))
+        return (
+            channels,
+            _values_from_present_channels(channels, taxon, diagnostics),
+            diagnostics,
+        )
+    values = _empty_channel_values()
+    for field in _CHANNEL_PARSERS:
+        raw = normalized.get(field)
+        if raw is None:
+            continue
+        values[field] = _parse_named_channel_field(
+            field,
+            raw,
+            taxon,
+            diagnostics,
+            legacy=not normalized.get("input_contract_version"),
+        )
+    gene_name = normalized.get("gene_name")
+    if gene_name is not None:
+        values["gene_name"] = _parse_gene_name_field(
+            gene_name, diagnostics, legacy=not normalized.get("input_contract_version")
+        )
+    return (), values, diagnostics
 
 
 def _parse_ec_token(token: str, *, allow_preliminary: bool) -> EcNumber:
