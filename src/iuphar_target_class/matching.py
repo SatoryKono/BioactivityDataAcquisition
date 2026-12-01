@@ -791,6 +791,31 @@ def _text_needs_snapshot_complete(
     )
 
 
+def _narrow_text_groups_to_pool(
+    groups: list[tuple[str, set[str]]],
+    pool: set[str],
+    methods: tuple[str, ...],
+) -> MatchResult | list[tuple[str, set[str]]] | None:
+    """Keep only in-pool text; outside independent groups block uniqueness."""
+    narrowed: list[tuple[str, set[str]]] = []
+    outside: set[str] = set()
+    for origin, ids in groups:
+        inside = ids & pool
+        if inside:
+            narrowed.append((origin, inside))
+        elif ids:
+            outside |= ids
+    if outside:
+        return _result(
+            "ambiguous",
+            None,
+            _ids(pool | outside),
+            methods,
+            ("text_conflict", "ambiguous_match"),
+        )
+    return narrowed or None
+
+
 def _extended_text_decision(
     query: MatchQuery,
     candidates: tuple[Candidate, ...],
@@ -805,25 +830,9 @@ def _extended_text_decision(
     if not groups:
         return None
     if pool is not None:
-        narrowed: list[tuple[str, set[str]]] = []
-        outside: set[str] = set()
-        for origin, ids in groups:
-            inside = ids & pool
-            if inside:
-                narrowed.append((origin, inside))
-            elif ids:
-                # Discarding an independent outside group would invent uniqueness.
-                outside |= ids
-        if outside:
-            return _result(
-                "ambiguous",
-                None,
-                _ids(pool | outside),
-                methods,
-                ("text_conflict", "ambiguous_match"),
-            )
-        if not narrowed:
-            return None
+        narrowed = _narrow_text_groups_to_pool(groups, pool, methods)
+        if not isinstance(narrowed, list):
+            return narrowed
         groups = narrowed
     shared = set.intersection(*(ids for _, ids in groups))
     union = set.union(*(ids for _, ids in groups))
