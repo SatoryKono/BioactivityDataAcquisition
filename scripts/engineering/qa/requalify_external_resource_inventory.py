@@ -420,26 +420,49 @@ def _relocate_shutdown_sites(original: dict[str, Any], payload: dict[str, Any]) 
             shutdown["file"], shutdown["line"] = next(iter(candidates))
 
 
-def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
-    """Rebind reviewed homogeneous shutdown rows to their verified creation sites."""
-    shutdowns = record["shutdown_by_site"]
-    sites = record["creation_sites"]
+def _require_homogeneous_shutdown_contract(
+    shutdowns: list[dict[str, Any]], sites: list[dict[str, Any]]
+) -> None:
+    """Reject mixed contracts or mismatched shutdown/creation censuses."""
     contracts = {(row["file"], row["closer"], row["contract"]) for row in shutdowns}
     if len(contracts) != 1 or len(shutdowns) != len(sites):
         raise ValueError("Coordinate refresh requires one shared shutdown contract")
+
+
+def _rebind_shutdown_lines(
+    shutdowns: list[dict[str, Any]], sites: list[dict[str, Any]]
+) -> None:
+    """Copy verified creation-site lines onto matching shutdown rows."""
     for shutdown, site in zip(shutdowns, sites, strict=True):
         if shutdown["file"] != site["file"]:
             raise ValueError("Shutdown and creation files differ")
         shutdown["line"] = site["line"]
+
+
+def _rewrite_cleanup_relation_label(
+    source: dict[str, Any], owners: list[dict[str, Any]]
+) -> None:
+    """Keep cleanup_relation/closer labels aligned with the verified creation line."""
+    old = source["cleanup_relation"]
+    label, _, line = old.rpartition(":")
+    if not label.endswith(" at " + source["file"]) or not line.isdecimal():
+        return
+    updated = f"{label}:{source['line']}"
+    source["cleanup_relation"] = updated
+    for owner in owners:
+        if owner["closer"] == old:
+            owner["closer"] = updated
+
+
+def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
+    """Rebind reviewed homogeneous shutdown rows to their verified creation sites."""
+    shutdowns = record["shutdown_by_site"]
+    sites = record["creation_sites"]
+    _require_homogeneous_shutdown_contract(shutdowns, sites)
+    _rebind_shutdown_lines(shutdowns, sites)
+    owners = [record, *shutdowns]
     for source in record["cleanup_sources"]:
-        old = source["cleanup_relation"]
-        label, _, line = old.rpartition(":")
-        if label.endswith(" at " + source["file"]) and line.isdecimal():
-            updated = f"{label}:{source['line']}"
-            source["cleanup_relation"] = updated
-            for owner in [record, *shutdowns]:
-                if owner["closer"] == old:
-                    owner["closer"] = updated
+        _rewrite_cleanup_relation_label(source, owners)
 
 
 def _add_reviewed_creation_sites(
