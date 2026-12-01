@@ -674,7 +674,9 @@ def verify_bundle(
                 return _canonical_full_suite_command(command, argv)
             return True
 
-        result = verifier_module.EvidenceVerifier(discover_context, authorize).verify_bundle(
+        result = verifier_module.EvidenceVerifier(
+            discover_context, authorize
+        ).verify_bundle(
             bundle=bundle,
             repo_root=repo_root,
             policy=policy,
