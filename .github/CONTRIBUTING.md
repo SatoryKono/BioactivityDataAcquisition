@@ -225,8 +225,11 @@ elapsed time to merge against the baseline for a comparable series.
   `c901-governance`, and `arch-tests` in that order.
 
 For a successful run, the optional `pr-gate-evidence-<head-sha>-<attempt>`
-artifact contains the decision matrix and aggregate results. Use the run and
-attempt for the current head. The manual merge checklist still applies.
+artifact contains the decision matrix, aggregate results and `pr-gate-review.md`.
+Use the review file or Actions summary to identify the run attempt, inspect the
+architecture job result, and open the exact-head commit statuses. Confirm
+`bioetl/no-partial-tree` separately. For an expired artifact, inspect the same
+run's summary and job results. The manual merge checklist still applies.
 
 ## Pull Request Checklist
 
