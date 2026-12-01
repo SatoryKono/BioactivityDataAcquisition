@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from bioetl.domain.types import BronzeRecord
-from bioetl.infrastructure.adapters.openalex.query_builder import (
+from bioetl.infrastructure.adapters.openalex.query_helpers import (
     build_openalex_doi_filter_params,
     build_openalex_title_search_params,
 )

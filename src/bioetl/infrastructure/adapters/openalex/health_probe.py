@@ -14,7 +14,7 @@ from bioetl.infrastructure.adapters.health_probe_policy import (
 from bioetl.infrastructure.adapters.health_status_policy import (
     classify_health_probe_status,
 )
-from bioetl.infrastructure.adapters.openalex.query_builder import (
+from bioetl.infrastructure.adapters.openalex.query_helpers import (
     build_openalex_health_probe_params,
 )
 

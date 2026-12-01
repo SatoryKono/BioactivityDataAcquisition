@@ -1,4 +1,4 @@
-"""Factory helpers for PubChem adapter defaults."""
+"""Component helpers for PubChem adapter defaults."""
 
 from __future__ import annotations
 
