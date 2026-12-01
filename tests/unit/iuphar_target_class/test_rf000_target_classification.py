@@ -213,6 +213,12 @@ def test_unverified_target_rows_and_live_v32_promotion_are_refused() -> None:
     assert_live_promotion_allowed({})
 
 
+@pytest.mark.parametrize("contract", ["3.3.0", "9.9.9", None])
+def test_live_promotion_refuses_unqualified_contracts(contract: object) -> None:
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": contract})
+
+
 def test_missing_path_is_not_invented_as_unchanged() -> None:
     shared = {"iuphar_class": "Enzyme", "iuphar_family_paths": '[["Enzyme"]]'}
     other = {"iuphar_class": "Enzyme", "iuphar_family_paths": '[["Receptor"]]'}

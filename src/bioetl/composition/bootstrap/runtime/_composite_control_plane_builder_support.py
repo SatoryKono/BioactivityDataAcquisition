@@ -169,17 +169,16 @@ def _build_composite_control_plane_config_artifacts(
         infra_context.settings, runtime=runtime
     )
     contract_ref, contract_entity = _resolve_composite_contract_coordinates(config)
+    requested_version = None
+    if config.name == "composite_target":
+        requested_version = config.gold_contract_version
+        if requested_version is None:
+            requested_version = "1.1.0"
     contract_identity = resolve_contract_identity(
         provider="composite",
         entity=contract_entity,
         strict=effective_required_profile in STRICT_PERSISTENCE_PROFILES,
-        contract_version=(
-            config.gold_contract_version
-            if config.gold_contract_version is not None
-            else "1.1.0"
-        )
-        if config.name == "composite_target"
-        else None,
+        contract_version=requested_version,
     )
     contract_version = contract_identity.contract_version
     contract_schema_hash = contract_identity.contract_schema_hash

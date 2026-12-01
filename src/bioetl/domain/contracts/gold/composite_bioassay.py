@@ -13,6 +13,7 @@ from bioetl.domain.contracts.gold._composite_gold_common_schema import (
 )
 
 COMPOSITE_TARGET_GOLD_VERSION = "1.1.0"
+_NONBLANK_PATTERN = r".*\S.*"
 
 
 class CompositeActivityGoldSchema(CompositeLookupLineageSchema):
@@ -261,7 +262,9 @@ class CompositeTargetGoldSchema(CompositeLookupLineageSchema):
 class CompositeTargetGoldSchemaV120(CompositeTargetGoldSchema):
     """Opt-in 1.2 contract; all classification columns are explicitly present."""
 
-    iuphar_target_id: Series[str] = pa.Field(nullable=True, str_matches=r".*\S.*")
+    iuphar_target_id: Series[str] = pa.Field(
+        nullable=True, str_matches=_NONBLANK_PATTERN
+    )
     iuphar_class: Series[str] = pa.Field(nullable=True)
     iuphar_match_status: Series[str] = pa.Field(
         nullable=True,
@@ -291,10 +294,18 @@ class CompositeTargetGoldSchemaV120(CompositeTargetGoldSchema):
     target_class_profile_sha256: Series[str] = pa.Field(
         nullable=True, str_matches=r"^[0-9a-f]{64}$"
     )
-    iuphar_family_name: Series[str] = pa.Field(nullable=True, str_matches=r".*\S.*")
-    iuphar_family_id: Series[str] = pa.Field(nullable=True, str_matches=r".*\S.*")
-    iuphar_type_name: Series[str] = pa.Field(nullable=True, str_matches=r".*\S.*")
-    iuphar_type_index: Series[str] = pa.Field(nullable=True, str_matches=r".*\S.*")
+    iuphar_family_name: Series[str] = pa.Field(
+        nullable=True, str_matches=_NONBLANK_PATTERN
+    )
+    iuphar_family_id: Series[str] = pa.Field(
+        nullable=True, str_matches=_NONBLANK_PATTERN
+    )
+    iuphar_type_name: Series[str] = pa.Field(
+        nullable=True, str_matches=_NONBLANK_PATTERN
+    )
+    iuphar_type_index: Series[str] = pa.Field(
+        nullable=True, str_matches=_NONBLANK_PATTERN
+    )
 
     @classmethod
     def build_schema_(cls, **kwargs: object) -> pa.DataFrameSchema:
