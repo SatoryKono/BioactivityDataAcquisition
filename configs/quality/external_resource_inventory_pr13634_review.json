@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9630aa83bfa023136ed0a6b8cc47a1202d2c5cf7",
+  "source_ref": "40457070eb46c650c32fe312ed305bfc8561bcbd",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports the isolated bundle reader and writer; no acquisition occurs in the module initializer.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Moves reference construction into candidate loading, adds in-memory graph and projection validation, and accepts explicit limits. Existing source loading retains its owners.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Uses the candidate's validated in-memory reference instead of constructing it locally; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "Checks receipt capabilities against the policy; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py": "Adds isolated bundle serialization and verification, with one exclusive local file acquisition at destination.open('xb'), context-managed in the writer. The mypy fix validates encoded source types before decoding; it adds no acquisition. File ownership and scenarios are recorded below.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Adds extended policy versions, capabilities and acceptance contract in memory; no new acquisition."
+  },
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle.file",
+      "type": "file",
+      "creator": ["write_isolated_candidate_bundle"],
+      "owner": "write_isolated_candidate_bundle owns the destination stream for the duration of the isolated bundle write",
+      "closer": "The with statement exits the destination stream context on normal return or exception.",
+      "shutdown_contract": "The destination file stream is context-managed and not retained after the write; the output file itself remains on disk.",
+      "production_entrypoint": "Explicit caller of exported isolated qualification bundle writer; isolated qualification only, not production admission.",
+      "call_path": ["bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle -> write_isolated_candidate_bundle -> destination.open"],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
+          "scope": "write_isolated_candidate_bundle",
+          "call": "destination.open",
+          "expression": "destination.open('xb')"
+        }
+      ],
+      "scenarios": {
+        "normal": {"applicability": "successful synchronous write", "expected": "Exit the stream context before return; preserve the written bundle.", "observation": "Observe open and close events and remaining handles.", "runtime_result": "NOT_RUN_12553"},
+        "error": {"applicability": "failure after stream acquisition", "expected": "Exit the stream context while propagating the error; partial output may remain.", "observation": "Inject write failure and observe close and output state.", "runtime_result": "NOT_RUN_12553"},
+        "cancellation": {"applicability": "outer cancellation; the file operation is synchronous", "expected": "Do not infer that cancellation interrupts the synchronous operation; context exit closes after control unwinds.", "observation": "Observe the outer boundary and stream lifetime.", "runtime_result": "NOT_RUN_12553"},
+        "retry": {"applicability": "caller retries; no internal retry", "expected": "Previous stream is closed; exclusive creation rejects an existing destination, including a partial file.", "observation": "Compare handles and destination state between attempts.", "runtime_result": "NOT_RUN_12553"},
+        "timeout": {"applicability": "outer deadline; no intrinsic synchronous timeout", "expected": "An outer timeout alone does not prove the file operation or stream has stopped.", "observation": "Observe operation completion and stream close after deadline.", "runtime_result": "NOT_RUN_12553"}
+      }
+    }
+  ]
+}
