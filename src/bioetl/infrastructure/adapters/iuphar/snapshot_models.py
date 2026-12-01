@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
 
 from iuphar_target_class.identifier_roles import (
@@ -17,6 +17,8 @@ from iuphar_target_class.policy import (
     PLAN_VERSION,
 )
 from iuphar_target_class.snapshot import Completeness
+
+_EMPTY_REFERENCE_PINS: Mapping[str, str] = MappingProxyType({})
 
 REQUIRED_ACCEPTANCE_CHECKS = frozenset(
     {
@@ -123,6 +125,16 @@ class LoadedIupharProfile:
     rules_version: str
     classification_schema_version: str
     matching_policy_version: str
+    reference_pins: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
+    reference_uris: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "reference_pins", MappingProxyType(dict(self.reference_pins))
+        )
+        object.__setattr__(
+            self, "reference_uris", MappingProxyType(dict(self.reference_uris))
+        )
 
 
 def validate_adapter_compatibility(

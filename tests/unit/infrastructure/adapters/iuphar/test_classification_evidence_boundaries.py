@@ -531,3 +531,115 @@ def test_finalize_retry_after_manifest_write_interruption(
     reference = session.commit_detached("run-a")
     assert session.commit_detached("run-a") == reference
     assert len(list(root.rglob("row-manifest.json"))) == 1
+
+
+def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
+    classification_boundary, monkeypatch
+):
+    """T72: data commit succeeded; evidence failure stays incomplete until repair."""
+    from bioetl.application.services.run_reports.observations import (
+        bind_run_observations,
+        reset_run_observations,
+    )
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    token = bind_run_observations()
+    try:
+        session = TargetClassificationRunState(
+            classifier,
+            store,
+            "shadow",
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        )
+        context = SimpleNamespace(
+            run_id="run-repair",
+            source_batch_id="batch-1",
+            replay_timestamp_anchor=None,
+            started_at=datetime(2026, 11, 16, tzinfo=UTC),
+        )
+        session.enrich(context, 0, business)
+        write = evidence_store._write_same
+        calls = 0
+
+        def interrupted(path, payload):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError("injected publication failure")
+            write(path, payload)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(evidence_store, "_write_same", interrupted)
+            with pytest.raises(OSError, match="injected publication failure"):
+                try:
+                    session.publish(context, 0)
+                finally:
+                    session.discard(context, 0)
+
+        status_path = root / "run-repair/run-status.json"
+        assert status_path.is_file()
+        assert not (root / "run-repair/manifest.json").exists()
+        status = json.loads(status_path.read_bytes())
+        assert status["status"] == "recovery_required"
+        assert status["stage"] == "publish"
+        assert status["profile_sha256"] == classifier.profile_sha256
+
+        restarted = LocalTargetClassificationEvidenceStore(
+            root,
+            mode="shadow",
+            snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+            profile_sha256=classifier.profile_sha256,
+            normalization_version=profile.normalization_version,
+            rules_version=profile.rules_version,
+            classification_schema_version=profile.classification_schema_version,
+            matching_policy_version=profile.matching_policy_version,
+        )
+        inspection = restarted.inspect_run(run_id="run-repair")
+        assert inspection.status == "recovery_required"
+        assert inspection.expected_row_ids == ("chembl.target:CHEMBL1",)
+        assert inspection.missing_row_ids == inspection.expected_row_ids
+        with pytest.raises(
+            ValueError, match="incomplete classification row|does not cover"
+        ):
+            restarted.finalize_run(
+                run_id="run-repair", expected_row_ids=inspection.expected_row_ids
+            )
+        assert not (root / "run-repair/manifest.json").exists()
+
+        repair_session = TargetClassificationRunState(
+            classifier,
+            restarted,
+            "shadow",
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        )
+        repair_session.hydrate_published_from_store("run-repair")
+        # Same pins and run anchors recreate the unpublished evidence bytes.
+        repair_context = SimpleNamespace(
+            run_id="run-repair",
+            source_batch_id="batch-1",
+            replay_timestamp_anchor=None,
+            started_at=datetime(2026, 11, 16, tzinfo=UTC),
+        )
+        repair_session.enrich(repair_context, 0, business)
+        repair_session.publish(repair_context, 0)
+        first = repair_session.finalize(repair_context)
+        assert repair_session.finalize(repair_context) == first
+        assert (root / "run-repair/manifest.json").is_file()
+        assert not status_path.exists()
+        completed = json.loads((root / "run-repair/manifest.json").read_bytes())
+        assert completed["status"] == "complete"
+        assert completed["input_row_ids"] == list(inspection.expected_row_ids)
+        assert len(list(root.rglob("row-manifest.json"))) == 1
+    finally:
+        reset_run_observations(token)

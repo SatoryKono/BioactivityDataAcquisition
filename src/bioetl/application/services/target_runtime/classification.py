@@ -20,6 +20,34 @@ if TYPE_CHECKING:
         TargetClassificationPort,
     )
 
+_EVIDENCE_DOMAIN = "Target Classification"
+_FAILURE_STAGES = frozenset({"publish", "finalize", "repair"})
+
+
+def _record_stage(
+    *,
+    verdict: str,
+    reason: str,
+    run_id: str,
+    stage: str,
+    mode: str,
+    facts: Mapping[str, object] | None = None,
+) -> None:
+    payload: dict[str, object] = {
+        "run_id": run_id,
+        "mode": mode,
+        "stage": stage,
+        "failure_reason": reason if verdict != "OK" else None,
+    }
+    if facts:
+        payload.update(facts)
+    record_run_observation(
+        _EVIDENCE_DOMAIN,
+        verdict=verdict,
+        reason=reason,
+        facts=payload,
+    )
+
 
 @dataclass(slots=True)
 class TargetClassificationRunState:
@@ -42,10 +70,70 @@ class TargetClassificationRunState:
         default_factory=dict, init=False
     )
     _published: dict[str, set[str]] = field(default_factory=dict, init=False)
+    _expected: dict[str, set[str]] = field(default_factory=dict, init=False)
 
     @staticmethod
     def _key(context: PipelineContext, index: int) -> tuple[str, str, int]:
         return (str(context.run_id), str(context.source_batch_id or "direct"), index)
+
+    def _mark_incomplete(
+        self,
+        run_id: str,
+        *,
+        stage: str,
+        reason: str,
+        expected_row_ids: tuple[str, ...],
+    ) -> None:
+        marker = getattr(self.evidence, "mark_run_incomplete", None)
+        if not callable(marker):
+            return
+        if stage not in _FAILURE_STAGES:
+            raise ValueError("unsupported classification evidence failure stage")
+        marker(
+            run_id=run_id,
+            stage=stage,
+            reason=reason,
+            expected_row_ids=expected_row_ids,
+            status="recovery_required",
+        )
+        _record_stage(
+            verdict="INCOMPLETE",
+            reason=reason,
+            run_id=run_id,
+            stage=stage,
+            mode=self.mode,
+            facts={
+                "profile_sha256": self.classifier.profile_sha256,
+                "snapshot_manifest_sha256": self.classifier.snapshot_manifest_sha256,
+                "expected_row_count": len(expected_row_ids),
+            },
+        )
+
+    def _expected_for(self, run_id: str) -> tuple[str, ...]:
+        expected = set(self._expected.get(run_id, set()))
+        expected.update(self._published.get(run_id, set()))
+        for key, result in self._failed_publications.items():
+            if key[0] == run_id:
+                expected.add(result.input_row_id)
+        for key, result in self._detached.items():
+            if key[0] == run_id:
+                expected.add(result.input_row_id)
+        for key, result in self._pending.items():
+            if key[0] == run_id:
+                expected.add(result.input_row_id)
+        return tuple(sorted(expected))
+
+    def hydrate_published_from_store(self, run_id: str) -> tuple[str, ...]:
+        """Reload durable published row identities after process restart."""
+        inspect = getattr(self.evidence, "inspect_run", None)
+        if not callable(inspect):
+            return tuple(sorted(self._published.get(run_id, set())))
+        inspection = inspect(run_id=run_id)
+        published = set(inspection.published_row_ids)
+        self._published[run_id] = published
+        if inspection.expected_row_ids:
+            self._expected[run_id] = set(inspection.expected_row_ids)
+        return tuple(sorted(published))
 
     def enrich(
         self, context: PipelineContext, index: int, business_data: JsonDict
@@ -66,6 +154,7 @@ class TargetClassificationRunState:
             run_started_at=anchor.isoformat(),
         )
         self._pending[key] = result
+        self._expected.setdefault(key[0], set()).add(result.input_row_id)
         if self.mode == "shadow":
             return business_data
         return {**business_data, **result.projection}
@@ -87,17 +176,27 @@ class TargetClassificationRunState:
             run_started_at=run_started_at,
         )
         self._detached[(run_id, batch_id, row_id)] = result
+        self._expected.setdefault(run_id, set()).add(result.input_row_id)
         return result
 
     def commit_detached(self, run_id: str) -> TargetClassificationArtifactReference:
         """Publish every detached row for ``run_id``, then complete the run."""
         pending = sorted(key for key in self._detached if key[0] == run_id)
-        for key in pending:
-            result = self._detached[key]
-            self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
-            self._published.setdefault(key[0], set()).add(result.input_row_id)
-            del self._detached[key]
-        return self.finalize_run_id(run_id)
+        try:
+            for key in pending:
+                result = self._detached[key]
+                self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+                self._published.setdefault(key[0], set()).add(result.input_row_id)
+                del self._detached[key]
+            return self.finalize_run_id(run_id)
+        except Exception as exc:
+            self._mark_incomplete(
+                run_id,
+                stage="publish" if pending else "finalize",
+                reason=type(exc).__name__,
+                expected_row_ids=self._expected_for(run_id),
+            )
+            raise
 
     def abandon_detached(self, run_id: str) -> None:
         """Drop unpublished detached rows. A completed manifest is not written."""
@@ -117,7 +216,17 @@ class TargetClassificationRunState:
             return
         # The caller's unconditional discard must not erase a failed publication.
         self._failed_publications[key] = result
-        self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+        self._expected.setdefault(key[0], set()).add(result.input_row_id)
+        try:
+            self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+        except Exception as exc:
+            self._mark_incomplete(
+                key[0],
+                stage="publish",
+                reason=type(exc).__name__,
+                expected_row_ids=self._expected_for(key[0]),
+            )
+            raise
         self._published.setdefault(key[0], set()).add(result.input_row_id)
         del self._failed_publications[key]
 
@@ -134,18 +243,35 @@ class TargetClassificationRunState:
             for pending in (self._pending, self._detached, self._failed_publications)
             for key in pending
         ):
+            self._mark_incomplete(
+                run_id,
+                stage="finalize",
+                reason="pending_evidence",
+                expected_row_ids=self._expected_for(run_id),
+            )
             raise RuntimeError(
                 "classification evidence is pending; repair before finalize"
             )
         expected = tuple(sorted(self._published.get(run_id, set())))
-        reference = self.evidence.finalize_run(run_id=run_id, expected_row_ids=expected)
-        record_run_observation(
-            "Target Classification",
+        try:
+            reference = self.evidence.finalize_run(
+                run_id=run_id, expected_row_ids=expected
+            )
+        except Exception as exc:
+            self._mark_incomplete(
+                run_id,
+                stage="finalize",
+                reason=type(exc).__name__,
+                expected_row_ids=expected or self._expected_for(run_id),
+            )
+            raise
+        _record_stage(
             verdict="OK",
             reason="verified_target_classification_evidence",
+            run_id=run_id,
+            stage="finalize",
+            mode=self.mode,
             facts={
-                "run_id": run_id,
-                "mode": self.mode,
                 "snapshot_manifest_sha256": self.classifier.snapshot_manifest_sha256,
                 "profile_sha256": self.classifier.profile_sha256,
                 "normalization_version": self.normalization_version,
@@ -158,6 +284,33 @@ class TargetClassificationRunState:
             },
         )
         return reference
+
+    def repair_failed_publications(
+        self, run_id: str
+    ) -> TargetClassificationArtifactReference:
+        """Idempotently republish failed rows under the original profile pins."""
+        failed = sorted(key for key in self._failed_publications if key[0] == run_id)
+        detached = sorted(key for key in self._detached if key[0] == run_id)
+        try:
+            for key in failed:
+                result = self._failed_publications[key]
+                self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+                self._published.setdefault(key[0], set()).add(result.input_row_id)
+                del self._failed_publications[key]
+            for key in detached:
+                result = self._detached[key]
+                self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+                self._published.setdefault(key[0], set()).add(result.input_row_id)
+                del self._detached[key]
+            return self.finalize_run_id(run_id)
+        except Exception as exc:
+            self._mark_incomplete(
+                run_id,
+                stage="repair",
+                reason=type(exc).__name__,
+                expected_row_ids=self._expected_for(run_id),
+            )
+            raise
 
 
 def equivalent_target_binding(

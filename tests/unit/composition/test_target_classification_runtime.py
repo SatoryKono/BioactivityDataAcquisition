@@ -1455,3 +1455,61 @@ def test_workflow_preflight_rejects_malformed_pinned_configuration(
         preflight_workflow_target_dependencies(
             workflow, {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}
         )
+
+
+def test_v33_selector_restores_physical_projector_not_current_default(shadow_config):
+    """Exact replay / V33 selection keeps the pinned physical transformer."""
+    from bioetl.application.pipelines.chembl.target_classified_transformer import (
+        TargetClassifiedV33Transformer,
+    )
+    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+        select_target_classification_versions,
+        select_target_transformer,
+    )
+    from bioetl.composition.bootstrap.assembly.storage import (
+        load_target_runtime_profile,
+    )
+
+    config = shadow_config.model_copy(
+        update={
+            "target_classification": shadow_config.target_classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    selected, resolved, *_rest = select_target_transformer(
+        "chembl_target",
+        TargetTransformer,
+        config,
+        None,
+        None,
+    )
+    assert selected is TargetClassifiedV33Transformer
+    versions = select_target_classification_versions(resolved, None)
+    assert versions.standalone_physical == "3.3.0"
+    assert versions.composite_physical == "3.3.0"
+    profile = load_target_runtime_profile(resolved, require_new_admission=False)
+    assert profile is not None
+    assert (
+        select_target_classification_versions(resolved, profile).computational_schema
+        == "3.1.0"
+    )
+
+
+def test_stale_reference_pin_rejected_before_writes(shadow_config):
+    """T55/T69: changed reference pins are detected before a target run writes."""
+    binding = {
+        "target_config": shadow_config.model_dump(mode="json"),
+        "profile_sha256": shadow_config.target_classification.snapshot_manifest_sha256,
+        "snapshot_manifest_sha256": (
+            shadow_config.target_classification.snapshot_manifest_sha256
+        ),
+        "reference_pins": {"reference_bundle": "0" * 64},
+        "classification_schema_version": "3.1.0",
+    }
+    token = bind_target_classification_dependency(binding)
+    try:
+        with pytest.raises(ValueError, match="dependency identity changed"):
+            validate_target_runtime_dependency(shadow_config)
+    finally:
+        reset_target_classification_dependency(token)

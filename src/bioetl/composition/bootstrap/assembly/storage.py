@@ -286,6 +286,11 @@ def build_target_classification_session(
         classification_schema_version=profile.classification_schema_version,
         matching_policy_version=profile.matching_policy_version,
     )
+    # Projector/output/physical tuple and evidence store stay composition-owned.
+    assert classifier.profile_sha256 == profile.profile_sha256
+    assert classifier.snapshot_manifest_sha256 == (
+        profile.snapshot.snapshot_manifest_sha256
+    )
     return TargetClassificationRunState(
         classifier=classifier,
         evidence=store,
@@ -341,6 +346,11 @@ def preflight_workflow_target_dependencies(
                 "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
                 "snapshot_uri": profile.snapshot.immutable_uri,
                 "snapshot_id": profile.snapshot.snapshot.snapshot_id,
+                "acceptance_sha256": profile.acceptance_sha256,
+                "reference_pins": dict(sorted(profile.reference_pins.items())),
+                "reference_uris": dict(sorted(profile.reference_uris.items())),
+                "classification_schema_version": profile.classification_schema_version,
+                "table_contract": target.target_classification.to_domain().contract_version,
             }
         )
     if isinstance(stored, Mapping) and not equivalent_target_binding(stored, binding):

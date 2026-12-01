@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock
+from typing import Literal
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
@@ -18,6 +20,32 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 from ._evidence_validation import validate_row_artifacts
 from ._manifest import checked_bytes, object_document, require_sha256, sha256
 from .snapshot_loader import OUTPUT_NAMES
+
+EvidenceRunStatus = Literal[
+    "absent", "incomplete", "FAILED", "recovery_required", "complete"
+]
+EvidenceFailureStage = Literal["publish", "finalize", "repair"]
+
+
+@dataclass(frozen=True, slots=True)
+class TargetClassificationEvidenceInspection:
+    """Durable view of one run's evidence completeness after restart."""
+
+    run_id: str
+    status: EvidenceRunStatus
+    stage: str | None
+    reason: str | None
+    published_row_ids: tuple[str, ...]
+    expected_row_ids: tuple[str, ...]
+    profile_sha256: str
+    snapshot_manifest_sha256: str
+
+    @property
+    def missing_row_ids(self) -> tuple[str, ...]:
+        published = set(self.published_row_ids)
+        return tuple(
+            row_id for row_id in self.expected_row_ids if row_id not in published
+        )
 
 
 def _segment(value: str) -> str:
@@ -86,6 +114,10 @@ def _verified_artifacts(
         artifacts[target.relative_to(run_root).as_posix()] = digest
     artifacts[path.relative_to(run_root).as_posix()] = sha256(path.read_bytes())
     return artifacts
+
+
+def _status_path(run_root: Path) -> Path:
+    return run_root / "run-status.json"
 
 
 class LocalTargetClassificationEvidenceStore:
@@ -158,12 +190,14 @@ class LocalTargetClassificationEvidenceStore:
             )
 
     def _collect_rows(
-        self, run_root: Path, run_id: str
+        self, run_root: Path, run_id: str, *, allow_incomplete: bool = False
     ) -> tuple[set[str], dict[str, str]]:
         rows: dict[str, dict[str, str]] = {}
         artifacts: dict[str, str] = {}
         for row_root in run_root.glob("batches/*/rows/*"):
             if row_root.is_dir() and not (row_root / "row-manifest.json").is_file():
+                if allow_incomplete:
+                    continue
                 raise ValueError("incomplete classification row requires repair")
         for path in sorted(run_root.glob("batches/*/rows/*/row-manifest.json")):
             row_id, hashes = _row_manifest(path, run_root, run_id, self._profile_hash)
@@ -173,6 +207,117 @@ class LocalTargetClassificationEvidenceStore:
             artifacts.update(_verified_artifacts(path, run_root, hashes))
         return set(rows), artifacts
 
+    def _read_status(
+        self, run_root: Path
+    ) -> tuple[EvidenceRunStatus, str | None, str | None, tuple[str, ...]]:
+        path = _status_path(run_root)
+        if not path.is_file():
+            if (run_root / "manifest.json").is_file():
+                return "complete", None, None, ()
+            return "absent", None, None, ()
+        document = object_document(path.read_bytes())
+        if (
+            document.get("artifact") != "bioetl_iuphar_pipeline_evidence_status"
+            or document.get("schema_version") != 1
+            or document.get("run_id") is None
+            or document.get("profile_sha256") != self._profile_hash
+            or document.get("snapshot_manifest_sha256") != self._snapshot_hash
+        ):
+            raise ValueError(
+                "classification evidence status belongs to another profile"
+            )
+        status = document.get("status")
+        if status not in {"incomplete", "FAILED", "recovery_required"}:
+            raise ValueError("invalid classification evidence status")
+        expected = document.get("expected_row_ids")
+        if not isinstance(expected, list) or any(
+            not isinstance(item, str) for item in expected
+        ):
+            raise ValueError("invalid classification evidence expected rows")
+        stage = document.get("stage")
+        reason = document.get("reason")
+        if stage is not None and not isinstance(stage, str):
+            raise ValueError("invalid classification evidence status stage")
+        if reason is not None and not isinstance(reason, str):
+            raise ValueError("invalid classification evidence status reason")
+        return status, stage, reason, tuple(expected)
+
+    def mark_run_incomplete(
+        self,
+        *,
+        run_id: str,
+        stage: EvidenceFailureStage,
+        reason: str,
+        expected_row_ids: tuple[str, ...],
+        status: Literal["incomplete", "FAILED", "recovery_required"] = (
+            "recovery_required"
+        ),
+    ) -> TargetClassificationArtifactReference:
+        """Persist a non-complete marker after data commit when evidence fails."""
+        if stage not in {"publish", "finalize", "repair"}:
+            raise ValueError("unsupported classification evidence failure stage")
+        if not reason.strip():
+            raise ValueError("classification evidence failure reason is required")
+        if len(expected_row_ids) != len(set(expected_row_ids)):
+            raise ValueError("duplicate expected classification row identity")
+        with self._lock:
+            run_root = self._run_root(run_id)
+            completed = run_root / "manifest.json"
+            if completed.exists():
+                # Finalize already persisted complete bytes; do not downgrade.
+                return TargetClassificationArtifactReference(
+                    completed.as_uri(), sha256(completed.read_bytes())
+                )
+            document = {
+                "artifact": "bioetl_iuphar_pipeline_evidence_status",
+                "schema_version": 1,
+                "pipeline_name": "chembl_target",
+                "run_id": run_id,
+                "mode": self._mode,
+                "snapshot_manifest_sha256": self._snapshot_hash,
+                "profile_sha256": self._profile_hash,
+                "status": status,
+                "stage": stage,
+                "reason": reason,
+                "expected_row_ids": list(expected_row_ids),
+                **self._versions,
+            }
+            payload = canonical_json_bytes(document)
+            path = _status_path(run_root)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = path.with_suffix(".tmp")
+            temporary.write_bytes(payload)
+            temporary.replace(path)
+            return TargetClassificationArtifactReference(path.as_uri(), sha256(payload))
+
+    def inspect_run(self, *, run_id: str) -> TargetClassificationEvidenceInspection:
+        """Reload published rows and durable incomplete status after restart."""
+        with self._lock:
+            run_root = self._run_root(run_id)
+            status, stage, reason, expected = self._read_status(run_root)
+            if not run_root.exists():
+                return TargetClassificationEvidenceInspection(
+                    run_id,
+                    status,
+                    stage,
+                    reason,
+                    (),
+                    expected,
+                    self._profile_hash,
+                    self._snapshot_hash,
+                )
+            published, _ = self._collect_rows(run_root, run_id, allow_incomplete=True)
+            return TargetClassificationEvidenceInspection(
+                run_id,
+                status,
+                stage,
+                reason,
+                tuple(sorted(published)),
+                expected,
+                self._profile_hash,
+                self._snapshot_hash,
+            )
+
     def finalize_run(
         self, *, run_id: str, expected_row_ids: tuple[str, ...]
     ) -> TargetClassificationArtifactReference:
@@ -180,6 +325,13 @@ class LocalTargetClassificationEvidenceStore:
             if len(expected_row_ids) != len(set(expected_row_ids)):
                 raise ValueError("duplicate expected classification row identity")
             run_root = self._run_root(run_id)
+            status, _stage, _reason, status_expected = self._read_status(run_root)
+            if (
+                status in {"incomplete", "FAILED", "recovery_required"}
+                and status_expected
+                and set(status_expected) != set(expected_row_ids)
+            ):
+                raise ValueError("classification evidence repair expected rows drifted")
             row_ids, artifacts = self._collect_rows(run_root, run_id)
             if row_ids != set(expected_row_ids):
                 raise ValueError(
@@ -202,7 +354,13 @@ class LocalTargetClassificationEvidenceStore:
             payload = canonical_json_bytes(manifest)
             path = run_root / "manifest.json"
             _write_same(path, payload)
+            status_path = _status_path(run_root)
+            if status_path.exists():
+                status_path.unlink()
             return TargetClassificationArtifactReference(path.as_uri(), sha256(payload))
 
 
-__all__ = ["LocalTargetClassificationEvidenceStore"]
+__all__ = [
+    "LocalTargetClassificationEvidenceStore",
+    "TargetClassificationEvidenceInspection",
+]

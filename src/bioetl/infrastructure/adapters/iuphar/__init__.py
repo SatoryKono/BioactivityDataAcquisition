@@ -5,7 +5,10 @@ from __future__ import annotations
 from ._manifest import decode_json
 from .acceptance_receipt import load_profile, validate_acceptance_receipt
 from .adapter import IupharTargetClassificationAdapter
-from .evidence_store import LocalTargetClassificationEvidenceStore
+from .evidence_store import (
+    LocalTargetClassificationEvidenceStore,
+    TargetClassificationEvidenceInspection,
+)
 from .snapshot_loader import (
     LoadedIupharCandidate,
     LoadedIupharProfile,
@@ -21,6 +24,7 @@ __all__ = [
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
     "LocalTargetClassificationEvidenceStore",
+    "TargetClassificationEvidenceInspection",
     "decode_json",
     "load_extended_candidate",
     "load_profile",

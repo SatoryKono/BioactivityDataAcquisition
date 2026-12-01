@@ -176,6 +176,23 @@ def _require_reviewed_inputs(
         raise ValueError("reviewed enrich requires pinned reviewed inputs")
 
 
+def _load_reference_pins(
+    document: Mapping[str, object], root: Path
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Verify optional sibling reference pins without activating extended enrich."""
+    pins: dict[str, str] = {}
+    uris: dict[str, str] = {}
+    for key in ("reference_bundle", "reference_receipt"):
+        reference = document.get(key)
+        if reference is None:
+            continue
+        path, digest = referenced_path(root, reference)
+        checked_document(path, digest)
+        pins[key] = digest
+        uris[key] = path.as_uri()
+    return pins, uris
+
+
 def load_profile(
     path: Path, expected_sha256: str, *, require_acceptance: bool = True
 ) -> LoadedIupharProfile:
@@ -216,10 +233,13 @@ def load_profile(
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
+    reference_pins, reference_uris = _load_reference_pins(document, path.parent)
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
         path.as_uri(),
         acceptance_hash,
         *versions,
+        reference_pins=reference_pins,
+        reference_uris=reference_uris,
     )
