@@ -41,7 +41,7 @@ dashboards:
     answer_panel_ids:
     - 2010
     next_action_tokens:
-    - Action opens the domain page named on the row
+    - Action opens the domain board named on the row as a fleet-scoped drilldown
     basis_tokens:
     - TIME RANGE SNAPSHOT
     - VALID EMPTY
