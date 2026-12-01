@@ -667,6 +667,11 @@ def verify_bundle(
 ) -> VerificationResult:
     """Verify integrity, freshness, completeness, authorization, and outcome."""
     if os.environ.get("BIOETL_RF003_EVIDENCE") == "1":
+        from bioetl_engineering.toolchain_identity import evidence_toolchain_error
+
+        identity_error = evidence_toolchain_error()
+        if identity_error:
+            return VerificationResult("STOP", False, (identity_error,), ())
         verifier_module = importlib.import_module("research_devkit.evidence.verify")
 
         def authorize(command: str, argv: object) -> bool:
