@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "c77dc78b3a75821a6f39c6424be6148fa95d005c",
-  "source_ref": "daf54207887231c4e2ea76ee808be101f36b30a4",
+  "catalog_ref": "38bae3841fb69adfd632b0d4b1eb6df3d2029120",
+  "source_ref": "bca2793779db70c4d636996ac1370926cc2b273e",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_snapshot_extended_review.py": "EX-005 #13624: schema-3 reviewed catalog carries source-bound family definitions and type pairs; helpers _decision/_pinned_sources moved to _snapshot_review_validation. Pure parsing/validation; no new external resource acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_snapshot_review_validation.py": "EX-005 #13624: extracted pure admission decision and pinned-source digest helpers from _snapshot_extended_review. No I/O or resource ownership.",
