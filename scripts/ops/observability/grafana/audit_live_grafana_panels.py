@@ -1502,6 +1502,16 @@ def _selected_replay_run_id(row: object) -> str:
     return str(row.get("run_id") or "").strip()
 
 
+def _replay_checks_shape_error(
+    payload: dict[str, object],
+) -> tuple[str, str] | None:
+    """Return only malformed replay_checks shape errors (panel 9423)."""
+    problem = _replay_checks_problem(payload)
+    if problem is not None and problem[0] == "invalid_shape":
+        return problem
+    return None
+
+
 def _classify_incomplete_replay(
     payload: dict[str, object],
     *,
@@ -1516,14 +1526,28 @@ def _classify_incomplete_replay(
     (run_id "-") stays no_data — operator must pick a UUID. Panel 9423 still
     rejects malformed replay_checks rows; empty / all-unknown checks are OK.
     """
-    selected = _selected_replay_run_id(row)
-    if selected in {"", "-"}:
+    if _selected_replay_run_id(row) in {"", "-"}:
         return ("no_data", f"{verdict}: no selected replay evidence")
     if panel_id == 9423:
-        problem = _replay_checks_problem(payload)
-        if problem is not None and problem[0] == "invalid_shape":
-            return problem
+        shape_error = _replay_checks_shape_error(payload)
+        if shape_error is not None:
+            return shape_error
     return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
+
+
+def _classify_terminal_replay(
+    payload: dict[str, object],
+    *,
+    verdict: str,
+    panel_id: int,
+) -> tuple[str, str]:
+    if panel_id == 9423:
+        problem = _replay_checks_problem(payload)
+        if problem is not None:
+            return problem
+    if verdict != "READY":
+        return ("replay_not_ready", f"Replay verdict: {verdict}")
+    return ("nonempty_table", "Replay evidence frame returned rows")
 
 
 def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]:
@@ -1533,7 +1557,9 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
     if not isinstance(readiness, list) or len(readiness) != 1:
         return ("invalid_shape", "Replay readiness must contain one verdict row")
     row = readiness[0]
-    verdict = row.get("verdict") if isinstance(row, dict) else None
+    if not isinstance(row, dict):
+        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
+    verdict = row.get("verdict")
     if verdict in ("SELECT RUN", "NO RUNS"):
         return ("no_data", f"{verdict}: no selected replay evidence")
     if verdict == "QUERY ERROR":
@@ -1547,13 +1573,7 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         )
     if verdict not in _TERMINAL_REPLAY_VERDICTS:
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
-    if panel_id == 9423:
-        problem = _replay_checks_problem(payload)
-        if problem is not None:
-            return problem
-    if verdict != "READY":
-        return ("replay_not_ready", f"Replay verdict: {verdict}")
-    return ("nonempty_table", "Replay evidence frame returned rows")
+    return _classify_terminal_replay(payload, verdict=str(verdict), panel_id=panel_id)
 
 
 def _classify_http_endpoint_payload(payload: object) -> tuple[str, str]:
