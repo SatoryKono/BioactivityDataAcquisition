@@ -52,6 +52,16 @@ class DeltaReaderPort(Protocol):
         """
         ...
 
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> object:
+        """Read the specified historical Delta version, failing if unavailable."""
+        ...
+
     async def get_schema(self, table_path: str) -> object:
         """Get the schema of a Delta Lake table.
 

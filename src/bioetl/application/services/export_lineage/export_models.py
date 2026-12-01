@@ -52,6 +52,7 @@ class ExportOptions:
     output_path: Path | None = None
     limit: int | None = None
     columns: list[str] | None = None
+    table_version: int | None = None
     include_manifests: bool = True
     manifest_strict: bool = False
     manifest_generated_at: str | None = None

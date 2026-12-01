@@ -30,7 +30,6 @@ _XLSX_MAX_COLUMNS = 16384
 _XLSX_MAX_ROWS = 1048576
 _RUN_ID_COLUMNS = ("_run_id", "run_id")
 _PROFILE_COLUMN = "target_class_profile_sha256"
-_VERSION_COLUMNS = ("table_version", "delta_version")
 
 
 def write_arrow_xlsx(
@@ -284,10 +283,6 @@ def _table_version(table: pa.Table) -> str | None:
     stamped = metadata.get(_TABLE_VERSION_METADATA_KEY)
     if isinstance(stamped, bytes) and stamped:
         return stamped.decode("utf-8")
-    for name in _VERSION_COLUMNS:
-        values = _distinct_text(table, name)
-        if len(values) == 1:
-            return values[0]
     return None
 
 

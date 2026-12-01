@@ -85,11 +85,25 @@ async def export_existing_table(
     table_path_str = (
         table_path if isinstance(table_path, str) else table_path.as_posix()
     )
-    table_payload = await reader.read_table(
-        table_path_str, columns=options.columns, limit=options.limit
-    )
+    if options.table_version is None:
+        table_payload = await reader.read_table(
+            table_path_str, columns=options.columns, limit=options.limit
+        )
+    else:
+        table_payload = await reader.read_table_at_version(
+            table_path_str,
+            options.table_version,
+            columns=options.columns,
+            limit=options.limit,
+        )
     if not isinstance(table_payload, _SelectableTable):
         raise TypeError("Delta reader returned a table without export capabilities")
+    if options.table_version is not None:
+        metadata = getattr(table_payload.schema, "metadata", None) or {}
+        if metadata.get(b"bioetl.table_version") != str(options.table_version).encode(
+            "ascii"
+        ):
+            raise ValueError("Delta reader did not confirm the requested table version")
     export_table, redacted_columns = apply_redaction_policy(
         table=table_payload,
         options=options,

@@ -93,6 +93,15 @@ def get_export_service() -> ExportService:
     help="Comma-separated list of columns to include",
 )
 @typed_click_option(
+    "--table-version",
+    type=click.IntRange(min=0),
+    help="Exact historical Delta table version to export",
+)
+@typed_click_option(
+    "--manifest-generated-at",
+    help="Explicit ISO-8601 timestamp for deterministic export evidence",
+)
+@typed_click_option(
     "--requester",
     help="Requester identity for governed export audit metadata",
 )
@@ -127,6 +136,8 @@ def export_command(
     output: Path | None,
     limit: int | None,
     columns: str | None,
+    table_version: int | None,
+    manifest_generated_at: str | None,
     requester: str | None,
     role: str,
     filters_hash: str | None,
@@ -155,6 +166,8 @@ def export_command(
         output=output,
         limit=limit,
         columns=columns,
+        table_version=table_version,
+        manifest_generated_at=manifest_generated_at,
         requester=requester,
         role=role,
         filters_hash=filters_hash,
