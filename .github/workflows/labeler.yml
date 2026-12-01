@@ -53,17 +53,19 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]
           endpoint = f"repos/{repo}/pulls/{number}"
 
-          def get(resource, *cli_args):
-              return json.loads(
-                  subprocess.check_output(
-                      ["gh", "api", "--method", "GET", resource, *cli_args]
-                  )
-              )
+          def get(resource, cli_args=None):
+              argv = ["gh", "api", "--method", "GET", resource]
+              if cli_args:
+                  argv.extend(cli_args)
+              return json.loads(subprocess.check_output(argv))
 
           pr = get(endpoint)
           if pr["state"] != "open" or pr["base"]["ref"] != "main":
               raise SystemExit("The pull request must be open and target main")
-          pages = get(f"{endpoint}/files?per_page=100", "--paginate", "--slurp")
+          pages = get(
+              f"{endpoint}/files?per_page=100",
+              ["--paginate", "--slurp"],
+          )
           paths = [item["filename"] for page in pages for item in page]
           if len(paths) != pr["changed_files"]:
               raise SystemExit("Incomplete pull request file list")
