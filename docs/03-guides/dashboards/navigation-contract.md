@@ -62,8 +62,10 @@ were **removed 2026-07-23** (see
 Links use solid contrast-safe colors and wrap at `1024px` via
 `flex-wrap:wrap` + `flex:1 1 9.5rem` chips (not fixed `19.5%`/`nowrap`);
 horizontal clipping and light-theme white-on-white states are defects. On Run
-Overview the saved-vs-fleet subtitle lives on panel `id=1001`, not inside the
-nav bus (`id=1000`).
+Overview the saved-vs-fleet subtitle lives **inside** the nav bus chrome
+(`id=1000`, `header_bus.by_uid.bioetl-overview-v2.height=3`); legacy panel
+`id=1001` was removed. Per-UID bus geometry is authoritative in
+`navigation-links.yaml` `navigation_surfaces.header_bus.by_uid`.
 
 YAML также фиксирует time handoff policy в `time_handoff_requirements`:
 - `dashboard_links.required_tokens`: `${__url_time_range}`
