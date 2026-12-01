@@ -35,6 +35,7 @@ from iuphar_target_class.stage0.models import ProvenanceClaim
 from iuphar_target_class.stage0.v2 import (
     Stage0MaterialV2,
     Stage0V2Request,
+    _verify_conversion_rows,
     publish_stage0_v2,
     verify_stage0_v2,
 )
@@ -139,6 +140,111 @@ def _bundle(tmp_path: Path, **updates: str):
         (SourceImport("export/cohort.csv", BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
     )
     return manifest, plan, export
+
+
+def test_extended_export_admitted_with_explicit_independent_id(tmp_path: Path):
+    source, _ = _source(tmp_path, independent_id="42")
+    request = CohortExportRequest(
+        source,
+        sha256_file(source),
+        CSV_SOURCE_FORMAT,
+        NORMALIZED_TARGET_SCHEMA,
+        "synthetic mapping",
+        "unit-test",
+        direct_iuphar_id_column="independent_id",
+        input_contract_version="chembl_target_kernel_extended_v1",
+    )
+    export = export_canonical_cohort(request, output_dir=tmp_path / "export")
+    ledger = json.loads(export.conversion_ledger_path.read_bytes())
+    assert ledger["schema_version"] == 2
+    materials = (
+        Stage0MaterialV2(
+            "export/cohort.csv",
+            export.canonical_sha256,
+            "cohort",
+            BIOETL_TARGET_KERNEL_CSV_V1,
+            "protein",
+            "export/conversion-ledger.json",
+        ),
+        Stage0MaterialV2(
+            "export/raw-source.bin", export.raw_sha256, "evidence", CSV_SOURCE_FORMAT
+        ),
+        Stage0MaterialV2(
+            "export/conversion-ledger.json",
+            export.conversion_ledger_sha256,
+            "evidence",
+            "conversion-v2",
+        ),
+    )
+    manifest = publish_stage0_v2(
+        Stage0V2Request("test", "test", "test", materials),
+        repo_root=tmp_path,
+        output_dir=tmp_path / "stage0",
+    )
+    plan = VolumePlan(
+        sha256_file(manifest),
+        ("export/cohort.csv",),
+        1,
+        "test",
+        "test",
+        (SourceImport("export/cohort.csv", BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
+    )
+    verify_stage0_v2(manifest, plan.manifest_sha256, plan.selected_source_paths)
+    cohort = load_admitted_cohort(manifest, plan)
+    assert cohort.rows[0].fields["target_id"] == "42"
+    ledger["records"][0]["input_contract_version"] = "tampered"
+    with pytest.raises(ValueError, match="row binding mismatch"):
+        _verify_conversion_rows(export.canonical_path.read_bytes(), ledger)
+
+
+def test_extended_export_does_not_infer_direct_id(tmp_path: Path):
+    source, _ = _source(tmp_path, independent_id="42")
+    request = CohortExportRequest(
+        source,
+        sha256_file(source),
+        CSV_SOURCE_FORMAT,
+        NORMALIZED_TARGET_SCHEMA,
+        "test",
+        "test",
+        input_contract_version="chembl_target_kernel_extended_v1",
+    )
+    export = export_canonical_cohort(request, output_dir=tmp_path / "export")
+    rows = read_bioetl_target_kernel_csv_v1(
+        export.canonical_path.read_bytes(),
+        source_path="cohort.csv",
+        target_kind="protein",
+    )
+    assert rows[0].fields["target_id"] == ""
+
+
+@pytest.mark.parametrize(
+    "column",
+    [
+        "iuphar_target_id",
+        "classification.iuphar_target_id",
+        "classification__iuphar_class",
+        "seed.iuphar_target_id",
+        "seed__iuphar_family_id",
+        "qualified_seed_class",
+        "x.target_id",
+    ],
+)
+def test_extended_export_rejects_classifier_owned_direct_id(
+    tmp_path: Path, column: str
+):
+    source, _ = _source(tmp_path, **{column: "42"})
+    request = CohortExportRequest(
+        source,
+        sha256_file(source),
+        CSV_SOURCE_FORMAT,
+        NORMALIZED_TARGET_SCHEMA,
+        "test",
+        "test",
+        direct_iuphar_id_column=column,
+        input_contract_version="chembl_target_kernel_extended_v1",
+    )
+    with pytest.raises(ValueError):
+        export_canonical_cohort(request, output_dir=tmp_path / "export")
 
 
 def test_large_business_field_survives_export_stage0_and_canonical_import(

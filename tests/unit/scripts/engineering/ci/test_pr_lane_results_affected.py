@@ -446,10 +446,11 @@ def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
     owners = [
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
     ]
     for name in owners:
         owner = tmp_path / name
-        owner.parent.mkdir(parents=True)
+        owner.parent.mkdir(parents=True, exist_ok=True)
         owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
     for path in (
         "src/iuphar_target_class/effective_policy.py",
@@ -628,6 +629,10 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
         "def test_contract():\n    assert True\n",
         encoding="utf-8",
     )
+    (owner / "test_extended_input_isolation.py").write_text(
+        "def test_contract():\n    assert True\n",
+        encoding="utf-8",
+    )
     report = build_shadow_compare(
         [
             "src/iuphar_target_class/models.py",
@@ -638,6 +643,7 @@ def test_iuphar_models_and_normalization_have_bounded_owners(tmp_path: Path) -> 
     assert report["selected"] == [
         "tests/unit/iuphar_target_class/test_normalization.py",
         "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
     ]
     assert report["covers_full_suite"] is False
     with pytest.raises(ValueError, match="unmapped paths"):

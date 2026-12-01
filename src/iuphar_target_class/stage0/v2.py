@@ -433,10 +433,14 @@ def _verify_one_conversion(
     if ledger_name not in entries or entries[ledger_name].role != "evidence":
         raise ValueError("cohort conversion ledger must be copied evidence")
     ledger = _object(payloads[ledger_name])
-    if (ledger.get("artifact"), ledger.get("schema_version")) != (
-        "bioetl_target_cohort_conversion",
-        1,
-    ):
+    if ledger.get("artifact") != "bioetl_target_cohort_conversion" or (
+        ledger.get("schema_version"),
+        ledger.get("input_contract_version"),
+    ) not in {
+        (1, None),
+        (1, "chembl_target_kernel_v1"),
+        (2, "chembl_target_kernel_extended_v1"),
+    }:
         raise ValueError("unsupported cohort conversion ledger")
     canonical = cast(JsonObject, ledger["canonical"])
     if canonical.get("format_version") != entry.format_version:
@@ -474,6 +478,10 @@ def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> N
             "canonical_row_id": row["input_row_id"],
             "canonical_row_sha256": sha256_bytes(canonical_json_bytes(row)),
         }
+        if ledger.get("schema_version") == 2:
+            expected["input_contract_version"] = "chembl_target_kernel_extended_v1"
+            if row.get("input_contract_version") != expected["input_contract_version"]:
+                raise ValueError("conversion row input contract mismatch")
         if record != expected:
             raise ValueError("conversion ledger row binding mismatch")
 

@@ -918,7 +918,7 @@ def _extended_query_fields(
         row.entrez_gene_ids
         or _extended_tokens(row, "entrez_gene")
         or _extended_tokens(row, "entrez_gene_id"),
-        _extended_tokens(row, "gene_name") or row.gene_names,
+        row.gene_names,
     )
 
 

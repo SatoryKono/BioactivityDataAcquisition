@@ -166,10 +166,16 @@ def strip_classifier_owned_fields(
 ) -> dict[str, object]:
     """Drop classifier-owned outputs so they cannot re-enter as identity anchors."""
     return {
-        key: value
-        for key, value in data.items()
-        if key not in CLASSIFIER_OWNED_INPUT_FIELDS
+        key: value for key, value in data.items() if not _classifier_owned_field(key)
     }
+
+
+def _classifier_owned_field(key: str) -> bool:
+    leaf = key.rsplit(".", 1)[-1]
+    return any(
+        leaf == name or leaf.startswith(name + "__") or leaf.endswith("__" + name)
+        for name in CLASSIFIER_OWNED_INPUT_FIELDS
+    )
 
 
 def parse_channel_tokens(
@@ -300,6 +306,19 @@ def channels_from_json(raw: str | None) -> tuple[IdentityChannel, ...]:
     for item in payload:
         if not isinstance(item, dict):
             raise ValueError("identity_channels entries must be objects")
+        if (
+            item.get("channel") not in EXTENDED_IDENTITY_CHANNELS
+            or item.get("status") not in {"present", "absent", "blocked"}
+            or item.get("multiplicity_role") not in {"alternative", "required_group"}
+            or not isinstance(item.get("origin_group"), str)
+            or not item["origin_group"]
+            or any(
+                not isinstance(item.get(key, []), list)
+                or any(not isinstance(value, str) for value in item.get(key, []))
+                for key in ("values", "raw_tokens", "diagnostics")
+            )
+        ):
+            raise ValueError("invalid identity_channels entry")
         channels.append(
             IdentityChannel(
                 channel=item["channel"],

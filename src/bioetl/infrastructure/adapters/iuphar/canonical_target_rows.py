@@ -16,7 +16,10 @@ from bioetl.domain.config.target_classification import (
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.csv_io import read_csv_records
-from iuphar_target_class.identity_channels import CLASSIFIER_OWNED_INPUT_FIELDS
+from iuphar_target_class.identity_channels import (
+    CLASSIFIER_OWNED_INPUT_FIELDS,
+    _classifier_owned_field,
+)
 from iuphar_target_class.stage0.io import (
     canonical_csv_bytes,
     canonical_json_bytes,
@@ -190,8 +193,19 @@ def _canonical_row(
         if not key.startswith("_") and key not in {"entity_id", "content_hash"}
     }
     direct_column = request.direct_iuphar_id_column
+    direct_id = None
     if direct_column is not None:
-        data["iuphar_target_id"] = _direct_identity(typed, direct_column)
+        if request.input_contract_version == KERNEL_EXTENDED_V1 and any(
+            _classifier_owned_field(direct_column)
+            or part in _CLASSIFIER_OWNED
+            or part in {"target_id", "target_chembl_id", "entity_id"}
+            for part in re.split(r"\.|__", direct_column)
+        ):
+            raise ValueError(
+                "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
+            )
+        direct_id = _direct_identity(typed, direct_column)
+        data["iuphar_target_id"] = direct_id
     taxon = str(data["taxonomy_id"])
     fields = project_target_fields(
         data,
@@ -200,6 +214,11 @@ def _canonical_row(
         source_record=str(source_record),
         source_hash=request.source_sha256,
     )
+    if (
+        direct_column is not None
+        and request.input_contract_version == KERNEL_EXTENDED_V1
+    ):
+        fields["target_id"] = direct_id
     return {
         "input_row_id": "chembl.target:" + str(typed["target_id"]),
         "target_kind": "protein",

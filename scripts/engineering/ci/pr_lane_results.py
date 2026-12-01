@@ -252,6 +252,9 @@ IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
 IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST = (
     "tests/unit/iuphar_target_class/test_extended_identity_inputs.py"
 )
+IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
+)
 IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
@@ -940,6 +943,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
         IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/identifier_normalization.py": (
         "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
@@ -947,6 +951,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/identity_channels.py": (
         IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
@@ -963,6 +968,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/effective_policy.py": (
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/resolution.py": (
         "tests/unit/iuphar_target_class/test_resolution.py",
@@ -1003,6 +1009,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             IUPHAR_PIPELINE_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+            IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
         ),
     ),
     "src/iuphar_target_class/reference_annotations.py": (

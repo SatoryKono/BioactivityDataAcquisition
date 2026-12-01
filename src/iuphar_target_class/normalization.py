@@ -138,6 +138,8 @@ def _normalized_input_fields(
         errors.append("target_kind must be protein or complex")
     if error := _source_business_error(row.fields.get("source_business_data")):
         errors.append(error)
+    if error := _identity_channels_error(row.fields.get("identity_channels")):
+        errors.append(error)
     normalized: dict[str, str | None] = {}
     for field_name in (*_SCALAR_FIELDS, *_MULTI_FIELDS):
         original = row.fields.get(field_name)
@@ -163,6 +165,16 @@ def _source_business_error(value: str | None) -> str | None:
     return (
         None if isinstance(data, dict) else "source_business_data must be a JSON object"
     )
+
+
+def _identity_channels_error(value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        channels_from_json(value)
+    except (TypeError, ValueError, KeyError, RecursionError):
+        return "identity_channels must be a valid channel array"
+    return None
 
 
 def _copy_input_row(row: RawTargetRow) -> RawTargetRow:

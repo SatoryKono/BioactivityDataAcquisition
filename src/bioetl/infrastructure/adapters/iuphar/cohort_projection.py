@@ -39,7 +39,9 @@ def export_canonical_cohort(
     ledger = canonical_json_bytes(
         {
             "artifact": "bioetl_target_cohort_conversion",
-            "schema_version": 1,
+            "schema_version": 2
+            if request.input_contract_version == KERNEL_EXTENDED_V1
+            else 1,
             "producer_version": "bioetl-target-cohort-export-v1",
             "source_schema_version": request.source_schema_version,
             "source_format": request.source_format,
@@ -55,11 +57,7 @@ def export_canonical_cohort(
                 "sha256": sha256_bytes(canonical),
                 "byte_count": len(canonical),
                 "row_count": len(row_ids),
-                "format_version": (
-                    KERNEL_EXTENDED_V1
-                    if request.input_contract_version == KERNEL_EXTENDED_V1
-                    else BIOETL_TARGET_KERNEL_CSV_V1
-                ),
+                "format_version": BIOETL_TARGET_KERNEL_CSV_V1,
             },
             "records": records,
         }
