@@ -802,6 +802,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
         "tests/unit/scripts/engineering/common/test_repo_paths.py",
     ),
+    ".github/actions/setup-mermaid/package.json": ("tests/architecture/test_residual_osv_9853.py",),
+    ".github/actions/setup-mermaid/package-lock.json": ("tests/architecture/test_residual_osv_9853.py",),
     "src/bioetl_engineering/toolchain_identity.py": (TOOLCHAIN_IDENTITY_TEST,),
     "configs/quality/engineering_release_set.json": (TOOLCHAIN_IDENTITY_TEST,),
     "src/memory/fs_confine.py": (
