@@ -266,7 +266,9 @@ def test_replay_audit_uses_projected_frames_instead_of_donor_rows() -> None:
         "replay_not_ready",
     )
     bad_verdict = {
-        "replay_readiness": [{"verdict": [], "run_id": "00000000-0000-4000-8000-000000000942"}],
+        "replay_readiness": [
+            {"verdict": [], "run_id": "00000000-0000-4000-8000-000000000942"}
+        ],
         "replay_checks": [{"code": "identity", "result": "pass"}],
     }
     assert audit_subject._classify_http_panel_payload(specs[9422], bad_verdict)[:2] == (

@@ -32,9 +32,7 @@ def test_live_audit_http_404_manifest_missing_is_not_expected_empty(
             code=404,
             msg="Not Found",
             hdrs=None,
-            fp=BytesIO(
-                b'{"reason":"manifest_missing","status":"unavailable"}'
-            ),
+            fp=BytesIO(b'{"reason":"manifest_missing","status":"unavailable"}'),
         )
 
     monkeypatch.setattr(

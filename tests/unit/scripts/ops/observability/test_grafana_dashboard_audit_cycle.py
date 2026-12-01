@@ -1744,7 +1744,9 @@ def test_review_auto_pass_allows_only_optional_empty_result() -> None:
         "required": True,
         "canonical_classification": "empty_result",
     }
-    assert audit_subject._review_outcomes_are_expected_empties([required_empty]) is False
+    assert (
+        audit_subject._review_outcomes_are_expected_empties([required_empty]) is False
+    )
     # CodeRabbit: empty / missing required must not auto-pass.
     assert audit_subject._review_outcomes_are_expected_empties([]) is False
     missing_required = {
