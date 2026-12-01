@@ -14,6 +14,7 @@ from bioetl.domain.contracts.gold._composite_gold_common_schema import (
 )
 
 COMPOSITE_TARGET_GOLD_VERSION = "1.1.0"
+_NONBLANK_SCALAR_PATTERN = r"^\S(?:.*\S)?$"
 
 
 class CompositeActivityGoldSchema(CompositeLookupLineageSchema):
@@ -281,16 +282,16 @@ class CompositeTargetGoldSchemaV12(CompositeTargetGoldSchema):
         nullable=True, str_matches=r"^[0-9a-f]{64}$"
     )
     iuphar_family_name: Series[str] = pa.Field(
-        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
     )
     iuphar_family_id: Series[str] = pa.Field(
-        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
     )
     iuphar_type_name: Series[str] = pa.Field(
-        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
     )
     iuphar_type_index: Series[str] = pa.Field(
-        nullable=True, str_matches=r"^\S(?:.*\S)?$"
+        nullable=True, str_matches=_NONBLANK_SCALAR_PATTERN
     )
 
     @pa.dataframe_check
