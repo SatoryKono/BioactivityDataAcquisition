@@ -131,7 +131,9 @@ async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measu
     },target);
     if(actual<=previous)throw new Error(`Dashboard scroll capture stalled at ${actual}; surface=${JSON.stringify(surface)}`);
     previous=actual;
-    await page.waitForTimeout(750);
+    // Give remounted Prom panels time to clear the loading aria before the
+    // tile's terminal-state gate starts its bounded poll (GD-28).
+    await page.waitForTimeout(1500);
     const tile = await captureStableTile(page, {tileDir,index:tiles.length,timeout,measure,verify,pngEvidence});
     actual = tile.scrollTop;
     tiles.push({...tile,file:path.relative(path.dirname(filePath),tile.file)});
