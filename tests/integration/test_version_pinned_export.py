@@ -23,8 +23,10 @@ from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.interfaces.cli.commands import export as export_module
 
 
+@pytest.mark.parametrize("timestamp", ["not-a-date", "2026-01-01Q00:00:00"])
 def test_invalid_manifest_timestamp_fails_before_service_is_created(
     monkeypatch: pytest.MonkeyPatch,
+    timestamp: str,
 ) -> None:
     """Bad evidence timestamps fail at the CLI boundary before export I/O."""
 
@@ -34,7 +36,7 @@ def test_invalid_manifest_timestamp_fails_before_service_is_created(
     monkeypatch.setattr(export_module, "get_export_service", unexpected_service)
     result = CliRunner().invoke(
         export_module.export_command,
-        ["chembl.target", "--manifest-generated-at", "not-a-date"],
+        ["chembl.target", "--manifest-generated-at", timestamp],
     )
     assert result.exit_code == 2
     assert "ISO-8601" in result.output

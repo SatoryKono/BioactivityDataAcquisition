@@ -55,6 +55,8 @@ def _validate_manifest_timestamp(
     """Reject invalid timestamps before any export is started."""
     if value is not None:
         try:
+            if len(value) < 19 or value[10] != "T":
+                raise ValueError("expected ISO-8601 date-time separator")
             datetime.fromisoformat(value.replace("Z", "+00:00"))
         except ValueError as exc:
             raise click.BadParameter("expected an ISO-8601 timestamp") from exc
