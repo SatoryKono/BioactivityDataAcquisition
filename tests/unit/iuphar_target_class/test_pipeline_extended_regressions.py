@@ -7,7 +7,10 @@ from iuphar_target_class import pipeline
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.reference_annotations import AcceptedReference, FamilyDefinition
+from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
+    FamilyDefinition,
+)
 from iuphar_target_class.reference_catalog import (
     Coverage,
     IdentityEdge,
