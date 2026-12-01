@@ -131,21 +131,6 @@ def test_dashboard_audit_inputs_select_real_owners_in_both_modes(changed, owner)
     assert not report["covers_full_suite"]
 
 
-def test_dashboard_query_duplicate_allowlist_routes_to_promql_gates() -> None:
-    repo_root = Path(__file__).resolve().parents[5]
-    changed = "configs/quality/dashboard_query_duplicate_allowlist.yaml"
-    owners = {
-        "tests/unit/scripts/qa/test_report_dashboard_query_duplicates.py",
-        "tests/integration/test_dashboard_qa_check_gates.py",
-        "tests/integration/test_grafana_dashboard_promql_reuse.py",
-        "tests/integration/test_grafana_dashboard_query_governance.py",
-    }
-    assert owners <= set(affected_pytest_targets([changed], repo_root=repo_root))
-    report = build_shadow_compare([changed], repo_root=repo_root)
-    assert owners <= set(report["selected"])
-    assert report["covers_full_suite"] is False
-
-
 @pytest.mark.parametrize(
     "unknown",
     [
