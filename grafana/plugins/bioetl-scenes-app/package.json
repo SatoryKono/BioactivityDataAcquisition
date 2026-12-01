@@ -83,6 +83,8 @@
     "test-exclude": {
       "minimatch": "11.0.10"
     },
+    "ws": "8.23.1",
+    "websocket-driver": "0.8.2",
     "i18next-pseudo": {
       "i18next": "26.3.4"
     },
