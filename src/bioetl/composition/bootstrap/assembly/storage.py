@@ -347,10 +347,13 @@ def preflight_workflow_target_dependencies(
                 "snapshot_uri": profile.snapshot.immutable_uri,
                 "snapshot_id": profile.snapshot.snapshot.snapshot_id,
                 "acceptance_sha256": profile.acceptance_sha256,
+                "acceptance_uri": profile.acceptance_uri,
                 "reference_pins": dict(sorted(profile.reference_pins.items())),
                 "reference_uris": dict(sorted(profile.reference_uris.items())),
                 "classification_schema_version": profile.classification_schema_version,
-                "table_contract": target.target_classification.to_domain().contract_version,
+                "table_contract": (
+                    target.target_classification.to_domain().contract_version
+                ),
             }
         )
     if isinstance(stored, Mapping) and not equivalent_target_binding(stored, binding):

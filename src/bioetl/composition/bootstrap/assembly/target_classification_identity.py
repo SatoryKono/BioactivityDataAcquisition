@@ -131,7 +131,7 @@ def target_classification_source_refs(
             RunInputSnapshotRef(
                 snapshot_id="acceptance:" + profile.acceptance_sha256,
                 content_hash=profile.acceptance_sha256,
-                immutable_uri=None,
+                immutable_uri=profile.acceptance_uri,
             )
         )
     for name, digest in sorted(profile.reference_pins.items()):

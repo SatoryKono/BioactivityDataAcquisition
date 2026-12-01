@@ -201,12 +201,21 @@ class TargetClassificationRunState:
     def abandon_detached(self, run_id: str) -> None:
         """Drop unpublished detached rows. A completed manifest is not written."""
         pending = [key for key in self._detached if key[0] == run_id]
+        expected = self._expected.get(run_id)
         for key in pending:
-            self._detached.pop(key, None)
+            result = self._detached.pop(key, None)
+            if result is not None and expected is not None:
+                expected.discard(result.input_row_id)
 
     def discard(self, context: PipelineContext, index: int) -> None:
         """Release unpublished evidence when row finalization ends."""
-        self._pending.pop(self._key(context, index), None)
+        key = self._key(context, index)
+        result = self._pending.pop(key, None)
+        if result is None:
+            return
+        expected = self._expected.get(key[0])
+        if expected is not None:
+            expected.discard(result.input_row_id)
 
     def publish(self, context: PipelineContext, index: int) -> None:
         """Publish from the application finalizer, after successful row finalization."""
@@ -252,7 +261,8 @@ class TargetClassificationRunState:
             raise RuntimeError(
                 "classification evidence is pending; repair before finalize"
             )
-        expected = tuple(sorted(self._published.get(run_id, set())))
+        # Keep the durable expected set (A+B), not only currently published rows.
+        expected = self._expected_for(run_id)
         try:
             reference = self.evidence.finalize_run(
                 run_id=run_id, expected_row_ids=expected
@@ -262,7 +272,7 @@ class TargetClassificationRunState:
                 run_id,
                 stage="finalize",
                 reason=type(exc).__name__,
-                expected_row_ids=expected or self._expected_for(run_id),
+                expected_row_ids=expected,
             )
             raise
         _record_stage(

@@ -137,7 +137,7 @@ def _load_acceptance(
     root: Path,
     snapshot: LoadedIupharSnapshot,
     required: bool,
-) -> tuple[str, tuple[str, str, str, str]] | None:
+) -> tuple[str, str, tuple[str, str, str, str]] | None:
     reference = document.get("acceptance")
     if reference is None:
         if required:
@@ -156,7 +156,7 @@ def _load_acceptance(
         text(receipt, "classification_schema_version"),
         text(receipt, "matching_policy_version"),
     )
-    return digest, versions
+    return digest, path.as_uri(), versions
 
 
 def _require_reviewed_inputs(
@@ -227,8 +227,9 @@ def load_profile(
     if versions not in _ADMITTED_PROFILE_VERSIONS:
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None
+    acceptance_uri = None
     if loaded_acceptance is not None:
-        acceptance_hash, receipt_versions = loaded_acceptance
+        acceptance_hash, acceptance_uri, receipt_versions = loaded_acceptance
         if receipt_versions != versions:
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
@@ -242,4 +243,5 @@ def load_profile(
         *versions,
         reference_pins=reference_pins,
         reference_uris=reference_uris,
+        acceptance_uri=acceptance_uri,
     )

@@ -127,6 +127,7 @@ class LoadedIupharProfile:
     matching_policy_version: str
     reference_pins: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
     reference_uris: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
+    acceptance_uri: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(

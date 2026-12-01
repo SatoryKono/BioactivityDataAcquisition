@@ -190,6 +190,67 @@ def test_preflight_rejects_unsupported_physical_tuple(tmp_path):
         load_target_runtime_profile(unknown, require_new_admission=False)
 
 
+def test_acceptance_receipt_uri_is_preserved_in_source_refs(tmp_path, monkeypatch):
+    """P2: acceptance digest must keep a resolvable immutable_uri for replay."""
+    import json
+
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from tests.helpers.iuphar_snapshot import (
+        synthetic_reference_receipt,
+        write_fixture_json,
+    )
+
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "frozen")
+    profile_document = json.loads((root / "profile.json").read_bytes())
+    receipt = synthetic_reference_receipt(
+        bundle.snapshot_sha256, root=root / "acceptance-fixture"
+    )
+    receipt["normalization_version"] = profile_document["normalization_version"]
+    receipt["rules_version"] = profile_document["rules_version"]
+    receipt["classification_schema_version"] = profile_document[
+        "classification_schema_version"
+    ]
+    receipt["matching_policy_version"] = profile_document["matching_policy_version"]
+    receipt_path = root / "acceptance.json"
+    receipt_hash = write_fixture_json(receipt_path, receipt)
+    profile_document["acceptance"] = {
+        "path": "acceptance.json",
+        "sha256": receipt_hash,
+    }
+    profile_hash = write_fixture_json(root / "profile.json", profile_document)
+    loaded = load_profile(root / "profile.json", profile_hash, require_acceptance=True)
+    assert loaded.acceptance_sha256 == receipt_hash
+    assert loaded.acceptance_uri == receipt_path.resolve().as_uri()
+
+    config = load_pipeline_config("chembl_target").model_copy(
+        update={
+            "target_classification": load_pipeline_config(
+                "chembl_target"
+            ).target_classification.model_copy(
+                update={
+                    "mode": "enrich",
+                    "table_contract": "3.1.0",
+                    "snapshot_manifest": str(root / "profile.json"),
+                    "snapshot_manifest_sha256": profile_hash,
+                }
+            )
+        }
+    )
+    monkeypatch.setattr(
+        "bioetl.composition.bootstrap.assembly.target_classification_identity.load_target_runtime_profile",
+        lambda _config: loaded,
+    )
+    refs = target_classification_source_refs(config)
+    acceptance = [
+        item
+        for item in refs[0].input_snapshots
+        if item.content_hash == receipt_hash
+        and item.snapshot_id.startswith("acceptance:")
+    ]
+    assert len(acceptance) == 1
+    assert acceptance[0].immutable_uri == loaded.acceptance_uri
+
+
 def test_reference_bundle_pin_survives_identity_and_backup_replay(tmp_path):
     """T69: optional reference pins enter identity closure without activating enrich."""
     import json

@@ -533,6 +533,54 @@ def test_finalize_retry_after_manifest_write_interruption(
     assert len(list(root.rglob("row-manifest.json"))) == 1
 
 
+def test_finalize_failure_keeps_full_expected_set_in_recovery_marker(
+    classification_boundary,
+):
+    """P1: failed finalize must not shrink durable expected rows to published-only."""
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier,
+        store,
+        "shadow",
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    session.classify_detached(
+        run_id="run-ab",
+        batch_id="batch-1",
+        row_id="chembl.target:A",
+        business_data={**business, "target_id": "A"},
+        run_started_at="fixed",
+    )
+    session.classify_detached(
+        run_id="run-ab",
+        batch_id="batch-1",
+        row_id="chembl.target:B",
+        business_data={**business, "target_id": "B"},
+        run_started_at="fixed",
+    )
+    first = session._detached[("run-ab", "batch-1", "chembl.target:A")]
+    store.publish_result(first, run_id="run-ab", batch_id="batch-1")
+    # Restart-shaped session: only A published on disk, expected still A+B.
+    session._detached.clear()
+    session._published.clear()
+    session._expected.clear()
+    session.hydrate_published_from_store("run-ab")
+    session._expected["run-ab"] = {"chembl.target:A", "chembl.target:B"}
+    with pytest.raises(ValueError, match="does not cover|incomplete"):
+        session.finalize_run_id("run-ab")
+    status = json.loads((root / "run-ab/run-status.json").read_bytes())
+    assert status["status"] == "recovery_required"
+    assert set(status["expected_row_ids"]) == {"chembl.target:A", "chembl.target:B"}
+
+
 def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
     classification_boundary, monkeypatch
 ):
