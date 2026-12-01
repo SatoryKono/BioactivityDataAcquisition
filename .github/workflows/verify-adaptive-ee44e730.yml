@@ -1,0 +1,36 @@
+name: Verify adaptive build for RF-003 integration
+on:
+  push:
+    branches: [ci/13630-verify-adaptive-ee44e730]
+permissions:
+  contents: read
+jobs:
+  adaptive-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ee44e7305d7d74ff37f9bac58f38a2741c3aec8d
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: grafana/plugins/bioetl-selectorshell-panel/.nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run test:ci
+      - run: npm run typecheck
+      - run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Record emitted file changes and generated receipt
+        run: |
+          git diff --stat -- dist-adaptive
+          git diff -- dist-adaptive/build-provenance.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: adaptive-ee44e730
+          path: grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/
+          if-no-files-found: error
+          retention-days: 7
