@@ -1116,6 +1116,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         CODEX_SKILL_AGENT_LINKS_TEST,
         "tests/architecture/test_grok_subagent_least_privilege.py",
     ),
+    **dict.fromkeys(
+        (
+            "docs/00-project/ai/grok/README.md",
+            "docs/00-project/ai/grok/agents/obs-dashboard.md",
+        ),
+        (
+            "tests/architecture/test_grok_subagent_least_privilege.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    "docs/00-project/ai/mcp-token-configuration.md": (
+        "tests/architecture/test_mcp_token_configuration.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     "docs/00-project/NORMATIVE_SOURCES.md": (
         TECH_DEBT_ISSUE_6038_GOVERNANCE_TAXONOMY_TEST,
         AI_RUNTIME_GOVERNANCE_LINKS_TEST,
@@ -1820,6 +1834,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "docs/00-project/ai/prompts/library/audit/grafana-data.md",
+            "docs/00-project/ai/prompts/library/audit/grafana-master.md",
+        ),
+        (
+            GRAFANA_DASHBOARD_PROVISIONING_TEST,
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
+    ),
+    **dict.fromkeys(
+        (
             TYPE_CHECKING_WORKFLOW,
             TYPE_CHECKING_COLD_WORKFLOW,
             "scripts/engineering/dev/run_mypy.sh",
@@ -2414,6 +2438,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
+    # Keep exact routes so deleting the retired launchers still selects their
+    # replacement catalog and projection contracts in the same diff.
+    **dict.fromkeys(
+        (
+            "scripts/ai/mcp/mcp_grafana_wrapper.ps1",
+            "scripts/ai/mcp/mcp_grafana_wrapper.sh",
+            "scripts/ai/mcp/mcp_prometheus_wrapper.ps1",
+            "scripts/ai/mcp/mcp_prometheus_wrapper.sh",
+        ),
+        (
+            "tests/unit/repo_backed/scripts/ai/mcp/test_wrappers.py",
+            MCP_SETUP_COPILOT_CODEX_TEST,
+        ),
+    ),
     "scripts/ai/mcp/support/uv_resolver.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
     "scripts/ai/mcp/support/run_owned_stdio.ps1": (
         NPM_RUNTIME_TEST,
