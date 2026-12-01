@@ -25,7 +25,8 @@ from iuphar_target_class.reference_catalog import (
 pytestmark = pytest.mark.unit
 
 
-def test_mixed_case_gene_name_matches_original_case_catalog() -> None:
+@pytest.mark.parametrize("separator", [";", ",", "|"])
+def test_mixed_case_gene_name_matches_original_case_catalog(separator: str) -> None:
     scope = Scope("gene", "gene_name", "9606", "target")
     p = Provenance("fixture", "row", "hash", "decision")
     ref = ReferenceCatalog(
@@ -56,7 +57,10 @@ def test_mixed_case_gene_name_matches_original_case_catalog() -> None:
             (
                 RawTargetRow(
                     "x",
-                    {"gene_name": "tUmOr PrOtEiN p53", "organism": "9606"},
+                    {
+                        "gene_name": separator.join(["tUmOr PrOtEiN p53"] * 2),
+                        "organism": "9606",
+                    },
                     "protein",
                 ),
             ),

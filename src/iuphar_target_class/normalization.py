@@ -560,10 +560,18 @@ def _parse_named_channel_field(
     return tuple(dict.fromkeys(item.value for item in parsed if item.value is not None))
 
 
-def _parse_gene_name_field(raw: str, diagnostics: list[Diagnostic]) -> tuple[str, ...]:
+def _parse_gene_name_field(
+    raw: str, diagnostics: list[Diagnostic], *, legacy: bool
+) -> tuple[str, ...]:
+    inputs = (
+        re.findall(r"(?:\\.|&(?:#\d+|#x[\da-fA-F]+|[a-zA-Z][\w]*);|[^;,])+", raw)
+        if legacy
+        else (raw,)
+    )
     parsed = tuple(
         token
-        for token in parse_channel_tokens("gene_name", raw)
+        for value in inputs
+        for token in parse_channel_tokens("gene_name", value)
         if token.raw_token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
     )
     for item in parsed:
@@ -608,7 +616,9 @@ def _identity_channel_state(
         )
     gene_name = normalized.get("gene_name")
     if gene_name is not None:
-        values["gene_name"] = _parse_gene_name_field(gene_name, diagnostics)
+        values["gene_name"] = _parse_gene_name_field(
+            gene_name, diagnostics, legacy=not normalized.get("input_contract_version")
+        )
     return (), values, diagnostics
 
 
