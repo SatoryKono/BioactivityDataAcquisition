@@ -2716,7 +2716,22 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_github_billing.py",
     ),
     "reports/security/blocker-CVE-out-of-scope.md": (DOCKER_RUNTIME_CONTRACT_TEST,),
+    **dict.fromkeys(
+        (
+            ".github/actions/setup-mermaid/package.json",
+            ".github/actions/setup-mermaid/package-lock.json",
+        ),
+        (GITHUB_ACTIONS_RUNTIME_POLICY_TEST, RESIDUAL_OSV_TEST),
+    ),
+    ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    "configs/quality/github_governance_policy.json": (
+        "tests/architecture/test_github_governance_review.py",
+    ),
+    "docs/00-project/governance/github-label-taxonomy.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/architecture/test_github_governance_review.py",
+    ),
     "configs/quality/reusable_action_pins.yaml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     "scripts/engineering/repo/check_github_actions_runtime_policy.py": (
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,

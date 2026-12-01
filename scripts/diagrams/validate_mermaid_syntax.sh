@@ -15,6 +15,7 @@ PYTHON_BIN=""
 MMDC_BIN="${MMDC_BIN:-$REPO_ROOT/scripts/diagrams/mmdc_wrapper.sh}"
 INCLUDE_SOURCES=1
 INCLUDE_EMBEDDED=0
+VALIDATION_JOBS=1
 
 usage() {
   cat <<EOF
@@ -30,6 +31,7 @@ Options:
   --scope MODE        Validation scope: all|canonical (default: all)
   --include-embedded  Also validate fenced Mermaid blocks with diagram declarations
   --embedded-only     Validate fenced Mermaid blocks only
+  --jobs N            Validate up to 4 diagrams at a time (default: 1)
   --puppeteer FILE    Puppeteer config JSON path
   -h, --help          Show this help
 EOF
@@ -165,6 +167,14 @@ while [[ $# -gt 0 ]]; do
       INCLUDE_EMBEDDED=1
       shift
       ;;
+    --jobs)
+      [[ $# -ge 2 && "$2" =~ ^[1-4]$ ]] || {
+        echo "--jobs requires an integer from 1 to 4" >&2
+        exit 2
+      }
+      VALIDATION_JOBS="$2"
+      shift 2
+      ;;
     --puppeteer)
       [[ $# -ge 2 ]] || { echo "Missing value for $1" >&2; exit 2; }
       PUPPETEER_CFG="$2"
@@ -248,6 +258,8 @@ TMP_DIR="$(mktemp -d)"
 
 count=0
 failed=0
+batch_pids=()
+batch_slots=()
 mmdc_args=()
 if [[ -f "$THEME_CONFIG" ]]; then
   mmdc_args+=(-c "$THEME_CONFIG")
@@ -305,7 +317,7 @@ run_validation() {
   local file="$1"
   local out="$2"
   local err="$3"
-  local prepared="$TMP_DIR/prepared_$(basename "$file").mmd"
+  local prepared="${out%.svg}.mmd"
   prepare_mermaid_input "$file" "$prepared"
   if "$MMDC_BIN" -i "$prepared" -o "$out" "${mmdc_args[@]}" >/dev/null 2>"$err"; then
     return 0
@@ -336,15 +348,9 @@ run_validation_with_docker_fallback() {
 validate_file() {
   local file="$1"
   local label="$2"
-  local base
-  local out
-  local err
-
-  base="$(basename "${file%.*}")"
-  [[ "$base" = _* ]] && return 0
-  count=$((count + 1))
-  out="$TMP_DIR/${count}_${base}.svg"
-  err="$TMP_DIR/${count}_${base}.err"
+  local slot="$3"
+  local out="$TMP_DIR/$slot.svg"
+  local err="$TMP_DIR/$slot.err"
   echo "Validating $label"
   if ! run_validation_with_docker_fallback "$file" "$out" "$err"; then
     echo "ERROR: Mermaid validation failed for $label" >&2
@@ -359,15 +365,50 @@ validate_file() {
       echo "DETAILS:" >&2
       sed -n '1,6p' "$err" >&2
     fi
-    failed=$((failed + 1))
+    return 1
+  fi
+}
+
+finish_validation_batch() {
+  local index slot
+  for index in "${!batch_pids[@]}"; do
+    if ! wait "${batch_pids[index]}"; then
+      failed=$((failed + 1))
+    fi
+    slot="${batch_slots[index]}"
+    cat "$TMP_DIR/$slot.stdout"
+    cat "$TMP_DIR/$slot.stderr" >&2
+  done
+  batch_pids=()
+  batch_slots=()
+}
+
+queue_validation() {
+  local file="$1"
+  local label="$2"
+  local name="${file##*/}"
+  [[ "$name" = _* ]] && return 0
+  count=$((count + 1))
+  if [[ "$VALIDATION_JOBS" -eq 1 ]]; then
+    if ! validate_file "$file" "$label" "$count"; then
+      failed=$((failed + 1))
+    fi
+    return
+  fi
+  validate_file "$file" "$label" "$count" >"$TMP_DIR/$count.stdout" 2>"$TMP_DIR/$count.stderr" &
+  batch_pids+=("$!")
+  batch_slots+=("$count")
+  if [[ "${#batch_pids[@]}" -eq "$VALIDATION_JOBS" ]]; then
+    finish_validation_batch
   fi
 }
 
 if [[ "$INCLUDE_SOURCES" -eq 1 ]]; then
   while IFS= read -r -d '' file; do
-    validate_file "$file" "$file"
+    queue_validation "$file" "$file"
   done < <(find "$DOCS_ROOT" -type f \( -name "*.mermaid" -o -name "*.mmd" \) \
     -not -path "$DOCS_ROOT/99-archive/*" -print0)
+  finish_validation_batch
 fi
 
 if [[ "$INCLUDE_EMBEDDED" -eq 1 ]]; then
@@ -443,8 +484,9 @@ PY
 
   while IFS=$'\t' read -r file label; do
     [[ -z "$file" ]] && continue
-    validate_file "$file" "$label"
+    queue_validation "$file" "$label"
   done < "$embedded_manifest"
+  finish_validation_batch
 fi
 
 if [[ "$failed" -gt 0 ]]; then
