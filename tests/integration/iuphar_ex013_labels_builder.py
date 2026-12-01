@@ -1,5 +1,7 @@
 """Build an unapproved, raw-source-only EX-013 candidate identity corpus."""
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import io
@@ -52,7 +54,7 @@ def _read_records(raw):
 
 def _identity_index(records):
     # An identifier must resolve to one target throughout the entire raw file,
-    # including rows excluded from selection. Composite fields are never split.
+    # including components of composite fields and rows excluded from selection.
     indexes = defaultdict(set)
     for _, _, _, _, row in records:
         for species, (_, gene, prefix) in SPECIES.items():
@@ -62,9 +64,10 @@ def _identity_index(records):
                 ("entrez_gene", prefix + " Entrez Gene"),
                 ("uniprot_xref", prefix + " SwissProt"),
             ]:
-                value = row[field]
-                if value and row[TARGET_ID]:
-                    indexes[(species, method, value)].add(row[TARGET_ID])
+                if row[TARGET_ID]:
+                    for value in row[field].split("|"):
+                        if value:
+                            indexes[(species, method, value)].add(row[TARGET_ID])
     return indexes
 
 

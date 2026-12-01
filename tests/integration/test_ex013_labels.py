@@ -1,5 +1,7 @@
 """Integrity checks for the EX-013 draft source-only corpus, not qualification."""
 
+from __future__ import annotations
+
 import hashlib
 import importlib.util
 import json
@@ -39,6 +41,13 @@ def test_rejects_altered_source():
     raw = (ROOT / builder.SOURCE).read_bytes()
     with pytest.raises(ValueError, match="unexpected raw source bytes"):
         builder.build(raw + b" ")
+
+
+def test_composite_identifiers_associated_with_multiple_targets_are_excluded():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    rows = builder.build(raw)["labels"]
+    ambiguous = {"ENSRNOG00000019728", "ENSRNOG00000061499"}
+    assert not ambiguous.intersection(row["input_value"] for row in rows)
 
 
 def test_no_cross_species_fields_or_duplicate_channel_inputs():

@@ -1,9 +1,9 @@
 {
   "note": "Counts are candidate rows, not independent support. Family counts group by raw id and name.",
-  "total": 34611,
+  "total": 34609,
   "distinct_target_ids": 3156,
   "by_method": {
-    "ensembl_gene": 8990,
+    "ensembl_gene": 8988,
     "entrez_gene": 8797,
     "gene_id": 9050,
     "uniprot_xref": 7774
@@ -11,11 +11,11 @@
   "by_species": {
     "human": 12519,
     "mouse": 11635,
-    "rat": 10457
+    "rat": 10455
   },
   "by_raw_type": {
-    "catalytic_receptor": 2789,
-    "enzyme": 14783,
+    "catalytic_receptor": 2788,
+    "enzyme": 14782,
     "gpcr": 4321,
     "lgic": 924,
     "nhr": 573,
@@ -2788,7 +2788,7 @@
     {
       "family_id": "760",
       "family_name": "Integrins",
-      "count": 286
+      "count": 285
     },
     {
       "family_id": "764",
@@ -3108,7 +3108,7 @@
     {
       "family_id": "871",
       "family_name": "Histone methyltransferases (HMTs)",
-      "count": 293
+      "count": 292
     },
     {
       "family_id": "872",
