@@ -674,7 +674,10 @@ def verify_bundle(
             return True
 
         result = EvidenceVerifier(discover_context, authorize).verify_bundle(
-            bundle=bundle, repo_root=repo_root, policy=policy, schema=schema,
+            bundle=bundle,
+            repo_root=repo_root,
+            policy=policy,
+            schema=schema,
             check_current_source=check_current_source,
         )
         return VerificationResult(
