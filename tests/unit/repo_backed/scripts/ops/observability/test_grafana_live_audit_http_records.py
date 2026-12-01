@@ -2,11 +2,60 @@
 
 from __future__ import annotations
 
+from io import BytesIO
+from urllib.error import HTTPError
+
 import pytest
 
 from scripts.ops.observability.grafana import audit_live_grafana_panels as audit_subject
 
 pytestmark = pytest.mark.repo_backed
+
+
+def test_live_audit_http_404_manifest_missing_is_not_expected_empty(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Codex P2: Infinity still surfaces 404 — do not greenwash as expected_empty."""
+    spec = audit_subject.PanelAuditSpec(
+        dashboard_uid="bioetl-dq-v2",
+        panel_id=9403,
+        title="Inspect Processed Records",
+        source_kind="http",
+        semantic_kind="http_table",
+        target_ref_id="A",
+        required=True,
+    )
+
+    def raise_manifest_missing(*_args: object, **_kwargs: object) -> object:
+        raise HTTPError(
+            url="http://127.0.0.1:8000/ops/control-plane/processed-records",
+            code=404,
+            msg="Not Found",
+            hdrs=None,
+            fp=BytesIO(b'{"reason":"manifest_missing","status":"unavailable"}'),
+        )
+
+    monkeypatch.setattr(
+        audit_subject, "_fetch_json_with_optional_auth", raise_manifest_missing
+    )
+    result = audit_subject._audit_http_panel(
+        spec,
+        {
+            "targets": [
+                {
+                    "refId": "A",
+                    "url": "/ops/control-plane/processed-records?run_id=${run_id}",
+                }
+            ]
+        },
+        audit_subject._parse_args([]),
+        app_base_url="http://127.0.0.1:8000",
+    )
+    assert result.status == "error"
+    assert result.classification != "expected_empty"
+    assert result.classification == "blocked_unavailable"
+    evidence = audit_subject.semantic_gate_evidence([result])
+    assert evidence["status"] != "pass"
 
 
 @pytest.mark.parametrize(
