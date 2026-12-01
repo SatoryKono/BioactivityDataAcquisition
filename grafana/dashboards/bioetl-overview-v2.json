@@ -1156,13 +1156,13 @@
               },
               {
                 "id": "custom.wrapText",
-                "value": true
+                "value": false
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "auto",
-                  "wrapText": true
+                  "wrapText": false
                 }
               }
             ]
@@ -1220,22 +1220,6 @@
                 "value": 75
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Reason details"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              },
-              {
-                "id": "custom.inspect",
-                "value": true
-              }
-            ]
           }
         ]
       },
@@ -1285,7 +1269,6 @@
                 "execution_state",
                 "run_verdict",
                 "saved_trust",
-                "run_reason",
                 "run_reason_brief"
               ]
             }
@@ -1301,18 +1284,16 @@
           "id": "organize",
           "options": {
             "indexByName": {
+              "execution_state": 0,
               "run_verdict": 1,
               "saved_trust": 2,
-              "run_reason": 4,
-              "execution_state": 0,
               "run_reason_brief": 3
             },
             "renameByName": {
               "run_verdict": "Overall verdict",
-              "run_reason": "Reason details",
               "saved_trust": "Trust",
-              "execution_state": "Processing",
-              "run_reason_brief": "Reason"
+              "run_reason_brief": "Reason",
+              "execution_state": "Processing"
             },
             "excludeByName": {
               "__name__": true,
@@ -1574,13 +1555,13 @@
           "custom": {
             "align": "left",
             "inspect": true,
-            "wrapText": true,
+            "wrapText": false,
+            "wrapHeaderText": false,
             "cellOptions": {
               "type": "auto",
-              "wrapText": true
+              "wrapText": false
             },
-            "minWidth": 50,
-            "wrapHeaderText": true
+            "minWidth": 50
           },
           "noValue": "No result · inspect source panel 9002"
         },
@@ -1594,6 +1575,17 @@
               {
                 "id": "custom.width",
                 "value": 100
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
               }
             ]
           }
@@ -1611,7 +1603,7 @@
         }
       ],
       "options": {
-        "showHeader": true,
+        "showHeader": false,
         "cellHeight": "sm",
         "footer": {
           "show": false,
@@ -1790,13 +1782,13 @@
               },
               {
                 "id": "custom.wrapText",
-                "value": true
+                "value": false
               },
               {
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "auto",
-                  "wrapText": true
+                  "wrapText": false
                 }
               }
             ]
@@ -1868,22 +1860,6 @@
                 ]
               }
             ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Reason details"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              },
-              {
-                "id": "custom.inspect",
-                "value": true
-              }
-            ]
           }
         ]
       },
@@ -1911,8 +1887,9 @@
         "cellHeight": "sm",
         "footer": {
           "show": false,
-          "enablePagination": false
-        }
+          "enablePagination": true
+        },
+        "enablePagination": true
       },
       "transformations": [
         {
@@ -1946,7 +1923,6 @@
               "names": [
                 "domain",
                 "status_display",
-                "reason_display",
                 "domain_reason_brief"
               ]
             }
@@ -1958,13 +1934,11 @@
             "indexByName": {
               "domain": 0,
               "status_display": 1,
-              "reason_display": 3,
               "domain_reason_brief": 2
             },
             "renameByName": {
               "domain": "Domain",
               "status_display": "Status",
-              "reason_display": "Reason details",
               "domain_reason_brief": "Reason"
             }
           }
