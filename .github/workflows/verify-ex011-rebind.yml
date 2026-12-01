@@ -11,10 +11,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: e6c3b74648b6f6347e5510e7567f5cebc495073a
+          ref: ee5d624833f60e8d7d371ef9341d85fe8463644d
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
+      - name: Check formatting and lint
+        run: |
+          .venv/bin/ruff format --check --diff tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py tests/unit/application/composite/test_target_classification_bundle_13524.py tests/unit/composition/test_target_classification_v33_13524.py tests/unit/composition/test_target_classification_version_guard_13524.py tests/unit/domain/contracts/gold/test_composite_target_v120.py src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py src/bioetl/composition/factories/services/composite_support_services_factory.py src/bioetl/composition/bootstrap/runtime/_composite_plan_support.py src/bioetl/composition/bootstrap/runtime/composite_support_helpers.py scripts/engineering/qa/requalify_external_resource_inventory.py
+          .venv/bin/ruff check tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py tests/unit/application/composite/test_target_classification_bundle_13524.py tests/unit/composition/test_target_classification_v33_13524.py tests/unit/composition/test_target_classification_version_guard_13524.py tests/unit/domain/contracts/gold/test_composite_target_v120.py src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py src/bioetl/composition/factories/services/composite_support_services_factory.py src/bioetl/composition/bootstrap/runtime/_composite_plan_support.py src/bioetl/composition/bootstrap/runtime/composite_support_helpers.py scripts/engineering/qa/requalify_external_resource_inventory.py
       - name: Update verified review references
         run: |
           git fetch --no-tags origin refs/pull/13627/head
@@ -24,7 +28,7 @@ jobs:
           file = Path("configs/quality/external_resource_inventory_pr13625_ex011_review.json")
           data = json.loads(file.read_bytes())
           data["catalog_ref"] = "500476e32dba00596a45846e50de1b00a4a73feb"
-          data["source_ref"] = "e6c3b74648b6f6347e5510e7567f5cebc495073a"
+          data["source_ref"] = "ee5d624833f60e8d7d371ef9341d85fe8463644d"
           file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
           PY
       - name: Requalify reviewed inventory
@@ -39,9 +43,25 @@ jobs:
           .venv/bin/python -m scripts.engineering.qa.generate_architecture_dependency_map --update
           .venv/bin/python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
           .venv/bin/python -m scripts.docs generate-cleanup-inventory --update
-      - name: Check LOC limit and both public Gold contracts
+      - name: Exercise the reported regressions
         run: |
-          .venv/bin/python -m pytest -q tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/contract/test_iuphar_extended_contracts.py
+          .venv/bin/python -m pytest -q tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_domain_files_under_limit tests/architecture/test_external_resource_inventory_catalog.py tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/unit/infrastructure/config/test_composite_target_prepared_descriptor.py tests/unit/application/composite/test_target_classification_bundle_13524.py tests/unit/composition/test_target_classification_v33_13524.py tests/unit/composition/test_target_classification_version_guard_13524.py tests/unit/domain/contracts/gold/test_composite_target_v120.py
+          .venv/bin/python - <<'PY'
+          from pathlib import Path
+          from scripts.engineering.qa.external_resource_inventory import load_catalog
+          checks = {"config.composite_config_api.file", "config.contract_registry_loader.file", "config.dq_contract_config_loader.file"}
+          for record in load_catalog(Path.cwd())["resources"]:
+              if record["identity"] not in checks:
+                  continue
+              checks.remove(record["identity"])
+              sites = {(s["file"], s["line"]) for s in record["creation_sites"]}
+              assert sites == {(s["file"], s["line"]) for s in record["shutdown_by_site"]}
+              for ref in record["cleanup_sources"]:
+                  assert Path(ref["file"]).read_text().splitlines()[ref["line"]-1].strip() == ref["source_segment"]
+                  if " at " in ref["cleanup_relation"]:
+                      assert ref["cleanup_relation"].endswith(f"{ref['file']}:{ref['line']}")
+          assert not checks
+          PY
       - name: Check source and recoverable Git object identities
         run: |
           git diff --check
