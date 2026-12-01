@@ -563,11 +563,7 @@ def _parse_named_channel_field(
 def _parse_gene_name_field(
     raw: str, diagnostics: list[Diagnostic], *, legacy: bool
 ) -> tuple[str, ...]:
-    inputs = (
-        re.findall(r"(?:\\.|&(?:#\d+|#x[\da-fA-F]+|[a-zA-Z][\w]*);|[^;,])+", raw)
-        if legacy
-        else (raw,)
-    )
+    inputs = re.findall(r"(?:\\.|&[#\w]+;|[^;,])+", raw) if legacy else (raw,)
     parsed = tuple(
         token
         for value in inputs
