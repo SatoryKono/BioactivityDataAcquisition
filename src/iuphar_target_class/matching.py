@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .models import Diagnostic, MatchResult
+from .reference_catalog import SearchResult
 
 EXPLICIT = "explicit_target_id"
 UNIPROT = "uniprot_xref"
@@ -51,6 +52,7 @@ class CatalogTarget:
     ensembl_gene_ids: tuple[str, ...] = ()
     entrez_gene_ids: tuple[str, ...] = ()
     approved_hgnc_symbols: tuple[str, ...] = ()
+    hgnc_names: tuple[str, ...] = ()
     gene_names: tuple[str, ...] = ()
 
 
@@ -77,10 +79,14 @@ class MatchQuery:
     use_synonyms: bool = True
     gene_aliases: tuple[str, ...] = ()
     require_known_species: bool = False
+    extended_policy: bool = False
     ensembl_gene_ids: tuple[str, ...] = ()
     entrez_gene_ids: tuple[str, ...] = ()
     approved_hgnc_symbols: tuple[str, ...] = ()
+    hgnc_names: tuple[str, ...] = ()
     gene_names: tuple[str, ...] = ()
+    # A result for every supplied typed value, including no-hit and unknown.
+    reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +185,11 @@ def _identifier_candidates(
     return tuple(found)
 
 
+def _target_hgnc_name_values(target: CatalogTarget) -> tuple[str, ...]:
+    """Canonical catalog HGNC_NAME values: hgnc_names plus approved_hgnc_symbols."""
+    return _ids((*target.hgnc_names, *target.approved_hgnc_symbols))
+
+
 def _gene_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -186,6 +197,15 @@ def _gene_candidates(
         return ()
     targets = _species_targets(query, catalog)
     hgnc_ids = set(query.hgnc_ids) if query.organism == "9606" else set()
+    human = query.organism == "9606"
+    # EX-006: approved_hgnc_symbols alone (fail-closed until extended_policy).
+    # Extended: hgnc_names and approved_hgnc_symbols are one HGNC_NAME channel.
+    if query.extended_policy and human:
+        hgnc_name_query = _extended_hgnc_name_values(query)
+    elif human:
+        hgnc_name_query = query.approved_hgnc_symbols
+    else:
+        hgnc_name_query = ()
     return (
         *(
             Candidate(target.target_id, method)
@@ -196,8 +216,12 @@ def _gene_candidates(
                 (GENE_NAME, query.gene_names, target.gene_names),
                 (
                     HGNC_NAME,
-                    query.approved_hgnc_symbols if query.organism == "9606" else (),
-                    target.approved_hgnc_symbols,
+                    hgnc_name_query,
+                    (
+                        _target_hgnc_name_values(target)
+                        if query.extended_policy
+                        else target.approved_hgnc_symbols
+                    ),
                 ),
             )
             if set(supplied).intersection(recorded)
@@ -216,6 +240,16 @@ def _gene_candidates(
             Candidate(target.target_id, GENE_SYMBOL)
             for target in targets
             if query.gene_symbol is not None and target.gene_symbol == query.gene_symbol
+        ),
+        *(
+            Candidate(target.target_id, method)
+            for target in targets
+            for method, wanted, recorded in (
+                (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
+                (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
+                (GENE_NAME, query.gene_names, target.gene_names),
+            )
+            if query.extended_policy and set(wanted).intersection(recorded)
         ),
     )
 
@@ -283,12 +317,13 @@ def validate_identity(
         searchable query fields, ``not_found`` on a complete snapshot means
         no query-channel hits; it does not assert biological absence.
     """
-    # Extended evidence must not be ignored until scoped resolution is wired.
-    if any(
+    # EX-006 isolated channels fail closed until extended_policy resolution is selected.
+    if (not query.extended_policy) and any(
         (
             query.ensembl_gene_ids,
             query.entrez_gene_ids,
             query.approved_hgnc_symbols,
+            query.hgnc_names,
             query.gene_names,
         )
     ):
@@ -348,6 +383,8 @@ def _decide(
     snapshot_complete: bool,
 ) -> MatchResult:
     """Choose one status from every channel. Catalog order is ignored."""
+    if query.extended_policy:
+        return _extended_decide(query, catalog, candidates, snapshot_complete)
     if query.require_known_species and query.organism is None:
         ids = _ids(candidate.target_id for candidate in candidates)
         return _result(
@@ -397,19 +434,7 @@ def _decide(
         ]
 
     agreed = _single_agreement(exact_channels)
-    if (
-        agreed is not None
-        and set(everyone) == {agreed}
-        and _matches_requested_species(query, catalog, agreed)
-        and (
-            not query.ranked_text
-            or any(
-                _compatible_text_variant(query, t)
-                for t in _species_targets(query, catalog)
-                if t.target_id == agreed
-            )
-        )
-    ):
+    if agreed is not None and _agreement_matches(query, catalog, everyone, agreed):
         return _result(
             "matched",
             agreed,
@@ -428,6 +453,233 @@ def _decide(
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _agreement_matches(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    everyone: tuple[str, ...],
+    agreed: str,
+) -> bool:
+    return (
+        set(everyone) == {agreed}
+        and _matches_requested_species(query, catalog, agreed)
+        and (
+            not query.ranked_text
+            or any(
+                _compatible_text_variant(query, t)
+                for t in _species_targets(query, catalog)
+                if t.target_id == agreed
+            )
+        )
+    )
+
+
+def _extended_hgnc_name_values(query: MatchQuery) -> tuple[str, ...]:
+    """Canonical HGNC_NAME channel: hgnc_names plus approved_hgnc_symbols."""
+    return _ids((*query.hgnc_names, *query.approved_hgnc_symbols))
+
+
+def _extended_decide(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Decide only from scoped, non-truncated facts; never infer coverage."""
+    everyone = _ids(candidate.target_id for candidate in candidates)
+    methods = _methods(candidates, set(everyone))
+    hgnc_names = _extended_hgnc_name_values(query)
+    if query.organism is None or (hgnc_names and query.organism != "9606"):
+        return _result(
+            "insufficient_input", None, everyone, methods, ("insufficient_input",)
+        )
+    if (
+        query.target_id is not None
+        and any(target.target_id == query.target_id for target in catalog)
+        and not _matches_requested_species(query, catalog, query.target_id)
+    ):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    variant_conflict = _variant_species_conflict(query, catalog)
+    if variant_conflict is not None:
+        return variant_conflict
+
+    supplied = (
+        (ENSEMBL_GENE, query.ensembl_gene_ids),
+        (ENTREZ_GENE, query.entrez_gene_ids),
+        (HGNC_NAME, hgnc_names),
+        (GENE_NAME, query.gene_names),
+    )
+    if not _extended_references_available(query, catalog, supplied):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+
+    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
+    if strong_result is not None:
+        return strong_result
+    text_result = _extended_text_decision(candidates, everyone, methods)
+    if text_result is not None:
+        return text_result
+    if not snapshot_complete:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    if not any(values for _, values in supplied) or any(
+        (
+            query.target_id,
+            query.uniprot_ids,
+            query.hgnc_ids,
+            query.gene_id,
+            query.gene_symbol,
+            query.name,
+            query.synonyms,
+        )
+    ):
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    return _result("not_found", None, (), (), ())
+
+
+def _extended_strong_decision(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
+    """Resolve strong identifier channels before considering text matches."""
+    strong: list[tuple[str, tuple[str, ...]]] = [
+        (method, _ids_of(candidates, method))
+        for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE)
+    ]
+    unfiltered = list(strong)
+    # Each primary UniProt accession is its own exact channel; merging them
+    # would let an explicit target mask a contradictory accession.
+    targets = _species_targets(query, catalog)
+    for accession in query.uniprot_ids:
+        unfiltered.append(
+            (UNIPROT, _ids(t.target_id for t in catalog if accession in t.uniprot_ids))
+        )
+        strong.append(
+            (
+                UNIPROT,
+                _ids(
+                    target.target_id
+                    for target in targets
+                    if accession in target.uniprot_ids
+                ),
+            )
+        )
+    strong = [(method, ids) for method, ids in strong if ids]
+    conflict = _identity_conflict([(method, ids) for method, ids in unfiltered if ids])
+    if conflict is not None:
+        return conflict
+    if strong:
+        shared = set.intersection(*(set(ids) for _, ids in strong))
+        if len(shared) == 1:
+            target = next(iter(shared))
+            # Independent symbol channels must each allow the strong target;
+            # agreement in one channel must not hide a conflict in another.
+            codes = _independent_symbol_conflict_codes(candidates, target)
+            return _result(
+                "matched", target, _ids(shared), _methods(candidates, shared), codes
+            )
+        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+    return None
+
+
+def _independent_symbol_conflict_codes(
+    candidates: tuple[Candidate, ...], target: str
+) -> tuple[str, ...]:
+    """Return symbol_conflict when any nonempty independent channel excludes target."""
+    for method in (HGNC_NAME, GENE_SYMBOL):
+        ids = set(_ids_of(candidates, method))
+        if ids and target not in ids:
+            return ("symbol_conflict",)
+    return ()
+
+
+def _extended_references_available(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    supplied: tuple[tuple[str, tuple[str, ...]], ...],
+) -> bool:
+    results = {
+        (method, value): result for method, value, result in query.reference_results
+    }
+    for method, values in supplied:
+        for value in values:
+            result = results.get((method, value))
+            if result is None or not _reference_result_available(method, result):
+                return False
+            # The typed catalog and scoped edge index must describe the same
+            # search. A dangling edge is not a provider identity witness.
+            actual = _ids(
+                t.target_id
+                for t in _species_targets(query, catalog)
+                if _extended_catalog_holds(method, t, value)
+            )
+            if set(actual) != set(result.candidates):
+                return False
+    return True
+
+
+def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> bool:
+    """Whether the typed catalog records ``value`` for the extended channel."""
+    if method == ENSEMBL_GENE:
+        return value in target.ensembl_gene_ids
+    if method == ENTREZ_GENE:
+        return value in target.entrez_gene_ids
+    if method == GENE_NAME:
+        return value in target.gene_names
+    if method == HGNC_NAME:
+        return value in _target_hgnc_name_values(target)
+    return False
+
+
+def _reference_result_available(method: str, result: SearchResult) -> bool:
+    return not (
+        result.status in {"unknown", "resource_limit"}
+        or any(entry.decision == "unresolved" for entry in result.ledger)
+        or any(
+            entry.decision == "rejected_with_proof"
+            and entry.target_id in result.candidates
+            for entry in result.ledger
+        )
+        or (
+            result.status == "ambiguous"
+            and any(entry.decision == "accepted" for entry in result.ledger)
+        )
+        or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
+    )
+
+
+def _extended_text_decision(
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
+    # Text may only establish identity when each independently observed text
+    # channel agrees and the applicable search is known complete.
+    text = [
+        (method, set(_ids_of(candidates, method)))
+        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL, EXACT_SYNONYM)
+    ]
+    nonempty = [(method, ids) for method, ids in text if ids]
+    if nonempty:
+        all_ids = set.union(*(ids for _, ids in nonempty))
+        if len(all_ids) != 1:
+            return _result(
+                "ambiguous", None, _ids(all_ids), methods, ("ambiguous_match",)
+            )
+        if any(
+            method in {EXACT_NAME, GENE_SYMBOL, EXACT_SYNONYM} for method, _ in nonempty
+        ):
+            return _result(
+                "source_unavailable", None, everyone, methods, ("source_unavailable",)
+            )
+        target = next(iter(all_ids))
+        return _result("matched", target, (target,), _methods(candidates, {target}), ())
+    return None
 
 
 def _anchor_identity(
