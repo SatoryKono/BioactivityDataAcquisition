@@ -1,0 +1,63 @@
+"""Prepared target contract identity remains opt-in and consistent with DQ."""
+
+import copy
+import hashlib
+from pathlib import Path
+
+import pytest
+
+from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+from bioetl.domain.transformations import canonical_json_dumps
+from bioetl.infrastructure.config.contract_identity_resolution import (
+    resolve_contract_identity,
+)
+from bioetl.infrastructure.config.contract_registry_loader import (
+    load_contract_registry_entry,
+    select_contract_registry_identity,
+)
+from bioetl.infrastructure.config.dq_contract_config_loader import (
+    DQContractConfigLoader,
+)
+
+
+def test_prepared_target_identity_and_dq_are_opt_in() -> None:
+    entry = load_contract_registry_entry("composite.target")
+    active = select_contract_registry_identity(entry)
+    prepared = select_contract_registry_identity(entry, "1.2.0")
+    assert active["contract_version"] == "1.1.0"
+    assert "1.2.0" not in entry["supported_versions"]
+    expected = hashlib.sha256(
+        canonical_json_dumps(CompositeTargetGoldSchemaV120.to_json_schema()).encode()
+    ).hexdigest()
+    assert prepared["schema_hash"] == expected
+    manifest = resolve_contract_identity(
+        provider="composite", entity="target", contract_version="1.2.0", strict=True
+    )
+    assert manifest.contract_schema_hash == expected
+    loader = DQContractConfigLoader(Path("configs"))
+    old = loader.load_dq_config_for_pipeline("composite_target")
+    new = loader.load_dq_config_for_pipeline(
+        "composite_target", contract_version="1.2.0"
+    )
+    assert old.contract_version == "1.1.0"
+    assert new.contract_version == "1.2.0"
+    assert new.rule_bundle_version == prepared["rule_bundle_version"]
+    assert (
+        new.soft_fail_threshold,
+        new.hard_fail_threshold,
+        new.invalid_record_policy,
+    ) == (old.soft_fail_threshold, old.hard_fail_threshold, old.invalid_record_policy)
+
+
+def test_prepared_descriptor_rejects_unknown_and_malformed() -> None:
+    entry = load_contract_registry_entry("composite.target")
+    with pytest.raises(ValueError):
+        select_contract_registry_identity(entry, "9.9.9")
+    broken = copy.deepcopy(entry)
+    broken["prepared_versions"]["1.2.0"]["identity"]["schema_hash"] = "bad"
+    with pytest.raises(ValueError):
+        select_contract_registry_identity(broken, "1.2.0")
+    with pytest.raises(ValueError):
+        DQContractConfigLoader(Path("configs")).load_dq_config_for_pipeline(
+            "composite_target", contract_version="9.9.9"
+        )

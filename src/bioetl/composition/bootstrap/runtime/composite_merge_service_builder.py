@@ -18,6 +18,10 @@ from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder imp
 )
 from bioetl.domain.composite.strategy import MergeStrategy
 from bioetl.domain.normalization.join_keys import JoinKeyNormalizationPolicy
+from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.config.dq_contract_config_loader import (
+    load_dq_config_for_pipeline,
+)
 
 if TYPE_CHECKING:
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
@@ -70,7 +74,7 @@ def build_composite_merge_service(
     *,
     config: CompositeConfig,
     storage: _CompositeMergeStorage,
-    resolve_gold_schema: Callable[[str], type | None],
+    resolve_gold_schema: Callable[..., type | None],
     delta_reader: DeltaReaderPort,
     field_group_registry: FieldGroupRegistry | None,
     cross_validator: EnrichmentCrossValidator | None,
@@ -89,6 +93,24 @@ def build_composite_merge_service(
     | None = None,
 ) -> MergeService:
     """Build the composite merge service from explicit owner-only collaborators."""
+    if config.name == "composite_target":
+        version = (
+            config.gold_contract_version
+            if config.gold_contract_version is not None
+            else "1.1.0"
+        )
+        gold_schema = resolve_gold_schema(config.name, version=version)
+        if gold_schema is None:
+            raise ValueError(f"No composite target Gold schema for {version}")
+        load_dq_config_for_pipeline(
+            config.name, configs_root=resolve_configs_root(), contract_version=version
+        )
+    else:
+        if getattr(config, "gold_contract_version", None) is not None:
+            raise ValueError(
+                "Versioned Gold schema is supported only for composite_target"
+            )
+        gold_schema = resolve_gold_schema(config.name)
     merge_dependencies = build_merge_dependencies(
         config=config,
         logger=logger,
@@ -104,7 +126,7 @@ def build_composite_merge_service(
         silver_reader=storage,
         field_group_registry=field_group_registry,
         cross_validator=cross_validator,
-        gold_schema=resolve_gold_schema(config.name),
+        gold_schema=gold_schema,
         clock=clock,
         execution_hook=execution_hook,
         collaborators=MergeCollaboratorGroup(

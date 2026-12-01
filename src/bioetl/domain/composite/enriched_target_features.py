@@ -34,6 +34,22 @@ OPTIONAL_ENRICHED_FEATURES: tuple[str, ...] = (
     "uniprot_accession",
 )
 
+# Composite versions are independent of the standalone target table versions.
+COMPOSITE_CLASSIFICATION_SCALAR_FIELDS = TARGET_CLASSIFICATION_V33_FIELDS
+COMPOSITE_CLASSIFICATION_V12_FIELDS = (
+    *TARGET_CLASSIFICATION_FIELDS,
+    *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
+)
+
+
+def composite_classification_fields_for_version(version: str) -> tuple[str, ...]:
+    """Select public classification fields for an exact Composite Gold version."""
+    if version == "1.1.0":
+        return TARGET_CLASSIFICATION_FIELDS
+    if version == "1.2.0":
+        return COMPOSITE_CLASSIFICATION_V12_FIELDS
+    raise ValueError(f"unknown composite target contract: {version}")
+
 
 def composite_classification_run_id(run_id: str) -> str:
     """Deterministic occurrence id for one composite classification stage."""
@@ -93,12 +109,15 @@ def hierarchy_mapping_records(
 __all__ = [
     "COMPOSITE_CLASSIFICATION_BATCH_ID",
     "COMPOSITE_CLASSIFICATION_OWNER",
+    "COMPOSITE_CLASSIFICATION_SCALAR_FIELDS",
+    "COMPOSITE_CLASSIFICATION_V12_FIELDS",
     "HISTORICAL_M_HIERARCHY_COLUMNS",
     "MODERN_CHEMBL_HIERARCHY_COLUMNS",
     "OPTIONAL_ENRICHED_FEATURES",
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
     "TARGET_CLASSIFICATION_FIELDS",
     "TARGET_CLASSIFICATION_V33_FIELDS",
+    "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",
     "hierarchy_fields_are_equivalent",

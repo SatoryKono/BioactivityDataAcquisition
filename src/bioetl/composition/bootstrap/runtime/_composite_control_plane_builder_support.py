@@ -173,6 +173,13 @@ def _build_composite_control_plane_config_artifacts(
         provider="composite",
         entity=contract_entity,
         strict=effective_required_profile in STRICT_PERSISTENCE_PROFILES,
+        contract_version=(
+            config.gold_contract_version
+            if config.gold_contract_version is not None
+            else "1.1.0"
+        )
+        if config.name == "composite_target"
+        else None,
     )
     contract_version = contract_identity.contract_version
     contract_schema_hash = contract_identity.contract_schema_hash

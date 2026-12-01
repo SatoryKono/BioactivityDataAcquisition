@@ -219,6 +219,9 @@ class CompositeConfigProtocol(Protocol):
     def expected_normalization_profile_hash(self) -> str | None: ...
 
     @property
+    def gold_contract_version(self) -> str | None: ...
+
+    @property
     def name(self) -> str:
         """Composite pipeline name."""
         ...

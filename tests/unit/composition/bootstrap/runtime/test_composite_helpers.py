@@ -289,14 +289,23 @@ def test_composite_facade_delegates_config_and_schema_helpers(
     monkeypatch.setattr(
         composite,
         "_resolve_composite_gold_schema_impl",
-        lambda composite_name, *, schema_registry: (
+        lambda composite_name, *, schema_registry, version: (
             composite_name,
             schema_registry,
+            version,
         ),
     )
     assert composite._resolve_composite_gold_schema("composite_activity") == (
         "composite_activity",
         schema_registry,
+        None,
+    )
+    assert composite._resolve_composite_gold_schema(
+        "composite_target", version="1.2.0"
+    ) == (
+        "composite_target",
+        schema_registry,
+        "1.2.0",
     )
 
     config_dir = tmp_path / "composites"

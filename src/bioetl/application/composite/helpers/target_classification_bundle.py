@@ -80,6 +80,7 @@ def feature_bundle(
     absent = _absent(origins)
     business = _business(
         row,
+        hashes=hashes,
         target_id=target_id,
         accession=accession,
         ec_value=ec_value,
@@ -170,6 +171,7 @@ def _origins(
 def _business(
     row: Mapping[str, object],
     *,
+    hashes: Mapping[tuple[str, str], str],
     target_id: str | None,
     accession: str | None,
     ec_value: object,
@@ -201,6 +203,43 @@ def _business(
         put_value(
             business, name, first_present(row, (f"chembl.target.{name}", name))[1]
         )
+    gene_origins = []
+    joined_column = "uniprot.idmapping.uniprot_accession"
+    joined_available = (
+        joined_column not in row or first_text(row, (joined_column,))[1] is not None
+    )
+    if accession is not None and joined_available:
+        for provider in ("protein", "idmapping"):
+            column = f"uniprot.{provider}.gene_primary"
+            value = first_text(row, (column,))[1]
+            if value is None:
+                continue
+            source_accession_column = (
+                "uniprot.protein.accession"
+                if provider == "protein"
+                else "uniprot.idmapping.uniprot_accession"
+            )
+            source_accession = first_text(row, (source_accession_column,))[1]
+            if source_accession_column in row and source_accession != accession:
+                continue
+            origin: dict[str, object] = {
+                "namespace": "gene_name",
+                "raw_token": value,
+                "origin_group": f"uniprot.{provider}",
+                "multiplicity_role": "independent",
+                "qualified_column": column,
+                "entity_scope": accession,
+            }
+            source_key = accession if provider == "protein" else target_id or ""
+            source_hash = hashes.get((f"uniprot_{provider}", source_key))
+            if source_hash is not None:
+                origin["source_content_hash"] = source_hash
+            taxon = first_present(row, (f"uniprot.{provider}.taxonomy_id",))[1]
+            if taxon is not None:
+                origin["species_scope"] = str(taxon)
+            gene_origins.append(origin)
+    if gene_origins:
+        business["scoped_identifiers"] = gene_origins
     if ec_value is not None:
         business["target_ec_numbers"] = ec_value
     if keyword_ids:

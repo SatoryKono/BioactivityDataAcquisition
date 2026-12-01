@@ -9,7 +9,25 @@ from typing import cast
 
 __all__ = [
     "DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY",
+    "resolve_composite_target_gold_schema",
 ]
+
+
+def resolve_composite_target_gold_schema(version: str = "1.1.0") -> type:
+    """Resolve an exact target contract version; never guess on unknown versions."""
+    from bioetl.domain.contracts.gold import (
+        CompositeTargetGoldSchema,
+        CompositeTargetGoldSchemaV120,
+    )
+
+    schemas = {
+        "1.1.0": CompositeTargetGoldSchema,
+        "1.2.0": CompositeTargetGoldSchemaV120,
+    }
+    try:
+        return cast(type, schemas[version])
+    except KeyError as error:
+        raise ValueError(f"unknown composite target Gold version: {version}") from error
 
 
 def _build_default_gold_schema_registry() -> dict[str, type]:
