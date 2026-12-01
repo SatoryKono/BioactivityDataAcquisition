@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import shlex
@@ -665,6 +666,27 @@ def verify_bundle(
     check_current_source: bool = True,
 ) -> VerificationResult:
     """Verify integrity, freshness, completeness, authorization, and outcome."""
+    if os.environ.get("BIOETL_RF003_EVIDENCE") == "1":
+        verifier_module = importlib.import_module("research_devkit.evidence.verify")
+
+        def authorize(command: str, argv: object) -> bool:
+            if command.startswith("python -m scripts.engineering.dev"):
+                return _canonical_full_suite_command(command, argv)
+            return True
+
+        result = verifier_module.EvidenceVerifier(
+            discover_context, authorize
+        ).verify_bundle(
+            bundle=bundle,
+            repo_root=repo_root,
+            policy=policy,
+            schema=schema,
+            check_current_source=check_current_source,
+        )
+        return VerificationResult(
+            result.outcome, result.claim_qualified, result.errors, result.degradations
+        )
+
     errors = _validate_schema(bundle, schema)
     degradations: list[str] = []
     if errors:
