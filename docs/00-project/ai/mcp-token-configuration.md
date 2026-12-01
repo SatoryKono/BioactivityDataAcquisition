@@ -107,11 +107,21 @@ do not require that approve.
 | Brave Search | `BRAVE_API_KEY` | Yes for Brave MCP | Brave Search API console | Web Search API quota | 90 days |
 | Ref Tools | `REF_TOOL_API_KEY` or OAuth | No when OAuth is used | Ref Tools key console or interactive OAuth | Documentation search only | 90 days |
 | OpenRouter | `OPENROUTER_API_KEY` | Only for OpenRouter-backed tooling | OpenRouter key console | Models explicitly selected by the local tool | 90 days |
-| Prometheus | `PROMETHEUS_TOKEN` or username/password | No | Local protected Prometheus endpoint | Read/query only | 90 days for shared service accounts |
-| Grafana | `GRAFANA_SERVICE_ACCOUNT_TOKEN` or username/password | No | Grafana service account preferred | Viewer/read-only dashboard and datasource access | 90 days |
 | Neo4j Cypher | `NEO4J_USERNAME` / `NEO4J_PASSWORD` or `NEO4J_AUTH` | Yes when Neo4j MCP is used | Local Neo4j memory instance | Local memory database only | Rotate after exposure or ownership changes |
 | Neo4j Memory | `NEO4J_USERNAME` / `NEO4J_PASSWORD` or `NEO4J_AUTH` | Yes when Neo4j MCP is used | Local Neo4j memory instance | Local memory database only | Rotate after exposure or ownership changes |
 | Docker Hub | `HUB_PAT_TOKEN` | No | Docker Hub PAT | Read-only pull access unless publishing is explicitly required | 90 days |
+
+## Observability HTTP credentials
+
+Use Grafana and Prometheus directly on their existing HTTP endpoints. For
+Grafana API reads, use the configured `GRAFANA_SERVICE_ACCOUNT_TOKEN` where
+the operator tool supports a service account. Campaign publication and the
+live validator use a configured Grafana username and password. Their resolvers
+accept `GRAFANA_USERNAME` and `GRAFANA_PASSWORD`, including the documented
+`GF_SECURITY_ADMIN_USER` and `GF_SECURITY_ADMIN_PASSWORD` aliases.
+The default Prometheus endpoint is loopback. If an operator protects it,
+use that endpoint's authorized read credentials. Keep credentials in the
+machine-local environment and out of command lines and tracked configuration.
 
 ## Wrapper Validation
 
@@ -134,7 +144,6 @@ Examples:
 ```bash
 BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/github-mcp-wrapper.sh
 BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/mcp_brave_search_wrapper.sh
-BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/mcp_grafana_wrapper.sh
 ```
 
 For the full local registration and wrapper preflight:
@@ -154,8 +163,8 @@ bash scripts/ai/mcp/check.sh
 | Brave MCP exits immediately | Set `BRAVE_API_KEY` or a supported alias; keys shorter than 31 characters are rejected. |
 | DeepWiki MCP requires login | Set `DEEPWIKI_API_KEY` and `DEEPWIKI_ORGANISATION_ID`; tracked projections contain environment references, never credential values. |
 | Ref MCP requires login | Use interactive OAuth, or set `REF_TOOL_API_KEY`; Codex sends it through `env_http_headers` as `x-ref-api-key` without placing the value in config. |
-| Grafana MCP starts but queries fail | Set `GRAFANA_SERVICE_ACCOUNT_TOKEN` or local username/password; confirm `GRAFANA_URL`. |
-| Prometheus MCP cannot query | Confirm `PROMETHEUS_URL`; add token or username/password only if the endpoint is protected. |
+| Grafana HTTP query fails | Confirm the deployed endpoint and the credential type supported by the operator tool. |
+| Prometheus HTTP query fails | Confirm the deployed endpoint, readiness and any access controls configured for that endpoint. |
 | Neo4j MCP authentication fails | Confirm `NEO4J_URI`; configure `NEO4J_USERNAME` and `NEO4J_PASSWORD`, or `NEO4J_AUTH`, with the instance credentials. The template supplies no password. With `LIVE_AUDIT_MODE=true`, configure `NEO4J_AUDIT_PASSWORD` or `NEO4J_AUDIT_AUTH`; audit mode does not fall back to main credentials. `NEO4J_AUDIT_USERNAME` takes priority over the username in `NEO4J_AUDIT_AUTH`: clear the template's username to use the complete AUTH pair, or set it to the intended audit account. |
 | OpenRouter authentication fails | Set a dedicated `OPENROUTER_API_KEY`; never reuse or alias `OPENAI_API_KEY`. |
 | Docker-backed MCP cannot start | Confirm Docker is installed and available through the wrapper resolver. |

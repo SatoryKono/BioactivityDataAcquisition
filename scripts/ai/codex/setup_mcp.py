@@ -101,6 +101,8 @@ REMOVED_MCP_SERVER_NAMES = frozenset(
         "needle",
         "docker-docs",
         "dockerhub",
+        "grafana",
+        "prometheus",
         "pdf",
         "paper-search",
         "biomoltechDocs",
@@ -154,8 +156,6 @@ MCP_PROFILE_SHARED = MCP_PROFILE_STABLE + (
     # Credentialed remote research is opt-in, never part of daily doctor.
     "deepwiki",
     "brave-search",
-    "prometheus",
-    "grafana",
     "docker",
     "mermaid",
     "mcp-code-interpreter",
@@ -168,11 +168,7 @@ MCP_PROFILE_CORE = MCP_PROFILE_STABLE + (
     # mermaid still uses docker mcp gateway under stdio; HTTP when shared plane.
     "mermaid",
 )
-MCP_PROFILE_OPS = MCP_PROFILE_CORE + (
-    "prometheus",
-    "grafana",
-    "github-actions",
-)
+MCP_PROFILE_OPS = MCP_PROFILE_CORE + ("github-actions",)
 MCP_PROFILE_GRAPH = MCP_PROFILE_OPS + (
     "neo4j-cypher",
     "neo4j-memory",
@@ -200,7 +196,7 @@ MCP_PROFILE_REQUIRED: dict[str, tuple[str, ...] | None] = {
     "stable": MCP_PROFILE_STABLE,
     "shared": MCP_PROFILE_STABLE,
     "core": MCP_PROFILE_STABLE + ("mermaid",),
-    "ops": MCP_PROFILE_STABLE + ("prometheus", "grafana", "github-actions"),
+    "ops": MCP_PROFILE_STABLE + ("github-actions",),
     "graph": MCP_PROFILE_STABLE + ("neo4j-cypher", "neo4j-memory"),
     "full": None,
 }
@@ -288,8 +284,6 @@ def _add_startup_timeouts(servers: dict[str, dict[str, Any]]) -> None:
         "memory": 120,
         "github": 180,
         "brave-search": 180,
-        "prometheus": 240,
-        "grafana": 240,
         "github-actions": 180,
         "ast-grep": 120,
         "mcp-code-interpreter": 240,

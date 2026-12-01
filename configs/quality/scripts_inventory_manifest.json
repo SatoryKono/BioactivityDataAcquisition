@@ -1,22 +1,22 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T19:02:16.423847+00:00",
+  "generated_at": "2026-12-01T08:54:57.594665+00:00",
   "summary": {
-    "total_scripts": 788,
+    "total_scripts": 784,
     "status_counts": {
-      "active": 335,
-      "supporting": 451,
+      "active": 333,
+      "supporting": 449,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
       "ci": 76,
-      "docs": 312,
+      "docs": 311,
       "other": 22,
-      "scripts": 682,
+      "scripts": 680,
       "skills": 13,
-      "tests": 605
+      "tests": 602
     }
   },
   "scripts": [
@@ -100,19 +100,19 @@
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 193,
+          "line": 195,
           "source_group": "docs",
           "text": "python -m scripts.ai.agent_tools doctor"
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 194,
+          "line": 196,
           "source_group": "docs",
           "text": "python -m scripts.ai.agent_tools debug --task-id <id> \\"
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 196,
+          "line": 198,
           "source_group": "docs",
           "text": "python -m scripts.ai.agent_tools evaluate --task-id <id> \\"
         },
@@ -657,7 +657,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 164,
+          "line": 163,
           "source_group": "docs",
           "text": "`scripts/ai/codex/helper/ensure-mcp.sh` is the sole owner of the shared-plane"
         },
@@ -699,7 +699,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1246,
+          "line": 1255,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/helper/ensure-mcp.sh\","
         }
@@ -1195,7 +1195,7 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 190,
+          "line": 186,
           "source_group": "tests",
           "text": "from scripts.ai.codex.local_mcp_routes import common_directory"
         },
@@ -1409,13 +1409,13 @@
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 322,
+          "line": 330,
           "source_group": "scripts",
           "text": "local matrix=\"${REPO_ROOT}/scripts/ai/codex/mcp_profile_contract.py\""
         },
         {
           "path": "tests/unit/scripts/test_ensure_mcp.py",
-          "line": 256,
+          "line": 347,
           "source_group": "tests",
           "text": "matrix = workspace / \"scripts\" / \"ai\" / \"codex\" / \"mcp_profile_contract.py\""
         }
@@ -1571,13 +1571,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 216,
+          "line": 220,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1081,
+          "line": 1090,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\": ("
         },
@@ -1595,7 +1595,7 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 490,
+          "line": 486,
           "source_group": "tests",
           "text": "from scripts.ai.codex.native_runtime_contract import ("
         }
@@ -1614,7 +1614,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 2074,
+          "line": 2068,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.native_session import physical"
         },
@@ -1774,19 +1774,19 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 200,
+          "line": 205,
           "source_group": "docs",
           "text": "bash scripts/ai/codex/run-codex.sh mcp-setup"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 203,
+          "line": 208,
           "source_group": "docs",
           "text": "bash scripts/ai/codex/run-codex.sh mcp-static"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 181,
+          "line": 180,
           "source_group": "docs",
           "text": "bash scripts/ai/codex/run-codex.sh mcp-static"
         },
@@ -2198,7 +2198,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1288,
+          "line": 1297,
           "source_group": "scripts",
           "text": "\"scripts/ai/cursor/setup_skills.sh\","
         },
@@ -2992,19 +2992,19 @@
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 112,
+          "line": 114,
           "source_group": "docs",
           "text": ".\\scripts\\ai\\grok\\install_skills.ps1"
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 145,
+          "line": 147,
           "source_group": "docs",
           "text": ".\\scripts\\ai\\grok\\install_skills.ps1          # user: ~/.grok/skills"
         },
         {
           "path": "docs/00-project/ai/agents/guides/grok-operator-runbook.md",
-          "line": 146,
+          "line": 148,
           "source_group": "docs",
           "text": ".\\scripts\\ai\\grok\\install_skills.ps1 -Project # project: .grok/skills"
         },
@@ -3077,13 +3077,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 217,
+          "line": 221,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 774,
+          "line": 778,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\": (JUNIE_RUNTIME_CI_TEST,),"
         },
@@ -3271,7 +3271,7 @@
         },
         {
           "path": "tests/unit/scripts/ai/mcp/test_patch_grok_mcp_tokens.py",
-          "line": 19,
+          "line": 22,
           "source_group": "tests",
           "text": "from scripts.ai.mcp._patch_grok_mcp_tokens import ("
         }
@@ -3290,7 +3290,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 578,
+          "line": 582,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
         },
@@ -3302,7 +3302,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1518,
+          "line": 1519,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -3317,17 +3317,17 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 16,
+      "reference_count": 18,
       "references": [
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 143,
+          "line": 152,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/check.sh"
         },
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 150,
+          "line": 159,
           "source_group": "docs",
           "text": "| GitHub MCP says token missing | Set **one** of `GITHUB_PERSONAL_ACCESS_TOKEN`, `GITHUB_TOKEN`, or a working `gh auth token`; verify alias normalization with `test_env_loading.sh` or `check.sh`. |"
         },
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2369,
+          "line": 2403,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3513,7 +3513,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 254,
+          "line": 260,
           "source_group": "docs",
           "text": "`scripts/ai/mcp/export_mcp_env_from_dotenv.ps1` can export already configured"
         },
@@ -3556,13 +3556,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1272,
+          "line": 1281,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 433,
+          "line": 429,
           "source_group": "tests",
           "text": "ps_content = (root / \"scripts/ai/mcp/github-mcp-wrapper.ps1\").read_text("
         },
@@ -3574,7 +3574,7 @@
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 113,
+          "line": 111,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\": \"Test-McpRequiredToken\","
         },
@@ -3601,7 +3601,7 @@
         },
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 135,
+          "line": 145,
           "source_group": "docs",
           "text": "BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/github-mcp-wrapper.sh"
         },
@@ -3619,25 +3619,25 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 9,
+          "line": 153,
           "source_group": "scripts",
-          "text": "EXPECTED_GITHUB_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/github-mcp-wrapper.sh\""
+          "text": "validate_wrapper_if_possible github github-mcp-wrapper.sh GITHUB_PERSONAL_ACCESS_TOKEN || status=1"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1273,
+          "line": 1282,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 323,
+          "line": 319,
           "source_group": "tests",
           "text": "\"github\": \"github-mcp-wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 430,
+          "line": 426,
           "source_group": "tests",
           "text": "sh_content = (root / \"scripts/ai/mcp/github-mcp-wrapper.sh\").read_text("
         }
@@ -3689,13 +3689,13 @@
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 117,
+          "line": 105,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\""
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1248,
+          "line": 1257,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
         },
@@ -3720,7 +3720,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1295,
+          "line": 1304,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
         },
@@ -3741,7 +3741,7 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 7,
       "references": [
         {
           "path": "docs/00-project/ai/agents/guides/MUSE.md",
@@ -3751,7 +3751,7 @@
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 180,
+          "line": 179,
           "source_group": "docs",
           "text": "bash scripts/ai/mcp/mcp_ast_grep_wrapper.sh"
         },
@@ -3762,20 +3762,14 @@
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\""
         },
         {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 12,
-          "source_group": "scripts",
-          "text": "EXPECTED_AST_GREP_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_ast_grep_wrapper.sh\""
-        },
-        {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1316,
+          "line": 1325,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 322,
+          "line": 318,
           "source_group": "tests",
           "text": "\"ast-grep\": \"mcp_ast_grep_wrapper.sh\","
         },
@@ -3806,31 +3800,31 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1296,
+          "line": 1305,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 114,
+          "line": 112,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\": \"Test-McpRequiredToken\","
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 346,
+          "line": 359,
           "source_group": "tests",
           "text": "\"mcp_brave_search_wrapper.ps1\","
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 358,
+          "line": 369,
           "source_group": "tests",
           "text": "not in sources[\"mcp_brave_search_wrapper.ps1\"]"
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 366,
+          "line": 372,
           "source_group": "tests",
           "text": "assert '\"BRAVE_API_KEY\"' in sources[\"mcp_brave_search_wrapper.ps1\"]"
         }
@@ -3849,31 +3843,31 @@
       "references": [
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 136,
+          "line": 146,
           "source_group": "docs",
           "text": "BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/mcp_brave_search_wrapper.sh"
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 84,
+          "line": 72,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\""
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 16,
+          "line": 156,
           "source_group": "scripts",
-          "text": "EXPECTED_BRAVE_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_brave_search_wrapper.sh\""
+          "text": "validate_wrapper_if_possible brave-search mcp_brave_search_wrapper.sh BRAVE_API_KEY || status=1"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1297,
+          "line": 1306,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 321,
+          "line": 317,
           "source_group": "tests",
           "text": "\"brave-search\": \"mcp_brave_search_wrapper.sh\","
         },
@@ -3885,13 +3879,13 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 345,
+          "line": 358,
           "source_group": "tests",
           "text": "\"mcp_brave_search_wrapper.sh\","
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 354,
+          "line": 365,
           "source_group": "tests",
           "text": "not in sources[\"mcp_brave_search_wrapper.sh\"]"
         }
@@ -3943,13 +3937,13 @@
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 136,
+          "line": 124,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\""
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1249,
+          "line": 1258,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
         }
@@ -3983,19 +3977,13 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 1,
       "references": [
         {
           "path": "scripts/ai/.mcp.json",
           "line": 66,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_interpreter_wrapper.sh\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 13,
-          "source_group": "scripts",
-          "text": "EXPECTED_CODE_INTERPRETER_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_code_interpreter_wrapper.sh\""
         }
       ],
       "owner": "@bioetl-platform",
@@ -4012,7 +4000,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1298,
+          "line": 1307,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
         },
@@ -4039,7 +4027,7 @@
       "type": "sh",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 7,
       "references": [
         {
           "path": "docs/00-project/ai/agents/guides/MUSE.md",
@@ -4054,20 +4042,14 @@
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\""
         },
         {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 11,
-          "source_group": "scripts",
-          "text": "EXPECTED_CONTEXT7_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_context7_wrapper.sh\""
-        },
-        {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1317,
+          "line": 1326,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 320,
+          "line": 316,
           "source_group": "tests",
           "text": "\"context7\": \"mcp_context7_wrapper.sh\","
         },
@@ -4106,7 +4088,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2355,
+          "line": 2389,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4124,7 +4106,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1190,
+          "line": 1207,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/mcp_deja_wrapper.ps1\"], repo_root=repo_root"
         },
@@ -4161,13 +4143,13 @@
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 108,
+          "line": 96,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\""
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1250,
+          "line": 1259,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
         }
@@ -4226,19 +4208,13 @@
       "type": "sh",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 1,
       "references": [
         {
           "path": "scripts/ai/.mcp.json",
           "line": 48,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_docker_wrapper.sh\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 10,
-          "source_group": "scripts",
-          "text": "EXPECTED_DOCKER_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_docker_wrapper.sh\""
         }
       ],
       "owner": "@bioetl-platform",
@@ -4289,20 +4265,8 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 9,
+      "reference_count": 7,
       "references": [
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 22,
-          "source_group": "scripts",
-          "text": "EXPECTED_FETCH_WRAPPER_PS1_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_fetch_wrapper.ps1\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 205,
-          "source_group": "scripts",
-          "text": "require_contains \"$fetch_wrapper_source\" 'mcp_fetch_wrapper.ps1' \"fetch uses the Windows owner launcher\" || status=1"
-        },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.sh",
           "line": 11,
@@ -4311,7 +4275,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2359,
+          "line": 2393,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4338,6 +4302,12 @@
           "line": 1259,
           "source_group": "tests",
           "text": "assert \"mcp_fetch_wrapper.ps1\" in bash_source"
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
+          "line": 1188,
+          "source_group": "tests",
+          "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         }
       ],
       "owner": "@bioetl-platform",
@@ -4366,13 +4336,13 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 8,
+          "line": 155,
           "source_group": "scripts",
-          "text": "EXPECTED_FETCH_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_fetch_wrapper.sh\""
+          "text": "validate_wrapper_if_possible fetch mcp_fetch_wrapper.sh || status=1"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2358,
+          "line": 2392,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4384,7 +4354,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1172,
+          "line": 1189,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\","
         }
@@ -4395,20 +4365,8 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 5,
       "references": [
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 21,
-          "source_group": "scripts",
-          "text": "EXPECTED_FILESYSTEM_WRAPPER_PS1_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_filesystem_wrapper.ps1\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 197,
-          "source_group": "scripts",
-          "text": "require_contains \"$filesystem_wrapper_source\" 'mcp_filesystem_wrapper.ps1' \"filesystem uses the Windows owner launcher\" || status=1"
-        },
         {
           "path": "scripts/ai/mcp/mcp_filesystem_wrapper.sh",
           "line": 11,
@@ -4417,7 +4375,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2354,
+          "line": 2388,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4466,13 +4424,13 @@
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 20,
+          "line": 154,
           "source_group": "scripts",
-          "text": "EXPECTED_FILESYSTEM_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
+          "text": "validate_wrapper_if_possible filesystem mcp_filesystem_wrapper.sh || status=1"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2353,
+          "line": 2387,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4496,7 +4454,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 1703,
+          "line": 1708,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\""
         }
@@ -4542,13 +4500,13 @@
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 145,
+          "line": 133,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\""
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1251,
+          "line": 1260,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
         },
@@ -4565,94 +4523,6 @@
       "next_step": "Retain as the MCP transport wrapper for GitHub Actions while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
     },
     {
-      "path": "scripts/ai/mcp/mcp_grafana_wrapper.ps1",
-      "type": "ps1",
-      "status": "supporting",
-      "agent_usage": [],
-      "reference_count": 4,
-      "references": [
-        {
-          "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 115,
-          "source_group": "tests",
-          "text": "\"scripts/ai/mcp/mcp_grafana_wrapper.ps1\": \"Test-McpOptionalToken\","
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 348,
-          "source_group": "tests",
-          "text": "\"mcp_grafana_wrapper.ps1\","
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 373,
-          "source_group": "tests",
-          "text": "'@(\"-e\", \"GRAFANA_SERVICE_ACCOUNT_TOKEN\")' in sources[\"mcp_grafana_wrapper.ps1\"]"
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 375,
-          "source_group": "tests",
-          "text": "assert '@(\"-e\", \"GRAFANA_PASSWORD\")' in sources[\"mcp_grafana_wrapper.ps1\"]"
-        }
-      ],
-      "owner": "@bioetl-platform",
-      "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Grafana MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
-    },
-    {
-      "path": "scripts/ai/mcp/mcp_grafana_wrapper.sh",
-      "type": "sh",
-      "status": "active",
-      "agent_usage": [],
-      "reference_count": 7,
-      "references": [
-        {
-          "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 137,
-          "source_group": "docs",
-          "text": "BIOETL_MCP_VALIDATE_ONLY=1 scripts/ai/mcp/mcp_grafana_wrapper.sh"
-        },
-        {
-          "path": "scripts/ai/.mcp.json",
-          "line": 78,
-          "source_group": "scripts",
-          "text": "\"scripts/ai/mcp/mcp_grafana_wrapper.sh\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 15,
-          "source_group": "scripts",
-          "text": "EXPECTED_GRAFANA_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_grafana_wrapper.sh\""
-        },
-        {
-          "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 101,
-          "source_group": "tests",
-          "text": "\"scripts/ai/mcp/mcp_grafana_wrapper.sh\": \"mcp_validate_optional_token\","
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 347,
-          "source_group": "tests",
-          "text": "\"mcp_grafana_wrapper.sh\","
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 369,
-          "source_group": "tests",
-          "text": "in sources[\"mcp_grafana_wrapper.sh\"]"
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 371,
-          "source_group": "tests",
-          "text": "assert \"docker_args+=(-e GRAFANA_PASSWORD)\" in sources[\"mcp_grafana_wrapper.sh\"]"
-        }
-      ]
-    },
-    {
       "path": "scripts/ai/mcp/mcp_memory_wrapper.ps1",
       "type": "ps1",
       "status": "active",
@@ -4667,7 +4537,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1254,
+          "line": 1263,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.ps1\","
         },
@@ -4679,7 +4549,7 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 229,
+          "line": 225,
           "source_group": "tests",
           "text": "(\"mcp_memory_wrapper.sh\", \"mcp_memory_wrapper.ps1\")"
         },
@@ -4724,7 +4594,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1255,
+          "line": 1264,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.sh\","
         },
@@ -4736,7 +4606,7 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 229,
+          "line": 225,
           "source_group": "tests",
           "text": "(\"mcp_memory_wrapper.sh\", \"mcp_memory_wrapper.ps1\")"
         },
@@ -4788,15 +4658,15 @@
       "references": [
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 102,
+          "line": 90,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_mermaid_wrapper.sh\""
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 19,
+          "line": 149,
           "source_group": "scripts",
-          "text": "EXPECTED_MERMAID_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_mermaid_wrapper.sh\""
+          "text": "! grep -Fq -- \"mcp-mermaid@0.4.1\" \"${SCRIPT_DIR}/mcp_mermaid_wrapper.sh\"; then"
         }
       ],
       "owner": "@bioetl-platform",
@@ -4844,7 +4714,7 @@
         },
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 127,
+          "line": 115,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_mutmut_wrapper.sh\""
         },
@@ -4888,13 +4758,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1256,
+          "line": 1265,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 117,
+          "line": 113,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\": \"Test-McpNeo4jCredentials\","
         },
@@ -4919,25 +4789,25 @@
       "references": [
         {
           "path": "scripts/ai/.mcp.json",
-          "line": 90,
+          "line": 78,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\""
         },
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 17,
+          "line": 157,
           "source_group": "scripts",
-          "text": "EXPECTED_NEO4J_CYPHER_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\""
+          "text": "validate_wrapper_if_possible neo4j-cypher mcp_neo4j_cypher_wrapper.sh || status=1"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1257,
+          "line": 1266,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\","
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 103,
+          "line": 101,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\": \"mcp_validate_neo4j_credentials\","
         },
@@ -4964,13 +4834,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1258,
+          "line": 1267,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 118,
+          "line": 114,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\": \"Test-McpNeo4jCredentials\","
         }
@@ -5055,52 +4925,6 @@
       "lifecycle_decision": "mcp_compatibility_wrapper",
       "review_by": "2026-09-30",
       "next_step": "Retain as the MCP wrapper for Paper Search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
-    },
-    {
-      "path": "scripts/ai/mcp/mcp_prometheus_wrapper.ps1",
-      "type": "ps1",
-      "status": "supporting",
-      "agent_usage": [],
-      "reference_count": 1,
-      "references": [
-        {
-          "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 116,
-          "source_group": "tests",
-          "text": "\"scripts/ai/mcp/mcp_prometheus_wrapper.ps1\": \"Test-McpOptionalToken\","
-        }
-      ],
-      "owner": "@bioetl-platform",
-      "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the Windows-side companion for the canonical Prometheus MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
-    },
-    {
-      "path": "scripts/ai/mcp/mcp_prometheus_wrapper.sh",
-      "type": "sh",
-      "status": "active",
-      "agent_usage": [],
-      "reference_count": 3,
-      "references": [
-        {
-          "path": "scripts/ai/.mcp.json",
-          "line": 72,
-          "source_group": "scripts",
-          "text": "\"scripts/ai/mcp/mcp_prometheus_wrapper.sh\""
-        },
-        {
-          "path": "scripts/ai/mcp/check.sh",
-          "line": 14,
-          "source_group": "scripts",
-          "text": "EXPECTED_PROMETHEUS_WRAPPER_PATH=\"${REPO_ROOT}/scripts/ai/mcp/mcp_prometheus_wrapper.sh\""
-        },
-        {
-          "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 102,
-          "source_group": "tests",
-          "text": "\"scripts/ai/mcp/mcp_prometheus_wrapper.sh\": \"mcp_validate_optional_token\","
-        }
-      ]
     },
     {
       "path": "scripts/ai/mcp/memory_reconciliation.py",
@@ -5257,7 +5081,7 @@
       "references": [
         {
           "path": "scripts/ai/mcp/check.sh",
-          "line": 295,
+          "line": 166,
           "source_group": "scripts",
           "text": "if PYTHONPATH=\"${REPO_ROOT}${PYTHONPATH:+:${PYTHONPATH}}\" python3 \"${SCRIPT_DIR}/protocol_smoke.py\" --config \"${protocol_config}\" --server memory --timeout 15 >/dev/null; then"
         },
@@ -5294,13 +5118,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 584,
+          "line": 588,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1544,
+          "line": 1545,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5478,13 +5302,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 585,
+          "line": 589,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1545,
+          "line": 1546,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5530,7 +5354,7 @@
       "type": "sh",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 18,
+      "reference_count": 14,
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_brave_search_wrapper.sh",
@@ -5615,7 +5439,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2365,
+          "line": 2399,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5627,7 +5451,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1173,
+          "line": 1190,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\","
         }
@@ -5664,7 +5488,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1274,
+          "line": 1283,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/github_project_transport.mjs\","
         },
@@ -5701,7 +5525,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1299,
+          "line": 1308,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/host_transport.mjs\","
         },
@@ -5750,7 +5574,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1300,
+          "line": 1309,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.ps1\","
         },
@@ -5811,7 +5635,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1301,
+          "line": 1310,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.sh\","
         },
@@ -5832,11 +5656,11 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 28,
+      "reference_count": 26,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 251,
+          "line": 257,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/load_repo_env.ps1`"
         },
@@ -5928,22 +5752,10 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 4,
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_brave_search_wrapper.ps1",
-          "line": 18,
-          "source_group": "scripts",
-          "text": ". (Join-Path $PSScriptRoot \"support/mcp_docker_prune.ps1\")"
-        },
-        {
-          "path": "scripts/ai/mcp/mcp_grafana_wrapper.ps1",
-          "line": 23,
-          "source_group": "scripts",
-          "text": ". (Join-Path $PSScriptRoot \"support/mcp_docker_prune.ps1\")"
-        },
-        {
-          "path": "scripts/ai/mcp/mcp_prometheus_wrapper.ps1",
           "line": 18,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot \"support/mcp_docker_prune.ps1\")"
@@ -6040,13 +5852,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 220,
+          "line": 224,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 588,
+          "line": 592,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
@@ -6058,7 +5870,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1548,
+          "line": 1549,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -6095,13 +5907,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 218,
+          "line": 222,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 586,
+          "line": 590,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
@@ -6113,7 +5925,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1546,
+          "line": 1547,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -6138,19 +5950,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 219,
+          "line": 223,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 587,
+          "line": 591,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1547,
+          "line": 1548,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -6187,7 +5999,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2361,
+          "line": 2395,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6199,7 +6011,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1174,
+          "line": 1191,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\","
         }
@@ -6214,17 +6026,17 @@
       "type": "ps1",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 24,
+      "reference_count": 22,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 287,
+          "line": 293,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/token_validation.ps1`"
         },
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 121,
+          "line": 131,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/token_validation.ps1`"
         },
@@ -6271,17 +6083,17 @@
       "type": "sh",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 42,
+      "reference_count": 38,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 286,
+          "line": 292,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/token_validation.sh`"
         },
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 120,
+          "line": 130,
           "source_group": "docs",
           "text": "- `scripts/ai/mcp/support/token_validation.sh`"
         },
@@ -6344,7 +6156,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2360,
+          "line": 2394,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6356,7 +6168,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1074,
+          "line": 1075,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/support/uv_resolver.ps1\"], repo_root=repo_root"
         }
@@ -6448,7 +6260,7 @@
         },
         {
           "path": "docs/00-project/ai/mcp-token-configuration.md",
-          "line": 150,
+          "line": 159,
           "source_group": "docs",
           "text": "| GitHub MCP says token missing | Set **one** of `GITHUB_PERSONAL_ACCESS_TOKEN`, `GITHUB_TOKEN`, or a working `gh auth token`; verify alias normalization with `test_env_loading.sh` or `check.sh`. |"
         },
@@ -6460,13 +6272,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1253,
+          "line": 1262,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/test_env_loading.sh\","
         },
         {
           "path": "tests/architecture/test_mcp_token_configuration.py",
-          "line": 128,
+          "line": 124,
           "source_group": "tests",
           "text": "text = _read(\"scripts/ai/mcp/test_env_loading.sh\")"
         }
@@ -11941,7 +11753,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2343,
+          "line": 2377,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12112,7 +11924,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2208,
+          "line": 2242,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12155,7 +11967,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2388,
+          "line": 2422,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -13100,7 +12912,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 332,
+      "reference_count": 333,
       "references": [
         {
           "path": "docs/00-project/ai/skills/_references/local/gh-fix-ci/scripts/inspect_pr_checks.py",
@@ -13481,7 +13293,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 665,
+          "line": 669,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pretest_guardrails.ps1\": (SCOPED_CHECKS_TEST,),"
         },
@@ -14120,7 +13932,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 62,
+          "line": 66,
           "source_group": "scripts",
           "text": "from scripts.engineering.dev.run_tests import TESTS_ROOT as PYTEST_ALL_ROOT"
         },
@@ -14204,7 +14016,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 666,
+          "line": 670,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/setup_bioetl_wsl.ps1\": ("
         },
@@ -14216,7 +14028,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1968,
+          "line": 1985,
           "source_group": "tests",
           "text": "[\"scripts/engineering/dev/setup_bioetl_wsl.ps1\"], repo_root=root"
         },
@@ -14572,7 +14384,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1771,
+          "line": 1804,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -17617,7 +17429,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 3,
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
@@ -17626,8 +17438,14 @@
           "text": "\"iuphar-snapshot-build\": \"scripts.engineering.qa.iuphar_snapshot_build\","
         },
         {
+          "path": "tests/unit/infrastructure/adapters/iuphar/test_extended_snapshot_candidate.py",
+          "line": 232,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.iuphar_snapshot_build import main"
+        },
+        {
           "path": "tests/unit/infrastructure/adapters/iuphar/test_snapshot_builder.py",
-          "line": 634,
+          "line": 690,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.iuphar_snapshot_build import main"
         }
@@ -17646,7 +17464,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1335,
+          "line": 1393,
           "source_group": "docs",
           "text": "- [Acceptance CLI](../../../scripts/engineering/qa/iuphar_target_acceptance.py)"
         },
@@ -20288,13 +20106,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1114,
+          "line": 1123,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1116,
+          "line": 1125,
           "source_group": "scripts",
           "text": "\"tests/helpers/runtime_acceptance_12553.py\","
         },
@@ -20337,7 +20155,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1115,
+          "line": 1124,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553_coverage.py\","
         },
@@ -22159,13 +21977,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 957,
+          "line": 958,
           "source_group": "tests",
           "text": "\"src/bioetl/infrastructure/quality/scoring.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 958,
+          "line": 959,
           "source_group": "tests",
           "text": "\"scripts/engineering/quality/scoring.py\","
         },
@@ -22616,13 +22434,13 @@
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 216,
+          "line": 222,
           "source_group": "docs",
           "text": "| `sha_pinning_required` | `true` | Workflow SHA-pin SSOT: [`check_github_actions_runtime_policy.py`](../../../scripts/engineering/repo/check_github_actions_runtime_policy.py) `ALLOWED_USES` |"
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 649,
+          "line": 655,
           "source_group": "docs",
           "text": "- `scripts/engineering/repo/check_github_actions_runtime_policy.py` enforces the"
         },
@@ -22634,7 +22452,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2529,
+          "line": 2563,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -23239,7 +23057,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 217,
+          "line": 223,
           "source_group": "docs",
           "text": "| `allowed_actions` | `selected` | `github_owned_allowed: true`, `verified_allowed: false`. Third-party patterns are `owner/repo@*` plus nested `owner/repo/path@*` from `ALLOWED_USES` (GitHub `*` does"
         },
@@ -23532,13 +23350,13 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 641,
+          "line": 637,
           "source_group": "tests",
           "text": "from scripts.engineering.repo.operation_guards import evaluate_request"
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 652,
+          "line": 648,
           "source_group": "tests",
           "text": "from scripts.engineering.repo.operation_guards import evaluate_request"
         },
@@ -23663,13 +23481,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 221,
+          "line": 225,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 776,
+          "line": 780,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\": ("
         },
@@ -23681,7 +23499,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1950,
+          "line": 1967,
           "source_group": "tests",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
@@ -23706,7 +23524,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 660,
+          "line": 664,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/scoped_checks.py\": ("
         },
@@ -24012,7 +23830,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 901,
+          "line": 905,
           "source_group": "scripts",
           "text": "\"scripts/memory/run_workflow.sh\": ("
         },
@@ -24042,7 +23860,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1396,
+          "line": 1397,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
@@ -25131,7 +24949,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 793,
+          "line": 797,
           "source_group": "scripts",
           "text": "\"scripts/ops/launchers/codex/setup_plugins.sh\": ("
         },
@@ -25235,7 +25053,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 569,
+          "line": 575,
           "source_group": "docs",
           "text": "`bash scripts/ops/maintenance/github/remove_required_status_check.sh --dry-run`."
         }
@@ -26022,17 +25840,11 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 4,
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_overview_identity.py",
           "line": 8,
-          "source_group": "scripts",
-          "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
-        },
-        {
-          "path": "scripts/ops/observability/grafana/_overview_identity.py",
-          "line": 706,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
@@ -26815,7 +26627,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1141,
+          "line": 1150,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/audit_live_grafana_panels.py\": ("
         },
@@ -26933,7 +26745,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2776,
+          "line": 2810,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -27107,7 +26919,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1144,
+          "line": 1153,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/dashboard_context_links.py\": ("
         },
@@ -28511,13 +28323,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 214,
+          "line": 219,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\docker\\apply-docker-stable-mcp.ps1 -Profile stable -WithNeo4j"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 219,
+          "line": 218,
           "source_group": "docs",
           "text": "2. Restart client after `apply-docker-stable-mcp.ps1 -Profile stable`"
         },
@@ -28535,7 +28347,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2803,
+          "line": 2837,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -28591,25 +28403,25 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 216,
+          "line": 221,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\docker\\cleanup-mcp-orphans.ps1 -IncludeGatewayHint"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 236,
+          "line": 242,
           "source_group": "docs",
           "text": "after reconnects run `cleanup-mcp-orphans.ps1` or `ensure-stable.ps1`."
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 212,
+          "line": 211,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\docker\\cleanup-mcp-orphans.ps1   # never kills bioetl-* / shared labels"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 221,
+          "line": 220,
           "source_group": "docs",
           "text": "4. Idle: `cleanup-mcp-orphans.ps1 -KillHostGateways`"
         },
@@ -28748,7 +28560,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 236,
+          "line": 242,
           "source_group": "docs",
           "text": "after reconnects run `cleanup-mcp-orphans.ps1` or `ensure-stable.ps1`."
         },
@@ -28906,7 +28718,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 213,
+          "line": 212,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\docker\\reset-mcp-host-sessions.ps1  # report; -Execute for actions"
         },
@@ -29087,7 +28899,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 83,
+          "line": 102,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },
@@ -29135,7 +28947,7 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
-          "line": 379,
+          "line": 376,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         },
@@ -29180,7 +28992,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1310,
+          "line": 1319,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/mcp/apply-shared-to-devin.py\","
         },
@@ -29192,13 +29004,13 @@
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 381,
+          "line": 377,
           "source_group": "tests",
           "text": "root / \"scripts/ops/runtime/mcp/apply-shared-to-devin.py\""
         },
         {
           "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 392,
+          "line": 388,
           "source_group": "tests",
           "text": "materializer_path = root / \"scripts/ops/runtime/mcp/apply-shared-to-devin.py\""
         }
@@ -29209,11 +29021,11 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 8,
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 210,
+          "line": 209,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\mcp\\apply-shared-to-grok.ps1  # optional Grok projection; restart Grok afterward"
         },
@@ -29237,7 +29049,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 63,
+          "line": 62,
           "source_group": "scripts",
           "text": "`health-shared.ps1`; `apply-shared-to-grok.ps1` remains the explicit Grok"
         },
@@ -29252,6 +29064,12 @@
           "line": 16,
           "source_group": "scripts",
           "text": "$apply = Join-Path $mcpDir 'apply-shared-to-grok.ps1'"
+        },
+        {
+          "path": "tests/unit/scripts/ai/mcp/test_patch_grok_mcp_tokens.py",
+          "line": 56,
+          "source_group": "tests",
+          "text": "str(REPO_ROOT / \"scripts/ops/runtime/mcp/apply-shared-to-grok.ps1\"),"
         }
       ],
       "owner": "@bioetl-platform",
@@ -29268,7 +29086,7 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 209,
+          "line": 208,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\mcp\\health-shared.ps1"
         },
@@ -29280,13 +29098,13 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 257,
+          "line": 267,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 63,
+          "line": 62,
           "source_group": "scripts",
           "text": "`health-shared.ps1`; `apply-shared-to-grok.ps1` remains the explicit Grok"
         },
@@ -29337,7 +29155,7 @@
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 321,
+          "line": 329,
           "source_group": "scripts",
           "text": "local health=\"${REPO_ROOT}/scripts/ops/runtime/mcp/health-shared.sh\""
         },
@@ -29512,13 +29330,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 237,
+          "line": 243,
           "source_group": "docs",
           "text": "Alternatively run the **shared HTTP plane** (`start-shared.ps1` +"
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 208,
+          "line": 207,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\mcp\\start-shared.ps1"
         },
@@ -29554,7 +29372,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 62,
+          "line": 61,
           "source_group": "scripts",
           "text": "For Windows-native optional/heavy profiles, use `start-shared.ps1` and"
         }
@@ -29593,13 +29411,13 @@
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 166,
+          "line": 165,
           "source_group": "docs",
           "text": "bounds `start-shared.sh`; callers must not wrap ensure with a smaller"
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 320,
+          "line": 328,
           "source_group": "scripts",
           "text": "local launcher=\"${REPO_ROOT}/scripts/ops/runtime/mcp/start-shared.sh\""
         },
@@ -29630,13 +29448,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 211,
+          "line": 210,
           "source_group": "docs",
           "text": ".\\scripts\\ops\\runtime\\mcp\\stop-shared.ps1"
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 65,
+          "line": 64,
           "source_group": "scripts",
           "text": "the Windows watchdog and `scripts/ops/runtime/mcp/stop-shared.ps1` to stop that"
         }
@@ -29651,13 +29469,13 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 312,
+          "line": 328,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 53,
+          "line": 52,
           "source_group": "scripts",
           "text": "bash scripts/ops/runtime/mcp/stop-shared.sh"
         }
@@ -29676,7 +29494,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 255,
+          "line": 265,
           "source_group": "scripts",
           "text": "and `node --test scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs`."
         }
@@ -29695,13 +29513,13 @@
       "references": [
         {
           "path": "docs/00-project/ai/agents/policy/MCP_SHARED_RUNTIME.md",
-          "line": 201,
+          "line": 200,
           "source_group": "docs",
           "text": "| Watchdog | `watchdog-shared.ps1 -Daily` restarts DOWN servers only |"
         },
         {
           "path": "scripts/ops/runtime/mcp/README.md",
-          "line": 64,
+          "line": 63,
           "source_group": "scripts",
           "text": "projection path. Run `scripts/ops/runtime/mcp/watchdog-shared.ps1 -Daily` for"
         },
@@ -30115,7 +29933,7 @@
         },
         {
           "path": "docs/00-project/ai/agents/policy/MCP_LOCAL_RUNTIME_CONFIG.md",
-          "line": 250,
+          "line": 256,
           "source_group": "docs",
           "text": "- `scripts/ops/support/load_repo_env.sh`"
         },
@@ -30314,13 +30132,13 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1336,
+          "line": 1394,
           "source_group": "docs",
           "text": "- [Physical migration and journal](../../../src/bioetl/infrastructure/storage/target_classification_migration.py)"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1339,
+          "line": 1397,
           "source_group": "docs",
           "text": "- [Physical migration CLI](../../../scripts/ops/target_classification_migration.py)"
         },

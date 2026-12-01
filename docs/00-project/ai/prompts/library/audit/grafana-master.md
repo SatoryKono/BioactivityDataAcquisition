@@ -103,8 +103,8 @@ information visualization, accessibility и data quality.
 
 Запиши repository, branch, commit SHA, dirty state, UTC timestamp, dashboard
 timezone, browser timezone, фактические viewport/theme/zoom и доступные
-Grafana/API/MCP/datasource capabilities. Не запускай optional monitoring при
-`MONITORING=false`.
+возможности существующей Grafana, её HTTP API и источников данных. При
+`MONITORING=false` работай с уже доступными источниками и локальными файлами.
 
 Инвентаризируй только существующие dashboard JSON/resources. Для каждого
 dashboard извлеки:
