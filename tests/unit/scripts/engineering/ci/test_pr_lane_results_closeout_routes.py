@@ -30,6 +30,7 @@ def test_closeout_runbook_selects_verifier_and_documentation_contracts() -> None
             "src/memory/proof.py",
             {
                 "tests/unit/scripts/engineering/qa/test_proof_or_stop.py",
+                "tests/unit/scripts/engineering/test_toolchain_identity.py",
                 "tests/unit/scripts/repo/test_closeout_git_safety.py",
                 "tests/unit/scripts/repo/test_closeout_runtime.py",
             },

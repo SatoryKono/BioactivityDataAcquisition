@@ -140,6 +140,7 @@ ISSUE_12475_PHYSICAL_PARITY_TESTS = (
 EXTERNAL_TOOLKIT_CONTEXT_TEST = (
     "tests/unit/scripts/engineering/test_external_toolkit_context.py"
 )
+TOOLCHAIN_IDENTITY_TEST = "tests/unit/scripts/engineering/test_toolchain_identity.py"
 TYPE_CHECKING_WORKFLOW = ".github/workflows/type-checking.yml"
 TYPE_CHECKING_COLD_WORKFLOW = ".github/workflows/type-checking-cold.yml"
 
@@ -801,12 +802,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
         "tests/unit/scripts/engineering/common/test_repo_paths.py",
     ),
+    "src/bioetl_engineering/toolchain_identity.py": (TOOLCHAIN_IDENTITY_TEST,),
+    "configs/quality/engineering_release_set.json": (TOOLCHAIN_IDENTITY_TEST,),
     "src/memory/fs_confine.py": (
         "tests/security/test_memory_path_confinement.py",
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
     ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
+        TOOLCHAIN_IDENTITY_TEST,
         "tests/unit/scripts/repo/test_closeout_git_safety.py",
         "tests/unit/scripts/repo/test_closeout_runtime.py",
     ),
@@ -2123,6 +2127,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13133_accepted_main_review.json",
             "configs/quality/external_resource_inventory_pr13168_review.json",
             "configs/quality/external_resource_inventory_ci_complexity_baseline_20261118_review.json",
+            "configs/quality/external-resource-requalification-pr13626.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
