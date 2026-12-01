@@ -9,7 +9,11 @@ import json
 import pytest
 
 from bioetl.infrastructure.adapters.iuphar import _extended_candidate
-from bioetl.infrastructure.adapters.iuphar import load_profile
+from bioetl.infrastructure.adapters.iuphar import (
+    load_isolated_candidate_bundle,
+    load_profile,
+    write_isolated_candidate_bundle,
+)
 from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
     load_isolated_extended_candidate,
 )
@@ -109,6 +113,44 @@ def test_qualification_requires_explicit_isolation(candidate):
             _digest(path.read_bytes()),
             usage="production",
             limits=Limits(max_records=100, max_candidates=10),
+        )
+
+
+def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path):
+    path, _ = candidate
+    limits = Limits(100, 10)
+    destination = tmp_path / "candidate.bundle.json"
+    bundle_hash = write_isolated_candidate_bundle(
+        path, _digest(path.read_bytes()), destination, limits=limits
+    )
+    result = load_isolated_candidate_bundle(
+        destination, bundle_hash, usage="isolated_qualification", limits=limits
+    )
+    assert result.snapshot_bytes == (path.parent / "snapshot.json").read_bytes()
+    with pytest.raises(ValueError, match="isolated_qualification"):
+        load_isolated_candidate_bundle(
+            destination, bundle_hash, usage="production", limits=limits
+        )
+    original = json.loads(destination.read_bytes())
+    for field in ("profile_sha256", "snapshot_sha256", "reference_sha256"):
+        tampered = dict(original)
+        tampered[field] = "0" * 64
+        destination.write_bytes(encoded(tampered))
+        with pytest.raises(ValueError, match="digest mismatch"):
+            load_isolated_candidate_bundle(
+                destination,
+                _digest(destination.read_bytes()),
+                usage="isolated_qualification",
+                limits=limits,
+            )
+    original["sources"][next(iter(original["sources"]))] = "dGFtcGVyZWQ="
+    destination.write_bytes(encoded(original))
+    with pytest.raises(ValueError, match="source digest mismatch"):
+        load_isolated_candidate_bundle(
+            destination,
+            _digest(destination.read_bytes()),
+            usage="isolated_qualification",
+            limits=limits,
         )
 
 
