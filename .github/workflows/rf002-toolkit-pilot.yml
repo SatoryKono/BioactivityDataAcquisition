@@ -6,6 +6,8 @@ on:
       - ".github/tooling/rf002/**"
       - "src/bioetl_engineering/**"
       - "src/memory/fs_confine.py"
+      - "src/memory/proof.py"
+      - "tests/unit/scripts/engineering/qa/test_proof_or_stop.py"
       - "scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/test_external_toolkit_context.py"
@@ -30,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SatoryKono/engineering
-          ref: 2d5fcbe477a6621b83039cc5b9d3f91232ea6379
+          ref: 26eff27fe159f5fdbeba387f50fef007c032992b
           path: rf002-source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -72,3 +74,9 @@ jobs:
           subprocess.run([str(python), "-m", "pytest", "-q", "-ra", "--noconftest", "-c", str(config),
                           str(tests / "test_external_toolkit_context.py"), str(tests / "common")],
                          cwd=work, env=env, check=True)
+          install(python, "--require-hashes", "-r", str(requirements / "evidence.txt"))
+          install(python, "--no-index", f"{wheel}[evidence]")
+          for mode in ("0", "1"):
+              subprocess.run([str(python), "-m", "pytest", "-q", "--noconftest", "-c", str(config),
+                              str(tests / "qa/test_proof_or_stop.py")], cwd=work, check=True,
+                             env={**env, "BIOETL_RF003_EVIDENCE": mode})

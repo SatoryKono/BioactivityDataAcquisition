@@ -665,6 +665,22 @@ def verify_bundle(
     check_current_source: bool = True,
 ) -> VerificationResult:
     """Verify integrity, freshness, completeness, authorization, and outcome."""
+    if os.environ.get("BIOETL_RF003_EVIDENCE") == "1":
+        from research_devkit.evidence.verify import EvidenceVerifier
+
+        def authorize(command: str, argv: object) -> bool:
+            if command.startswith("python -m scripts.engineering.dev"):
+                return _canonical_full_suite_command(command, argv)
+            return True
+
+        result = EvidenceVerifier(discover_context, authorize).verify_bundle(
+            bundle=bundle, repo_root=repo_root, policy=policy, schema=schema,
+            check_current_source=check_current_source,
+        )
+        return VerificationResult(
+            result.outcome, result.claim_qualified, result.errors, result.degradations
+        )
+
     errors = _validate_schema(bundle, schema)
     degradations: list[str] = []
     if errors:
