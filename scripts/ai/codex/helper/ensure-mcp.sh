@@ -117,8 +117,6 @@ wrapper_stems = {
     "context7": "mcp_context7_wrapper",
     "ast-grep": "mcp_ast_grep_wrapper",
     "mcp-code-interpreter": "mcp_code_interpreter_wrapper",
-    "prometheus": "mcp_prometheus_wrapper",
-    "grafana": "mcp_grafana_wrapper",
     "brave-search": "mcp_brave_search_wrapper",
     "neo4j-cypher": "mcp_neo4j_cypher_wrapper",
     "neo4j-memory": "mcp_neo4j_memory_wrapper",
@@ -148,6 +146,8 @@ removed_server_names = {
     "dockerhub",
     "pdf",
     "paper-search",
+    "grafana",
+    "prometheus",
 }
 retired_present = sorted(removed_server_names.intersection(servers))
 if retired_present:
@@ -271,6 +271,14 @@ managed = set(module._canonical_servers(workspace_root, profile="full")) | set(m
 actual_servers = module.tomllib.loads(content).get("mcp_servers", {})
 if managed.intersection(actual_servers) != set(servers):
     raise SystemExit("managed MCP profile members differ from the selected profile")
+project_config = workspace_root / ".codex" / "config.toml"
+if project_config.is_file():
+    project_servers = module.tomllib.loads(
+        project_config.read_text(encoding="utf-8")
+    ).get("mcp_servers", {})
+    retired = sorted(set(module.REMOVED_MCP_SERVER_NAMES).intersection(project_servers))
+    if retired:
+        raise SystemExit(f"retired MCP servers in project config: {', '.join(retired)}")
 expected = module._render_retained_codex_block(content, servers, managed).strip()
 if actual != expected:
     raise SystemExit("managed MCP block differs from canonical setup output")

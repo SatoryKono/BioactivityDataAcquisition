@@ -35,8 +35,6 @@ EXPECTED_FULL_PROFILE_SERVERS = {
     "context7",
     "ast-grep",
     "mcp-code-interpreter",
-    "prometheus",
-    "grafana",
     "brave-search",
     "neo4j-cypher",
     "neo4j-memory",
@@ -63,7 +61,25 @@ REMOVED_FULL_PROFILE_SERVERS = {
     "pubmed",
     "biomoltechDocs",
     "mintlify",
+    "grafana",
+    "prometheus",
 }
+
+
+@pytest.mark.parametrize("profile", sorted(setup_mcp.MCP_PROFILES))
+@pytest.mark.parametrize("transport", sorted(setup_mcp.TRANSPORT_MODES))
+def test_observability_routes_remain_retired_across_projections(
+    tmp_path: Path, profile: str, transport: str
+) -> None:
+    retired = {"grafana", "prometheus"}
+    assert retired <= setup_mcp.REMOVED_MCP_SERVER_NAMES
+    for _, _, servers in setup_mcp._local_profile_surfaces(
+        tmp_path, profile=profile, transport_mode=transport
+    ):
+        assert retired.isdisjoint(servers)
+        assert {"memory", "ref"} <= servers.keys()
+        if profile in {"ops", "graph", "full", "shared"}:
+            assert "github-actions" in servers
 
 
 def _assert_github_mcp_policy_env(
@@ -223,14 +239,11 @@ def test_shared_transport_mode_rewrites_local_projections_only(
     assert adr["url"].startswith(setup_mcp.APPROVED_LOCAL_MCP_BASE_URL_PREFIXES)
     assert "brave-search" in cursor["mcpServers"]
     assert cursor["mcpServers"]["brave-search"]["type"] == "http"
-    # Docker thrash leaders on the shared plane (single container per image).
-    for thrash in ("grafana", "prometheus", "brave-search"):
-        assert thrash in cursor["mcpServers"]
-        assert thrash in setup_mcp.MCP_SHARED_SERVER_ENDPOINTS
-        entry = cursor["mcpServers"][thrash]
-        assert entry["type"] == "http"
-        assert entry["url"] == setup_mcp.MCP_SHARED_SERVER_ENDPOINTS[thrash]
-        assert "command" not in entry
+    assert (
+        cursor["mcpServers"]["brave-search"]["url"]
+        == (setup_mcp.MCP_SHARED_SERVER_ENDPOINTS["brave-search"])
+    )
+    assert "command" not in cursor["mcpServers"]["brave-search"]
     # Stateful servers use the same singleton plane with an explicit state model.
     assert cursor["mcpServers"]["memory"]["type"] == "http"
     assert cursor["mcpServers"]["filesystem"]["type"] == "http"
@@ -344,8 +357,6 @@ def test_docker_mcp_wrappers_do_not_embed_secret_values_in_argv() -> None:
         for name in (
             "mcp_brave_search_wrapper.sh",
             "mcp_brave_search_wrapper.ps1",
-            "mcp_grafana_wrapper.sh",
-            "mcp_grafana_wrapper.ps1",
         )
     }
 
@@ -357,22 +368,8 @@ def test_docker_mcp_wrappers_do_not_embed_secret_values_in_argv() -> None:
         '"BRAVE_API_KEY=$($env:BRAVE_API_KEY)"'
         not in sources["mcp_brave_search_wrapper.ps1"]
     )
-    for source in sources.values():
-        assert "GRAFANA_SERVICE_ACCOUNT_TOKEN=" not in source
-        assert '"GRAFANA_PASSWORD=${grafana_password}"' not in source
-        assert '"GRAFANA_PASSWORD=$($env:GRAFANA_PASSWORD)"' not in source
-
     assert "-e BRAVE_API_KEY" in sources["mcp_brave_search_wrapper.sh"]
     assert '"BRAVE_API_KEY"' in sources["mcp_brave_search_wrapper.ps1"]
-    assert (
-        "docker_args+=(-e GRAFANA_SERVICE_ACCOUNT_TOKEN)"
-        in sources["mcp_grafana_wrapper.sh"]
-    )
-    assert "docker_args+=(-e GRAFANA_PASSWORD)" in sources["mcp_grafana_wrapper.sh"]
-    assert (
-        '@("-e", "GRAFANA_SERVICE_ACCOUNT_TOKEN")' in sources["mcp_grafana_wrapper.ps1"]
-    )
-    assert '@("-e", "GRAFANA_PASSWORD")' in sources["mcp_grafana_wrapper.ps1"]
 
 
 def test_shared_materializer_uses_client_specific_payload_shapes() -> None:
@@ -667,9 +664,6 @@ def test_main_uses_workspace_root_for_generated_server_paths(
     assert servers["context7"]["args"][0] == (
         f"scripts/ai/mcp/mcp_context7_wrapper{portable_wrapper_suffix}"
     )
-    assert servers["grafana"]["args"][0] == (
-        f"scripts/ai/mcp/mcp_grafana_wrapper{portable_wrapper_suffix}"
-    )
     assert servers["mermaid"]["args"][0] == (
         f"scripts/ai/mcp/mcp_mermaid_wrapper{portable_wrapper_suffix}"
     )
@@ -856,6 +850,14 @@ url = "https://retired.invalid/mcp"
 
 [mcp_servers.mintlify]
 url = "https://retired.invalid/mcp"
+
+[mcp_servers.grafana]
+command = "docker"
+args = ["run", "--rm", "mcp/grafana"]
+env = { OBSERVABILITY_FIXTURE = "test-only-grafana-credential" }
+
+[mcp_servers.prometheus]
+url = "http://127.0.0.1:8822/mcp"
 """.lstrip(),
         encoding="utf-8",
     )
@@ -882,6 +884,9 @@ url = "https://retired.invalid/mcp"
     assert "[mcp_servers.pycharm]" in rendered
     assert "[mcp_servers.biomoltechDocs]" not in rendered
     assert "[mcp_servers.mintlify]" not in rendered
+    assert "[mcp_servers.grafana]" not in rendered
+    assert "[mcp_servers.prometheus]" not in rendered
+    assert "test-only-grafana-credential" not in rendered
     assert "[mcp_servers.filesystem]" in rendered
     assert "[mcp_servers.memory]" in rendered
     assert "[mcp_servers.ref]" in rendered
@@ -1821,7 +1826,7 @@ def test_ensure_shell_accepts_full_stable_full_policy_round_trip(tmp_path, monke
         workspace, profile="full", transport_mode="shared"
     )
     servers["memory"]["disabled_tools"] = ["delete_entities"]
-    servers["prometheus"]["tool_timeout_sec"] = 0.5
+    servers["github-actions"]["tool_timeout_sec"] = 0.5
     config.write_text(setup_mcp._render_codex_mcp_toml(servers), encoding="utf-8")
     script = (
         Path(__file__).resolve().parents[3] / "scripts/ai/codex/helper/ensure-mcp.sh"
@@ -1870,14 +1875,14 @@ def test_ensure_shell_accepts_full_stable_full_policy_round_trip(tmp_path, monke
             entries = tomllib.loads(config.read_text(encoding="utf-8"))["mcp_servers"]
             assert entries["memory"]["disabled_tools"] == ["delete_entities"]
             if profile == "stable":
-                assert "prometheus" not in entries
+                assert "github-actions" not in entries
             else:
-                assert entries["prometheus"]["tool_timeout_sec"] == 0.5
+                assert entries["github-actions"]["tool_timeout_sec"] == 0.5
         import tomllib
 
         entries = tomllib.loads(config.read_text(encoding="utf-8"))["mcp_servers"]
         assert entries["memory"]["disabled_tools"] == ["delete_entities"]
         if profile == "stable":
-            assert "prometheus" not in entries
+            assert "github-actions" not in entries
         else:
-            assert entries["prometheus"]["tool_timeout_sec"] == 0.5
+            assert entries["github-actions"]["tool_timeout_sec"] == 0.5

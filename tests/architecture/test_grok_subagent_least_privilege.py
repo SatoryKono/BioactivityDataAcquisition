@@ -50,13 +50,14 @@ def test_tracked_grok_child_agents_are_wave_b_plus_grok_only() -> None:
     assert set(native_runtime_contract.AGENT_NAMES) == GOVERNED_PY_AGENTS
 
 
-def test_grok_only_agents_keep_named_mcp_without_github() -> None:
+def test_grok_only_agents_keep_explicit_least_privilege() -> None:
     implementer = (GROK_AGENTS / "implementer.md").read_text(encoding="utf-8")
     obs = (GROK_AGENTS / "obs-dashboard.md").read_text(encoding="utf-8")
     assert _named_mcp_names(implementer) == ["ast-grep", "code-analyzer"]
-    assert _named_mcp_names(obs) == ["grafana", "prometheus"]
+    assert "mcpInheritance: none" in _named_mcp_block(obs).splitlines()
+    assert _named_mcp_names(obs) == []
     assert "docker-compose.monitoring.yml" in obs
-    assert "DEGRADED_MCP" in obs
+    assert "existing Grafana and Prometheus HTTP APIs" in obs
     assert "git push" in implementer
     assert "worktree" in implementer.lower()
 
@@ -74,15 +75,17 @@ def test_grok_personas_are_overlays_without_mcp_or_github_tools() -> None:
         assert "github-ops" not in path.stem
 
 
-def test_grok_child_agents_use_named_mcp_without_github() -> None:
+def test_grok_child_agents_restrict_mcp_inheritance_without_github() -> None:
     for path in sorted(GROK_AGENTS.glob("*.md")):
         text = path.read_text(encoding="utf-8")
-        assert "mcpInheritance:" in text, path
-        assert "named:" in text, path
-        assert "mcpInheritance: all" not in text
-        named_mcp_block = _named_mcp_block(text)
-        assert named_mcp_block, path
-        assert "github" not in named_mcp_block
+        inheritance = _named_mcp_block(text)
+        assert inheritance, path
+        if path.stem == "obs-dashboard":
+            assert "mcpInheritance: none" in inheritance.splitlines()
+        else:
+            assert "named:" in inheritance, path
+            assert _named_mcp_names(text), path
+        assert "github" not in inheritance
         assert "Do not run `gh`" in text or "Do not run gh" in text
 
 

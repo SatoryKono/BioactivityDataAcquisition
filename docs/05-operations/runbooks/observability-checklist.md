@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-  Last verified: '2026-10-15'
+  Last verified: '2026-12-01'
 
 ______________________________________________________________________
 
@@ -35,6 +35,25 @@ ______________________________________________________________________
 - Required access: repository checkout, local shell, logs, configuration, and relevant data/control-plane artifacts.
 
 ## Procedure
+
+### Check and use the existing monitoring services
+
+Use Grafana on `http://127.0.0.1:3000` and Prometheus on
+`http://127.0.0.1:9090` with the credentials required by the deployment.
+BioETL serves Run Explorer data through Ops HTTP on port `8000`.
+Grafana and Prometheus HTTP queries and the validators below create no
+containers. Use the current report mount and the configured Grafana account
+for publication checks. A successful base health request leaves Ops HTTP
+readiness and panel query access to be confirmed separately.
+
+For an existing-container-only recovery, verify the Docker context, Compose
+identity and container ID first. `docker start <verified-container-id>` or
+`docker compose start <service>` starts a previously created container. If a
+required container is absent, stop and report that condition before any create
+operation. `docker compose up --no-recreate` can still create an absent service.
+The Docker-based screenshot runner creates helper containers and renderer
+recreation is a separate maintenance operation. An existing renderer or a
+host-side capture can render from the active monitoring stack.
 
 ### Grafana remains in the Prometheus-only fallback after startup
 
@@ -129,15 +148,23 @@ Read `publication.json` in the attempt output for execution status, publication
 status and missing run IDs. `verified` requires the exact workflow IDs in Ops HTTP
 and the exact pipeline IDs in Ops HTTP and Run Explorer. An unverified publication
 returns a nonzero exit code even when BioETL succeeded. Use exact Run ID
-lookup to verify older runs that have left the recent list. If ETL succeeded
-and publication failed, resolve the error and retry with the same dashboard
-source and output directory:
+lookup to verify older runs that have left the recent list. A successful ETL
+run can still have `REPORT MISSING`. Check the exact report identity in Ops HTTP
+and the exact `run_id` with `AVAILABLE` in the Run Explorer panel 3010.
+
+If ETL succeeded and publication failed, resolve the error and retry from the
+original output directory. The original `publication.json` must record
+`mode=publish` and `execution_status=success`. Use the same dashboard source,
+data alias and report root:
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops run-report-campaign publish --output reports/local/assay-01
 ```
 
-The retry uses the saved reports. Identical reports can be published again safely.
+The retry uses the saved reports. Preserve isolated or older campaign outputs
+outside the retry route for separate verification. When originals are missing,
+retain the observed report and execution status for each run.
+Identical reports can be published again safely.
 An existing report with different bytes is a conflict and must be investigated
 before retrying. Existing locator conflicts are checked before reports are
 installed. Each run is published separately, so an I/O error or a concurrent

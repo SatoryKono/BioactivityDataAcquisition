@@ -391,12 +391,6 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
-    "scripts/ai/mcp/mcp_grafana_wrapper.ps1": {
-      "decision": "windows_compatibility_wrapper",
-      "next_step": "Retain as the Windows-side companion for the canonical Grafana MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-11-17"
-    },
     "scripts/ai/mcp/mcp_mermaid_wrapper.ps1": {
       "decision": "windows_compatibility_wrapper",
       "next_step": "Retain as the Windows-side companion for the canonical Mermaid MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17.",
@@ -444,12 +438,6 @@
       "next_step": "Retain as the MCP wrapper for Paper Search server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint.",
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
-    },
-    "scripts/ai/mcp/mcp_prometheus_wrapper.ps1": {
-      "decision": "windows_compatibility_wrapper",
-      "next_step": "Retain as the Windows-side companion for the canonical Prometheus MCP wrapper while Linux/WSL configs actively reference the .sh wrapper; promote only if Windows MCP configs become first-class tracked artifacts. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-11-17"
     },
     "scripts/ai/mcp/memory_reconciliation.py": {
       "decision": "shared_helper_module",
