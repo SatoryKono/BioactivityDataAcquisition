@@ -1,4 +1,4 @@
-"""Query builder helpers for PubChem fetch endpoints."""
+"""Query helpers for PubChem fetch endpoints."""
 
 from __future__ import annotations
 
