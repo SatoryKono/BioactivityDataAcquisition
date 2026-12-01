@@ -19,6 +19,11 @@ from the same raw record. Raw family IDs are not zero-padded or joined to
 reviewed tables. Candidate methods are source-column categories, not a claim
 that any classifier method has this exact contract.
 
+The draft also includes gene symbols directly from the species-specific HGNC,
+RGD and MGI symbol columns. The same ambiguity and subunit filters apply to
+these values. Exact raw symbol associations are not adjudicated classifier
+outcomes; case normalization and synonym handling are not assessed here.
+
 For each species and method, take all distinct identifier
 values in raw order, excluding blank and pipe-separated identifiers, rows
 with subunit fields, and identifiers associated with more than one target in
