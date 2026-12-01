@@ -17,6 +17,9 @@ _VALUE_WRAP_FIELDS = frozenset(
         "Provider",
         "alertname",
         "Confidence",
+        # Overview 9300: Parameter wrap is the operator_critical named-field
+        # contract while Value stays no-wrap for GD-27 first-window height.
+        "Parameter",
     }
 )
 
@@ -26,6 +29,10 @@ def _wrap_header_defaults(panel: dict) -> None:
     panel.setdefault("options", {}).pop("wrapHeaderText", None)
     config = panel.setdefault("fieldConfig", {})
     custom = config.setdefault("defaults", {}).setdefault("custom", {})
+    # GD-27 Overview identity hides the header; do not re-enable wrapHeaderText.
+    if panel.get("id") == 9300:
+        custom["wrapHeaderText"] = False
+        return
     custom["wrapHeaderText"] = True
 
 
