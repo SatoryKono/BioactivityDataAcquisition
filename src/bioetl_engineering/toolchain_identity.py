@@ -5,9 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from importlib import import_module
+from importlib.abc import Loader, MetaPathFinder
+from importlib.machinery import ModuleSpec, PathFinder
 from importlib.metadata import PackageNotFoundError, distribution
-from importlib.util import find_spec
+from importlib.util import spec_from_loader
 from pathlib import Path
+from threading import RLock
 from types import ModuleType
 
 _RELEASE_SET = (
@@ -16,6 +20,8 @@ _RELEASE_SET = (
 _VERIFIER_MODULE = "research_devkit.evidence.verify"
 _PACKAGE_NAME = "research_devkit"
 _INIT_MODULE = "__init__.py"
+_IMPORT_LOCK = RLock()
+find_spec = PathFinder.find_spec
 _REVISION_HEX = 40
 _HEX_DIGITS = frozenset("0123456789abcdef")
 
@@ -36,14 +42,15 @@ def load_verified_evidence_verifier(
 
     Matching SHA-256 digests of ``.py`` files does not prove that CPython would
     execute those bytes: ``SourceLoader.get_code`` may still prefer a valid
-    ``__pycache__`` ``.pyc``. Compile and ``exec`` the verified bytes, and preload
-    every in-package ``.py`` from the release set before returning the verifier.
+    ``__pycache__`` ``.pyc``. Compile and ``exec`` the verified bytes, and load
+    in-package dependencies through the same verified loader.
     """
     root, files, error = _verified_toolchain_root(manifest)
     if error is not None or root is None or files is None:
         return error or "toolchain_unavailable", None
     try:
-        module = _load_verified_package_graph(root, files, _VERIFIER_MODULE)
+        with _IMPORT_LOCK:
+            module = _load_verified_package_graph(root, files, _VERIFIER_MODULE)
     except (OSError, ImportError, ValueError, TypeError, SyntaxError, UnicodeError):
         return "toolchain_unavailable", None
     return None, module
@@ -54,6 +61,8 @@ def _verified_toolchain_root(
 ) -> tuple[Path | None, dict[str, str] | None, str | None]:
     try:
         release = json.loads(manifest.read_bytes())
+        if not isinstance(release, dict):
+            return None, None, "toolchain_unavailable"
         dist = distribution("toolkit")
         bound = _bind_release_identity(release, dist)
         if isinstance(bound, str):
@@ -103,9 +112,6 @@ def _bind_release_identity(
 
 
 def _locate_import_root(dist: object, namespace: str) -> Path | str:
-    # Drop any previously exec'd package graph so find_spec resolves the
-    # installed distribution instead of a ModuleType with __spec__ is None.
-    _purge_package_modules()
     locate_file = getattr(dist, "locate_file", None)
     if not callable(locate_file):
         raise TypeError("locate_file")
@@ -151,7 +157,10 @@ def _installed_revision(dist: object) -> str:
     if not raw:
         raise KeyError("revision")
     payload = json.loads(raw)
-    commit = payload.get("vcs_info", {}).get("commit_id")
+    vcs = payload.get("vcs_info") if isinstance(payload, dict) else None
+    if not isinstance(vcs, dict) or vcs.get("vcs") != "git":
+        raise KeyError("revision")
+    commit = vcs.get("commit_id")
     if not isinstance(commit, str) or not commit:
         raise KeyError("revision")
     return commit
@@ -161,71 +170,68 @@ def _digest(payload: bytes) -> str:
     return hashlib.sha256(payload.replace(b"\r\n", b"\n")).hexdigest()
 
 
+class _VerifiedImports(MetaPathFinder, Loader):
+    """Resolve toolkit imports exclusively against the checked manifest."""
+
+    def __init__(self, root: Path, files: dict[str, str]) -> None:
+        self.root = root
+        self.files = files
+
+    def find_spec(
+        self, fullname: str, path: object = None, target: ModuleType | None = None
+    ) -> ModuleSpec | None:
+        if fullname.split(".", 1)[0] != _PACKAGE_NAME:
+            return None
+        parts = fullname.split(".")[1:]
+        package = "/".join([*parts, _INIT_MODULE])
+        source = "/".join(parts) + ".py"
+        is_package = package in self.files
+        relative = package if is_package else source
+        if relative not in self.files:
+            raise ModuleNotFoundError(fullname)
+        spec = spec_from_loader(fullname, self, is_package=is_package)
+        if spec is None:
+            raise ImportError(fullname)
+        spec.origin = str(self.root / relative)
+        spec.loader_state = relative
+        return spec
+
+    def exec_module(self, module: ModuleType) -> None:
+        spec = module.__spec__
+        if spec is None:
+            raise ImportError(module.__name__)
+        relative = spec.loader_state
+        path = self.root / relative
+        raw = path.read_bytes()
+        if _digest(raw) != self.files[relative]:
+            raise ValueError("toolchain_content_mismatch")
+        module.__file__ = str(path)
+        exec(compile(raw, str(path), "exec", dont_inherit=True), module.__dict__)
+
+
 def _load_verified_package_graph(
     root: Path, files: dict[str, str], target: str
 ) -> ModuleType:
-    """Exec every verified ``.py`` under ``root``, then return ``target``."""
-    if target != _PACKAGE_NAME and not target.startswith(f"{_PACKAGE_NAME}."):
-        raise ValueError(f"refusing to load unscoped module: {target}")
+    finder = _VerifiedImports(root, files)
+    previous = {
+        name: module
+        for name, module in sys.modules.copy().items()
+        if name == _PACKAGE_NAME or name.startswith(f"{_PACKAGE_NAME}.")
+    }
     _purge_package_modules()
-    py_files = sorted(
-        (
-            relative
-            for relative in files
-            if relative.endswith(".py") and "__pycache__" not in relative.split("/")
-        ),
-        key=_module_load_order,
-    )
-    loaded: dict[str, ModuleType] = {}
-    for relative in py_files:
-        module_name = _module_name_for(relative)
-        if module_name is None:
-            continue
-        path = root.joinpath(*relative.split("/"))
-        loaded[module_name] = _exec_verified_source(module_name, path, files[relative])
-    if target not in loaded:
-        raise ImportError(f"verified source missing for {target}")
-    return loaded[target]
-
-
-def _module_load_order(relative: str) -> tuple[int, int, str]:
-    parts = relative.split("/")
-    init_rank = 0 if parts[-1] == _INIT_MODULE else 1
-    return (len(parts), init_rank, relative)
-
-
-def _module_name_for(relative: str) -> str | None:
-    if not relative.endswith(".py"):
-        return None
-    parts = Path(relative).parts
-    mid = parts[:-1] if parts[-1] == _INIT_MODULE else (*parts[:-1], parts[-1][:-3])
-    if not mid:
-        return _PACKAGE_NAME
-    return ".".join((_PACKAGE_NAME, *mid))
-
-
-def _exec_verified_source(name: str, path: Path, expected_digest: str) -> ModuleType:
-    """Compile and exec the exact verified source bytes; never read ``.pyc``."""
-    resolved = path.resolve(strict=True)
-    raw = resolved.read_bytes()
-    normalized = raw.replace(b"\r\n", b"\n")
-    if _digest(raw) != expected_digest:
-        raise ValueError("toolchain_content_mismatch")
-    code = compile(
-        normalized.decode("utf-8"),
-        str(resolved),
-        "exec",
-        dont_inherit=True,
-    )
-    module = ModuleType(name)
-    module.__file__ = str(resolved)
-    if path.name == _INIT_MODULE:
-        module.__path__ = [str(resolved.parent)]
-        module.__package__ = name
-    else:
-        module.__package__ = name.rpartition(".")[0]
-    module.__loader__ = None
-    module.__spec__ = None
-    sys.modules[name] = module
-    exec(code, module.__dict__)
-    return module
+    sys.meta_path.insert(0, finder)
+    try:
+        verifier = import_module(target)
+        for relative in sorted(files):
+            if relative.endswith(".py"):
+                parts = relative.removesuffix(".py").split("/")
+                if parts[-1] == "__init__":
+                    parts.pop()
+                import_module(".".join([_PACKAGE_NAME, *parts]))
+        return verifier
+    except BaseException:
+        _purge_package_modules()
+        sys.modules.update(previous)
+        raise
+    finally:
+        sys.meta_path.remove(finder)

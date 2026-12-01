@@ -6,8 +6,9 @@ import hashlib
 import json
 import py_compile
 import sys
+from importlib.machinery import SourceFileLoader
 from pathlib import Path
-from types import SimpleNamespace
+from types import CodeType, SimpleNamespace
 
 import pytest
 
@@ -201,12 +202,45 @@ def test_load_verified_evidence_verifier_executes_source_over_valid_pyc(
 def test_load_verified_evidence_verifier_is_reentrant(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A second RF-003 load must not see __spec__ is None as unavailable."""
+    """Repeated verification must reload successfully in the same process."""
     _root, manifest = _install_fixture(tmp_path, monkeypatch)
     first_error, first = identity.load_verified_evidence_verifier(manifest)
     assert first_error is None and first is not None
-    assert sys.modules["research_devkit"].__spec__ is None
     second_error, second = identity.load_verified_evidence_verifier(manifest)
     assert second_error is None and second is not None
     assert second.VERIFIER_MARKER == "source-verifier"
     assert second is not first
+
+
+def test_init_imports_use_verified_loader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Imports made by package initializers must use the verified source loader."""
+    root, manifest = _install_fixture(tmp_path, monkeypatch)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    init = root / "__init__.py"
+    init.write_text("from .evidence.markers import DEP_MARKER\n", encoding="utf-8")
+    release = json.loads(manifest.read_text(encoding="utf-8"))
+    release["files"]["__init__.py"] = _digest(init)
+    manifest.write_text(json.dumps(release), encoding="utf-8")
+    original = SourceFileLoader.get_code
+
+    def check_loader(loader: SourceFileLoader, fullname: str) -> CodeType | None:
+        if fullname.startswith(f"{_NAMESPACE}."):
+            pytest.fail(f"default filesystem loader used for {fullname}")
+        return original(loader, fullname)
+
+    monkeypatch.setattr(SourceFileLoader, "get_code", check_loader)
+    error, module = identity.load_verified_evidence_verifier(manifest)
+    assert error is None and module is not None
+    assert module.LOADED_DEP == "source-dep"
+
+
+@pytest.mark.parametrize("payload", ["[]", '{"vcs_info": null}', '{"vcs_info": []}'])
+def test_malformed_install_metadata_returns_finding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, payload: str
+) -> None:
+    _, manifest = _install_fixture(tmp_path, monkeypatch)
+    dist = identity.distribution("toolkit")
+    monkeypatch.setattr(dist, "read_text", lambda _name: payload)
+    assert identity.evidence_toolchain_error(manifest) == "toolchain_unavailable"
