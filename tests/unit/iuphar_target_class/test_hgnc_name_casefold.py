@@ -113,3 +113,26 @@ def test_plain_and_extended_hgnc_name_share_search_key() -> None:
     assert extended.result.matched_target_id == "1"
     assert extended.result.match_status == "matched"
     assert extended.validated.approved_hgnc_symbols == ("C12ORF57",)
+
+
+@pytest.mark.parametrize("separator", [";", ",", "|"])
+def test_legacy_hgnc_name_delimiters_match(separator: str) -> None:
+    provenance = RunProvenance(
+        "fixture",
+        "base",
+        "rules",
+        "schema",
+        "t",
+        "t",
+        matching_policy_version=EXTENDED_POLICY_VERSION,
+    )
+    row = RawTargetRow(
+        "legacy",
+        {"organism": "9606", "hgnc_name": separator.join(["C12orf57"] * 2)},
+        "protein",
+    )
+    result = classify_batch(
+        (row,), snapshot=_hgnc_snapshot(), provenance=provenance, run_id="fixture"
+    ).rows[0]
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"

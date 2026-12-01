@@ -535,9 +535,15 @@ def _parse_named_channel_field(
     raw: str,
     taxon: str | None,
     diagnostics: list[Diagnostic],
+    *,
+    legacy: bool,
 ) -> tuple[str, ...]:
     parser = _CHANNEL_PARSERS[field]
-    tokens = split_tokens(raw)
+    tokens = (
+        tuple(re.split(r"[;|,]", raw))
+        if legacy and field == "hgnc_name"
+        else split_tokens(raw)
+    )
     if field == "hgnc_name":
         tokens = tuple(
             token
@@ -593,7 +599,13 @@ def _identity_channel_state(
         raw = normalized.get(field)
         if raw is None:
             continue
-        values[field] = _parse_named_channel_field(field, raw, taxon, diagnostics)
+        values[field] = _parse_named_channel_field(
+            field,
+            raw,
+            taxon,
+            diagnostics,
+            legacy=not normalized.get("input_contract_version"),
+        )
     gene_name = normalized.get("gene_name")
     if gene_name is not None:
         values["gene_name"] = _parse_gene_name_field(gene_name, diagnostics)
