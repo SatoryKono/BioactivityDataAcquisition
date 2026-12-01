@@ -9,6 +9,36 @@ from scripts.engineering.ci.pr_lane_results import build_shadow_compare
 pytestmark = pytest.mark.unit
 
 
+def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
+    owners = [
+        "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+        "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
+    ]
+    matching_owners = [
+        "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
+        "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
+    ]
+    for name in (*owners, *matching_owners):
+        owner = tmp_path / name
+        owner.parent.mkdir(parents=True, exist_ok=True)
+        owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
+    for path in (
+        "src/iuphar_target_class/effective_policy.py",
+        "src/iuphar_target_class/pipeline.py",
+        "src/iuphar_target_class/pipeline_io.py",
+        "src/iuphar_target_class/pipeline_acceptance.py",
+    ):
+        report = build_shadow_compare([path], repo_root=tmp_path)
+        expected = (
+            owners
+            if path.endswith("effective_policy.py")
+            else [*owners, *matching_owners]
+        )
+        assert set(report["selected"]) == set(expected)
+        assert report["covers_full_suite"] is False
+
+
 def test_reference_annotations_selects_its_resolution_tests():
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(

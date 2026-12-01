@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
+import pyarrow as pa
+
+from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.pipeline_io import BIOETL_TARGET_KERNEL_CSV_V1
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
-from .canonical_target_rows import _source_rows, render_canonical_target_rows
+from .canonical_target_rows import render_canonical_target_rows
 from .cohort_contract import (
     ARROW_SOURCE_FORMAT,
     CSV_SOURCE_FORMAT,
@@ -18,6 +22,18 @@ from .cohort_contract import (
     CohortExportRequest,
     _validate_request,
 )
+
+
+def _source_rows(raw: bytes, source_format: str) -> tuple[Mapping[str, object], ...]:
+    if source_format == ARROW_SOURCE_FORMAT:
+        with pa.ipc.open_stream(pa.BufferReader(raw)) as reader:
+            return tuple(reader.read_all().to_pylist())
+    headers, rows = read_csv_records(raw)
+    if len(headers) != len(set(headers)) or not headers:
+        raise ValueError("normalized source needs distinct nonempty CSV headers")
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError("invalid normalized source CSV row width")
+    return rows
 
 
 def export_canonical_cohort(

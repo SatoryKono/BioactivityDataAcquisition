@@ -8,14 +8,11 @@ from collections.abc import Mapping, Sequence
 
 import pyarrow as pa
 
-from bioetl.domain.config.target_classification import (
-    TARGET_CLASSIFICATION_DETAIL_FIELDS,
-    TARGET_CLASSIFICATION_FIELDS,
-    TARGET_CLASSIFICATION_V33_FIELDS,
+from bioetl.infrastructure.config.target_classification_profile import (
+    target_classification_fields_for_version,
 )
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.bioetl_input import project_target_fields
-from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.identity_channels import (
     CLASSIFIER_OWNED_INPUT_FIELDS,
     _classifier_owned_field,
@@ -29,7 +26,6 @@ from iuphar_target_class.stage0.io import (
 from .cohort_contract import (
     _REQUIRED,
     _RESERVED,
-    ARROW_SOURCE_FORMAT,
     KERNEL_EXTENDED_V1,
     CohortConversionError,
     CohortExportRequest,
@@ -40,26 +36,13 @@ from .cohort_contract import (
 _TRUE_TOKENS = frozenset({"true", "1", "yes"})
 _FALSE_TOKENS = frozenset({"false", "0", "no"})
 _SCHEMA_FIELDS = {field.name: field.type for field in CHEMBL_TARGET_SCHEMA}
+_LEGACY_CLASSIFIER_OWNED = frozenset(target_classification_fields_for_version("3.1.0"))
 _CLASSIFIER_OWNED = frozenset(
     {
-        *TARGET_CLASSIFICATION_FIELDS,
-        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
-        *TARGET_CLASSIFICATION_V33_FIELDS,
+        *target_classification_fields_for_version("3.3.0"),
         *CLASSIFIER_OWNED_INPUT_FIELDS,
     }
 )
-
-
-def _source_rows(raw: bytes, source_format: str) -> tuple[Mapping[str, object], ...]:
-    if source_format == ARROW_SOURCE_FORMAT:
-        with pa.ipc.open_stream(pa.BufferReader(raw)) as reader:
-            return tuple(reader.read_all().to_pylist())
-    headers, rows = read_csv_records(raw)
-    if len(headers) != len(set(headers)) or not headers:
-        raise ValueError("normalized source needs distinct nonempty CSV headers")
-    if any(None in row or any(value is None for value in row.values()) for row in rows):
-        raise ValueError("invalid normalized source CSV row width")
-    return rows
 
 
 def render_canonical_target_rows(
@@ -236,7 +219,7 @@ def _validate_source_row(
     owned = (
         _CLASSIFIER_OWNED
         if input_contract_version == KERNEL_EXTENDED_V1
-        else frozenset(TARGET_CLASSIFICATION_FIELDS)
+        else _LEGACY_CLASSIFIER_OWNED
     )
     if any(key in row for key in owned):
         raise ValueError("normalized input cannot reuse classification outputs")
