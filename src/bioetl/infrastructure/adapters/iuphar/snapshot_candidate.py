@@ -11,7 +11,13 @@ from collections.abc import Mapping
 from pathlib import Path
 from types import MappingProxyType
 
-from iuphar_target_class import identifier_roles, normalization, policy
+from iuphar_target_class import (
+    identifier_normalization,
+    identifier_roles,
+    identity_channels,
+    normalization,
+    policy,
+)
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from ._manifest import (
@@ -21,6 +27,7 @@ from ._manifest import (
     require_sha256,
     sha256,
 )
+from ._snapshot_extended_review import ReviewedReferenceCatalog
 from .admission_policy import validate_admission_policy
 from .snapshot_candidate_base import SnapshotBundle, compile_snapshot_bundle
 from .snapshot_evidence import SourceEvidence, load_source_evidence
@@ -42,10 +49,16 @@ def normalization_fingerprint() -> str:
     """Bind the candidate to the installed normalization implementation and policy.
 
     Hash complete source modules rather than a manually maintained version label:
-    normalization uses the missing-marker policy and identifier-role definitions.
+    normalization uses identifier parsers, channel projections, and policy.
     This is separate from the EX-007 literal CSV candidate format.
     """
-    modules = (identifier_roles, normalization, policy)
+    modules = (
+        identifier_normalization,
+        identifier_roles,
+        identity_channels,
+        normalization,
+        policy,
+    )
     sources = {}
     for module in modules:
         loader = module.__spec__.loader if module.__spec__ else None
@@ -102,6 +115,10 @@ def compile_extended_snapshot_bundle(
         or catalog.family_graph
         or catalog.type_assertions
         or catalog.coverage
+        or (
+            isinstance(catalog, ReviewedReferenceCatalog)
+            and (catalog.family_definitions or catalog.type_pairs)
+        )
         or any(entry.decision != "unresolved" for entry in catalog.ledger)
     ):
         raise ValueError("draft policy cannot admit reviewed facts or coverage")

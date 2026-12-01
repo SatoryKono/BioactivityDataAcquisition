@@ -114,6 +114,22 @@ def test_fingerprint_binds_normalization_source(monkeypatch):
         normalization_fingerprint()
 
 
+@pytest.mark.parametrize(
+    "module_name", ["identifier_normalization", "identity_channels"]
+)
+def test_fingerprint_binds_extended_normalization_modules(monkeypatch, module_name):
+    from bioetl.infrastructure.adapters.iuphar import snapshot_candidate
+
+    module = getattr(snapshot_candidate, module_name)
+    loader = module.__spec__.loader
+    original = loader.get_source
+    expected = normalization_fingerprint()
+    monkeypatch.setattr(
+        loader, "get_source", lambda name: original(name) + "\n# changed"
+    )
+    assert normalization_fingerprint() != expected
+
+
 def test_candidate_roundtrip_and_tampering(candidate_inputs, tmp_path):
     evidence, kwargs = candidate_inputs
     bundle = compile_extended_snapshot_bundle(evidence, **kwargs)

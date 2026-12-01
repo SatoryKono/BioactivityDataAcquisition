@@ -57,6 +57,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     backup_target_dependencies,
+    collect_target_candidate_dependencies,
     collect_target_dependencies,
     verify_target_dependencies,
 )
@@ -174,8 +175,12 @@ def prepare_target_migration(
     source_profile: str = "V30",
     destination_profile: str = "V31",
     restoration_manifest: Path | None = None,
+    offline_candidate: tuple[Path, str] | None = None,
 ) -> TargetMigrationJournal:
-    """Validate complete cohorts and copy the entire recoverable old bundle."""
+    """Back up the deployment and an optional externally pinned offline candidate.
+
+    The candidate is preservation-only; it does not grant runtime acceptance.
+    """
     transition = resolve_target_migration_transition(
         source_profile, destination_profile
     )
@@ -201,6 +206,16 @@ def prepare_target_migration(
             configs=(checked["config"], checked["candidate_config"]),
             restoration_manifest=restoration_manifest,
         )
+        if offline_candidate is not None:
+            profile, digest = offline_candidate
+            candidate_dependencies = collect_target_candidate_dependencies(
+                workspace=paths.workspace, profile=profile, profile_sha256=digest
+            )
+            for name, candidate_digest in candidate_dependencies.items():
+                if name in dependencies and dependencies[name] != candidate_digest:
+                    raise ValueError("target dependency changed during collection")
+                dependencies[name] = candidate_digest
+            dependencies = dict(sorted(dependencies.items()))
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,

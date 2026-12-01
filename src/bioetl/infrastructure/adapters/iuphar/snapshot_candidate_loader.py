@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
+from iuphar_target_class.pipeline import IndexedSnapshot
 from iuphar_target_class.reference_catalog import ReferenceCatalog
 
 from ._manifest import object_document, sha256
@@ -27,6 +28,15 @@ class LoadedIupharCandidate:
     admission_policy: AdmissionPolicy
     profile_sha256: str
     snapshot_sha256: str
+
+    @property
+    def snapshot(self) -> IndexedSnapshot:
+        """Return the indexed base with the verified reference for offline qualification.
+
+        This projection is not an admitted profile and does not confer acceptance.
+        The base snapshot and its legacy indexes remain unchanged.
+        """
+        return replace(self.base.snapshot, reference_catalog=self.reference_catalog)
 
 
 def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCandidate:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from dataclasses import replace
 import subprocess
@@ -15,8 +16,53 @@ from bioetl.infrastructure.storage import target_classification_migration as mig
 from bioetl.infrastructure.storage.target_migration_validation import (
     compare_target_rows,
 )
+from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle, write_fixture_json
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def offline_candidate(paths):
+    output, _ = synthetic_snapshot_bundle(paths.workspace / "offline")
+
+    def reference(path):
+        return {"path": path.name, "sha256": migration.sha256_file(path)}
+
+    files = []
+    for name in (
+        "reviewed.json",
+        "policy.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ):
+        file = output / name
+        file.write_bytes(name.encode())
+        files.append(file)
+    snapshot = output / "extended.json"
+    write_fixture_json(
+        snapshot,
+        {
+            "artifact": "bioetl_iuphar_extended_snapshot_candidate",
+            "schema_version": 1,
+            "format": "gtopdb_extended_candidate_v1",
+            "base_snapshot": reference(output / "snapshot.json"),
+            "reviewed_inputs": reference(files[0]),
+            "admission_policy": reference(files[1]),
+            "supplemental_csvs": {file.name: reference(file) for file in files[2:]},
+            "normalization_sha256": "0" * 64,
+        },
+    )
+    profile = output / "extended-profile.json"
+    write_fixture_json(
+        profile,
+        {
+            "artifact": "bioetl_iuphar_extended_candidate_profile",
+            "schema_version": 1,
+            "snapshot": reference(snapshot),
+            "acceptance": None,
+        },
+    )
+    return profile, migration.sha256_file(profile), files[1]
 
 
 @pytest.fixture
@@ -79,6 +125,74 @@ def test_promote_and_rollback_restore_physical_logs_data_and_config(paths):
     assert (paths.gold / "_delta_log/000.json").read_text() == "gold"
     assert yaml.safe_load(paths.config.read_bytes())["fixture"] == "config"
     assert (paths.backup / "failed-silver/part.parquet").exists()
+
+
+def test_offline_candidate_closure_is_backed_up_and_restored(paths, offline_candidate):
+    profile, digest, policy = offline_candidate
+    state = migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), offline_candidate=(profile, digest)
+    )
+    relative = policy.relative_to(paths.workspace).as_posix()
+    original = policy.read_bytes()
+    assert state["dependencies"][relative] == migration.sha256_file(policy)
+    assert (paths.backup / "dependencies" / relative).read_bytes() == original
+    assert json.loads(profile.read_bytes())["acceptance"] is None
+    migration.promote_target_migration(paths)
+    policy.unlink()
+    migration.rollback_target_migration(paths)
+    assert policy.read_bytes() == original
+
+
+@pytest.mark.parametrize("mode", ["shadow", "enrich"])
+def test_offline_candidate_cannot_be_activated(paths, offline_candidate, mode):
+    profile, digest, _ = offline_candidate
+    paths.candidate_config.write_text(
+        yaml.safe_dump(
+            {
+                "pipeline": {
+                    "target_classification": {
+                        "mode": mode,
+                        "snapshot_manifest": str(profile),
+                        "snapshot_manifest_sha256": digest,
+                    }
+                }
+            }
+        )
+    )
+    with pytest.raises(ValueError):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            offline_candidate=(profile, digest),
+        )
+    assert not paths.backup.exists()
+
+
+@pytest.mark.parametrize("tamper", ["pin", "source", "backup"])
+def test_offline_candidate_tampering_blocks_migration(paths, offline_candidate, tamper):
+    profile, digest, policy = offline_candidate
+    if tamper == "pin":
+        digest = "0" * 64
+    if tamper == "source":
+        policy.write_bytes(b"tampered")
+    if tamper != "backup":
+        with pytest.raises(ValueError, match="digest mismatch"):
+            migration.prepare_target_migration(
+                paths,
+                legacy_include_fields=("target_id",),
+                offline_candidate=(profile, digest),
+            )
+        assert not paths.backup.exists()
+        return
+    migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), offline_candidate=(profile, digest)
+    )
+    (paths.backup / "dependencies" / policy.relative_to(paths.workspace)).write_bytes(
+        b"tampered"
+    )
+    with pytest.raises(ValueError, match="digest mismatch"):
+        migration.promote_target_migration(paths)
+    assert (paths.silver / "part.parquet").read_bytes() == b"silver"
 
 
 def test_candidate_change_after_validation_refuses_mutation(paths):

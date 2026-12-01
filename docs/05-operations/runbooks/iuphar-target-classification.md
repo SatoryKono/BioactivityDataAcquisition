@@ -1001,6 +1001,12 @@ window through backup, promotion, verification, or rollback. A stable freeze
 does not itself prevent a later writer. Do not start preparation while a
 pipeline or reconciliation transform can still mutate these resources.
 
+To preserve an offline EX-005 candidate alongside the migration backup, pass
+`--offline-candidate PATH --offline-candidate-sha256 SHA256` to `prepare`.
+The pair pins and backs up its typed dependency closure; it does not activate
+the candidate or grant admission to live enrich. Both arguments are required
+together, and the candidate must remain inside the approved workspace.
+
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops target-classification-migration prepare `
   --plan 'PATH_TO_APPROVED_PLAN_JSON' `
