@@ -21,10 +21,13 @@ from iuphar_target_class.stage0.io import (
 )
 
 from .cohort_contract import (
+    _CANONICAL_COLUMNS,
     _COLUMNS,
+    _EXTENDED_IDENTITY_COLUMNS,
     _REQUIRED,
     _RESERVED,
     ARROW_SOURCE_FORMAT,
+    CANONICAL_FORMAT_V1,
     CohortConversionError,
     CohortExportRequest,
     _validate_request,
@@ -79,8 +82,9 @@ def render_canonical_target_rows(
         )
     if not converted:
         raise ValueError("empty normalized target cohort cannot be admitted")
+    columns = _CANONICAL_COLUMNS[request.canonical_format_version]
     return (
-        canonical_csv_bytes(_COLUMNS, converted),
+        canonical_csv_bytes(columns, converted),
         tuple(row["input_row_id"] for row in converted),
         ledger,
     )
@@ -160,6 +164,26 @@ def _as_float(value: object, field: str) -> float:
     raise ValueError(f"normalized Silver field {field} must be a float")
 
 
+def _reject_classifier_owned_scalars(typed: Mapping[str, object]) -> None:
+    banned = (
+        "iuphar_family_id",
+        "iuphar_family_name",
+        "iuphar_type_name",
+        "iuphar_type_index",
+        "iuphar_class",
+        "effective_class",
+    )
+    if any(name in typed for name in banned):
+        raise ValueError("normalized V30 input cannot reuse classification outputs")
+
+
+def _extended_canonical_fields(
+    fields: Mapping[str, str | None], typed: Mapping[str, object]
+) -> dict[str, str]:
+    _reject_classifier_owned_scalars(typed)
+    return {name: fields.get(name) or "" for name in _EXTENDED_IDENTITY_COLUMNS}
+
+
 def _canonical_row(
     row: Mapping[str, object], request: CohortExportRequest
 ) -> dict[str, str]:
@@ -173,13 +197,19 @@ def _canonical_row(
     direct_column = request.direct_iuphar_id_column
     if direct_column is not None:
         data["iuphar_target_id"] = _direct_identity(typed, direct_column)
-    taxon = str(data["taxonomy_id"])
-    fields = project_target_fields(data, taxon)
-    return {
+    fields = project_target_fields(data, str(data["taxonomy_id"]))
+    columns = _CANONICAL_COLUMNS[request.canonical_format_version]
+    projected = {
         "input_row_id": "chembl.target:" + str(typed["target_id"]),
         "target_kind": "protein",
         **{name: fields[name] or "" for name in _COLUMNS[2:]},
     }
+    if request.canonical_format_version != CANONICAL_FORMAT_V1:
+        projected.update(_extended_canonical_fields(fields, typed))
+    if any(name not in projected for name in columns):
+        missing = [name for name in columns if name not in projected]
+        raise ValueError(f"canonical projection missing columns: {missing}")
+    return {name: projected[name] for name in columns}
 
 
 def _validate_source_row(row: Mapping[str, object]) -> None:

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2148967f240ff599c277e614e813185d96fb5b44",
+  "source_ref": "21cfcb474dae5dfb5c211836c898c344674eee56",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "EX-008 #13608: annotate CanonicalFormatVersion Literal aliases for mypy strict; no acquisition change."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

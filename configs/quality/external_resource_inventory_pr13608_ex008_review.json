@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5369041d0fbff8e29e68e5f9d7f98ccfcd70a205",
+  "source_ref": "97b21cb786a6b00d53b9e21151d37f200a9aacea",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "EX-008 #13608: versioned canonical column projection helpers for kernel CSV v2; no new external acquisition sites.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "EX-008 #13608: add canonical_format_version and v2 column/producer constants; pure contract data without acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "EX-008 #13608: versioned producer/ledger fields only; existing raw-source and conversion-ledger file acquisitions retain ownership after line shifts from added imports and ledger keys."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": {
+      "27": 31,
+      "78": 92,
+      "79": 93,
+      "107": 121,
+      "109": 123
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
