@@ -21,9 +21,11 @@ DES-07  navigation panel id=1000 must occupy a full-width short band
 from __future__ import annotations
 
 from collections import Counter
+from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
+import yaml
 
 from tests.integration._grafana_test_support import (
     _collect_dashboard_links,
@@ -237,10 +239,22 @@ def test_root_data_panels_have_a_visible_target() -> None:
 
 
 def test_navigation_bus_uses_full_width_short_band() -> None:
+    contract = yaml.safe_load(
+        Path("docs/03-guides/dashboards/contracts/navigation-links.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    header_bus = (contract.get("navigation_surfaces") or {}).get("header_bus") or {}
+    by_uid = header_bus.get("by_uid") or {}
+    default_h = int(header_bus.get("height") or 2)
+    default_w = int(header_bus.get("width") or 24)
+
     for path in get_dashboard_files():
-        if path.name == "bioetl-run-explorer-v1.json":
-            continue
         dashboard = load_dashboard(path)
+        uid = str(dashboard.get("uid") or path.stem)
+        expected = by_uid.get(uid) or {}
+        expected_w = int(expected.get("width") or default_w)
+        expected_h = int(expected.get("height") or default_h)
         buses = [
             panel
             for panel in get_dashboard_panels(dashboard)
@@ -248,11 +262,12 @@ def test_navigation_bus_uses_full_width_short_band() -> None:
         ]
         assert len(buses) == 1, f"{path.name} must define exactly one id=1000"
         grid = buses[0].get("gridPos") or {}
-        assert grid.get("w") == 24, (
-            f"{path.name}:id=1000 must use w=24, got {grid.get('w')}"
+        assert grid.get("w") == expected_w, (
+            f"{path.name}:id=1000 must use w={expected_w} per navigation-links.yaml, "
+            f"got {grid.get('w')}"
         )
-        assert grid.get("h") == 2, (
-            f"{path.name}:id=1000 must use the shared h=2 link-only bus, "
+        assert grid.get("h") == expected_h, (
+            f"{path.name}:id=1000 must use h={expected_h} per navigation-links.yaml, "
             f"got {grid.get('h')}"
         )
         options = buses[0].get("options") or {}
