@@ -21,6 +21,10 @@ from ._evidence_validation import validate_row_artifacts
 from ._manifest import checked_bytes, object_document, require_sha256, sha256
 from .snapshot_loader import OUTPUT_NAMES
 
+_RUN_MANIFEST_NAME = "manifest.json"
+_ROW_MANIFEST_NAME = "row-manifest.json"
+_RUN_STATUS_NAME = "run-status.json"
+
 EvidenceRunStatus = Literal[
     "absent", "incomplete", "FAILED", "recovery_required", "complete"
 ]
@@ -117,7 +121,7 @@ def _verified_artifacts(
 
 
 def _status_path(run_root: Path) -> Path:
-    return run_root / "run-status.json"
+    return run_root / _RUN_STATUS_NAME
 
 
 class LocalTargetClassificationEvidenceStore:
@@ -165,8 +169,8 @@ class LocalTargetClassificationEvidenceStore:
         with self._lock:
             run_root = self._run_root(run_id)
             row_root = _row_root(run_root, result, batch_id)
-            manifest_path = row_root / "row-manifest.json"
-            if (run_root / "manifest.json").exists() and not manifest_path.exists():
+            manifest_path = row_root / _ROW_MANIFEST_NAME
+            if (run_root / _RUN_MANIFEST_NAME).exists() and not manifest_path.exists():
                 raise ValueError("classification run is already finalized")
             validate_row_artifacts(
                 result, run_id=run_id, profile_sha256=self._profile_hash
@@ -195,11 +199,11 @@ class LocalTargetClassificationEvidenceStore:
         rows: dict[str, dict[str, str]] = {}
         artifacts: dict[str, str] = {}
         for row_root in run_root.glob("batches/*/rows/*"):
-            if row_root.is_dir() and not (row_root / "row-manifest.json").is_file():
+            if row_root.is_dir() and not (row_root / _ROW_MANIFEST_NAME).is_file():
                 if allow_incomplete:
                     continue
                 raise ValueError("incomplete classification row requires repair")
-        for path in sorted(run_root.glob("batches/*/rows/*/row-manifest.json")):
+        for path in sorted(run_root.glob(f"batches/*/rows/*/{_ROW_MANIFEST_NAME}")):
             row_id, hashes = _row_manifest(path, run_root, run_id, self._profile_hash)
             if row_id in rows and rows[row_id] != hashes:
                 raise ValueError("conflicting duplicated classification row")
@@ -212,7 +216,7 @@ class LocalTargetClassificationEvidenceStore:
     ) -> tuple[EvidenceRunStatus, str | None, str | None, tuple[str, ...]]:
         path = _status_path(run_root)
         if not path.is_file():
-            if (run_root / "manifest.json").is_file():
+            if (run_root / _RUN_MANIFEST_NAME).is_file():
                 return "complete", None, None, ()
             return "absent", None, None, ()
         document = object_document(path.read_bytes())
@@ -262,7 +266,7 @@ class LocalTargetClassificationEvidenceStore:
             raise ValueError("duplicate expected classification row identity")
         with self._lock:
             run_root = self._run_root(run_id)
-            completed = run_root / "manifest.json"
+            completed = run_root / _RUN_MANIFEST_NAME
             if completed.exists():
                 # Finalize already persisted complete bytes; do not downgrade.
                 return TargetClassificationArtifactReference(
@@ -352,7 +356,7 @@ class LocalTargetClassificationEvidenceStore:
                 "artifact_sha256": artifacts,
             }
             payload = canonical_json_bytes(manifest)
-            path = run_root / "manifest.json"
+            path = run_root / _RUN_MANIFEST_NAME
             _write_same(path, payload)
             status_path = _status_path(run_root)
             if status_path.exists():
