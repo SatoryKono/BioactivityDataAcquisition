@@ -185,7 +185,7 @@ def _same_classification(
         and all(
             _observe(m_row, field) == _observe(python_row, field)
             for field in _EXTENDED_PARITY_FIELDS
-            if field in m_row and field in python_row
+            if field in m_row
         )
     )
 

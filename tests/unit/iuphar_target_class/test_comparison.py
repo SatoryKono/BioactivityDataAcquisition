@@ -29,6 +29,15 @@ from iuphar_target_class.rf008_qualification import evaluate_categories
 pytestmark = pytest.mark.unit
 
 
+def test_stage0_reports_dropped_extended_field_but_not_historical_absence() -> None:
+    identity = {"input_row_id": "1", "iuphar_class": "Receptor"}
+    extended = {**identity, "iuphar_family_id": "0320"}
+    lost = compare_stage0(Stage0Reference("fixture", 1, (extended,)), (identity,))
+    assert lost.residual == ("input_row_id=1",)
+    added = compare_stage0(Stage0Reference("fixture", 1, (identity,)), (extended,))
+    assert added.residual == ()
+
+
 def test_extended_parity_marks_historical_fields_unavailable() -> None:
     result = build_m_parity_report(
         ParityInputs(
