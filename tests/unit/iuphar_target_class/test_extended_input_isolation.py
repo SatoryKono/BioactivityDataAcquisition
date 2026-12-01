@@ -83,15 +83,15 @@ def test_bad_channel_payload_is_isolated_from_other_rows(bad: str) -> None:
 
 
 @pytest.mark.parametrize("include_target_id", [False, True])
-def test_required_channel_groups_fail_closed_without_affecting_next_row(
+def test_required_channel_groups_disagree_without_affecting_next_row(
     include_target_id: bool,
 ) -> None:
     channel = declared_channel_projection(
         channel="gene_name",
         raw_field_value="alpha&#124;beta",
         source_field="gene_name",
-        source_record=None,
-        source_hash=None,
+        source_record="1",
+        source_hash="hash",
         taxon="9606",
     )
     channels = (
@@ -118,10 +118,197 @@ def test_required_channel_groups_fail_closed_without_affecting_next_row(
         provenance=PROVENANCE,
         run_id="fixture",
     )
-    assert batch.rows[0].result.input_validation_status == "invalid_input"
+    assert batch.rows[0].result.input_validation_status == "valid"
     assert batch.rows[0].result.matched_target_id is None
     assert batch.rows[0].result.effective_class is None
     assert batch.rows[1].result.matched_target_id == "1"
+
+
+def test_required_groups_intersect_and_deduplicate_origin() -> None:
+    channel = declared_channel_projection(
+        channel="gene_name",
+        raw_field_value="alpha&#124;beta|missing",
+        source_field="gene_name",
+        source_record="1",
+        source_hash="hash",
+        taxon="9606",
+    )
+    channels = (
+        replace(channel, origin_group="one", multiplicity_role="required_group"),
+        replace(channel, origin_group="one", multiplicity_role="required_group"),
+        replace(channel, origin_group="two", multiplicity_role="required_group"),
+    )
+    row = RawTargetRow(
+        "row",
+        {"organism": "9606", "identity_channels": channels_to_json(channels)},
+        "protein",
+    )
+    result = classify_batch(
+        (row,), snapshot=_snapshot(), provenance=PROVENANCE, run_id="fixture"
+    ).rows[0]
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+
+
+@pytest.mark.parametrize(
+    "failure", ["blocked", "forged", "omitted", "mismatched_taxon"]
+)
+def test_required_group_never_uses_invalid_or_blocked_value(failure: str) -> None:
+    channel = declared_channel_projection(
+        channel="gene_name",
+        raw_field_value="alpha&#124;beta",
+        source_field="gene_name",
+        source_record="1",
+        source_hash="hash",
+        taxon="9606",
+    )
+    changes = {
+        "blocked": {"status": "blocked"},
+        "forged": {"raw_tokens": ("different",)},
+        "omitted": {"raw_tokens": ("alpha&#124;beta", "different")},
+        "mismatched_taxon": {"taxon": "10090"},
+    }
+    channel = replace(channel, multiplicity_role="required_group", **changes[failure])
+    row = RawTargetRow(
+        "row",
+        {
+            "organism": "9606",
+            "target_id": "1",
+            "identity_channels": channels_to_json((channel,)),
+        },
+        "protein",
+    )
+    result = classify_batch(
+        (row,), snapshot=_snapshot(), provenance=PROVENANCE, run_id="fixture"
+    ).rows[0]
+    assert result.result.match_status == "source_unavailable"
+    assert result.result.matched_target_id is None
+
+
+def test_unattributed_direct_ensembl_cannot_be_ignored() -> None:
+    from iuphar_target_class.matching import MatchQuery, resolve_match
+
+    source = Provenance("provider", "record", "hash", "review")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
+    ensembl = "ENSG00000141510"
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "a", source),
+            IdentityEdge("2", ensembl_scope, ensembl, source),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(gene_scope, True, source), Coverage(ensembl_scope, True, source)),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("a",)),
+        CatalogTarget("2", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)),
+    )
+    channel = replace(
+        declared_channel_projection(
+            channel="gene_name",
+            raw_field_value="a",
+            source_field="gene_name",
+            source_record="1",
+            source_hash="hash",
+            taxon="9606",
+        ),
+        multiplicity_role="required_group",
+    )
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        (),
+        extended_policy=True,
+        gene_names=("a",),
+        ensembl_gene_ids=(ensembl,),
+        identity_channels=(channel,),
+        reference_results=(
+            ("gene_name", "a", reference.search(gene_scope, "a")),
+            (
+                "ensembl_gene",
+                ensembl,
+                reference.search(ensembl_scope, ensembl, stable_id=True),
+            ),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
+
+
+@pytest.mark.parametrize("anchor", [None, "1"])
+@pytest.mark.parametrize("complete", [True, False])
+def test_required_origins_intersect_reference_sets(
+    anchor: str | None, complete: bool
+) -> None:
+    scope = Scope("gene", "gene_name", "9606", "target")
+    provenance = Provenance("provider", "record", "hash", "reviewed")
+    reference = ReferenceCatalog(
+        tuple(
+            IdentityEdge(target, scope, value, provenance)
+            for target, value in (("1", "a"), ("2", "b"), ("2", "c"), ("3", "d"))
+        ),
+        (),
+        (),
+        (),
+        (Coverage(scope, complete, provenance),),
+        (),
+        Limits(10, 10),
+    )
+    catalog = tuple(
+        CatalogTarget(target, (), None, None, "9606", (), (), gene_names=names)
+        for target, names in (("1", ("a",)), ("2", ("b", "c")), ("3", ("d",)))
+    )
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    channels = tuple(
+        replace(
+            declared_channel_projection(
+                channel="gene_name",
+                raw_field_value=values,
+                source_field="gene_name",
+                source_record="1",
+                source_hash="hash",
+                taxon="9606",
+            ),
+            origin_group=origin,
+            multiplicity_role="required_group",
+        )
+        for origin, values in (("first", "a|b"), ("second", "c|d"))
+    )
+    fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    if anchor:
+        fields["target_id"] = anchor
+    row = classify_batch(
+        (RawTargetRow("row", fields, "protein"),),
+        snapshot=replace(snapshot, reference_catalog=reference),
+        provenance=PROVENANCE,
+        run_id="fixture",
+    ).rows[0]
+    if not complete:
+        assert row.result.match_status == "source_unavailable"
+    elif anchor:
+        assert row.result.match_status == "identity_conflict"
+    else:
+        assert row.result.match_status == "matched"
+        assert row.result.matched_target_id == "2"
 
 
 def test_gene_name_html_pipe_remains_one_search_token() -> None:

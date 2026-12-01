@@ -14,9 +14,11 @@ from bioetl.infrastructure.config.target_classification_profile import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     target_classification_fields_for_version,
 )
+from iuphar_target_class.bioetl_input import InputContractVersion
 from iuphar_target_class.bioetl_input import plain_target_value as _plain
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
+from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
 from iuphar_target_class.stage0.io import canonical_json_bytes
@@ -108,7 +110,14 @@ def _adapt_inputs(
                 include_extended=include_extended,
             )
         else:
-            fields = _raw_fields(row.business_data, taxon)
+            contract: InputContractVersion = (
+                "chembl_target_kernel_extended_v1"
+                if profile.matching_policy_version == EXTENDED_POLICY_VERSION
+                else "chembl_target_kernel_v1"
+            )
+            fields = _raw_fields(
+                row.business_data, taxon, input_contract_version=contract
+            )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results
 

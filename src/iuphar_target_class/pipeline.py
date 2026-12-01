@@ -51,7 +51,7 @@ from .identifier_roles import (
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
-from .identity_channels import synonym_allowed_for_ec_state
+from .identity_channels import channels_from_json, synonym_allowed_for_ec_state
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
@@ -904,6 +904,9 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
+        identity_channels=(
+            channels_from_json(row.identity_channels_json) if extended else ()
+        ),
     )
     if extended:
         query = replace(
