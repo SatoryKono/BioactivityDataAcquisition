@@ -178,7 +178,7 @@ class _VerifiedImports(MetaPathFinder, Loader):
         self.files = files
 
     def find_spec(
-        self, fullname: str, path: object = None, target: ModuleType | None = None
+        self, fullname: str, _path: object = None, _target: ModuleType | None = None
     ) -> ModuleSpec | None:
         if fullname.split(".", 1)[0] != _PACKAGE_NAME:
             return None
