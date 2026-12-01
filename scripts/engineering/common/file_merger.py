@@ -6,8 +6,11 @@ and combines their contents into a single output file with metadata headers.
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+_TOOLKIT_PILOT = os.environ.get("BIOETL_RF002_TOOLKIT") == "1"
 
 DEFAULT_EXCLUDE_DIRS = (
     "__pycache__,.git,.venv,node_modules,.ai,data,.worktrees,"
@@ -243,6 +246,22 @@ def merge_files(
     Returns:
         Tuple of (files_processed, total_bytes, extension_counts).
     """
+    if _TOOLKIT_PILOT:
+        from research_devkit.file_merger import merge_files as toolkit_merge
+        from research_devkit import ProjectContext
+        from scripts.engineering.common.repo_paths import REPO_ROOT, resolve_output_path
+
+        destination = resolve_output_path(output_file, root=REPO_ROOT)
+        source = input_dir.resolve()
+        context = ProjectContext(source, write_roots=(destination.parent,))
+        return toolkit_merge(
+            [p.absolute() for p in files],
+            destination,
+            source,
+            encoding,
+            context=context,
+        )
+
     files_processed = 0
     total_bytes = 0
     extension_counts: dict[str, int] = {}
@@ -830,6 +849,17 @@ def main() -> int:
 
     print(f"\nSuccessfully wrote to: {args.output}")
     return 0
+
+
+if _TOOLKIT_PILOT:
+    from research_devkit.file_merger import (
+        collect_files as collect_files,
+        sort_files as sort_files,
+        generate_tree_structure as generate_tree_structure,
+        should_exclude_dir as should_exclude_dir,
+        format_bytes as format_bytes,
+        print_statistics as print_statistics,
+    )
 
 
 if __name__ == "__main__":
