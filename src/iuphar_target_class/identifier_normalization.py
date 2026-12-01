@@ -1,0 +1,120 @@
+"""Pure token parsers shared by input and reference catalog projections.
+
+These functions establish syntax, not biological validity or source authority.
+Callers must supply the namespace and preserve their own scope and provenance.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import unicodedata
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class ParsedIdentifier:
+    """One token, including invalid tokens that must remain diagnosable."""
+
+    raw_token: str
+    namespace: str
+    value: str | None
+    version: str | None = None
+    isoform_suffix: str | None = None
+
+    @property
+    def valid(self) -> bool:
+        return self.value is not None
+
+
+def normalize_text(value: str) -> str:
+    """Canonicalize Unicode, HTML entities, case and whitespace, retaining signs."""
+    # Repeated unescaping makes already-escaped HTML idempotent.
+    while True:
+        decoded = html.unescape(value)
+        if decoded == value:
+            break
+        value = decoded
+    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def split_tokens(value: str) -> tuple[str, ...]:
+    """Split literal unescaped pipes; keep escaping in the original token.
+
+    Backslash escapes the following character. HTML entities are deliberately
+    decoded only after tokenization, so encoded pipes cannot invent tokens.
+    """
+    tokens: list[str] = []
+    start = 0
+    escaped = False
+    for index, char in enumerate(value):
+        if escaped:
+            escaped = False
+        elif char == "\\":
+            escaped = True
+        elif char == "|":
+            tokens.append(value[start:index])
+            start = index + 1
+    tokens.append(value[start:])
+    return tuple(tokens)
+
+
+def parse_ensembl_gene(raw_token: str) -> ParsedIdentifier:
+    """Parse an Ensembl gene token; retain version separately from lookup key."""
+    match = re.fullmatch(
+        r"(ENS[A-Z]*G[0-9]{11})(?:\.([1-9][0-9]*))?",
+        raw_token.strip(),
+        re.IGNORECASE | re.ASCII,
+    )
+    return ParsedIdentifier(
+        raw_token,
+        "ensembl_gene_id",
+        match[1].upper() if match else None,
+        version=match[2] if match else None,
+    )
+
+
+def parse_entrez_gene(raw_token: str) -> ParsedIdentifier:
+    """Parse a positive ASCII GeneID, optionally explicitly prefixed GeneID:."""
+    match = re.fullmatch(
+        r"(?:GeneID:\s*)?([1-9][0-9]*)", raw_token.strip(), re.IGNORECASE | re.ASCII
+    )
+    return ParsedIdentifier(raw_token, "entrez_gene_id", match[1] if match else None)
+
+
+def parse_uniprot_isoform(raw_token: str) -> ParsedIdentifier:
+    """Parse a UniProt accession and retain its optional isoform suffix."""
+    match = re.fullmatch(
+        r"([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(-[1-9][0-9]*)?",
+        raw_token.strip(),
+        re.IGNORECASE | re.ASCII,
+    )
+    return ParsedIdentifier(
+        raw_token,
+        "uniprot",
+        match[1].upper() if match else None,
+        isoform_suffix=match[2] if match else None,
+    )
+
+
+def parse_approved_symbol(raw_token: str) -> ParsedIdentifier:
+    """Parse symbol syntax only; approval and human scope require source evidence."""
+    token = unicodedata.normalize("NFKC", html.unescape(raw_token)).strip().upper()
+    match = re.fullmatch(r"[A-Z][A-Z0-9]*(?:[._-][A-Z0-9]+)*", token, re.ASCII)
+    # Stable Ensembl IDs are not symbols, even when their syntax overlaps.
+    if parse_ensembl_gene(token).valid or re.fullmatch(
+        r"ENS[A-Z]*[GTP][0-9]+(?:\.[0-9]+)?", token
+    ):
+        match = None
+    return ParsedIdentifier(raw_token, "approved_symbol", token if match else None)
+
+
+__all__ = [
+    "ParsedIdentifier",
+    "normalize_text",
+    "parse_approved_symbol",
+    "parse_ensembl_gene",
+    "parse_entrez_gene",
+    "parse_uniprot_isoform",
+    "split_tokens",
+]
