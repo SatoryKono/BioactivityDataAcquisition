@@ -10,7 +10,7 @@ paths and host config). Tracked sources for operators live here.
 | Path | Purpose |
 | --- | --- |
 | `skills/*/SKILL.md` | Project skill sources (install to Grok skill dirs) |
-| `agents/*.md` | Tracked Grok child agents (`mcpInheritance.named`, no `github`) |
+| `agents/*.md` | Tracked Grok child agents with explicit MCP inheritance and no `github` access |
 | `personas/*.toml` | Overlay personas (no tools/MCP; enable via `/personas`) |
 | `scripts/ai/grok/workflows/*.rhai` | Tracked RHAI workflows; `install_skills.ps1` copies to `.grok/workflows/` |
 | `../agents/guides/grok-operator-runbook.md` | Operator SOP |
@@ -50,7 +50,7 @@ Children must not inherit MCP `github`.
 | parent / `general-purpose` | GitHub write, closeout, `gh`, merge/push; hash-only / date-stamp / remote-main rebind in the **existing** worktree | long product patches in the orchestrator context |
 | `py-config-bot` | `configs/**` contracts | product `src/` patches |
 | `implementer` | bounded **product/docs** write in a worktree of a **new** branch; parent merges. Reuse the same-branch worktree; do not add a second copy | `gh` / `git push` / GitHub MCP; hash-only SHA rebind; date-stamp-only dataflow |
-| `obs-dashboard` | dashboard JSON / PromQL with grafana+prometheus MCP | daily parent session; starting monitoring compose unless asked |
+| `obs-dashboard` | dashboard JSON and PromQL against existing HTTP services | daily parent session or starting monitoring Compose without an operator request |
 | `py-debug-bot` / `explore` | RCA | patches (use `rca-handoff` overlay, then parent or `implementer`) |
 
 Personas are overlays, not `spawn_subagent` types. After install, pick in

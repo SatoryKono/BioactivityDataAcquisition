@@ -20,7 +20,6 @@ Server ports, wrappers, state models and launch modes:
 | 8813–8816 | adr-analysis, deja, context7, ast-grep |
 | 8817–8818 | Docker gateway, pinned `mcp-mermaid@0.4.1` |
 | 8820–8821 | github, fetch. Grok daily must use URL `http://127.0.0.1:8820/mcp`, not a second stdio github. Check: `Test-NetConnection 127.0.0.1 -Port 8820`. XOR: URL **or** stdio, never both (#10299). |
-| 8822–8823 | prometheus, grafana |
 | 8824–8825 | neo4j-cypher, neo4j-memory (optional) |
 | 8826–8827 | memory, filesystem |
 | 8828–8831 | code-analyzer, mcp-code-interpreter, mutmut, github-actions |
@@ -29,8 +28,8 @@ Server ports, wrappers, state models and launch modes:
 
 The daily local contract is `stable/shared`: ten selected client entries,
 nine required localhost endpoints, and remote/auth-managed `ref`. Tracked
-portable manifests and the tracked Devin projection remain the full 21-server
-inventory.
+portable manifests and the tracked Devin projection retain the full sanctioned
+inventory. Use the existing Grafana and Prometheus HTTP APIs for observability.
 
 ```bash
 # 1) Materialize and persist the daily local projection. This does not edit .env.

@@ -38,12 +38,6 @@
     "mcp-code-interpreter": {
       "url": "http://127.0.0.1:8829/mcp"
     },
-    "prometheus": {
-      "url": "http://127.0.0.1:8822/mcp"
-    },
-    "grafana": {
-      "url": "http://127.0.0.1:8823/mcp"
-    },
     "brave-search": {
       "command": "bash",
       "args": [

@@ -1,14 +1,11 @@
 ---
 name: obs-dashboard
 description: >
-  Grok-only dashboard/PromQL child. Named-inherits grafana and prometheus MCP.
-  No GitHub MCP and no gh. Does not belong on the daily parent.
+  Grok-only dashboard and PromQL child using existing HTTP services.
+  No inherited MCP. No GitHub access. Use for dedicated observability work.
 prompt_mode: full
 agents_md: true
-mcpInheritance:
-  named:
-    - grafana
-    - prometheus
+mcpInheritance: none
 ---
 
 *Status: internal | Not runtime SSOT | Grok-only (#10319)*
@@ -21,7 +18,7 @@ related `tests/integration/**dashboard**` files named by the parent. Do not
 expand into unrelated product code.
 
 Load only these skills: `observability-dashboard`, `observability-prometheus`.
-Allowed MCP: `grafana`, `prometheus`.
+Use the existing Grafana and Prometheus HTTP APIs for live reads.
 Forbidden MCP includes `github`. Do not call undeclared MCP.
 Do not run `gh`, `hub`, or `api.github.com`. Local `git` status/diff/log is
 allowed; `git push` is not. GitHub read arrives only from the parent spawn prompt.
@@ -29,6 +26,6 @@ allowed; `git push` is not. GitHub read arrives only from the parent spawn promp
 ADR-010: do **not** start `docker-compose.monitoring.yml` unless the operator
 explicitly asked for dashboard/render work. Default runtime stays local-only.
 
-If grafana/prometheus MCP servers are down or handshake FAIL, continue from
-tracked JSON/tests and report `DEGRADED_MCP`. Do not pretend live Grafana
-answered. Never increase a technical-debt budget. Leave `.env` unchanged.
+If an existing HTTP API is unavailable, use the tracked dashboard JSON,
+rules and tests. Report the live checks that could not be verified. Never
+increase a technical-debt budget. Leave `.env` unchanged.

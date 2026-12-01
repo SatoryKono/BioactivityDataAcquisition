@@ -51,21 +51,31 @@ On Linux or WSL, `start-shared.sh --dry-run` lists the daily selection without
 creating caches or starting processes. Combine it with `--all` or server names
 to preview a different selection.
 
-### Thrash proof
+### Verify retirement of the monitoring MCP routes
 
-```bash
-# Expect 1 each for thrash docker images while 2+ clients are live
-docker ps --format '{{.Image}}' | grep -E 'grafana|brave-search|prometheus' | sort | uniq -c
+Grafana and Prometheus queries use the existing services directly. Verify the
+retirement across the effective routes of each affected client. The project
+launchers must reject an explicit request for the retired names in dry-run
+mode. Confirm that expected retained routes still resolve.
 
-# Parent of docker run must be mcp-proxy, not codex/devin
-pgrep -af 'docker run.*(grafana|brave-search|prometheus)' 
+Before reloading the affected clients, record the Docker context and the
+container IDs, image IDs, mounts and start times for the existing BioETL
+services. Begin a bounded live Docker `create` event capture in that same
+context. Continue through client reload and the next scheduled watchdog run
+if one is configured. Filter the capture by the exact retired image references
+`mcp/grafana` and `ghcr.io/pab1it0/prometheus-mcp-server`, including tag or
+digest suffixes. Inspect remaining matches against the recorded container IDs
+and images. Short-lived containers can be absent from a later `docker ps -a`
+snapshot. Require zero newly created containers for those two images and the
+same IDs for the existing BioETL, Grafana and Prometheus services. Run a
+bounded HTTP query against each existing observability endpoint.
 
-codex mcp list --json | python3 -c "import json,sys; d=json.load(sys.stdin);
-for n in ('grafana','brave-search','prometheus','fetch','github'):
- e=next((x for x in d if x.get('name')==n),None); print(n, (e or {}).get('transport',{}).get('type'), (e or {}).get('transport',{}).get('url'))"
-
-devin mcp list 2>/dev/null | grep -E 'grafana|brave|prometheus|context7|URL:|Command:' | head -40
-```
+On Windows and WSL, verify the process identity and start time before acting
+on a stale PID or listener. Stop only a confirmed old launcher or client.
+The scoped cutover keeps other shared MCP processes running. Run cleanup only
+on separately verified orphan IDs after the affected sources have stopped
+creating containers. The cutover evidence applies to the monitored launch
+routes in the selected Docker context.
 
 ## Fallback (single heavy client, stdio)
 
@@ -294,8 +304,14 @@ accepting the cutover.
 ## Toolkit / gateway
 
 - Do **not** enable Docker Desktop MCP Toolkit full catalog / `MCP_DOCKER --profile default`.
-- Disable Toolkit servers: `jetbrains`, `node-code-sandbox`.
-- `container_name` in Compose is **not** a substitute for shared HTTP.
+- Disable Toolkit servers `jetbrains` and `node-code-sandbox`.
+- The Grok projector disables saved `grafana` and `prometheus` routes even
+  when applying a profile without the optional Docker gateway switch.
+- Host-wide enforcement requires separately qualified Docker API access
+  controls for each reachable Windows and WSL endpoint and any active Toolkit
+  client. Compose container names and MCP registration settings control the
+  project workflow. They provide no authorization decision for independent
+  Docker API calls.
 
 ## Thrash recovery
 

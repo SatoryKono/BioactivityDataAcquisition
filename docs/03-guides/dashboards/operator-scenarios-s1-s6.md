@@ -1,27 +1,32 @@
-# Operator scenarios: seven dashboards and Q1–Q3 (#10167)
+# Operator scenarios: five-portfolio map and 21 tasks (#10167 / T-06 · F-04)
 
 ## Current protocol
 
 The primary role is the operator investigating pipeline execution and evidence.
-The task owner explicitly approved the following seven page goals and Astra's
-diagnostic operator role on 2026-09-08: “Подтверждаю эти семь целей”. Record that
-approval in each measurement bundle. Astra performs `AI_AGENT` scenario checks;
-human usability is `NOT_MEASURED`. The approved role does not execute replay.
+The task owner approved the original page goals and Astra's diagnostic operator
+role on 2026-09-08. On 2026-12-01 (Asia/Baghdad) the owner approved the T-06/F-04
+remapping map as-is: retired `bioetl-runtime` / `bioetl-provider-health-v2` tasks
+move onto Incident / Overview with new stable `task_id` values, and every
+`target_panels` entry resolves to a shipped panel on the same UID or is marked
+`not_applicable` with a same-task replacement panel id. Astra performs
+`AI_AGENT` scenario checks; human usability is `NOT_MEASURED`. The approved role
+does not execute replay.
 
-| Dashboard / UID | Page goal | Q1: state/object | Q2: basis/reason | Q3: first safe action |
+| Dashboard / UID | Page goal | Q1: state/object | Q2: basis/reason | Q3 / navigation |
 | --- | --- | --- | --- | --- |
-| Trust / `bioetl-control-plane-v1` | Decide what evidence is needed before replay/resume | State trust and replay scope | Identify missing identity/integrity evidence | Open the relevant evidence check; do not authorize replay from processing success |
-| Overview / `bioetl-overview-v2` | Triage current fleet state and selected-run summary | Separate current state from selected UUID | Identify the affected domain and visible basis | Follow First Action to the matching diagnostics |
-| Pipeline Diagnostics / `bioetl-runtime` | Investigate execution blockers | Separate SCRAPING from execution health | Identify blocker reason or missing telemetry | Open blocker details or the relevant runbook |
-| Provider Health / `bioetl-provider-health-v2` | Identify provider impact and cause | Name provider and fleet severity | Read status reason and scope | Open provider diagnostics with allowed context |
-| Data Quality / `bioetl-dq-v2` | Separate current quality from range impact | State current DQ status | Explain range rejects/threshold evidence | Open supported DQ diagnostics or CLI runbook |
-| Incident / `bioetl-incident-v1` | Rank evidence-backed diagnostic hypotheses | Name incident impact and scope | Explain suspect rank, basis and confidence | Follow the suspect domain action and return |
-| Run Explorer / `bioetl-run-explorer-v1` | Find a run and inspect exact-run evidence | Identify run/pipeline/workflow | Explain selected-run accounting and trust limitations | Open a real report artifact and return to the same run |
+| Trust / `bioetl-control-plane-v1` | Decide what evidence is needed before replay/resume | Exact replay readiness / selected-run trust | Ready evidence basis (ledger N/A → readiness) | Open evidence checks under Manifest/Resume rows |
+| Overview / `bioetl-overview-v2` | Triage fleet, selected-run, provider, and stage evidence | Selected-run status; provider evidence; stages | Run domains; fleet alerts | Nav bus + provider evidence; return context |
+| Data Quality / `bioetl-dq-v2` | Separate current quality from range impact | Selected-run DQ status / domains | Domains under saved-run evidence (reasons N/A) | Run context / identity / processed records |
+| Incident / `bioetl-incident-v1` | Rank suspects and inspect pipeline fleet evidence | Scope status; pipeline status/coverage | Ranked suspects + alert evidence; runtime blockers | Impact/confidence + pipeline handoffs; return |
+| Run Explorer / `bioetl-run-explorer-v1` | Find a run and open exact-run evidence | Recent runs catalog | _(stages remapped to Overview `stages-Q2`)_ | Artifact/identity via catalog + nav return |
 
-For each row execute all three questions: **21 mandatory tasks**. Q3 includes the
-actual destination and return, not just naming a link. Preserve allowed variables,
-fixed UTC range and explicit timezone. The ordered `0..6` navigation bus omits
-the current page. Static reachability is not measured diagnostic click depth.
+Machine-readable bindings stay in
+[operator-task-protocol.json](contracts/operator-task-protocol.json)
+(`task_count: 21`). Navigation scenarios use explicit `navigation_scenario: true`
+(not the historical `:Q3` suffix alone). For collapsed rows `8808` / `8809` /
+`2020` / `9430` / `9431` / `9450`, expand the listed `expand_row_ids` before
+scoring nested panels. Preserve allowed variables, fixed UTC range and explicit
+timezone. Static reachability is not measured diagnostic click depth.
 
 The recorder follows [usability-baseline-protocol.md](usability-baseline-protocol.md).
 Machine-readable task IDs, roles and initial-state requirements are in

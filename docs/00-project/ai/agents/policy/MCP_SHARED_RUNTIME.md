@@ -34,7 +34,7 @@ Already multi-client without local plane: remote HTTP `deepwiki`, `ref`.
 | stdio | No | Default portable + single-client fallback |
 | Remote SaaS HTTP | Yes | `deepwiki`, `ref` only (allowlist) |
 
-## Server transport matrix (21-server inventory)
+## Server transport matrix
 
 Classes:
 
@@ -55,8 +55,6 @@ Classes:
 | context7 | T2 | wrapper | **daily** port 8815 |
 | ast-grep | T2 | wrapper | **daily** port 8816 |
 | mcp-code-interpreter | T2 | uvx stdio | shared port 8829 |
-| prometheus | T2 | docker/wrapper | **optional** port 8822 |
-| grafana | T2 | docker/wrapper | **optional** port 8823 |
 | brave-search | T2 | docker run stdio | **optional** port 8811 |
 | neo4j-cypher | T2 | wrapper | **catalog** port 8824 (needs healthy neo4j auth) |
 | neo4j-memory | T2 | wrapper | **catalog** port 8825 (needs healthy neo4j auth) |
@@ -91,7 +89,6 @@ Bridge pin: **`mcp-proxy@6.5.4`** (stdio → Streamable HTTP `/mcp`).
 | brave-search | `8811` | optional |
 | Windows-native streaming (`docker` gateway, pinned `mermaid`) | `8817`–`8818` | optional |
 | GitHub/fetch | `8820`–`8821` | yes |
-| monitoring | `8822`–`8823` | optional |
 | Neo4j | `8824`–`8825` | optional; included by `--all` |
 | stateful memory/filesystem | `8826`–`8827` | yes |
 | analyzer | `8828` | yes |
@@ -99,7 +96,9 @@ Bridge pin: **`mcp-proxy@6.5.4`** (stdio → Streamable HTTP `/mcp`).
 
 Exact names, ports, launch modes and readiness timeouts are owned by
 `shared-servers.json`; `setup_mcp.py` loads that catalog rather than maintaining
-a second endpoint map.
+a second endpoint map. This catalog excludes Grafana and Prometheus MCP.
+Use the existing Grafana and Prometheus HTTP APIs for dashboard and metric
+queries. The shared launcher creates no monitoring MCP children.
 
 ## Stateful servers
 
@@ -118,7 +117,7 @@ python3 scripts/ai/codex/setup_mcp.py \
 
 | Surface | Behavior |
 | --- | --- |
-| Tracked `.mcp.json` / `scripts/ai/.mcp.json` / `.zed` | Always **full portable stdio** (+ remote HTTP T4) |
+| Tracked `.mcp.json` / `scripts/ai/.mcp.json` and local `.zed/mcp.json` | Always **full portable stdio** (+ remote HTTP T4) |
 | Tracked `.devin/mcp_config.json` | Always full sanctioned shared-HTTP inventory with Devin header syntax |
 | Local `.cursor` / `.vscode` / `.qodo` / workspace Codex / optional Gemini | Persisted profile + **transport-mode** |
 | `--transport-mode stdio` | Explicit single-client fallback; wrappers only |
