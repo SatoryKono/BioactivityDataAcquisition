@@ -36,9 +36,9 @@ class LoadedIupharCandidate:
         This projection is not an admitted profile and does not confer acceptance.
         The base snapshot and its legacy indexes remain unchanged.
         """
-        snapshot: IndexedSnapshot = replace(
-            self.base.snapshot, reference_catalog=self.reference_catalog
-        )
+        snapshot = replace(self.base.snapshot, reference_catalog=self.reference_catalog)
+        if not isinstance(snapshot, IndexedSnapshot):
+            raise TypeError("candidate snapshot has an unsupported type")
         return snapshot
 
 

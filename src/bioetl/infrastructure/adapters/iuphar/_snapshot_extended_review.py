@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal
 
 from iuphar_target_class.reference_annotations import FamilyDefinition
 from iuphar_target_class.reference_catalog import (
@@ -20,7 +19,8 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 
-from ._manifest import header, object_document, require_sha256, sha256, text
+from ._manifest import header, object_document, require_sha256, text
+from ._snapshot_review_validation import _decision, _pinned_sources
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,38 +86,6 @@ def _provenance(value: object, hashes: Mapping[str, str]) -> Provenance:
         digest,
         text(row, "decision_ref"),
     )
-
-
-def _decision(
-    row: Mapping[str, object],
-) -> Literal["accepted", "rejected_with_proof", "unresolved"]:
-    decision = row["decision"]
-    if decision == "accepted":
-        return "accepted"
-    if decision == "rejected_with_proof":
-        return "rejected_with_proof"
-    if decision == "unresolved":
-        return "unresolved"
-    raise ValueError("invalid admission decision")
-
-
-def _pinned_sources(
-    doc: dict[str, object], sources: Mapping[str, bytes]
-) -> dict[str, str]:
-    pins = doc["source_sha256"]
-    if (
-        not isinstance(pins, dict)
-        or not pins
-        or any(not isinstance(k, str) or not k.strip() for k in pins)
-    ):
-        raise ValueError("extended reviewed inputs require named source digests")
-    hashes = {name: require_sha256(digest) for name, digest in pins.items()}
-    if set(sources) != set(hashes) or any(
-        not isinstance(sources[name], bytes) or sha256(sources[name]) != digest
-        for name, digest in hashes.items()
-    ):
-        raise ValueError("extended reviewed source digest mismatch")
-    return hashes
 
 
 def _limits(doc: dict[str, object]) -> Limits:
