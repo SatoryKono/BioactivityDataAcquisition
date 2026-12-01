@@ -29,7 +29,7 @@ governance:
     rationale: Stabilizing architecture metrics through baseline ratcheting.
   coarse_budgets:
     expired_review_by_count:
-      current_count: 172
+      current_count: 171
       max_count: 172
       owner: '@bioetl-platform'
       linked_rf: CF-075
@@ -646,9 +646,9 @@ supporting_scripts_governance:
   inventory_source: configs/quality/scripts_inventory_manifest.json
   metrics:
     expired_review_by_count:
-      current_count: 172
+      current_count: 171
       max_count: 172
-      measured_on: '2026-10-21'
+      measured_on: '2026-12-01'
       owner: '@bioetl-platform'
       linked_issue: '#12078'
       ratchet_policy: Shrink only across all decisions; no mass review_by extension. Enforce after zero

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-01T12:00:06.426967+00:00",
+  "generated_at": "2026-12-01T12:05:01.738391+00:00",
   "summary": {
     "total_scripts": 785,
     "status_counts": {
@@ -11502,8 +11502,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "temporary_diagnostic",
-      "review_by": "2026-12-01",
-      "next_step": "Retain only to reproduce the Stage 0 evidence reports. Remove the collector after Stage 0 evidence is accepted and archived."
+      "review_by": "2026-12-15",
+      "next_step": "Keep only to reproduce and archive the Stage 0 closure report. The local tests verified exact LF bytes, SHA-256, size and rejection of incomplete evidence; remote cache acceptance remains open."
     },
     {
       "path": "scripts/engineering/ci/evaluate_mypy.py",
@@ -11527,8 +11527,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "temporary_diagnostic",
-      "review_by": "2026-12-01",
-      "next_step": "Retain only to reproduce the Stage 0 cold/warm mypy experiment. Remove the evaluator after Stage 0 evidence is accepted and archived."
+      "review_by": "2026-12-15",
+      "next_step": "Keep only for the Stage 0 evidence pair documented in the closure report. A substituted cold/warm execution verified the isolated cache lifecycle and common diagnostics digest; remote restore was not measured."
     },
     {
       "path": "scripts/engineering/ci/generated_artifact_checks.py",
@@ -11845,8 +11845,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the fail-closed classifier and aggregator implementation behind the canonical `python -m scripts.engineering.ci pr-gate` router command; keep direct CI and contributor usage routed through that public command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the classify and aggregate helper used by pr-required.yml. The focused tests verified rename classification and rejection of absent evidence, mixed heads and an empty diff."
     },
     {
       "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -11949,8 +11949,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the local Ruff, mypy, and affected-test implementation behind the canonical `python -m scripts.engineering.ci presubmit` router command. Keep it supporting so active_script_count_max does not grow; promote only after an active slot is freed."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the documented presubmit route. Focused tests verified lint/type/test ordering and failure on a timeout, unsafe ref or empty affected-test selection."
     },
     {
       "path": "scripts/engineering/ci/publish_docker_image.sh",
@@ -12158,8 +12158,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the pytest receipt plugin imported by run_pytest_resilient.py. It is not a CLI entrypoint; keep it supporting and route receipt capture through that runner."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the receipt plugin loaded by run_pytest_resilient.py. Ten local nested-pytest tests covered partial execution, head binding, failure propagation and immutable receipts."
     },
     {
       "path": "scripts/engineering/ci/quality_integral_gate.py",
