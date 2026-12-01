@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bec67814fbd33e9fb112f4e814623573a178a459",
-  "source_ref": "bec67814fbd33e9fb112f4e814623573a178a459",
+  "catalog_ref": "d084c061116d839352081e6e593acda4c24a4a49",
+  "source_ref": "a6e4941764a9e8bb3dc362e630ba09f5854c476a",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13609: fail-closed live promotion for V33/unknown explicitly specified contracts until a qualified dispatcher exists; legacy plans without table_contract keep prior V31 behavior. Pure guard logic; no new external resource acquisition. Requalified after #13606 main merge."
   },
