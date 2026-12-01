@@ -990,6 +990,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             IUPHAR_PIPELINE_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+            "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
+            "tests/unit/iuphar_target_class/test_pipeline_canonical_csv.py",
+            "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         ),
     ),
     "src/iuphar_target_class/reference_annotations.py": (
