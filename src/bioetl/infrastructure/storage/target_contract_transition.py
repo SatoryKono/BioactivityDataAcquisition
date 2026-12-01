@@ -33,8 +33,11 @@ def assert_live_promotion_allowed(plan: Mapping[str, object]) -> None:
     Plans without ``table_contract`` keep the existing V31 promotion path.
     Biological acceptance is never inferred from a class-match count.
     """
-    if plan.get("table_contract") != "3.2.0":
+    contract = plan.get("table_contract", "3.1.0")
+    if contract in ("3.0.0", "3.1.0"):
         return
+    if contract != "3.2.0":
+        raise ValueError(f"live target promotion is refused for contract {contract!r}")
     required = (
         "rehearsal_rollback_passed",
         "fk_closure",
