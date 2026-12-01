@@ -27,6 +27,11 @@ def test_exact_reconstruction_and_provenance():
     assert artifact == builder.build(raw)
     assert artifact["status"] == "DRAFT_UNREVIEWED"
     assert artifact["labels"]
+    assert {
+        row["species"]
+        for row in artifact["labels"]
+        if row["method_candidate"] == "gene_symbol"
+    } == set(builder.SPECIES)
     lines = raw.splitlines(keepends=True)
     for row in artifact["labels"]:
         assert (
@@ -60,6 +65,7 @@ def test_no_cross_species_fields_or_duplicate_channel_inputs():
         assert row["taxon_id"] == taxon
         assert row["input_field"] in {
             gene + " id",
+            gene + " symbol",
             prefix + " Ensembl Gene",
             prefix + " Entrez Gene",
             prefix + " SwissProt",
