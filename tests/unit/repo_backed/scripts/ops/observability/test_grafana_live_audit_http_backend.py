@@ -228,13 +228,53 @@ def test_replay_audit_uses_projected_frames_instead_of_donor_rows() -> None:
     )
     incomplete = {
         **available,
-        "replay_readiness": [{"verdict": "INSUFFICIENT"}],
+        "replay_readiness": [
+            {
+                "verdict": "INSUFFICIENT",
+                "run_id": "00000000-0000-4000-8000-000000000942",
+            }
+        ],
     }
     for spec in specs.values():
         assert audit_subject._classify_http_panel_payload(spec, incomplete)[:2] == (
-            "error",
-            "no_data",
+            "ok",
+            "replay_not_ready",
         )
+    malformed = {
+        **incomplete,
+        "replay_checks": [{"unexpected": "no code or result"}],
+    }
+    assert audit_subject._classify_http_panel_payload(specs[9422], malformed)[:2] == (
+        "ok",
+        "replay_not_ready",
+    )
+    assert audit_subject._classify_http_panel_payload(specs[9423], malformed)[:2] == (
+        "error",
+        "invalid_shape",
+    )
+    non_list_checks = {**incomplete, "replay_checks": {"unexpected": "object"}}
+    assert audit_subject._classify_http_panel_payload(specs[9423], non_list_checks)[
+        :2
+    ] == (
+        "error",
+        "invalid_shape",
+    )
+    assert audit_subject._classify_http_panel_payload(specs[9422], non_list_checks)[
+        :2
+    ] == (
+        "ok",
+        "replay_not_ready",
+    )
+    bad_verdict = {
+        "replay_readiness": [
+            {"verdict": [], "run_id": "00000000-0000-4000-8000-000000000942"}
+        ],
+        "replay_checks": [{"code": "identity", "result": "pass"}],
+    }
+    assert audit_subject._classify_http_panel_payload(specs[9422], bad_verdict)[:2] == (
+        "error",
+        "invalid_shape",
+    )
     available["replay_checks"] = [{"code": "identity", "result": "pass"}]
     assert audit_subject._classify_http_panel_payload(specs[9423], available)[:2] == (
         "ok",
@@ -242,7 +282,10 @@ def test_replay_audit_uses_projected_frames_instead_of_donor_rows() -> None:
     )
 
 
-@pytest.mark.parametrize("verdict", ["BLOCKED", "UNSUPPORTED"])
+@pytest.mark.parametrize(
+    "verdict",
+    ["BLOCKED", "UNSUPPORTED", "INSUFFICIENT", "UNKNOWN", "INCOMPLETE"],
+)
 def test_replay_negative_verdict_is_valid_audit_evidence(verdict: str) -> None:
     spec = next(
         spec
@@ -250,7 +293,15 @@ def test_replay_negative_verdict_is_valid_audit_evidence(verdict: str) -> None:
         if spec.dashboard_uid == "bioetl-control-plane-v1" and spec.panel_id == 9422
     )
     status, classification, detail = audit_subject._classify_http_panel_payload(
-        spec, {"replay_readiness": [{"verdict": verdict}]}
+        spec,
+        {
+            "replay_readiness": [
+                {
+                    "verdict": verdict,
+                    "run_id": "00000000-0000-4000-8000-000000000942",
+                }
+            ]
+        },
     )
     assert (status, classification) == ("ok", "replay_not_ready")
     result = audit_subject.AuditResult(
