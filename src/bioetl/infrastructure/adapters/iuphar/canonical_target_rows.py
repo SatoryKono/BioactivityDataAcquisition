@@ -178,6 +178,18 @@ def _extended_canonical_fields(
     return {name: fields.get(name) or "" for name in _EXTENDED_IDENTITY_COLUMNS}
 
 
+def _validate_direct_column(direct_column: str, input_contract: str) -> None:
+    if input_contract == KERNEL_EXTENDED_V1 and any(
+        _classifier_owned_field(direct_column)
+        or part in _CLASSIFIER_OWNED
+        or part in {"target_id", "target_chembl_id", "entity_id"}
+        for part in re.split(r"\.|__", direct_column)
+    ):
+        raise ValueError(
+            "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
+        )
+
+
 def _canonical_row(
     row: Mapping[str, object],
     request: CohortExportRequest,
@@ -195,15 +207,7 @@ def _canonical_row(
     direct_column = request.direct_iuphar_id_column
     direct_id = None
     if direct_column is not None:
-        if request.input_contract_version == KERNEL_EXTENDED_V1 and any(
-            _classifier_owned_field(direct_column)
-            or part in _CLASSIFIER_OWNED
-            or part in {"target_id", "target_chembl_id", "entity_id"}
-            for part in re.split(r"\.|__", direct_column)
-        ):
-            raise ValueError(
-                "classifier-owned or ChEMBL identity cannot be selected as direct IUPHAR identity"
-            )
+        _validate_direct_column(direct_column, request.input_contract_version)
         direct_id = _direct_identity(typed, direct_column)
         data["iuphar_target_id"] = direct_id
     taxon = str(data["taxonomy_id"])
