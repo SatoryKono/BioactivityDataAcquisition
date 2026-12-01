@@ -9,6 +9,7 @@ import pyarrow as pa
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
     TargetClassificationConfig,
     target_classification_fields_for_version,
 )
@@ -288,11 +289,13 @@ def resolve_target_classification_profile(
 
 __all__ = [
     "TARGET_CLASSIFICATION_DETAIL_FIELDS",
+    "TARGET_CLASSIFICATION_V33_FIELDS",
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
     "ChEMBLTargetGoldSchemaV33",
     "TargetClassificationSchemaProfile",
     "resolve_target_classification_profile",
+    "target_classification_fields_for_version",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
     "target_v33_schema_hash",

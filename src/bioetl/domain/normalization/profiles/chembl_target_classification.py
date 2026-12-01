@@ -101,19 +101,16 @@ def target_v32_normalization_profile() -> NormalizationProfile:
 
 
 def target_v33_normalization_profile() -> NormalizationProfile:
-    """Preserve reference annotations and include them in content identity."""
+    """Include the V33 scalar fields without changing V32 normalization."""
     profile = target_v32_normalization_profile()
     rules = dict(profile.field_rules)
-    rules.update(
-        {
-            name: FieldRule(
-                field_name=name,
-                normalizer=normalize_profile_passthrough,
-                include_in_hash=True,
-            )
-            for name in TARGET_CLASSIFICATION_V33_FIELDS
-        }
-    )
+    for name in TARGET_CLASSIFICATION_V33_FIELDS:
+        rules[name] = FieldRule(
+            field_name=name,
+            normalizer=normalize_profile_passthrough,
+            include_in_hash=True,
+            notes="Preserve the validated scalar classification value.",
+        )
     result = NormalizationProfile(
         profile_name=profile.profile_name,
         field_rules=rules,

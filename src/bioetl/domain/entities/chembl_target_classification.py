@@ -41,7 +41,7 @@ class TargetV32(TargetV31):
 
 @dataclass(frozen=True, kw_only=True)
 class TargetV33(TargetV32):
-    """Add nullable reference annotations without changing earlier entities."""
+    """Add the optional scalar family and type projections."""
 
     iuphar_family_name: str | None = None
     iuphar_family_id: str | None = None

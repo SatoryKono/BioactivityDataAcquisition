@@ -78,7 +78,7 @@ def resolve_physical_table_contract(mode: str, table_contract: str | None) -> st
 
     Computational classification_schema_version stays on the loaded profile.
     off and shadow stay on 3.0.0. enrich stays on 3.1.0 unless the caller
-    explicitly selects 3.2.0 or 3.3.0.
+    explicitly selects 3.2.0 or 3.3.0. This does not authorize a migration.
     """
     _validate_target_classification_mode(mode)
     if table_contract is None:
@@ -146,7 +146,7 @@ TARGET_CLASSIFICATION_DETAIL_FIELDS: tuple[str, ...] = (
     "classification_evidence_refs",
 )
 
-# Additive 3.3.0 reference annotations; legacy tuples remain unchanged.
+# Proposed 3.3.0 reference annotations; legacy tuples remain unchanged.
 TARGET_CLASSIFICATION_V33_FIELDS: tuple[str, ...] = (
     "iuphar_family_name",
     "iuphar_family_id",

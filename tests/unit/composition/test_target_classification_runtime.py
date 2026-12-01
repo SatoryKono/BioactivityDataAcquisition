@@ -261,6 +261,95 @@ async def test_enrich_uses_v31_schema_and_identical_direct_staged_hash(
 
 
 @pytest.mark.asyncio
+async def test_batch_factory_finalizes_v33_enrich_with_all_classification_fields(
+    shadow_config, tmp_path
+):
+    from bioetl.application.core.record_processor_config import RecordProcessorConfig
+    from bioetl.composition.factories.services.pipeline_processing_components_builder import (
+        create_batch_processing_components,
+    )
+    from bioetl.domain.config.target_classification import (
+        target_classification_fields_for_version,
+    )
+    from bioetl.domain.normalization.profiles.chembl_target_classification import (
+        target_v33_normalization_profile,
+    )
+
+    admitted = _admitted_synthetic_config(shadow_config)
+    config = admitted.model_copy(
+        update={
+            "target_classification": admitted.target_classification.model_copy(
+                update={"table_contract": "3.3.0"}
+            )
+        }
+    )
+    transformer = _transformer(config, tmp_path / "v33")
+    pipeline = SimpleNamespace(transformer=transformer)
+    includes, excludes = extract_hash_policy(pipeline)
+    processor_config = RecordProcessorConfig(
+        pipeline_name="chembl_target",
+        provider="chembl",
+        entity_type="target",
+        silver_schema=None,
+        gold_schema=None,
+        content_hash_include_fields=includes,
+        content_hash_exclude_fields=excludes,
+        content_hash_policy_by_version=extract_hash_policy_by_version(
+            pipeline, include_fields=includes, exclude_fields=excludes
+        ),
+    )
+    context = _context()
+    components = create_batch_processing_components(
+        services=SimpleNamespace(
+            metrics=MagicMock(), quarantine=MagicMock(), storage=MagicMock()
+        ),
+        context=context,
+        config=processor_config,
+        error_classifier=MagicMock(),
+        transform_callback=transformer.transform_pre_silver,
+        gold_filter_callback=MagicMock(),
+        gold_transform_callback=MagicMock(),
+        gold_validator=MagicMock(),
+    )
+    normalizer = components.transformer._normalization_processor
+    assert isinstance(normalizer, RecordNormalizationProcessor)
+    assert normalizer.profile.identity == target_v33_normalization_profile().identity
+    payload = await transformer.transform_pre_silver(
+        context,
+        {
+            "target_chembl_id": "CHEMBL1",
+            "target_type": "SINGLE PROTEIN",
+            "pref_name": "known enzyme",
+            "tax_id": 9606,
+            "organism": "Homo sapiens",
+            "species_group_flag": False,
+            "target_components": [
+                {
+                    "accession": "P12345",
+                    "component_id": 1,
+                    "component_type": "PROTEIN",
+                    "relationship": "SINGLE PROTEIN",
+                    "target_component_synonyms": [],
+                    "target_component_xrefs": [],
+                }
+            ],
+        },
+        0,
+    )
+    assert payload is not None
+    result = normalizer.finalize_pre_silver(payload, context, 0)
+    assert result is not None
+    fields = target_classification_fields_for_version("3.3.0")
+    assert len(fields) == 24
+    assert set(fields) <= result.keys()
+    assert result["iuphar_class"] == "Receptor"
+    assert (
+        result["target_class_profile_sha256"]
+        == config.target_classification.snapshot_manifest_sha256
+    )
+
+
+@pytest.mark.asyncio
 async def test_shadow_preserves_old_output_and_staged_direct_parity(
     shadow_config, tmp_path
 ):

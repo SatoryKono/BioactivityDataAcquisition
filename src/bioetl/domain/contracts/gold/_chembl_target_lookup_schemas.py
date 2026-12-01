@@ -7,9 +7,7 @@ import hashlib
 from collections.abc import Callable
 from typing import cast
 
-import pandas as pd
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
     CONTENT_HASH_HEX64_PATTERN,
@@ -17,12 +15,48 @@ from bioetl.domain.contracts.gold._strict_gold_contract_schema import (
 )
 from bioetl.domain.schemas.chembl.target import (
     build_target_classification_detail_model,
+    build_target_classification_scalar_model,
     register_canonical_classification_detail,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.types import JsonDict
 
+Series = pa.typing.Series
+
 register_canonical_classification_detail()
+
+
+class ChEMBLSubcellularFractionGoldSchema(StrictGoldContractSchema):
+    """Gold schema for ChEMBL Subcellular Fraction entity.
+
+    Derived entity: unique subcellular fractions extracted from Assay records.
+    Creates a lookup/reference table for biological context normalization.
+
+    Validates:
+    - entity_id: Required, 16-char SHA256 prefix
+    - subcellular_fraction: Required, non-empty
+    - assay_count: Optional, non-negative
+    - example_assay_chembl_id: Optional, CHEMBL format
+    """
+
+    entity_id: Series[str] = pa.Field(nullable=False, str_matches=r"^[0-9a-f]{16}$")
+    content_hash: Series[str] = pa.Field(
+        nullable=False, str_matches=CONTENT_HASH_HEX64_PATTERN
+    )
+    subcellular_fraction: Series[str] = pa.Field(
+        nullable=False,
+        str_length={"min_value": 1, "max_value": 200},
+        description="Subcellular fraction name",
+    )
+    assay_count: Series[float] = pa.Field(
+        nullable=True,
+        coerce=True,
+        ge=0,
+        description="Number of assays using this fraction",
+    )
+    example_assay_id: Series[str] = pa.Field(
+        nullable=True, str_matches=r"^CHEMBL\d+$", description="Example assay ChEMBL ID"
+    )
 
 
 class ChEMBLTargetGoldSchema(StrictGoldContractSchema):
@@ -111,7 +145,7 @@ class ChEMBLTargetProteinClassificationGoldSchema(StrictGoldContractSchema):
     path_labels: Series[str] = pa.Field(nullable=True)
     depth: Series[float] = pa.Field(nullable=True, ge=0, coerce=True)
     root_id: Series[float] = pa.Field(nullable=True, ge=1, coerce=True)
-    is_leaf: Series[pd.BooleanDtype] = pa.Field(nullable=True, coerce=True)
+    is_leaf: Series[bool] = pa.Field(nullable=True, coerce=True)
     l1_id: Series[float] = pa.Field(nullable=True, ge=1, coerce=True)
     l1_name: Series[str] = pa.Field(nullable=True)
     l1_desc: Series[str] = pa.Field(nullable=True)
@@ -128,9 +162,7 @@ class ChEMBLTargetProteinClassificationGoldSchema(StrictGoldContractSchema):
     l5_name: Series[str] = pa.Field(nullable=True)
     l5_desc: Series[str] = pa.Field(nullable=True)
     canonical_l1: Series[str] = pa.Field(nullable=True)
-    l1_counts_for_target_type: Series[pd.BooleanDtype] = pa.Field(
-        nullable=True, coerce=True
-    )
+    l1_counts_for_target_type: Series[bool] = pa.Field(nullable=True, coerce=True)
     l1_mapping_version: Series[str] = pa.Field(nullable=True)
     target_type_rule_version: Series[str] = pa.Field(nullable=True)
     l1_normalization_status: Series[str] = pa.Field(
@@ -212,52 +244,6 @@ class ChEMBLTissueGoldSchema(StrictGoldContractSchema):
     )
 
 
-class ChEMBLSubcellularFractionGoldSchema(StrictGoldContractSchema):
-    """Gold schema for ChEMBL Subcellular Fraction entity.
-
-    Derived entity: unique subcellular fractions extracted from Assay records.
-    Creates a lookup/reference table for biological context normalization.
-
-    Validates:
-    - entity_id: Required, 16-char SHA256 prefix
-    - subcellular_fraction: Required, non-empty
-    - assay_count: Optional, non-negative
-    - example_assay_chembl_id: Optional, CHEMBL format
-    """
-
-    # System fields
-    entity_id: Series[str] = pa.Field(
-        nullable=False,
-        str_matches=r"^[0-9a-f]{16}$",
-    )
-    content_hash: Series[str] = pa.Field(
-        nullable=False,
-        str_matches=CONTENT_HASH_HEX64_PATTERN,
-    )
-
-    # Primary key (normalized subcellular fraction name)
-    subcellular_fraction: Series[str] = pa.Field(
-        nullable=False,
-        str_length={"min_value": 1, "max_value": 200},
-        description="Subcellular fraction name",
-    )
-
-    # Statistics
-    assay_count: Series[float] = pa.Field(
-        nullable=True,
-        coerce=True,
-        ge=0,
-        description="Number of assays using this fraction",
-    )
-
-    # Example reference
-    example_assay_id: Series[str] = pa.Field(
-        nullable=True,
-        str_matches=r"^CHEMBL\d+$",
-        description="Example assay ChEMBL ID",
-    )
-
-
 class ChEMBLTargetGoldSchemaV31(ChEMBLTargetGoldSchema):
     """Expose the additive IUPHAR columns. Each new field stays nullable."""
 
@@ -281,14 +267,23 @@ ChEMBLTargetGoldSchemaV32 = build_target_classification_detail_model(
     __name__,
 )
 
+ChEMBLTargetGoldSchemaV33 = build_target_classification_scalar_model(
+    ChEMBLTargetGoldSchemaV32, "ChEMBLTargetGoldSchemaV33", __name__
+)
+
 
 def target_v31_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV31.to_json_schema)
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV31.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
 def target_v32_schema_hash() -> str:
-    rendered = cast("Callable[[], JsonDict]", ChEMBLTargetGoldSchemaV32.to_json_schema)
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV32.to_json_schema)
+    return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
+
+
+def target_v33_schema_hash() -> str:
+    rendered = cast(Callable[[], JsonDict], ChEMBLTargetGoldSchemaV33.to_json_schema)
     return hashlib.sha256(canonical_json_dumps(rendered()).encode("utf-8")).hexdigest()
 
 
@@ -298,8 +293,10 @@ __all__ = [
     "ChEMBLTargetGoldSchema",
     "ChEMBLTargetGoldSchemaV31",
     "ChEMBLTargetGoldSchemaV32",
+    "ChEMBLTargetGoldSchemaV33",
     "ChEMBLTargetProteinClassificationGoldSchema",
     "ChEMBLTissueGoldSchema",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
+    "target_v33_schema_hash",
 ]
