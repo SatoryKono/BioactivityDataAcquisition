@@ -290,7 +290,7 @@ def test_real_daily_caller_and_command_partition_are_complete() -> None:
     pr_workflow = yaml.safe_load(pr)
     architecture = next(
         step["run"]
-        for step in pr_workflow["jobs"]["class-lane"]["steps"]
+        for step in pr_workflow["jobs"]["architecture-lane"]["steps"]
         if step.get("id") == "arch-pytest"
     )
     tokens = shlex.split(architecture)

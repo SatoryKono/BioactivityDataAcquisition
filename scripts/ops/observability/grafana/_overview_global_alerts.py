@@ -18,6 +18,40 @@ _INCIDENT_URL = build_handoff_url(
     extras={"viewPanel": "22005"},
 )
 
+# F-05/F-07: fleet/saved-run note stays visible on the nav-bus chrome (id=1000).
+# A separate text panel at h=1 needed a min_height allowlist (tech-debt growth,
+# forbidden). Subtitle shares the chip flex-wrap flow (same 9.5rem basis — not
+# flex-basis 100%, which forced a third row after chip wrap and overflowed
+# h=2 / 68px). Overview nav grows to h=3 so two chip rows + subtitle fit;
+# domains keep F-30 h∈[7,8] with table_h=7 and first-window ≤18.
+OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
+OVERVIEW_NAV_HEIGHT = 3
+OVERVIEW_ALERT_SUBTITLE_TEXT = (
+    "Saved run outcome and current pipeline health are separate; "
+    "review global alerts below."
+)
+OVERVIEW_ALERT_SUBTITLE_HTML = (
+    f'<div class="bioetl-nav-subtitle" style="flex:1 1 9.5rem;min-width:0;'
+    f"font-size:16px;line-height:18px;overflow-wrap:anywhere;white-space:normal;"
+    f'max-width:96ch;text-align:left;align-self:center">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
+)
+_LEGACY_SUBTITLE_HTML = (
+    '<div class="bioetl-nav-subtitle" style="font-size:16px;line-height:18px;'
+    f'overflow-wrap:anywhere;white-space:normal;max-width:96ch">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
+)
+_STALE_FULL_WIDTH_SUBTITLE_HTML = (
+    f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:16px;'
+    f"line-height:18px;overflow-wrap:anywhere;white-space:normal;"
+    f'max-width:96ch;text-align:left">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>",
+    f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:14px;'
+    f"line-height:16px;overflow-wrap:anywhere;white-space:normal;"
+    f'max-width:96ch;text-align:left">'
+    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>",
+)
+
 
 def _apply_overview_alert_handoff(panel: dict[str, Any]) -> None:
     """Use the dashboard handoff; the Incident donor retains runbook actions."""
@@ -54,6 +88,37 @@ def _reserve_alert_band(panels: list[dict[str, Any]], bottom: int) -> None:
         lower.extend(panel.get("panels", []))
 
 
+def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
+    """Keep the fleet/saved-run note on the nav-bus chrome (no extra text panel)."""
+    navigation = next(panel for panel in panels if panel["id"] == 1000)
+    content = str(navigation.get("options", {}).get("content", ""))
+    for stale in (
+        OVERVIEW_ALERT_SUBTITLE_HTML,
+        _LEGACY_SUBTITLE_HTML,
+        *_STALE_FULL_WIDTH_SUBTITLE_HTML,
+        f'<div style="font-size:16px;line-height:18px">{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>',
+    ):
+        content = content.replace(stale, "")
+    # Drop the legacy dedicated subtitle panel (T-07 h=1 / allowlist debt).
+    panels[:] = [
+        panel for panel in panels if panel.get("id") != OVERVIEW_ALERT_SUBTITLE_ID
+    ]
+    if "</div>" in content:
+        # Flex child with the same basis as chips so wrap can share a row;
+        # Overview nav is h=3 so chip wrap + subtitle stay inside the panel.
+        head, _, tail = content.rpartition("</div>")
+        navigation["options"]["content"] = (
+            f"{head}{OVERVIEW_ALERT_SUBTITLE_HTML}</div>{tail}"
+        )
+    else:
+        navigation["options"]["content"] = content + OVERVIEW_ALERT_SUBTITLE_HTML
+    grid = navigation.setdefault("gridPos", {"x": 0, "y": 0, "w": 24})
+    grid["h"] = OVERVIEW_NAV_HEIGHT
+    grid.setdefault("x", 0)
+    grid.setdefault("y", 0)
+    grid.setdefault("w", 24)
+
+
 def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> None:
     """Embed one complete global alert list after selected-run layout builders.
 
@@ -65,10 +130,7 @@ def embed_global_alerts(overview: dict[str, Any], incident: dict[str, Any]) -> N
     donors = {panel["id"]: panel for panel in incident["panels"]}
     summary = deepcopy(donors[2005])
     panels = overview["panels"]
-    navigation = next(panel for panel in panels if panel["id"] == 1000)
-    note = '<div style="font-size:16px;line-height:18px">Saved run outcome and current pipeline health are separate; review global alerts below.</div>'
-    if note not in navigation["options"]["content"]:
-        navigation["options"]["content"] += note
+    _ensure_alert_subtitle(panels)
     panels[:] = [panel for panel in panels if panel["id"] not in {2005, 32005}]
     summary["gridPos"] = {"x": 0, "y": 18, "w": 24, "h": 7}
     # This existing recording rule evaluates the Incident donor expression.
@@ -115,7 +177,8 @@ def build_fleet_alert_card():
     health = {
         "id": 9605,
         "type": "stat",
-        "title": "Review Current Fleet Alerts",
+        # Title stays compact for 900×768 (F-07): CURRENT/SNAPSHOT live in description only.
+        "title": "Review Fleet Alerts",
         "gridPos": {"x": 5, "y": 2, "w": 5, "h": 3},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": targets,

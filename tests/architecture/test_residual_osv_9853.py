@@ -32,7 +32,7 @@ SELECTOR_PKG = (
 SELECTOR_LOCK = (
     ROOT / "grafana" / "plugins" / "bioetl-selectorshell-panel" / "package-lock.json"
 )
-EXPIRY = "2026-11-30"
+EXPIRY = "2026-12-15"
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -85,6 +85,9 @@ def test_policy_documents_residual_osv_exception() -> None:
     assert "grafana/plugins" in text
     assert "ADR-010" in text
     assert "#9859" in text
+    assert "#13605" in text
+    assert "golden diagrams" in text
+    assert "host acceptance have not yet been qualified" in text
     # Picomatch is remediated by local backport (#13180/#13181), not an OSV-gate
     # allowlist (AGENTS.md forbids growing exemptions).
     assert "4.0.8-bioetl.17" in text
@@ -95,8 +98,8 @@ def test_policy_documents_residual_osv_exception() -> None:
 def test_residual_osv_exception_has_not_expired() -> None:
     """Keep the residual OSV exception pinned to the documented #9859 expiry."""
     deadline = date.fromisoformat(EXPIRY)
-    assert deadline == date(2026, 11, 30)
-    assert EXPIRY == "2026-11-30"
+    assert deadline == date(2026, 12, 15)
+    assert EXPIRY == "2026-12-15"
     assert current_utc_time().date() <= deadline, (
         f"residual OSV exception expired on {EXPIRY}; upgrade mermaid/Grafana "
         "or renew the exception with a new dated issue"
@@ -153,8 +156,10 @@ def test_vendored_extract_zip_validates_symlink_targets() -> None:
 def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     """Only the explicit scenes bridge candidate may override the router seam."""
     audited_overrides = {
-        "glob@>=9.0.0 <=14.0.1": "14.0.3",
+        "glob@>=9.0.0 <=14.0.5": "14.0.6",
+        "cross-spawn@^7": "7.1.0",
         "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+        "test-exclude": {"minimatch": "11.0.1"},
         "postcss-selector-parser": "7.1.6",
     }
     selector_pkg = _json(SELECTOR_PKG)
@@ -175,7 +180,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     # PR #13385 overrides i18next-pseudo's vulnerable dependency for CVE-2026-63402.
     assert scenes_pkg["overrides"] == {
         **audited_overrides,
-        "@grafana/scenes": {"react-router-dom": "7.18.4"},
+        "@grafana/scenes": {"react-router-dom": "7.18.7"},
         "i18next-pseudo": {"i18next": "26.3.4"},
         "braces": "$braces",
         "picomatch": "$picomatch",
@@ -188,7 +193,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     bridge = _json(bridge_root / "package.json")
     assert bridge["name"] == "@bioetl/grafana-router-v7-bridge"
     assert bridge["version"] == "0.3.0"
-    assert bridge["dependencies"]["react-router-v7"] == "npm:react-router@7.18.4"
+    assert bridge["dependencies"]["react-router-v7"] == "npm:react-router@7.18.7"
     assert bridge["dependencies"]["react-router-dom-v5"] == "npm:react-router-dom@5.3.4"
     assert (bridge_root / "bioetl-grafana-router-v7-bridge-0.3.0.tgz").is_file()
     scenes = _lock_packages(SCENES_LOCK)
@@ -200,9 +205,9 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     assert locked_bridge["name"] == bridge["name"]
     assert locked_bridge["version"] == bridge["version"]
     assert locked_bridge["resolved"] == bridge_ref
-    assert scenes["node_modules/react-router"]["version"] == "7.18.4"
-    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.4"
-    assert scenes["node_modules/react-router-v7"]["version"] == "7.18.4"
+    assert scenes["node_modules/react-router"]["version"] == "7.18.7"
+    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.7"
+    assert scenes["node_modules/react-router-v7"]["version"] == "7.18.7"
     # uuid comes from the declared Grafana dependency graph, without a forced
     # override or an invented security closeout.
     assert "uuid" not in scenes_pkg["overrides"]
@@ -215,6 +220,11 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     for package, locked in ((scenes_pkg, scenes), (selector_pkg, selector)):
         assert "nyc-yaml-compat.test.cjs" in package["scripts"]["test:ci"]
         assert locked["node_modules/js-yaml"]["version"] == "4.3.2"
+        assert locked["node_modules/cross-spawn"]["version"] == "7.1.0"
+        assert (
+            locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
+        )
+        assert locked["node_modules/minimatch"]["version"] == "11.0.1"
         assert not any(key.endswith("/sprintf-js") for key in locked)
         assert not any(
             key.endswith("/js-yaml") and row["version"].startswith("3.")
@@ -226,7 +236,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     assert selector_bridge["resolved"] == bridge_ref
     assert selector["node_modules/react-router"]["version"] == "5.3.4"
     assert selector["node_modules/react-router-dom"]["version"] == "5.3.4"
-    assert selector["node_modules/react-router-v7"]["version"] == "7.18.4"
+    assert selector["node_modules/react-router-v7"]["version"] == "7.18.7"
 
 
 @pytest.mark.parametrize("lock_path", [SCENES_LOCK, SELECTOR_LOCK])

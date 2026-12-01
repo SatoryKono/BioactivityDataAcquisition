@@ -38,6 +38,15 @@ an explicit `variable_matrix`, `viewports` including 1366×768 and 900×768,
 `baseline` and `artifacts`. Every descriptor is `{path, sha256}`, relative to the
 bundle directory. Paths outside the bundle, absent files and hash mismatches fail.
 
+The capture matrix (`python -m scripts.ops render-grafana-matrix`) and
+`capture_acceptance.matrix_coverage` require the narrow first-screen profiles
+`900x768-dark` and `900x768-light` (viewport capture only, both themes) in
+addition to the existing 1366×768 / 1440×900 / 1920×1080 full and 1366×768
+viewport/zoom groups. At 900×768 the assembler rejects a missing theme, a
+missing shipped UID among the five portfolio dashboards, or page-level
+horizontal overflow when `layoutGeometry` is present. Pass
+`--dashboard-profile native|adaptive` through the matrix (default `native`).
+
 The immutable baseline records `baseline_ref`, `approved_by`, `findings` and
 `required_measurements`. Include F01–F20, all 28 G/T/O/R/P/D/I/E observations and
 any additional applicable P0/P1 findings. Every finding preserves `id`, `severity`,
@@ -47,9 +56,10 @@ Unavailable original evidence is CANNOT_VERIFY; CLOSED child issues are not rete
 Artifact names are `provenance`, `layout`, `lineage`, `integrity`, `text_contrast`,
 `graphics_contrast`, `color_only`, `semantic_parity`, `regression_search`,
 `windows_full_profile`, `operator`, `findings`, and `new_regressions`.
-Each artifact repeats candidate/occurrence/window/matrix/viewports and all seven
-`dashboard_uids`. Each measurement inventory is `{checks: [...]}` with exact IDs
-and agreed comparison/expected/tolerance. Candidate measurement rows add `actual`,
+Each artifact repeats candidate/occurrence/window/matrix/viewports and the five
+portfolio `dashboard_uids` from `performance-budgets.yaml` `primary_uids`.
+Each measurement inventory is `{checks: [...]}` with exact IDs and agreed
+comparison/expected/tolerance. Candidate measurement rows add `actual`,
 `reference` and `evidence` descriptors pointing to JSON evidence (which may index
 screenshots or raw responses). The verifier calculates `eq`/`ge`/`le`; a claimed
 PASS cannot substitute for measured values. Ordered comparisons allow no tolerance.
@@ -76,7 +86,11 @@ All observations must be `AI_AGENT`, with null `first_correct_seconds`; human N 
 zero. Every task needs a successful first recorded attempt, measured `elapsed_seconds`,
 reviewer, answer, hashed answer-key and observation evidence, path, clicks,
 interactions, diagnostic depth, back-navigation and context-loss count/disposition.
-Each Q3 additionally requires `destination_verified=true` and `return_verified=true`.
+Tasks with `navigation_scenario: true` in
+[operator-task-protocol.json](contracts/operator-task-protocol.json) additionally
+require `destination_verified=true` and `return_verified=true` (do not infer this
+from a `:Q3` suffix alone). The verifier loads the exact 21 `task_id` set from that
+protocol and rejects retired UIDs / invalid `not_applicable` replacements.
 Page-goal approval and the primary role remain required. AI elapsed time includes
 tool/model latency and is descriptive; it cannot satisfy a human insight target.
 

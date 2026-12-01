@@ -37,6 +37,8 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
 @pytest.mark.parametrize(
     "review",
     [
+        "configs/quality/external_resource_inventory_pr13571_review.json",
+        "configs/quality/external_resource_inventory_pr13587_review.json",
         "configs/quality/external_resource_inventory_pr13502_review.json",
         "configs/quality/external_resource_inventory_pr13168_review.json",
         "configs/quality/external_resource_inventory_pr13166_legacy_receipt_review.json",
@@ -147,3 +149,30 @@ def test_lifecycle_review_report_has_specific_impact_owners() -> None:
     assert owners <= set(build_shadow_compare([report], repo_root=root)["selected"])
     with pytest.raises(ValueError, match="unmapped"):
         build_shadow_compare(["reports/codex/unregistered-review.md"], repo_root=root)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "reports/coverage/pr12323-missing-modules-coverage.xml",
+        "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+        "reports/coverage/runtime-basics-targeted-5795.xml",
+    ],
+)
+def test_tracked_additive_coverage_xml_routes_to_inventory_freshness(
+    path: str,
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    owners = {
+        "tests/architecture/test_module_coverage_inventory_freshness.py",
+        "tests/unit/scripts/qa/test_report_module_coverage_inventory.py",
+    }
+    assert owners <= set(affected_pytest_targets([path], repo_root=root))
+    report = build_shadow_compare([path], repo_root=root)
+    assert owners <= set(report["selected"])
+    assert report["covers_full_suite"] is False
+    with pytest.raises(ValueError, match="unmapped"):
+        build_shadow_compare(
+            ["reports/coverage/untracked-additive-coverage.xml"],
+            repo_root=root,
+        )

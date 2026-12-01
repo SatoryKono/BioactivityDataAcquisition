@@ -2179,6 +2179,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-11-30"
     },
+    "scripts/ops/observability/grafana/_source_ui_states.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep source status labels, value mappings, and JSONata fragments as an internal library for selected-run panel transformations. This module has no standalone command.",
+      "owner": "@bioetl-platform",
+      "review_by": "2026-12-14"
+    },
     "scripts/ops/observability/grafana/_table_wrapping.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep table-wrapping transforms internal to render_nav_bus. This module has no standalone CLI or deployment entrypoint; keep it supporting so active_script_count_max does not grow.",

@@ -36,6 +36,14 @@ from bioetl.interfaces.http._selected_run_presentation import (
     _readiness_fields,
     presentation_rows,
 )
+from bioetl.interfaces.http._selected_run_source_ui import (
+    SOURCE_ERROR,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
+    http_disposition_for_reason,
+    is_source_failure_reason,
+    source_ui_status,
+)
 from bioetl.interfaces.http._selector_catalog import SelectorCatalogSnapshot
 
 _NOT_EVALUATED = "NOT EVALUATED"
@@ -43,6 +51,17 @@ _QUERY_ERROR = "QUERY ERROR"
 _SELECT_RUN = "SELECT RUN"
 _NO_RUNS = NO_RUNS_STATUS
 _GAP_STATES = frozenset({_SELECT_RUN, _NO_RUNS})
+_EVIDENCE_UNAVAILABLE = "UNAVAILABLE"
+
+# Re-export F-03 labels for existing importers.
+__all__ = (
+    "SOURCE_ERROR",
+    "SOURCE_QUEUE",
+    "SOURCE_TIMEOUT",
+    "http_disposition_for_reason",
+    "is_source_failure_reason",
+    "source_ui_status",
+)
 
 
 async def respond_exact_selection(
@@ -105,33 +124,59 @@ def readiness_state_for_unavailable(state: str) -> str:
     return INSUFFICIENT
 
 
-def unavailable_status(
-    pipeline: str, run_id: str, state: str, reason: str
-) -> dict[str, object]:
-    """Emit explicit state rows so unavailable evidence never becomes a green zero."""
-    rows: list[dict[str, object]] = [
+def evidence_availability_for_unavailable(state: str, reason: str) -> str:
+    """Gap/source frames always lack readable evidence (``UNAVAILABLE``)."""
+    _ = (state, reason)
+    return _EVIDENCE_UNAVAILABLE
+
+
+def _unavailable_domain_rows(
+    pipeline: str,
+    run_id: str,
+    state: str,
+    reason: str,
+    availability: str,
+    ui_status: str,
+) -> list[dict[str, object]]:
+    action = (
+        "No runs in current scope"
+        if state == _NO_RUNS
+        else "Select run or inspect evidence"
+    )
+    return [
         {
             "domain": domain,
             "verdict": state,
-            "display_verdict": state,
+            "display_verdict": ui_status,
+            "status_display": ui_status,
             "reason": reason,
             "reason_display": display_reason(reason),
             "run_id": run_id,
             "pipeline": pipeline,
-            "action": (
-                "No runs in current scope"
-                if state == _NO_RUNS
-                else "Select run or inspect evidence"
-            ),
+            "evidence_availability": availability,
+            "action": action,
         }
         for domain in DOMAINS
     ]
-    summary = {
+
+
+def unavailable_status(
+    pipeline: str, run_id: str, state: str, reason: str
+) -> dict[str, object]:
+    """Emit explicit state rows so unavailable evidence never becomes a green zero."""
+    availability = evidence_availability_for_unavailable(state, reason)
+    ui_status = source_ui_status(state, reason)
+    rows = _unavailable_domain_rows(
+        pipeline, run_id, state, reason, availability, ui_status
+    )
+    summary: dict[str, object] = {
         "pipeline": pipeline,
         "run_id": run_id,
         "verdict": state,
+        "display_verdict": ui_status,
+        "status_display": ui_status,
         "reason": reason,
-        "evidence_availability": reason,
+        "evidence_availability": availability,
         "rules_version": RULES_VERSION,
         "execution_state": "UNKNOWN",
         "checks_verdict": "UNKNOWN",
@@ -139,11 +184,13 @@ def unavailable_status(
         "replay_readiness_now": readiness_state_for_unavailable(state),
         "heartbeat_now": _NOT_EVALUATED,
     }
+    if is_source_failure_reason(reason):
+        summary["http_disposition"] = http_disposition_for_reason(reason)
     for row in rows:
         row.update({**summary, **row, "run_verdict": state})
     trust = {
         "processing_status": "UNKNOWN",
-        "trust_status": state,
+        "trust_status": ui_status if state == _QUERY_ERROR else state,
         "reasons_text": reason,
         "reasons_display": display_reason(reason),
         "reasons_count": None,
@@ -170,6 +217,7 @@ def unavailable_status(
                 {
                     "provider": "—",
                     "check_result": state,
+                    "check_result_display": ui_status,
                     "evidence": reason,
                     "observed_at": None,
                 }

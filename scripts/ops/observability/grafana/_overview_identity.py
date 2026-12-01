@@ -18,10 +18,10 @@ def apply_overview_identity(payload: dict) -> None:
     panels = payload["panels"]
     panels[:] = [panel for panel in panels if panel.get("id") not in {9301, 9399, 9390}]
     by_id = {panel["id"]: panel for panel in panels}
-    by_id[9002]["gridPos"].update(x=0, y=5, w=15, h=8)
-    by_id[9603]["gridPos"].update(x=15, y=5, w=9, h=5)
+    by_id[9002]["gridPos"].update(x=0, y=6, w=15, h=7)
+    by_id[9603]["gridPos"].update(x=15, y=6, w=9, h=5)
     identity = next(p for p in panels if p.get("id") == 9300)
-    identity["gridPos"].update(x=15, y=10, w=9, h=8)
+    identity["gridPos"].update(x=15, y=11, w=9, h=7)
     for pid in (9002, 9603):
         by_id[pid]["options"]["cellHeight"] = "sm"
     # Preserve the shipped 200% CSS budget and leave Reason flexible.
@@ -703,12 +703,15 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
+    # F-05/F-07: subtitle in nav-bus chrome needs nav h=3 (chip wrap + note).
+    # Cards start at y=3; domains keep F-30 h∈[7,8] with table_h=7, max(y+h)≤18.
+    card_y, mid_y, table_y, table_h = 3, 6, 11, 7
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=2, w=5, h=3)
-    panels[9603]["gridPos"].update(x=0, y=5, w=10, h=5)
-    panels[9300]["gridPos"].update(x=0, y=10, w=10, h=8)
-    panels[99]["gridPos"].update(x=10, y=5, w=14, h=5)
-    panels[9002]["gridPos"].update(x=10, y=10, w=14, h=8)
+        panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
+    panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=5)
+    panels[9300]["gridPos"].update(x=0, y=table_y, w=10, h=table_h)
+    panels[99]["gridPos"].update(x=10, y=mid_y, w=14, h=5)
+    panels[9002]["gridPos"].update(x=10, y=table_y, w=14, h=table_h)
 
 
 def apply_overview_evidence_clocks(payload, panels):
@@ -720,9 +723,13 @@ def apply_overview_evidence_clocks(payload, panels):
     place_overview_evidence(panels)
     _provider_card(panels)
     health = build_fleet_alert_card()
+    age = _ingestion_age_card()
+    card_y = int(panels[9604]["gridPos"]["y"]) if 9604 in panels else 2
+    health["gridPos"]["y"] = card_y
+    age["gridPos"]["y"] = card_y
     payload["panels"] = [
         p for p in payload["panels"] if p["id"] not in {9605, 9606}
-    ] + [health, _ingestion_age_card()]
+    ] + [health, age]
     alerts = panels[2005]
     alerts["targets"][0]["expr"] = "bioetl_incident_global_alerts"
     preserve_evidence_rows(alerts)

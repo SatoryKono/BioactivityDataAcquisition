@@ -1,22 +1,22 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T06:35:46.429556+00:00",
+  "generated_at": "2026-11-30T19:02:16.423847+00:00",
   "summary": {
-    "total_scripts": 787,
+    "total_scripts": 788,
     "status_counts": {
       "active": 335,
-      "supporting": 450,
+      "supporting": 451,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
-      "ci": 73,
+      "ci": 76,
       "docs": 312,
       "other": 22,
-      "scripts": 681,
+      "scripts": 682,
       "skills": 13,
-      "tests": 603
+      "tests": 605
     }
   },
   "scripts": [
@@ -302,7 +302,7 @@
       "agent_usage": [
         "CODEX-RUNTIME"
       ],
-      "reference_count": 35,
+      "reference_count": 37,
       "references": [
         {
           "path": ".codex/agents/CODEX-RUNTIME.md",
@@ -699,7 +699,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1233,
+          "line": 1246,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/helper/ensure-mcp.sh\","
         }
@@ -1101,7 +1101,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/doctor.py",
-          "line": 549,
+          "line": 664,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.hook_inventory import collect"
         },
@@ -1409,7 +1409,7 @@
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 320,
+          "line": 322,
           "source_group": "scripts",
           "text": "local matrix=\"${REPO_ROOT}/scripts/ai/codex/mcp_profile_contract.py\""
         },
@@ -1486,7 +1486,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 9,
+      "reference_count": 11,
       "references": [
         {
           "path": "scripts/ai/codex/doctor.py",
@@ -1499,6 +1499,18 @@
           "line": 396,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.native_mcp_config import NativeConfigClient, NativeConfigError"
+        },
+        {
+          "path": "scripts/ai/codex/doctor.py",
+          "line": 494,
+          "source_group": "scripts",
+          "text": "from scripts.ai.codex.native_mcp_config import NativeConfigError"
+        },
+        {
+          "path": "scripts/ai/codex/doctor.py",
+          "line": 550,
+          "source_group": "scripts",
+          "text": "from scripts.ai.codex.native_mcp_config import NativeConfigClient"
         },
         {
           "path": "scripts/ai/codex/mcp_probe_client.py",
@@ -1523,18 +1535,6 @@
           "line": 19,
           "source_group": "tests",
           "text": "from scripts.ai.codex.native_mcp_config import ConfigCapture"
-        },
-        {
-          "path": "tests/unit/scripts/test_mcp_readiness.py",
-          "line": 535,
-          "source_group": "tests",
-          "text": "from scripts.ai.codex.native_mcp_config import NativeConfigError"
-        },
-        {
-          "path": "tests/unit/scripts/test_mcp_routes.py",
-          "line": 24,
-          "source_group": "tests",
-          "text": "from scripts.ai.codex.native_mcp_config import ("
         }
       ],
       "owner": "@bioetl-platform",
@@ -1549,13 +1549,19 @@
       "agent_usage": [
         "README"
       ],
-      "reference_count": 10,
+      "reference_count": 11,
       "references": [
         {
           "path": ".codex/agents/README.md",
           "line": 34,
           "source_group": "agents",
           "text": "`scripts/ai/codex/native_runtime_contract.py`; do not maintain a separate"
+        },
+        {
+          "path": "scripts/ai/codex/doctor.py",
+          "line": 495,
+          "source_group": "scripts",
+          "text": "from scripts.ai.codex.native_runtime_contract import canonical_skills"
         },
         {
           "path": "scripts/ai/codex/sync_native_skills.py",
@@ -1565,13 +1571,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 213,
+          "line": 216,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1069,
+          "line": 1081,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\": ("
         },
@@ -1592,12 +1598,6 @@
           "line": 490,
           "source_group": "tests",
           "text": "from scripts.ai.codex.native_runtime_contract import ("
-        },
-        {
-          "path": "tests/architecture/test_dev_setup_copilot_codex_mcp_consolidation.py",
-          "line": 712,
-          "source_group": "tests",
-          "text": "from scripts.ai.codex.native_runtime_contract import ("
         }
       ],
       "owner": "@bioetl-platform",
@@ -1614,7 +1614,7 @@
       "references": [
         {
           "path": "scripts/ai/codex/setup_mcp.py",
-          "line": 2012,
+          "line": 2074,
           "source_group": "scripts",
           "text": "from scripts.ai.codex.native_session import physical"
         },
@@ -2018,7 +2018,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 76,
+      "reference_count": 78,
       "references": [
         {
           "path": "Makefile",
@@ -2198,7 +2198,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1275,
+          "line": 1288,
           "source_group": "scripts",
           "text": "\"scripts/ai/cursor/setup_skills.sh\","
         },
@@ -3077,13 +3077,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 214,
+          "line": 217,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 762,
+          "line": 774,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\": (JUNIE_RUNTIME_CI_TEST,),"
         },
@@ -3126,7 +3126,7 @@
         },
         {
           "path": "docs/00-project/NORMATIVE_SOURCES.md",
-          "line": 115,
+          "line": 119,
           "source_group": "docs",
           "text": "- `../../scripts/ai/junie/check_junie_mirror.sh` — `.codex/**` ↔ `.junie/**` parity check"
         },
@@ -3290,7 +3290,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 575,
+          "line": 578,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
         },
@@ -3302,7 +3302,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1489,
+          "line": 1518,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2332,
+          "line": 2369,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3556,7 +3556,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1259,
+          "line": 1272,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\","
         },
@@ -3625,7 +3625,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1260,
+          "line": 1273,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.sh\","
         },
@@ -3695,7 +3695,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1235,
+          "line": 1248,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
         },
@@ -3720,7 +3720,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1282,
+          "line": 1295,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
         },
@@ -3769,7 +3769,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1303,
+          "line": 1316,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
         },
@@ -3806,7 +3806,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1283,
+          "line": 1296,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
         },
@@ -3867,7 +3867,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1284,
+          "line": 1297,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\","
         },
@@ -3949,7 +3949,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1236,
+          "line": 1249,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
         }
@@ -4012,7 +4012,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1285,
+          "line": 1298,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
         },
@@ -4061,7 +4061,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1304,
+          "line": 1317,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\","
         },
@@ -4106,7 +4106,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2318,
+          "line": 2355,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4167,7 +4167,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1237,
+          "line": 1250,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
         }
@@ -4311,7 +4311,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2322,
+          "line": 2359,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4372,7 +4372,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2321,
+          "line": 2358,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4417,7 +4417,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2317,
+          "line": 2354,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4472,7 +4472,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2316,
+          "line": 2353,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4548,7 +4548,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1238,
+          "line": 1251,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
         },
@@ -4667,7 +4667,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1241,
+          "line": 1254,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.ps1\","
         },
@@ -4724,7 +4724,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1242,
+          "line": 1255,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.sh\","
         },
@@ -4888,7 +4888,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1243,
+          "line": 1256,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
         },
@@ -4931,7 +4931,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1244,
+          "line": 1257,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\","
         },
@@ -4964,7 +4964,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1245,
+          "line": 1258,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
         },
@@ -5294,13 +5294,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 581,
+          "line": 584,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1515,
+          "line": 1544,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5478,13 +5478,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 582,
+          "line": 585,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1516,
+          "line": 1545,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5615,7 +5615,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2328,
+          "line": 2365,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5664,7 +5664,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1261,
+          "line": 1274,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/github_project_transport.mjs\","
         },
@@ -5701,7 +5701,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1286,
+          "line": 1299,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/host_transport.mjs\","
         },
@@ -5750,7 +5750,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1287,
+          "line": 1300,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.ps1\","
         },
@@ -5811,7 +5811,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1288,
+          "line": 1301,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.sh\","
         },
@@ -6040,13 +6040,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 217,
+          "line": 220,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 585,
+          "line": 588,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
@@ -6058,7 +6058,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1519,
+          "line": 1548,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -6095,13 +6095,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 215,
+          "line": 218,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 583,
+          "line": 586,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
@@ -6113,7 +6113,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1517,
+          "line": 1546,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -6138,19 +6138,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 216,
+          "line": 219,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 584,
+          "line": 587,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1518,
+          "line": 1547,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -6187,7 +6187,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2324,
+          "line": 2361,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6344,7 +6344,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2323,
+          "line": 2360,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6356,7 +6356,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1048,
+          "line": 1074,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/support/uv_resolver.ps1\"], repo_root=repo_root"
         }
@@ -6460,7 +6460,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1240,
+          "line": 1253,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/test_env_loading.sh\","
         },
@@ -10024,7 +10024,7 @@
         },
         {
           "path": "tests/unit/scripts/test_cli_dispatch.py",
-          "line": 163,
+          "line": 165,
           "source_group": "tests",
           "text": "from scripts.docs.checks import report_docs_kpi, verify"
         },
@@ -10079,7 +10079,7 @@
         },
         {
           "path": "tests/unit/scripts/test_cli_dispatch.py",
-          "line": 163,
+          "line": 165,
           "source_group": "tests",
           "text": "from scripts.docs.checks import report_docs_kpi, verify"
         }
@@ -11941,7 +11941,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2306,
+          "line": 2343,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12045,7 +12045,7 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 906,
+          "line": 909,
           "source_group": "ci",
           "text": "uv run --with packaging==26.3 --no-sync --frozen --no-build python -m scripts.engineering.ci.pr_lane_results build \\"
         },
@@ -12112,7 +12112,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2176,
+          "line": 2208,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12155,7 +12155,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2351,
+          "line": 2388,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -12415,7 +12415,7 @@
       "references": [
         {
           "path": "docs/05-operations/ci-workflow-map.md",
-          "line": 409,
+          "line": 411,
           "source_group": "docs",
           "text": "[`replay_parity_inputs.py` pytest plugin](../../scripts/engineering/ci/replay_parity_inputs.py)"
         }
@@ -13100,7 +13100,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 329,
+      "reference_count": 332,
       "references": [
         {
           "path": "docs/00-project/ai/skills/_references/local/gh-fix-ci/scripts/inspect_pr_checks.py",
@@ -13481,7 +13481,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 662,
+          "line": 665,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pretest_guardrails.ps1\": (SCOPED_CHECKS_TEST,),"
         },
@@ -14204,7 +14204,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 663,
+          "line": 666,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/setup_bioetl_wsl.ps1\": ("
         },
@@ -14572,7 +14572,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1744,
+          "line": 1771,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -14596,13 +14596,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 648,
+          "line": 674,
           "source_group": "tests",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 661,
+          "line": 687,
           "source_group": "tests",
           "text": "if path == \"scripts/engineering/dev/zed_mypy.py\":"
         }
@@ -14993,7 +14993,7 @@
       "references": [
         {
           "path": "docs/05-operations/ci-workflow-map.md",
-          "line": 665,
+          "line": 667,
           "source_group": "docs",
           "text": "and [relevance report builder](../../scripts/engineering/diagnostics/legacy/coderabbit_20260925/build_relevance_report.py)."
         }
@@ -15012,7 +15012,7 @@
       "references": [
         {
           "path": "docs/05-operations/ci-workflow-map.md",
-          "line": 663,
+          "line": 665,
           "source_group": "docs",
           "text": "[findings normalizer](../../scripts/engineering/diagnostics/legacy/coderabbit_20260925/normalize_findings.py),"
         }
@@ -15031,7 +15031,7 @@
       "references": [
         {
           "path": "docs/05-operations/ci-workflow-map.md",
-          "line": 664,
+          "line": 666,
           "source_group": "docs",
           "text": "[triage classifier](../../scripts/engineering/diagnostics/legacy/coderabbit_20260925/triage_findings.py),"
         }
@@ -15329,7 +15329,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 372,
+      "reference_count": 376,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15344,6 +15344,24 @@
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa report-contract-coverage-matrix --check"
         },
         {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 90,
+          "source_group": "ci",
+          "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 95,
+          "source_group": "ci",
+          "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 100,
+          "source_group": "ci",
+          "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
+        },
+        {
           "path": ".github/workflows/docs.yml",
           "line": 95,
           "source_group": "ci",
@@ -15353,31 +15371,13 @@
           "path": ".github/workflows/docs.yml",
           "line": 100,
           "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json"
+          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles"
         },
         {
           "path": ".github/workflows/docs.yml",
           "line": 103,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-panel-audit-matrix --check"
-        },
-        {
-          "path": ".github/workflows/docs.yml",
-          "line": 106,
-          "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-panel-title-inventory --check"
-        },
-        {
-          "path": ".github/workflows/duplication-complexity.yml",
-          "line": 65,
-          "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa check-duplication-complexity-exemptions"
-        },
-        {
-          "path": ".github/workflows/duplication-complexity.yml",
-          "line": 156,
-          "source_group": "ci",
-          "text": "uv run --frozen --no-build python -m scripts.engineering.qa report-duplication-baseline \\"
         }
       ]
     },
@@ -15415,7 +15415,7 @@
       "references": [
         {
           "path": "docs/05-operations/ci-workflow-map.md",
-          "line": 668,
+          "line": 670,
           "source_group": "docs",
           "text": "The [issue 5376 metric snapshot helper](../../scripts/engineering/qa/_refresh_issue5376_live_metrics.py)"
         }
@@ -15803,9 +15803,9 @@
         },
         {
           "path": "tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py",
-          "line": 22,
+          "line": 24,
           "source_group": "tests",
-          "text": "from scripts.engineering.qa.check_dashboard_performance_budgets import evaluate"
+          "text": "from scripts.engineering.qa.check_dashboard_performance_budgets import ("
         }
       ]
     },
@@ -15836,7 +15836,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1386,
+          "line": 1388,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -17382,7 +17382,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 322,
+          "line": 323,
           "source_group": "scripts",
           "text": "`generate_hotspot_degradation_report.py` performance-evidence owner. It has a"
         },
@@ -18348,7 +18348,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 245,
+          "line": 246,
           "source_group": "scripts",
           "text": "python scripts/engineering/qa/report_architecture_quality_scorecard.py"
         },
@@ -18860,7 +18860,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 57,
+          "line": 62,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import report_dashboard_scalar_density as scalar_report"
         },
@@ -18881,8 +18881,20 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 4,
+      "reference_count": 7,
       "references": [
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 22,
+          "source_group": "ci",
+          "text": "- \"scripts/engineering/qa/report_dashboard_scenes_parity.py\""
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 40,
+          "source_group": "ci",
+          "text": "- \"scripts/engineering/qa/report_dashboard_scenes_parity.py\""
+        },
         {
           "path": "grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md",
           "line": 3,
@@ -18903,7 +18915,13 @@
         },
         {
           "path": "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
-          "line": 19,
+          "line": 20,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa import report_dashboard_scenes_parity as subject"
+        },
+        {
+          "path": "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+          "line": 21,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_scenes_parity import _sha256"
         }
@@ -19122,7 +19140,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 248,
+          "line": 249,
           "source_group": "scripts",
           "text": "python scripts/engineering/qa/report_duplication_baseline.py"
         },
@@ -20066,7 +20084,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/run-manifest-inspection.md",
-          "line": 329,
+          "line": 330,
           "source_group": "docs",
           "text": "- `run_historical_replay_closure_campaign.py` is the deterministic batch path"
         },
@@ -20117,7 +20135,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/run-manifest-inspection.md",
-          "line": 334,
+          "line": 335,
           "source_group": "docs",
           "text": "- `run_historical_replay_universe_campaign.py` is the full-universe path: it"
         },
@@ -20186,7 +20204,7 @@
         },
         {
           "path": "scripts/engineering/qa/README.md",
-          "line": 264,
+          "line": 265,
           "source_group": "scripts",
           "text": "coverage acceptance is based on `python -m scripts.engineering.qa.run_local_coverage_verify`"
         }
@@ -20270,13 +20288,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1102,
+          "line": 1114,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1104,
+          "line": 1116,
           "source_group": "scripts",
           "text": "\"tests/helpers/runtime_acceptance_12553.py\","
         },
@@ -20319,7 +20337,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1103,
+          "line": 1115,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553_coverage.py\","
         },
@@ -22141,13 +22159,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 931,
+          "line": 957,
           "source_group": "tests",
           "text": "\"src/bioetl/infrastructure/quality/scoring.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 932,
+          "line": 958,
           "source_group": "tests",
           "text": "\"scripts/engineering/quality/scoring.py\","
         },
@@ -22598,13 +22616,13 @@
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 215,
+          "line": 216,
           "source_group": "docs",
           "text": "| `sha_pinning_required` | `true` | Workflow SHA-pin SSOT: [`check_github_actions_runtime_policy.py`](../../../scripts/engineering/repo/check_github_actions_runtime_policy.py) `ALLOWED_USES` |"
         },
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 629,
+          "line": 649,
           "source_group": "docs",
           "text": "- `scripts/engineering/repo/check_github_actions_runtime_policy.py` enforces the"
         },
@@ -22616,7 +22634,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2492,
+          "line": 2529,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -23139,7 +23157,7 @@
         },
         {
           "path": "docs/00-project/ai/skills/SKILLS-CATALOG.md",
-          "line": 71,
+          "line": 72,
           "source_group": "docs",
           "text": "| `using-git-worktrees` | `scripts/engineering/repo/create_worktree.py` |"
         },
@@ -23151,7 +23169,7 @@
         },
         {
           "path": "scripts/ai/junie/junie-mirror-contract.json",
-          "line": 380,
+          "line": 396,
           "source_group": "scripts",
           "text": "\"`scripts/engineering/repo/create_worktree.py`\","
         },
@@ -23221,7 +23239,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 216,
+          "line": 217,
           "source_group": "docs",
           "text": "| `allowed_actions` | `selected` | `github_owned_allowed: true`, `verified_allowed: false`. Third-party patterns are `owner/repo@*` plus nested `owner/repo/path@*` from `ALLOWED_USES` (GitHub `*` does"
         },
@@ -23645,13 +23663,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 218,
+          "line": 221,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 764,
+          "line": 776,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\": ("
         },
@@ -23688,7 +23706,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 657,
+          "line": 660,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/scoped_checks.py\": ("
         },
@@ -23994,7 +24012,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 889,
+          "line": 901,
           "source_group": "scripts",
           "text": "\"scripts/memory/run_workflow.sh\": ("
         },
@@ -24024,7 +24042,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1367,
+          "line": 1396,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
@@ -24145,7 +24163,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 82,
+      "reference_count": 83,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -25085,7 +25103,7 @@
       "type": "sh",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 24,
+      "reference_count": 25,
       "references": [
         {
           "path": "Makefile",
@@ -25113,7 +25131,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 781,
+          "line": 793,
           "source_group": "scripts",
           "text": "\"scripts/ops/launchers/codex/setup_plugins.sh\": ("
         },
@@ -25217,7 +25235,7 @@
       "references": [
         {
           "path": "docs/00-project/governance/05-github-policy.md",
-          "line": 549,
+          "line": 569,
           "source_group": "docs",
           "text": "`bash scripts/ops/maintenance/github/remove_required_status_check.sh --dry-run`."
         }
@@ -25662,7 +25680,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2880,
+          "line": 2966,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._apply_dsa_residual import ("
         },
@@ -25689,8 +25707,20 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 12,
+      "reference_count": 14,
       "references": [
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 21,
+          "source_group": "ci",
+          "text": "- \"scripts/ops/observability/grafana/_audit_presentation.py\""
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 39,
+          "source_group": "ci",
+          "text": "- \"scripts/ops/observability/grafana/_audit_presentation.py\""
+        },
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
           "line": 422,
@@ -25699,44 +25729,32 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 89,
+          "line": 108,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 166,
+          "line": 239,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2503,
+          "line": 2583,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2902,
+          "line": 2988,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2907,
+          "line": 2993,
           "source_group": "scripts",
-          "text": "from scripts.ops.observability.grafana._audit_presentation import ("
-        },
-        {
-          "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2917,
-          "source_group": "scripts",
-          "text": "from scripts.ops.observability.grafana._audit_presentation import ("
-        },
-        {
-          "path": "tests/integration/test_native_incident_scope_banner.py",
-          "line": 9,
-          "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         }
       ],
@@ -25754,7 +25772,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -25766,7 +25784,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2571,
+          "line": 2651,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import ("
         },
@@ -25791,13 +25809,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/audit_live_grafana_panels.py",
-          "line": 1716,
+          "line": 1721,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2864,
+          "line": 2950,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
@@ -25840,19 +25858,19 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2627,
+          "line": 2707,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2989,
+          "line": 3075,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 748,
+          "line": 769,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -25864,7 +25882,7 @@
         },
         {
           "path": "tests/integration/test_grafana_evidence_readability.py",
-          "line": 258,
+          "line": 262,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _stage_colors"
         }
@@ -25883,7 +25901,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -25895,13 +25913,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2624,
+          "line": 2704,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 752,
+          "line": 773,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import ("
         },
@@ -25934,7 +25952,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1075,
+          "line": 1078,
           "source_group": "scripts",
           "text": "from ._incident_explanations import explain_incident"
         },
@@ -25977,13 +25995,13 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 23,
+          "line": 24,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._latest_complete_run_panel import ("
         },
@@ -26004,7 +26022,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_overview_identity.py",
@@ -26013,14 +26031,26 @@
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
         {
+          "path": "scripts/ops/observability/grafana/_overview_identity.py",
+          "line": 706,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
+        },
+        {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2893,
+          "line": 2979,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
           "line": 13,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
+          "line": 103,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         }
@@ -26035,7 +26065,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 4,
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
@@ -26051,8 +26081,14 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2677,
+          "line": 2757,
           "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._overview_identity import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
+          "line": 108,
+          "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }
       ]
@@ -26081,25 +26117,25 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2646,
+          "line": 2726,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2655,
+          "line": 2735,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2672,
+          "line": 2752,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2732,
+          "line": 2818,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         }
@@ -26118,13 +26154,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2684,
+          "line": 2764,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2729,
+          "line": 2809,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
@@ -26145,29 +26181,35 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 6,
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1084,
+          "line": 1087,
           "source_group": "scripts",
           "text": "from ._replay_readiness_design import apply_replay_readiness_design"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2685,
+          "line": 2765,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2924,
+          "line": 2810,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/render_nav_bus.py",
+          "line": 3010,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
@@ -26194,19 +26236,19 @@
         },
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 356,
+          "line": 434,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_explorer_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2641,
+          "line": 2721,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_explorer_columns import ("
         },
@@ -26243,7 +26285,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2856,
+          "line": 2942,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26280,31 +26322,31 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_provider_evidence_columns.py",
-          "line": 248,
+          "line": 253,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1675,
+          "line": 1771,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 26,
+          "line": 27,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 1524,
+          "line": 1604,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import STATUS_URL"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2663,
+          "line": 2743,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26316,7 +26358,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_operator_readability.py",
-          "line": 757,
+          "line": 778,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         }
@@ -26327,6 +26369,67 @@
       "next_step": "Keep as an internal transformation invoked by render_nav_bus; no standalone command or active CLI entrypoint."
     },
     {
+      "path": "scripts/ops/observability/grafana/_source_ui_states.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 10,
+      "references": [
+        {
+          "path": "scripts/ops/observability/grafana/_evidence_readability.py",
+          "line": 10,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_evidence_readability.py",
+          "line": 743,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_gr_db_corrections.py",
+          "line": 8,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
+          "line": 107,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/_selected_run_panels.py",
+          "line": 7,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
+          "line": 30,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
+          "line": 199,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        },
+        {
+          "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
+          "line": 1195,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._source_ui_states import ("
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-14",
+      "next_step": "Keep source status labels, value mappings, and JSONata fragments as an internal library for selected-run panel transformations. This module has no standalone command."
+    },
+    {
       "path": "scripts/ops/observability/grafana/_table_wrapping.py",
       "type": "py",
       "status": "supporting",
@@ -26335,7 +26438,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2876,
+          "line": 2962,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._table_wrapping import apply_table_wrapping"
         },
@@ -26385,19 +26488,19 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 10,
+          "line": 14,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import _bands"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2619,
+          "line": 2699,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2912,
+          "line": 2998,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         }
@@ -26435,7 +26538,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2635,
+          "line": 2715,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_scope import apply_workflow_scope"
         },
@@ -26460,13 +26563,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_gr_db_corrections.py",
-          "line": 8,
+          "line": 16,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.action_target_routes import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 30,
+          "line": 31,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.action_target_routes import ("
         },
@@ -26530,7 +26633,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 9,
+      "reference_count": 10,
       "references": [
         {
           "path": "scripts/ops/__main__.py",
@@ -26552,13 +26655,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/lint_dashboard_phase2.py",
-          "line": 559,
+          "line": 563,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2963,
+          "line": 3049,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
@@ -26575,8 +26678,8 @@
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
         {
-          "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 12,
+          "path": "tests/integration/test_dashboard_operator_readability.py",
+          "line": 631,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }
@@ -26595,7 +26698,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3003,
+          "line": 3006,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26607,7 +26710,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2970,
+          "line": 3056,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase2_remainder import ("
         },
@@ -26669,13 +26772,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2883,
+          "line": 2969,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3012,
+          "line": 3098,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
@@ -26712,7 +26815,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1129,
+          "line": 1141,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/audit_live_grafana_panels.py\": ("
         },
@@ -26793,19 +26896,19 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 155,
+          "line": 213,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 184,
+          "line": 242,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import validate_panel_cues"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 210,
+          "line": 268,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import canvas_pairs"
         }
@@ -26824,13 +26927,13 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 218,
+          "line": 221,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2738,
+          "line": 2776,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -26861,7 +26964,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/capture_acceptance.py",
-          "line": 655,
+          "line": 739,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_provenance import verify_capture"
         },
@@ -26947,7 +27050,7 @@
       "references": [
         {
           "path": "docs/01-requirements/DASHBOARD_REQUIREMENTS.md",
-          "line": 267,
+          "line": 269,
           "source_group": "docs",
           "text": "| Computed title/body font floors | `scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs` plus `check_grafana_dashboard_audit_preflight.py` and their unit tests |"
         },
@@ -27004,7 +27107,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1132,
+          "line": 1144,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/dashboard_context_links.py\": ("
         },
@@ -27022,7 +27125,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_selected_run_panels.py",
-          "line": 7,
+          "line": 11,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.dashboard_context_links import build_handoff_url"
         },
@@ -27040,13 +27143,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 33,
+          "line": 34,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.dashboard_context_links import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2563,
+          "line": 2643,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.dashboard_context_links import ("
         }
@@ -27128,7 +27231,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3175,
+          "line": 3261,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.generate_prometheus_only_dashboards import ("
         },
@@ -27389,7 +27492,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 220,
+          "line": 223,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1`."
         }
@@ -27404,17 +27507,29 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 23,
+      "reference_count": 26,
       "references": [
         {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 20,
+          "source_group": "ci",
+          "text": "- \"scripts/ops/observability/grafana/render_nav_bus.py\""
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 38,
+          "source_group": "ci",
+          "text": "- \"scripts/ops/observability/grafana/render_nav_bus.py\""
+        },
+        {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 98,
+          "line": 101,
           "source_group": "docs",
           "text": "`python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`."
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 282,
+          "line": 289,
           "source_group": "docs",
           "text": "`scripts/ops/observability/grafana/render_nav_bus.py` on Replay Readiness,"
         },
@@ -27441,18 +27556,6 @@
           "line": 35,
           "source_group": "docs",
           "text": "Nav HTML is generated by `scripts/ops/observability/grafana/render_nav_bus.py`."
-        },
-        {
-          "path": "docs/03-guides/dashboards/operator-ux-v2.md",
-          "line": 31,
-          "source_group": "docs",
-          "text": "| **Nav bus** | Numbered five-dashboard switcher `1–5` (Run Explorer…Incident Workspace), including Data Quality and Run Explorer | Shared link-only `h=2` on all five dashboards (DASH-FIT-004 / `layou"
-        },
-        {
-          "path": "docs/05-operations/monitoring-architecture.md",
-          "line": 358,
-          "source_group": "docs",
-          "text": "│       ├── render_nav_bus.py           ← Generate navigation panel"
         }
       ],
       "owner": "@bioetl-platform",
@@ -27488,7 +27591,7 @@
       "references": [
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 100,
+          "line": 107,
           "source_group": "docs",
           "text": "Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`."
         },
@@ -27806,7 +27909,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 204,
+          "line": 207,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1`."
         },
@@ -27849,13 +27952,13 @@
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
-          "line": 275,
+          "line": 282,
           "source_group": "docs",
           "text": "- On Linux, `setup_grafana_screenshot_runtime.sh` is the canonical bootstrap"
         },
         {
           "path": "grafana/README.md",
-          "line": 195,
+          "line": 198,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`."
         },
@@ -28171,7 +28274,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
-          "line": 431,
+          "line": 439,
           "source_group": "tests",
           "text": "from scripts.ops.observability.seed_dc6_pipeline_run_report import main"
         }
@@ -28432,7 +28535,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2765,
+          "line": 2803,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29022,7 +29125,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
@@ -29033,6 +29136,24 @@
         {
           "path": "tests/unit/scripts/test_setup_copilot_codex_mcp.py",
           "line": 379,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 297,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 350,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 370,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         }
@@ -29059,7 +29180,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1297,
+          "line": 1310,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/mcp/apply-shared-to-devin.py\","
         },
@@ -29216,7 +29337,7 @@
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 319,
+          "line": 321,
           "source_group": "scripts",
           "text": "local health=\"${REPO_ROOT}/scripts/ops/runtime/mcp/health-shared.sh\""
         },
@@ -29478,7 +29599,7 @@
         },
         {
           "path": "scripts/ai/codex/helper/ensure-mcp.sh",
-          "line": 318,
+          "line": 320,
           "source_group": "scripts",
           "text": "local launcher=\"${REPO_ROOT}/scripts/ops/runtime/mcp/start-shared.sh\""
         },
@@ -29530,7 +29651,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 283,
+          "line": 312,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },

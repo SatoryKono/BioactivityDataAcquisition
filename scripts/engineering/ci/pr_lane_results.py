@@ -46,6 +46,10 @@ TEST_FILE_GLOB = "test_*.py"
 DASHBOARD_UX_REPORT_FRESHNESS_TEST = (
     "tests/integration/test_dashboard_ux_report_freshness.py"
 )
+MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS = (
+    "tests/architecture/test_module_coverage_inventory_freshness.py",
+    "tests/unit/scripts/qa/test_report_module_coverage_inventory.py",
+)
 DASHBOARD_OPERATOR_READABILITY_TEST = (
     "tests/integration/test_dashboard_operator_readability.py"
 )
@@ -92,6 +96,9 @@ REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
 )
 DASHBOARD_SCENES_CONTRACT_TEST = "tests/architecture/test_dashboard_scenes_contract.py"
+ADAPTIVE_DASHBOARD_PROFILE_TEST = (
+    "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+)
 DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST = (
     "tests/integration/test_dashboard_first_window_noscroll.py"
 )
@@ -129,6 +136,9 @@ ISSUE_12475_PHYSICAL_PARITY_TESTS = (
     "tests/integration/infrastructure/storage/test_issue_12475_physical_parity.py",
     "tests/integration/infrastructure/storage/test_gold_writer_versioning.py",
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+)
+EXTERNAL_TOOLKIT_CONTEXT_TEST = (
+    "tests/unit/scripts/engineering/test_external_toolkit_context.py"
 )
 TYPE_CHECKING_WORKFLOW = ".github/workflows/type-checking.yml"
 TYPE_CHECKING_COLD_WORKFLOW = ".github/workflows/type-checking-cold.yml"
@@ -702,10 +712,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_proof_or_stop_contract.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "docs/04-reference/contracts/proof-or-stop-evidence.md": (
-        PROOF_OR_STOP_TEST,
-        "tests/architecture/test_proof_or_stop_contract.py",
-        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/proof-or-stop-evidence.md",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/plan.json",
+            "reports/quality/proof-or-stop/ai-runtime-46427947647-1/verification.json",
+            "reports/quality/proof-or-stop/rf005-13498/acceptance.json",
+        ),
+        (
+            PROOF_OR_STOP_TEST,
+            "tests/architecture/test_proof_or_stop_contract.py",
+            *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+        ),
     ),
     **dict.fromkeys(
         (
@@ -748,6 +767,26 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/memory/tooling/navigation_seed.py",
         ),
         MEMORY_BASELINE_TEST_TARGETS,
+    ),
+    **dict.fromkeys(
+        (
+            ".github/workflows/rf002-toolkit-pilot.yml",
+            ".github/tooling/rf002/build.txt",
+            ".github/tooling/rf002/test.txt",
+        ),
+        (
+            EXTERNAL_TOOLKIT_CONTEXT_TEST,
+            GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
+            "tests/architecture/test_workflow_yaml_syntax.py",
+        ),
+    ),
+    "src/bioetl_engineering/context.py": (
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
+        "tests/unit/scripts/engineering/common/test_repo_paths.py",
+    ),
+    "src/memory/fs_confine.py": (
+        "tests/security/test_memory_path_confinement.py",
+        EXTERNAL_TOOLKIT_CONTEXT_TEST,
     ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
@@ -952,6 +991,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             IUPHAR_PIPELINE_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         ),
+    ),
+    "src/iuphar_target_class/reference_annotations.py": (
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
+        IUPHAR_PIPELINE_TEST,
     ),
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",
@@ -1180,6 +1225,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "scripts/ops/observability/grafana/capture_table_pages.cjs",
             "scripts/ops/observability/grafana/capture_tall_panel.cjs",
             "scripts/ops/observability/grafana/native_browser_zoom.cjs",
+            "scripts/ops/observability/grafana/probe_ellipsis.cjs",
             "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs",
         ),
         (
@@ -1347,6 +1393,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/quality/layered_suffix_policy.yaml": (
         "tests/architecture/test_layer_aware_suffix_policy.py",
     ),
+    "configs/quality/source_test_owner_inventory.yaml": (
+        "tests/architecture/test_curated_source_test_ownership.py",
+        "tests/architecture/test_source_test_facade_ownership.py",
+    ),
     "configs/quality/architecture_acceptance_baseline.yaml": (
         "tests/architecture/test_architecture_acceptance_baseline.py",
     ),
@@ -1405,11 +1455,35 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_issue13518_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_issue13520_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13591_coderabbit_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13591_ex010_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_issue13547_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_pr13414_iuphar_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_pr13475_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13590_t04_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -1610,6 +1684,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "reports/quality/low-coverage-6045-revalidation.xml": (
         "tests/unit/scripts/qa/test_refresh_governance_artifacts.py",
     ),
+    **dict.fromkeys(
+        (
+            "reports/coverage/pr12323-missing-modules-coverage.xml",
+            "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+            "reports/coverage/runtime-basics-targeted-5795.xml",
+        ),
+        MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
+    ),
     "reports/quality/response-body-13160-coverage.xml": (
         "tests/architecture/test_module_coverage_inventory_freshness.py",
         "tests/unit/infrastructure/adapters/http/test_response_budgets.py",
@@ -1716,6 +1798,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/zizmor.yml",
         ),
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    ),
+    ".github/workflows/dashboard-adaptive-profile.yml": (
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
+        "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
+        DASHBOARD_SCENES_CONTRACT_TEST,
+        GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
         DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
@@ -1842,6 +1930,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/quality/external_resource_inventory_pr13506_review.json",
+            "configs/quality/external_resource_inventory_pr13571_review.json",
+            "configs/quality/external_resource_inventory_pr13587_review.json",
+            "configs/quality/external_resource_inventory_pr13585_t03_review.json",
+            "configs/quality/external_resource_inventory_pr13585_t03_mypy_review.json",
+            "configs/quality/external_resource_inventory_pr13554_review.json",
             "configs/quality/external_resource_inventory_pr13555_review.json",
             "configs/quality/external_resource_inventory_pr13502_review.json",
             "configs/quality/external_resource_inventory_pr13507_sync_review.json",
@@ -2268,6 +2362,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOCUMENTATION_SYNC_TEST,
         RUN_REPORT_CONTRACTS_TEST,
     ),
+    "docs/04-reference/selected-run-status.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/unit/interfaces/http/test_selected_run_status.py",
+        "tests/unit/interfaces/http/test_selected_run_status_cache.py",
+    ),
     ".github/workflows/docker.yml": (DOCKER_RUNTIME_CONTRACT_TEST,),
     ".github/workflows/docker-publish.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
@@ -2524,6 +2623,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             ".github/CONTRIBUTING.md",
+            ".github/pull_request_template.md",
             ".github/SECURITY.md",
             "docs/03-guides/github-local-workflow.md",
             "docs/03-guides/github-quick-reference.md",
@@ -2657,14 +2757,14 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Optional adaptive projection keeps the native dashboard contracts and its profile checks.
     "grafana/dashboards-adaptive/": (
-        "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
         GRAFANA_SELECTOR_CONTRACT_TEST,
         GRAFANA_VARIABLE_REFERENCE_TEST,
     ),
     "grafana/provisioning/dashboards-adaptive/": (
-        "tests/unit/scripts/test_adaptive_dashboard_profile.py",
+        ADAPTIVE_DASHBOARD_PROFILE_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
     ),
     # Prometheus-only mirror: shipped dashboard owners plus its provisioning contract.
@@ -2823,7 +2923,6 @@ OWNER_STEPS: dict[str, dict[str, tuple[str, ...]]] = {
             "ruff-isort",
             "c901",
             "lint-imports",
-            "arch-pytest",
         ),
         "tests": ("affected-pytest", "impact-shadow-compare"),
         "type-checking": ("mypy", "newtype-protocol", "any-usage"),

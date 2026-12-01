@@ -296,6 +296,7 @@ class UnifiedQuarantineAdapter(UnifiedQuarantineFilteredMixin):
         older_than_days: int = 30,
         *,
         now: datetime,
+        dry_run: bool = False,
     ) -> int:
         """Purge old quarantine records.
 
@@ -308,10 +309,16 @@ class UnifiedQuarantineAdapter(UnifiedQuarantineFilteredMixin):
         Returns:
             Count of deleted records.
         """
-        return purge_records(self.base_path, None, pipeline, older_than_days, now=now)
+        return purge_records(
+            self.base_path, None, pipeline, older_than_days, now=now, dry_run=dry_run
+        )
 
     def update_status(
-        self, payload_hash: str, new_status: QuarantineRecordStatus
+        self,
+        payload_hash: str,
+        new_status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool:
         """Update DQ status for a quarantined record.
 
@@ -334,15 +341,18 @@ class UnifiedQuarantineAdapter(UnifiedQuarantineFilteredMixin):
             row
             for row in read_delta_records(dt)
             if str(row.get("payload_hash", "")) == payload_hash
+            and (pipeline is None or row.get("pipeline") == pipeline)
         ]
         if not records:
             return False
 
+        kwargs = {"pipeline": pipeline} if pipeline is not None else {}
         append_status_event(
             self.status_events_path,
             None,
             payload_hash=payload_hash,
             new_status=new_status,
+            **kwargs,
         )
         return True
 

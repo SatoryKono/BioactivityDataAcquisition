@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -183,7 +184,10 @@ def test_latest_status_filters_rows_and_uses_highest_sequence_with_latest_tie() 
             {"hash-a", "hash-b"},
         )
 
-    assert latest == {"hash-a": "NEW", "hash-b": "IGNORED"}
+    assert latest == {
+        ("hash-a", None): (2, 6, "NEW"),
+        ("hash-b", None): (0, 7, "IGNORED"),
+    }
 
 
 def test_apply_latest_statuses_returns_inputs_for_no_op_conditions() -> None:
@@ -221,7 +225,7 @@ def test_apply_latest_statuses_overlays_matches_without_reordering_or_mutation()
     with patch.object(
         status_events,
         "_latest_status_by_payload_hash",
-        return_value={"hash-a": "REPROCESSED"},
+        return_value={("hash-a", None): (1, 0, "REPROCESSED")},
     ):
         result = status_events.apply_latest_statuses(records, "events", None)
 
@@ -237,3 +241,35 @@ def test_apply_latest_statuses_overlays_matches_without_reordering_or_mutation()
         updated is not original
         for updated, original in zip(result, records, strict=True)
     )
+
+
+def test_scoped_events_merge_legacy_delta_schema_and_preserve_order(
+    tmp_path: Path,
+) -> None:
+    event_path = str(tmp_path / "events")
+    records = [
+        {"payload_hash": "same", "pipeline": "a", "dq_status": "NEW"},
+        {"payload_hash": "same", "pipeline": "b", "dq_status": "NEW"},
+        {"payload_hash": "same", "dq_status": "NEW"},
+    ]
+    status_events.append_status_event(
+        event_path, None, payload_hash="same", new_status=QuarantineRecordStatus.IGNORED
+    )
+    status_events.append_status_event(
+        event_path,
+        None,
+        payload_hash="same",
+        pipeline="a",
+        new_status=QuarantineRecordStatus.REPROCESSED,
+    )
+    result = status_events.apply_latest_statuses(records, event_path, None)
+    assert [row["dq_status"] for row in result] == ["REPROCESSED", "IGNORED", "IGNORED"]
+    status_events.append_status_event(
+        event_path, None, payload_hash="same", new_status=QuarantineRecordStatus.NEW
+    )
+    result = status_events.apply_latest_statuses(records, event_path, None)
+    assert [row["dq_status"] for row in result] == ["NEW", "NEW", "NEW"]
+    assert sorted(
+        row["status_sequence"]
+        for row in status_events._load_status_events(event_path, None)
+    ) == [1, 2, 3]

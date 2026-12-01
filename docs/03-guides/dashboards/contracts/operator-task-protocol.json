@@ -10,9 +10,23 @@
     "approved_by": "task owner (explicit conversation reply)",
     "approved_at": "2026-09-08",
     "reason": "Принять только AI-проверку сценариев",
-    "issues": [10167, 10185, 10171],
+    "issues": [
+      10167,
+      10185,
+      10171
+    ],
     "other_gates_unchanged": true,
     "candidate_bound_receipt_required": true
+  },
+  "remap_approval": {
+    "approved_by": "owner",
+    "approved_at": "2026-12-01",
+    "timezone": "Asia/Baghdad",
+    "decision": "approve_candidates_as_is",
+    "source_map": "docs/t06-operator-task-remap-for-approval.md",
+    "finding": "F-04",
+    "task_card": "T-06",
+    "previous_page_goals_approval_preserved": true
   },
   "agent_timing_metric": "elapsed_seconds (includes tool and model latency)",
   "human_timing_targets_apply_to_ai": false,
@@ -28,18 +42,33 @@
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 9401,
-          "title": "Monitor Readiness"
+          "panel_id": 9422,
+          "title": "Review Exact Replay Readiness"
+        },
+        {
+          "panel_id": 9423,
+          "title": "Review Exact Replay Checks"
+        },
+        {
+          "panel_id": 9418,
+          "title": "Review Selected-Run Trust"
         },
         {
           "panel_id": 891,
-          "title": "Monitor Replay"
+          "title": "Monitor Replay",
+          "status": "not_applicable",
+          "replacement_panel_id": 9422,
+          "replacement_title": "Review Exact Replay Readiness"
         },
         {
           "panel_id": 907,
-          "title": "Monitor Telemetry"
+          "title": "Monitor Telemetry",
+          "status": "not_applicable",
+          "replacement_panel_id": 9422,
+          "replacement_title": "Review Exact Replay Readiness"
         }
       ],
       "initial_context": {
@@ -70,10 +99,18 @@
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
+          "panel_id": 9422,
+          "title": "Review Exact Replay Readiness"
+        },
+        {
           "panel_id": 893,
-          "title": "Monitor Ledger"
+          "title": "Monitor Ledger",
+          "status": "not_applicable",
+          "replacement_panel_id": 9422,
+          "replacement_title": "Review Exact Replay Readiness"
         }
       ],
       "initial_context": {
@@ -104,6 +141,7 @@
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
@@ -114,24 +152,59 @@
           "title": ""
         },
         {
+          "panel_id": 9414,
+          "title": "Review Manifest Validation"
+        },
+        {
+          "panel_id": 9415,
+          "title": "Review Lineage Validation"
+        },
+        {
+          "panel_id": 9416,
+          "title": "Review Retention Compliance"
+        },
+        {
+          "panel_id": 9413,
+          "title": "Review Checkpoint Validation"
+        },
+        {
+          "panel_id": 9406,
+          "title": "Compare Checkpoint Anchors"
+        },
+        {
           "panel_id": 906,
-          "title": ""
+          "title": "",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         },
         {
           "panel_id": 894,
-          "title": "Review Coverage Limits"
+          "title": "Review Coverage Limits",
+          "status": "not_applicable",
+          "replacement_panel_id": 9414,
+          "replacement_title": "Review Manifest Validation"
         },
         {
           "panel_id": 9410,
-          "title": "Explain Missing Identity Data"
+          "title": "Explain Missing Identity Data",
+          "status": "not_applicable",
+          "replacement_panel_id": 9415,
+          "replacement_title": "Review Lineage Validation"
         },
         {
           "panel_id": 9411,
-          "title": "Explain Missing Record Counts"
+          "title": "Explain Missing Record Counts",
+          "status": "not_applicable",
+          "replacement_panel_id": 9416,
+          "replacement_title": "Review Retention Compliance"
         },
         {
           "panel_id": 139,
-          "title": "Review Uncovered Replay Signals"
+          "title": "Review Uncovered Replay Signals",
+          "status": "not_applicable",
+          "replacement_panel_id": 9406,
+          "replacement_title": "Compare Checkpoint Anchors"
         }
       ],
       "initial_context": {
@@ -139,11 +212,15 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:9430,9431",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          9430,
+          9431
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -162,10 +239,11 @@
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 214,
-          "title": "Monitor Scope Health"
+          "panel_id": 9603,
+          "title": "Review Selected Run Status"
         }
       ],
       "initial_context": {
@@ -196,10 +274,11 @@
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 9002,
-          "title": "Review Domain Status"
+          "title": "Review Run Domains"
         }
       ],
       "initial_context": {
@@ -230,6 +309,7 @@
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
@@ -237,15 +317,21 @@
         },
         {
           "panel_id": 99,
-          "title": ""
+          "title": "Review Run Context"
         },
         {
           "panel_id": 215,
-          "title": "Review First Action"
+          "title": "Review First Action",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         },
         {
           "panel_id": 9021,
-          "title": "Navigate Diagnostics"
+          "title": "Navigate Diagnostics",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         }
       ],
       "initial_context": {
@@ -269,21 +355,22 @@
       }
     },
     {
-      "task_id": "bioetl-runtime:Q1",
-      "dashboard_uid": "bioetl-runtime",
+      "task_id": "bioetl-incident-v1:pipeline-Q1",
+      "dashboard_uid": "bioetl-incident-v1",
       "page_goal": "Локализовать runtime blockers выбранного pipeline и перейти к причине или runbook.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 9401,
+          "panel_id": 18940,
           "title": "Monitor Pipeline Status"
         },
         {
           "panel_id": 9102,
-          "title": "Monitor Metrics Coverage"
+          "title": "Monitor Coverage"
         }
       ],
       "initial_context": {
@@ -291,11 +378,15 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:8808,8809",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          8808,
+          8809
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -304,16 +395,18 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-runtime:Q1"
     },
     {
-      "task_id": "bioetl-runtime:Q2",
-      "dashboard_uid": "bioetl-runtime",
+      "task_id": "bioetl-incident-v1:pipeline-Q2",
+      "dashboard_uid": "bioetl-incident-v1",
       "page_goal": "Локализовать runtime blockers выбранного pipeline и перейти к причине или runbook.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 9101,
@@ -329,11 +422,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:8808",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          8808
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -342,16 +438,18 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-runtime:Q2"
     },
     {
-      "task_id": "bioetl-runtime:Q3",
-      "dashboard_uid": "bioetl-runtime",
+      "task_id": "bioetl-incident-v1:pipeline-Q3",
+      "dashboard_uid": "bioetl-incident-v1",
       "page_goal": "Локализовать runtime blockers выбранного pipeline и перейти к причине или runbook.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
@@ -383,11 +481,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:8808",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          8808
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -396,24 +497,33 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-runtime:Q3"
     },
     {
-      "task_id": "bioetl-provider-health-v2:Q1",
-      "dashboard_uid": "bioetl-provider-health-v2",
+      "task_id": "bioetl-overview-v2:provider-Q1",
+      "dashboard_uid": "bioetl-overview-v2",
       "page_goal": "Различить состояние выбранного provider и fleet, затем найти причину и следующий шаг.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 9401,
-          "title": "Monitor Selected Provider"
+          "panel_id": 9480,
+          "title": "Review Provider Evidence"
+        },
+        {
+          "panel_id": 9481,
+          "title": "Review Provider Check"
         },
         {
           "panel_id": 9104,
-          "title": "Monitor Telemetry Presence"
+          "title": "Monitor Telemetry Presence",
+          "status": "not_applicable",
+          "replacement_panel_id": 9480,
+          "replacement_title": "Review Provider Evidence"
         }
       ],
       "initial_context": {
@@ -434,28 +544,36 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-provider-health-v2:Q1"
     },
     {
-      "task_id": "bioetl-provider-health-v2:Q2",
-      "dashboard_uid": "bioetl-provider-health-v2",
+      "task_id": "bioetl-overview-v2:provider-Q2",
+      "dashboard_uid": "bioetl-overview-v2",
       "page_goal": "Различить состояние выбранного provider и fleet, затем найти причину и следующий шаг.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 9101,
-          "title": "Monitor Fleet Severity"
+          "panel_id": 9605,
+          "title": "Review Fleet Alerts"
         },
         {
           "panel_id": 9107,
-          "title": "Inspect Status Reason"
+          "title": "Inspect Status Reason",
+          "status": "not_applicable",
+          "replacement_panel_id": 9605,
+          "replacement_title": "Review Fleet Alerts"
         },
         {
           "panel_id": 9103,
-          "title": "Inspect Top Provider Causes"
+          "title": "Inspect Top Provider Causes",
+          "status": "not_applicable",
+          "replacement_panel_id": 9605,
+          "replacement_title": "Review Fleet Alerts"
         }
       ],
       "initial_context": {
@@ -476,28 +594,40 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-provider-health-v2:Q2"
     },
     {
-      "task_id": "bioetl-provider-health-v2:Q3",
-      "dashboard_uid": "bioetl-provider-health-v2",
+      "task_id": "bioetl-overview-v2:provider-Q3",
+      "dashboard_uid": "bioetl-overview-v2",
       "page_goal": "Различить состояние выбранного provider и fleet, затем найти причину и следующий шаг.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
           "title": ""
         },
         {
+          "panel_id": 9480,
+          "title": "Review Provider Evidence"
+        },
+        {
           "panel_id": 9400,
-          "title": ""
+          "title": "",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         },
         {
           "panel_id": 9002,
-          "title": ""
+          "title": "",
+          "status": "not_applicable",
+          "replacement_panel_id": 9480,
+          "replacement_title": "Review Provider Evidence"
         }
       ],
       "initial_context": {
@@ -518,7 +648,8 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-provider-health-v2:Q3"
     },
     {
       "task_id": "bioetl-dq-v2:Q1",
@@ -528,14 +659,15 @@
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
-          "panel_id": 9401,
-          "title": "Monitor Current DQ Status"
+          "panel_id": 9406,
+          "title": "Review Selected Run Status"
         },
         {
-          "panel_id": 9101,
-          "title": "Monitor DQ Threshold State"
+          "panel_id": 9451,
+          "title": "Inspect Selected Run Domains"
         }
       ],
       "initial_context": {
@@ -543,11 +675,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:9450",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          9450
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -566,10 +701,18 @@
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
+          "panel_id": 9451,
+          "title": "Inspect Selected Run Domains"
+        },
+        {
           "panel_id": 9102,
-          "title": "Inspect Current DQ Reasons"
+          "title": "Inspect Current DQ Reasons",
+          "status": "not_applicable",
+          "replacement_panel_id": 9451,
+          "replacement_title": "Inspect Selected Run Domains"
         }
       ],
       "initial_context": {
@@ -577,11 +720,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:9450",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          9450
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -600,6 +746,7 @@
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
@@ -607,19 +754,36 @@
         },
         {
           "panel_id": 9400,
-          "title": ""
+          "title": "Review Run Context"
+        },
+        {
+          "panel_id": 9402,
+          "title": "Inspect Run Identity"
+        },
+        {
+          "panel_id": 9403,
+          "title": "Inspect Processed Records"
         },
         {
           "panel_id": 9103,
-          "title": ""
+          "title": "",
+          "status": "not_applicable",
+          "replacement_panel_id": 1000,
+          "replacement_title": ""
         },
         {
           "panel_id": 116,
-          "title": "Inspect Lineage in Control Plane"
+          "title": "Inspect Lineage in Control Plane",
+          "status": "not_applicable",
+          "replacement_panel_id": 9402,
+          "replacement_title": "Inspect Run Identity"
         },
         {
           "panel_id": 150,
-          "title": "Inspect Aggregate Control-Plane Issues"
+          "title": "Inspect Aggregate Control-Plane Issues",
+          "status": "not_applicable",
+          "replacement_panel_id": 9400,
+          "replacement_title": "Review Run Context"
         }
       ],
       "initial_context": {
@@ -650,10 +814,11 @@
       "question": "Каково состояние и достаточно ли evidence для вывода?",
       "answer_rubric": "Назвать состояние, его scope и достаточность evidence; неизвестность не заменять OK/нулём.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 9401,
-          "title": "Monitor Selected-Scope Status"
+          "title": "Monitor Scope Status"
         }
       ],
       "initial_context": {
@@ -684,18 +849,30 @@
       "question": "Где находится проблема и какова причина?",
       "answer_rubric": "Назвать затронутый домен/причину и её scope, привести видимое основание либо явно указать недостаток данных.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 2010,
           "title": "Inspect Ranked Suspects"
         },
         {
-          "panel_id": 2020,
-          "title": "Review Alert Evidence"
+          "panel_id": 2006,
+          "title": "Track Alert State History"
+        },
+        {
+          "panel_id": 2007,
+          "title": "Assess Impact & Confidence"
         },
         {
           "panel_id": 2005,
-          "title": "Monitor Current Alerts"
+          "title": "Monitor Global Alerts"
+        },
+        {
+          "panel_id": 2020,
+          "title": "Review Alert Evidence",
+          "status": "not_applicable",
+          "replacement_panel_id": 2006,
+          "replacement_title": "Track Alert State History"
         }
       ],
       "initial_context": {
@@ -703,11 +880,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:2020",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          2020
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -726,6 +906,7 @@
       "question": "Какое следующее безопасное действие и куда перейти?",
       "answer_rubric": "Открыть подходящую существующую диагностику/runbook, объяснить безопасный следующий шаг и вернуться без потери допустимого контекста.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
         {
           "panel_id": 1000,
@@ -749,11 +930,14 @@
           1366,
           768
         ],
-        "rows": "shipped collapsed",
+        "rows": "expand:2020",
         "fixture_id": null,
         "candidate_ref": null,
         "time_range": null,
-        "variables": null
+        "variables": null,
+        "expand_row_ids": [
+          2020
+        ]
       },
       "target_first_correct_seconds": {
         "desired_band": [
@@ -772,6 +956,7 @@
       "question": "Как найти нужный pipeline run и понять состояние каталога?",
       "answer_rubric": "Найти заданный pipeline run в каталоге Ops HTTP; отличить VALID_EMPTY от недоступного/повреждённого каталога.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
           "panel_id": 3010,
@@ -799,17 +984,25 @@
       }
     },
     {
-      "task_id": "bioetl-run-explorer-v1:Q2",
-      "dashboard_uid": "bioetl-run-explorer-v1",
+      "task_id": "bioetl-overview-v2:stages-Q2",
+      "dashboard_uid": "bioetl-overview-v2",
       "page_goal": "Найти запуск и открыть его identity, accounting и stage evidence.",
       "goal_approval": "APPROVED_BY_OWNER_2026-09-08",
       "question": "Что произошло на стадиях выбранного запуска?",
       "answer_rubric": "Для выбранного UUID назвать состояние стадий и processing_status по Ops HTTP; не выводить trust_status из успешной обработки.",
       "answer_key_evidence": null,
+      "navigation_scenario": false,
       "target_panels": [
         {
+          "panel_id": 9460,
+          "title": "Inspect Selected Run Stages"
+        },
+        {
           "panel_id": 3011,
-          "title": "Inspect Stage Funnel"
+          "title": "Inspect Stage Funnel",
+          "status": "not_applicable",
+          "replacement_panel_id": 9460,
+          "replacement_title": "Inspect Selected Run Stages"
         }
       ],
       "initial_context": {
@@ -830,7 +1023,8 @@
         ],
         "maximum": 10,
         "faster_is_acceptable": true
-      }
+      },
+      "previous_task_id": "bioetl-run-explorer-v1:Q2"
     },
     {
       "task_id": "bioetl-run-explorer-v1:Q3",
@@ -840,18 +1034,29 @@
       "question": "Откройте доказательство для выбранного запуска, подтвердите UUID и вернитесь к его диагностике.",
       "answer_rubric": "Открыть JSON или Markdown artifact выбранного UUID, сверить identity и вернуться; отсутствие артефакта назвать явно.",
       "answer_key_evidence": null,
+      "navigation_scenario": true,
       "target_panels": [
-        {
-          "panel_id": 3022,
-          "title": "Inspect Run Identity"
-        },
-        {
-          "panel_id": 3013,
-          "title": "Inspect Run Artifacts"
-        },
         {
           "panel_id": 1000,
           "title": ""
+        },
+        {
+          "panel_id": 3010,
+          "title": "Inspect Recent Runs (last 20)"
+        },
+        {
+          "panel_id": 3022,
+          "title": "Inspect Run Identity",
+          "status": "not_applicable",
+          "replacement_panel_id": 3010,
+          "replacement_title": "Inspect Recent Runs (last 20)"
+        },
+        {
+          "panel_id": 3013,
+          "title": "Inspect Run Artifacts",
+          "status": "not_applicable",
+          "replacement_panel_id": 3010,
+          "replacement_title": "Inspect Recent Runs (last 20)"
         }
       ],
       "initial_context": {

@@ -69,6 +69,7 @@ class _QuarantineSyncHost(Protocol):
         *,
         payload_hash: str,
         new_status: QuarantineRecordStatus,
+        pipeline: str | None,
         started_at: datetime,
         started_monotonic: float,
     ) -> bool: ...

@@ -39,4 +39,14 @@ class TargetV32(TargetV31):
     classification_evidence_refs: str | None = None
 
 
-__all__ = ["TargetV31", "TargetV32"]
+@dataclass(frozen=True, kw_only=True)
+class TargetV33(TargetV32):
+    """Add the optional scalar family and type projections."""
+
+    iuphar_family_name: str | None = None
+    iuphar_family_id: str | None = None
+    iuphar_type_name: str | None = None
+    iuphar_type_index: str | None = None
+
+
+__all__ = ["TargetV31", "TargetV32", "TargetV33"]

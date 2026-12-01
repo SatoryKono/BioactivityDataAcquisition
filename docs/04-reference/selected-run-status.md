@@ -29,16 +29,29 @@ retains its recorded execution result; historical assessment is not a liveness p
 
 The response separates `execution_state`, `checks_verdict`,
 `evidence_completeness`, `evidence_availability`, and `replay_readiness_now`.
+`evidence_availability` is the evidence *source* state (`AVAILABLE`,
+`legacy_no_snapshot`, or `UNAVAILABLE`); it is never a copy of the run
+`verdict` or machine `reason`. Source failures use `reason` values
+`deadline_exceeded` / `capacity_exhausted` (queue → intended HTTP 503) while
+the endpoint still answers HTTP 200 with that machine reason in the payload
+until Grafana Infinity panels migrate. Presentation fields `status_display` /
+`display_verdict` map those reasons to distinct UI labels: `SOURCE TIMEOUT`
+(deadline), `SOURCE QUEUE` (capacity/queue), `SOURCE ERROR` (other source
+failure). A known cached verdict is served with `status_cache` freshness
+marking and keeps its saved OK/WARN/ERROR/INCOMPLETE label; without an
+assessment basis the verdict is `UNKNOWN` (or `QUERY ERROR` for a failed
+read).
 Replay readiness is NOT EVALUATED by this endpoint. CURRENT panels continue
 using their existing 15-minute freshness checks. A historical OK is never a
 current replay authorization.
 
 The `summary`, `domains` and `rows` arrays carry the same selected identity and
 revision. No selection is SELECT RUN; no persisted run is UNKNOWN with
-`run_not_found`; identity mismatch or corruption is ERROR; missing committed
-revision is INCOMPLETE; read/timeout failures are QUERY ERROR. Legacy reports
-are explicitly `legacy_no_snapshot`, and their missing observations remain
-unknown or incomplete. No migration rewrites legacy history.
+`run_not_found` and `evidence_availability=UNAVAILABLE`; identity mismatch or
+corruption is ERROR; missing committed revision is INCOMPLETE; read/timeout
+failures are QUERY ERROR with `evidence_availability=UNAVAILABLE`. Legacy
+reports are explicitly `legacy_no_snapshot`, and their missing observations
+remain unknown or incomplete. No migration rewrites legacy history.
 
 `quality_evidence` exposes the verified report's pipeline and saved funnel for
 the Overview exclusion assessment. Missing evidence has a null funnel; explicit

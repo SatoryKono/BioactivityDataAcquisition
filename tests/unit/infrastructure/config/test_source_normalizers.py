@@ -29,9 +29,16 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import yaml
+from pydantic import ValidationError
 
 from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.config.source_config_loader import (
+    load_source_config_uncached,
+)
 from bioetl.infrastructure.config.source_normalizers.source import (
     _copy_keys,
     _get_dict_or_empty,
@@ -42,6 +49,48 @@ from bioetl.infrastructure.config.source_normalizers.source import (
 )
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.parametrize("key", ["authenticated", "with_api_key"])
+@pytest.mark.parametrize("value", ["invalid", 12, [], {"burst": 0}])
+def test_rate_limit_bucket_validation_on_load(
+    tmp_path: Path, key: str, value: object
+) -> None:
+    """The registered alias and canonical key share validation on load."""
+    providers = tmp_path / "providers"
+    providers.mkdir()
+    (providers / "test.yaml").write_text(
+        yaml.safe_dump({"source": {"rate_limit": {key: value}}}), encoding="utf-8"
+    )
+
+    with pytest.raises(ValidationError):
+        load_source_config_uncached("test", configs_root=tmp_path)
+
+
+@pytest.mark.parametrize(
+    "buckets, conflict",
+    [
+        ({"authenticated": {"burst": 25}}, False),
+        ({"authenticated": {"burst": 25}, "with_api_key": {"burst": 25}}, False),
+        ({"authenticated": {"burst": 25}, "with_api_key": {"burst": 30}}, True),
+    ],
+)
+def test_rate_limit_alias_compatibility_on_load(
+    tmp_path: Path, buckets: dict, conflict: bool
+) -> None:
+    """Valid aliases load and conflicting names remain rejected."""
+    providers = tmp_path / "providers"
+    providers.mkdir()
+    (providers / "test.yaml").write_text(
+        yaml.safe_dump({"source": {"rate_limit": buckets}}), encoding="utf-8"
+    )
+
+    if conflict:
+        with pytest.raises(ValueError, match="Conflicting rate_limit"):
+            load_source_config_uncached("test", configs_root=tmp_path)
+    else:
+        config = load_source_config_uncached("test", configs_root=tmp_path)
+        assert config.rate_limit.with_api_key.burst == 25
 
 
 class TestSyncTimeoutAliases:

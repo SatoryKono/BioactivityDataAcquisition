@@ -23,10 +23,12 @@ from bioetl.infrastructure.adapters.iuphar import (
     parse_target_payloads,
     validate_acceptance_receipt,
 )
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from iuphar_target_class.bioetl_input import project_target_fields
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICY_VERSION,
     CHANNEL_EC_POLICY_VERSION,
+    EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICY_VERSION,
     REVIEWED_CLASS_POLICY_VERSION,
     TRANSCRIPTION_FACTOR_POLICY_VERSION,
@@ -185,6 +187,110 @@ def _profile_path(profile) -> Path:
     return Path(url2pathname(urlsplit(profile.profile_uri).path))
 
 
+@pytest.mark.parametrize("table_contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
+def test_adapter_preflight_preserves_historical_contracts(tmp_path, table_contract):
+    profile = _profile(tmp_path)
+    validate_adapter_compatibility(profile, table_contract=table_contract)
+    IupharTargetClassificationAdapter(profile, table_contract=table_contract)
+
+
+@pytest.mark.parametrize("acceptance", [None, "a" * 64])
+def test_adapter_preflight_rejects_unimplemented_candidate(tmp_path, acceptance):
+    profile = replace(
+        _profile(tmp_path),
+        acceptance_sha256=acceptance,
+        matching_policy_version="hgnc-uniprot-extended-target-class-v1",
+        classification_schema_version="3.3.0",
+    )
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        validate_adapter_compatibility(profile, table_contract="3.1.0")
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        IupharTargetClassificationAdapter(profile, table_contract="3.1.0")
+    # Physical 3.3.0 is admitted for null projection; extended tuples still fail.
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        validate_adapter_compatibility(profile, table_contract="3.3.0")
+    with pytest.raises(ValueError, match="target table contract"):
+        validate_adapter_compatibility(profile, table_contract="9.9.9")
+
+
+@pytest.mark.parametrize("contract", ["3.0.0", "3.1.0", "3.2.0", "3.3.0"])
+@pytest.mark.parametrize("extended_field", ["policy", "schema"])
+def test_extended_projection_fails_closed_without_reference_validation(
+    tmp_path, contract, extended_field
+):
+    profile = _profile(tmp_path)
+    if extended_field == "policy":
+        profile = replace(profile, matching_policy_version=EXTENDED_POLICY_VERSION)
+    elif extended_field == "schema":
+        profile = replace(profile, classification_schema_version="3.3.0")
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        IupharTargetClassificationAdapter(profile, table_contract=contract)
+
+
+@pytest.mark.parametrize("changes", [{}, {"target_type": "PROTEIN COMPLEX"}])
+def test_v33_projection_has_exact_fields_and_explicit_nulls(tmp_path, changes):
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        target_classification_fields_for_version,
+    )
+
+    profile = _profile(tmp_path)
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0"), **changes
+    )
+    assert set(result.projection) == set(
+        target_classification_fields_for_version("3.3.0")
+    )
+    assert all(
+        result.projection[field] is None for field in TARGET_CLASSIFICATION_V33_FIELDS
+    )
+    assert result.projection["target_class_profile_sha256"] == profile.profile_sha256
+    if changes:
+        assert result.diagnostic_codes == ("unsupported_target_type",)
+
+
+def test_v33_rejects_missing_projection_field(tmp_path, monkeypatch):
+    from bioetl.infrastructure.adapters.iuphar import detail_projection as module
+
+    original = module.detail_projection
+
+    def incomplete(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result.pop("iuphar_family_ids")
+        return result
+
+    monkeypatch.setattr(module, "detail_projection", incomplete)
+    with pytest.raises(ValueError, match="projection fields"):
+        _classify(
+            IupharTargetClassificationAdapter(
+                _profile(tmp_path), table_contract="3.3.0"
+            )
+        )
+
+
+@pytest.mark.parametrize("contract", ["3.1.0", "3.3.0"])
+def test_unvalidated_extended_reference_never_published(
+    tmp_path, monkeypatch, contract
+):
+    from bioetl.infrastructure.adapters.iuphar import adapter as module
+
+    original = module.classify_batch
+
+    def with_reference(*args, **kwargs):
+        batch = original(*args, **kwargs)
+        row = batch.rows[0]
+        row = replace(row, result=replace(row.result, iuphar_family_id="471"))
+        return replace(batch, rows=(row,))
+
+    monkeypatch.setattr(module, "classify_batch", with_reference)
+    with pytest.raises(ValueError, match="reference validation unavailable"):
+        _classify(
+            IupharTargetClassificationAdapter(
+                _profile(tmp_path), table_contract=contract
+            )
+        )
+
+
 def test_direct_class_uses_payload_and_preserves_input(tmp_path):
     profile = _profile(tmp_path)
     adapter = IupharTargetClassificationAdapter(profile)
@@ -217,6 +323,27 @@ def test_valid_reference_receipt_admits_enrich_contract_fixture(tmp_path):
     profile = _profile(tmp_path, accepted=True)
     assert profile.acceptance_sha256 is not None
     assert profile.snapshot.completeness.publishable
+
+
+def test_unaccepted_source_verified_candidate_is_shadow_only(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "candidate")
+    profile = load_profile(
+        root / "profile.json", bundle.profile_sha256, require_acceptance=False
+    )
+    assert profile.acceptance_sha256 is None
+    with pytest.raises(
+        ValueError, match="requires executed IUPHAR reference acceptance"
+    ):
+        load_profile(root / "profile.json", bundle.profile_sha256)
+
+
+def test_future_snapshot_schema_does_not_fall_back_to_legacy_loader(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "candidate")
+    document = json.loads((root / "snapshot.json").read_bytes())
+    document["schema_version"] = 3
+    reference = _write(root, "future-snapshot.json", document)
+    with pytest.raises(ValueError, match="unsupported IUPHAR artifact schema"):
+        load_snapshot_manifest(root / reference["path"], reference["sha256"])
 
 
 @pytest.mark.parametrize(

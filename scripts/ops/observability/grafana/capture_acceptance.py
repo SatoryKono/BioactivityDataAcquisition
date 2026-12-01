@@ -562,73 +562,124 @@ def native_zoom_matches(dashboard: dict, requested: dict) -> bool:
     )
 
 
-def matrix_coverage(
-    manifests: list[dict], *, require_native_zoom: bool = False
-) -> dict:
-    """Require fixed, matching source/context and every mandatory actual profile."""
-    profiles = set()
-    identities = set()
-    errors = []
-    for m in manifests:
-        r = m.get("requested", {})
-        viewport = r.get("viewport", {})
-        profile = (
-            viewport.get("width"),
-            viewport.get("height"),
-            r.get("theme"),
-            r.get("browser_zoom"),
-            r.get("capture_surface"),
-        )
-        profiles.add(profile)
-        identities.add(
-            json.dumps(
-                {
-                    "source": m.get("source", {}).get("commit_sha"),
-                    "context": m.get("capture_context"),
-                    "base": m.get("base_url"),
-                },
-                sort_keys=True,
-            )
-        )
-        for d in m.get("dashboards", []):
-            if require_native_zoom and not native_zoom_matches(d, r):
-                errors.append(
-                    f"native browser zoom not proved: {m.get('capture_id')}/{d.get('uid')}"
-                )
-            state = d.get("browserState", {})
-            zoom = r.get("browser_zoom", 100)
-            expected = {
-                "width": int(viewport.get("width", 0) / (zoom / 100)),
-                "height": int(viewport.get("height", 0) / (zoom / 100)),
-            }
-            if (
-                d.get("actualTheme") != r.get("theme")
-                or state.get("layoutViewport") != expected
-                or state.get("devicePixelRatio") != zoom / 100
-            ):
-                errors.append(
-                    f"actual theme/zoom mismatch: {m.get('capture_id')}/{d.get('uid')}"
-                )
-    # Row expansion belongs to the profile and does not change selected inputs.
-    contexts = set()
-    for m in manifests:
-        context = dict(m.get("capture_context", {}))
+# First-screen narrow acceptance (F-10): both themes at 900×768 viewport.
+NARROW_VIEWPORT_PROFILES = frozenset(
+    (900, 768, theme, 100, "viewport") for theme in ("dark", "light")
+)
+SHIPPED_DASHBOARD_UIDS = frozenset(
+    {
+        "bioetl-control-plane-v1",
+        "bioetl-dq-v2",
+        "bioetl-incident-v1",
+        "bioetl-overview-v2",
+        "bioetl-run-explorer-v1",
+    }
+)
+
+
+def _requested_profile(requested: dict) -> tuple:
+    viewport = requested.get("viewport", {})
+    return (
+        viewport.get("width"),
+        viewport.get("height"),
+        requested.get("theme"),
+        requested.get("browser_zoom"),
+        requested.get("capture_surface"),
+    )
+
+
+def _capture_identity(manifest: dict, *, strip_row_state: bool = False) -> str:
+    context = manifest.get("capture_context", {})
+    if strip_row_state:
+        context = dict(context)
         context.pop("row_state", None)
-        contexts.add(
-            json.dumps(
-                {
-                    "source": m.get("source", {}).get("commit_sha"),
-                    "context": context,
-                    "base": m.get("base_url"),
-                },
-                sort_keys=True,
-            )
-        )
-    if len(contexts) != 1:
-        errors.append("source/runtime/time/variable context differs across profiles")
+    return json.dumps(
+        {
+            "source": manifest.get("source", {}).get("commit_sha"),
+            "context": context,
+            "base": manifest.get("base_url"),
+        },
+        sort_keys=True,
+    )
+
+
+def _narrow_uid_errors(
+    manifest: dict, profile: tuple, dashboards: list, expected_uids: frozenset[str]
+) -> list[str]:
+    if profile not in NARROW_VIEWPORT_PROFILES or not expected_uids:
+        return []
+    present_uids = {
+        dashboard.get("uid")
+        for dashboard in dashboards
+        if isinstance(dashboard.get("uid"), str)
+    }
+    missing_uids = sorted(expected_uids - present_uids)
+    if not missing_uids:
+        return []
+    return [
+        "narrow profile missing dashboard uids "
+        f"{manifest.get('capture_id')}: {missing_uids}"
+    ]
+
+
+def _dashboard_theme_zoom_ok(dashboard: dict, requested: dict, viewport: dict) -> bool:
+    state = dashboard.get("browserState", {})
+    zoom = requested.get("browser_zoom", 100)
+    expected = {
+        "width": int(viewport.get("width", 0) / (zoom / 100)),
+        "height": int(viewport.get("height", 0) / (zoom / 100)),
+    }
+    return (
+        dashboard.get("actualTheme") == requested.get("theme")
+        and state.get("layoutViewport") == expected
+        and state.get("devicePixelRatio") == zoom / 100
+    )
+
+
+def _narrow_overflow_error(
+    manifest: dict, profile: tuple, dashboard: dict
+) -> str | None:
+    geometry = dashboard.get("layoutGeometry")
+    if (
+        profile not in NARROW_VIEWPORT_PROFILES
+        or geometry is None
+        or geometry.get("horizontalOverflow") is False
+    ):
+        return None
+    return (
+        "page horizontal overflow or missing measurement: "
+        f"{manifest.get('capture_id')}/{dashboard.get('uid')}"
+    )
+
+
+def _manifest_dashboard_errors(
+    manifest: dict,
+    *,
+    profile: tuple,
+    require_native_zoom: bool,
+    expected_uids: frozenset[str],
+) -> list[str]:
+    requested = manifest.get("requested", {})
+    viewport = requested.get("viewport", {})
+    dashboards = manifest.get("dashboards", [])
+    errors = _narrow_uid_errors(manifest, profile, dashboards, expected_uids)
+    capture_id = manifest.get("capture_id")
+    for dashboard in dashboards:
+        uid = dashboard.get("uid")
+        if require_native_zoom and not native_zoom_matches(dashboard, requested):
+            errors.append(f"native browser zoom not proved: {capture_id}/{uid}")
+        if not _dashboard_theme_zoom_ok(dashboard, requested, viewport):
+            errors.append(f"actual theme/zoom mismatch: {capture_id}/{uid}")
+        overflow = _narrow_overflow_error(manifest, profile, dashboard)
+        if overflow is not None:
+            errors.append(overflow)
+    return errors
+
+
+def _required_matrix_profiles() -> set[tuple]:
     required = {
-        (w, h, theme, 100, "full")
-        for w, h in ((1366, 768), (1440, 900), (1920, 1080))
+        (width, height, theme, 100, "full")
+        for width, height in ((1366, 768), (1440, 900), (1920, 1080))
         for theme in ("dark", "light")
     }
     required |= {
@@ -636,7 +687,40 @@ def matrix_coverage(
         for theme in ("dark", "light")
         for zoom in (100, 200)
     }
-    missing = sorted(required - profiles)
+    required |= set(NARROW_VIEWPORT_PROFILES)
+    return required
+
+
+def matrix_coverage(
+    manifests: list[dict],
+    *,
+    require_native_zoom: bool = False,
+    required_uids: frozenset[str] | None = None,
+) -> dict:
+    """Require fixed, matching source/context and every mandatory actual profile."""
+    profiles = set()
+    errors: list[str] = []
+    expected_uids = (
+        SHIPPED_DASHBOARD_UIDS if required_uids is None else frozenset(required_uids)
+    )
+    for manifest in manifests:
+        profile = _requested_profile(manifest.get("requested", {}))
+        profiles.add(profile)
+        errors.extend(
+            _manifest_dashboard_errors(
+                manifest,
+                profile=profile,
+                require_native_zoom=require_native_zoom,
+                expected_uids=expected_uids,
+            )
+        )
+    # Row expansion belongs to the profile and does not change selected inputs.
+    contexts = {
+        _capture_identity(manifest, strip_row_state=True) for manifest in manifests
+    }
+    if len(contexts) != 1:
+        errors.append("source/runtime/time/variable context differs across profiles")
+    missing = sorted(_required_matrix_profiles() - profiles)
     return {
         "status": "PASS" if not missing and not errors else "NOT_PROVEN",
         "missing_profiles": missing,

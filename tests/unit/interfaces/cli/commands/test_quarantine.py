@@ -767,6 +767,7 @@ class TestQuarantineStats:
             "total_count": 50,
             "by_error_code": {"DQ_MISSING": 30, "DQ_INVALID": 20},
             "by_status": {"NEW": 40, "RESOLVED": 10},
+            "silver_filter_rejects": {"by_field": {str(i): i for i in range(12)}},
         }
         mock_quarantine_runtime_service.get_stats = AsyncMock(return_value=stats_data)
 
@@ -784,6 +785,94 @@ class TestQuarantineStats:
         output_json = json.loads(result.output)
         assert output_json["total_count"] == 50
         assert output_json["by_error_code"]["DQ_MISSING"] == 30
+        assert output_json == stats_data
+
+    @pytest.mark.parametrize(
+        ("selector", "key"),
+        [
+            ("reason-code", "by_reason_code"),
+            ("field", "by_field"),
+            ("rule-type", "by_rule_type"),
+            ("operator", "by_operator"),
+            ("reason-code-field", "by_reason_code_field"),
+            ("reason-signature", "by_reason_signature"),
+        ],
+    )
+    def test_stats_json_grouping_and_top(
+        self,
+        cli_runner: CliRunner,
+        mock_quarantine_runtime_service: MagicMock,
+        selector: str,
+        key: str,
+    ) -> None:
+        groups = {"z": 1, "b": 3, "a": 3, "c": 2}
+        silver = {"total_count": 9, "by_field": {"other": 9}, key: groups}
+        stats = {"total_count": 9, "silver_filter_rejects": silver}
+        mock_quarantine_runtime_service.get_stats = AsyncMock(return_value=stats)
+
+        with patch(
+            "bioetl.interfaces.cli.commands.quarantine.get_quarantine_runtime_service",
+            return_value=mock_quarantine_runtime_service,
+        ):
+            result = cli_runner.invoke(
+                cli,
+                [
+                    "quarantine",
+                    "stats",
+                    "--pipeline",
+                    "chembl_activity",
+                    "--json",
+                    "--group-by",
+                    selector,
+                    "--top",
+                    "3",
+                ],
+            )
+
+        assert result.exit_code == 0, result.output
+        output = json.loads(result.output)
+        assert list(output["silver_filter_rejects"][key].items()) == [
+            ("a", 3),
+            ("b", 3),
+            ("c", 2),
+        ]
+        assert output["silver_filter_rejects"]["total_count"] == 9
+        if key != "by_field":
+            assert "by_field" not in output["silver_filter_rejects"]
+        assert stats["silver_filter_rejects"][key] == groups
+
+    def test_stats_json_top_without_group_by(
+        self, cli_runner: CliRunner, mock_quarantine_runtime_service: MagicMock
+    ) -> None:
+        stats = {
+            "total_count": 3,
+            "silver_filter_rejects": {
+                "total_count": 3,
+                "by_field": {"a": 2, "b": 1},
+                "by_reason_code": {"x": 1, "y": 2},
+            },
+        }
+        mock_quarantine_runtime_service.get_stats = AsyncMock(return_value=stats)
+        with patch(
+            "bioetl.interfaces.cli.commands.quarantine.get_quarantine_runtime_service",
+            return_value=mock_quarantine_runtime_service,
+        ):
+            result = cli_runner.invoke(
+                cli,
+                [
+                    "quarantine",
+                    "stats",
+                    "--pipeline",
+                    "chembl_activity",
+                    "--json",
+                    "--top",
+                    "1",
+                ],
+            )
+        assert result.exit_code == 0, result.output
+        silver = json.loads(result.output)["silver_filter_rejects"]
+        assert silver["by_field"] == {"a": 2}
+        assert silver["by_reason_code"] == {"y": 2}
 
     def test_stats_exception_handling(
         self,
@@ -1041,7 +1130,7 @@ class TestQuarantinePurge:
         mock_quarantine_service: MagicMock,
     ) -> None:
         """Test quarantine purge in dry-run mode."""
-        mock_quarantine_service.get_stats = AsyncMock(return_value={"total_count": 50})
+        mock_quarantine_service.preview_purge.return_value = 50
 
         with patch(
             "bioetl.interfaces.cli.commands.quarantine.get_quarantine_service",
@@ -1054,7 +1143,7 @@ class TestQuarantinePurge:
 
         assert result.exit_code == 0
         assert "Would purge records older than 30 days" in result.output
-        assert "Current total in quarantine: 50" in result.output
+        assert "Matching records: 50" in result.output
         assert "Use without --dry-run" in result.output
 
     def test_purge_with_confirmation(
@@ -1211,7 +1300,7 @@ class TestQuarantineResolve:
         assert result.exit_code == 0
         assert "Record abc123def456 marked as IGNORED" in result.output
         mock_quarantine_service.update_status.assert_called_once_with(
-            "abc123def456", QuarantineRecordStatus.IGNORED
+            "abc123def456", QuarantineRecordStatus.IGNORED, pipeline="chembl_activity"
         )
 
     def test_resolve_with_reprocessed_status(
@@ -1243,7 +1332,7 @@ class TestQuarantineResolve:
         assert result.exit_code == 0
         assert "Record xyz789 marked as REPROCESSED" in result.output
         mock_quarantine_service.update_status.assert_called_once_with(
-            "xyz789", QuarantineRecordStatus.REPROCESSED
+            "xyz789", QuarantineRecordStatus.REPROCESSED, pipeline="chembl_activity"
         )
 
     def test_resolve_record_not_found(
@@ -1271,7 +1360,9 @@ class TestQuarantineResolve:
             )
 
         assert result.exit_code == ExitCode.FAIL.value
-        assert "Record not found: nonexistent" in result.output
+        assert (
+            "Record not found in pipeline chembl_activity: nonexistent" in result.output
+        )
 
     def test_resolve_invalid_status(self, cli_runner: CliRunner) -> None:
         """Test quarantine resolve with invalid status."""

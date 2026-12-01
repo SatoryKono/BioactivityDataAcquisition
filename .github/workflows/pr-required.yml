@@ -16,13 +16,13 @@ name: PR Gate Complete
 # diff argument (#11181). Leaf reusable workflows are pinned to a full commit
 # SHA of trusted main (#11232). docker-lane and docs-lane are the job-level
 # reusable workflow calls, and their SHAs are in the pin registry.
-# class-lane checks out github.sha on pull_request and workflow_dispatch.
+# class-lane and architecture-lane check out github.sha on both events.
 # head_sha stays a diff argument. A job output is not a checkout ref, so it
 # cannot select the tree that writes the default-branch cache.
 # fast-governance checks out the pull request tree for content gates.
 # The pin checker is copied from a checkout of the default branch, and that
 # copy is the file that runs. The pull request tree does not supply it.
-# The four setup-python-uv steps stay pinned to trusted SHA
+# The setup-python-uv steps stay pinned to trusted SHA
 # e890a12b5232f1feb50722de6433c7391bc30a7d (#12425). The workflow file for
 # pull_request is still the merge ref. #12046 stays open until an org
 # ruleset requires that workflow from the default branch.
@@ -319,6 +319,39 @@ jobs:
             --outcomes-env \
             --owner "$LANE_OWNER"
 
+  architecture-lane:
+    name: Architecture tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    needs: classify-changes
+    if: needs['classify-changes'].outputs['lint-arch'] == 'required'
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pytest_outcome: ${{ steps.arch-pytest.outcome }}
+    steps:
+      - name: Checkout CI commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          # Preserve history for the architecture provenance checks.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Python + uv
+        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425
+        with:
+          python-version: "3.12"
+          uv-extras: "dev"
+
+      - name: Architecture pytest slice
+        id: arch-pytest
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-marker "not slow and not benchmark and not memory and not serial" --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --serial-marker "serial and not slow and not benchmark and not memory" --serial-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --fallback-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py"
+
   class-lane:
     name: Class lane
     runs-on: ubuntu-latest
@@ -425,13 +458,6 @@ jobs:
         id: lint-imports
         if: needs['classify-changes'].outputs['lint-arch'] == 'required'
         run: uv run --frozen --no-build lint-imports --config .importlinter
-
-      - name: Architecture pytest slice
-        id: arch-pytest
-        if: needs['classify-changes'].outputs['lint-arch'] == 'required'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-marker "not slow and not benchmark and not memory and not serial" --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --serial-marker "serial and not slow and not benchmark and not memory" --serial-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --fallback-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py"
 
       - name: Affected pytest
         id: affected-pytest
@@ -668,9 +694,9 @@ jobs:
         id: pip-audit
         if: needs['classify-changes'].outputs['security'] == 'required'
         run: |
-          # Residual OSV #9853/#9859 (expiry 2026-11-30): mermaid/Grafana only.
+          # Residual OSV #9853/#9859/#13605 (expiry 2026-12-15): Mermaid/Grafana qualification.
           # picomatch GHSA-fc5q-39xc-vjpf is remediated via
-          # .github/tooling/picomatch-backport (4.0.8-bioetl.9); no gate allowlist.
+          # .github/tooling/picomatch-backport (4.0.8-bioetl.17); no gate allowlist.
           # pip PYSEC-2026-3721 / CVE-2026-3219 is remediated at pip==26.2.1.
           # Do not restore --ignore-vuln for that advisory.
           # Do not add osv-scanner.toml and do not dismiss Scorecard
@@ -800,7 +826,6 @@ jobs:
               "ruff-isort": "${{ steps.ruff-isort.outcome }}",
               "c901": "${{ steps.c901.outcome }}",
               "lint-imports": "${{ steps.lint-imports.outcome }}",
-              "arch-pytest": "${{ steps.arch-pytest.outcome }}",
               "affected-pytest": "${{ steps.affected-pytest.outcome }}",
               "impact-shadow-compare": "${{ steps.impact-shadow-compare.outcome }}",
               "mypy": "${{ steps.mypy.outcome }}",
@@ -863,12 +888,15 @@ jobs:
 
   pr-gate-complete:
     name: pr-gate-complete
+    outputs:
+      aggregate_results: ${{ steps.validate-aggregate.outputs.aggregate_results }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: ${{ always() }}
     needs:
       - classify-changes
       - fast-governance
+      - architecture-lane
       - class-lane
       - docs-lane
       - docker-lane
@@ -889,7 +917,30 @@ jobs:
           dependency-profile: "ci-control"
           uv-extras: ""
 
+      - name: Require architecture pytest result
+        id: require-architecture
+        shell: python
+        env:
+          ARCHITECTURE_DECISION: ${{ needs.classify-changes.outputs['lint-arch'] }}
+          ARCHITECTURE_RESULT: ${{ needs.architecture-lane.result }}
+          ARCHITECTURE_PYTEST_OUTCOME: ${{ needs.architecture-lane.outputs.pytest_outcome }}
+        run: |
+          import os
+
+          decision = os.environ["ARCHITECTURE_DECISION"]
+          result = os.environ["ARCHITECTURE_RESULT"]
+          outcome = os.environ["ARCHITECTURE_PYTEST_OUTCOME"]
+          if (decision, result, outcome) not in {
+              ("required", "success", "success"),
+              ("not_applicable", "skipped", ""),
+          }:
+              raise SystemExit(
+                  "::error::Unexpected architecture pytest result "
+                  f"(decision={decision!r}, job={result!r}, pytest={outcome!r})"
+              )
+
       - name: Validate aggregator (fail-closed)
+        id: validate-aggregate
         env:
           DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
           FAST_RESULT: ${{ needs.fast-governance.result }}
@@ -921,3 +972,36 @@ jobs:
             --expected-head-sha "${EXPECTED_HEAD_SHA}" \
             --observed-head-sha "${OBSERVED_HEAD_SHA}" \
             --run-url "${RUN_URL}"
+          printf 'aggregate_results=%s\n' "$AGGREGATE_RESULTS" >> "$GITHUB_OUTPUT"
+
+  pr-gate-evidence:
+    name: PR gate evidence (advisory)
+    # always()/!cancelled(): skipped ancestors (e.g. docs-only docker-lane) must
+    # not suppress evidence when pr-gate-complete still succeeds (#13596 P2).
+    if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [classify-changes, pr-gate-complete]
+    permissions: {}
+    steps:
+      - name: Write successful PR gate evidence
+        env:
+          DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
+          AGGREGATE_RESULTS: ${{ needs.pr-gate-complete.outputs.aggregate_results }}
+        run: |
+          set -euo pipefail
+          test -n "$DECISION_MATRIX"
+          test -n "$AGGREGATE_RESULTS"
+          mkdir -p reports/quality
+          printf '%s\n' "$DECISION_MATRIX" > reports/quality/pr-gate-decisions.json
+          printf '%s\n' "$AGGREGATE_RESULTS" > reports/quality/pr-gate-aggregate-results.json
+
+      - name: Upload successful PR gate evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-gate-evidence-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/pr-gate-decisions.json
+            reports/quality/pr-gate-aggregate-results.json
+          if-no-files-found: error
+          retention-days: 3

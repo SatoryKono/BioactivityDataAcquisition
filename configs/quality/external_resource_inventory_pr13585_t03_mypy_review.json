@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ae8d649018c246ce234fdef86b1d81aff2c854da",
+  "source_ref": "ae8d649018c246ce234fdef86b1d81aff2c854da",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selected_run_unavailable.py": "Mypy strict: annotate unavailable summary as dict[str, object] so http_disposition int assignment type-checks. Pure typing annotation; no resource acquisition or lifecycle change."
+  },
+  "expression_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "segment_updates": {},
+  "reference_moves": []
+}

@@ -23,6 +23,7 @@ from bioetl.interfaces.cli.commands.domains.quarantine.execution import (
 from bioetl.interfaces.cli.commands.domains.quarantine.rendering import (
     build_purge_preview_lines,
     build_quarantine_grouped_lines,
+    build_quarantine_grouped_stats,
     build_replay_preview_lines,
 )
 from bioetl.interfaces.cli.exit_codes import ExitCode
@@ -76,8 +77,14 @@ class _QuarantineService(Protocol):
 
     def purge(self, *, pipeline: str, older_than_days: int) -> int: ...
 
+    def preview_purge(self, *, pipeline: str, older_than_days: int) -> int: ...
+
     def update_status(
-        self, payload_hash: str, status: QuarantineRecordStatus
+        self,
+        payload_hash: str,
+        status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool: ...
 
 
@@ -217,6 +224,14 @@ def _show_quarantine_stats(
         run_manifest_service=run_manifest_service,
     )
     if output_json:
+        ctx = click.get_current_context(silent=True)
+        top_explicit = (
+            ctx is not None
+            and ctx.get_parameter_source("top")
+            == click.core.ParameterSource.COMMANDLINE
+        )
+        if group_by is not None or top_explicit:
+            stats = build_quarantine_grouped_stats(stats, top=top, group_by=group_by)
         click.echo(json.dumps(stats, indent=2))
         return
     _render_stats_dashboard(stats, pipeline=pipeline, top=top, group_by=group_by)
@@ -323,22 +338,19 @@ def _purge_quarantine(
     """Purge old quarantine records or preview the purge."""
     context = _QuarantineCommandContext(pipeline=pipeline)
     if dry_run:
-
-        async def _get_stats() -> JsonDict:
-            return await service.get_stats(pipeline)
-
-        stats = context.run_async(
-            _get_stats(),
+        count = context.run_sync(
+            lambda: service.preview_purge(
+                pipeline=pipeline, older_than_days=older_than_days
+            ),
             reason_prefix="CLI_QUARANTINE_PURGE_PREVIEW",
             domain_error_title="Failed to preview quarantine purge with domain error",
             unexpected_error_title="Unexpected error during quarantine purge preview",
         )
-        if stats is None:
+        if count is None:
             return
-        total = stats.get("total_count", 0)
         for line in build_purge_preview_lines(
             older_than_days=older_than_days,
-            total_count=total,
+            total_count=count,
         ):
             click.echo(line)
         return
@@ -376,6 +388,7 @@ def _resolve_quarantine_record(
         lambda: service.update_status(
             payload_hash,
             QuarantineRecordStatus[status],
+            pipeline=pipeline,
         ),
         reason_prefix="CLI_QUARANTINE_RESOLVE",
         domain_error_title="Failed to resolve quarantine record with domain error",
@@ -386,5 +399,5 @@ def _resolve_quarantine_record(
     if success:
         click.echo(f"Record {payload_hash} marked as {status}.")
         return
-    echo_error(f"Record not found: {payload_hash}")
+    echo_error(f"Record not found in pipeline {pipeline}: {payload_hash}")
     sys.exit(ExitCode.FAIL)

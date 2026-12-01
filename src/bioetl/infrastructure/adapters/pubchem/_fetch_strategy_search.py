@@ -11,7 +11,7 @@ import pubchempy as pcp
 
 from bioetl.domain.types import BronzeRecord
 from bioetl.infrastructure.adapters.pubchem.policy_helper import is_limit_reached
-from bioetl.infrastructure.adapters.pubchem.query_builder import (
+from bioetl.infrastructure.adapters.pubchem.query_helpers import (
     build_assay_endpoint,
     build_compound_name_endpoint,
     build_substance_name_endpoint,

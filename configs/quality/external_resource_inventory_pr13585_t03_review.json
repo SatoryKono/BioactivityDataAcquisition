@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "60b7f98b624147b091c5055380e024ae587ab155",
+  "source_ref": "60b7f98b624147b091c5055380e024ae587ab155",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_selected_run_status_cache.py": "T-03 / F-02 separates transient source failures from integrity errors in SelectedRunStatusCache._load and read fallback. The existing asyncio.create_task acquisition, cache._tasks ownership, and close/drain lifecycle are unchanged; no new external resource acquisition is introduced.",
+    "src/bioetl/interfaces/http/_selected_run_unavailable.py": "T-03 / F-02 adds evidence_availability=UNAVAILABLE and http_disposition helpers for typed source-failure reasons. Pure payload shaping only; no external resource acquisition or lifecycle change.",
+    "src/bioetl/interfaces/http/selected_run_status.py": "T-03 / F-02 keeps HTTP 200 responses with http_disposition in the payload for Grafana Infinity compatibility. The existing asyncio.to_thread offload of _resolve_and_load_selected_status and its default-executor ownership remain unchanged; no new external resource acquisition is introduced."
+  },
+  "expression_updates": {},
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "segment_updates": {},
+  "reference_moves": []
+}

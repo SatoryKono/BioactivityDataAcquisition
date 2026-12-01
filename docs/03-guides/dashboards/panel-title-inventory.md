@@ -141,7 +141,7 @@ Machine-readable SSOT: `docs/03-guides/dashboards/contracts/navigation-links.yam
 | bioetl-incident-v1.json | 9452 | Inspect Selected Run Identity |
 | bioetl-overview-v2.json | 1000 | Navigate Dashboards |
 | bioetl-overview-v2.json | 9604 | Review Saved Run Verdict |
-| bioetl-overview-v2.json | 9605 | Review Snapshot Fleet Alerts |
+| bioetl-overview-v2.json | 9605 | Review Fleet Alerts |
 | bioetl-overview-v2.json | 9606 | Review Processing Anchor Age · 24h / 72h · period end |
 | bioetl-overview-v2.json | 9603 | Review Selected Run Status |
 | bioetl-overview-v2.json | 99 | Review Run Context |

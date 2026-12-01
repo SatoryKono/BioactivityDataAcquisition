@@ -1332,12 +1332,20 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-control-plane-v1.json"))
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9422)
     description = panel["description"]
+    assert "SELECTED RUN · Saved exact-replay assessment" in description
+    assert "SOURCE TIMEOUT is a deadline" in description
+    assert "SOURCE QUEUE is capacity/queue" in description
+    assert "SOURCE ERROR is other source failure" in description
     assert (
         "Occurrence-only versus semantic drift still requires exact-run evidence"
         in description
     )
     assert "current write-risk telemetry is not proof for this run" in description
     assert "UNKNOWN means no assessed value, never READY" in description
+    assert (
+        "Empty is a coverage gap: required saved evidence is missing, not a pass"
+        in description
+    )
 
 
 def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
@@ -1364,8 +1372,9 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
     assert panels[9002]["options"]["cellHeight"] == "sm"
-    # Phase 4.3 / rev7 §4.3: h in 7–8 with limitField=6.
-    assert panels[9002]["gridPos"]["h"] == 8
+    # Phase 4.3 / rev7 §4.3 / F-30: h in 7–8 with limitField=6. Subtitle is
+    # nav-bus chrome (nav h=3), so domains keep table_h=7 and max(y+h)≤18.
+    assert panels[9002]["gridPos"]["h"] == 7
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert 215 not in panels
     explorer = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
@@ -1441,7 +1450,10 @@ def test_provider_health_panel_114_description_disallows_zero_as_healthy() -> No
         == "No result · inspect source panel 9002"
     )
     assert "Missing evidence stays UNKNOWN" in panel["description"]
-    assert "Source unavailable" in panel["description"]
+    assert (
+        "SOURCE ERROR" in panel["description"]
+        or "SOURCE TIMEOUT" in panel["description"]
+    )
     assert "vector(0)" not in json.dumps(panel)
 
 

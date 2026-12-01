@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "issue": 13497,
+  "status": "pass",
+  "verified_at_utc": "2026-11-30T10:46:21.806931+00:00",
+  "snapshot": {
+    "git_head_sha": "09211cd26befa9c96bc5556a25cb6ac9bfb4c24f",
+    "working_tree_state": "clean",
+    "platform": "Windows",
+    "checkout_contract": "governed clean worktree"
+  },
+  "inputs": {
+    "control_run_id": "2362c281-0605-558e-99e1-161fd0bd18a2",
+    "manifest_id": "14c622f7-d1fe-5b99-976a-bfe8d7f5bc33",
+    "sha256": {
+      "run_manifest": "37f665d54e646cc769644610158f0b9f0b2e8752a70224651d4abe9692de46b3",
+      "run_ledger": "df8b711d67cb52c9bcd72dfe440ee8b3b27aa823d7d8e99259c4e207a3d25bc3"
+    }
+  },
+  "output_root": "src/memory/derived",
+  "rag": {
+    "scope": "full",
+    "validator": "pass",
+    "source_surface_sha256": "517ad9d565b5081b38464d0c8499b03ee8e3eef84d5490968921e39cca22fec5",
+    "source_count": 8354,
+    "chunk_count": 69764,
+    "catalog_sha256": "252136a8b33f0e2be2b6d5ceecc72b8519d28d714eae5068629cab3049dbf12a",
+    "chunks_sha256": "22be8fce4003c3e27d389dea29ae0266e51752ce2aaf0c9066f1da424f365ed4"
+  },
+  "timeline": {
+    "validator": "pass",
+    "source_surface_sha256": "73388ae3a31951565ea3af53c1bc164974c5a9999207bb41596f97a94b6d437f",
+    "manifest_sha256": "d65561a2c92c03b8c6fd58e20f69f8bc052b2f38e1eb90eb1204140c39f9801a",
+    "run_events": 9,
+    "control_run_events": 9
+  },
+  "pre_task": {
+    "profile": "audit",
+    "mode": "read-only",
+    "query": "run",
+    "hits": {
+      "catalog": 2,
+      "rag": 10,
+      "timeline": 10
+    },
+    "degraded": false,
+    "refresh": false,
+    "session_note": false,
+    "default_artifact_paths_verified": true,
+    "derived_artifacts_unchanged": true
+  },
+  "scaffold_validation": "pass"
+}

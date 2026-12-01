@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import html
 import hashlib
+import os
 
 import yaml
 import json
@@ -45,7 +46,8 @@ if __package__ in {None, ""}:
 DASH_DIR = ROOT / "grafana" / "dashboards"
 CUSTOM_WIDTH = "custom.width"
 _SELECT_RUN_OR_SOURCE_UNAVAILABLE = (
-    "SELECT RUN if no Run ID is selected. Source unavailable if the request failed."
+    "SELECT RUN if no Run ID is selected. "
+    "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
 )
 _LEGACY_HTTP_FAILURE_COPY = "Backend failure renders as QUERY ERROR and must not be interpreted as an empty successful response."
 _HTTP_FAILURE_COPY = "Backend failure indicates an unavailable source and must not be interpreted as an empty successful response."
@@ -84,18 +86,35 @@ FILE_BY_UID = {
 _NAV_HIDDEN_UIDS: frozenset[str] = frozenset()
 
 
-def generate_adaptive_profile(*, check: bool = False) -> int:
-    """Project the optional profile behind the existing navigation renderer."""
+def _lf_normalized_sha256(path: Path) -> str:
+    """SHA-256 of file bytes after CRLF/CR → LF normalisation (F-01)."""
+    payload = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Write UTF-8 text via temp → os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(content, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+_ADAPTIVE_PROFILE_FIELDS = ("canonical_sha256", "module_sha256", "plugin_version")
+
+
+def build_adaptive_profile_outputs(root: Path) -> dict[Path, str]:
+    """Derive adaptive JSON, provisioning, and provenance profile from natives."""
     from scripts.ops.observability.grafana._audit_presentation import (
         project_adaptive_dashboard,
     )
 
     outputs: dict[Path, str] = {}
-    hashes = {}
-    for path in sorted((ROOT / _NATIVE_DASHBOARD_PATH).glob("*.json")):
+    hashes: dict[str, str] = {}
+    for path in sorted((root / _NATIVE_DASHBOARD_PATH).glob("*.json")):
         raw = path.read_text(encoding="utf-8")
-        hashes[path.name] = hashlib.sha256(raw.encode()).hexdigest()
-        outputs[ROOT / "grafana/dashboards-adaptive" / path.name] = (
+        hashes[path.name] = _lf_normalized_sha256(path)
+        outputs[root / "grafana/dashboards-adaptive" / path.name] = (
             json.dumps(
                 project_adaptive_dashboard(json.loads(raw)),
                 ensure_ascii=False,
@@ -104,26 +123,28 @@ def generate_adaptive_profile(*, check: bool = False) -> int:
             + "\n"
         )
     provider = yaml.safe_load(
-        (ROOT / "grafana/provisioning/dashboards/bioetl.yaml").read_text()
+        (root / "grafana/provisioning/dashboards/bioetl.yaml").read_text(
+            encoding="utf-8"
+        )
     )
     for item in provider["providers"]:
         item["options"]["path"] = item["options"]["path"].replace(
             "/var/lib/grafana/dashboards/", "/var/lib/grafana/dashboards-adaptive/"
         )
-    outputs[ROOT / "grafana/provisioning/dashboards-adaptive/bioetl.yaml"] = (
+    outputs[root / "grafana/provisioning/dashboards-adaptive/bioetl.yaml"] = (
         yaml.safe_dump(provider, sort_keys=False)
     )
-    bundle = ROOT / "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
-    outputs[ROOT / "grafana/dashboards-adaptive/profile.json"] = (
+    bundle = root / "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
+    outputs[root / "grafana/dashboards-adaptive/profile.json"] = (
         json.dumps(
             {
                 "profile": "adaptive-table-v1",
                 "selection": "explicit_local_only",
                 "native_fallback": _NATIVE_DASHBOARD_PATH,
                 "canonical_sha256": hashes,
-                "plugin_version": json.loads((bundle / "plugin.json").read_text())[
-                    "info"
-                ]["version"],
+                "plugin_version": json.loads(
+                    (bundle / "plugin.json").read_text(encoding="utf-8")
+                )["info"]["version"],
                 "module_sha256": hashlib.sha256(
                     (bundle / "module.js").read_bytes()
                 ).hexdigest(),
@@ -132,22 +153,74 @@ def generate_adaptive_profile(*, check: bool = False) -> int:
         )
         + "\n"
     )
-    drift = []
+    return outputs
+
+
+def _profile_provenance_drift(
+    *, expected: dict[str, Any], actual: dict[str, Any], rel: str
+) -> list[str]:
+    """Emit one token per drifted provenance field, else content drift."""
+    field_hits = [
+        f"{field}:{rel}"
+        for field in _ADAPTIVE_PROFILE_FIELDS
+        if actual.get(field) != expected.get(field)
+    ]
+    return field_hits or [f"content:{rel}"]
+
+
+def _single_adaptive_path_drift(
+    path: Path,
+    content: str,
+    *,
+    root: Path,
+    profile_path: Path,
+) -> list[str]:
+    """Classify drift for one derived adaptive artifact."""
+    rel = str(path.relative_to(root))
+    if not path.is_file():
+        return [f"missing:{rel}"]
+    existing = path.read_text(encoding="utf-8")
+    if existing == content:
+        return []
+    if path.resolve() != profile_path:
+        return [f"content:{rel}"]
+    expected = json.loads(content)
+    try:
+        actual = json.loads(existing)
+    except json.JSONDecodeError:
+        return [f"content:{rel}"]
+    return _profile_provenance_drift(expected=expected, actual=actual, rel=rel)
+
+
+def collect_adaptive_profile_drift(
+    outputs: dict[Path, str], *, root: Path
+) -> list[str]:
+    """Return distinct drift tokens; profile provenance fields are separate."""
+    profile_path = (root / "grafana/dashboards-adaptive/profile.json").resolve()
+    drift: list[str] = []
     for path, content in outputs.items():
-        if check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != content:
-                drift.append(str(path.relative_to(ROOT)))
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content, encoding="utf-8")
-    if drift:
-        print("Adaptive profile drift: " + ", ".join(drift))
-        return 1
-    print(
-        "Adaptive profile current"
-        if check
-        else "Generated explicit adaptive profile; native fallbacks unchanged"
-    )
+        drift.extend(
+            _single_adaptive_path_drift(
+                path, content, root=root, profile_path=profile_path
+            )
+        )
+    return drift
+
+
+def generate_adaptive_profile(*, check: bool = False, root: Path | None = None) -> int:
+    """Project the optional profile behind the existing navigation renderer."""
+    base = root if root is not None else ROOT
+    outputs = build_adaptive_profile_outputs(base)
+    if check:
+        drift = collect_adaptive_profile_drift(outputs, root=base)
+        if drift:
+            print("Adaptive profile drift: " + ", ".join(drift))
+            return 1
+        print("Adaptive profile current")
+        return 0
+    for path, content in outputs.items():
+        _atomic_write_text(path, content)
+    print("Generated explicit adaptive profile; native fallbacks unchanged")
     return 0
 
 
@@ -314,8 +387,9 @@ _RECOVERY_ACTION_HTML = (
 )
 _RUN_EXPLORER_UID = "bioetl-run-explorer-v1"
 CHIP_BASE = (
-    "box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;"
-    "border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere"
+    "box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;"
+    "text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;"
+    "font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal"
 )
 # Theme-safe chips: slate link surface works on dark and light Grafana themes.
 LINK_STYLE = (
@@ -326,10 +400,13 @@ LINK_STYLE = (
 # Phase 2 (rev7 §2.1): non-link <span class="bioetl-nav-current"> — not <a>.
 CURRENT_STYLE = (
     f"{CHIP_BASE};color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;"
-    "cursor:default;text-decoration:underline;pointer-events:none;display:inline-block"
+    "cursor:default;text-decoration:underline;pointer-events:none;display:block"
 )
+# Wrap at narrow/200% CSS budgets (≤1024px / 683px@200%). Fixed 19.5%+nowrap
+# clipped chip labels; flex-basis lets chips share a row or wrap without
+# horizontal scroll.
 CONTAINER_STYLE = (
-    "display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;"
+    "display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;"
     "padding:0 2px;overflow:visible;white-space:normal;font-size:16px"
 )
 _PROVIDER_VARIABLE_UIDS = {"bioetl-provider-health-v2", "bioetl-incident-v1"}
@@ -339,7 +416,7 @@ _PRESERVE_SCOPE_TOOLTIP = "Preserves selected scope and time range."
 
 NAV_DESCRIPTION = (
     "Sanitizer-compatible navigation bus with native keyboard focus. "
-    "Shared five-dashboard bus, numbered 1-5 (19.5% each): "
+    "Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): "
     "1. Run Explorer / 2. Replay Readiness / 3. Run Overview / "
     "4. Data Quality / 5. Incident Workspace. "
     "Slugs are the Grafana title slugs. "
@@ -347,6 +424,7 @@ NAV_DESCRIPTION = (
     "(aria-current=page, underlined) so active state is not color-only and is "
     "not a link. Handoffs open same-tab, preserve current time range, and "
     "document scope reset or context mapping on cross-scope transitions. "
+    "Chips wrap at narrow and 200% CSS budgets without horizontal clipping. "
     "Chip colors are theme-safe for dark and light."
 )
 
@@ -466,9 +544,11 @@ def _document_required_http_evidence(payload: dict[str, Any]) -> None:
         "bioetl-incident-v1": {9460, 9463},
         "bioetl-overview-v2": {9300, 9460, 9482},
     }.get(payload.get("uid"), set())
+    from scripts.ops.observability.grafana._source_ui_states import SOURCE_FAILURE_BRIEF
+
     explanation = (
         " Empty is a coverage gap: required saved evidence is missing, not a pass. "
-        "Request failure is Source unavailable."
+        + SOURCE_FAILURE_BRIEF
     )
     for panel in _walk_panels(payload.get("panels", [])):
         if panel.get("id") in required_panels:
@@ -2509,7 +2589,7 @@ def apply_to_dashboard(
         payload["panels"] = [
             panel
             for panel in payload["panels"]
-            if panel.get("id") not in {9480, 9481, 9460, 9461, 2005, 32005}
+            if panel.get("id") not in {9480, 9481, 9460, 9461, 2005, 32005, 1001}
         ]
         for panel in payload["panels"]:
             if panel.get("id") == 9450:
@@ -2727,8 +2807,14 @@ def apply_to_dashboard(
         )
     if current_uid == "bioetl-control-plane-v1":
         from scripts.ops.observability.grafana._replay_layout import apply_replay_layout
+        from scripts.ops.observability.grafana._replay_readiness_design import (
+            apply_replay_readiness_design,
+        )
 
+        # Layout runs after the earlier design pass; re-apply design so 9422
+        # keeps status_display (TIMEOUT/QUEUE) instead of collapsing to verdict.
         apply_replay_layout(payload)
+        apply_replay_readiness_design(payload)
     from scripts.ops.observability.grafana._provider_evidence_columns import (
         apply_dq_accounting_layout,
     )

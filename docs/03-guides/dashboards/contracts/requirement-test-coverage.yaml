@@ -109,11 +109,14 @@ requirements:
   gate: pytest
   tests:
   - tests/integration/test_dashboard_geometry_and_purpose_contracts.py::test_canonical_answer_panels_are_root_first_window
+  - tests/integration/test_dashboard_geometry_and_purpose_contracts.py::test_section_71_locked_titles_match_json_and_layout_budgets
+  - tests/integration/test_dashboard_geometry_and_purpose_contracts.py::test_section_71_title_drift_fails_closed
 - id: DASH-FIT-004
   gate: pytest+manual
   tests:
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_reported_first_panel_list_cannot_hide_missing_model_coverage
   - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_requires_every_viewport_theme_zoom_profile_and_matching_context
+  - tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py::test_matrix_rejects_missing_900x768_theme_uid_or_horizontal_overflow
   - tests/integration/test_dashboard_first_window_noscroll.py::test_first_window_has_no_internal_scroll
   - tests/integration/test_dashboard_operator_readability.py::test_first_window_panels_do_not_declare_internal_scroll
   - tests/integration/test_dashboard_first_window_containment.py::test_first_window_overflow_allowlist_stays_empty
@@ -168,6 +171,11 @@ requirements:
   gate: qa-check
   tests:
   - tests/integration/test_dashboard_qa_check_gates.py::test_performance_budgets_pass_shipped_dashboards
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_shipped_dashboards_meet_performance_budgets
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_equal_portfolio_when_aligned
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_missing_portfolio_uid
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_extra_uid_not_in_portfolio
+  - tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py::test_primary_uids_reports_duplicate_uid
 - id: DASH-PERF-002
   gate: pytest
   tests:

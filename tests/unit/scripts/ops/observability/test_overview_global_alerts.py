@@ -82,7 +82,7 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
     assert incident == donor_before
     after = {p["id"]: p for p in overview["panels"]}
     for panel in before["panels"]:
-        if panel["id"] in {99, 2005, 32005}:
+        if panel["id"] in {99, 2005, 32005, 1000}:
             continue
         assert after[panel["id"]] == panel
     # No two root panels occupy the same grid cells (collapsed children excluded).
@@ -97,6 +97,35 @@ def test_embedding_preserves_local_queries_and_relative_layout() -> None:
                 or a["y"] + a["h"] <= b["y"]
                 or b["y"] + b["h"] <= a["y"]
             )
+
+
+def test_subtitle_lives_on_nav_bus_chrome_without_extra_panel() -> None:
+    from scripts.ops.observability.grafana._overview_global_alerts import (
+        OVERVIEW_ALERT_SUBTITLE_HTML,
+        OVERVIEW_ALERT_SUBTITLE_ID,
+        OVERVIEW_ALERT_SUBTITLE_TEXT,
+    )
+    from scripts.ops.observability.grafana._overview_identity import (
+        place_overview_evidence,
+    )
+
+    overview = _load("overview-v2")
+    incident = _load("incident-v1")
+    embed_global_alerts(overview, incident)
+    panels = {panel["id"]: panel for panel in overview["panels"]}
+    nav = panels[1000]
+    assert OVERVIEW_ALERT_SUBTITLE_ID not in panels
+    assert OVERVIEW_ALERT_SUBTITLE_TEXT in nav["options"]["content"]
+    assert OVERVIEW_ALERT_SUBTITLE_HTML in nav["options"]["content"]
+    assert "bioetl-nav-subtitle" in nav["options"]["content"]
+    assert "flex:1 1 9.5rem" in nav["options"]["content"]
+    assert "flex:1 1 100%" not in nav["options"]["content"]
+    assert nav["gridPos"]["h"] == 3
+    place_overview_evidence(panels)
+    assert panels[9604]["gridPos"]["y"] == 3
+    assert panels[9300]["gridPos"]["h"] == 7
+    assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
+    assert panels[9002]["gridPos"]["y"] + panels[9002]["gridPos"]["h"] <= 18
 
 
 def test_generator_rebuilds_global_alerts_without_changing_saved_run_queries(

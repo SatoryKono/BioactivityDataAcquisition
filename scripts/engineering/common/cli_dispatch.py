@@ -12,6 +12,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+_TOOLKIT_PILOT = os.environ.get("BIOETL_RF002_TOOLKIT") == "1"
+
 
 @dataclass(frozen=True)
 class CommandSpec:
@@ -81,6 +83,23 @@ def _run_module_command_in_process(spec: CommandSpec, argv: list[str]) -> int:
     raise TypeError(f"{spec.target}.main() returned non-integer result: {result!r}")
 
 
+def _python_runner_env() -> dict[str, str]:
+    """Build child env for ``python`` runners with repo root on ``PYTHONPATH``.
+
+    Direct script execution sets ``sys.path[0]`` to the target file's directory,
+    so ``scripts`` (excluded from the editable package) is not importable unless
+    the repository root precedes inherited ``PYTHONPATH`` entries.
+    """
+    from scripts.engineering.common.repo_paths import resolve_repo_root
+
+    child_env = os.environ.copy()
+    inherited = [
+        part for part in child_env.get("PYTHONPATH", "").split(os.pathsep) if part
+    ]
+    child_env["PYTHONPATH"] = os.pathsep.join([str(resolve_repo_root()), *inherited])
+    return child_env
+
+
 def run_command(
     spec: CommandSpec,
     argv: list[str],
@@ -88,7 +107,14 @@ def run_command(
     base_dir: Path | None = None,
 ) -> int:
     """Execute a command spec and return its process exit code."""
+    if _TOOLKIT_PILOT and not (spec.runner == "shell" and os.name == "nt"):
+        from research_devkit.cli_dispatch import run_command as toolkit_run
+
+        child_environment = _python_runner_env() if spec.runner == "python" else None
+        return toolkit_run(spec, argv, base_dir=base_dir, env=child_environment)
+
     command: list[str]
+    child_env: dict[str, str] | None = None
 
     if spec.runner == "module":
         return _run_module_command_in_process(spec, argv)
@@ -101,6 +127,7 @@ def run_command(
             *spec.prefix_args,
             *argv,
         ]
+        child_env = _python_runner_env()
     elif spec.runner == "shell":
         if base_dir is None:
             raise ValueError("base_dir is required for shell command specs")
@@ -136,7 +163,7 @@ def run_command(
 
     command = ensure_safe_cli_argv([str(token) for token in command])
     return subprocess.run(  # NOSONAR - argv via ensure_safe_cli_argv
-        command, check=False
+        command, check=False, env=child_env
     ).returncode
 
 
@@ -188,3 +215,14 @@ def dispatch_cli(
         )
 
     return run_command(spec, rest, base_dir=base_dir)
+
+
+if _TOOLKIT_PILOT:
+    from research_devkit.cli_dispatch import (
+        CommandSpec as CommandSpec,
+        module_command as module_command,
+        python_command as python_command,
+        shell_command as shell_command,
+        print_help as print_help,
+        print_unknown_command as print_unknown_command,
+    )

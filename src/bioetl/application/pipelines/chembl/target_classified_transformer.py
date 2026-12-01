@@ -1,4 +1,4 @@
-"""Schema 3.1 and 3.2 target transformers selected only by the enrich profile.
+"""Versioned target transformers selected only by the enrich profile.
 
 Default contract 3.1.0; explicit 3.2.0 is opt-in.
 """
@@ -14,10 +14,15 @@ from bioetl.application.pipelines.chembl.target_transformer import TargetTransfo
 
 if TYPE_CHECKING:
     from bioetl.domain.context import PipelineContext
-from bioetl.domain.entities.chembl_target_classification import TargetV31, TargetV32
+from bioetl.domain.entities.chembl_target_classification import (
+    TargetV31,
+    TargetV32,
+    TargetV33,
+)
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.domain.types import ContentHash, GoldRecord, JsonDict
 
@@ -29,16 +34,17 @@ class TargetClassifiedTransformer(TargetTransformer):
 
     def _classification_contract(self) -> str:
         version = getattr(self._contract_policy, "active_version", None)
-        if version == "3.2.0":
-            return "3.2.0"
-        return "3.1.0"
+        if isinstance(version, str) and version in {"3.1.0", "3.2.0", "3.3.0"}:
+            return version
+        raise ValueError(f"unknown classified target contract: {version}")
 
     def _build_record_normalizer(self) -> RecordNormalizationProcessor:
-        profile = (
-            target_v32_normalization_profile()
-            if self._classification_contract() == "3.2.0"
-            else target_v31_normalization_profile()
-        )
+        profiles = {
+            "3.1.0": target_v31_normalization_profile,
+            "3.2.0": target_v32_normalization_profile,
+            "3.3.0": target_v33_normalization_profile,
+        }
+        profile = profiles[self._classification_contract()]()
         return RecordNormalizationProcessor(
             provider=self.provider,
             entity_type=self.entity_type,
@@ -56,11 +62,11 @@ class TargetClassifiedTransformer(TargetTransformer):
         index: int,
         business_data: JsonDict,
     ) -> GoldRecord:
-        entity_class = (
-            TargetV32
-            if self._classification_contract() == "3.2.0"
-            else self.entity_class
-        )
+        entity_class = {
+            "3.1.0": TargetV31,
+            "3.2.0": TargetV32,
+            "3.3.0": TargetV33,
+        }[self._classification_contract()]
         entity = self._create_entity(
             entity_class,
             context,
@@ -91,7 +97,11 @@ class TargetClassifiedTransformer(TargetTransformer):
         """Return the enrich transformer for one physical contract."""
         if contract_version == "3.2.0":
             return TargetClassifiedDetailTransformer
-        return cls
+        if contract_version == "3.3.0":
+            return TargetClassifiedV33Transformer
+        if contract_version == "3.1.0":
+            return cls
+        raise ValueError(f"unknown classified target contract: {contract_version}")
 
 
 class TargetClassifiedDetailTransformer(TargetClassifiedTransformer):
@@ -110,4 +120,14 @@ class TargetClassifiedDetailTransformer(TargetClassifiedTransformer):
         )
 
 
-__all__ = ["TargetClassifiedDetailTransformer", "TargetClassifiedTransformer"]
+class TargetClassifiedV33Transformer(TargetClassifiedTransformer):
+    """Select the 3.3.0 entity and canonical reference normalization."""
+
+    entity_class = TargetV33
+
+
+__all__ = [
+    "TargetClassifiedDetailTransformer",
+    "TargetClassifiedTransformer",
+    "TargetClassifiedV33Transformer",
+]

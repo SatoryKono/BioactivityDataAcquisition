@@ -37,7 +37,11 @@ def apply_replay_layout(payload: dict) -> None:
         panel["gridPos"] = {"x": x, "y": y, "w": w, "h": h}
         return panel
 
-    checks = place(9423, 0, 5, 24, 13)
+    # F-08: h=11 keeps checks above the measured 1366×768 fold
+    # (FIRST_WINDOW_PANEL_BOTTOM=17) so chrome does not collide with 9408 at
+    # y=18. Pagination still exposes every readiness row (layout-budgets
+    # max_rows=5). The two-row gap to y=18 is the first-window fold margin.
+    checks = place(9423, 0, 5, 24, 11)
     checks["options"].update(
         cellHeight="sm", sortBy=[{"displayName": "Result", "desc": False}]
     )
@@ -53,6 +57,8 @@ def apply_replay_layout(payload: dict) -> None:
         ),
     )
     checks["options"].pop("sortBy", None)
+    # Below-fold evidence stays at first_window_y=18; height unchanged (F-08
+    # overlap was from 9423 chrome, not from shrinking 9408).
     evidence = place(9408, 0, 18, 24, 10)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
@@ -145,20 +151,26 @@ def apply_replay_layout(payload: dict) -> None:
     ]
     verdict = place(9422, 15, 2, 9, 3)
     verdict["fieldConfig"]["overrides"] = []
+    # F-03: render status_display so TIMEOUT/QUEUE survive value maps; keep
+    # canonical verdict in the frame for contracts (hidden by design pass).
+    # textMode value_and_name shows explanation beside status_display; the
+    # following design pass owns the operator-facing description copy.
     verdict["options"].update(
-        textMode="value",
+        textMode="value_and_name",
         reduceOptions={
-            "values": True,
+            "values": False,
             "calcs": ["lastNotNull"],
-            "fields": "/^verdict$/",
+            "fields": "status_display",
         },
     )
     verdict["transformations"] = [
-        {"id": "filterFieldsByName", "options": {"include": {"names": ["verdict"]}}}
+        {
+            "id": "filterFieldsByName",
+            "options": {
+                "include": {"names": ["status_display", "verdict", "explanation"]}
+            },
+        }
     ]
-    note = " Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run."
-    if note not in verdict["description"]:
-        verdict["description"] += note
     trust = place(9418, 0, 28, 24, 5)
     trust["fieldConfig"]["defaults"]["links"] = [
         {

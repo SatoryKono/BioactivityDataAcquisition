@@ -238,6 +238,23 @@ def test_shadow_compare_routes_domain_layer_doc() -> None:
     assert report["covers_full_suite"] is False
 
 
+def test_shadow_compare_routes_selected_run_status_doc() -> None:
+    """Selected-run-status reference stays on its HTTP contract owners."""
+    repo_root = Path(__file__).resolve().parents[5]
+
+    report = build_shadow_compare(
+        ["docs/04-reference/selected-run-status.md"],
+        repo_root=repo_root,
+    )
+
+    assert report["selected"] == [
+        "tests/architecture/test_documentation_sync.py",
+        "tests/unit/interfaces/http/test_selected_run_status.py",
+        "tests/unit/interfaces/http/test_selected_run_status_cache.py",
+    ]
+    assert report["covers_full_suite"] is False
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -430,13 +447,22 @@ def test_shadow_compare_routes_entity_configs(path: str) -> None:
 
 def test_shadow_compare_routes_proof_evidence_contract() -> None:
     repo_root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare(
-        ["docs/04-reference/contracts/proof-or-stop-evidence.md"], repo_root=repo_root
-    )
-    assert "tests/architecture/test_proof_or_stop_contract.py" in report["selected"]
-    assert (
-        "tests/unit/scripts/engineering/qa/test_proof_or_stop.py" in report["selected"]
-    )
+    for path in (
+        "docs/04-reference/contracts/proof-or-stop-evidence.md",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/bundle.json",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/plan.json",
+        "reports/quality/proof-or-stop/ai-runtime-46427947647-1/verification.json",
+        "reports/quality/proof-or-stop/rf005-13498/acceptance.json",
+    ):
+        report = build_shadow_compare([path], repo_root=repo_root)
+        selected = report["selected"]
+        assert "tests/architecture/test_proof_or_stop_contract.py" in selected, path
+        assert "tests/unit/scripts/engineering/qa/test_proof_or_stop.py" in selected, (
+            path
+        )
+        assert (
+            "tests/architecture/test_documentation_cleanup_inventory.py" in selected
+        ), path
 
 
 def test_shadow_compare_routes_run_report_contracts_and_docs() -> None:
@@ -898,6 +924,7 @@ def test_shadow_compare_routes_current_policy_and_test_health_evidence() -> None
     repo_root = Path(__file__).resolve().parents[5]
     changed_paths = [
         "configs/quality/layered_suffix_policy.yaml",
+        "configs/quality/source_test_owner_inventory.yaml",
         "docs/reports/evidence/project-test-health/SUMMARY.md",
         "docs/reports/evidence/project-test-health/metadata.yaml",
         "docs/reports/evidence/project-test-health/shard_registry.yaml",
@@ -1071,6 +1098,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
             catalog_and_requalify_tests
         ),
         "configs/quality/external_resource_inventory_qm09_review.json": (
+            catalog_and_requalify_tests
+        ),
+        "configs/quality/external_resource_inventory_issue13547_review.json": (
             catalog_and_requalify_tests
         ),
         "configs/quality/external_resource_inventory_pr12688_rf002_review.json": (

@@ -238,6 +238,7 @@ class QuarantinePort(Protocol):
         older_than_days: int = 30,
         *,
         now: datetime,
+        dry_run: bool = False,
     ) -> int:
         """Purge old quarantine records.
 
@@ -249,9 +250,10 @@ class QuarantinePort(Protocol):
             older_than_days: Delete records older than this (default 30).
             now: Current timestamp from application layer
                  (single source of time per ADR-014). Required.
+            dry_run: Count matching records without deleting them.
 
         Returns:
-            Count of deleted records.
+            Count of matching records, deleted unless dry_run is true.
         """
         ...
 
@@ -259,6 +261,8 @@ class QuarantinePort(Protocol):
         self,
         payload_hash: str,
         new_status: QuarantineRecordStatus,
+        *,
+        pipeline: str | None = None,
     ) -> bool:
         """Update DQ status for a quarantined record.
 
@@ -268,6 +272,7 @@ class QuarantinePort(Protocol):
         Args:
             payload_hash: Hash of the payload to identify the record.
             new_status: New status to set.
+            pipeline: Restrict the update to this pipeline when provided.
 
         Returns:
             True if record was found and updated, False otherwise.

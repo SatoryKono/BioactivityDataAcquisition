@@ -57,9 +57,9 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert summary["gridPos"]["x"] == 0
     assert summary["gridPos"]["w"] == 10
     assert summary["gridPos"]["h"] == 5
-    # Domains follow the context table; the left-hand status/identity stack
-    # retains its height so all five identity rows fit the first window.
-    assert domains["gridPos"]["h"] == 8
+    # Domains follow the context table; F-05/F-07 subtitle is nav chrome
+    # (nav h=3) so first-window domains keep F-30 table_h=7 within max(y+h)≤18.
+    assert domains["gridPos"]["h"] == 7
     assert domains["gridPos"]["y"] + domains["gridPos"]["h"] <= (
         panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
     )
@@ -121,7 +121,9 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             "datasource": {"type": "datasource", "uid": "-- Dashboard --"},
         }
         target = panels[9002]["targets"][0]
-        assert "'run_verdict': $s.verdict" in target["root_selector"]
+        assert "status_display" in target["root_selector"]
+        assert "SOURCE TIMEOUT" in target["root_selector"]
+        assert "run_verdict" in target["root_selector"]
     assert "/selected-run-status?" in target["url"]
     root = target.get("uql") or target["root_selector"]
     assert "presentation_summary[0]" in root
@@ -158,7 +160,9 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
         elif panel is not summary and uid == "bioetl-overview-v2":
             assert "status_display" in fields
         else:
-            assert "verdict" in fields
+            # DQ/Incident Overall verdict projects status_display (F-03), not
+            # canonical verdict, so TIMEOUT/QUEUE stay distinct from SOURCE ERROR.
+            assert "status_display" in fields
         assert (
             "run_reason"
             if panel is summary and uid == "bioetl-overview-v2"

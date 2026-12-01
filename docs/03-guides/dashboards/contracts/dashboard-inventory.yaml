@@ -59,7 +59,7 @@ dashboards:
         type: table
         description: HTTP identity for the selected Run ID
       - id: 9605
-        title: Review Snapshot Fleet Alerts
+        title: Review Fleet Alerts
         type: stat
         description: Native selected-end FIRING/PENDING snapshot; adaptive CURRENT counts remain independent of the saved run
       - id: 9606
@@ -167,3 +167,16 @@ dashboards:
       - pipeline
       - run_type
       - run_id
+
+# Path+profile delivery status for JSON outside the shipped five-board portfolio.
+# Gate: `report-dashboard-inventory --check --json --all-profiles` (F-13).
+file_inventory:
+  - path: grafana/service-dashboards/prometheus-stats.json
+    profile: service
+    uid: rpfmFFz7z
+    status: not_provisioned
+    rationale: >
+      Stock Grafana Prometheus Stats sample kept as reference JSON only
+      (LA-08 / F-13). Outside the five BioETL boards; must not appear in
+      grafana/provisioning/dashboards/bioetl.yaml or any BioETL dashboard
+      provider.

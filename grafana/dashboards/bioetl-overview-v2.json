@@ -422,7 +422,7 @@
   "panels": [
     {
       "gridPos": {
-        "h": 2,
+        "h": 3,
         "w": 24,
         "x": 0,
         "y": 0
@@ -431,10 +431,10 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: workflow=All, pipeline=All, run type=All, selected run cleared, Run ID search cleared; preserves time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"3. Run Overview (Run Overview)\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:inline-block\">3. Run Overview</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;width:19.5%;min-width:0;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a></div><div style=\"font-size:16px;line-height:18px\">Saved run outcome and current pipeline health are separate; review global alerts below.</div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: workflow=All, pipeline=All, run type=All, selected run cleared, Run ID search cleared; preserves time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"3. Run Overview (Run Overview)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">3. Run Overview</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><div class=\"bioetl-nav-subtitle\" style=\"flex:1 1 9.5rem;min-width:0;font-size:16px;line-height:18px;overflow-wrap:anywhere;white-space:normal;max-width:96ch;text-align:left;align-self:center\">Saved run outcome and current pipeline health are separate; review global alerts below.</div></div>"
       },
       "title": "",
-      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (19.5% each): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chip colors are theme-safe for dark and light.",
+      "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light.",
       "type": "text",
       "links": [
         {
@@ -494,7 +494,7 @@
       "description": "SELECTED RUN · Saved overall verdict for the selected Run ID, identical to Review Selected Run Status. This verdict does not authorize replay. Missing evidence remains UNKNOWN; request errors remain errors. This is the saved run assessment, not current fleet health or active alerts. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "gridPos": {
         "x": 0,
-        "y": 2,
+        "y": 3,
         "w": 5,
         "h": 3
       },
@@ -582,7 +582,19 @@
                   "color": "text"
                 },
                 "QUERY ERROR": {
-                  "text": "Source unavailable",
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
+                "SOURCE TIMEOUT": {
+                  "text": "SOURCE TIMEOUT",
+                  "color": "orange"
+                },
+                "SOURCE QUEUE": {
+                  "text": "SOURCE QUEUE",
+                  "color": "orange"
+                },
+                "SOURCE ERROR": {
+                  "text": "SOURCE ERROR",
                   "color": "red"
                 },
                 "SELECT RUN": {
@@ -642,10 +654,10 @@
     {
       "id": 9605,
       "type": "stat",
-      "title": "Review Snapshot Fleet Alerts",
+      "title": "Review Fleet Alerts",
       "gridPos": {
         "x": 5,
-        "y": 2,
+        "y": 3,
         "w": 5,
         "h": 3
       },
@@ -763,7 +775,7 @@
           "values": false
         },
         "bioetlCurrentPresentation": {
-          "title": "Review Current Fleet Alerts",
+          "title": "Review Fleet Alerts",
           "description": "GLOBAL / CURRENT · Counts of BioETL FIRING and PENDING alerts, independent of Selected Run and all selectors. FIRING has satisfied the rule's for duration; PENDING has not. A saved SUCCESS/OK never clears these counts. A valid zero means no active alerts, not verified pipeline health. Missing Prometheus scrape or request failure is UNKNOWN/source unavailable. Zero fallback is valid only for this active-alert count, guarded by up{job=prometheus}=1. Refreshes every 30s."
         }
       },
@@ -782,7 +794,7 @@
       "title": "Review Processing Anchor Age · 24h / 72h · period end",
       "gridPos": {
         "x": 10,
-        "y": 2,
+        "y": 3,
         "w": 14,
         "h": 3
       },
@@ -890,7 +902,7 @@
       "title": "Review Selected Run Status",
       "gridPos": {
         "x": 0,
-        "y": 5,
+        "y": 6,
         "w": 10,
         "h": 5
       },
@@ -898,7 +910,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN; request failure is Source unavailable. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. Reason is a shortened preview; Inspect Data retains complete Reason details. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+      "description": "SELECTED RUN · Overall verdict is the data quality assessment of this Run ID. Processing is the ETL outcome. Trust is the saved Trust verdict and does not authorize replay. Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. Reason shows the complete operator-facing explanation; Inspect Data retains the raw Reason details. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "fieldConfig": {
         "defaults": {
           "noValue": "No result · inspect source panel 9002",
@@ -961,8 +973,24 @@
                         "text": "—",
                         "color": "text"
                       },
+                      "SOURCE TIMEOUT": {
+                        "text": "SOURCE TIMEOUT",
+                        "color": "orange"
+                      },
+                      "SOURCE QUEUE": {
+                        "text": "SOURCE QUEUE",
+                        "color": "orange"
+                      },
+                      "SOURCE ERROR": {
+                        "text": "SOURCE ERROR",
+                        "color": "red"
+                      },
                       "QUERY ERROR": {
-                        "text": "Source unavailable",
+                        "text": "SOURCE ERROR",
+                        "color": "red"
+                      },
+                      "Source unavailable": {
+                        "text": "SOURCE ERROR",
                         "color": "red"
                       },
                       "NO RUNS": {
@@ -1309,7 +1337,7 @@
       "type": "table",
       "gridPos": {
         "x": 10,
-        "y": 5,
+        "y": 6,
         "w": 14,
         "h": 5
       },
@@ -1532,11 +1560,11 @@
       "title": "Review Run Identity",
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 11,
         "w": 10,
-        "h": 8
+        "h": 7
       },
-      "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+      "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "datasource": {
         "type": "datasource",
         "uid": "-- Dashboard --"
@@ -1647,9 +1675,9 @@
       "title": "Review Run Domains",
       "gridPos": {
         "x": 10,
-        "y": 10,
+        "y": 11,
         "w": 14,
-        "h": 8
+        "h": 7
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -1815,8 +1843,24 @@
                   {
                     "type": "value",
                     "options": {
+                      "SOURCE TIMEOUT": {
+                        "text": "SOURCE TIMEOUT",
+                        "color": "orange"
+                      },
+                      "SOURCE QUEUE": {
+                        "text": "SOURCE QUEUE",
+                        "color": "orange"
+                      },
+                      "SOURCE ERROR": {
+                        "text": "SOURCE ERROR",
+                        "color": "red"
+                      },
                       "QUERY ERROR": {
-                        "text": "Source unavailable",
+                        "text": "SOURCE ERROR",
+                        "color": "red"
+                      },
+                      "Source unavailable": {
+                        "text": "SOURCE ERROR",
                         "color": "red"
                       }
                     }
@@ -1850,7 +1894,7 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append($append($append(($preview := function($reason){($display := $reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? 'Workflow failed' : $reason = 'Workflow: workflow_parent_not_finalized' or $reason = 'workflow_parent_not_finalized' ? 'Parent workflow completion has not been recorded' : $reason = 'Provider: run_preflight_provider_observation' ? 'Provider: saved preflight observation' : $reason; $type($display) = 'string' and $length($display) > 20 ? $substring($display, 0, 19) & '…' : $display)}; $domainPreview := function($reason){($display := $reason = 'run_preflight_provider_observation' ? 'Provider preflight check' : $reason; $type($display) = 'string' and $length($display) > 32 ? $substring($display, 0, 31) & '…' : $display)}; $map(($s := presentation_summary[0]; $t := presentation_trust[0].trust_status; $r := presentation_trust[0].reasons_display; $issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $map(presentation_domains, function($d) { $merge([$d, {'status_display': ($d.domain = 'Workflow' or $d.domain = 'Provider') and $d.verdict = 'N/A' ? '—' : $d.verdict, 'reason_display': $d.reason_display, 'run_execution': $s.execution_state, 'execution_state': $s.execution_state, 'run_verdict': $s.verdict, 'saved_trust': $t, 'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : (($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or $s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason), '_bioetl_frame': 'domains'}]) })), function($row){$merge([$row, {'domain_reason_brief': $domainPreview($row.reason_display), 'run_reason_brief': $preview($row.run_reason)}])})), ($v := function($x){$exists($x) and $x != '' ? $string($x) : 'Not recorded'}; $s := summary[0]; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $start := $s.started_at ? $secs($s.started_at) : null; $end := $s.completed_at ? $secs($s.completed_at) : null; $map([{'parameter':'Run ID','value':$v(run_id)},{'parameter':'Pipeline','value':$v(pipeline)},{'parameter':'Run Type','value':$v(run_type)},{'parameter':'Started at','value':started_at ? $substring(started_at,0,10) & ' ' & $substring(started_at,11,5) & ' ' & ($substring(started_at,-1) = 'Z' ? 'UTC' : $substring(started_at,-6)) : 'Not recorded'},{'parameter':'Run duration','value':$start != null and $end != null ? ($end >= $start ? ($n := $floor($end - $start + 0.5); $parts := [$floor($n / 86400), $floor(($n % 86400) / 3600), $floor(($n % 3600) / 60), $n % 60]; $units := [' d', ' h', ' min', ' s']; $n = 0 ? '0 s' : $join($map($parts, function($v, $i){$v > 0 ? $string($v) & $units[$i]}), ' ')) : 'Not recorded') : 'Not recorded'}], function($row){$merge([$row, {'_bioetl_frame':'identity'}])}))), ($d := presentation_domains[domain = 'Provider'][0]; $cached := $d.reason = 'cached_bronze_no_remote_probe'; $saved := evidence_availability in ['AVAILABLE', 'legacy_no_snapshot']; $completed := summary[0].completed_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $age := $completed ? $floor($millis()/1000 - $secs($completed)) : null; $seconds := $age != null ? ($age >= 0 ? $age : 0) : 0; $parts := [$floor($seconds/86400), $floor(($seconds%86400)/3600), $floor(($seconds%3600)/60)]; $units := [' d',' h',' min']; $elapsed := $join($map($parts,function($v,$i){$v>0 ? $string($v)&$units[$i]}),' '); $observed := $age != null ? ($age >= 0 ? ($age < 60 ? 'Just now' : $elapsed & ' ago') : 'Not recorded') : 'Not recorded'; $map(provider_checks, function($p) {( $source := $cached ? 'Cached Bronze' : ($p.data_source ? $p.data_source : ($d.reason = 'run_preflight_provider_observation' and $p.evidence = 'PRESENT' ? 'Provider check' : 'UNKNOWN')); $performed := $cached ? 'No' : ($p.evidence = 'PRESENT' ? 'Yes' : 'UNKNOWN'); $result := $cached ? '—' : ($p.check_result = 'QUERY ERROR' ? 'Source unavailable' : ($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')); $reason := $d.reason_display; $label := $saved or $cached ? 'Open report' : '—'; $merge([$p, {'data_source': $source, 'check_performed': $performed, 'check_result_display': $result, 'reason': $reason, 'observed_display': $observed, 'report_label': $label, 'provider_check_note': $cached ? 'Cached Bronze; API not called. Probe time: N/A (not performed).' : ($reason ? $reason & '. ' : '') & 'Probe time: ' & ($p.evidence = 'PRESENT' and $p.observed_at ? $string($p.observed_at) : 'Not recorded'), '_bioetl_frame': 'provider'}]) )}))), $map(stage_diagnostics, function($row){$merge([$row, {'_bioetl_frame': 'stages'}])})), ($recon := $type(reconciliation_display) = 'array' ? reconciliation_display : []; $count($recon) > 0 ? $map($recon, function($row){$merge([$row, ($row.result = 'UNKNOWN' and $row.meaning = 'no_runs_in_scope') ? {'result': 'NO RECORDS', 'meaning': 'NO RECORDS — no runs in scope'} : {}, {'_bioetl_frame': 'reconciliation'}])}) : [{'step_id': '—', 'mode': 'NO DATA', 'scope': '—', 'pins': '—', 'limit': '—', 'result': verdict = 'SELECT RUN' ? 'N/A' : (verdict = 'NO RUNS' ? 'NO RECORDS' : 'NO DATA'), 'meaning': verdict = 'SELECT RUN' ? 'N/A — no Run ID selected' : (verdict = 'NO RUNS' ? 'NO RECORDS — no runs in scope' : 'NO DATA — FK comparison rows were not returned'), '_bioetl_frame': 'reconciliation'}])), [{'status': (verdict='SELECT RUN' or verdict='NO RUNS') ? verdict : ($exists(contract_exclusions_status) and contract_exclusions_status != '' ? contract_exclusions_status : 'NO DATA'), 'detail': contract_exclusions_rate != null ? 'excluded ' & $string($round(contract_exclusions_rate*100,2)) & '%' : (verdict='SELECT RUN' ? 'N/A — Choose a run' : (verdict='NO RUNS' ? 'NO RECORDS — No runs in scope' : (contract_exclusions_soft_limit = null or contract_exclusions_hard_limit = null ? 'Limits unavailable; check config' : 'Accounting incomplete; inspect stages'))), '_bioetl_frame': 'exclusions'}]), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $pipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $pipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($pipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' : 'EXPLICIT · requested Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $savedAt, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
+          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append($append($append(($preview := function($reason){($reason in ['Workflow: workflow_failed', 'Workflow: Parent workflow failed'] ? 'Workflow failed' : $reason = 'Workflow: workflow_parent_not_finalized' or $reason = 'workflow_parent_not_finalized' ? 'Parent workflow completion has not been recorded' : $reason = 'Provider: run_preflight_provider_observation' ? 'Provider: saved preflight observation' : $reason)}; $domainPreview := function($reason){($reason = 'run_preflight_provider_observation' ? 'Provider preflight check' : $reason)}; $map(($s := presentation_summary[0]; $t := presentation_trust[0].trust_status; $r := presentation_trust[0].reasons_display; $issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $map(presentation_domains, function($d) { $merge([$d, {'status_display': ($exists($d.status_display) and $d.status_display != null and $d.status_display != '' ? $d.status_display : ($d.verdict = 'QUERY ERROR' ? ($d.reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : ($d.reason = 'capacity_exhausted' or $d.reason = 'shutting_down' ? 'SOURCE QUEUE' : 'SOURCE ERROR')) : (($d.domain = 'Workflow' or $d.domain = 'Provider') and $d.verdict = 'N/A' ? '—' : $d.verdict))), 'reason_display': $d.reason_display, 'run_execution': $s.execution_state, 'execution_state': $s.execution_state, 'run_verdict': ($exists($s.status_display) and $s.status_display != null and $s.status_display != '' ? $s.status_display : $s.verdict), 'saved_trust': $t, 'run_reason': $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : (($s.verdict = 'OK' or $s.verdict = 'SELECT RUN' or $s.verdict = 'NO RUNS') ? ($r ? $r : $s.reason) : $s.reason), '_bioetl_frame': 'domains'}]) })), function($row){$merge([$row, {'domain_reason_brief': $domainPreview($row.reason_display), 'run_reason_brief': $preview($row.run_reason)}])})), ($v := function($x){$exists($x) and $x != '' ? $string($x) : 'Not recorded'}; $s := summary[0]; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $start := $s.started_at ? $secs($s.started_at) : null; $end := $s.completed_at ? $secs($s.completed_at) : null; $map([{'parameter':'Run ID','value':$v(run_id)},{'parameter':'Pipeline','value':$v(pipeline)},{'parameter':'Run Type','value':$v(run_type)},{'parameter':'Started at','value':started_at ? $substring(started_at,0,10) & ' ' & $substring(started_at,11,5) & ' ' & ($substring(started_at,-1) = 'Z' ? 'UTC' : $substring(started_at,-6)) : 'Not recorded'},{'parameter':'Run duration','value':$start != null and $end != null ? ($end >= $start ? ($n := $floor($end - $start + 0.5); $parts := [$floor($n / 86400), $floor(($n % 86400) / 3600), $floor(($n % 3600) / 60), $n % 60]; $units := [' d', ' h', ' min', ' s']; $n = 0 ? '0 s' : $join($map($parts, function($v, $i){$v > 0 ? $string($v) & $units[$i]}), ' ')) : 'Not recorded') : 'Not recorded'}], function($row){$merge([$row, {'_bioetl_frame':'identity'}])}))), ($d := presentation_domains[domain = 'Provider'][0]; $cached := $d.reason = 'cached_bronze_no_remote_probe'; $saved := evidence_availability in ['AVAILABLE', 'legacy_no_snapshot']; $completed := summary[0].completed_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $age := $completed ? $floor($millis()/1000 - $secs($completed)) : null; $seconds := $age != null ? ($age >= 0 ? $age : 0) : 0; $parts := [$floor($seconds/86400), $floor(($seconds%86400)/3600), $floor(($seconds%3600)/60)]; $units := [' d',' h',' min']; $elapsed := $join($map($parts,function($v,$i){$v>0 ? $string($v)&$units[$i]}),' '); $observed := $age != null ? ($age >= 0 ? ($age < 60 ? 'Just now' : $elapsed & ' ago') : 'Not recorded') : 'Not recorded'; $map(provider_checks, function($p) {( $source := $cached ? 'Cached Bronze' : ($p.data_source ? $p.data_source : ($d.reason = 'run_preflight_provider_observation' and $p.evidence = 'PRESENT' ? 'Provider check' : 'UNKNOWN')); $performed := $cached ? 'No' : ($p.evidence = 'PRESENT' ? 'Yes' : 'UNKNOWN'); $result := $cached ? '—' : ($exists($p.check_result_display) and $p.check_result_display != null and $p.check_result_display != '' ? $p.check_result_display : ($p.check_result = 'QUERY ERROR' ? 'SOURCE ERROR' : ($p.check_result = 'SOURCE TIMEOUT' or $p.check_result = 'SOURCE QUEUE' or $p.check_result = 'SOURCE ERROR' ? $p.check_result : ($p.evidence = 'PRESENT' and $p.check_result ? $p.check_result : 'UNKNOWN')))); $reason := $d.reason_display; $label := $saved or $cached ? 'Open report' : '—'; $merge([$p, {'data_source': $source, 'check_performed': $performed, 'check_result_display': $result, 'reason': $reason, 'observed_display': $observed, 'report_label': $label, 'provider_check_note': $cached ? 'Cached Bronze; API not called. Probe time: N/A (not performed).' : ($reason ? $reason & '. ' : '') & 'Probe time: ' & ($p.evidence = 'PRESENT' and $p.observed_at ? $string($p.observed_at) : 'Not recorded'), '_bioetl_frame': 'provider'}]) )}))), $map(stage_diagnostics, function($row){$merge([$row, {'_bioetl_frame': 'stages'}])})), ($recon := $type(reconciliation_display) = 'array' ? reconciliation_display : []; $count($recon) > 0 ? $map($recon, function($row){$merge([$row, ($row.result = 'UNKNOWN' and $row.meaning = 'no_runs_in_scope') ? {'result': 'NO RECORDS', 'meaning': 'NO RECORDS — no runs in scope'} : {}, {'_bioetl_frame': 'reconciliation'}])}) : [{'step_id': '—', 'mode': 'NO DATA', 'scope': '—', 'pins': '—', 'limit': '—', 'result': verdict = 'SELECT RUN' ? 'N/A' : (verdict = 'NO RUNS' ? 'NO RECORDS' : 'NO DATA'), 'meaning': verdict = 'SELECT RUN' ? 'N/A — no Run ID selected' : (verdict = 'NO RUNS' ? 'NO RECORDS — no runs in scope' : 'NO DATA — FK comparison rows were not returned'), '_bioetl_frame': 'reconciliation'}])), [{'status': (verdict='SELECT RUN' or verdict='NO RUNS') ? verdict : ($exists(contract_exclusions_status) and contract_exclusions_status != '' ? contract_exclusions_status : 'NO DATA'), 'detail': contract_exclusions_rate != null ? 'excluded ' & $string($round(contract_exclusions_rate*100,2)) & '%' : (verdict='SELECT RUN' ? 'N/A — Choose a run' : (verdict='NO RUNS' ? 'NO RECORDS — No runs in scope' : (contract_exclusions_soft_limit = null or contract_exclusions_hard_limit = null ? 'Limits unavailable; check config' : 'Accounting incomplete; inspect stages'))), '_bioetl_frame': 'exclusions'}]), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $pipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $pipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($pipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' : 'EXPLICIT · requested Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $savedAt, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
           "url": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}",
           "url_options": {
             "method": "GET",
@@ -1926,7 +1970,7 @@
           }
         }
       ],
-      "description": "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN; request failure is Source unavailable. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Reason is a shortened preview; Inspect Data retains complete Reason details. QUERY ERROR means the request or query evaluation failed; use Query Inspector for the cause. A failed expression does not establish a backend outage.",
+      "description": "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; missing selection is SELECT RUN. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. This saved verdict does not authorize replay. Reason explains the saved assessment; missing archive evidence remains INCOMPLETE. Evidence completeness remains available in the saved report. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Reason shows the complete operator-facing explanation; Inspect Data retains the raw Reason details. QUERY ERROR means the request or query evaluation failed; use Query Inspector for the cause. A failed expression does not establish a backend outage.",
       "links": [
         {
           "title": "Open Control Plane",
@@ -2531,7 +2575,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · Saved provider check result via check_result_display. Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health. SELECT RUN means no Run ID is selected. VALID EMPTY means no saved provider check. Source unavailable means backend unavailable or request failure. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time.",
+      "description": "SELECTED RUN · Saved provider check result via check_result_display. Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health. SELECT RUN means no Run ID is selected. VALID EMPTY means no saved provider check. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. The visible note distinguishes a deliberately skipped provider probe from absent evidence; only the recorded provider observation is labelled Probe time. Run completion is not probe time.",
       "options": {
         "inlineEditing": false,
         "panZoom": false,
@@ -2651,10 +2695,6 @@
                   "text": "CRIT",
                   "color": "red"
                 },
-                "QUERY ERROR": {
-                  "text": "Source unavailable",
-                  "color": "red"
-                },
                 "UNKNOWN": {
                   "text": "UNKNOWN",
                   "color": "text"
@@ -2679,8 +2719,24 @@
                   "text": "INCOMPLETE",
                   "color": "text"
                 },
+                "SOURCE TIMEOUT": {
+                  "text": "SOURCE TIMEOUT",
+                  "color": "orange"
+                },
+                "SOURCE QUEUE": {
+                  "text": "SOURCE QUEUE",
+                  "color": "orange"
+                },
+                "SOURCE ERROR": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
+                "QUERY ERROR": {
+                  "text": "SOURCE ERROR",
+                  "color": "red"
+                },
                 "Source unavailable": {
-                  "text": "Source unavailable",
+                  "text": "SOURCE ERROR",
                   "color": "red"
                 }
               }
@@ -2775,7 +2831,7 @@
         "type": "yesoreyeram-infinity-datasource",
         "uid": "bioetl-ops-http"
       },
-      "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. Request failure is Source unavailable. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. Excluded % is excluded_by_contract / stage records in; Saved % is records out / stage records in. Empty or incomplete inputs are UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable.",
+      "description": "SELECTED RUN · Saved stage rows for the exact Run ID; the table shows at most 12 stages. SUCCESS with missing stage evidence stays INCOMPLETE. A recorded zero stays 0. An unknown count is empty, not 0. UNFINISHED means no terminal event. Prometheus does not change this table. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. Removal counters are per-stage saved funnel removals; untracked stages stay UNKNOWN. Excluded % is excluded_by_contract / stage records in; Saved % is records out / stage records in. Empty or incomplete inputs are UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "options": {
         "showHeader": true,
         "cellHeight": "sm",
@@ -3241,7 +3297,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · Excluded-by-contract records summed across Bronze, Silver and Gold. Exclusion rate uses Bronze records out: below soft limit OK, at soft limit WARN, at hard limit CRIT. Limits come from pipeline configuration at dashboard generation, not historical run overrides. UNKNOWN means incomplete tracking or invalid counters; SELECT RUN requires a Run ID. Failed requests remain QUERY ERROR. Quarantined, filtered and deduplicated records are separate outcomes and are not included. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. Request failure is Source unavailable. Empty evidence shows NO DATA (excluded UNKNOWN), N/A when no Run ID is selected, or NO RECORDS when the catalog has no runs.",
+      "description": "SELECTED RUN · Excluded-by-contract records summed across Bronze, Silver and Gold. Exclusion rate uses Bronze records out: below soft limit OK, at soft limit WARN, at hard limit CRIT. Limits come from pipeline configuration at dashboard generation, not historical run overrides. UNKNOWN means incomplete tracking or invalid counters; SELECT RUN requires a Run ID. Failed requests remain QUERY ERROR. Quarantined, filtered and deduplicated records are separate outcomes and are not included. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. Empty evidence shows NO DATA (excluded UNKNOWN), N/A when no Run ID is selected, or NO RECORDS when the catalog has no runs.",
       "options": {
         "inlineEditing": false,
         "panZoom": false,

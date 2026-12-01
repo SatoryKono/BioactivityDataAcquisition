@@ -18,9 +18,9 @@ from dataclasses import dataclass
 from typing import Literal
 
 TargetClassificationMode = Literal["off", "shadow", "enrich"]
-TargetTableContract = Literal["3.0.0", "3.1.0", "3.2.0"]
+TargetTableContract = Literal["3.0.0", "3.1.0", "3.2.0", "3.3.0"]
 _TARGET_CLASSIFICATION_MODES = frozenset({"off", "shadow", "enrich"})
-_TARGET_TABLE_CONTRACTS = frozenset({"3.0.0", "3.1.0", "3.2.0"})
+_TARGET_TABLE_CONTRACTS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
 
 # RF-001 baseline identity for the additive V31 column set and profile rules.
 RF001_SEMANTICS_CONTRACT = "rf001-2026-11-23"
@@ -78,13 +78,13 @@ def resolve_physical_table_contract(mode: str, table_contract: str | None) -> st
 
     Computational classification_schema_version stays on the loaded profile.
     off and shadow stay on 3.0.0. enrich stays on 3.1.0 unless the caller
-    explicitly selects 3.2.0. Those combinations are the only compatible ones.
+    explicitly selects 3.2.0 or 3.3.0. This does not authorize a migration.
     """
     _validate_target_classification_mode(mode)
     if table_contract is None:
         return _default_physical_table_contract(mode)
     if table_contract not in _TARGET_TABLE_CONTRACTS:
-        raise ValueError("target table contract must be 3.0.0, 3.1.0 or 3.2.0")
+        raise ValueError("target table contract must be 3.0.0, 3.1.0, 3.2.0 or 3.3.0")
     _reject_incompatible_table_contract(mode, table_contract)
     return table_contract
 

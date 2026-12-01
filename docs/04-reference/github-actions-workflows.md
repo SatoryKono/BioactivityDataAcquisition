@@ -29,7 +29,7 @@ CodeQL analysis on `main` is no more than seven days old.
 
 ## Purpose
 
-This page is the canonical published inventory of the **61** live GitHub Actions
+This page is the canonical published inventory of the **63** live GitHub Actions
 workflow files tracked under `.github/workflows/` on the default branch.
 The count is derived from those tracked `*.yml` files; it is not a separately
 maintained target and it is **not** equal to the GitHub Actions API
@@ -39,7 +39,7 @@ Live GET `2026-09-17`: API `total_count` is **79**.
 
 | Bucket | Count | Meaning |
 | --- | --- | --- |
-| Tracked `.github/workflows/*.yml` | 61 | Canonical inventory on `main`; this page |
+| Tracked `.github/workflows/*.yml` | 63 | Canonical inventory on `main`; this page |
 | GitHub-hosted `dynamic/**` | 10 | Dependabot, CodeQL default, agent reviewers; not PR gates |
 | GitHub-only orphan temp/codex IDs | 16 | Files left `main`; `disabled_manually` after #10265 |
 | GitHub-only residual deleted files | 3 | Former tracked workflows; `disabled_manually`; not gates |
@@ -89,6 +89,7 @@ retired; a current schedule owner and automatic execution are not established
 | `compiled-artifacts-block.yml` | `Block Compiled Python Artifacts` | `workflow_call` | `active` | `active` | Blocks checked-in `.pyc` and similar compiled artifacts; re-enabled #10263 as `pr-required.yml` owner |
 | `consolidation-gates.yml` | `consolidation-gates` | `workflow_dispatch` | `active` | `active` | Merge-campaign quality/architecture gate |
 | `contract-governance-fast-check.yml` | `Contract Governance Fast Check` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Fast contract-registry and schema governance checks |
+| `dashboard-adaptive-profile.yml` | `Dashboard adaptive profile` | `push`, `pull_request`, `workflow_dispatch` | `active` | `active` | Path-filtered adaptive profile provenance and scenes-parity ledger gate (F-01); generates gitignored reports copy and checks tracked ledger without rewrite |
 | `dashboard-first-window-noscroll.yml` | `Dashboard first-window no-scroll` | `workflow_dispatch` | `active` | `active` | First-window no-scroll gate for all seven shipped dashboard UIDs (DASH-FIT-004) |
 | `docs.yml` | `Docs & Diagrams` | `workflow_call` | `active` | `active` | Docs governance, MkDocs validation, Mermaid validation, diagram drift; re-enabled #10263 as `pr-required.yml` owner |
 | `duplication-complexity.yml` | `Duplication and Complexity Checks` | `workflow_call` | `active` | `active` | Duplication, constructor-args, and complexity gates |
@@ -103,6 +104,7 @@ retired; a current schedule owner and automatic execution are not established
 | `port-contracts.yml` | `Port Contract Tests` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Port-protocol and hypothesis contract tests |
 | `provider-contract-drift.yml` | `Provider Contract Drift` | `workflow_dispatch` | `disabled_manually` | `keep-disabled` | Provider contract replay/drift gate |
 | `router-v7-bridge.yml` | `Router 7 bridge candidate` | `workflow_dispatch` | `active` | `active` | Path-filtered migration candidate tests, browser build, and dependency audit; host acceptance remains separate |
+| `rf002-toolkit-pilot.yml` | `RF-002 toolkit consumer` | `pull_request` | `active` | `active` | Builds the pinned toolkit wheel and tests BioETL facades on Ubuntu and Windows when consumer paths change |
 | `root-hygiene.yml` | `Root Hygiene` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Root-surface cleanliness and governance checks |
 | `schema-governance.yml` | `Schema Governance` | `workflow_call` | `active` | `active` | Generated artifacts, schema parity, schema drift |
 | `codeql.yml` | `CodeQL` | `workflow_call`, `workflow_dispatch` | `active` | `active` | Advanced Python CodeQL SAST; default setup off. Monday Nightly still calls it; dispatch scans the selected ref without waiting for Monday |
@@ -202,6 +204,7 @@ Route only to **active** GitHub lanes. Keep-disabled files above do not run.
 | Test matrix owner | `tests.yml` |
 | Weekly mutation (Sunday 00:00 UTC) | `mutation-testing.yml` |
 | Docs, MkDocs, Mermaid, diagram drift | `docs.yml` |
+| Adaptive profile + scenes-parity provenance (F-01) | `dashboard-adaptive-profile.yml` |
 | Dashboard first-window no-scroll (DASH-FIT-004) | `dashboard-first-window-noscroll.yml` |
 | Schema and generated-artifact drift | `schema-governance.yml` |
 | Security scans | `security.yml` |

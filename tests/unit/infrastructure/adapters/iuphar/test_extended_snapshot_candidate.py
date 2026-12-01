@@ -1,0 +1,275 @@
+"""Synthetic offline extended candidate contracts, not biological approval."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from bioetl.infrastructure.adapters.iuphar import load_extended_candidate, load_profile
+from bioetl.infrastructure.adapters.iuphar._manifest import sha256
+from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import load_source_evidence
+from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
+    compile_extended_snapshot_bundle,
+    publish_extended_snapshot_bundle,
+    verify_extended_snapshot_bundle,
+)
+from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
+    FAMILY_HEADER,
+    TARGET_HEADER,
+)
+from iuphar_target_class.stage0.io import canonical_json_bytes
+from tests.helpers.iuphar_snapshot import synthetic_snapshot_sources
+
+pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def candidate_inputs(tmp_path):
+    a, ah, c, ch = synthetic_snapshot_sources(tmp_path / "inputs")
+    evidence = load_source_evidence(a, ah, c, ch)
+    sources = {
+        "_IUPHAR_target.csv": (",".join(TARGET_HEADER) + "\n").encode(),
+        "_IUPHAR_family.csv": (",".join(FAMILY_HEADER) + "\n").encode(),
+    }
+    limits = {"max_records": 20, "max_candidates": 20}
+    review = canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_reviewed_inputs",
+            "schema_version": 2,
+            "source_sha256": {name: sha256(raw) for name, raw in sources.items()},
+            "limits": limits,
+            "identity_edges": [],
+            "memberships": [],
+            "family_graph": [],
+            "type_assertions": [],
+            "coverage": [],
+            "ledger": [],
+        }
+    )
+    policy = canonical_json_bytes(
+        {
+            "schema": "bioetl_iuphar_admission_policy",
+            "schema_version": 1,
+            "reviewer": "synthetic reviewer",
+            "limits": limits,
+            "methods": [
+                {
+                    "name": "synthetic",
+                    "scopes": ["test"],
+                    "max_error": 0.1,
+                    "confidence": 0.95,
+                    "min_support": 1,
+                    "statistical_method": "fixture",
+                }
+            ],
+        }
+    )
+    return evidence, {
+        "reviewed_inputs": review,
+        "admission_policy": policy,
+        "supplemental_csvs": sources,
+        "normalization_sha256": "a" * 64,
+    }
+
+
+def test_candidate_roundtrip_and_tampering(candidate_inputs, tmp_path):
+    evidence, kwargs = candidate_inputs
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    assert bundle == compile_extended_snapshot_bundle(evidence, **kwargs)
+    assert json.loads(bundle.files["profile.json"])["acceptance"] is None
+    root = tmp_path / "published"
+    publish_extended_snapshot_bundle(bundle, root)
+    assert verify_extended_snapshot_bundle(root, bundle.profile_sha256) == bundle
+    candidate = load_extended_candidate(root / "profile.json", bundle.profile_sha256)
+    assert candidate.profile_sha256 == bundle.profile_sha256
+    assert candidate.reference_catalog.identity_edges == ()
+    assert candidate.admission_policy.methods[0].name == "synthetic"
+    from bioetl.infrastructure.storage.target_migration_dependencies import (
+        collect_target_candidate_dependencies,
+    )
+
+    dependencies = collect_target_candidate_dependencies(
+        workspace=tmp_path,
+        profile=root / "profile.json",
+        profile_sha256=bundle.profile_sha256,
+    )
+    assert {name.removeprefix("published/") for name in dependencies} == set(
+        bundle.files
+    )
+    with pytest.raises(ValueError, match="schema"):
+        load_profile(root / "profile.json", bundle.profile_sha256)
+    with pytest.raises(ValueError, match="schema"):
+        load_profile(
+            root / "profile.json", bundle.profile_sha256, require_acceptance=False
+        )
+    with pytest.raises(FileExistsError):
+        publish_extended_snapshot_bundle(bundle, root)
+    (root / "sources/reviewed/_IUPHAR_target.csv").write_bytes(b"tampered")
+    with pytest.raises(ValueError):
+        verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+
+
+@pytest.mark.parametrize(
+    "change", ["traversal", "hash", "policy", "fingerprint", "format"]
+)
+def test_candidate_rejects_bad_inputs(candidate_inputs, change):
+    evidence, kwargs = candidate_inputs
+    if change == "traversal":
+        kwargs["supplemental_csvs"] = {"../outside.csv": b"bad"}
+    elif change == "hash":
+        kwargs["supplemental_csvs"] = {
+            **kwargs["supplemental_csvs"],
+            "_IUPHAR_target.csv": b"bad",
+        }
+    elif change == "policy":
+        policy = json.loads(kwargs["admission_policy"])
+        policy["reviewer"] = ""
+        kwargs["admission_policy"] = canonical_json_bytes(policy)
+    elif change == "fingerprint":
+        kwargs["normalization_sha256"] = "invalid"
+    else:
+        review = json.loads(kwargs["reviewed_inputs"])
+        review["schema_version"] = 3
+        kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    with pytest.raises(ValueError):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
+
+
+def test_draft_policy_cannot_promote_unapproved_coverage(candidate_inputs):
+    evidence, kwargs = candidate_inputs
+    policy = json.loads(kwargs["admission_policy"])
+    policy.update(status="DRAFT", reviewer=None)
+    kwargs["admission_policy"] = canonical_json_bytes(policy)
+    review = json.loads(kwargs["reviewed_inputs"])
+    source = "_IUPHAR_target.csv"
+    review["coverage"] = [
+        {
+            "scope": {
+                "namespace": "symbol",
+                "field": "gene",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+            "complete": True,
+            "provenance": {
+                "source": source,
+                "source_hash": sha256(kwargs["supplemental_csvs"][source]),
+                "source_row": "1",
+                "origin_group": "draft",
+                "decision_ref": "draft",
+            },
+        }
+    ]
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    with pytest.raises(ValueError, match="draft policy"):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
+
+
+def test_repo_draft_builds_without_admitting_review_queue(candidate_inputs, tmp_path):
+    evidence, kwargs = candidate_inputs
+    root = Path("configs/reference/iuphar")
+    draft = root / "extended-v1"
+    sources = root / "2026.3.1/sources/reviewed"
+    kwargs["reviewed_inputs"] = (draft / "reviewed-inputs.json").read_bytes()
+    kwargs["admission_policy"] = (draft / "admission-policy.json").read_bytes()
+    kwargs["supplemental_csvs"] = {
+        name: (sources / name).read_bytes()
+        for name in ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
+    }
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    output = tmp_path / "draft"
+    publish_extended_snapshot_bundle(bundle, output)
+    loaded = load_extended_candidate(output / "profile.json", bundle.profile_sha256)
+    assert loaded.admission_policy.status == "DRAFT"
+    assert loaded.admission_policy.reviewer is None
+    assert not loaded.reference_catalog.identity_edges
+    assert not loaded.reference_catalog.coverage
+    with pytest.raises(ValueError):
+        load_profile(output / "profile.json", bundle.profile_sha256)
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "profile.json",
+        "snapshot.json",
+        "base-snapshot.json",
+        "reviewed-inputs.json",
+        "admission-policy.json",
+        "targets.json",
+        "projection-audit.json",
+        "sources/acquisition/acquisition.json",
+        "sources/acquisition/official-fixture.csv",
+        "sources/coverage/coverage.json",
+        "sources/coverage/scope-review.json",
+        "sources/reviewed/_IUPHAR_family.csv",
+    ],
+)
+def test_reload_rejects_tampered_closure(candidate_inputs, tmp_path, name):
+    evidence, kwargs = candidate_inputs
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    root = tmp_path / "published"
+    publish_extended_snapshot_bundle(bundle, root)
+    assert name in bundle.files
+    (root / name).write_bytes(b"tampered")
+    with pytest.raises((ValueError, UnicodeDecodeError)):
+        verify_extended_snapshot_bundle(root, bundle.profile_sha256)
+
+
+def test_review_source_names_reject_traversal(candidate_inputs):
+    evidence, kwargs = candidate_inputs
+    review = json.loads(kwargs["reviewed_inputs"])
+    review["source_sha256"]["../escape.csv"] = "a" * 64
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    with pytest.raises(ValueError):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
+
+
+def test_cli_extended_candidate(candidate_inputs, tmp_path):
+    from scripts.engineering.qa.iuphar_snapshot_build import main
+
+    evidence, kwargs = candidate_inputs
+    inputs = tmp_path / "inputs"
+    review = inputs / "reviewed.json"
+    policy = inputs / "policy.json"
+    review.write_bytes(kwargs["reviewed_inputs"])
+    policy.write_bytes(kwargs["admission_policy"])
+    for name, raw in kwargs["supplemental_csvs"].items():
+        (inputs / name).write_bytes(raw)
+    output = tmp_path / "cli-output"
+    assert (
+        main(
+            [
+                "--extended-candidate",
+                "--acquisition",
+                str(inputs / "acquisition.json"),
+                "--acquisition-sha256",
+                evidence.acquisition_sha256,
+                "--coverage",
+                str(inputs / "coverage.json"),
+                "--coverage-sha256",
+                evidence.coverage_sha256,
+                "--output-dir",
+                str(output),
+                "--reviewed-inputs",
+                str(review),
+                "--reviewed-inputs-sha256",
+                sha256(review.read_bytes()),
+                "--supplemental-csv-dir",
+                str(inputs),
+                "--admission-policy",
+                str(policy),
+                "--admission-policy-sha256",
+                sha256(policy.read_bytes()),
+                "--normalization-sha256",
+                kwargs["normalization_sha256"],
+            ]
+        )
+        == 0
+    )
+    verify_extended_snapshot_bundle(
+        output, sha256((output / "profile.json").read_bytes())
+    )

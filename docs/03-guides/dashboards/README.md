@@ -29,10 +29,13 @@ Static accompaniment: [10170-static-accompaniment.md](10170-static-accompaniment
 Keep renderer, validator, and navigation generator integration under one owner.
 Use a clean committed candidate, fixed UTC `--range-from` / `--range-to`, and
 explicit selectors with `python -m scripts.ops render-grafana-matrix`. The matrix
-records three viewports in both themes, collapsed and expanded surfaces, and
+records three standard viewports in both themes, the narrow `900x768-dark` /
+`900x768-light` viewport profiles, collapsed and expanded surfaces, and
 physical 1366x768 at 100%/200% reflow. At 200%, the CSS viewport is 683x384 and DSF
 is 2; the page root is not scaled with CSS. Full captures retain their original
 fixed-viewport scroll tiles. Terminal readiness is checked before each PNG.
+Forward `--dashboard-profile native|adaptive` (default `native`) when the
+deployed JSON profile is not native.
 
 Validate provenance independently with
 `python -m scripts.ops check-grafana-audit-preflight --immutable-manifest <full-set-manifest> --acceptance-scope provenance`.
@@ -96,7 +99,11 @@ Build the adaptive bundle with
 `npm exec webpack -- -c webpack.adaptive.config.ts --env production` from
 `grafana/plugins/bioetl-selectorshell-panel`, then generate the profile with
 `python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile`.
-The same generator accepts `--check`; build provenance records its compiler inputs.
+The same generator accepts `--check`; build provenance records
+`canonical_sha256` (LF-normalised native JSON), `module_sha256`, and
+`plugin_version`. CI workflow `dashboard-adaptive-profile.yml` regenerates the
+gitignored scenes-parity reports artifact, checks the tracked ledger without
+rewriting it, and fails closed on each provenance drift separately.
 Render this profile with `python -m scripts.ops.observability.grafana.rerender_grafana_screenshots --dashboard-profile adaptive --fallback playwright`.
 The explicit profile binds source hashes, row expansion and containment checks to the adaptive JSON; the default profile is `native`.
 The immutable verifier uses the recorded profile and checks every shipped UID against its committed JSON.
@@ -396,7 +403,7 @@ uv run python -m scripts.engineering.qa report-dashboard-inventory --json
 dashboard inventory, datasource refs и mandatory links contract:
 
 ```bash
-uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json
+uv run python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 ```
 
 Для локального health rollup shipped dashboards:

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from bioetl.domain.types import BronzeRecord
 from bioetl.infrastructure.adapters.http.pagination import raise_pagination_truncated
-from bioetl.infrastructure.adapters.openalex.query_builder import (
+from bioetl.infrastructure.adapters.openalex.query_helpers import (
     build_openalex_search_params,
 )
 

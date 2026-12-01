@@ -93,7 +93,7 @@ ______________________________________________________________________
 
 ## 2. CI/CD Workflows
 
-BioETL uses **61 GitHub Actions workflows** (including reusable helper workflows).
+BioETL uses **63 GitHub Actions workflows** (including reusable helper workflows).
 That number is the tracked `.github/workflows/*.yml` inventory, not GitHub's
 `GET /actions/workflows` `total_count` (live GET `2026-09-17`: **79** objects =
 50 tracked files + hosted `dynamic/**` workflows + GitHub-only orphan/residual
@@ -180,7 +180,7 @@ reports residual OSV/GHSA on **non-runtime** surfaces. That Scorecard check
 Do **not** add `osv-scanner.toml`, do **not** disable the Scorecard Vulnerabilities
 check, and do **not** dismiss #1294 as a false green.
 
-| ID | Package | Surface | Status until 2026-11-30 | Exposure |
+| ID | Package | Surface | Current status | Exposure |
 | --- | --- | --- | --- | --- |
 | GHSA-jmr9-qjv8-65gv | `extract-zip` | `.github/actions/setup-mermaid` via mermaid-cli 10.6.1 / puppeteer | Vendored 2.0.2 symlink-target patch (`vendor/extract-zip`); no upstream 2.x release | CI diagram render only |
 | GHSA-5p4m-2wfm-xmqj | `js-yaml` | mermaid-cli lockfile | Pinned **4.3.2** (patched; `< 4.3.1` was affected) | CI diagrams |
@@ -188,11 +188,17 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-8cj5 / pq67 / vj76 | `tar-fs` | mermaid puppeteer | Override **2.1.5** | CI diagrams |
 | GHSA-3h5v / 58qx / 96hv | `ws` | mermaid puppeteer | Override **8.21.3** | CI diagrams |
 | PYSEC-2026-3721 / CVE-2026-3219 | `pip==26.2.1` | `uv.lock` | Remediated 2026-08-31; `pip-audit --strict` is clean without `--ignore-vuln` | CI/dev extra; not runtime image |
-| GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm (`react-router` 6.x, `uuid` 9.x, …) | `grafana/plugins/*` | No React Router 7 / uuid 11 force-bump (Grafana 13 host API) | Optional monitoring (ADR-010); not BioETL runtime |
+| GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm | `grafana/plugins/*` | Plugin locks use Router 7.18.7 bridge, uuid 11.1.1 in scenes, nested glob 14.0.6 and cross-spawn 7.1.0; host acceptance remains unqualified | Optional monitoring (ADR-010); not BioETL runtime |
 | GHSA-fc5q-39xc-vjpf | `picomatch` | `grafana/plugins/*`, `.github/tooling/jscpd` | Remediated via local backport `4.0.8-bioetl.17` (`.github/tooling/picomatch-backport`: #194 + fail-closed ASCII-word repeated-extglob + compile-time nest bound + outer quantifier guard); **no** OSV-gate allowlist (#13180/#13181) | CI tooling / optional monitoring; not BioETL runtime |
 
-Expiry (mermaid/Grafana/#9853 family): **2026-11-30**. Owner: BioETL Team.
-Accepted on #9853 (closed). Re-triage: #9859. CI fail-closed gate:
+Expiry (mermaid/Grafana/#9853 family): **2026-12-15**. Owner: BioETL Team.
+The bounded #13605 extension replaces the 2026-11-30 deadline: npm registry
+`extract-zip` latest is 2.0.1, while the local 2.0.2 carries a symlink patch;
+Mermaid CLI 10.6.1 remains pinned for golden diagrams. A full Mermaid migration
+and Grafana bridge host acceptance have not yet been qualified. This is not a
+scanner allowlist or proof of a clean OSV gate. Re-triage and qualify the
+migration before expiry. Accepted on #9853 (closed); re-triage: #9859.
+CI fail-closed gate:
 `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`.
 Upgrade mermaid-cli (keep diagram golden pins) and/or Grafana plugin majors, or
 renew the exception with a new dated issue. Scorecard Vulnerabilities **#1294**
@@ -206,9 +212,10 @@ and do **not** grow tech-debt exemptions.
 
 ### 2.3.3 GitHub supply-chain settings (#10264)
 
-Live contract (API-verified `2026-09-10`). SHA-pin stays required. Do not
-weaken gates, raise tech-debt budgets, or force Grafana npm majors
-(`react-router` 7 / `uuid` 11). CodeQL default setup stays `not-configured`.
+The table records required values. The 2026-11-30 Actions settings readback
+returned `sha_pinning_required=false` and `allowed_actions=all`. Keep workflow
+pin checks and CodeQL default setup `not-configured`. Do not weaken gates,
+raise tech-debt budgets, or treat Grafana plugin dependency upgrades as host qualification.
 
 | Setting | Required value | Notes |
 | --- | --- | --- |
@@ -219,11 +226,11 @@ weaken gates, raise tech-debt budgets, or force Grafana npm majors
 | `secret_scanning_non_provider_patterns` | disabled | Intentionally off (noisy). Do not enable without a dated issue. |
 | Unused environments | absent | `staging` MUST NOT exist. `copilot` is an **agent-runtime** environment (`GH-ENV-003`, #10371), not unused. Live GET `2026-09-11`: `copilot` present with required reviewers + custom branch policy `copilot/**`; `staging` absent. Publish environments stay `ghcr-publish`, `observability-render-host`, `pypi`, `testpypi`. `GH-ENV-002.known_issue: null`. |
 | Agent-runtime environment | protected, non-publish | `copilot`: reviewer `@SatoryKono`, custom refs `copilot/**` only, zero environment secrets, no tracked workflow `environment: copilot`. Must not overlap `protected_environments`. `#10311` DELETE is superseded. |
-| `allow_auto_merge` | `false` (GET 2026-11-06) | Auto-merge cannot bypass a ruleset while its enforcement is `active`. The 2026-10-16 read found main ruleset enforcement `disabled`, so this row does not claim a currently enforced CircleCI or GitHub Actions required check. See §3. |
+| `allow_auto_merge` | `false` (GET 2026-11-30) | See §3 for the active `main` ruleset and its required checks. |
 
 Controls live in [`github_governance_policy.json`](../../../configs/quality/github_governance_policy.json): `GH-SECRET-002`, `GH-SECRET-003`, `GH-ACTIONS-002`, `GH-ACTIONS-003`, `GH-ENV-002`, `GH-ENV-003`.
 
-`security.yml` OSV-Scanner still scans `uv.lock` only and fails on HIGH/CRITICAL.
+`security.yml` OSV-Scanner scans eight Python and npm lockfiles and fails on HIGH/CRITICAL or unknown severity.
 `pip-audit --strict` no longer ignores `PYSEC-2026-3721` / `CVE-2026-3219`
 because `uv.lock` pins `pip==26.2.1`.
 
@@ -280,12 +287,21 @@ ______________________________________________________________________
 
 ## 3. Status Checks and Ruleset Contract
 
-### Current ruleset readback — 2026-11-06
+### Current ruleset readback — 2026-11-30
+
+The read-only GET of ruleset `13643213` returned `active` on `refs/heads/main`,
+with an empty bypass list. The rule requires `pr-gate-complete` and
+`bioetl/no-partial-tree`, both from GitHub Actions App `15368`, with strict
+up-to-date checks. The PR rule requires conversation resolution and sets the
+required approval count to zero. The repository's manual review checklist is documented in
+`.github/CONTRIBUTING.md`. Re-read the server settings before a change.
+
+### Historical ruleset readback — 2026-11-06
 
 Post-change snapshot: `reports/governance/github-settings-A1-post-change-20261106.json`. The unchanged pre-change receipt is `reports/governance/github-settings-A1-readback-20261106.json`. It is dated evidence, not a live test.
 
-This subsection is the current repo-side description. It is a read-only GET,
-not a server change. Four facts stay separate:
+This readback records the ruleset at the end of the A1 change. The
+2026-11-30 readback above supersedes it.
 
 1. **Enforcement.** GET `/rulesets/13643213` at `2026-11-06T16:45:56.783001Z` returned `active`, targeting `refs/heads/main`, with no bypass actors. GET `/rulesets/26429996` returned `disabled` for `refs/tags/v*`. These are settings observations, separate from source commit identity and merge acceptance.
 2. **Stored contexts, including while disabled.** Since the 2026-11-02 settings-audit phase 0, `13643213` stores the GitHub Actions context `pr-gate-complete`; before that read it stored `ci/circleci: pr-gate-complete`, and the deleted `15730586` had stored `ci/circleci: pr-gate-complete` and `ci/circleci: root-hygiene`. The current active rule requires `pr-gate-complete`; the earlier disabled snapshot remains historical below.
@@ -342,11 +358,13 @@ coordinator `pr-gate-complete` was the live required context.
 
 ### Final always-on required-check set
 
-The target GitHub Actions context for the coordinator is exactly the job name below. The 2026-10-16 ruleset read did not store this name; the stored contexts are the `ci/circleci:*` values in the current readback above.
+The 2026-11-30 readback lists both contexts below in the active `main` ruleset.
+Check both on the current PR head SHA.
 
 | Check Name | Workflow | Why it is safe to require globally |
 | --- | --- | --- |
-| `pr-gate-complete` | pr-required.yml job `name: pr-gate-complete` | Always-materialized fail-closed aggregator; docs-only PRs emit SHA-bound N/A for path-scoped owners instead of Pending |
+| `pr-gate-complete` | `pr-required.yml` check run | Fail-closed aggregator with SHA-bound applicability decisions for each lane |
+| `bioetl/no-partial-tree` | `no-partial-tree-commits.yml` commit status | Trusted-base guard publishes the candidate result on the PR head SHA |
 
 ### PR satellites (GHA-017)
 
@@ -367,13 +385,22 @@ not be added to the merge wall. `e2e-nightly-full-replay` runs from the nightly
 coordinator via `workflow_call` and on `workflow_dispatch`. Pull requests skip
 it, and it is not a `pr-gate-complete` owner.
 
-Legacy contexts `checks-complete` and `root-hygiene` remain saved only on disabled
-ruleset `15730586`. Leaf workflows no longer own direct PR triggers after the
-atomic #9975 owner cutover. Every PR targeting `main` materializes
-`pr-gate-complete`, which classifies the exact head SHA, runs fast-governance and a conditional class lane, and fails
-closed on failure, cancellation, skip, missing result, invalid N/A evidence, or SHA
-mismatch. Rollback is `PUT .../rulesets/13643213` with
-`reports/governance/ruleset-10267-rollback-13643213.json`.
+`checks-complete` and `root-hygiene` are historical contexts from ruleset
+`15730586`, which was deleted on 2026-11-02. `pr-gate-complete` classifies the
+exact PR head SHA and fails closed on failure, cancellation, skip, missing
+result, invalid N/A evidence, or SHA mismatch.
+
+### Rollback procedure for the active main ruleset
+
+Before an approved change, save a fresh authenticated GET of
+`/repos/SatoryKono/BioactivityDataAcquisition/rulesets/13643213` outside the
+tracked tree. Verify that the snapshot includes the ID, `target`, `enforcement`,
+`conditions`, full `rules`, and `bypass_actors`. Record a GET of the effective
+rules for `main` alongside it. Prepare the restore payload from the editable
+fields in the fresh snapshot and get owner approval to apply it to the same ID.
+After rollback, re-read the ruleset and effective rules. Verify refs, bypass,
+strictness, review policy, both required contexts, and their integration IDs.
+Use the dated #10267 records below for historical reference.
 
 ### Canonical CI owner map (#9974)
 
@@ -493,9 +520,8 @@ To remove drift between workflow-specific job names and governance language, Bio
 
 ### Branch Protection Verification
 
-The current readback is the 2026-10-16 subsection above. The dated
-verification history below preserves prior states and must not be interpreted
-as the current required-check set.
+Use the latest readback in §3 for the current settings. The dated verification
+history below preserves prior states.
 
 PR merges and direct pushes to `main` are blocked by repository ruleset
 `main` (13643213) only while its enforcement is `active`. On 2026-10-16 that
@@ -632,7 +658,7 @@ Dependabot creates update PRs; repository-level **Dependabot alerts + security u
 - Updating a pinned Action: bump the workflow SHA **and** add the new SHA to `ALLOWED_USES` (keep the ` # vX.Y.Z` comment). `ALLOWED_USES` stays the SHA-pin SSOT. If `pr-required.yml` uses that action, set the same SHA in `configs/quality/reusable_action_pins.yaml`; the fast-governance pin check rejects a registry path or SHA that is not in `ALLOWED_USES`. Then run `python -m scripts.engineering.repo check-actions-runtime-policy` and `pytest tests/architecture/test_github_actions_runtime_policy.py`. zizmor (`zizmor.yml`) runs as high-confidence gate on workflow/action changes.
 - Trivy records CRITICAL, HIGH, MEDIUM, and UNKNOWN findings and blocks the
   Docker image on CRITICAL, HIGH, or MEDIUM vulnerabilities
-  - Residual OSV accepted per #9853 (expiry **2026-11-30**, re-triage #9859): GHSA `jMR9-qjv8-65gv` (extract-zip 2.0.2 via mermaid-cli 10.6.1 `overrides`), `5p4m-...` (js-yaml 4.3.2), `svgo 3.3.5`, `tar-fs 2.1.5`, `ws 8.21.3`, Grafana `react-router/uuid`. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
+  - Residual Mermaid/Grafana qualification exception #9853/#9859 extended under #13605 until **2026-12-15**; see §2.3.2 for the local `extract-zip` patch and pending migration/host qualification. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
 - `pip-audit --strict` checks all Python dependencies
 - `detect-secrets` prevents credential leaks in commits
 
@@ -941,7 +967,8 @@ Verification (no token, dry-run): `pytest tests/architecture/test_github_governa
 }
 ```
 
-`Rollback #10267: gh api --method PUT repos/SatoryKono/BioactivityDataAcquisition/rulesets/13643213 --input reports/governance/ruleset-10267-rollback-13643213.json`
+The #10267 rollback payload was historical. Use the fresh-snapshot procedure
+in §3 for a current rollback.
 
 ### Evidence (2026-09-10) — pre-PUT disabled; #9979 closed ≠ enforcement
 
@@ -1058,8 +1085,8 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 
 ### Migration notes (1.2.5)
 
-- #9853 closeout: residual OSV exception is accepted. Re-triage moved to #9859.
-  CI fails closed after 2026-11-30
+- #9853 closeout: residual OSV exception was accepted. Re-triage moved to #9859.
+  The original 2026-11-30 deadline was extended to 2026-12-15 under #13605; CI fails closed after the new deadline
   (`test_residual_osv_exception_has_not_expired`). Scorecard #1294 remains
   undismissed.
 
@@ -1067,8 +1094,8 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 
 - #9859 re-triage: `pip==26.2.1` remediates `PYSEC-2026-3721` / `CVE-2026-3219`;
   `pip-audit --strict` no longer uses `--ignore-vuln`. Mermaid-cli 10.6.1
-  vendored `extract-zip` 2.0.2 and Grafana plugin residuals remain until
-  2026-11-30. Scorecard #1294 stays undismissed.
+  vendored `extract-zip` 2.0.2 and Grafana qualification require re-triage by
+  2026-12-15 under #13605. Scorecard #1294 stays undismissed.
 
 ### Migration notes (1.2.7)
 

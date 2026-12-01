@@ -2,10 +2,29 @@
 
 from __future__ import annotations
 
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationArtifact,
+    TargetClassificationResult,
+)
 from bioetl.domain.normalization.target_classification_values import (
     project_classification_detail,
 )
-from iuphar_target_class.pipeline import RowResult
+from bioetl.infrastructure.config.target_classification_profile import (
+    TARGET_CLASSIFICATION_V33_FIELDS,
+)
+from iuphar_target_class.pipeline import BatchResult, RowResult
+from iuphar_target_class.pipeline_io import render_batch
+
+FIELD_MAP = {
+    "iuphar_target_id": "matched_target_id",
+    "iuphar_class": "iuphar_class",
+    "iuphar_match_status": "match_status",
+    "iuphar_annotation_status": "iuphar_annotation_status",
+    "local_class": "local_class",
+    "effective_class": "effective_class",
+    "effective_source": "effective_source",
+    "decision_status": "decision_status",
+}
 
 
 def detail_projection(row: object | None, *, computed: bool) -> dict[str, str | None]:
@@ -49,4 +68,40 @@ def detail_projection(row: object | None, *, computed: bool) -> dict[str, str | 
         effective_subclasses=result.effective_subclasses,
         conflict_codes=result.conflict_codes,
         evidence_ids=(result.match_evidence_ids, result.local_evidence_ids),
+    )
+
+
+def row_result(
+    batch: BatchResult,
+    profile_hash: str,
+    *,
+    include_detail: bool,
+    include_extended: bool = False,
+) -> TargetClassificationResult:
+    """Project one classified batch row and preserve its rendered evidence."""
+    output = batch.rows[0]
+    projection = {
+        key: getattr(output.result, source) for key, source in FIELD_MAP.items()
+    }
+    projection["target_class_profile_sha256"] = profile_hash
+    if include_detail:
+        projection.update(detail_projection(output, computed=True))
+    extended = {
+        key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
+    }
+    # Neither legacy output nor V33 may silently discard unvalidated values.
+    if any(value is not None for value in extended.values()):
+        raise ValueError("extended classification reference validation unavailable")
+    if include_extended:
+        projection.update(extended)
+    return TargetClassificationResult(
+        output.result.input_row_id,
+        projection,
+        tuple(
+            TargetClassificationArtifact(name, value)
+            for name, value in render_batch(batch).items()
+        ),
+        tuple(
+            dict.fromkeys(diagnostic.code for diagnostic in output.result.diagnostics)
+        ),
     )

@@ -250,6 +250,7 @@ are UTC cron expressions from the source definitions, not registered CircleCI tr
 | `consolidation-gates.yml` | — | CircleCI consolidation | Main run 3170 passes with both hash artifacts; artifact retention verified at 30 days |
 | `contract-governance-fast-check.yml` | — | CircleCI schema-governance | Six canonical contract checks and diagnostics folded into the schema gate; any failure blocks the aggregate; main gates 218–220 accepted |
 | `contract-tests.yml` | — | Local live-provider contract runner | Retain local-only policy #11190; preserve inputs and failure evidence |
+| `dashboard-adaptive-profile.yml` | — | GitHub Actions path-filtered adaptive/scenes gate | Regenerates gitignored `reports/observability/scenes-parity-ledger.*`, checks tracked ledger without rewrite, and fails closed on `canonical_sha256` / `module_sha256` / `plugin_version` drift (F-01 / T-05) |
 | `dashboard-first-window-noscroll.yml` | — | CircleCI integration matrix | Nine static dashboard contract cases passed without skips in producer 4282 on 84524a90deab; no Grafana host is required for this source workflow. Retain legacy workflow-path assertions; browser/render acceptance remains separate |
 | `dashboard-render-host.yml` | — | Local render host runner | Retain local host; Grafana/render secrets never on ordinary PR |
 | `dependency-review.yml` | — | Dispatch-only dependency diff review; missing base/head refs prevent a successful manual run. PR-time Dependency review runs in `pr-required.yml` / `fast-governance` | Prepared combination: required uv lock check, every tracked npm manifest/lock parity check, all-lockfile OSV HIGH/CRITICAL gate and Docker security baseline. Remote acceptance pending; no advisory threshold reduction |
@@ -314,6 +315,7 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `commit-lint.yml` | Commit Lint | Conventional commit message lint |
 | `compiled-artifacts-block.yml` | Block Compiled Python Artifacts | Fail on committed bytecode/build junk; `pr-required.yml` owner (re-enabled #10263) |
 | `consolidation-gates.yml` | consolidation-gates | Consolidation / cleanup governance gates |
+| `dashboard-adaptive-profile.yml` | Dashboard adaptive profile | Path-filtered adaptive profile provenance and scenes-parity ledger gate (F-01) |
 | `dashboard-first-window-noscroll.yml` | Dashboard first-window no-scroll | First-window no-scroll gate for all seven shipped dashboard UIDs (DASH-FIT-004) |
 | `dependency-review.yml` | Dependency review | Dispatch-only; missing base/head refs prevent a successful manual run. PR-time HIGH/CRITICAL lockfile/manifest review in `runtime` scope runs in `pr-required.yml` / `fast-governance` |
 | `docker-publish.yml` | Docker GHCR Publish | Reusable checkout-free publication of the scanned Main Integrity image; `main-ghcr-publish.yml` supplies the source SHA and artifact run. Publication requires the current main HEAD |
@@ -333,6 +335,7 @@ acceptance gates; workflow deletion is no longer a completion criterion.
 | `opencode-pr-review.yml` | opencode-pr-review | Dispatch-only stub (#11012); remote OpenCode installer removed |
 | `opencode-triage.yml` | opencode-triage | Dispatch-only stub (#11012); remote OpenCode installer removed |
 | `pr-required.yml` | PR Gate Complete | GitHub Actions coordinator. Target context `pr-gate-complete` is the context stored on ruleset 13643213 since 2026-11-02; ruleset 13643213 is `enforcement: active` in GET 2026-11-06 and ruleset 15730586 was deleted in settings-audit phase 0 (#12009, #12047) |
+| `rf002-toolkit-pilot.yml` | RF-002 toolkit consumer | Installed-wheel compatibility for the BioETL facades on Windows and Ubuntu |
 | `root-hygiene.yml` | Root Hygiene | Root allowlist / clutter gates |
 | `router-v7-bridge.yml` | Router 7 bridge candidate | Candidate plugin, frontend and image parity checks; managed host acceptance remains separate |
 | `schema-governance.yml` | Schema Governance | Schema governance checks |

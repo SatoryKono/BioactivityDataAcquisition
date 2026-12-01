@@ -18,7 +18,7 @@ from bioetl.infrastructure.adapters.pubchem.policy_helper import (
     iter_cid_batches,
     parse_valid_cids,
 )
-from bioetl.infrastructure.adapters.pubchem.query_builder import (
+from bioetl.infrastructure.adapters.pubchem.query_helpers import (
     build_cid_batch_endpoint,
     build_inchikey_endpoint,
     build_smiles_endpoint,

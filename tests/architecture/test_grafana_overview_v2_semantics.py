@@ -88,7 +88,12 @@ def test_overview_v2_semantics_contract():
     nav = by_id[1000]
     nav_content = str((nav.get("options") or {}).get("content") or "")
     assert "Data Quality" in nav_content
-    assert "width:19.5%" in nav_content
+    assert "flex:1 1 9.5rem" in nav_content
+    assert "flex-wrap:wrap" in nav_content
+    # F-05/F-07: subtitle lives in nav-bus chrome (no dedicated panel 1001).
+    assert 1001 not in by_id
+    assert "bioetl-nav-subtitle" in nav_content
+    assert "Saved run outcome" in nav_content
 
     for current_title in [
         "Monitor Scope Health",

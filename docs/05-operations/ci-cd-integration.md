@@ -4,7 +4,7 @@ Version: 1.0.3
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-11-17'
+Last verified: '2026-11-30'
 
 ______________________________________________________________________
 
@@ -25,20 +25,22 @@ Ruleset `13643213` is `enforcement: active` (GET 2026-11-06); rulesets `15730586
 ## Current pull-request coordinator
 
 `.github/workflows/pr-required.yml` is the runnable pull-request coordinator.
-These four jobs are GitHub Actions jobs. They are not CircleCI jobs and not
-typed `ci-lane` names.
+The coordinator's jobs run in GitHub Actions.
 
 | Job id | Job name | Role in the current coordinator |
 | --- | --- | --- |
 | `classify-changes` | Classify changes (decision matrix) | Marks each catalog gate `required` or `not_applicable` |
 | `fast-governance` | Fast governance | Root hygiene, commit lint, documentation checks, required-check prose consistency, zizmor, dependency review |
-| `class-lane` | Class lane | Selected steps for `lint-arch`, `tests`, `type-checking`, `security`, `docker`, `generated-artifacts`, and `duplication` |
-| `pr-gate-complete` | pr-gate-complete | Fail-closed aggregate of `classify-changes`, `fast-governance`, and `class-lane` |
+| `architecture-lane` | Architecture tests | The architecture pytest slice when `lint-arch` is required |
+| `class-lane` | Class lane | Lint and import checks for `lint-arch`, affected tests, type checking, security, generated artifacts, and duplication |
+| `docs-lane` | Docs lane | Reusable documentation workflow |
+| `docker-lane` | Docker lane | Reusable Docker workflow when required |
+| `pr-gate-complete` | pr-gate-complete | Fail-closed aggregate of the classification and all lanes |
+| `pr-gate-evidence` | PR gate evidence (advisory) | Publishes the evidence artifact after a successful PR aggregate |
 
-`class-lane` is created only when at least one of `lint-arch`, `tests`,
-`type-checking`, `security`, `docker`, `generated-artifacts`, or `duplication`
-is `required`. `fast-governance` and `pr-gate-complete` still run. A skipped
-`class-lane` is not a CircleCI `test-fast` or `test-integration` job.
+`architecture-lane` and `class-lane` can start in parallel after classification.
+For required `lint-arch`, the aggregate requires success from the architecture job
+and its pytest step as well as the lint and import checks in `class-lane`.
 
 ## Acceptance
 
@@ -50,16 +52,15 @@ Record the pull-request head SHA and the GitHub Actions run of workflow
 | `classify-changes` | `github.event.pull_request.base.sha`, or `github.sha` when that event field is absent. This is the base SHA. |
 | `pr-gate-complete` | The same base ref as `classify-changes`. |
 | `fast-governance` | Content checkout is `actions/checkout` with no `ref`. GitHub uses `refs/pull/<number>/merge`. The pin checker is a second checkout of `github.event.repository.default_branch`. |
-| `class-lane` | The same default checkout as `fast-governance`. |
+| `architecture-lane` and `class-lane` | The synthetic merge commit selected by `github.sha`. |
 
 On run `38909556660` for head `3ccabb127f84c0e3a9d683dbc6bb594682f49386`,
 `classify-changes` and `pr-gate-complete` checked out base
 `40fa210b9279c5a10568783815230a8955cc1d02`. `fast-governance` and `class-lane`
 checked out synthetic merge `4e39da041f29f57e6ba0d5ad75ccccae305c89a2`
-(`refs/pull/12234/merge`). That merge SHA is not the API head SHA. Accept the
-run only from the conclusions of the four jobs above. A successful
-`pr-gate-complete` does not by itself block merge. The README CI badge links
-to a pipeline list and is not this gate.
+(`refs/pull/12234/merge`). Verify the conclusions on the current PR head and
+record the synthetic merge SHA as checkout evidence. The active ruleset
+evaluates the required `pr-gate-complete` context.
 
 ## Historical CircleCI lane names
 
