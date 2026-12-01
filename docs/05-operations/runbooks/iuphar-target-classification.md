@@ -15,6 +15,64 @@ ______________________________________________________________________
 
 # IUPHAR Target Classification
 
+## Extended release: activation protocol (EX-015)
+
+This section describes the required future release, not an executed cutover.
+The active standalone configuration remains `enrich`, table contract `3.1.0`,
+with `configs/reference/iuphar/2026.3.1/profile.json`; its profile and all
+snapshot, receipt and raw dependencies must remain byte-for-byte unchanged for
+historical replay and rollback. The extended model contracts in the source do
+not by themselves activate a classifier, migrate physical tables, or admit a
+profile. The current migration CLI and the V31 commands below must not be used
+as evidence that a four-table V33 transition is supported.
+
+The intended release closure is accepted source and admission policy → snapshot
+→ candidate profile (without an acceptance receipt) → independent qualification
+receipt → immutable final profile → external activation receipt. Keep the last
+receipt outside the profile and its hash closure. Before any switch, verify the
+actual final profile digest and every nested dependency, code and lockfile,
+config, schema and normalization hashes, DQ and evidence bindings, and the
+independent method/scope qualification and migration/rollback receipts. Do not
+replace missing approvals, corpus strata, thresholds or executed evidence with
+test results or fabricated values. The four-table migration engine, its CLI
+contract and the final profile must exist and pass their gates before use.
+
+During an authorized maintenance window, stop **all** affected writers and
+readers of standalone and composite Silver and Gold. Back up and read back the
+four physical tables, configurations and complete typed dependency closure.
+Stage the full cohort and preserve closed Gold versions, their original
+business values, historical hash/profile bindings and metadata. Validate
+physical schemas, version pins, row and cohort counts, current and historical
+keys, assay-to-target foreign keys, string-pair semantics and hashes against
+the actual published versions, not just YAML or file existence. Delta commits
+across tables are not atomic. Keep the window closed while the journalled
+promotion, evidence finalization and post-checks run.
+
+Inspect evidence manifests for completeness, run and profile ownership, and
+the applied methods, species/entity/coverage scopes and limitations. Record an
+external activation receipt naming the final profile and code pins, all four
+published table versions, evidence and rollback location. Run the supported
+CSV and XLSX export against those pinned Delta versions; read back the data and
+manifest, verifying `source_columns` and version pins, all four new fields,
+string IDs and type indices including leading zeroes, long text reassembly,
+and null semantics. The current `bioetl export` CLI exposes no Delta-version
+selector; do not claim it pins a version. Version-pinned export and its
+evidence are release prerequisites. Only reopen readers after all post-checks
+pass.
+
+If data commits but evidence finalization fails, the release is incomplete and
+requires recovery (`recovery_required`), not a successful publication or an
+assumed automatic rollback. Keep readers and writers stopped, preserve the
+journal and diagnostics, and follow the validated four-table recovery or full
+restore procedure. Restore all tables and bindings together and verify old
+exact replay before reopening; closed historical versions must not be
+reclassified with the new profile. Existing V31 rollback commands below do not
+establish this extended recovery capability.
+
+Track local tests, CI on the exact code SHA, bounded biological qualification,
+migration rehearsal and live acceptance as separate results. Missing evidence
+is `NOT_RUN` or blocked, never a passing result inferred from another category.
+
 ## Semantics baseline (RF-001)
 
 Before changing rules or admitting enrich, use the RF-001 contract:
