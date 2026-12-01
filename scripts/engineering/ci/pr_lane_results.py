@@ -789,6 +789,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/rf002-toolkit-pilot.yml",
             ".github/tooling/rf002/build.txt",
             ".github/tooling/rf002/test.txt",
+            ".github/tooling/rf002/evidence.txt",
         ),
         (
             EXTERNAL_TOOLKIT_CONTEXT_TEST,
