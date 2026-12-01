@@ -889,6 +889,10 @@
                 }
               },
               {
+                "id": "custom.inspect",
+                "value": true
+              },
+              {
                 "id": "links",
                 "value": []
               },
@@ -928,10 +932,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "id": "custom.inspect",
-                "value": true
               }
             ]
           },
@@ -1051,12 +1051,6 @@
               "execution_state": "Processing",
               "status_display": "Overall verdict",
               "saved_trust": "Trust",
-              "run_execution": "Processing",
-              "run_verdict": "Overall verdict",
-              "domain_reason_brief": "Reason",
-              "domain": "Domain",
-              "parameter": "Parameter",
-              "value": "Value",
               "reason_display": "Reason"
             }
           }
@@ -1690,7 +1684,7 @@
       "description": "Expand for saved stage rows (Inspect Selected Run Stages), domain verdicts (Inspect Selected Run Domains), and full identity (Inspect Selected Run Identity) of the selected Run ID.",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 21,
         "w": 24,
         "h": 1
       },

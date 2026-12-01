@@ -1054,13 +1054,14 @@ def _replace_with_handoff(
 
 
 def _configure_overview_donor(data: dict[str, Any]) -> None:
-    """Project domain rows with full operator-facing Reason text (F-06)."""
+    """Project domain rows with brief Reason for first-window height (GD-27)."""
     donor = _by_id(data, 9002)
     donor["datasource"] = dict(OPS)
     donor["targets"] = [_infinity_uql(_OV_DONOR, parser="backend")]
     donor["targets"][0].pop("uql", None)
     # Keep presentation columns available pre-transform for 9603/9604; donor
-    # visual still filters to Domain/Status/Reason after the frame filter.
+    # visual filters to Domain/Status/brief Reason after the frame filter.
+    # Full joined reasons overflow narrow Overview domains (GD-27).
     donor["transformations"] = [
         _filter_frame("domains"),
         {"id": "limit", "options": {"limitField": 6}},
@@ -1071,7 +1072,6 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
                     "names": [
                         "domain",
                         "status_display",
-                        "reason_display",
                         "domain_reason_brief",
                     ]
                 }
@@ -1083,49 +1083,34 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
                 "indexByName": {
                     "domain": 0,
                     "status_display": 1,
-                    "reason_display": 2,
+                    "domain_reason_brief": 2,
                 },
                 "renameByName": {
                     "domain": "Domain",
                     "status_display": "Status",
-                    "reason_display": _COL_REASON_DETAILS,
-                    "domain_reason_brief": "Reason",
+                    "domain_reason_brief": _COL_REASON,
                 },
             },
         },
     ]
 
-    for transform in donor["transformations"]:
-        if transform["id"] == "organize":
-            transform["options"]["indexByName"].update(
-                domain_reason_brief=2, reason_display=3
-            )
     overrides = donor["fieldConfig"]["overrides"]
     overrides[:] = [
         o for o in overrides if o["matcher"].get("options") != _COL_REASON_DETAILS
     ]
-    overrides.append(
-        {
-            "matcher": {"id": "byName", "options": _COL_REASON_DETAILS},
-            "properties": [
-                {"id": _CUSTOM_HIDDEN, "value": True},
-                {"id": "custom.inspect", "value": True},
-            ],
-        }
-    )
     _stamp_reason_full_text_note(donor)
 
 
 def _configure_overview_summary(summary: dict[str, Any]) -> None:
-    """Project canonical execution with full Reason text; raw for Inspect."""
+    """Project canonical execution with brief Reason for first-window height."""
     # Use the canonical execution column shared with the context block.
+    # GD-27: drop hidden Reason details — brief Reason + Inspect keeps height.
     _ensure_field_projection(
         summary,
         (
             "execution_state",
             "run_verdict",
             "saved_trust",
-            "run_reason",
             "run_reason_brief",
         ),
     )
@@ -1135,26 +1120,35 @@ def _configure_overview_summary(summary: dict[str, Any]) -> None:
                 values = transform["options"][key]
                 if "run_execution" in values:
                     values["execution_state"] = values.pop("run_execution")
+                values.pop("run_reason", None)
 
     for transform in summary["transformations"]:
         if transform["id"] == "organize":
-            transform["options"]["indexByName"].update(run_reason_brief=3, run_reason=4)
-            transform["options"]["renameByName"].update(
-                run_reason_brief="Reason", run_reason=_COL_REASON_DETAILS
+            transform["options"]["indexByName"] = {
+                "execution_state": 0,
+                "run_verdict": 1,
+                "saved_trust": 2,
+                "run_reason_brief": 3,
+            }
+            rename = transform["options"]["renameByName"]
+            for stale in list(rename):
+                if stale not in {
+                    "execution_state",
+                    "run_verdict",
+                    "saved_trust",
+                    "run_reason_brief",
+                }:
+                    rename.pop(stale, None)
+            rename.update(
+                execution_state=_COL_PROCESSING,
+                run_verdict=_COL_OVERALL_VERDICT,
+                saved_trust=_COL_TRUST,
+                run_reason_brief=_COL_REASON,
             )
     overrides = summary["fieldConfig"]["overrides"]
     overrides[:] = [
         o for o in overrides if o["matcher"].get("options") != _COL_REASON_DETAILS
     ]
-    overrides.append(
-        {
-            "matcher": {"id": "byName", "options": _COL_REASON_DETAILS},
-            "properties": [
-                {"id": _CUSTOM_HIDDEN, "value": True},
-                {"id": "custom.inspect", "value": True},
-            ],
-        }
-    )
     _stamp_reason_full_text_note(summary)
 
 

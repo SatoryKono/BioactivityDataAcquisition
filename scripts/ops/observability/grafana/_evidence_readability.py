@@ -856,9 +856,19 @@ def _apply_reason_columns(panel: dict, fields: list[str]) -> None:
             transform["options"]["indexByName"] = {
                 name: index for index, name in enumerate(fields)
             }
-            transform["options"]["renameByName"]["reason_display"] = "Reason"
-            transform["options"]["renameByName"]["run_reason_brief"] = "Reason"
-            transform["options"]["renameByName"]["saved_trust"] = "Trust"
+            rename = transform["options"].setdefault("renameByName", {})
+            # Keep renameByName aligned with indexByName (phase-4 dead-rename gate).
+            for stale in list(rename):
+                if stale not in fields:
+                    rename.pop(stale, None)
+            if "reason_display" in fields:
+                rename["reason_display"] = "Reason"
+            if "run_reason_brief" in fields:
+                rename["run_reason_brief"] = "Reason"
+            if "domain_reason_brief" in fields:
+                rename["domain_reason_brief"] = "Reason"
+            if "saved_trust" in fields:
+                rename["saved_trust"] = "Trust"
     # GD-27: Overview status/domains are narrow — wrapping blows past
     # first-window height. DQ status is full-width and can wrap with h>=6.
     wrap_reason = panel.get("id") not in {9603, 9002}

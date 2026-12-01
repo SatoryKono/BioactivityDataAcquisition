@@ -1292,8 +1292,8 @@
             "renameByName": {
               "run_verdict": "Overall verdict",
               "saved_trust": "Trust",
-              "execution_state": "Processing",
-              "run_reason_brief": "Reason"
+              "run_reason_brief": "Reason",
+              "execution_state": "Processing"
             },
             "excludeByName": {
               "__name__": true,
@@ -1556,12 +1556,12 @@
             "align": "left",
             "inspect": true,
             "wrapText": false,
+            "wrapHeaderText": false,
             "cellOptions": {
               "type": "auto",
               "wrapText": false
             },
-            "minWidth": 50,
-            "wrapHeaderText": false
+            "minWidth": 50
           },
           "noValue": "No result · inspect source panel 9002"
         },
@@ -1821,7 +1821,13 @@
               },
               {
                 "id": "links",
-                "value": []
+                "value": [
+                  {
+                    "title": "Open saved run report",
+                    "url": "/api/datasources/proxy/uid/bioetl-ops-http/ops/observability/pipeline-run-report-artifact?pipeline=${selected_pipeline:percentencode}&run_id=${selected_run_id:percentencode}&format=pipeline_run_report_json",
+                    "targetBlank": true
+                  }
+                ]
               },
               {
                 "id": "mappings",
