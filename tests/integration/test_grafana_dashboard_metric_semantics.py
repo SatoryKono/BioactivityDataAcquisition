@@ -1119,8 +1119,9 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     identity, processed = panels[9402], panels[9403]
     assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
     assert identity["gridPos"]["y"] == 18
-    assert processed["gridPos"]["y"] == 12
-    assert processed["gridPos"]["h"] == 6
+    # GD-27: DQ 9406 h=6 shifts processed to y=13; shrink h so identity stays at 18.
+    assert processed["gridPos"]["y"] == 13
+    assert processed["gridPos"]["h"] == 5
     assert processed["options"]["footer"]["enablePagination"] is True
     assert processed["options"]["cellHeight"] == "sm"
     assert not any(t["id"] == "limit" for t in processed["transformations"])

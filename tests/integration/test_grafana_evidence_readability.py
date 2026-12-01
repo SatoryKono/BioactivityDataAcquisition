@@ -64,9 +64,11 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
         panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
     )
     assert 9301 not in panels
+    assert summary["options"]["footer"]["enablePagination"] is False
+    # GD-27: exact-run domain density paginates inside F-30 table_h=7.
+    assert domains["options"]["footer"]["enablePagination"] is True
     for panel in (summary, domains):
         assert panel["options"]["cellHeight"] == "sm"
-        assert panel["options"]["footer"]["enablePagination"] is False
         custom = panel["fieldConfig"]["defaults"]["custom"]
         assert custom["inspect"] is True
         assert custom["wrapText"] is False
@@ -74,11 +76,9 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
         for rule in panel["fieldConfig"]["overrides"]:
             for prop in rule["properties"]:
                 if prop["id"] == "custom.wrapText":
-                    assert prop["value"] is (rule["matcher"]["options"] == "Reason")
+                    assert prop["value"] is False
                 if prop["id"] == "custom.cellOptions":
-                    assert prop["value"]["wrapText"] is (
-                        rule["matcher"]["options"] == "Reason"
-                    )
+                    assert prop["value"]["wrapText"] is False
     trust = next(
         o
         for o in summary["fieldConfig"]["overrides"]
@@ -156,18 +156,20 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             if t["id"] == "filterFieldsByName"
         )
         if panel is summary and uid == "bioetl-overview-v2":
-            assert {"execution_state", "saved_trust", "run_reason"}.issubset(fields)
+            assert {"execution_state", "saved_trust", "run_reason_brief"}.issubset(
+                fields
+            )
         elif panel is not summary and uid == "bioetl-overview-v2":
             assert "status_display" in fields
+            assert "domain_reason_brief" in fields
         else:
             # DQ/Incident Overall verdict projects status_display (F-03), not
             # canonical verdict, so TIMEOUT/QUEUE stay distinct from SOURCE ERROR.
             assert "status_display" in fields
-        assert (
-            "run_reason"
-            if panel is summary and uid == "bioetl-overview-v2"
-            else "reason_display"
-        ) in fields
+        if not (panel is summary and uid == "bioetl-overview-v2") and not (
+            panel is not summary and uid == "bioetl-overview-v2"
+        ):
+            assert "reason_display" in fields
         assert "evidence_completeness" not in fields
         reason = next(
             o
@@ -175,11 +177,15 @@ def test_summary_uses_aggregate_verdict_and_explains_missing_archive(uid):
             if o["matcher"]["options"] == "Reason"
         )
         props = {p["id"]: p["value"] for p in reason["properties"]}
-        assert props["custom.cellOptions"]["wrapText"] is True
         if uid == "bioetl-overview-v2":
+            # GD-27: brief single-line reasons; inspect keeps full text.
+            assert props["custom.cellOptions"]["wrapText"] is False
             assert props["custom.inspect"] is True
             assert panel["options"]["cellHeight"] == "sm"
-            assert panel["options"]["footer"]["enablePagination"] is False
+            expect_page = panel.get("id") == 9002
+            assert panel["options"]["footer"]["enablePagination"] is expect_page
+        else:
+            assert props["custom.cellOptions"]["wrapText"] is True
         assert (
             props["mappings"][0]["options"]["Archive missing"]["text"]
             == "No verified archive"
