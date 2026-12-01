@@ -17,6 +17,7 @@ from iuphar_target_class.policy import (
 )
 
 from ._manifest import checked_document, header, referenced_path, require_sha256, text
+from .exact_scope_reference import load_exact_scope_reference
 from .snapshot_loader import load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
@@ -216,10 +217,19 @@ def load_profile(
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
+    extended_reference = None
+    if document.get("extended_reference") is not None:
+        # Optional verified ExactScope overlay; does not admit extended policy.
+        extended_reference = load_exact_scope_reference(
+            path.parent,
+            document.get("extended_reference"),
+            snapshot_id=snapshot.snapshot.snapshot_id,
+        )
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
         path.as_uri(),
         acceptance_hash,
         *versions,
+        extended_reference=extended_reference,
     )
