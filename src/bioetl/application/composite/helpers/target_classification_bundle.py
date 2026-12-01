@@ -202,14 +202,24 @@ def _gene_origins(
             "entity_scope": accession,
         }
         source_key = accession if provider == "protein" else target_id or ""
-        source_hash = hashes.get((f"uniprot_{provider}", source_key))
-        if source_hash is not None:
-            origin["source_content_hash"] = source_hash
-        taxon = first_present(row, (f"uniprot.{provider}.taxonomy_id",))[1]
-        if taxon is not None:
-            origin["species_scope"] = str(taxon)
+        _add_gene_provenance(origin, row, hashes, provider, source_key)
         result.append(origin)
     return result
+
+
+def _add_gene_provenance(
+    origin: JsonDict,
+    row: Mapping[str, object],
+    hashes: Mapping[tuple[str, str], str],
+    provider: str,
+    source_key: str,
+) -> None:
+    put_value(
+        origin, "source_content_hash", hashes.get((f"uniprot_{provider}", source_key))
+    )
+    taxon = first_present(row, (f"uniprot.{provider}.taxonomy_id",))[1]
+    if taxon is not None:
+        origin["species_scope"] = str(taxon)
 
 
 def _business(
