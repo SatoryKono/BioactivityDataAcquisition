@@ -156,6 +156,7 @@ def test_lifecycle_review_report_has_specific_impact_owners() -> None:
     [
         "reports/coverage/pr12323-missing-modules-coverage.xml",
         "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+        "reports/coverage/pr13611-rename-modules-coverage.xml",
         "reports/coverage/runtime-basics-targeted-5795.xml",
     ],
 )

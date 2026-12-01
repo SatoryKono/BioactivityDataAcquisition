@@ -1664,6 +1664,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "reports/coverage/pr12323-missing-modules-coverage.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+            "reports/coverage/pr13611-rename-modules-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
