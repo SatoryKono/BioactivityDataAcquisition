@@ -59,6 +59,25 @@ def _passing_snapshot() -> dict:
             # Live GET 2026-09-10T02:53:01+03:00: ruleset main is active (#10267).
             {"name": "main", "enforcement": "active"}
         ],
+        "default_branch_rules": {
+            "available": True,
+            "payload": [
+                {
+                    "type": "required_status_checks",
+                    "ruleset_id": 13643213,
+                    "parameters": {
+                        "strict_required_status_checks_policy": True,
+                        "required_status_checks": [
+                            {"context": "pr-gate-complete", "integration_id": 15368},
+                            {
+                                "context": "bioetl/no-partial-tree",
+                                "integration_id": 15368,
+                            },
+                        ],
+                    },
+                }
+            ],
+        },
         "actions_permissions": {
             "available": True,
             "payload": {
@@ -236,8 +255,9 @@ def test_disabled_rulesets_are_gh_ruleset_001_drift() -> None:
     snapshot = _passing_snapshot()
     snapshot["rulesets"] = [
         {"name": "main", "enforcement": "disabled"},
-        {"name": "root-hygiene-required-check", "enforcement": "disabled"},
+        {"name": "release-tags", "enforcement": "active", "target": "tag"},
     ]
+    snapshot["default_branch_rules"]["payload"] = []
     result = TOOL.evaluate_snapshot(
         snapshot,
         _policy(),
@@ -247,13 +267,52 @@ def test_disabled_rulesets_are_gh_ruleset_001_drift() -> None:
 
     assert result["overall"] == "drift"
     assert by_id["GH-RULESET-001"]["status"] == "drift"
-    assert "active rulesets: none" in by_id["GH-RULESET-001"]["evidence"]
+    assert (
+        "active rulesets on default branch: none" in by_id["GH-RULESET-001"]["evidence"]
+    )
+    assert by_id["GH-RULESET-002"]["status"] == "drift"
+
+
+@pytest.mark.parametrize(
+    "defect", ["missing", "publisher", "strict", "other-ruleset", "duplicate"]
+)
+def test_required_checks_report_drift_from_effective_branch_rules(defect: str) -> None:
+    snapshot = _passing_snapshot()
+    rule = snapshot["default_branch_rules"]["payload"][0]
+    params = rule["parameters"]
+    checks = params["required_status_checks"]
+    if defect == "missing":
+        checks.pop()
+    elif defect == "publisher":
+        checks[0]["integration_id"] = None
+    elif defect == "strict":
+        params["strict_required_status_checks_policy"] = False
+    elif defect == "other-ruleset":
+        rule["ruleset_id"] = 1
+    else:
+        checks.append(checks[0])
+
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    by_id = {item["id"]: item for item in result["controls"]}
+    assert by_id["GH-RULESET-001"]["status"] == "pass"
+    assert by_id["GH-RULESET-002"]["status"] == "drift"
+
+
+def test_required_checks_report_unavailable_for_historical_snapshot() -> None:
+    snapshot = _passing_snapshot()
+    del snapshot["default_branch_rules"]
+    result = TOOL.evaluate_snapshot(snapshot, _policy())
+    by_id = {item["id"]: item for item in result["controls"]}
+    assert by_id["GH-RULESET-001"]["status"] == "unavailable"
+    assert by_id["GH-RULESET-002"]["status"] == "unavailable"
 
 
 def test_passing_snapshot_is_conformant_and_default_setup_drift_is_detected() -> None:
     now = datetime(2026, 8, 30, tzinfo=UTC)
     passing = TOOL.evaluate_snapshot(_passing_snapshot(), _policy(), now=now)
     assert passing["overall"] == "conformant"
+    by_id = {item["id"]: item for item in passing["controls"]}
+    assert by_id["GH-RULESET-002"]["status"] == "pass"
     assert {
         item["id"]
         for item in passing["controls"]
