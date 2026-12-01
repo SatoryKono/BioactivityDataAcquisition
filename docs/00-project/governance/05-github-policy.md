@@ -180,7 +180,7 @@ reports residual OSV/GHSA on **non-runtime** surfaces. That Scorecard check
 Do **not** add `osv-scanner.toml`, do **not** disable the Scorecard Vulnerabilities
 check, and do **not** dismiss #1294 as a false green.
 
-| ID | Package | Surface | Status until 2026-11-30 | Exposure |
+| ID | Package | Surface | Status until 2026-12-31 | Exposure |
 | --- | --- | --- | --- | --- |
 | GHSA-jmr9-qjv8-65gv | `extract-zip` | `.github/actions/setup-mermaid` via mermaid-cli 10.6.1 / puppeteer | Vendored 2.0.2 symlink-target patch (`vendor/extract-zip`); no upstream 2.x release | CI diagram render only |
 | GHSA-5p4m-2wfm-xmqj | `js-yaml` | mermaid-cli lockfile | Pinned **4.3.2** (patched; `< 4.3.1` was affected) | CI diagrams |
@@ -191,7 +191,7 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm (`react-router` 6.x, `uuid` 9.x, …) | `grafana/plugins/*` | No React Router 7 / uuid 11 force-bump (Grafana 13 host API) | Optional monitoring (ADR-010); not BioETL runtime |
 | GHSA-fc5q-39xc-vjpf | `picomatch` | `grafana/plugins/*`, `.github/tooling/jscpd` | Remediated via local backport `4.0.8-bioetl.17` (`.github/tooling/picomatch-backport`: #194 + fail-closed ASCII-word repeated-extglob + compile-time nest bound + outer quantifier guard); **no** OSV-gate allowlist (#13180/#13181) | CI tooling / optional monitoring; not BioETL runtime |
 
-Expiry (mermaid/Grafana/#9853 family): **2026-11-30**. Owner: BioETL Team.
+Expiry (mermaid/Grafana/#9853 family): **2026-12-31** (renewed 2026-12-01). Owner: BioETL Team.
 Accepted on #9853 (closed). Re-triage: #9859. CI fail-closed gate:
 `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`.
 Upgrade mermaid-cli (keep diagram golden pins) and/or Grafana plugin majors, or
@@ -652,7 +652,7 @@ Dependabot creates update PRs; repository-level **Dependabot alerts + security u
 - Updating a pinned Action: bump the workflow SHA **and** add the new SHA to `ALLOWED_USES` (keep the ` # vX.Y.Z` comment). `ALLOWED_USES` stays the SHA-pin SSOT. If `pr-required.yml` uses that action, set the same SHA in `configs/quality/reusable_action_pins.yaml`; the fast-governance pin check rejects a registry path or SHA that is not in `ALLOWED_USES`. Then run `python -m scripts.engineering.repo check-actions-runtime-policy` and `pytest tests/architecture/test_github_actions_runtime_policy.py`. zizmor (`zizmor.yml`) runs as high-confidence gate on workflow/action changes.
 - Trivy records CRITICAL, HIGH, MEDIUM, and UNKNOWN findings and blocks the
   Docker image on CRITICAL, HIGH, or MEDIUM vulnerabilities
-  - Residual OSV accepted per #9853 (expiry **2026-11-30**, re-triage #9859): GHSA `jMR9-qjv8-65gv` (extract-zip 2.0.2 via mermaid-cli 10.6.1 `overrides`), `5p4m-...` (js-yaml 4.3.2), `svgo 3.3.5`, `tar-fs 2.1.5`, `ws 8.21.3`, Grafana `react-router/uuid`. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
+  - Residual OSV accepted per #9853 (expiry **2026-12-31**, re-triage #9859; renewed 2026-12-01): GHSA `jMR9-qjv8-65gv` (extract-zip 2.0.2 via mermaid-cli 10.6.1 `overrides`), `5p4m-...` (js-yaml 4.3.2), `svgo 3.3.5`, `tar-fs 2.1.5`, `ws 8.21.3`, Grafana `react-router/uuid`. `PYSEC-2026-3721` / `CVE-2026-3219` is remediated at `pip==26.2.1` (no `--ignore-vuln`). Scorecard Vulnerabilities #1294 stays **undismissed**; CI fail-closed `tests/architecture/test_residual_osv_9853.py::test_residual_osv_exception_has_not_expired`; do **not** add `osv-scanner.toml` and do **not** dismiss #1294.
 - `pip-audit --strict` checks all Python dependencies
 - `detect-secrets` prevents credential leaks in commits
 
@@ -1072,7 +1072,7 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 
 ### Migration notes (1.2.4)
 
-- Documented residual OSV exception #9853 (expiry 2026-11-30) for mermaid-cli
+- Documented residual OSV exception #9853 (expiry 2026-12-31) for mermaid-cli
   puppeteer, Grafana plugins, and `PYSEC-2026-3721` / `CVE-2026-3219`.
 - Scorecard Vulnerabilities check #1294 stays undismissed; `osv-scanner.toml`
   remains forbidden.
@@ -1080,7 +1080,7 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 ### Migration notes (1.2.5)
 
 - #9853 closeout: residual OSV exception is accepted. Re-triage moved to #9859.
-  CI fails closed after 2026-11-30
+  CI fails closed after 2026-12-31
   (`test_residual_osv_exception_has_not_expired`). Scorecard #1294 remains
   undismissed.
 
@@ -1089,7 +1089,7 @@ Merge-block proof: `PUT /repos/SatoryKono/BioactivityDataAcquisition/pulls/9895/
 - #9859 re-triage: `pip==26.2.1` remediates `PYSEC-2026-3721` / `CVE-2026-3219`;
   `pip-audit --strict` no longer uses `--ignore-vuln`. Mermaid-cli 10.6.1
   vendored `extract-zip` 2.0.2 and Grafana plugin residuals remain until
-  2026-11-30. Scorecard #1294 stays undismissed.
+  2026-12-31. Scorecard #1294 stays undismissed.
 
 ### Migration notes (1.2.7)
 

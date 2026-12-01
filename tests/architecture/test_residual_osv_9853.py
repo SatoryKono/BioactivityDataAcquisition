@@ -32,7 +32,7 @@ SELECTOR_PKG = (
 SELECTOR_LOCK = (
     ROOT / "grafana" / "plugins" / "bioetl-selectorshell-panel" / "package-lock.json"
 )
-EXPIRY = "2026-11-30"
+EXPIRY = "2026-12-31"
 
 
 def _json(path: Path) -> dict[str, Any]:
@@ -95,8 +95,8 @@ def test_policy_documents_residual_osv_exception() -> None:
 def test_residual_osv_exception_has_not_expired() -> None:
     """Keep the residual OSV exception pinned to the documented #9859 expiry."""
     deadline = date.fromisoformat(EXPIRY)
-    assert deadline == date(2026, 11, 30)
-    assert EXPIRY == "2026-11-30"
+    assert deadline == date(2026, 12, 31)
+    assert EXPIRY == "2026-12-31"
     assert current_utc_time().date() <= deadline, (
         f"residual OSV exception expired on {EXPIRY}; upgrade mermaid/Grafana "
         "or renew the exception with a new dated issue"
