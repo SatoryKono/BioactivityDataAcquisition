@@ -116,6 +116,19 @@ def target_gene_aliases(data: Mapping[str, object]) -> tuple[str, ...]:
     return _tokens(data.get("target_gene_synonyms"), allow_bracket_text=True)
 
 
+def _declared_projection_fields(data: Mapping[str, object]) -> dict[str, str | None]:
+    """Project explicitly supplied identity fields and controlled keywords."""
+    result = {
+        field: "|".join(_tokens(data.get(field))) or None
+        for field in ("ensembl_gene_id", "entrez_gene_id", "hgnc_name", "gene_name")
+        if field in data
+    }
+    keyword_ids = "|".join(_tokens(data.get("controlled_keyword_ids"))) or None
+    if keyword_ids is not None:
+        result["keywords"] = keyword_ids
+    return result
+
+
 def project_target_fields(
     data: Mapping[str, object],
     taxon: str | None,
@@ -186,12 +199,7 @@ def project_target_fields(
     }
     # Source-owned extended identity only when the producer supplied the keys.
     # HGNC xref IDs are not HGNC_NAME; gene synonyms never become gene_name.
-    for field in ("ensembl_gene_id", "entrez_gene_id", "hgnc_name", "gene_name"):
-        if field in clean:
-            projected[field] = "|".join(_tokens(clean.get(field))) or None
-    keyword_ids = "|".join(_tokens(clean.get("controlled_keyword_ids"))) or None
-    if keyword_ids is not None:
-        projected["keywords"] = keyword_ids
+    projected.update(_declared_projection_fields(clean))
     if input_contract_version == KERNEL_EXTENDED_V1:
         channels = _extended_identity_channels(
             clean,
