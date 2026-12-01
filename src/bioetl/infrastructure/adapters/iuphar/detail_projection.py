@@ -75,6 +75,32 @@ def detail_projection(row: object | None, *, computed: bool) -> dict[str, str | 
     )
 
 
+def _extended_projection(
+    output: RowResult,
+    *,
+    include_extended: bool,
+    extended_reference: ExactScopeReference | None,
+) -> dict[str, object | None]:
+    """Validate and optionally attach V33 scalars; never invent annotations."""
+    extended = {
+        key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
+    }
+    if extended_reference is not None and not include_extended:
+        raise ValueError("extended reference requires the V33 table contract")
+    if any(value is not None for value in extended.values()) and (
+        not include_extended or extended_reference is None
+    ):
+        raise ValueError("extended classification reference validation unavailable")
+    if include_extended and extended_reference is not None:
+        validate_exact_scope_projection(
+            output.result,
+            extended_reference,
+            taxon=output.validated.taxon,
+            entity=output.validated.target_kind,
+        )
+    return extended if include_extended else {}
+
+
 def row_result(
     batch: BatchResult,
     profile_hash: str,
@@ -91,25 +117,13 @@ def row_result(
     projection["target_class_profile_sha256"] = profile_hash
     if include_detail:
         projection.update(detail_projection(output, computed=True))
-    extended = {
-        key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
-    }
-    if extended_reference is not None and not include_extended:
-        raise ValueError("extended reference requires the V33 table contract")
-    if any(value is not None for value in extended.values()) and (
-        not include_extended or extended_reference is None
-    ):
-        raise ValueError("extended classification reference validation unavailable")
-    if include_extended and extended_reference is not None:
-        # Reuse the kernel ExactScope validator; do not invent a ProviderAnnotation.
-        validate_exact_scope_projection(
-            output.result,
-            extended_reference,
-            taxon=output.validated.taxon,
-            entity=output.validated.target_kind,
+    projection.update(
+        _extended_projection(
+            output,
+            include_extended=include_extended,
+            extended_reference=extended_reference,
         )
-    if include_extended:
-        projection.update(extended)
+    )
     return TargetClassificationResult(
         output.result.input_row_id,
         projection,

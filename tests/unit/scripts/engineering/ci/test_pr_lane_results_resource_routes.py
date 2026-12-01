@@ -43,6 +43,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external_resource_inventory_pr13168_review.json",
         "configs/quality/external_resource_inventory_pr13166_legacy_receipt_review.json",
         "configs/quality/external_resource_inventory_pr13555_review.json",
+        "configs/quality/external-resource-requalification-pr13626.json",
     ],
 )
 def test_resource_review_keeps_bounded_source_qualification_routes(review: str) -> None:
