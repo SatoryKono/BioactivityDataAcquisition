@@ -21,9 +21,9 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_BATCH_ID,
     COMPOSITE_CLASSIFICATION_OWNER,
+    COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
-    TARGET_CLASSIFICATION_V33_FIELDS,
     composite_classification_row_id,
 )
 from bioetl.domain.types import JsonDict
@@ -66,7 +66,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
         for column in (
             *FRAME_FIELDS,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
-            *TARGET_CLASSIFICATION_V33_FIELDS,
+            *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
         )
         if column not in names and column in df.columns
     ]
@@ -88,6 +88,9 @@ def project_row(
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(row, source_hashes_index)
     business = cast(JsonDict, features["business"])
+    if session.classification_schema_version != "3.3.0":
+        # Historical inputs and evidence bytes must not acquire V33 features.
+        business.pop("scoped_identifiers", None)
     absent = cast(tuple[str, ...], features["absent"])
     output = empty_output(str(features["completeness"]), absent)
     output.update(dict.fromkeys(classification_fields))

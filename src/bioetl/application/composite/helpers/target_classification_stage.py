@@ -36,6 +36,10 @@ class CompositeTargetClassification:
     def __init__(
         self, session: TargetClassificationRunState, *, table_contract: str = "3.1.0"
     ) -> None:
+        if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
+            raise ValueError(
+                f"unknown target classification contract: {table_contract}"
+            )
         self._session = session
         selected_fields = target_classification_fields_for_version(table_contract)
         fields = selected_fields if session.mode == "enrich" else ()

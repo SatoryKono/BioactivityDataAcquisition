@@ -200,6 +200,9 @@ def _attach_optional_composite_sections(
         data.get("expected_normalization_profile_hash"),
         "expected_normalization_profile_hash",
     )
+    kwargs["gold_contract_version"] = optional_str(
+        data.get("gold_contract_version"), "gold_contract_version"
+    )
 
 
 def composite_from_dict[CompositeT, SeedT, DependencyT, EnricherT, MergeT](
