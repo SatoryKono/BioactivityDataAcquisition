@@ -1,7 +1,7 @@
 {
-  "additive_coverage_xml_path": "reports/coverage/pr13624-reviewed-candidate-modules.xml",
-  "additive_coverage_xml_sha256": "f7bb38b023ed4aba70267a6de5e1d4e7a9490b2b13d7019c8fe78eb8f6e2d697",
-  "additive_measured_module_count": 2,
+  "additive_coverage_xml_path": "reports/coverage/pr13649-final-boundary.xml",
+  "additive_coverage_xml_sha256": "8bc60ed4fcea7899ea7c6e9deec7da43150a4227e134dd1b30d954ced48e728d",
+  "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
   "coverage_xml_sha256": "e91ac60f5fbd43db94af3916ed6708f84c7f101af68f794440a84860a1a9eb72",
@@ -19397,6 +19397,16 @@
       "module": "bioetl.infrastructure.adapters.iuphar.snapshot_evidence",
       "path": "src/bioetl/infrastructure/adapters/iuphar/snapshot_evidence.py",
       "source_lines": 229
+    },
+    {
+      "coverage_percent": 87.88,
+      "coverage_status": "partially_covered",
+      "covered_lines": 29,
+      "executable_lines": 33,
+      "missing_lines": 4,
+      "module": "bioetl.infrastructure.adapters.iuphar.snapshot_final_boundary",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/snapshot_final_boundary.py",
+      "source_lines": 69
     },
     {
       "coverage_percent": 86.67,
@@ -46341,6 +46351,16 @@
       "source_lines": 229
     },
     {
+      "coverage_percent": 87.88,
+      "coverage_status": "partially_covered",
+      "covered_lines": 29,
+      "executable_lines": 33,
+      "missing_lines": 4,
+      "module": "bioetl.infrastructure.adapters.iuphar.snapshot_final_boundary",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/snapshot_final_boundary.py",
+      "source_lines": 69
+    },
+    {
       "coverage_percent": 86.67,
       "coverage_status": "partially_covered",
       "covered_lines": 52,
@@ -54048,12 +54068,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2694,
+    "source_module_count": 2695,
     "status_counts": {
       "coverage_xml_missing": 12,
       "fully_covered": 2539,
       "no_executable_lines": 1,
-      "partially_covered": 142,
+      "partially_covered": 143,
       "uncovered": 0,
       "unmeasured": 0
     },
