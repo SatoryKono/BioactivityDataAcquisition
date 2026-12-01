@@ -249,6 +249,10 @@ IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
+IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_identity_inputs.py"
+)
+IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
@@ -931,18 +935,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/models.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
     ),
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
     ),
     "src/iuphar_target_class/identifier_normalization.py": (
         "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
     ),
     "src/iuphar_target_class/identity_channels.py": (
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
@@ -1027,17 +1031,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
         "tests/unit/iuphar_target_class/test_integration_acceptance.py",
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
-        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
     ),
     "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": (
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
-        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
     ),
     "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": (
-        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
-        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
     ),
     **dict.fromkeys(
         (

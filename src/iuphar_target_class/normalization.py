@@ -439,6 +439,84 @@ def _invalid(
     )
 
 
+def _empty_channel_values() -> dict[str, tuple[str, ...]]:
+    return {
+        "ensembl_gene": (),
+        "entrez_gene": (),
+        "hgnc_name": (),
+        "gene_name": (),
+    }
+
+
+def _hgnc_taxon_blocks(taxon: str | None) -> bool:
+    return taxon not in (None, "9606")
+
+
+def _append_invalid_token(
+    diagnostics: list[Diagnostic], field: str, raw_token: str
+) -> None:
+    diagnostics.append(
+        Diagnostic(
+            "invalid_identity_token",
+            "warning",
+            f"invalid_{field}:{raw_token}",
+        )
+    )
+
+
+def _append_hgnc_taxon_isolation(diagnostics: list[Diagnostic]) -> None:
+    diagnostics.append(
+        Diagnostic(
+            "hgnc_taxon_isolation",
+            "warning",
+            "HGNC_NAME values are not transferred to non-human taxon peers",
+        )
+    )
+
+
+def _values_from_present_channels(
+    channels: tuple[IdentityChannel, ...],
+    taxon: str | None,
+    diagnostics: list[Diagnostic],
+) -> dict[str, tuple[str, ...]]:
+    values = _empty_channel_values()
+    for channel in channels:
+        if channel.status != "present":
+            continue
+        field = CHANNEL_KERNEL_FIELDS[channel.channel]
+        if channel.channel == "HGNC_NAME" and _hgnc_taxon_blocks(taxon):
+            _append_hgnc_taxon_isolation(diagnostics)
+            values[field] = ()
+            continue
+        values[field] = channel.values
+    return values
+
+
+def _parse_named_channel_field(
+    field: str,
+    raw: str,
+    taxon: str | None,
+    diagnostics: list[Diagnostic],
+) -> tuple[str, ...]:
+    parser = _CHANNEL_PARSERS[field]
+    parsed = tuple(parser(token) for token in split_tokens(raw))
+    for item in parsed:
+        if item.value is None:
+            _append_invalid_token(diagnostics, field, item.raw_token)
+    if field == "hgnc_name" and _hgnc_taxon_blocks(taxon):
+        _append_hgnc_taxon_isolation(diagnostics)
+        return ()
+    return tuple(dict.fromkeys(item.value for item in parsed if item.value is not None))
+
+
+def _parse_gene_name_field(raw: str, diagnostics: list[Diagnostic]) -> tuple[str, ...]:
+    parsed = parse_channel_tokens("gene_name", raw)
+    for item in parsed:
+        if item.value is None:
+            _append_invalid_token(diagnostics, "gene_name", item.raw_token)
+    return tuple(dict.fromkeys(item.value for item in parsed if item.value is not None))
+
+
 def _identity_channel_state(
     raw_fields: dict[str, str | None],
     normalized: dict[str, str | None],
@@ -449,7 +527,6 @@ def _identity_channel_state(
     list[Diagnostic],
 ]:
     """Resolve present channel values without cross-namespace promotion."""
-    channels: tuple[IdentityChannel, ...] = ()
     diagnostics: list[Diagnostic] = []
     raw_json = normalized.get("identity_channels") or raw_fields.get(
         "identity_channels"
@@ -457,70 +534,21 @@ def _identity_channel_state(
     if raw_json:
         channels = channels_from_json(raw_json)
         diagnostics.extend(channel_diagnostics(channels))
-    values: dict[str, tuple[str, ...]] = {
-        "ensembl_gene": (),
-        "entrez_gene": (),
-        "hgnc_name": (),
-        "gene_name": (),
-    }
-    if channels:
-        for channel in channels:
-            field = CHANNEL_KERNEL_FIELDS[channel.channel]
-            if channel.status == "present":
-                if channel.channel == "HGNC_NAME" and taxon not in (None, "9606"):
-                    diagnostics.append(
-                        Diagnostic(
-                            "hgnc_taxon_isolation",
-                            "warning",
-                            "HGNC_NAME values are not transferred to non-human taxon peers",
-                        )
-                    )
-                    values[field] = ()
-                else:
-                    values[field] = channel.values
-        return channels, values, diagnostics
-    for field, parser in _CHANNEL_PARSERS.items():
+        return (
+            channels,
+            _values_from_present_channels(channels, taxon, diagnostics),
+            diagnostics,
+        )
+    values = _empty_channel_values()
+    for field in _CHANNEL_PARSERS:
         raw = normalized.get(field)
         if raw is None:
             continue
-        parsed = tuple(parser(token) for token in split_tokens(raw))
-        valid = tuple(item.value for item in parsed if item.value is not None)
-        for item in parsed:
-            if item.value is None:
-                diagnostics.append(
-                    Diagnostic(
-                        "invalid_identity_token",
-                        "warning",
-                        f"invalid_{field}:{item.raw_token}",
-                    )
-                )
-        if field == "hgnc_name" and taxon not in (None, "9606"):
-            diagnostics.append(
-                Diagnostic(
-                    "hgnc_taxon_isolation",
-                    "warning",
-                    "HGNC_NAME values are not transferred to non-human taxon peers",
-                )
-            )
-            values[field] = ()
-        else:
-            values[field] = tuple(dict.fromkeys(valid))
+        values[field] = _parse_named_channel_field(field, raw, taxon, diagnostics)
     gene_name = normalized.get("gene_name")
     if gene_name is not None:
-        parsed = parse_channel_tokens("gene_name", gene_name)
-        values["gene_name"] = tuple(
-            dict.fromkeys(item.value for item in parsed if item.value is not None)
-        )
-        for item in parsed:
-            if item.value is None:
-                diagnostics.append(
-                    Diagnostic(
-                        "invalid_identity_token",
-                        "warning",
-                        f"invalid_gene_name:{item.raw_token}",
-                    )
-                )
-    return channels, values, diagnostics
+        values["gene_name"] = _parse_gene_name_field(gene_name, diagnostics)
+    return (), values, diagnostics
 
 
 def _parse_ec_token(token: str, *, allow_preliminary: bool) -> EcNumber:
