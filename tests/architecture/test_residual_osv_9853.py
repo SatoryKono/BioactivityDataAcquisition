@@ -158,8 +158,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     audited_overrides = {
         "glob@>=9.0.0 <=14.0.5": "14.0.6",
         "cross-spawn@^7": "7.1.0",
-        "minimatch@>=7.0.0 <11.0.1": "11.0.1",
-        "test-exclude": {"minimatch": "11.0.1"},
+        "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
+        "test-exclude": {"minimatch": "11.0.10"},
         "postcss-selector-parser": "7.1.6",
     }
     selector_pkg = _json(SELECTOR_PKG)
@@ -224,7 +224,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         assert (
             locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
         )
-        assert locked["node_modules/minimatch"]["version"] == "11.0.1"
+        assert locked["node_modules/minimatch"]["version"] == "11.0.10"
         assert not any(key.endswith("/sprintf-js") for key in locked)
         assert not any(
             key.endswith("/js-yaml") and row["version"].startswith("3.")
