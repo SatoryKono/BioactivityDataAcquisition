@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "d084c061116d839352081e6e593acda4c24a4a49",
-  "source_ref": "a6e4941764a9e8bb3dc362e630ba09f5854c476a",
+  "catalog_ref": "b9eda0d4430eed5095dc8d1c937b79ad74be02c7",
+  "source_ref": "b9eda0d4430eed5095dc8d1c937b79ad74be02c7",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13609: fail-closed live promotion for V33/unknown explicitly specified contracts until a qualified dispatcher exists; legacy plans without table_contract keep prior V31 behavior. Pure guard logic; no new external resource acquisition. Requalified after #13606 main merge."
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13609: fail-closed live promotion for V33/unknown explicitly specified contracts until a qualified dispatcher exists; legacy plans without table_contract keep prior V31 behavior. Pure guard logic; no new external resource acquisition. Requalified after #13615 (EX-002) main merge."
   },
   "expression_updates": {},
   "segment_updates": {},
