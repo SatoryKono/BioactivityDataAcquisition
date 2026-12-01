@@ -1,0 +1,68 @@
+name: Verify EX-011 generated files after EX-012 merge
+on:
+  push:
+    branches: [ci/pr13625-ex011-rebind-0e3a02f8]
+permissions:
+  contents: read
+jobs:
+  requalify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0e3a02f86d37fd75d6ebce7b9f2a17d6946bec86
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-uv
+      - name: Update verified review references
+        run: |
+          git fetch --no-tags origin refs/pull/13627/head
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          file = Path("configs/quality/external_resource_inventory_pr13625_ex011_review.json")
+          data = json.loads(file.read_bytes())
+          data["catalog_ref"] = "500476e32dba00596a45846e50de1b00a4a73feb"
+          data["source_ref"] = "0e3a02f86d37fd75d6ebce7b9f2a17d6946bec86"
+          file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+          PY
+      - name: Requalify reviewed inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .venv/bin/python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external_resource_inventory_pr13625_ex011_review.json --update
+          .venv/bin/python -m scripts.engineering.qa.requalify_external_resource_inventory --review configs/quality/external_resource_inventory_pr13625_ex011_review.json --check
+      - name: Regenerate dependent projections
+        run: |
+          .venv/bin/python -m scripts.docs passports generate
+          .venv/bin/python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          .venv/bin/python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+          .venv/bin/python -m scripts.docs generate-cleanup-inventory --update
+      - name: Check source and recoverable Git object identities
+        run: |
+          git diff --check
+          python - <<'PY'
+          import base64, gzip, hashlib, json, subprocess, textwrap
+          from pathlib import Path
+          documents = {}
+          for name in subprocess.check_output(["git", "diff", "--name-only", "-z"]).decode().split("\0"):
+              if not name:
+                  continue
+              allowed = name.startswith(("docs/04-reference/passports/", "configs/quality/external_resource_inventory/", "docs/02-architecture/generated/module-dependency-map.", "docs/reports/generated/documentation-cleanup-inventory.")) or name in {"reports/quality/module-coverage-inventory.json", "reports/quality/external-resource-inventory.md", "configs/quality/external_resource_inventory.json", "configs/quality/external_resource_inventory_pr13625_ex011_review.json"}
+              if not allowed:
+                  raise ValueError(name)
+              content = Path(name).read_bytes()
+              documents[name] = [hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest(), base64.b64encode(content).decode()]
+          package = gzip.compress(json.dumps(documents).encode(), mtime=0)
+          Path("/tmp/rebind.json.gz").write_bytes(package)
+          print("RebindSHA256", hashlib.sha256(package).hexdigest())
+          for chunk in textwrap.wrap(base64.b64encode(package).decode(), 2048):
+              print("RebindData", chunk)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pr13625-rebind-0e3a02f8
+          path: /tmp/rebind.json.gz
+          if-no-files-found: error
+          retention-days: 7
