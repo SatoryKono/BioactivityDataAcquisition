@@ -12,6 +12,7 @@ import re
 import sys
 from collections import Counter
 from datetime import UTC, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, cast
 
@@ -362,6 +363,18 @@ def _path_for_pipeline(row: dict[str, str]) -> str:
     return f"configs/entities/{provider}/{entity}.yaml"
 
 
+@lru_cache(maxsize=1)
+def _registered_gold_artifacts() -> dict[str, frozenset[str]]:
+    registry = _load_yaml(BASE_CONFIG_DIR / "contract_registry.yaml")
+    return {
+        ref.replace(".", "_"): frozenset(
+            Path(path).name for path in entry["published_artifacts"]
+        )
+        for ref, entry in registry["entries"].items()
+        if entry.get("published_artifacts")
+    }
+
+
 def resolve_latest_gold_contract_path(
     pipeline: str,
     *,
@@ -376,7 +389,12 @@ def resolve_latest_gold_contract_path(
         rf"^{re.escape(pipeline)}_v(?P<major>\d+)\.(?P<minor>\d+)\.json$"
     )
     candidates: list[tuple[tuple[int, int], Path]] = []
+    registered = (
+        _registered_gold_artifacts().get(pipeline) if contracts_dir is None else None
+    )
     for path in contracts_root.glob(f"{pipeline}_v*.json"):
+        if registered is not None and path.name not in registered:
+            continue
         match = pattern.match(path.name)
         if match is None:
             continue
