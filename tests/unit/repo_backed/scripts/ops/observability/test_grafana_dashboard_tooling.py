@@ -826,7 +826,9 @@ def test_playwright_terminal_state_extraction_uses_panel_local_content() -> None
 
     assert '[data-griditem-key="grid-item-${panelId}"]' in script
     assert '[data-testid="data-testid panel content"]' in script
-    assert '[class*="panel-loading-bar"]' in script
+    assert '[aria-label*="loading" i]' in script
+    assert '[class*="panel-loading-bar"]' not in script
+    assert "finalizeStalledEmptyQueryPanels" in script
     assert "hasVisibleMarker(surface, loadingSelector, true)" in script
     assert "hasVisibleMarker(surface, errorSelector, true)" in script
     assert "hasVisibleMarker(content.element, visualSelector)" in script
@@ -848,6 +850,7 @@ const cases = [
   ["VALID EMPTY — if an error marker is present, treat it as QUERY/DATASOURCE ERROR", "valid-empty"],
   ["UNKNOWN", "incomplete"],
   ["Not resolved — no identity rows", "incomplete"],
+  ["GAP", "incomplete"],
   ["TELEMETRY ABSENT · check scrape", "telemetry-absent"],
   ["NO MATCHING SCOPE · reset filters", "not-applicable"],
 ];
