@@ -1476,6 +1476,10 @@ def _classify_http_table_payload(
     return ("nonempty_table", "HTTP table payload returned rows")
 
 
+_INCOMPLETE_REPLAY_VERDICTS = frozenset({"INSUFFICIENT", "UNKNOWN", "INCOMPLETE"})
+_TERMINAL_REPLAY_VERDICTS = frozenset({"READY", "BLOCKED", "UNSUPPORTED"})
+
+
 def _replay_checks_problem(payload: dict[str, object]) -> tuple[str, str] | None:
     checks = payload.get("replay_checks")
     if not isinstance(checks, list) or not checks:
@@ -1492,6 +1496,36 @@ def _replay_checks_problem(payload: dict[str, object]) -> tuple[str, str] | None
     return None
 
 
+def _selected_replay_run_id(row: object) -> str:
+    if not isinstance(row, dict):
+        return ""
+    return str(row.get("run_id") or "").strip()
+
+
+def _classify_incomplete_replay(
+    payload: dict[str, object],
+    *,
+    row: object,
+    verdict: str,
+    panel_id: int,
+) -> tuple[str, str]:
+    """Map typed incomplete verdicts for an exact selected run (RF-005).
+
+    INSUFFICIENT / UNKNOWN / INCOMPLETE are valid operator evidence (same pass
+    path as BLOCKED / UNSUPPORTED via replay_not_ready). Fleet / no selection
+    (run_id "-") stays no_data — operator must pick a UUID. Panel 9423 still
+    rejects malformed replay_checks rows; empty / all-unknown checks are OK.
+    """
+    selected = _selected_replay_run_id(row)
+    if selected in {"", "-"}:
+        return ("no_data", f"{verdict}: no selected replay evidence")
+    if panel_id == 9423:
+        problem = _replay_checks_problem(payload)
+        if problem is not None and problem[0] == "invalid_shape":
+            return problem
+    return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
+
+
 def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]:
     if not isinstance(payload, dict):
         return ("invalid_shape", "Replay evidence must be a JSON object")
@@ -1504,22 +1538,14 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         return ("no_data", f"{verdict}: no selected replay evidence")
     if verdict == "QUERY ERROR":
         return ("endpoint_execution_error", "Replay readiness reports a query error")
-    # INSUFFICIENT / UNKNOWN / INCOMPLETE are typed operator verdicts for an
-    # exact selected run (RF-005): valid evidence, not an empty frame. Same
-    # pass path as BLOCKED / UNSUPPORTED via replay_not_ready. Fleet / no
-    # selection (run_id "-") stays no_data — operator must pick a UUID.
-    if verdict in ("INSUFFICIENT", "UNKNOWN", "INCOMPLETE"):
-        selected = str(row.get("run_id") or "").strip() if isinstance(row, dict) else ""
-        if selected in {"", "-"}:
-            return ("no_data", f"{verdict}: no selected replay evidence")
-        # Panel 9423 renders the replay_checks frame — still reject malformed
-        # check rows. Empty / all-unknown checks are expected for incomplete.
-        if panel_id == 9423:
-            problem = _replay_checks_problem(payload)
-            if problem is not None and problem[0] == "invalid_shape":
-                return problem
-        return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
-    if verdict not in ("READY", "BLOCKED", "UNSUPPORTED"):
+    if verdict in _INCOMPLETE_REPLAY_VERDICTS:
+        return _classify_incomplete_replay(
+            payload,
+            row=row,
+            verdict=str(verdict),
+            panel_id=panel_id,
+        )
+    if verdict not in _TERMINAL_REPLAY_VERDICTS:
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
     if panel_id == 9423:
         problem = _replay_checks_problem(payload)
