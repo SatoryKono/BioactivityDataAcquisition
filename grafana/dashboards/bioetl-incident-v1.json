@@ -607,7 +607,7 @@
       "id": 2010,
       "type": "table",
       "title": "Inspect Ranked Suspects",
-      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain page named on the row. Fleet charts for pipeline signals stay on this page. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
+      "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp.",
       "gridPos": {
         "h": 5,
         "w": 24,
@@ -1386,7 +1386,7 @@
         ],
         "bioetlCurrentPresentation": {
           "title": "Inspect Ranked Suspects",
-          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain page named on the row. Fleet charts for pipeline signals stay on this page. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp."
+          "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page. All returned suspects remain available through pagination; the row count includes every suspect. Severity is retained even when cause and event freshness are Not verified. Diagnostic priority HIGH=2 / ELEVATED=1 is ranking, not Prometheus alert severity. Neither this rank nor FIRING verifies a cause or an event timestamp."
         },
         "enablePagination": true
       },
@@ -11473,7 +11473,7 @@
           "id": 22010,
           "type": "table",
           "title": "Inspect Global Suspects (Full)",
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain page named on the row. Fleet charts for pipeline signals stay on this page.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end, including absolute historical periods; not live data. Independent CURRENT clocks and the live-clock instructions below apply only in the managed adaptive profile. GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page.",
           "gridPos": {
             "x": 0,
             "y": 60,
@@ -12271,7 +12271,7 @@
             ],
             "bioetlCurrentPresentation": {
               "title": "Inspect Global Suspects (Full)",
-              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain page named on the row. Fleet charts for pipeline signals stay on this page."
+              "description": "GLOBAL / CURRENT · All pipelines; independent of selected Pipeline, Provider and Run ID. Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. Recording sample time is not event time. Missing telemetry remains UNKNOWN. Action opens the domain board named on the row as a fleet-scoped drilldown (var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); it does not carry an exact Run UUID from this table. Fleet charts for pipeline signals stay on this page."
             },
             "enablePagination": true
           },

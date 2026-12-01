@@ -165,7 +165,9 @@ def _ranked_suspect_description(*, summary: bool) -> str:
         "GLOBAL / TIME RANGE · All pipelines; independent of selected Pipeline, Provider and Run ID. "
         "Severity is rule urgency, not cause verification. UNVERIFIED means rule triggered; cause not confirmed. All rows use the same GLOBAL scope. "
         "Recording sample time is not event time. Missing telemetry remains UNKNOWN. "
-        "Action opens the domain page named on the row. "
+        "Action opens the domain board named on the row as a fleet-scoped drilldown "
+        "(var-run_id=-, Workflow/Run Type All per navigation-links action_target_override); "
+        "it does not carry an exact Run UUID from this table. "
         "Fleet charts for pipeline signals stay on this page."
     )
     if summary:
