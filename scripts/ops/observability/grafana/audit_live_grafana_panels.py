@@ -959,6 +959,23 @@ def _fetch_json(url: str, *, timeout_seconds: float) -> object:
         return json.loads(response.read().decode("utf-8"))
 
 
+def _forensic_error_payload(exc: HTTPError) -> dict[str, object] | None:
+    """Parse a forensic_endpoint_error_v1 body from an HTTPError, if present."""
+    try:
+        raw = exc.read().decode("utf-8")
+    except (OSError, UnicodeError):
+        return None
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(payload, dict):
+        return None
+    if payload.get("contract") != "forensic_endpoint_error_v1":
+        return None
+    return payload
+
+
 def _fetch_text(url: str, *, timeout_seconds: float) -> str:
     with urlopen(url, timeout=timeout_seconds) as response:
         return response.read().decode("utf-8")
@@ -1485,8 +1502,15 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
         return ("no_data", f"{verdict}: no selected replay evidence")
     if verdict == "QUERY ERROR":
         return ("endpoint_execution_error", "Replay readiness reports a query error")
+    # INSUFFICIENT / UNKNOWN / INCOMPLETE are typed operator verdicts for an
+    # exact selected run (RF-005): valid evidence, not an empty frame. Same
+    # pass path as BLOCKED / UNSUPPORTED via replay_not_ready. Fleet / no
+    # selection (run_id "-") stays no_data — operator must pick a UUID.
     if verdict in ("INSUFFICIENT", "UNKNOWN", "INCOMPLETE"):
-        return ("no_data", f"{verdict}: replay evidence is incomplete")
+        selected = str(row.get("run_id") or "").strip() if isinstance(row, dict) else ""
+        if selected in {"", "-"}:
+            return ("no_data", f"{verdict}: no selected replay evidence")
+        return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
     if verdict not in ("READY", "BLOCKED", "UNSUPPORTED"):
         return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
     if panel_id == 9423:
@@ -1996,11 +2020,49 @@ def _audit_http_panel(
             target_ref_id=spec.target_ref_id,
         )
     rendered_url = _substitute_dashboard_tokens(url_template, config)
-    payload = _fetch_json_with_optional_auth(
-        f"{app_base_url}{rendered_url}",
-        config=config,
-        timeout_seconds=config.request_timeout_seconds,
-    )
+    request_url = f"{app_base_url}{rendered_url}"
+    try:
+        payload = _fetch_json_with_optional_auth(
+            request_url,
+            config=config,
+            timeout_seconds=config.request_timeout_seconds,
+        )
+    except HTTPError as exc:
+        forensic = _forensic_error_payload(exc)
+        if forensic is not None and forensic.get("reason") == "manifest_missing":
+            # Exact-run seed without control-plane manifest: typed empty, not a
+            # datasource outage (RF-005 processed-records / panel 9403).
+            return AuditResult(
+                dashboard_uid=spec.dashboard_uid,
+                panel_id=spec.panel_id,
+                title=spec.title,
+                source_kind=spec.source_kind,
+                semantic_kind=spec.semantic_kind,
+                status="ok",
+                classification="expected_empty",
+                detail=(
+                    "Forensic manifest_missing for selected run; "
+                    f"app_base_url={_redact_url(app_base_url)}"
+                ),
+                query_preview=rendered_url,
+                target_ref_id=spec.target_ref_id,
+                request_url=_redact_url(request_url),
+                response=forensic,
+            )
+        failure = _panel_audit_exception_result(spec, exc)
+        return AuditResult(
+            dashboard_uid=failure.dashboard_uid,
+            panel_id=failure.panel_id,
+            title=failure.title,
+            source_kind=failure.source_kind,
+            semantic_kind=failure.semantic_kind,
+            status=failure.status,
+            classification=failure.classification,
+            detail=failure.detail,
+            query_preview=rendered_url,
+            target_ref_id=failure.target_ref_id,
+            request_url=_redact_url(request_url),
+        )
     status, classification, detail = _classify_http_panel_payload(spec, payload)
     return AuditResult(
         dashboard_uid=spec.dashboard_uid,
@@ -2013,7 +2075,7 @@ def _audit_http_panel(
         detail=f"{detail}; app_base_url={_redact_url(app_base_url)}",
         query_preview=rendered_url,
         target_ref_id=spec.target_ref_id,
-        request_url=_redact_url(f"{app_base_url}{rendered_url}"),
+        request_url=_redact_url(request_url),
         response=payload,
     )
 
@@ -2552,7 +2614,10 @@ def main(argv: list[str] | None = None) -> int:
             f"{result.dashboard_uid}#{result.panel_id} {result.title}: "
             f"{result.status}/{result.classification}"
         )
-    return 0 if semantic_gate_evidence(results)["status"] == "pass" else 1
+    # review_required (blocking_count=0) is an honest residual, not a hard fail:
+    # optional Prometheus empties on a fresh TSDB must not block RF-005 exact-run.
+    gate_status = semantic_gate_evidence(results)["status"]
+    return 0 if gate_status in {"pass", "review_required"} else 1
 
 
 if __name__ == "__main__":

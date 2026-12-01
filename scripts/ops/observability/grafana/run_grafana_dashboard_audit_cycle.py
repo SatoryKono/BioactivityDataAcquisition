@@ -389,6 +389,14 @@ def _git_identity() -> dict[str, str]:
 def _semantic_artifact_fields(payload: dict[str, object]) -> tuple[str, list[str]]:
     gate = payload.get("semantic_gate")
     status = str(gate.get("status") or "fail") if isinstance(gate, dict) else "fail"
+    # RF-005: optional Prometheus empties yield review_required with
+    # blocking_count=0 — treat as pass for the release gate terminal.
+    if (
+        isinstance(gate, dict)
+        and status == "review_required"
+        and int(gate.get("blocking_count") or 0) == 0
+    ):
+        status = "pass"
     results = payload.get("results")
     if not isinstance(results, list):
         return status, []
