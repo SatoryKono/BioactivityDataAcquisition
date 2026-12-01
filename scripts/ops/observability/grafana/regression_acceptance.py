@@ -102,6 +102,74 @@ def navigation_task_ids(protocol: dict[str, Any] | None = None) -> frozenset[str
     )
 
 
+def _require_nonempty_str(value: Any, *, error: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(error)
+    return value
+
+
+def _active_panel_ids(panels: list[Any]) -> set[int]:
+    return {
+        int(row["panel_id"])
+        for row in panels
+        if isinstance(row, dict)
+        and row.get("status") != "not_applicable"
+        and isinstance(row.get("panel_id"), int)
+    }
+
+
+def _validate_not_applicable_panel(
+    task_id: str, row: dict[str, Any], active_ids: set[int]
+) -> None:
+    status = row.get("status")
+    if status is None:
+        return
+    if status != "not_applicable":
+        raise ValueError(f"{task_id}: unknown target panel status {status!r}")
+    replacement = row.get("replacement_panel_id")
+    if not isinstance(replacement, int):
+        raise ValueError(f"{task_id}: not_applicable requires replacement_panel_id")
+    if replacement not in active_ids:
+        raise ValueError(
+            f"{task_id}: replacement_panel_id {replacement} must be an "
+            "active target panel on the same task/UID"
+        )
+
+
+def _validate_target_panels(task_id: str, panels: Any) -> None:
+    if not isinstance(panels, list) or not panels:
+        raise ValueError(f"{task_id}: target_panels required")
+    active_ids = _active_panel_ids(panels)
+    for row in panels:
+        if not isinstance(row, dict) or not isinstance(row.get("panel_id"), int):
+            raise ValueError(f"{task_id}: target panel requires integer panel_id")
+        _validate_not_applicable_panel(task_id, row, active_ids)
+
+
+def _validate_operator_task(task: Any, seen: set[str]) -> None:
+    if not isinstance(task, dict):
+        raise ValueError("operator task must be an object")
+    task_id = _require_nonempty_str(
+        task.get("task_id"), error="operator task missing task_id"
+    )
+    if task_id in seen:
+        raise ValueError(f"duplicate operator task_id: {task_id}")
+    seen.add(task_id)
+    uid = _require_nonempty_str(
+        task.get("dashboard_uid"), error=f"{task_id}: missing dashboard_uid"
+    )
+    if uid in RETIRED_UIDS:
+        raise ValueError(f"{task_id}: references retired UID {uid}")
+    if uid not in UIDS:
+        raise ValueError(f"{task_id}: dashboard_uid {uid} outside portfolio")
+    timing = task.get("target_first_correct_seconds") or {}
+    if timing.get("desired_band") != [5, 10]:
+        raise ValueError(f"{task_id}: desired_band must remain [5, 10]")
+    if timing.get("maximum") != 10:
+        raise ValueError(f"{task_id}: maximum first-correct seconds must be 10")
+    _validate_target_panels(task_id, task.get("target_panels"))
+
+
 def validate_operator_task_protocol(protocol: dict[str, Any]) -> None:
     """Fail closed on duplicate IDs, retired UIDs, and invalid N/A replacements."""
     if protocol.get("task_count") != 21:
@@ -111,55 +179,7 @@ def validate_operator_task_protocol(protocol: dict[str, Any]) -> None:
         raise ValueError("operator-task-protocol must contain exactly 21 tasks")
     seen: set[str] = set()
     for task in tasks:
-        if not isinstance(task, dict):
-            raise ValueError("operator task must be an object")
-        task_id = task.get("task_id")
-        uid = task.get("dashboard_uid")
-        if not isinstance(task_id, str) or not task_id:
-            raise ValueError("operator task missing task_id")
-        if task_id in seen:
-            raise ValueError(f"duplicate operator task_id: {task_id}")
-        seen.add(task_id)
-        if not isinstance(uid, str) or not uid:
-            raise ValueError(f"{task_id}: missing dashboard_uid")
-        if uid in RETIRED_UIDS:
-            raise ValueError(f"{task_id}: references retired UID {uid}")
-        if uid not in UIDS:
-            raise ValueError(f"{task_id}: dashboard_uid {uid} outside portfolio")
-        band = (task.get("target_first_correct_seconds") or {}).get("desired_band")
-        if band != [5, 10]:
-            raise ValueError(f"{task_id}: desired_band must remain [5, 10]")
-        maximum = (task.get("target_first_correct_seconds") or {}).get("maximum")
-        if maximum != 10:
-            raise ValueError(f"{task_id}: maximum first-correct seconds must be 10")
-        panels = task.get("target_panels")
-        if not isinstance(panels, list) or not panels:
-            raise ValueError(f"{task_id}: target_panels required")
-        active_ids = {
-            int(row["panel_id"])
-            for row in panels
-            if isinstance(row, dict)
-            and row.get("status") != "not_applicable"
-            and isinstance(row.get("panel_id"), int)
-        }
-        for row in panels:
-            if not isinstance(row, dict) or not isinstance(row.get("panel_id"), int):
-                raise ValueError(f"{task_id}: target panel requires integer panel_id")
-            status = row.get("status")
-            if status is None:
-                continue
-            if status != "not_applicable":
-                raise ValueError(f"{task_id}: unknown target panel status {status!r}")
-            replacement = row.get("replacement_panel_id")
-            if not isinstance(replacement, int):
-                raise ValueError(
-                    f"{task_id}: not_applicable requires replacement_panel_id"
-                )
-            if replacement not in active_ids:
-                raise ValueError(
-                    f"{task_id}: replacement_panel_id {replacement} must be an "
-                    "active target panel on the same task/UID"
-                )
+        _validate_operator_task(task, seen)
 
 
 def _iter_dashboard_panels(panels: list[Any] | None) -> dict[int, str]:
@@ -180,17 +200,11 @@ def _iter_dashboard_panels(panels: list[Any] | None) -> dict[int, str]:
     return found
 
 
-def scan_operator_task_panel_drift(
-    protocol: dict[str, Any] | None = None,
-    *,
-    dashboards_dir: Path = DASHBOARDS_DIR,
-) -> dict[str, list[str]]:
-    """Compare protocol target panels to shipped dashboard JSON titles/ids."""
-    source = protocol if protocol is not None else load_operator_task_protocol()
-    validate_operator_task_protocol(source)
-    missing: list[str] = []
-    title_drift: list[str] = []
+def _load_shipped_panel_index(
+    dashboards_dir: Path,
+) -> tuple[dict[str, dict[int, str]], list[str]]:
     by_uid: dict[str, dict[int, str]] = {}
+    missing: list[str] = []
     for uid in sorted(UIDS):
         path = dashboards_dir / f"{uid}.json"
         if not path.is_file():
@@ -199,30 +213,56 @@ def scan_operator_task_panel_drift(
             continue
         payload = json.loads(path.read_text(encoding="utf-8"))
         by_uid[uid] = _iter_dashboard_panels(payload.get("panels"))
+    return by_uid, missing
 
+
+def _collect_panel_drift(
+    task_id: str,
+    uid: str,
+    row: dict[str, Any],
+    shipped: dict[int, str],
+) -> tuple[str | None, str | None]:
+    panel_id = int(row["panel_id"])
+    expected_title = str(row.get("title") or "")
+    if row.get("status") == "not_applicable":
+        replacement = int(row["replacement_panel_id"])
+        if replacement in shipped:
+            return None, None
+        return (
+            f"{task_id}: replacement panel {replacement} missing on {uid}",
+            None,
+        )
+    if panel_id not in shipped:
+        return f"{task_id}: panel {panel_id} missing on {uid}", None
+    actual_title = shipped[panel_id]
+    if expected_title == actual_title:
+        return None, None
+    return None, (
+        f"{task_id}: panel {panel_id} title {expected_title!r} != "
+        f"shipped {actual_title!r}"
+    )
+
+
+def scan_operator_task_panel_drift(
+    protocol: dict[str, Any] | None = None,
+    *,
+    dashboards_dir: Path = DASHBOARDS_DIR,
+) -> dict[str, list[str]]:
+    """Compare protocol target panels to shipped dashboard JSON titles/ids."""
+    source = protocol if protocol is not None else load_operator_task_protocol()
+    validate_operator_task_protocol(source)
+    by_uid, missing = _load_shipped_panel_index(dashboards_dir)
+    title_drift: list[str] = []
     for task in source["tasks"]:
         task_id = str(task["task_id"])
         uid = str(task["dashboard_uid"])
         shipped = by_uid.get(uid, {})
         for row in task["target_panels"]:
-            panel_id = int(row["panel_id"])
-            expected_title = str(row.get("title") or "")
-            if row.get("status") == "not_applicable":
-                replacement = int(row["replacement_panel_id"])
-                if replacement not in shipped:
-                    missing.append(
-                        f"{task_id}: replacement panel {replacement} missing on {uid}"
-                    )
-                continue
-            if panel_id not in shipped:
-                missing.append(f"{task_id}: panel {panel_id} missing on {uid}")
-                continue
-            actual_title = shipped[panel_id]
-            if expected_title != actual_title:
-                title_drift.append(
-                    f"{task_id}: panel {panel_id} title {expected_title!r} != "
-                    f"shipped {actual_title!r}"
-                )
+            miss, drift = _collect_panel_drift(task_id, uid, row, shipped)
+            if miss:
+                missing.append(miss)
+            if drift:
+                title_drift.append(drift)
     return {
         "missing": missing,
         "title_drift": title_drift,
@@ -433,14 +473,7 @@ def _completed_ai_attempt(
     )
 
 
-def _operator(
-    payload: dict[str, Any], acceptance_mode: str = "HUMAN_USABILITY"
-) -> dict[str, Any]:
-    protocol = load_operator_task_protocol()
-    expected = protocol_task_ids(protocol)
-    navigation_ids = navigation_task_ids(protocol)
-    observations = payload.get("observations", [])
-    completed: set[str] = set()
+def _assert_unique_first_attempts(observations: list[dict[str, Any]]) -> None:
     first_keys = [
         (r.get("participant_type"), r.get("participant_id"), r.get("task_id"))
         for r in observations
@@ -448,17 +481,29 @@ def _operator(
     ]
     if len(first_keys) != len(set(first_keys)):
         raise ValueError("duplicate first attempt for participant/task")
-    ai_only = acceptance_mode == "AI_SCENARIOS"
-    if ai_only and payload.get("human_usability_status") != "NOT_MEASURED":
+
+
+def _assert_ai_only_receipts(payload: dict[str, Any]) -> None:
+    if payload.get("human_usability_status") != "NOT_MEASURED":
         raise ValueError(
             "AI scenario acceptance must disclose unmeasured human usability"
         )
-    if ai_only and any(
+    observations = payload.get("observations", [])
+    if any(
         r.get("participant_type") != "AI_AGENT"
         or r.get("first_correct_seconds") is not None
         for r in observations
     ):
         raise ValueError("AI-only receipts cannot claim human measurements")
+
+
+def _completed_task_ids(
+    observations: list[dict[str, Any]],
+    *,
+    ai_only: bool,
+    navigation_ids: frozenset[str],
+) -> set[str]:
+    completed: set[str] = set()
     for row in observations:
         if ai_only:
             ok = _completed_ai_attempt(row, navigation_ids=navigation_ids)
@@ -466,6 +511,23 @@ def _operator(
             ok = _completed_human_attempt(row)
         if ok:
             completed.add(row["task_id"])
+    return completed
+
+
+def _operator(
+    payload: dict[str, Any], acceptance_mode: str = "HUMAN_USABILITY"
+) -> dict[str, Any]:
+    protocol = load_operator_task_protocol()
+    expected = protocol_task_ids(protocol)
+    navigation_ids = navigation_task_ids(protocol)
+    observations = payload.get("observations", [])
+    _assert_unique_first_attempts(observations)
+    ai_only = acceptance_mode == "AI_SCENARIOS"
+    if ai_only:
+        _assert_ai_only_receipts(payload)
+    completed = _completed_task_ids(
+        observations, ai_only=ai_only, navigation_ids=navigation_ids
+    )
     approved = bool(
         payload.get("page_goals_approved_by") and payload.get("primary_role")
     )
