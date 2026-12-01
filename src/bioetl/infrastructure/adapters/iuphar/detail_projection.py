@@ -14,6 +14,10 @@ from bioetl.infrastructure.config.target_classification_profile import (
 )
 from iuphar_target_class.pipeline import BatchResult, RowResult
 from iuphar_target_class.pipeline_io import render_batch
+from iuphar_target_class.reference_annotations import (
+    ExactScopeReference,
+    validate_exact_scope_projection,
+)
 
 FIELD_MAP = {
     "iuphar_target_id": "matched_target_id",
@@ -77,6 +81,7 @@ def row_result(
     *,
     include_detail: bool,
     include_extended: bool = False,
+    extended_reference: ExactScopeReference | None = None,
 ) -> TargetClassificationResult:
     """Project one classified batch row and preserve its rendered evidence."""
     output = batch.rows[0]
@@ -89,8 +94,16 @@ def row_result(
     extended = {
         key: getattr(output.result, key) for key in TARGET_CLASSIFICATION_V33_FIELDS
     }
-    # Neither legacy output nor V33 may silently discard unvalidated values.
-    if any(value is not None for value in extended.values()):
+    if extended_reference is not None and not include_extended:
+        raise ValueError("extended reference requires extended output")
+    if extended_reference is not None:
+        validate_exact_scope_projection(
+            output.result,
+            extended_reference,
+            taxon=output.validated.taxon,
+            entity=output.validated.target_kind,
+        )
+    elif any(value is not None for value in extended.values()):
         raise ValueError("extended classification reference validation unavailable")
     if include_extended:
         projection.update(extended)
@@ -99,7 +112,11 @@ def row_result(
         projection,
         tuple(
             TargetClassificationArtifact(name, value)
-            for name, value in render_batch(batch).items()
+            for name, value in render_batch(
+                batch,
+                output_version="3.3.0" if extended_reference is not None else "3.1.0",
+                extended_reference=extended_reference,
+            ).items()
         ),
         tuple(
             dict.fromkeys(diagnostic.code for diagnostic in output.result.diagnostics)
