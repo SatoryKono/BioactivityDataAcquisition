@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "27d0131295ef44632ca2fdf6c9cd942bc9563d0f",
+  "source_ref": "6bf43d53d780f35a37c6b897be5bbc58d68ac4cf",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/openalex/_cursor_lookup.py": "Rematch #13611: import rename query_builder\u2192query_helpers; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/openalex/_query_pagination.py": "Rematch #13611: import rename query_builder\u2192query_helpers; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/openalex/client_helpers_adapter_mixin.py": "Rematch #13611: import rename query_builder\u2192query_helpers; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/openalex/health_probe.py": "Rematch #13611: import rename query_builder\u2192query_helpers; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/openalex/query_builder.py": "Rematch #13611: file removed by rename to openalex/query_helpers.py for naming policy; no acquisition retained at old path.",
+    "src/bioetl/infrastructure/adapters/openalex/query_helpers.py": "Rematch #13611: rename openalex/query_builder.py→query_helpers.py for naming policy; pure helpers, no acquisition.",
+    "src/bioetl/infrastructure/adapters/pubchem/_fetch_strategy_identifiers.py": "Rematch #13611: import rename to query_helpers/client_components; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/pubchem/_fetch_strategy_search.py": "Rematch #13611: import rename to query_helpers/client_components; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/pubchem/client_builders.py": "Rematch #13611: file removed by rename to pubchem/client_components.py for naming policy; no acquisition retained at old path.",
+    "src/bioetl/infrastructure/adapters/pubchem/client_components.py": "Rematch #13611: rename pubchem/client_builders.py→client_components.py for naming policy; existing client ownership unchanged.",
+    "src/bioetl/infrastructure/adapters/pubchem/client_model_mixin.py": "Rematch #13611: import rename to client_components; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/pubchem/query_builder.py": "Rematch #13611: file removed by rename to pubchem/query_helpers.py for naming policy; no acquisition retained at old path.",
+    "src/bioetl/infrastructure/adapters/pubchem/query_helpers.py": "Rematch #13611: rename pubchem/query_builder.py→query_helpers.py for naming policy; pure helpers, no acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
