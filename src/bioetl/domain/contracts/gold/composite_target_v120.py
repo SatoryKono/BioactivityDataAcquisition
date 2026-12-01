@@ -1,4 +1,3 @@
-# mypy: disable-error-code="misc,untyped-decorator"
 """Opt-in version 1.2 composite target Gold contract."""
 
 from __future__ import annotations
@@ -68,6 +67,7 @@ class CompositeTargetGoldSchemaV120(CompositeTargetGoldSchema):
         return schema
 
     @pa.dataframe_check
+    @classmethod
     def paired_reference_annotations(
         cls, frame: DataFrame[CompositeTargetGoldSchemaV120]
     ) -> Series[bool]:
