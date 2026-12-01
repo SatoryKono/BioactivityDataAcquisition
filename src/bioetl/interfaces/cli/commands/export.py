@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypedDict, Unpack, cast
 
 import click
 
@@ -46,6 +46,26 @@ def get_export_service() -> ExportService:
     )
 
     return cast("ExportService", _impl())
+
+
+class ExportCommandArgs(TypedDict):
+    """Click-validated arguments for the export command."""
+
+    table: str | None
+    list_tables: bool
+    preview: bool
+    output_format: str
+    layer: str
+    output: Path | None
+    limit: int | None
+    columns: str | None
+    table_version: int | None
+    manifest_generated_at: str | None
+    requester: str | None
+    role: str
+    filters_hash: str | None
+    expires_at: str | None
+    redaction_profile: str
 
 
 @typed_click_command("export")
@@ -127,23 +147,7 @@ def get_export_service() -> ExportService:
     show_default=True,
     help="Export redaction profile; 'none' requires a privileged role",
 )
-def export_command(
-    table: str | None,
-    list_tables: bool,
-    preview: bool,
-    output_format: str,
-    layer: str,
-    output: Path | None,
-    limit: int | None,
-    columns: str | None,
-    table_version: int | None,
-    manifest_generated_at: str | None,
-    requester: str | None,
-    role: str,
-    filters_hash: str | None,
-    expires_at: str | None,
-    redaction_profile: str,
-) -> None:
+def export_command(**args: Unpack[ExportCommandArgs]) -> None:
     """Export Delta Lake tables.
 
     `table` must use `provider.entity` format (for example `chembl.activity`).
@@ -151,27 +155,29 @@ def export_command(
     """
     service = get_export_service()
 
-    if list_tables:
-        _list_tables_or_exit(service, layer=layer)
+    if args["list_tables"]:
+        _list_tables_or_exit(service, layer=args["layer"])
         return
 
-    resolved_table = _require_table_argument(table)
+    resolved_table = _require_table_argument(args["table"])
 
-    if preview:
-        _run_preview(service=service, table=resolved_table, layer=layer)
+    if args["preview"]:
+        _run_preview(service=service, table=resolved_table, layer=args["layer"])
         return
 
     options = _build_export_options(
-        output_format=output_format,
-        output=output,
-        limit=limit,
-        columns=columns,
-        table_version=table_version,
-        manifest_generated_at=manifest_generated_at,
-        requester=requester,
-        role=role,
-        filters_hash=filters_hash,
-        expires_at=expires_at,
-        redaction_profile=redaction_profile,
+        output_format=args["output_format"],
+        output=args["output"],
+        limit=args["limit"],
+        columns=args["columns"],
+        table_version=args["table_version"],
+        manifest_generated_at=args["manifest_generated_at"],
+        requester=args["requester"],
+        role=args["role"],
+        filters_hash=args["filters_hash"],
+        expires_at=args["expires_at"],
+        redaction_profile=args["redaction_profile"],
     )
-    _run_export(service=service, table=resolved_table, layer=layer, options=options)
+    _run_export(
+        service=service, table=resolved_table, layer=args["layer"], options=options
+    )
