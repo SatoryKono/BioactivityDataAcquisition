@@ -103,6 +103,12 @@ class LocalTargetClassificationEvidenceStore:
             )
             if manifest_path.exists() and manifest_path.read_bytes() != payload:
                 raise ValueError("conflicting classification row retry")
+            # Fail closed on a foreign recovery marker before immutable row writes.
+            read_status(
+                run_root,
+                profile_sha256=self._profile_hash,
+                snapshot_manifest_sha256=self._snapshot_hash,
+            )
             publish_files(result, target, run_root, write=_write_same)
             _write_same(manifest_path, payload)
             return TargetClassificationArtifactReference(

@@ -704,3 +704,30 @@ def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
         assert len(list(root.rglob("row-manifest.json"))) == 1
     finally:
         reset_run_observations(token)
+
+
+def test_publish_rejects_foreign_recovery_marker_before_row_writes(
+    classification_boundary,
+):
+    """A foreign recovery marker must block immutable row publication."""
+    from bioetl.infrastructure.adapters.iuphar._evidence_status import (
+        write_incomplete_status,
+    )
+
+    _classifier, store, result, _business, root = classification_boundary
+    run_root = root / "run-a"
+    write_incomplete_status(
+        run_root=run_root,
+        run_id="run-a",
+        mode="shadow",
+        profile_sha256="a" * 64,
+        snapshot_manifest_sha256="b" * 64,
+        stage="publish",
+        reason="foreign profile marker",
+        expected_row_ids=(result.input_row_id,),
+        status="recovery_required",
+        versions={},
+    )
+    with pytest.raises(ValueError, match="belongs to another profile"):
+        store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    assert not any(run_root.rglob("row-manifest.json"))
