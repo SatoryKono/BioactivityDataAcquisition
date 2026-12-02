@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "e90b98313e50950497b981b99758fbb662cbf93d",
-  "source_ref": "baaca75e2268e26971cec297cd93ca347e5b4773",
+  "catalog_ref": "b288fd3d8576fc33d882633c684ebe3341df77aa",
+  "source_ref": "54a07b89ec076c63a0cb9cc7d41ef3fc1e697b04",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch after #13675: reuse detail_projection unclassified/project_rows; keep input_contract_for_policy + request_classification_identities; no new acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch after #13675: keep request_classification_identities helper; no external resource acquisition changes."
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch after #13687: keep input_contract_for_policy + request_classification_identities; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch after #13687: keep request_classification_identities helper; no external resource acquisition changes."
   },
   "expression_updates": {},
   "segment_updates": {},
