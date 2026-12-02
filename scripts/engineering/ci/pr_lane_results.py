@@ -1550,6 +1550,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_pr13649_final_boundary_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_issue13520_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
@@ -1820,7 +1824,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr12323-missing-modules-coverage.xml",
             "reports/coverage/pr13625-ex011-missing-modules.xml",
             "reports/coverage/pr13624-reviewed-candidate-modules.xml",
-            "reports/coverage/pr13649-final-boundary.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
         ),

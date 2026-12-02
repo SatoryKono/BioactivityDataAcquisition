@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6b330ba3d87c366c9c72f5126f443685ebabbf7d",
+  "source_ref": "48d83936f91b19010b749d6190762cc11fe6773e",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_loader.py": "EX-005 #13649: check the final, receipt and candidate artifact boundaries through the existing manifest verification helpers. Bind the pinned candidate snapshot and policy without claiming runtime qualification."
+  }
+}
