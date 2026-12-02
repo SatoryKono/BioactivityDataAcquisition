@@ -755,6 +755,7 @@ fields.
 | `CompositeActivityGoldSchema`    | `domain/contracts/gold/composite_bioassay.py`    |
 | `CompositeAssayGoldSchema`       | `domain/contracts/gold/composite_bioassay.py`    |
 | `CompositeTargetGoldSchema`      | `domain/contracts/gold/composite_bioassay.py`    |
+| `CompositeTargetGoldSchemaV120`  | `domain/contracts/gold/composite_target_v120.py` |
 | `CompositeMoleculeGoldSchema`    | `domain/contracts/gold/composite_molecule.py`    |
 | `CompositePublicationGoldSchema` | `domain/contracts/gold/composite_publication.py` |
 
@@ -1034,6 +1035,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
   paths, local status and rule ids, effective subclasses, conflict codes and
   evidence refs. Arrays and structs are canonical JSON strings. Default `enrich`
   remains 3.1.0. This file does not migrate existing tables.
+- `chembl_target_v3.3.json` — inactive version-qualified candidate.
 - `chembl_tissue_v1.0.json`
 - `composite_activity_v1.0.json`
 - `composite_assay_v1.0.json`
@@ -1041,6 +1043,7 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `composite_publication_v1.0.json`
 - `composite_target_v1.0.json`
 - `composite_target_v1.1.json`
+- `composite_target_v1.2.json` — inactive version-qualified candidate.
 - `crossref_publication_v1.0.json`
 - `openalex_publication_v1.0.json`
 - `pubchem_compound_v1.0.json`
@@ -1609,6 +1612,126 @@ JSON exports для Gold-схем хранятся в `docs/04-reference/contrac
 - `iuphar_class`
 - `iuphar_match_status`
 - `iuphar_target_id`
+- `l1_mapping_version`
+- `local_class`
+- `major_family`
+- `major_family_rule_version`
+- `multifunctional_origin`
+- `primary_top_level`
+- `protein_classifications`
+- `target_class_profile_sha256`
+- `target_id`
+- `target_protein_class_desc_L1`
+- `target_protein_class_desc_L2`
+- `target_protein_class_desc_L3`
+- `target_protein_class_desc_L4`
+- `target_protein_class_desc_L5`
+- `target_protein_class_id_L1`
+- `target_protein_class_id_L2`
+- `target_protein_class_id_L3`
+- `target_protein_class_id_L4`
+- `target_protein_class_id_L5`
+- `target_protein_class_name_L1`
+- `target_protein_class_name_L2`
+- `target_protein_class_name_L3`
+- `target_protein_class_name_L4`
+- `target_protein_class_name_L5`
+- `target_protein_class_type`
+- `target_type_reason_code`
+- `target_type_rule_version`
+- `taxonomy_id`
+- `top_level_count`
+- `uniprot_accession`
+
+### CompositeTargetGoldSchemaV12
+
+- `_dq_error`
+- `_dq_warn`
+- `_enrichment_status`
+- `_index`
+- `_lookup_method`
+- `_original_id`
+- `_source`
+- `_source_providers`
+- `canonical_top_levels`
+- `counted_top_levels`
+- `decision_status`
+- `description`
+- `effective_class`
+- `effective_source`
+- `entity_id`
+- `ignored_top_levels`
+- `iuphar_annotation_status`
+- `iuphar_class`
+- `iuphar_family_id`
+- `iuphar_family_name`
+- `iuphar_match_status`
+- `iuphar_target_id`
+- `iuphar_type_index`
+- `iuphar_type_name`
+- `l1_mapping_version`
+- `local_class`
+- `major_family`
+- `major_family_rule_version`
+- `multifunctional_origin`
+- `primary_top_level`
+- `protein_classifications`
+- `target_class_profile_sha256`
+- `target_id`
+- `target_protein_class_desc_L1`
+- `target_protein_class_desc_L2`
+- `target_protein_class_desc_L3`
+- `target_protein_class_desc_L4`
+- `target_protein_class_desc_L5`
+- `target_protein_class_id_L1`
+- `target_protein_class_id_L2`
+- `target_protein_class_id_L3`
+- `target_protein_class_id_L4`
+- `target_protein_class_id_L5`
+- `target_protein_class_name_L1`
+- `target_protein_class_name_L2`
+- `target_protein_class_name_L3`
+- `target_protein_class_name_L4`
+- `target_protein_class_name_L5`
+- `target_protein_class_type`
+- `target_type_reason_code`
+- `target_type_rule_version`
+- `taxonomy_id`
+- `top_level_count`
+- `uniprot_accession`
+
+### CompositeTargetGoldSchemaV120
+
+Версия 1.2.0 наследует все поля CompositeTargetGoldSchema и дополнительно
+требует обязательного присутствия nullable-полей `iuphar_family_name`,
+`iuphar_family_id`, `iuphar_type_name` и `iuphar_type_index`. Все поля
+классификации обязательны к присутствию; пары family и type проверяются
+совместно, независимо от статуса идентификации.
+
+- `_dq_error`
+- `_dq_warn`
+- `_enrichment_status`
+- `_index`
+- `_lookup_method`
+- `_original_id`
+- `_source`
+- `_source_providers`
+- `canonical_top_levels`
+- `counted_top_levels`
+- `decision_status`
+- `description`
+- `effective_class`
+- `effective_source`
+- `entity_id`
+- `ignored_top_levels`
+- `iuphar_annotation_status`
+- `iuphar_class`
+- `iuphar_family_id`
+- `iuphar_family_name`
+- `iuphar_match_status`
+- `iuphar_target_id`
+- `iuphar_type_index`
+- `iuphar_type_name`
 - `l1_mapping_version`
 - `local_class`
 - `major_family`

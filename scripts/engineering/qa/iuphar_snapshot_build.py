@@ -49,11 +49,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.supplemental_csv_dir,
                 args.admission_policy,
                 args.admission_policy_sha256,
-                args.normalization_sha256,
             )
         ):
             parser.error(
-                "extended candidate requires reviewed inputs, policy, sources and all SHA-256 pins"
+                "extended candidate requires reviewed inputs, policy, sources and their SHA-256 pins"
             )
         if args.matching_policy_version != MATCHING_POLICY_VERSION:
             parser.error(

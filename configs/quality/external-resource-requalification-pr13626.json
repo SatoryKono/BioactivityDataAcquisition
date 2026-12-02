@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e4ee647ee8c5d2668aa0f13bdb17f1af12cdb939",
+  "source_ref": "e4ee647ee8c5d2668aa0f13bdb17f1af12cdb939",
+  "source_reviews": {
+    "src/bioetl/application/services/export_lineage/export_execution.py": "Unversioned reads still delegate to the reader port; exact-version reads delegate to the same port and check returned version metadata.",
+    "src/bioetl/application/services/export_lineage/export_manifests.py": "Optional version is added to the existing sidecar payload; unchanged file ownership and writer lifecycle.",
+    "src/bioetl/application/services/export_lineage/export_models.py": "Version metadata and table typing are defined without acquiring external resources.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Replay reader rejects historical Delta reads before I/O; existing replay file and directory calls move by ten lines.",
+    "src/bioetl/domain/ports/delta_reader.py": "New versioned reader port method declares a contract; no concrete acquisition.",
+    "src/bioetl/infrastructure/export/xlsx_text_parts.py": "Text helper simplification; archive lifecycle is unchanged.",
+    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "Replay reader rejects historical Delta reads before I/O; existing captured input operations retain ownership.",
+    "src/bioetl/infrastructure/storage/delta_reader.py": "Historical read opens DeltaTable at an explicit non-negative version inside the existing loop-owned worker pattern; no transfer of table or executor ownership.",
+    "src/bioetl/interfaces/cli/commands/export.py": "CLI validation and version option forwarding; existing resource ownership remains unchanged.",
+    "src/bioetl/interfaces/cli/commands/export_support.py": "Normalizes version options and calls existing export support; no additional direct acquisition."
+  },
+  "additional_sites": {
+    "storage.delta-reader.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/delta_reader.py",
+          "scope": "DeltaReader.read_table_at_version._read",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(resolved_path), version=version)"
+        },
+        "shutdown": "The native table is scoped to the worker closure; scanner materialization finishes before a PyArrow table is returned. BioETL exposes no explicit DeltaTable close and does not claim immediate native reclamation."
+      }
+    ],
+    "asyncio.default-executor": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/delta_reader.py",
+          "scope": "DeltaReader.read_table_at_version",
+          "call": "asyncio.to_thread",
+          "expression": "asyncio.to_thread(_read)"
+        },
+        "shutdown": "Historical read submits work to the loop-owned default executor. This caller neither owns the pool nor stops the blocking operation on awaiter cancellation."
+      }
+    ]
+  }
+}

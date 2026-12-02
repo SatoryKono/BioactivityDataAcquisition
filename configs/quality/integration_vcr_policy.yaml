@@ -215,6 +215,7 @@ tracked_suite_inventory:
     - tests/integration/test_selected_snapshot_contracts.py
     - tests/integration/test_trust_telemetry_coverage.py
     - tests/integration/test_uniprot_idmapping_pipeline.py
+    - tests/integration/test_version_pinned_export.py
     - tests/integration/workflow/test_issue_12306_partial_repair.py
     - tests/integration/workflow/test_selected_snapshot_reconciliation.py
     - tests/integration/workflow/test_workflow_foreign_key_reconciliation.py
@@ -295,6 +296,7 @@ tracked_suite_inventory:
     - tests/integration/composite/test_composite_cross_validation.py
     - tests/integration/composite/test_molecule_pipeline.py
     - tests/integration/composite/test_target_classification_post_join.py
+    - tests/integration/composite/test_target_versioned_gold_bootstrap.py
     config_and_storage_surfaces:
     - tests/integration/application/core/test_cf_medallion_strict_wiring.py
     - tests/integration/config/test_activity_raw_compound_units.py

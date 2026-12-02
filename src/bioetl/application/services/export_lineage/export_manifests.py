@@ -322,6 +322,14 @@ def write_export_sidecar_manifests(
         redacted_columns=redacted_columns,
         strict=strict,
     )
+    metadata = getattr(table.schema, "metadata", None) or {}
+    version = metadata.get(b"bioetl.table_version")
+    sidecars.provenance_manifest["table_version"] = (
+        int(version) if isinstance(version, bytes) and version.isdigit() else None
+    )
+    sidecars.provenance_manifest["source_columns"] = [
+        field.name for field in table.schema
+    ]
     output_path_obj = (
         output_path if isinstance(output_path, Path) else Path(output_path)
     )
