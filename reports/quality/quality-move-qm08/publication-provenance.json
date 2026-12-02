@@ -3413,7 +3413,7 @@
       "verification_mode": "live_github",
       "trust_statement": "Verified GitHub merge metadata, reviewed source ancestry and identical final head and squash trees for PR #13625. Publication lineage only.",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13625",
-      "retrieved_at_utc": "2026-12-02T06:08:29Z",
+      "retrieved_at_utc": "2026-12-02T02:19:39Z",
       "github_pull_request": {
         "base": {
           "ref": "main",
