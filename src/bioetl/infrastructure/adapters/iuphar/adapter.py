@@ -14,6 +14,9 @@ from bioetl.infrastructure.config.target_classification_profile import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     target_classification_fields_for_version,
 )
+from iuphar_target_class.bioetl_input import (
+    input_contract_for_policy as _input_contract,
+)
 from iuphar_target_class.bioetl_input import plain_target_value as _plain
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
@@ -101,7 +104,7 @@ def _adapt_inputs(
             fields = _raw_fields(
                 row.business_data,
                 taxon,
-                matching_policy_version=profile.matching_policy_version,
+                input_contract_version=_input_contract(profile.matching_policy_version),
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results

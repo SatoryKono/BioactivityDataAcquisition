@@ -144,7 +144,6 @@ def project_target_fields(
     taxon: str | None,
     *,
     input_contract_version: InputContractVersion = KERNEL_V1,
-    matching_policy_version: str | None = None,
     source_record: str | None = None,
     source_hash: str | None = None,
 ) -> dict[str, str | None]:
@@ -163,8 +162,6 @@ def project_target_fields(
     Silver has no proven binding. Classifier-owned outputs are stripped from
     the extended business payload and never become identity anchors.
     """
-    if matching_policy_version is not None:
-        input_contract_version = input_contract_for_policy(matching_policy_version)
     clean: Mapping[str, object] = (
         strip_classifier_owned_fields(data)
         if input_contract_version == KERNEL_EXTENDED_V1
