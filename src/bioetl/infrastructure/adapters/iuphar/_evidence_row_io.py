@@ -21,16 +21,19 @@ _ROW_MANIFEST_NAME = "row-manifest.json"
 
 
 def sha256(payload: bytes) -> str:
+    """Return the lowercase SHA-256 digest of the artifact bytes."""
     return hashlib.sha256(payload).hexdigest()
 
 
 def require_sha256(value: object) -> str:
+    """Validate a digest before comparing it with an artifact hash."""
     if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
         raise ValueError("expected a lowercase SHA-256 digest")
     return value
 
 
 def object_document(payload: bytes) -> dict[str, object]:
+    """Decode a UTF-8 JSON object and reject duplicate keys."""
     def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
         for key, item in pairs:
@@ -46,6 +49,7 @@ def object_document(payload: bytes) -> dict[str, object]:
 
 
 def checked_bytes(path: Path, expected_sha256: str) -> bytes:
+    """Read an artifact and verify its contents against the expected digest."""
     payload = path.read_bytes()
     if sha256(payload) != require_sha256(expected_sha256):
         raise ValueError("IUPHAR artifact digest mismatch")
@@ -53,18 +57,21 @@ def checked_bytes(path: Path, expected_sha256: str) -> bytes:
 
 
 def segment(value: str) -> str:
+    """Validate a run or batch identifier for use as a single path segment."""
     if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", value) is None:
         raise ValueError("invalid classification run or batch path segment")
     return value
 
 
 def write_same(path: Path, payload: bytes) -> None:
+    """Publish immutable bytes or verify an identical earlier publication."""
     if not publish_bytes_if_absent(path, payload, trusted_base=path.parent):
         if path.read_bytes() != payload:
             raise ValueError("conflicting immutable classification artifact")
 
 
 def row_root(run_root: Path, result: TargetClassificationResult, batch_id: str) -> Path:
+    """Validate the output names and derive the row directory from its identity."""
     row_key = sha256(result.input_row_id.encode("utf-8"))
     path = run_root / "batches" / segment(batch_id) / "rows" / row_key
     if not path.resolve().is_relative_to(run_root):
@@ -82,6 +89,7 @@ def publish_files(
     *,
     write: Callable[[Path, bytes], None] = write_same,
 ) -> None:
+    """Write the row artifacts after checking each path against the run root."""
     for artifact in result.artifacts:
         path = row_root_path / artifact.name
         if not path.resolve().is_relative_to(run_root):
@@ -92,6 +100,7 @@ def publish_files(
 def row_manifest(
     path: Path, run_root: Path, run_id: str, profile_hash: str
 ) -> tuple[str, dict[str, str]]:
+    """Validate the run, profile and output digests recorded for one row."""
     if not path.resolve().is_relative_to(run_root):
         raise ValueError("classification manifest path escapes run root")
     manifest = object_document(path.read_bytes())
@@ -111,6 +120,7 @@ def row_manifest(
 def verified_artifacts(
     path: Path, run_root: Path, hashes: dict[str, str]
 ) -> dict[str, str]:
+    """Verify the row files and return their run-relative paths and digests."""
     artifacts: dict[str, str] = {}
     for name, digest in hashes.items():
         target = path.parent / name
