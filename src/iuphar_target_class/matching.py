@@ -626,7 +626,10 @@ def _extended_text_or_absence(
         return _result("not_found", None, (), (), ())
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    if query.synonyms and query.ec_state != "absent":
+    # Synonym fallback (including name-as-synonym) needs confirmed EC absence.
+    if query.ec_state != "absent" and query.synonyms:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    if query.ec_state == "unknown" and query.name:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
 
@@ -711,6 +714,7 @@ def _extended_references_exclude_matches(query: MatchQuery) -> bool:
 
 def _accumulate_strong_origin_ids(
     groups: dict[str, set[str]],
+    origin_methods: dict[str, set[str]],
     query: MatchQuery,
     method: str,
     value: str,
@@ -718,19 +722,32 @@ def _accumulate_strong_origin_ids(
 ) -> None:
     if not ids:
         return
-    groups.setdefault(_origin_for(query, method, value), set()).update(ids)
+    for origin in _origins_for(query, method, value):
+        groups.setdefault(origin, set()).update(ids)
+        origin_methods.setdefault(origin, set()).add(method)
 
 
 def _strong_method_origin_groups(
     query: MatchQuery,
     candidates: tuple[Candidate, ...],
-) -> dict[str, set[str]]:
+) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
     """OR same-origin strong method hits before AND across origins."""
     groups: dict[str, set[str]] = {}
+    origin_methods: dict[str, set[str]] = {}
     for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE):
         for value, ids in _strong_value_hits(query, candidates, method):
-            _accumulate_strong_origin_ids(groups, query, method, value, ids)
-    return groups
+            _accumulate_strong_origin_ids(
+                groups, origin_methods, query, method, value, ids
+            )
+    return groups, origin_methods
+
+
+def _origin_conflict_methods(
+    origin_methods: dict[str, set[str]], origins: set[str]
+) -> tuple[str, ...]:
+    """Keep channel methods (METHOD_ORDER), never origin-group keys."""
+    found = {method for origin in origins for method in origin_methods.get(origin, ())}
+    return tuple(method for method in METHOD_ORDER if method in found)
 
 
 def _extended_strong_decision(
@@ -740,25 +757,32 @@ def _extended_strong_decision(
     methods: tuple[str, ...],
 ) -> MatchResult | None:
     """Resolve strong identifier channels before considering text matches."""
-    groups = _strong_method_origin_groups(query, candidates)
+    groups, origin_methods = _strong_method_origin_groups(query, candidates)
     unfiltered = {origin: set(ids) for origin, ids in groups.items()}
     # Each primary UniProt accession is its own exact channel unless origins say OR.
     targets = _species_targets(query, catalog)
     for accession in query.uniprot_ids:
-        origin = _origin_for(query, UNIPROT, accession)
-        unfiltered.setdefault(origin, set()).update(
-            t.target_id for t in catalog if accession in t.uniprot_ids
-        )
-        groups.setdefault(origin, set()).update(
-            target.target_id for target in targets if accession in target.uniprot_ids
-        )
+        for origin in _origins_for(query, UNIPROT, accession):
+            origin_methods.setdefault(origin, set()).add(UNIPROT)
+            unfiltered.setdefault(origin, set()).update(
+                t.target_id for t in catalog if accession in t.uniprot_ids
+            )
+            groups.setdefault(origin, set()).update(
+                target.target_id
+                for target in targets
+                if accession in target.uniprot_ids
+            )
     groups = {origin: ids for origin, ids in groups.items() if ids}
     unfiltered = {origin: ids for origin, ids in unfiltered.items() if ids}
-    conflict = _identity_conflict(
-        [(origin, _ids(ids)) for origin, ids in unfiltered.items()]
-    )
-    if conflict is not None:
-        return conflict
+    if len(unfiltered) >= 2 and not set.intersection(*unfiltered.values()):
+        conflict_ids = _ids(tid for ids in unfiltered.values() for tid in ids)
+        return _result(
+            "identity_conflict",
+            None,
+            conflict_ids,
+            _origin_conflict_methods(origin_methods, set(unfiltered)),
+            ("identity_conflict",),
+        )
     if groups:
         shared = set.intersection(*groups.values())
         if not shared:
@@ -766,7 +790,7 @@ def _extended_strong_decision(
                 "identity_conflict",
                 None,
                 _ids(tid for ids in groups.values() for tid in ids),
-                methods,
+                _origin_conflict_methods(origin_methods, set(groups)) or methods,
                 ("identity_conflict",),
             )
         if len(shared) == 1:
@@ -813,17 +837,26 @@ def _evidence_value_key(method: str, value: str) -> str:
     return value
 
 
-def _origin_for(query: MatchQuery, method: str, value: str) -> str:
+def _origins_for(query: MatchQuery, method: str, value: str) -> tuple[str, ...]:
+    """All origin groups recorded for ``(method, value)``; never keep only the first."""
     key = _evidence_value_key(method, value)
+    found: list[str] = []
+    seen: set[str] = set()
     for recorded_method, recorded_value, origin in query.evidence_origins:
         if recorded_method != method:
             continue
-        if _evidence_value_key(recorded_method, recorded_value) == key:
-            return origin
+        if _evidence_value_key(recorded_method, recorded_value) != key:
+            continue
+        if origin in seen:
+            continue
+        seen.add(origin)
+        found.append(origin)
+    if found:
+        return tuple(found)
     # UniProt accessions stay independent unless an explicit origin was recorded.
     if method == UNIPROT:
-        return f"{UNIPROT}:{key}"
-    return method
+        return (f"{UNIPROT}:{key}",)
+    return (method,)
 
 
 def _strong_value_hits(
@@ -909,10 +942,10 @@ def _strong_evidence_origins(
             continue
         values = _query_values(query, method)
         if not values:
-            origins.add(_origin_for(query, method, method))
+            origins.update(_origins_for(query, method, method))
             continue
         for value in values:
-            origins.add(_origin_for(query, method, value))
+            origins.update(_origins_for(query, method, value))
     return frozenset(origins)
 
 
@@ -921,16 +954,25 @@ def _independent_text_conflict_codes(
 ) -> tuple[str, ...]:
     """Surface conflicts on origin groups, not on alternative values of one origin."""
     groups: dict[str, tuple[set[str], set[str]]] = {}
+    # Same-origin strong IDs OR with text; do not flag dependent text as conflict.
+    for method in _STRONG_METHODS:
+        for value, ids in _strong_value_hits(query, candidates, method):
+            for origin in _origins_for(query, method, value):
+                methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+                groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
     for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
         for value, ids in _text_value_hits(query, candidates, method):
-            origin = _origin_for(query, method, value)
-            methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
-            groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
+            for origin in _origins_for(query, method, value):
+                methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+                groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
     codes: list[str] = []
     for methods_in_group, ids in groups.values():
         if target in ids:
             continue
-        if methods_in_group & _SYMBOL_TEXT_METHODS:
+        text_methods = methods_in_group & (_SYMBOL_TEXT_METHODS | _WEAK_TEXT_METHODS)
+        if not text_methods:
+            continue
+        if text_methods & _SYMBOL_TEXT_METHODS:
             if "symbol_conflict" not in codes:
                 codes.append("symbol_conflict")
         elif "text_conflict" not in codes:
@@ -1063,10 +1105,10 @@ def _text_evidence_groups(
     groups: dict[str, set[str]] = {}
     for method in _text_methods(query, candidates, pool=pool):
         for value, ids in _text_value_hits(query, candidates, method):
-            origin = _origin_for(query, method, value)
-            if origin in exclude_origins:
-                continue
-            groups.setdefault(origin, set()).update(ids)
+            for origin in _origins_for(query, method, value):
+                if origin in exclude_origins:
+                    continue
+                groups.setdefault(origin, set()).update(ids)
     return list(groups.items())
 
 

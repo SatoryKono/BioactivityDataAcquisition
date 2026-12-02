@@ -1277,3 +1277,105 @@ def test_scoped_text_limit_blocks_strong_multi_set_narrowing():
     result = resolve_match(query, catalog, snapshot_complete=True)
     assert result.match_status == "source_unavailable"
     assert result.matched_target_id is None
+
+
+def test_unknown_ec_keeps_name_as_synonym_source_unavailable():
+    """Codex P2: name-as-synonym cannot be ruled out when EC is unknown."""
+    catalog = (_target("1", synonyms=("alias",)),)
+    query = _query(
+        name="alias",
+        synonyms=(),
+        ranked_text=True,
+        ec_state="unknown",
+        reference_results=(_ref("exact_name", "alias", status="no_hit"),),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "source_unavailable"
+    matched = resolve_match(
+        replace(
+            query,
+            ec_state="absent",
+            reference_results=(
+                _ref("exact_name", "alias", status="no_hit"),
+                _ref("exact_synonym", "alias", candidates=("1",)),
+            ),
+        ),
+        catalog,
+        snapshot_complete=True,
+    )
+    assert matched.match_status == "matched"
+    assert matched.matched_target_id == "1"
+
+
+def test_repeated_value_keeps_all_independent_origins():
+    """Codex P2: same gene_name in origins a and b must not drop b."""
+    catalog = (
+        replace(_target("1"), gene_names=("alpha",)),
+        replace(
+            _target("2"),
+            approved_hgnc_symbols=("H",),
+            full_names=("shared",),
+        ),
+    )
+    query = _query(
+        gene_names=("alpha",),
+        approved_hgnc_symbols=("H",),
+        name="shared",
+        ranked_text=True,
+        evidence_origins=(
+            ("gene_name", "alpha", "a"),
+            ("gene_name", "alpha", "b"),
+            ("hgnc_name", "H", "a"),
+        ),
+        reference_results=(
+            _ref("gene_name", "alpha", candidates=("1",)),
+            _ref("hgnc_name", "H", candidates=("2",)),
+            _ref("exact_name", "shared", candidates=("2",)),
+            _ref("exact_synonym", "shared", status="no_hit"),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_same_origin_strong_and_text_is_not_symbol_conflict():
+    """Codex P2: HGNC_NAME disagreeing with same-origin ensembl is not independent."""
+    catalog = (
+        replace(_target("1"), ensembl_gene_ids=("ENSG00000000001",)),
+        replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG00000000001",),
+        approved_hgnc_symbols=("OTHER",),
+        evidence_origins=(
+            ("ensembl_gene", "ENSG00000000001", "src"),
+            ("hgnc_name", "OTHER", "src"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG00000000001", candidates=("1",)),
+            _ref("hgnc_name", "OTHER", candidates=("2",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert not any(item.code == "symbol_conflict" for item in result.diagnostics)
+
+
+def test_species_identity_conflict_preserves_uniprot_method():
+    """Codex P2: identity_conflict must keep uniprot_xref in match_method."""
+    catalog = (
+        _target("1", uniprot_ids=("P11111",)),
+        _target("2", species="10090", uniprot_ids=("P22222",)),
+    )
+    result = resolve_match(
+        _query(target_id="1", uniprot_ids=("P22222",)),
+        catalog,
+        snapshot_complete=True,
+    )
+    assert result.match_status == "identity_conflict"
+    assert set(result.candidate_target_ids) == {"1", "2"}
+    assert "explicit_target_id" in result.match_method
+    assert "uniprot_xref" in result.match_method

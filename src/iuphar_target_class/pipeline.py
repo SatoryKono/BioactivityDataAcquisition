@@ -981,19 +981,19 @@ def _scoped_origin_value(method: str, raw_token: str) -> str:
 
 
 def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
-    """Map each scoped value to its origin; never collapse a namespace to one origin."""
+    """Map each scoped value to every origin; keep repeated values across groups."""
     triples: list[tuple[str, str, str]] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     for item in row.scoped_identifiers:
         method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
         if method is None:
             continue
         value = _scoped_origin_value(method, item.raw_token)
-        key = (method, value)
+        key = (method, value, item.origin_group)
         if key in seen:
             continue
         seen.add(key)
-        triples.append((method, value, item.origin_group))
+        triples.append(key)
     return tuple(sorted(triples))
 
 
