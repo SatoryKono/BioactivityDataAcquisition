@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8a26501b63fc6f351813ef808245be7df2c2747f",
+  "source_ref": "f5cfa722947c1cf6a58f98e627de7006de556d36",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "Moves candidate output safety checks and existing Delta and config input facts from target_candidates without adding an independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "Extends V33 candidate schema and row checks and moves input facts to target_candidate_output; existing candidate Delta I/O is unchanged.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Rejects incomplete or unsupported composite promotion paths; no new resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "Adds allowed contract transition pairs; no resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "Validates V33 physical projections; no resource acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "Moves candidate hash policy config reading from target_migration_validation; no new independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_v33_validation.py": "Validates V33 rows and closed history without acquiring resources.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Extracts source policy and historical row validation, retaining existing candidate config and Delta reads."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.delta",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "line": 189},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_candidate_output.py", "scope": "_input_facts", "call": "DeltaTable", "expression": "DeltaTable(str(paths[name]))"}
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.directory-enumeration",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "line": 229},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_candidate_output.py", "scope": "_safe_output", "call": "path.iterdir", "expression": "path.iterdir()"}
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.directory-enumeration",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "line": 329},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "scope": "_check_candidate_destinations", "call": "checked[name].iterdir", "expression": "checked[name].iterdir()"}
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_validation.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {"file": "src/bioetl/infrastructure/storage/target_migration_validation.py", "line": 213},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_migration_profile_validation.py", "scope": "_frozen_v31_hash_fields", "call": "paths['config'].read_text", "expression": "paths['config'].read_text(encoding='utf-8')"}
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "line": 300},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "scope": "_candidate_layer_schema", "call": "shutil.copytree", "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)", "reason": "Local copy of an existing Delta table for the refresh candidate; no independent external resource owner."}
+    },
+    {
+      "from": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "line": 298},
+      "to": {"file": "src/bioetl/infrastructure/storage/target_candidates.py", "scope": "_candidate_layer_schema", "call": "destination.iterdir", "expression": "destination.iterdir()", "reason": "Local freshness check for the refresh candidate directory; no independent external resource owner."}
+    }
+  ],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
