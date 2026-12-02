@@ -614,17 +614,26 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
-    optional_result = _constrain_optional_groups(query, groups, shared, methods)
+    stable = _has_stable_required_group(query, required, shared)
+    text_error = _check_required_group_text(
+        query, catalog, candidates, methods, shared, stable
+    )
+    if text_error is not None:
+        return text_error
+    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
     if optional_result is not None:
         return optional_result
     ids = _ids(shared)
     if len(ids) == 1:
-        optional = _check_optional_groups(query, ids[0], methods)
+        optional = _check_optional_groups(query, ids[0], methods, stable)
         if optional is not None:
             return optional
         codes = _independent_symbol_conflict_codes(
             tuple(
-                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+                c
+                for c in candidates
+                if c.match_method not in _GROUP_METHODS.values()
+                or (stable and c.match_method == HGNC_NAME)
             ),
             ids[0],
         )
@@ -634,11 +643,64 @@ def _decide_required_groups(
     return _result("not_found", None, (), methods, ())
 
 
+def _has_stable_required_group(
+    query: MatchQuery, required: list[IdentityChannel], shared: set[str]
+) -> bool:
+    return any(
+        c.channel in {"ensembl_gene", "entrez_gene"}
+        and len(shared) == 1
+        and {
+            target
+            for method, value, result in query.reference_results
+            if method == _GROUP_METHODS[c.channel] and value in c.values
+            for target in result.candidates
+        }
+        == shared
+        for c in required
+    )
+
+
+def _check_required_group_text(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+    stable: bool,
+) -> MatchResult | None:
+    if (
+        stable
+        or query.target_id
+        or query.uniprot_ids
+        or query.hgnc_ids
+        or query.gene_id
+    ):
+        return None
+    if query.use_synonyms and query.synonyms and query.ec_state == "unknown":
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    if not _extended_references_available(
+        query, catalog, _extended_text_supplied(query)
+    ):
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for method in (EXACT_NAME, EXACT_SYNONYM):
+        text_ids = set(_ids_of(candidates, method))
+        if shared and text_ids and shared.isdisjoint(text_ids):
+            return _result(
+                "ambiguous",
+                None,
+                _ids(shared | text_ids),
+                methods,
+                ("ambiguous_match",),
+            )
+    return None
+
+
 def _constrain_optional_groups(
     query: MatchQuery,
     groups: dict[str, set[str]],
     shared: set[str],
     methods: tuple[str, ...],
+    stable: bool,
 ) -> MatchResult | None:
     optional = [
         c
@@ -650,6 +712,10 @@ def _constrain_optional_groups(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     for origin, group in optional_groups.items():
         if origin in groups:
+            continue
+        if stable and all(
+            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+        ):
             continue
         if shared and group:
             if shared.isdisjoint(group):
@@ -810,7 +876,7 @@ def _required_group_candidates(
 
 
 def _check_optional_groups(
-    query: MatchQuery, target: str, methods: tuple[str, ...]
+    query: MatchQuery, target: str, methods: tuple[str, ...], stable: bool
 ) -> MatchResult | None:
     optional = [
         c
@@ -820,7 +886,11 @@ def _check_optional_groups(
     groups = _required_group_candidates(query, optional)
     if groups is None:
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
-    for group in groups.values():
+    for origin, group in groups.items():
+        if stable and all(
+            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+        ):
+            continue
         if group and target not in group:
             return _result(
                 "ambiguous", None, _ids({target, *group}), methods, ("ambiguous_match",)

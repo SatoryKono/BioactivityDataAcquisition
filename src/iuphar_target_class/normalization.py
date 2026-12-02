@@ -192,6 +192,17 @@ def _copy_input_row(row: RawTargetRow) -> RawTargetRow:
     return cast(RawTargetRow, copied)
 
 
+def _serialized_gene_name_matches(
+    direct: str, channels: tuple[IdentityChannel, ...], values: set[str]
+) -> bool:
+    normalized = normalize_text(direct)
+    return normalized in values or any(
+        normalized == "|".join(channel.values)
+        for channel in channels
+        if channel.channel == "gene_name" and channel.status == "present"
+    )
+
+
 def _direct_channel_errors(
     normalized: dict[str, str | None], raw_channels: str
 ) -> list[str]:
@@ -209,13 +220,8 @@ def _direct_channel_errors(
             if channel.channel == name and channel.status == "present"
             for value in channel.values
         }
-        if name == "gene_name" and (
-            normalize_text(direct) in channel_values
-            or any(
-                normalize_text(direct) == "|".join(channel.values)
-                for channel in channels
-                if channel.channel == name and channel.status == "present"
-            )
+        if name == "gene_name" and _serialized_gene_name_matches(
+            direct, channels, channel_values
         ):
             continue
         if name == "HGNC_NAME":

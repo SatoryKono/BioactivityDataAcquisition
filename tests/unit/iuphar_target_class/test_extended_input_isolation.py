@@ -751,3 +751,154 @@ def test_qualified_classifier_outputs_are_not_business_evidence() -> None:
     business = json.loads(projected["source_business_data"])
     assert business == {"target_id": "CHEMBL1", "pref_name": "Independent name"}
     assert projected["target_id"] is None
+
+
+@pytest.mark.parametrize("kind", ["name", "synonym", "hgnc"])
+@pytest.mark.parametrize("complete", [True, False])
+def test_required_group_independent_evidence(kind: str, complete: bool) -> None:
+    from iuphar_target_class import pipeline
+    from iuphar_target_class.matching import MatchQuery, resolve_match
+
+    source = Provenance("fixture", "row", "hash", "accepted")
+    stable = kind == "hgnc"
+    base_scope = (
+        Scope("ensembl", "gene_id", "9606", "target")
+        if stable
+        else Scope("gene", "gene_name", "9606", "target")
+    )
+    other_scope = (
+        Scope("hgnc", "name", "9606", "target")
+        if stable
+        else Scope(
+            "text", "full_name" if kind == "name" else "synonym", "9606", "target"
+        )
+    )
+    base_value = "ENSG00000141510" if stable else "alpha"
+    other_value = "OTHER" if stable else "other"
+    channel_name = "ensembl_gene" if stable else "gene_name"
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            ensembl_gene_ids=(base_value,) if stable else (),
+            gene_names=() if stable else (base_value,),
+        ),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            ("other",) if kind == "name" else (),
+            ("other",) if kind == "synonym" else (),
+            full_names=("other",) if kind == "name" else (),
+            hgnc_names=(other_value,) if stable else (),
+        ),
+    )
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", base_scope, base_value, source),
+            IdentityEdge("2", other_scope, other_value, source),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(base_scope, True, source), Coverage(other_scope, complete, source)),
+        (),
+        Limits(10, 10),
+    )
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=reference)
+    channels = [
+        replace(
+            declared_channel_projection(
+                channel=channel_name,
+                raw_field_value=base_value,
+                source_field=channel_name,
+                source_record="1",
+                source_hash="hash",
+                taxon="9606",
+            ),
+            multiplicity_role="required_group",
+            origin_group="base",
+        )
+    ]
+    if stable:
+        channels.append(
+            replace(
+                declared_channel_projection(
+                    channel="HGNC_NAME",
+                    raw_field_value=other_value,
+                    source_field="hgnc_name",
+                    source_record="1",
+                    source_hash="hash",
+                    taxon="9606",
+                ),
+                origin_group="other",
+            )
+        )
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "other" if kind == "name" else None,
+        ("other",) if kind == "synonym" else (),
+        extended_policy=True,
+        ec_state="absent" if kind == "synonym" else "present",
+        ensembl_gene_ids=(base_value,) if stable else (),
+        gene_names=() if stable else (base_value,),
+        hgnc_names=(other_value,) if stable else (),
+        identity_channels=tuple(channels),
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    if not complete:
+        assert result.match_status == "source_unavailable"
+        assert result.matched_target_id is None
+    elif stable:
+        assert result.match_status == "matched"
+        assert result.matched_target_id == "1"
+        assert any(d.code == "symbol_conflict" for d in result.diagnostics)
+        row = (
+            classify_batch(
+                (
+                    RawTargetRow(
+                        "row",
+                        {
+                            "organism": "9606",
+                            "identity_channels": channels_to_json(channels),
+                        },
+                        "protein",
+                    ),
+                ),
+                snapshot=snapshot,
+                provenance=PROVENANCE,
+                run_id="fixture",
+            )
+            .rows[0]
+            .result
+        )
+        assert row.match_status == "matched"
+        assert "symbol_conflict" in row.conflict_codes
+        assert row.decision_status == "requires_review"
+    else:
+        assert result.match_status == "ambiguous"
+        assert result.matched_target_id is None
