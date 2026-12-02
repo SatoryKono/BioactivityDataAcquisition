@@ -272,13 +272,20 @@ def test_grafana_uses_remote_renderer_sidecar() -> None:
     renderer = monitoring["services"]["renderer"]
 
     assert (
-        "GF_RENDERING_SERVER_URL=http://renderer:8081/render" in grafana["environment"]
+        "GF_RENDERING_SERVER_URL=${GF_RENDERING_SERVER_URL:-http://renderer:8081/render}"
+        in grafana["environment"]
     )
-    assert "GF_RENDERING_CALLBACK_URL=http://grafana:3000/" in grafana["environment"]
+    assert (
+        "GF_RENDERING_CALLBACK_URL=${GF_RENDERING_CALLBACK_URL:-http://grafana:3000/}"
+        in grafana["environment"]
+    )
     assert (
         "GF_RENDERING_RENDERER_TOKEN=${GF_RENDERING_RENDERER_TOKEN:?GF_RENDERING_RENDERER_TOKEN is required}"
         in grafana["environment"]
     )
+    assert "127.0.0.1:3000:3000" in grafana["ports"]
+    assert renderer.get("extra_hosts") == ["host.docker.internal:host-gateway"]
+    assert "ports" not in renderer
     assert grafana["entrypoint"] == [
         "/bin/sh",
         "/usr/local/bin/bioetl-bootstrap-grafana.sh",
@@ -299,6 +306,70 @@ def test_grafana_uses_remote_renderer_sidecar() -> None:
         "healthcheck",
     ]
     assert renderer["healthcheck"]["start_period"] == "45s"
+
+
+def test_render_hairpin_overlay_keeps_base_localhost_defaults() -> None:
+    """Broken-bridge hosts use an optional overlay; base compose stays loopback-only."""
+    overlay_text = Path("docker-compose.monitoring.render-hairpin.yml").read_text(
+        encoding="utf-8"
+    )
+    # Compose merge uniqueness for ports is {ip,target,published,protocol}.
+    # Without !override, 0.0.0.0:3000 appends beside 127.0.0.1:3000 and conflicts.
+    assert overlay_text.count("    ports: !override\n") == 2
+    # Strip the Compose-only tag so SafeLoader can parse structural asserts.
+    overlay = yaml.safe_load(
+        overlay_text.replace("    ports: !override\n", "    ports:\n")
+    )
+    grafana = overlay["services"]["grafana"]
+    renderer = overlay["services"]["renderer"]
+    assert grafana["ports"] == ["0.0.0.0:3000:3000"]
+    assert renderer["ports"] == ["0.0.0.0:8081:8081"]
+    assert (
+        "GF_RENDERING_SERVER_URL=http://host.docker.internal:8081/render"
+        in grafana["environment"]
+    )
+    assert (
+        "GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/"
+        in grafana["environment"]
+    )
+    base = _load_monitoring_compose()
+    assert "127.0.0.1:3000:3000" in base["services"]["grafana"]["ports"]
+    assert "ports" not in base["services"]["renderer"]
+
+    if shutil.which("docker") is None:
+        pytest.skip("docker CLI required to assert Compose merge of hairpin ports")
+    env = {
+        **os.environ,
+        "GF_SECURITY_ADMIN_PASSWORD": "test-password",
+        "GF_RENDERING_RENDERER_TOKEN": "test-token",
+    }
+    merged = subprocess.run(
+        [
+            "docker",
+            "compose",
+            "-f",
+            "docker-compose.monitoring.yml",
+            "-f",
+            "docker-compose.monitoring.render-hairpin.yml",
+            "config",
+            "--format",
+            "json",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    config = json.loads(merged.stdout)
+    grafana_ports = config["services"]["grafana"]["ports"]
+    assert len(grafana_ports) == 1
+    assert grafana_ports[0]["host_ip"] in {"0.0.0.0", ""}
+    assert int(grafana_ports[0]["published"]) == 3000
+    assert int(grafana_ports[0]["target"]) == 3000
+    renderer_ports = config["services"]["renderer"]["ports"]
+    assert len(renderer_ports) == 1
+    assert renderer_ports[0]["host_ip"] in {"0.0.0.0", ""}
+    assert int(renderer_ports[0]["published"]) == 8081
 
 
 def test_grafana_does_not_hard_depend_on_renderer_health() -> None:
