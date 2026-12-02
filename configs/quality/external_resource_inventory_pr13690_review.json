@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6897abb2d2596c92e7681daac4079d29780a273b",
+  "source_ref": "7ffe661e6dbe6700bfb29b2937ee390a755f2b9d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/merger_post_join_persist.py": "Отклоняет пустой классифицированный merge; берет парную блокировку и передает seal в запись. Блокировка теперь берется и для неклассифицированных merge.",
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Извлечены collect и sealed_columns: решения восстанавливаются по target_id, включая явные null; алгоритм перенесен из stage.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "Seal выполняется до write, commit после успешного write; при ошибке write seal сохраняется для последующей проверки, вместо abandon.",
+    "src/bioetl/application/composite/merger_io_mixin.py": "Опциональный seal_identity передается в оба слоя, только когда он присутствует.",
+    "src/bioetl/application/composite/merger_output_mixin.py": "Формирует layer-specific MergedTransactionMetadata с идентичностью seal и именем таблицы; silver передает ее только для непустых records.",
+    "src/bioetl/application/composite/merger_post_join.py": "Протокол _write_outputs дополнен опциональным seal_identity.",
+    "src/bioetl/application/ports/storage.py": "Протоколы Silver и Gold получили опциональную transaction_metadata; ресурсы принадлежат реализациям storage, не протоколам.",
+    "src/bioetl/application/services/target_runtime/classification.py": "Добавлены per-run attempt, prepare, seal, commit и verified recovery; факт успешного физического восстановления отдельно не проверен.",
+    "src/bioetl/application/services/target_runtime/classification_binding.py": "Сравнение binding и нормализация table_contract перенесены из classification.py.",
+    "src/bioetl/application/services/target_runtime/classification_repair.py": "Из classification.py перенесены hydration, сбор expected rows и повторная публикация failed/detached rows; самостоятельная безопасность recovery не установлена.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Сессия классификации получает фабрику occurrence ID для attempt; остальные изменения storage вне делегированного scope.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Разрешает computational 3.3.0 и проверяет совместимость адаптера; composite_target получает существующий binding или снимок конфигурации и profile pins.",
+    "src/bioetl/composition/bootstrap/runtime/_composite_control_plane_payloads.py": "Добавляет target dependency в launch snapshot только для composite_target и только при наличии контекстного binding.",
+    "src/bioetl/composition/bootstrap/runtime/_composite_plan_runtime_support.py": "Runner для target оборачивает run привязкой contextvar с reset в finally; перенесены фабрика runners и проверка run ID.",
+    "src/bioetl/composition/bootstrap/runtime/_composite_plan_support.py": "Сохраняет target binding в bootstrap plan и связывает его при построении фабрик и support services с reset в finally.",
+    "src/bioetl/composition/bootstrap/runtime/_runner_assembly_support.py": "Выбирает TargetBoundCompositeRunner для composite_target с binding; helper явного run ID перемещен в runtime support.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Replay composite_target требует проверенные target-dependency.json и target config, сравнивает конфигурации с поправкой на перенесенный snapshot_manifest и связывает historical binding.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_capture.py": "Capture использует контекстный binding вместо повторной загрузки актуальной конфигурации и публикует target-dependency.json вместе с target config.",
+    "src/bioetl/composition/runtime_builders/_run_manifest_creation_support.py": "build_manifest_source_refs перемещен сюда без изменения видимого условия chembl_target: к обычным source refs добавляются target_classification_source_refs; preflight refs имеют приоритет.",
+    "src/bioetl/composition/runtime_builders/_run_manifest_creation_support_helpers.py": "Из него вынесен build_manifest_source_refs; сюда перенесены defer_empty_cached_bronze_snapshot_require и launch_context_value без видимого изменения логики.",
+    "src/bioetl/composition/runtime_builders/control_plane.py": "Импорт build_manifest_source_refs перенаправлен в новый модуль владельца.",
+    "src/bioetl/domain/ports/target_classification.py": "Evidence port расширен операциями attempt, seal и физически проверяемого recovery; ресурсы принадлежат реализации evidence store, не протоколу.",
+    "src/bioetl/domain/types/merged_transaction.py": "Определены targets, identity и metadata; targets проверяет канонические локальные пути, разные физические пути и непустые имена.",
+    "src/bioetl/infrastructure/adapters/iuphar/_artifact_fields.py": "Из _manifest вынесены проверки header, text и require_sha256; работа с Mapping и регулярным выражением без приобретения внешнего ресурса.",
+    "src/bioetl/infrastructure/adapters/iuphar/_manifest.py": "header, text и require_sha256 переэкспортируются из _artifact_fields вместо локальных определений.",
+    "src/bioetl/infrastructure/adapters/iuphar/_official_target_projection.py": "sha256 импортируется из iuphar_target_class.stage0.io вместо локального _manifest; эквивалентность внешней реализации не проверена.",
+    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_family_names.py": "Сверяет family ID и имя с конкретной строкой pinned family CSV и проверяет формат номера строки.",
+    "src/bioetl/infrastructure/adapters/iuphar/_snapshot_review_validation.py": "sha256 и require_sha256 импортируются из новых источников; эквивалентность внешнего sha256 не проверена.",
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Изменены только комментарии к уже вызывавшейся validate_adapter_compatibility.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py": "Добавлен exact-scope reference bundle с проверкой snapshot, хешей источников, строк review и покрытия family-name словарем; coverage и ledger в reviewed inputs явно запрещены.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Extended acceptance требует extended_reference; extended versions допускаются только при table contract 3.3.0 и наличии reference. Полная проверка admission вне данного обзора.",
+    "src/bioetl/composition/factories/storage/merged_mixin.py": "Resolves merged targets and owns an executor worker holding advisory locks; finally signals release, shields acquired worker or consumes late completion after cancellation; forwards transaction metadata.",
+    "src/bioetl/domain/ports/storage/merged_port.py": "Declares merged targets, pair-lock context and transaction metadata on writes; protocol only, acquisition delegated to implementation.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py": "Lists run attempts, verifies pins, writes immutable intents and seals; read_bytes closes internal handles and sorted consumes directory iterators; writes delegate to evidence store.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py": "Moved row publication and scans from evidence_store; checks finalized state, delegates writes and verifies finalization intents; read_bytes and glob remain synchronous owned evidence operations.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py": "Reads seals, intents and outcomes, verifies physical commits before recovery and finalization; read_bytes closes files and sorted consumes attempt globs, including two separate outcome reads in _committed_intents.",
+    "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py": "Extracts acceptance receipt validation, validates reference pins and delegates coverage validation; no direct resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "Delegates receipt validation and adds extended profile reference-bundle loading; file reads remain delegated to existing checked-document and reference owners.",
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "Delegates publication, attempt and recovery methods to extracted modules; retains RLock ownership and existing atomic write helper; moved reads and glob selectors are explicitly relocated.",
+    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "Builds commit properties and verifies latest DeltaTable history for both paths; table use is local to synchronous operation, native reclamation remains unverified.",
+    "src/bioetl/infrastructure/storage/delta/merged_write_lock.py": "Canonical pair acquires per-path threading locks and local advisory lock descriptors through ExitStack; os.open, Windows LK_LOCK and POSIX LOCK_EX have finally-close and platform-specific unlock; lock files remain on disk and scope is cooperating local writers only.",
+    "src/bioetl/infrastructure/storage/gold/io_execution.py": "Adds merged commit properties to existing Delta write and its executor-bound physical commit path.",
+    "src/bioetl/infrastructure/storage/gold/io_mixin.py": "Passes optional transaction metadata through merged Gold request; existing write owner unchanged.",
+    "src/bioetl/infrastructure/storage/gold/io_preparation.py": "Adds transaction metadata field to Gold request; no direct acquisition.",
+    "src/bioetl/infrastructure/storage/gold_writer.py": "Forwards optional commit properties through existing lazy Delta writer seam; no independent resource owner added.",
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": "Passes merged commit properties to existing executor Delta write and shields task, waiting for physical completion before propagating cancellation.",
+    "src/bioetl/infrastructure/storage/silver/operations/merged_operations.py": "Forwards transaction metadata and table name through merged Silver facade to existing write executor.",
+    "src/bioetl/infrastructure/storage/silver/writer_runtime_facade.py": "Conditionally forwards transaction metadata to merged writer; no direct new acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Traverses v3 profile reference bundle and its two supplemental source references using existing dependency collector; no new resource owner."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": {
+      "asyncio.to_thread(write_deltalake, table_path, arrow_table, mode='overwrite', schema_mode='overwrite')": "asyncio.to_thread(write_deltalake, table_path, arrow_table, mode='overwrite', schema_mode='overwrite', commit_properties=merged_commit_properties(transaction_metadata, layer='silver', table=table_name))"
+    },
+    "src/bioetl/infrastructure/storage/gold/io_execution.py": {
+      "module.write_deltalake(prepared.table_path, prepared.arrow_table, mode='overwrite', schema_mode='overwrite')": "module.write_deltalake(prepared.table_path, prepared.arrow_table, mode='overwrite', schema_mode='overwrite', commit_properties=merged_commit_properties(prepared.request.transaction_metadata, layer='gold', table=prepared.request.table_name))"
+    },
+    "src/bioetl/infrastructure/storage/gold_writer.py": {
+      "_write_deltalake(table_or_uri=normalized_table, data=data, partition_by=partition_by, mode=mode, schema_mode=schema_mode)": "_write_deltalake(table_or_uri=normalized_table, data=data, partition_by=partition_by, mode=mode, schema_mode=schema_mode, commit_properties=commit_properties)"
+    }
+  },
+  "segment_updates": {
+    "src/bioetl/infrastructure/storage/silver/merged_operations.py": {
+      "await asyncio.to_thread(": "asyncio.to_thread("
+    }
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.directory-enumeration",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
+        "line": 128,
+        "expression": "run_root.glob(f'batches/*/rows/*/{_ROW_MANIFEST_NAME}')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
+        "scope": "_collect_rows",
+        "call": "run_root.glob",
+        "expression": "run_root.glob(f'batches/*/rows/*/{_ROW_MANIFEST_NAME}')"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
+        "line": 104,
+        "expression": "manifest_path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
+        "scope": "publish_result",
+        "call": "manifest_path.read_bytes",
+        "expression": "manifest_path.read_bytes()"
+      }
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
+        "line": 123,
+        "expression": "run_root.glob('batches/*/rows/*')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
+        "scope": "_collect_rows",
+        "call": "run_root.glob",
+        "expression": "run_root.glob('batches/*/rows/*')",
+        "reason": "Additional synchronous scan of the same run-owned evidence tree as the existing row-manifest glob; no independently owned resource or lifecycle."
+      }
+    }
+  ],
+  "additional_sites": {
+    "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "list_attempt_ids",
+          "call": "begin.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "_intents",
+          "call": "path.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "seal_attempt",
+          "call": "begin.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "seal_attempt",
+          "call": "p.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_seal",
+          "call": "path.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_seal",
+          "call": "p.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "recover_run",
+          "call": "outcome.read_bytes"
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_committed_intents",
+          "call": "outcome.read_bytes",
+          "line": 185
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_committed_intents",
+          "call": "outcome.read_bytes",
+          "line": 190
+        },
+        "shutdown": "Path.read_bytes opens and closes its file internally; no handle is retained."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.directory-enumeration": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "list_attempt_ids",
+          "call": "root.iterdir"
+        },
+        "shutdown": "The iterator is consumed by sorted before the function continues and is not retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "_intents",
+          "call": "(root / 'attempts' / _segment(attempt_id) / 'intents').glob"
+        },
+        "shutdown": "The iterator is consumed by sorted before iteration and is not retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+          "scope": "seal_attempt",
+          "call": "(attempt / 'intents').glob"
+        },
+        "shutdown": "The iterator is consumed by sorted before the function continues and is not retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_seal",
+          "call": "(attempt / 'intents').glob"
+        },
+        "shutdown": "The iterator is consumed by sorted before the function continues and is not retained."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
+          "scope": "_committed_intents",
+          "call": "(run_root / 'attempts').glob"
+        },
+        "shutdown": "The iterator is consumed by sorted before iteration and is not retained."
+      }
+    ],
+    "asyncio.default-executor": [
+      {
+        "site": {
+          "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
+          "scope": "StorageBundleMergedMixin.merged_write_pair_lock",
+          "call": "loop.run_in_executor"
+        },
+        "shutdown": "The loop owns the default executor and shuts it down; the worker holds the advisory locks until release is signalled. On cancellation before acquisition the blocking worker can continue until it acquires and releases the locks; its result is consumed by a callback."
+      }
+    ],
+    "storage.delta-operations.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_transaction.py",
+          "scope": "verify_merged_commits",
+          "call": "DeltaTable"
+        },
+        "shutdown": "DeltaTable is used to inspect history and version within the synchronous operation; BioETL does not explicitly close it. Native resource reclamation remains unverified."
+      }
+    ]
+  },
+  "new_resources": [
+    {
+      "identity": "storage.delta.merged_write_lock.file-lock",
+      "type": "file-lock",
+      "creator": [
+        "_file_lock"
+      ],
+      "owner": "_file_lock context manager",
+      "closer": "Platform unlock in inner finally; os.close in outer finally, including acquisition and unlock failures.",
+      "shutdown_contract": "Platform unlock in inner finally; os.close in outer finally, including acquisition and unlock failures.",
+      "production_entrypoint": "Merged Silver and Gold writes through StorageBundleMergedMixin.merged_write_pair_lock",
+      "call_path": [
+        "merged_write_pair_lock",
+        "merged_write_lock",
+        "_file_lock"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "os.open",
+          "expression": "os.open(path, os.O_CREAT | os.O_RDWR, 438)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "msvcrt.locking",
+          "expression": "msvcrt.locking(fd, msvcrt.LK_LOCK, 1)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "fcntl.flock",
+          "expression": "fcntl.flock(fd, fcntl.LOCK_EX)"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "msvcrt.locking",
+          "expression": "msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "fcntl.flock",
+          "expression": "fcntl.flock(fd, fcntl.LOCK_UN)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+          "scope": "_file_lock",
+          "call": "os.close",
+          "expression": "os.close(fd)"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "Applicable",
+          "expected": "Explicit unlock followed by descriptor close when the context exits.",
+          "observation": "Observe lock ownership and descriptor closure on return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "Applicable",
+          "expected": "Outer finally closes the descriptor if acquisition, body or unlock raises; explicit unlock only follows successful acquisition.",
+          "observation": "Inject acquire, body and release errors.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "Synchronous critical section",
+          "expected": "Outer async cancellation signals the worker; blocking acquisition can continue until it succeeds and worker exits.",
+          "observation": "Observe worker completion and lock release.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "No local lock deadline",
+          "expected": "No local lock timeout; an outer deadline does not prove worker completion.",
+          "observation": "Observe contending process and descriptor lifecycle.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "Windows EDEADLK",
+          "expected": "Only EDEADLK retries the byte-lock call with the same descriptor.",
+          "observation": "Inject EDEADLK followed by success or terminal error.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "One descriptor and platform advisory lock per canonical table path during pair critical section."
+    },
+    {
+      "identity": "infrastructure.storage.silver.merged_operations._write_silver_merged_delta.task",
+      "type": "task",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "One merged Silver physical write attempt.",
+      "creator": ["_write_silver_merged_delta"],
+      "owner": "_write_silver_merged_delta",
+      "closer": "_write_silver_merged_delta observes task completion",
+      "shutdown_contract": "Await the shielded task; after cancellation wait through repeated cancellation until task completion, retrieve its exception if not cancelled, then re-raise the original cancellation. Cancellation alone does not stop the underlying executor worker.",
+      "production_entrypoint": "Merged Silver write through the storage bundle",
+      "call_path": ["StorageBundleMergedMixin.write_silver_merged", "SilverWriterRuntimeFacade.write_silver_merged", "_execute_merged_silver_write_flow", "_write_silver_merged_delta"],
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/silver/merged_operations.py",
+          "scope": "_write_silver_merged_delta",
+          "call": "asyncio.create_task",
+          "line": 190
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/silver/merged_operations.py",
+          "scope": "_write_silver_merged_delta",
+          "call": "asyncio.shield",
+          "expression": "asyncio.shield(task)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/silver/merged_operations.py",
+          "scope": "_write_silver_merged_delta",
+          "call": "asyncio.wait",
+          "expression": "asyncio.wait((task,))"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The shielded task completes before the owner returns.",
+          "observation": "Observe task and physical worker completion before return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "task or worker failure",
+          "expected": "The shielded await propagates task failure; if cancellation is already being handled, retrieve the completed task exception before propagating cancellation.",
+          "observation": "Inject worker failure both with and without cancellation and observe the task outcome.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "owning async write",
+          "expected": "Shield the task and defer repeated cancellation until task completion, then re-raise cancellation; cancellation is not rollback or proof that the worker stopped.",
+          "observation": "Cancel repeatedly around the write and observe physical completion and remaining tasks.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline; no intrinsic task timeout",
+          "expected": "An outer timeout can trigger cancellation but is not proof of worker completion; the owner waits for the task.",
+          "observation": "Observe deadline and actual task and worker completion separately.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt",
+          "expected": "The primitive starts one task and does not itself retry; do not infer commit idempotence.",
+          "observation": "Compare task and worker identities and outcomes across outer attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ],
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+      "scope": "_file_lock",
+      "call": "msvcrt.locking",
+      "expression": "msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)",
+      "line": 59,
+      "reason": "Windows release of the byte lock acquired by the same _file_lock context; this is cleanup, not another acquisition. The outer finally closes the descriptor even if unlock fails."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
+      "scope": "_file_lock",
+      "call": "fcntl.flock",
+      "expression": "fcntl.flock(fd, fcntl.LOCK_UN)",
+      "line": 61,
+      "reason": "POSIX release of the advisory lock acquired by the same _file_lock context; this is cleanup, not another acquisition. The outer finally closes the descriptor even if unlock fails."
+    }
+  ]
+}

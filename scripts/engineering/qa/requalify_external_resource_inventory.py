@@ -143,6 +143,12 @@ def _locate(snapshot: Snapshot, selector: dict[str, Any]) -> dict[str, Any]:
     ]
     if "expression" in selector:
         nodes = [n for n in nodes if ast.unparse(n) == selector["expression"]]
+    if "line" in selector:
+        nodes = [
+            n
+            for n in nodes
+            if type(selector["line"]) is int and n.lineno == selector["line"]
+        ]
     if len(nodes) != 1:
         raise ValueError(f"Ambiguous or missing reviewed acquisition: {selector}")
     node = nodes[0]
@@ -472,6 +478,10 @@ def _add_reviewed_creation_sites(
     records = {row["identity"]: row for row in payload["resources"]}
     for identity, entries in review.get("additional_sites", {}).items():
         record = records[identity]
+        if record.get("shutdown_by_site") == {}:
+            record["shutdown_by_site"] = []
+        if not isinstance(record.get("shutdown_by_site", []), list):
+            raise ValueError("Invalid shutdown_by_site for additional sites")
         for entry in entries:
             if set(entry) != {"site", "shutdown"} or not entry["shutdown"].strip():
                 raise ValueError(

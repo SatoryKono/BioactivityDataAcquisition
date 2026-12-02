@@ -236,6 +236,32 @@ def test_requalification_preserves_baseline_across_runs(candidate: tuple) -> Non
     assert invoke(root, review, "--check") == 0
 
 
+def test_additional_site_accepts_empty_legacy_shutdown_map(candidate: tuple) -> None:
+    root, review, original = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    payload = deepcopy(original)
+    payload["resources"][0]["shutdown_by_site"] = {}
+    decisions = {
+        "additional_sites": {
+            "fixture.file": [
+                {
+                    "site": {"file": SOURCE, "scope": "read_file", "call": "open"},
+                    "shutdown": "file context exits",
+                }
+            ]
+        }
+    }
+    producer._add_reviewed_creation_sites(payload, decisions, snapshot)
+    assert payload["resources"][0]["shutdown_by_site"] == [
+        {
+            "file": SOURCE,
+            "line": 4,
+            "closer": "with exit",
+            "contract": "file context exits",
+        }
+    ]
+
+
 def test_reviewed_reference_move_can_cross_source_files(candidate: tuple) -> None:
     root, review, _ = candidate
     moved = "src/bioetl/moved_fixture.py"
@@ -270,6 +296,43 @@ def test_reviewed_reference_move_can_cross_source_files(candidate: tuple) -> Non
     resource = current["resources"][0]
     assert resource["creation_sites"][0]["file"] == moved
     assert resource["production_binding"][0]["file"] == moved
+
+
+def test_public_review_selects_duplicate_call_by_exact_line(candidate: tuple) -> None:
+    root, review, _ = candidate
+    review["source_ref"] = commit_source(
+        root,
+        "\n\n"
+        + TEXT
+        + "\ndef other(outcome):\n    outcome.read_bytes()\n    outcome.read_bytes()\n",
+    )
+    selector = {
+        "file": SOURCE,
+        "scope": "other",
+        "call": "outcome.read_bytes",
+        "expression": "outcome.read_bytes()",
+    }
+    review["new_exclusions"] = [{**selector, "reason": "reviewed read"}]
+    before = outputs(root)
+    assert invoke(root, review, "--update") == 1
+    assert outputs(root) == before
+    for change in (
+        {"line": 7},
+        {"line": 8, "scope": "read_file"},
+        {"line": 8, "call": "other"},
+        {"line": 8, "expression": "outcome.read_bytes(1)"},
+        {"line": True},
+    ):
+        review["new_exclusions"] = [{**selector, **change, "reason": "reviewed read"}]
+        assert invoke(root, review, "--update") == 1
+        assert outputs(root) == before
+    review["new_exclusions"] = [
+        {**selector, "line": line, "reason": "reviewed read"} for line in (8, 9)
+    ]
+    assert invoke(root, review, "--update") == 0
+    current = inventory.load_catalog(root)
+    assert [row["line"] for row in current["delegations_and_exclusions"]] == [8, 9]
+    assert invoke(root, review, "--check") == 0
 
 
 def test_real_squash_preserves_source_review_without_qualifying_dirty_inputs(
