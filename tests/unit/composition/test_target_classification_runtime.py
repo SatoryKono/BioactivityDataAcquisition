@@ -1513,7 +1513,9 @@ def test_v33_selector_restores_physical_projector_not_current_default(shadow_con
 
 def test_stale_reference_pin_rejected_before_writes(shadow_config):
     """T55/T69: changed reference pins are detected before a target run writes."""
-    from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
+    from bioetl.composition.bootstrap.assembly.storage import (
+        load_target_runtime_profile,
+    )
 
     profile = load_target_runtime_profile(shadow_config)
     assert profile is not None
