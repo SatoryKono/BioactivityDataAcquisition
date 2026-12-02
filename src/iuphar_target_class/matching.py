@@ -606,22 +606,24 @@ def _decide_required_groups(
     anchor_error = _constrain_group_anchors(query, catalog, candidates, methods, shared)
     if anchor_error is not None:
         return anchor_error
+    if not shared and all(groups.values()):
+        return _result(
+            "identity_conflict",
+            None,
+            _ids(set.union(*groups.values())),
+            methods,
+            ("identity_conflict",),
+        )
     ids = _ids(shared)
     if len(ids) == 1:
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
-        codes = (
-            _independent_symbol_conflict_codes(
-                tuple(
-                    c
-                    for c in candidates
-                    if c.match_method not in _GROUP_METHODS.values()
-                ),
-                ids[0],
-            )
-            if query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id
-            else ()
+        codes = _independent_symbol_conflict_codes(
+            tuple(
+                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+            ),
+            ids[0],
         )
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
@@ -643,17 +645,18 @@ def _constrain_group_anchors(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     strong = _extended_strong_decision(query, catalog, non_group, methods)
     if strong is not None:
-        if strong.match_status != "matched" or strong.matched_target_id is None:
+        if strong.match_status not in {"matched", "ambiguous"}:
             return strong
-        if strong.matched_target_id not in shared:
+        anchor_ids = set(strong.candidate_target_ids)
+        if shared and anchor_ids.isdisjoint(shared):
             return _result(
                 "identity_conflict",
                 None,
-                _ids(shared | {strong.matched_target_id}),
+                _ids(shared | anchor_ids),
                 methods,
                 ("identity_conflict",),
             )
-        shared.intersection_update({strong.matched_target_id})
+        shared.intersection_update(anchor_ids)
     elif query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     return None

@@ -204,6 +204,19 @@ def validate_input(
     fixtures: tuple[GlueFixture, ...] = glue_fixtures
     normalized, errors = _normalized_input_fields(row, glue_fixtures=fixtures)
     raw_channels = normalized.get("identity_channels")
+    direct_ensembl = normalized.get("ensembl_gene")
+    if raw_channels and direct_ensembl and not errors:
+        tokens = parse_channel_tokens("ensembl_gene", direct_ensembl)
+        channel_values = {
+            value
+            for channel in channels_from_json(raw_channels)
+            if channel.channel == "ensembl_gene" and channel.status == "present"
+            for value in channel.values
+        }
+        if any(
+            token.value is None or token.value not in channel_values for token in tokens
+        ):
+            errors.append("ensembl_gene is inconsistent with identity_channels")
     if (
         raw_channels
         and not errors

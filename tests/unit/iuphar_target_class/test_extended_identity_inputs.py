@@ -252,6 +252,56 @@ def test_multiple_channels_in_one_namespace_keep_all_distinct_values() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("direct", "channel_value", "valid"),
+    [
+        ("ENSG00000141510", None, False),
+        ("ENSG00000141510", "ENSG00000146648", False),
+        ("ENSG00000141510|ENSG00000146648", "ENSG00000141510", False),
+        ("ENSG00000141510|bad", "ENSG00000141510", False),
+        ("ENSG00000141510.2", "ENSG00000141510", True),
+    ],
+)
+def test_direct_ensembl_must_be_represented_in_channels(
+    direct: str, channel_value: str | None, valid: bool
+) -> None:
+    channels = (
+        ()
+        if channel_value is None
+        else (
+            declared_channel_projection(
+                channel="ensembl_gene",
+                raw_field_value=channel_value,
+                source_field="ensembl_gene",
+                source_record="1",
+                source_hash="a" * 64,
+                taxon="9606",
+            ),
+        )
+    )
+    validated = validate_input(
+        RawTargetRow(
+            "row-1",
+            {
+                "organism": "9606",
+                "ensembl_gene": direct,
+                "identity_channels": channels_to_json(channels),
+            },
+            "protein",
+        ),
+        provenance=PROVENANCE,
+    )
+    if valid:
+        assert validated.input_validation_status == "valid"
+        assert validated.ensembl_gene_ids == ("ENSG00000141510",)
+    else:
+        assert validated.input_validation_status == "invalid_input"
+        assert (
+            "ensembl_gene is inconsistent with identity_channels"
+            in validated.input_errors
+        )
+
+
 def test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters() -> None:
     projected = project_target_fields(
         {
