@@ -518,9 +518,10 @@ async def test_assay_replay_compares_physical_production_outputs(tmp_path, monke
     assert "Silver/Gold equal" in cli.output
     # Re-enable HTTP only for the real local production health server below.
     monkeypatch.undo()
-    await _verify_production_http_chain(
-        tmp_path, settings, run_id, artifacts, monkeypatch
-    )
+    with monkeypatch.context() as http_patches:
+        await _verify_production_http_chain(
+            tmp_path, settings, run_id, artifacts, http_patches
+        )
     (root / "expected/gold.arrow").unlink()
     _, probe = project_assay_replay(
         run_root, run_id, {"artifacts": list(artifacts)}, {"objects": {}}
@@ -552,7 +553,10 @@ async def _verify_production_http_chain(
     from bioetl.infrastructure.control_plane.file_effective_config_artifact_store import (
         FileEffectiveConfigArtifactStore,
     )
-    from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
+    from bioetl.infrastructure.storage.composite_replay_bundle import (
+        digest_bytes,
+        implementation_fingerprint,
+    )
     from bioetl.interfaces.cli.commands.domains.health import (
         server_integration_deps as cli,
     )
@@ -681,6 +685,12 @@ async def _verify_production_http_chain(
         identities.append((pipeline, selected_id))
     server = cli.build_health_server(
         host="127.0.0.1", port=0, deps=deps, quarantine_service=None
+    )
+    # The source tree is fixed across this test's cold HTTP reads.
+    fingerprint = implementation_fingerprint()
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.composite_replay_bundle.implementation_fingerprint",
+        lambda: fingerprint,
     )
     # Keep unrelated recent-run catalog scans out of the selected-run HTTP check.
     monkeypatch.setattr(
