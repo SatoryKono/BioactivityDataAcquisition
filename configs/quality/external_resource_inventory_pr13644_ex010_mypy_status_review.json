@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3a27bb70cff9cb512396df585e8682be192f8b9a",
+  "source_ref": "3a27bb70cff9cb512396df585e8682be192f8b9a",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "EX-010 #13644 Class lane mypy: narrow incomplete status Literals via equality checks; no new acquisition sites, only line drift on existing pathlib exclusions."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "81": 80,
+      "117": 116,
+      "142": 141
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
