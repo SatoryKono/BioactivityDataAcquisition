@@ -494,6 +494,31 @@ def _verify_batch_outputs(
     return rendered
 
 
+def _binding_eligibility(
+    row: RawTargetRow,
+    result: ClassificationResult,
+    semantic: dict[str, object],
+    species_taxon_ids: frozenset[str] | None,
+) -> tuple[Mapping[str, object], dict[str, object]]:
+    raw_fields: Mapping[str, object] = dict(row.fields)
+    business_json = row.fields.get("source_business_data")
+    if not business_json:
+        return raw_fields, semantic
+    if species_taxon_ids is None:
+        raise ValueError("canonical pipeline proof requires the profile species scope")
+    business = json.loads(business_json)
+    if not isinstance(business, dict):
+        raise ValueError("canonical source business data must be an object")
+    _, reason = target_input_eligibility(
+        business, species_taxon_ids, policy=result.provenance.matching_policy_version
+    )
+    if reason is None:
+        return raw_fields, semantic
+    excluded = dict.fromkeys(semantic)
+    excluded.update(status="not_applicable", reason=reason)
+    return business, excluded
+
+
 def _execution_bindings(
     cohort: AdmittedCohort,
     batch: BatchResult,
@@ -509,28 +534,12 @@ def _execution_bindings(
         if matched_row is None:
             raise ValueError("pipeline proof belongs to another admitted cohort")
         result = matched_row.result
-        raw_fields: Mapping[str, object] = dict(row.fields)
         semantic = execution_semantics(result, extended=extended) | (
             {"match_method": list(matched_row.match_methods)} if extended else {}
         )
-        business_json = row.fields.get("source_business_data")
-        if business_json:
-            if species_taxon_ids is None:
-                raise ValueError(
-                    "canonical pipeline proof requires the profile species scope"
-                )
-            business = json.loads(business_json)
-            if not isinstance(business, dict):
-                raise ValueError("canonical source business data must be an object")
-            _, reason = target_input_eligibility(
-                business,
-                species_taxon_ids,
-                policy=result.provenance.matching_policy_version,
-            )
-            if reason is not None:
-                raw_fields = business
-                semantic = dict.fromkeys(semantic)
-                semantic.update(status="not_applicable", reason=reason)
+        raw_fields, semantic = _binding_eligibility(
+            row, result, semantic, species_taxon_ids
+        )
         bindings.append(
             PipelineExecutionBinding(
                 row.input_row_id,
