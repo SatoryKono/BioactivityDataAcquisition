@@ -1,12 +1,11 @@
 {
   "schema_version": 1,
-  "catalog_ref": "62710451bd50438da878e713f0013f43b562962d",
-  "source_ref": "c3f012fc1de152bbe1538839700b7e914b44ab08",
+  "catalog_ref": "e90b98313e50950497b981b99758fbb662cbf93d",
+  "source_ref": "a70439c1dc6a7a2ddb31f70d77daf9fb5ea951cd",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_candidate_output.py": "Moves candidate output safety checks and existing Delta and config input facts from target_candidates without adding an independent acquisition.",
     "src/bioetl/infrastructure/storage/target_candidates.py": "Extends V33 candidate schema and row checks and moves input facts to target_candidate_output; existing candidate Delta I/O is unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Rejects incomplete or unsupported composite promotion paths; no new resource acquisition.",
-    "src/bioetl/infrastructure/storage/target_contract_transition.py": "Adds allowed contract transition pairs; no resource acquisition.",
     "src/bioetl/infrastructure/storage/target_migration_physical.py": "Validates V33 physical projections; no resource acquisition.",
     "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "Moves candidate hash policy config reading from target_migration_validation; no new independent acquisition.",
     "src/bioetl/infrastructure/storage/target_migration_v33_validation.py": "Validates V33 rows and closed history without acquiring resources.",

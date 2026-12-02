@@ -3748,6 +3748,33 @@
       "reviewed_source_commits": [
         "66a066418201d75bbfbe8f632024493926ed54ad"
       ]
+    },
+    {
+      "schema_version": 1,
+      "verification_mode": "live_github",
+      "trust_statement": "Verified PR #13675 merge metadata, source ancestry, and identical published head and merge trees. Publication lineage only.",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13675",
+      "retrieved_at_utc": "2026-12-02T19:47:16Z",
+      "github_pull_request": {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "cf8e0bc3dc4770c6ce2c25d2881ed79509c56369"
+        },
+        "merge_commit_sha": "e90b98313e50950497b981b99758fbb662cbf93d",
+        "merged": true,
+        "merged_at": "2026-12-02T19:45:23Z",
+        "number": 13675
+      },
+      "merged_tree": "2fda5e2a33dde73d9d729aa1ccf7e3622c3d3521",
+      "published_tree": "2fda5e2a33dde73d9d729aa1ccf7e3622c3d3521",
+      "reviewed_source_commits": [
+        "7ac523cdfb1489f62f7cf9ddb0443fcf88b553e0"
+      ]
     }
   ],
   "schema_version": 1,
