@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -13,10 +15,41 @@ from bioetl.infrastructure.control_plane.evidence_location_publish import (
     publish_bytes_if_absent,
 )
 
-from ._manifest import checked_bytes, object_document, require_sha256, sha256
 from .snapshot_loader import OUTPUT_NAMES
 
 _ROW_MANIFEST_NAME = "row-manifest.json"
+
+
+def sha256(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def require_sha256(value: object) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise ValueError("expected a lowercase SHA-256 digest")
+    return value
+
+
+def object_document(payload: bytes) -> dict[str, object]:
+    def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, item in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON key")
+            result[key] = item
+        return result
+
+    value = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_pairs)
+    if not isinstance(value, dict):
+        raise ValueError("expected a JSON object")
+    return value
+
+
+def checked_bytes(path: Path, expected_sha256: str) -> bytes:
+    payload = path.read_bytes()
+    if sha256(payload) != require_sha256(expected_sha256):
+        raise ValueError("IUPHAR artifact digest mismatch")
+    return payload
 
 
 def segment(value: str) -> str:
@@ -90,10 +123,14 @@ def verified_artifacts(
 
 
 __all__ = [
+    "checked_bytes",
+    "object_document",
     "publish_files",
+    "require_sha256",
     "row_manifest",
     "row_root",
     "segment",
+    "sha256",
     "verified_artifacts",
     "write_same",
 ]

@@ -11,7 +11,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
-from ._manifest import object_document, sha256
+from ._evidence_row_io import object_document, sha256
 
 _RUN_STATUS_NAME = "run-status.json"
 _RUN_MANIFEST_NAME = "manifest.json"
