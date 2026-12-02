@@ -1,11 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "55d596cf88ae0d00f04ab487db0eec13a4f91516",
-  "source_ref": "0b57ba9c5ab30a54e2d7faaf68975096a3d2ece5",
+  "catalog_ref": "39c900462a84bda4d02d92de77756bed898ad6a4",
+  "source_ref": "38a12f932d31a4dcbd4faa6bffce5fd2097a4cc5",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: ExactScope overlay load delegated to snapshot_reviewed_inputs; keep acceptance_receipt under 250 LOC. No new acquisition sites.",
-    "src/bioetl/infrastructure/adapters/iuphar/exact_scope_reference.py": "EX-009 #13522/#13643: parse-only ExactScope dictionary helpers without _manifest imports to hold adapter_layer fan-in. No file/network acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: optional ExactScope overlay load/bind on an existing _manifest importer. Digest-checked local JSON only."
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: ruff I001 import sort only after ExactScope overlay budget split. No acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: ruff I001 import sort only for ExactScope overlay helpers. No acquisition changes."
   },
   "expression_updates": {},
   "segment_updates": {},
