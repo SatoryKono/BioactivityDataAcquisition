@@ -1,128 +1,17 @@
 {
   "schema_version": 1,
-  "catalog_ref": "c45ba1b10c6b8164672cbd1953a2c7202d26b364",
+  "catalog_ref": "1b4308fdaad6f2d920f6ec8af6c5f86bef85089d",
   "source_ref": "1b3055637d48d3240d080ce718a6318ce3719e10",
   "source_reviews": {
-    "src/bioetl/application/services/target_runtime/classification.py": "EX-010 #13644 after #13635 main sync: durable incomplete/repair lifecycle with OSError/ValueError/RuntimeError catches; no new external acquisition.",
-    "src/bioetl/composition/bootstrap/assembly/storage.py": "EX-010 #13644: compact target classification session/preflight under composition LOC limit; composition-owned pins only.",
-    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "EX-010 identity/replay pins and V33 schema/normalizer binding; resource-free composition helpers.",
-    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "EX-010 version tuple selector and Mapping-narrowed reference pin drift guard; resource-free composition runtime.",
-    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "EX-010 package re-export for evidence inspection with isolated candidate bundle helpers; resource-free package surface.",
-    "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py": "Split of row publish/verify helpers from evidence_store for adapter LOC ratchet; same local pathlib read_bytes ownership for run-owned evidence artifacts.",
-    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "EX-010 durable incomplete/recovery status with local os.fsync (no cross-owner control_plane._durability import); NamedTemporaryFile and posix directory sync for run-owned status marker only.",
-    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-010 reference pins/acceptance_uri retained with ExactScope overlay wiring; pin verification delegated to reviewed_inputs helper under adapter LOC ratchet.",
-    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "EX-010 durable incomplete status plus architecture split: keep finalize/publish orchestration and local glob scans of the run-owned evidence tree; moved row IO helpers to sibling modules.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-010 optional reference_pins/uris plus EX-007 extended acceptance contract/capabilities; pure model fields without acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-010 optional reference pin helper colocated with ExactScope overlay loaders; local pathlib digest checks of sibling pins only, no new independent resource owner."
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Main #13635 derived classification input leakage guard synced into EX-010 branch; versioned selector and derived-field stripping only, no new external acquisition."
   },
-  "expression_updates": {
-    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": {
-      "run_root.glob('batches/*/rows/*/row-manifest.json')": "run_root.glob(f'batches/*/rows/*/{_ROW_MANIFEST_NAME}')"
-    }
-  },
+  "expression_updates": {},
   "segment_updates": {},
-  "line_updates": {
-    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": {
-      "152": 104,
-      "165": 117,
-      "168": 122
-    }
-  },
-  "reference_moves": [
-    {
-      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": [
-        "creation_sites",
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
-        "line": 31,
-        "expression": "path.read_bytes()"
-      },
-      "to": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
-        "scope": "write_same",
-        "call": "path.read_bytes",
-        "expression": "path.read_bytes()"
-      }
-    },
-    {
-      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": [
-        "creation_sites",
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
-        "line": 63,
-        "expression": "path.read_bytes()"
-      },
-      "to": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
-        "scope": "row_manifest",
-        "call": "path.read_bytes",
-        "expression": "path.read_bytes()"
-      }
-    },
-    {
-      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": [
-        "creation_sites",
-        "production_binding"
-      ],
-      "from": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
-        "line": 87,
-        "expression": "path.read_bytes()"
-      },
-      "to": {
-        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
-        "scope": "verified_artifacts",
-        "call": "path.read_bytes",
-        "expression": "path.read_bytes()"
-      }
-    }
-  ],
+  "line_updates": {},
+  "reference_moves": [],
   "exclusion_moves": [],
   "resource_updates": {},
   "additional_bindings": {},
   "new_resources": [],
-  "new_exclusions": [
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
-      "scope": "read_status",
-      "call": "path.read_bytes",
-      "expression": "path.read_bytes()",
-      "reason": "Synchronous pathlib read_bytes of run-owned evidence status JSON; temporary file stream owned inside helper, not a persistent store connection."
-    },
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
-      "scope": "write_incomplete_status",
-      "call": "completed.read_bytes",
-      "expression": "completed.read_bytes()",
-      "reason": "Synchronous pathlib read_bytes of already-finalized run manifest when incomplete marker is a no-op; no new resource owner."
-    },
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
-      "scope": "write_incomplete_status",
-      "call": "NamedTemporaryFile",
-      "expression": "NamedTemporaryFile(dir=run_root, suffix='.tmp', delete=False)",
-      "reason": "Atomic NamedTemporaryFile write with local fsync then replace for run-owned status marker; temporary handle closes before return, not a retained connection."
-    },
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
-      "scope": "_sync_directory",
-      "call": "os.open",
-      "expression": "os.open(path, os.O_RDONLY | os.O_DIRECTORY)",
-      "reason": "Synchronous posix directory fd opened only to fsync run-owned evidence directory after atomic marker replace; closed before return, not a retained connection."
-    },
-    {
-      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
-      "scope": "checked_bytes",
-      "call": "path.read_bytes",
-      "expression": "path.read_bytes()",
-      "reason": "Synchronous pathlib read_bytes for digest verification of already-published run-owned row artifacts; temporary file stream owned inside helper, not a persistent store connection."
-    }
-  ]
+  "new_exclusions": []
 }
