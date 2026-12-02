@@ -597,19 +597,6 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
 
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
-    **dict.fromkeys(
-        (
-            ".agents/skills/source-command-post-change/SKILL.md",
-            ".agents/skills/source-command-pre-commit/SKILL.md",
-            ".agents/skills/source-command-qodo-sync/SKILL.md",
-            ".agents/skills/source-command-review/SKILL.md",
-        ),
-        (
-            CURSOR_SKILL_SYNC_TEST,
-            "tests/architecture/test_gitignore_secret_and_agents_policy.py",
-            TECH_DEBT_5847_5852_CLOSEOUT_TEST,
-        ),
-    ),
     ".amp/settings.json": (
         AMP_ORB_SETUP_TEST,
         PUBLIC_FETCH_TEST,
@@ -3398,6 +3385,18 @@ def _generated_artifact_targets(path: str, root: Path) -> list[str]:
 def _mapped_targets(path: str, root: Path) -> list[str]:
     """Return catalog-mapped tests for one changed path."""
     targets = list(AFFECTED_TESTS_BY_PATH.get(path, ()))
+    if (
+        path.startswith(".agents/skills/")
+        and path.endswith("/SKILL.md")
+        and path.count("/") == 3
+    ):
+        targets.extend(
+            (
+                CURSOR_SKILL_SYNC_TEST,
+                "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+                TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+            )
+        )
     for prefix, values in AFFECTED_TESTS_BY_PREFIX.items():
         if path.startswith(prefix):
             targets.extend(values)
