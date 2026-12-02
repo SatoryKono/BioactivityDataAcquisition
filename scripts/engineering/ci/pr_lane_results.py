@@ -1123,6 +1123,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
             "tests/contract/_gold_schema_snapshot_registry.py",
             "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+            "src/bioetl/domain/contracts/gold/composite_target_v120.py",
+            "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
         ),
         (
             GOLD_SCHEMA_SNAPSHOT_TEST,
@@ -3375,6 +3377,18 @@ def _generated_artifact_targets(path: str, root: Path) -> list[str]:
 def _mapped_targets(path: str, root: Path) -> list[str]:
     """Return catalog-mapped tests for one changed path."""
     targets = list(AFFECTED_TESTS_BY_PATH.get(path, ()))
+    if (
+        path.startswith(".agents/skills/")
+        and path.endswith("/SKILL.md")
+        and path.count("/") == 3
+    ):
+        targets.extend(
+            (
+                CURSOR_SKILL_SYNC_TEST,
+                "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+                TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+            )
+        )
     for prefix, values in AFFECTED_TESTS_BY_PREFIX.items():
         if path.startswith(prefix):
             targets.extend(values)

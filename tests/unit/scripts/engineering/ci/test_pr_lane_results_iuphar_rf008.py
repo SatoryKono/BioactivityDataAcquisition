@@ -68,6 +68,8 @@ def test_extended_paths_select_executable_owners(path: str, expected: str) -> No
         "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
         "tests/contract/_gold_schema_snapshot_registry.py",
         "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+        "src/bioetl/domain/contracts/gold/composite_target_v120.py",
+        "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
     ],
 )
 def test_extended_gold_paths_select_contract_checks(path: str) -> None:

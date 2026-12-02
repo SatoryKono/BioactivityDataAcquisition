@@ -7,6 +7,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from scripts.engineering.ci.pr_gate import classify_changes, load_catalog
 from scripts.engineering.ci.pr_lane_results import (
     NIGHTLY_SHADOW_ARCHIVE_TEST,
     affected_pytest_targets,
@@ -329,6 +330,50 @@ def test_shadow_compare_routes_github_governance_changes(
     report = build_shadow_compare([path], repo_root=repo_root)
 
     assert report["selected"] == expected
+
+
+@pytest.mark.parametrize(
+    "skill",
+    [
+        "source-command-post-change",
+        "source-command-pre-commit",
+        "source-command-qodo-sync",
+        "source-command-review",
+        "another-skill",
+    ],
+)
+def test_agent_skill_entry_points_route_to_scoped_checks(skill: str) -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    catalog = load_catalog(repo_root / "configs/quality/github_required_checks.yaml")
+    path = f".agents/skills/{skill}/SKILL.md"
+    matrix = classify_changes(catalog, [path], head_sha=HEAD)
+
+    assert matrix["unclassified_files"] == []
+    assert matrix["decisions"]["tests"]["decision"] == "required"
+    assert matrix["decisions"]["docs-governance"]["decision"] == "required"
+    assert matrix["decisions"]["docker"]["decision"] == "not_applicable"
+    report = build_shadow_compare([path], repo_root=repo_root)
+
+    assert report["selected"] == [
+        "tests/architecture/test_cursor_skill_sync_safety.py",
+        "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+        "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
+    ]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [".agents/skills/example/README.md", ".agents/skills/example/nested/SKILL.md"],
+)
+def test_other_agent_skill_paths_still_fail_closed(path: str) -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+    catalog = load_catalog(repo_root / "configs/quality/github_required_checks.yaml")
+
+    matrix = classify_changes(catalog, [path], head_sha=HEAD)
+
+    assert matrix["unclassified_files"] == [path]
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare([path], repo_root=repo_root)
 
 
 def test_shadow_compare_routes_billing_pr_non_code_changes() -> None:
