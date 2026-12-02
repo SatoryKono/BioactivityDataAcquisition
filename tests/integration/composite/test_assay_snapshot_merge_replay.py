@@ -123,6 +123,7 @@ async def _replay_family(
     relative_replay,
     source_hash="a" * 64,
     gold_version=None,
+    evidence_failure=False,
 ):
     from dataclasses import replace
     from uuid import UUID
@@ -288,6 +289,44 @@ async def _replay_family(
         run_id=run_id,
         metadata_timestamp=timestamp,
     )
+    if evidence_failure:
+        from deltalake import DeltaTable
+        from bioetl.application.composite.helpers.replay_context import (
+            output_table_name,
+        )
+
+        stage = merger._target_classification_stage
+        assert stage is not None
+        evidence = stage._session.evidence
+        publish = evidence.publish_result
+        monkeypatch.setattr(
+            evidence,
+            "publish_result",
+            MagicMock(side_effect=OSError("evidence unavailable")),
+        )
+        try:
+            with pytest.raises(OSError, match="evidence unavailable"):
+                await merger.execute_request(request)
+            gold = storage.get_table_path(
+                output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
+            )
+            before = DeltaTable(str(gold)).version()
+            manifest = (
+                evidence._run_root(f"{run_id}.composite-target-classification")
+                / "manifest.json"
+            )
+            assert not manifest.exists()
+            monkeypatch.setattr(evidence, "publish_result", publish)
+            stage.commit(run_id)
+            published = manifest.read_bytes()
+            assert json.loads(published)["status"] == "complete"
+            assert json.loads(published)["row_count"] == 1
+            stage.commit(run_id)
+            assert manifest.read_bytes() == published
+            assert DeltaTable(str(gold)).version() == before
+        finally:
+            await storage.aclose()
+        return None
     try:
         result = await merger.execute_request(request)
         assert result.records_merged == 1
@@ -386,6 +425,21 @@ async def test_target_replay_across_gold_contract_projections(
                 )
             )
     assert hashes[0] == hashes[1]
+
+
+async def test_target_merge_gold_survives_evidence_failure(
+    tmp_path, monkeypatch, request
+):
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        evidence_failure=True,
+    )
 
 
 async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_path):
