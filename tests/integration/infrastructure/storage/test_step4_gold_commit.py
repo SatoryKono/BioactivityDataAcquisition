@@ -85,6 +85,11 @@ async def test_real_postcommit_failure_preserves_commit(writer, schema, stage):
 async def test_cancel_during_real_write_drains_committed_thread(
     writer, schema, monkeypatch
 ):
+    # The writer must wait off-thread so this test can cancel and release it.
+    original_to_thread = getattr(
+        asyncio.to_thread, "_bioetl_original_to_thread", asyncio.to_thread
+    )
+    monkeypatch.setattr(asyncio, "to_thread", original_to_thread)
     started = threading.Event()
     finish = threading.Event()
     original_write = module.write_deltalake

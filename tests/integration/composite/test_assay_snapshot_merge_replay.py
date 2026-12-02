@@ -500,7 +500,9 @@ async def test_assay_replay_compares_physical_production_outputs(tmp_path, monke
     receipt = await replay_assay(root, digest, tmp_path / "standalone", logger=logger)
     assert receipt["silver_equal"] and receipt["gold_equal"]
     assert receipt["records"] == 3
-    cli = await asyncio.to_thread(
+    # The CLI calls asyncio.run() and needs a separate thread under WSL too.
+    cli = await asyncio.get_running_loop().run_in_executor(
+        None,
         CliRunner().invoke,
         replay_assay_command,
         [
