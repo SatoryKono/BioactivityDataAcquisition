@@ -43,6 +43,7 @@ from .hierarchy import (
 )
 from .identifier_normalization import (
     approved_symbol_key,
+    decode_token_escapes,
     normalize_text,
     parse_ensembl_gene,
     parse_entrez_gene,
@@ -970,7 +971,8 @@ _NAMESPACE_TO_MATCH_METHOD = {
 def _scoped_origin_value(method: str, raw_token: str) -> str:
     """Store namespace-normalized lookup values beside raw scoped tokens."""
     if method == GENE_NAME:
-        return normalize_text(raw_token)
+        # Match parse_channel_tokens: decode escapes before normalize_text.
+        return normalize_text(decode_token_escapes(raw_token))
     if method == HGNC_NAME:
         return approved_symbol_key(raw_token)
     if method == ENSEMBL_GENE:

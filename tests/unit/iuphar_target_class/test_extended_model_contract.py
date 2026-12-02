@@ -73,3 +73,17 @@ def test_evidence_origins_keep_repeated_value_across_origins() -> None:
         ("gene_name", "alpha", "b"),
         ("hgnc_name", "H", "a"),
     )
+
+
+def test_evidence_origins_decode_gene_name_escapes() -> None:
+    from iuphar_target_class.pipeline import _evidence_origins
+
+    provenance = RunProvenance("snapshot", None, None, None, "at", "at")
+    row = validate_input(RawTargetRow("one", {}), provenance=provenance)
+    scoped = replace(
+        row,
+        scoped_identifiers=(
+            ScopedIdentifier(r"alpha\|beta", "gene_name", "src", "primary"),
+        ),
+    )
+    assert _evidence_origins(scoped) == (("gene_name", "alpha|beta", "src"),)

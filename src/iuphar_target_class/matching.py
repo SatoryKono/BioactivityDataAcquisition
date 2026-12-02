@@ -8,6 +8,7 @@ from typing import Literal
 
 from .identifier_normalization import (
     approved_symbol_key,
+    decode_token_escapes,
     normalize_text,
     parse_ensembl_gene,
     parse_entrez_gene,
@@ -827,7 +828,7 @@ _SYNONYM_CORROBORATORS = frozenset(
 
 def _evidence_value_key(method: str, value: str) -> str:
     if method == GENE_NAME:
-        return normalize_text(value)
+        return normalize_text(decode_token_escapes(value))
     if method == HGNC_NAME:
         return approved_symbol_key(value)
     if method == ENSEMBL_GENE:

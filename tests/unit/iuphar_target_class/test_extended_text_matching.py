@@ -1171,6 +1171,30 @@ def test_independent_full_name_and_gene_name_conflict():
     assert indexed.match_status == "ambiguous"
 
 
+def test_escaped_gene_name_origin_matches_decoded_query_value():
+    """Codex P2: gene_name escapes must not drop same-origin evidence."""
+    catalog = (
+        replace(_target("1"), entrez_gene_ids=("123",), gene_names=("alpha|beta",)),
+        replace(_target("2"), entrez_gene_ids=("123",)),
+    )
+    query = _query(
+        entrez_gene_ids=("123",),
+        gene_names=("alpha|beta",),
+        evidence_origins=(
+            ("entrez_gene", "123", "src"),
+            ("gene_name", r"alpha\|beta", "src"),
+        ),
+        reference_results=(
+            _ref("entrez_gene", "123", candidates=("1", "2")),
+            _ref("gene_name", "alpha|beta", candidates=("1",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
 def test_raw_entrez_token_origin_matches_normalized_query_value():
     """Codex P2: GeneID: prefix must not drop same-origin strong evidence."""
     catalog = (
