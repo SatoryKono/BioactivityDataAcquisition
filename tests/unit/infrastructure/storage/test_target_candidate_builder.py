@@ -201,6 +201,65 @@ def test_v33_candidate_rejects_unvalidated_annotation_before_hash_or_write(
     assert not request.paths.candidate_gold.exists()
 
 
+@pytest.mark.parametrize("forge", [False, True], ids=["member", "non-member"])
+def test_v33_candidate_validates_reference_membership_before_hash_or_write(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, forge: bool
+):
+    from bioetl.infrastructure.adapters.iuphar import adapter as adapter_module
+    from bioetl.infrastructure.storage import target_migration_classification_checks
+    from tests.unit.infrastructure.adapters.iuphar.test_target_classification import (
+        _exact_scope_reference,
+    )
+
+    request = source_bundle
+    config = yaml.safe_load(request.paths.candidate_config.read_text(encoding="utf-8"))
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    request.paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    request = replace(
+        request,
+        deployment=replace(
+            request.deployment,
+            deployment_config_sha256=sha256_file(request.paths.candidate_config),
+        ),
+    )
+    profile = builder._load_candidate_profile()
+    profile = replace(
+        profile,
+        extended_reference=_exact_scope_reference(
+            profile.snapshot.snapshot.snapshot_id
+        ),
+    )
+    monkeypatch.setattr(builder, "_load_candidate_profile", lambda *_a, **_kw: profile)
+    monkeypatch.setattr(
+        validation, "_load_candidate_profile", lambda *_a, **_kw: profile
+    )
+
+    if forge:
+        classify = adapter_module.classify_batch
+
+        def inject_non_member(*args, **kwargs):
+            batch = classify(*args, **kwargs)
+            row = batch.rows[0]
+            row = replace(row, result=replace(row.result, iuphar_family_id="999"))
+            return replace(batch, rows=(row, *batch.rows[1:]))
+
+        def fail_if_hashed(*args, **kwargs):
+            pytest.fail("candidate hashed before reference membership validation")
+
+        monkeypatch.setattr(adapter_module, "classify_batch", inject_non_member)
+        monkeypatch.setattr(
+            target_migration_classification_checks, "scoped_target_hash", fail_if_hashed
+        )
+        with pytest.raises(ValueError, match="reference projection is not accepted"):
+            builder.build_target_candidates(request)
+        assert not request.paths.candidate_silver.exists()
+        assert not request.paths.candidate_gold.exists()
+    else:
+        assert builder.build_target_candidates(request)["status"] == "complete"
+        rows = validation._read_delta(request.paths.candidate_silver)
+        assert any(row["iuphar_family_id"] == "471" for row in rows)
+
+
 def test_v31_refresh_preserves_history_and_ignores_old_classification(
     source_bundle, monkeypatch: pytest.MonkeyPatch
 ):
