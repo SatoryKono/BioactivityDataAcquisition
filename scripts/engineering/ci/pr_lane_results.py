@@ -594,6 +594,18 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
 
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
+    **dict.fromkeys(
+        (
+            ".agents/skills/source-command-post-change/SKILL.md",
+            ".agents/skills/source-command-pre-commit/SKILL.md",
+            ".agents/skills/source-command-qodo-sync/SKILL.md",
+            ".agents/skills/source-command-review/SKILL.md",
+        ),
+        (
+            CURSOR_SKILL_SYNC_TEST,
+            "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+        ),
+    ),
     ".amp/settings.json": (
         AMP_ORB_SETUP_TEST,
         PUBLIC_FETCH_TEST,

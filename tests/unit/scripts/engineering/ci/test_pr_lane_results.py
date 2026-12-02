@@ -331,6 +331,20 @@ def test_shadow_compare_routes_github_governance_changes(
     assert report["selected"] == expected
 
 
+@pytest.mark.parametrize("command", ["post-change", "pre-commit", "qodo-sync", "review"])
+def test_shadow_compare_routes_migrated_source_command_skills(command: str) -> None:
+    repo_root = Path(__file__).resolve().parents[5]
+
+    report = build_shadow_compare(
+        [f".agents/skills/source-command-{command}/SKILL.md"], repo_root=repo_root
+    )
+
+    assert report["selected"] == [
+        "tests/architecture/test_cursor_skill_sync_safety.py",
+        "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+    ]
+
+
 def test_shadow_compare_routes_billing_pr_non_code_changes() -> None:
     """Billing documentation and its manifest have explicit test routes."""
     repo_root = Path(__file__).resolve().parents[5]
