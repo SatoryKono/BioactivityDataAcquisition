@@ -28,7 +28,9 @@ BLOCKER_EX007 = (
     "confirmed OPEN #13520 EX-007"
     " (family/type/indexes/candidate profile; acceptance T36–T52/T61/T62/T73/T78)"
 )
-BLOCKER_EX010 = "confirmed OPEN #13523 EX-010 (composition/runtime pins/replay/evidence)"
+BLOCKER_EX010 = (
+    "confirmed OPEN #13523 EX-010 (composition/runtime pins/replay/evidence)"
+)
 BLOCKER_EX013 = (
     "confirmed OPEN #13526 EX-013"
     " (independent T01–T80 acceptance / final profile / method admission)"
@@ -383,9 +385,7 @@ def test_blocked_rows_cite_confirmed_open_owning_issues() -> None:
     assert blocked
     for _criterion, _disposition, evidence in blocked:
         assert "confirmed OPEN #" in evidence
-        assert any(
-            token in evidence for token in ("#13520", "#13523", "#13526")
-        )
+        assert any(token in evidence for token in ("#13520", "#13523", "#13526"))
 
 
 def test_named_acceptance_tests_are_importable() -> None:

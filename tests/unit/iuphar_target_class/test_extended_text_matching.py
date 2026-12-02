@@ -292,9 +292,7 @@ def test_t12_ensembl_version_is_stripped_before_match_key():
     result = resolve_match(
         _query(
             ensembl_gene_ids=(parsed.value,),
-            reference_results=(
-                _ref("ensembl_gene", parsed.value, candidates=("1",)),
-            ),
+            reference_results=(_ref("ensembl_gene", parsed.value, candidates=("1",)),),
         ),
         (target,),
         snapshot_complete=True,
