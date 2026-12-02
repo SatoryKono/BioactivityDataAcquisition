@@ -21,6 +21,11 @@ if sys.platform == "win32":
 else:
     import fcntl
 
+from bioetl.infrastructure.storage.target_candidate_qualification import (
+    CandidateQualificationInput,
+    qualification_from_record,
+    verify_candidate_qualification,
+)
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
     TargetMigrationPaths,
@@ -192,6 +197,7 @@ def prepare_target_migration(
     destination_profile: str = "V31",
     restoration_manifest: Path | None = None,
     offline_candidate: tuple[Path, str] | None = None,
+    candidate_qualification: CandidateQualificationInput | None = None,
 ) -> TargetMigrationJournal:
     """Back up the deployment and an optional externally pinned offline candidate.
 
@@ -225,6 +231,15 @@ def prepare_target_migration(
         dependencies = _add_offline_candidate_dependencies(
             paths.workspace, dependencies, offline_candidate
         )
+        qualification = None
+        if candidate_qualification is not None:
+            qualification, candidate_dependencies = verify_candidate_qualification(
+                paths.workspace, candidate_qualification
+            )
+            for name, digest in candidate_dependencies.items():
+                if name in dependencies and dependencies[name] != digest:
+                    raise ValueError("target dependency changed during collection")
+                dependencies[name] = digest
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
@@ -261,6 +276,8 @@ def prepare_target_migration(
             transition,
             pins,
         )
+        if qualification is not None:
+            state["candidate_qualification"] = qualification
         if restoration_manifest is not None:
             relative = restoration_manifest.resolve().relative_to(
                 paths.workspace.resolve()
@@ -303,6 +320,13 @@ def promote_target_migration(
         _assert_recorded_candidates(checked, transition, state)
         verify_target_dependencies(paths.workspace, state["dependencies"])
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
+        qualification = state.get("candidate_qualification")
+        if qualification is not None:
+            replayed, _ = verify_candidate_qualification(
+                paths.workspace, qualification_from_record(qualification)
+            )
+            if replayed != qualification:
+                raise ValueError("candidate qualification journal changed")
         _verify_prepared_bytes(checked, state)
         if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
             raise ValueError("assay reference cohort changed since preparation")

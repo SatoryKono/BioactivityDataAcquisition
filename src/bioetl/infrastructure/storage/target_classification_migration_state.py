@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import NotRequired, TypedDict
+from typing import TYPE_CHECKING, NotRequired, TypedDict
 
 from bioetl.infrastructure.storage.target_classification_guard import (
     contract_version_for_profile,
@@ -13,6 +13,11 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
 from iuphar_target_class.stage0.io import sha256_bytes
+
+if TYPE_CHECKING:
+    from bioetl.infrastructure.storage.target_candidate_qualification import (
+        CandidateQualificationRecord,
+    )
 
 _INVALID_TARGET_ID = "assay/target FK restoration RF-009 found an invalid target id"
 _CANONICAL_CUTOVER = "RF-013"
@@ -147,3 +152,4 @@ class TargetMigrationJournal(TypedDict):
     destination_config_contract_version: str
     dependency_schema_versions: dict[str, int]
     fk_restoration: dict[str, object]
+    candidate_qualification: NotRequired[CandidateQualificationRecord]

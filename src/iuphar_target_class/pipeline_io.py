@@ -475,7 +475,7 @@ def render_candidate_reference_companion(
     Each row remains singular even where multiple memberships or alternatives
     contributed to its projection.
     """
-    rows = []
+    rows: list[dict[str, object]] = []
     for output in result.rows:
         projection = output.reference_projection
         if projection is None:
@@ -511,6 +511,101 @@ def render_candidate_reference_companion(
             "rows": rows,
         }
     )
+
+
+def render_isolated_candidate_qualification(
+    rows: tuple[RawTargetRow, ...],
+    *,
+    snapshot: IndexedSnapshot,
+    source_snapshot: bytes,
+    provenance: RunProvenance,
+    run_id: str,
+) -> bytes:
+    """Recompute isolated candidate output from input rows and a verified snapshot.
+
+    The caller must load the snapshot from verified candidate dependencies.
+    This artifact is qualification evidence, not an admission or V33 output.
+    """
+    reference = snapshot.accepted_reference
+    if (
+        reference is None
+        or snapshot.reference_catalog != reference.catalog
+        or snapshot.complete
+        or snapshot.admission_complete is not False
+        or snapshot.snapshot_id
+        != "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
+        or provenance.schema_version not in HISTORICAL_OUTPUT_VERSIONS
+    ):
+        raise ValueError(
+            "isolated candidate qualification requires an incomplete reference snapshot"
+        )
+    source_document = json.loads(source_snapshot)
+    if (
+        not isinstance(source_document, dict)
+        or source_document.get("artifact")
+        != "bioetl_iuphar_extended_candidate_snapshot"
+        or source_document.get("schema_version") != 2
+        or not isinstance(source_document.get("type_ledger"), list)
+    ):
+        raise ValueError("invalid isolated candidate source snapshot")
+    result = classify_batch(
+        rows, snapshot=snapshot, provenance=provenance, run_id=run_id
+    )
+    output = json.loads(render_batch(result)["classification.json"])
+    for row, classified in zip(output, result.rows, strict=True):
+        projection = classified.reference_projection
+        for field in (
+            "iuphar_family_name",
+            "iuphar_family_id",
+            "iuphar_type_name",
+            "iuphar_type_index",
+            "family_scope",
+            "type_scope",
+        ):
+            row[field] = getattr(projection, field) if projection is not None else None
+    companion = json.loads(
+        render_candidate_reference_companion(result, reference=reference)
+    )
+    # Unresolved type facts are not accepted assertions, but must remain visible
+    # alongside the derived dictionary, including their original provenance.
+    companion["source_snapshot"] = source_document
+    dictionary = {key: value for key, value in companion.items() if key != "rows"}
+    return canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_isolated_candidate_qualification",
+            "schema_version": 1,
+            "acceptance": None,
+            "snapshot_id": snapshot.snapshot_id,
+            "reference_sha256": hashlib.sha256(
+                canonical_json_bytes(dictionary)
+            ).hexdigest(),
+            "classification": output,
+            "reference_companion": companion,
+        }
+    )
+
+
+def write_isolated_candidate_qualification(
+    destination: Path,
+    *,
+    root: Path,
+    rows: tuple[RawTargetRow, ...],
+    snapshot: IndexedSnapshot,
+    source_snapshot: bytes,
+    provenance: RunProvenance,
+    run_id: str,
+) -> str:
+    """Publish an immutable isolated qualification and return its SHA-256."""
+    payload = render_isolated_candidate_qualification(
+        rows,
+        snapshot=snapshot,
+        source_snapshot=source_snapshot,
+        provenance=provenance,
+        run_id=run_id,
+    )
+    if not _create_new(destination, payload, root=root):
+        raise FileExistsError("candidate qualification destination already exists")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _source_confidence(raw: Mapping[str, str | None]) -> dict[str, str | None] | None:
