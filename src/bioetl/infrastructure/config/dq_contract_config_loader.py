@@ -15,6 +15,7 @@ from bioetl.infrastructure.config.contract_registry_loader import (
     load_contract_registry_entries,
     load_contract_registry_entry,
     resolve_contract_registry_path,
+    select_contract_registry_identity,
 )
 
 
@@ -158,7 +159,9 @@ class DQContractConfigLoader:
             configs_root=configs_root,
         )
 
-    def load_dq_config_for_pipeline(self, pipeline_name: str) -> DQConfig:
+    def load_dq_config_for_pipeline(
+        self, pipeline_name: str, *, contract_version: str | None = None
+    ) -> DQConfig:
         """Load DQ configuration for a pipeline from contract files."""
         parts = pipeline_name.split("_")
         if len(parts) < 2:
@@ -168,9 +171,44 @@ class DQContractConfigLoader:
         entity = "_".join(parts[1:])
         contract_ref = f"{provider}.{entity}"
         contract_config = self._load_contract_config(provider, entity, pipeline_name)
+        if contract_version is not None and contract_version != contract_config.get(
+            "contract_version"
+        ):
+            versions = contract_config.get("prepared_versions")
+            descriptor = (
+                versions.get(contract_version) if isinstance(versions, dict) else None
+            )
+            if (
+                not isinstance(descriptor, dict)
+                or descriptor.get("status") != "inactive"
+            ):
+                raise ValueError(
+                    f"Unknown or invalid prepared DQ descriptor: {contract_version}"
+                )
+            required = ("contract_version", "dq_policy_ref", "rule_bundle_version")
+            if set(descriptor) != {*required, "status"}:
+                raise ValueError(
+                    f"Unexpected prepared DQ descriptor fields: {contract_version}"
+                )
+            if any(
+                not isinstance(descriptor.get(key), str) or not descriptor[key].strip()
+                for key in required
+            ):
+                raise ValueError(
+                    f"Incomplete prepared DQ descriptor: {contract_version}"
+                )
+            if descriptor["contract_version"] != contract_version:
+                raise ValueError(
+                    f"Prepared DQ descriptor version mismatch: {contract_version}"
+                )
+            contract_config = {
+                **contract_config,
+                **{key: descriptor[key] for key in required},
+            }
         contract_config = self._align_with_registry(
             contract_ref=contract_ref,
             contract_config=contract_config,
+            contract_version=contract_version,
         )
 
         return DQConfig(
@@ -204,13 +242,15 @@ class DQContractConfigLoader:
         *,
         contract_ref: str,
         contract_config: JsonDict,
+        contract_version: str | None = None,
     ) -> JsonDict:
         """Align contract config identity fields with contract registry entry."""
         registry_entry = self._lookup_registry_entry(contract_ref)
 
-        identity_data = _resolve_identity_data(
-            registry_entry,
-            contract_ref=contract_ref,
+        identity_data = (
+            _resolve_identity_data(registry_entry, contract_ref=contract_ref)
+            if contract_version is None
+            else select_contract_registry_identity(registry_entry, contract_version)
         )
         expected_contract_version = _require_registry_identity_value(
             contract_ref=contract_ref,
@@ -321,10 +361,13 @@ def load_dq_config_for_pipeline(
     pipeline_name: str,
     *,
     configs_root: Path,
+    contract_version: str | None = None,
 ) -> DQConfig:
     """Convenience function to load DQ config for a pipeline."""
     loader = DQContractConfigLoader(configs_root)
-    return loader.load_dq_config_for_pipeline(pipeline_name)
+    return loader.load_dq_config_for_pipeline(
+        pipeline_name, contract_version=contract_version
+    )
 
 
 __all__ = [

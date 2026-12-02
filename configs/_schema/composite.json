@@ -140,6 +140,19 @@
           "title": "Version",
           "type": "string"
         },
+        "gold_contract_version": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gold Contract Version"
+        },
         "expected_normalization_profile_hash": {
           "anyOf": [
             {

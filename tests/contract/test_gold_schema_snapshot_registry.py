@@ -37,10 +37,13 @@ from pathlib import Path
 import pytest
 
 from bioetl.domain.transformations import canonical_json_dumps
+from scripts.schema.generation.generate_contracts import SEMANTIC_INTEGER_TYPE_OVERRIDES
 from tests.contract._gold_schema_snapshot_registry import (
+    EXTENDED_SNAPSHOT_PATH,
     VERSIONED_GOLD_SCHEMAS,
     assert_gold_schema_entity_matches_snapshot,
     assert_gold_schema_snapshot_registry_shape,
+    build_iuphar_extended_snapshot,
     gold_schema_entities,
     load_gold_schema_snapshot_registry,
     versioned_gold_schema,
@@ -56,7 +59,63 @@ def test_versioned_gold_schema_registry_contains_retained_versions() -> None:
     assert {
         ("chembl_target", "3.1.0"),
         ("chembl_target", "3.2.0"),
+        ("chembl_target", "3.3.0"),
+        ("composite_target", "1.2.0"),
     } <= VERSIONED_GOLD_SCHEMAS.keys()
+
+
+def _assert_iuphar_extended_snapshot(stored: dict) -> None:
+    assert set(stored["contracts"]) == {
+        "chembl_target@3.3.0",
+        "composite_target@1.2.0",
+    }
+    assert stored == build_iuphar_extended_snapshot()
+    for key, entry in stored["contracts"].items():
+        entity = key.split("@", 1)[0]
+        assert entry["strict"] is True
+        contract = json.loads(
+            (ROOT / entry["published_contract_path"]).read_text(encoding="utf-8")
+        )
+        assert set(contract["properties"]) == set(entry["fields"])
+        for name, field in entry["fields"].items():
+            published = contract["properties"][name]
+            expected_type = {
+                "str": "string",
+                "bool": "boolean",
+                "int64": "integer",
+                "float64": "number",
+            }[field["dtype"]]
+            if (entity, name) in SEMANTIC_INTEGER_TYPE_OVERRIDES:
+                expected_type = "integer"
+            published_types = published["type"]
+            if isinstance(published_types, str):
+                published_types = [published_types]
+            assert set(published_types) - {"null"} == {expected_type}
+            assert published["nullable"] == field["nullable"]
+
+
+def test_iuphar_extended_snapshot_matches_versioned_models() -> None:
+    stored = json.loads(EXTENDED_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    _assert_iuphar_extended_snapshot(stored)
+
+
+@pytest.mark.parametrize("key", ["chembl_target@3.3.0", "composite_target@1.2.0"])
+def test_extended_snapshot_rejects_missing_fixture_entry(key: str) -> None:
+    stored = json.loads(EXTENDED_SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    del stored["contracts"][key]
+    with pytest.raises(AssertionError):
+        _assert_iuphar_extended_snapshot(stored)
+
+
+@pytest.mark.parametrize(
+    "entity,version", [("chembl_target", "3.3.0"), ("composite_target", "1.2.0")]
+)
+def test_extended_snapshot_rejects_removed_registry_entry(
+    monkeypatch: pytest.MonkeyPatch, entity: str, version: str
+) -> None:
+    monkeypatch.delitem(VERSIONED_GOLD_SCHEMAS, (entity, version))
+    with pytest.raises(KeyError, match="Missing Gold schema registration"):
+        build_iuphar_extended_snapshot()
 
 
 @pytest.mark.parametrize("entity,version", sorted(VERSIONED_GOLD_SCHEMAS))

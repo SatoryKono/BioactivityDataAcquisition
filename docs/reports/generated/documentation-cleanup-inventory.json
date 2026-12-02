@@ -41485,6 +41485,34 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "04-reference",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
       "inbound_links": 4,
       "lifecycle": null,
       "outbound_links": 0,
@@ -41658,6 +41686,34 @@
       "outbound_links": 0,
       "owner": "BioETL Team",
       "path": "docs/04-reference/contracts/gold/composite_target_v1.1.json",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "04-reference",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/04-reference/contracts/gold/composite_target_v1.2.json",
       "recommended_action": "keep",
       "root_doc_kind": null,
       "section": "04-reference",
@@ -119169,7 +119225,7 @@
     "by_recommended_action": {
       "archive-after-migration": 441,
       "generate-automatically": 1073,
-      "keep": 2711
+      "keep": 2713
     },
     "by_section": {
       ".github": 6,
@@ -119178,7 +119234,7 @@
       "02-architecture": 1003,
       "03-data-model": 2,
       "03-guides": 129,
-      "04-reference": 339,
+      "04-reference": 341,
       "05-engineering": 3,
       "05-operations": 105,
       "99-archive": 1554,
@@ -119198,21 +119254,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 785,
+      "Active": 787,
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1073,
       "Working": 735
     },
     "by_surface_family": {
-      "active": 785,
+      "active": 787,
       "archive": 1554,
       "canonical": 78,
       "generated": 1073,
       "working": 735
     },
     "by_tracking_state": {
-      "tracked": 4225
+      "tracked": 4227
     },
     "docs_reports_local_count": 84,
     "duplicate_group_count": 80,
@@ -119225,8 +119281,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4225,
+    "total_doc_like": 4227,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4225
+    "total_doc_like_tracked": 4227
   }
 }
