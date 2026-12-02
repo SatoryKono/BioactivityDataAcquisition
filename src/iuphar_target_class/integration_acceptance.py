@@ -34,6 +34,7 @@ from .pipeline_proof import (
 )
 from .policy import VOLUME_TEST_SECONDS
 from .reference_coverage import (
+    EXTENDED_REFERENCE_FIELDS,
     SUPPORTED_REFERENCE_FIELDS,
     validate_executed_reference_coverage,
     validate_reference_coverage_receipt,
@@ -128,7 +129,7 @@ def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecifi
     spec = cast("_ReferenceSpecification", loaded)
     if (
         spec.get("artifact") != "bioetl_iuphar_reference_cases"
-        or spec.get("schema_version") not in {1, 2}
+        or spec.get("schema_version") not in {1, 2, 3}
         or not spec.get("reviewer_reference")
         or not spec.get("approval_reference")
         or not spec.get("environment")
@@ -153,18 +154,24 @@ def _volume_plan(spec: _ReferenceSpecification) -> VolumePlan:
 
 
 def _check_cases(batch: BatchResult, spec: _ReferenceSpecification, root: Path) -> None:
-    results = {row.result.input_row_id: row.result for row in batch.rows}
+    results = {row.result.input_row_id: row for row in batch.rows}
     cases = spec.get("cases", [])
     identities = [case["input_row_id"] for case in cases]
     if not cases or len(set(identities)) != len(identities):
         raise ValueError("reference cases must have distinct row identities")
     for case in cases:
-        allowed = (
-            SUPPORTED_REFERENCE_FIELDS
-            if spec["schema_version"] == 2
-            else _EXPECTED_FIELDS
+        version = spec["schema_version"]
+        allowed = _EXPECTED_FIELDS if version == 1 else SUPPORTED_REFERENCE_FIELDS
+        if version == 3:
+            allowed = EXTENDED_REFERENCE_FIELDS
+        row = results.get(case["input_row_id"])
+        _check_reference_case(
+            case,
+            row.result if row else None,
+            root,
+            allowed,
+            match_methods=row.match_methods if row else None,
         )
-        _check_reference_case(case, results.get(case["input_row_id"]), root, allowed)
 
 
 def _check_reference_sources(references: list[_SourceReference], root: Path) -> None:
@@ -182,6 +189,8 @@ def _check_reference_case(
     actual: ClassificationResult | None,
     root: Path,
     allowed_fields: frozenset[str] = _EXPECTED_FIELDS,
+    *,
+    match_methods: tuple[str, ...] | None = None,
 ) -> None:
     """Compare one source-backed expectation with the executed row result."""
     references = case.get("source_references", [])
@@ -192,7 +201,10 @@ def _check_reference_case(
     if actual is None:
         raise ValueError("reference case is outside the admitted cohort")
     for field, value in expected.items():
-        if canonical_json_bytes(getattr(actual, field)) != canonical_json_bytes(value):
+        observed = match_methods if field == "match_methods" else getattr(actual, field)
+        if field == "match_methods" and match_methods is None:
+            raise ValueError("reference case requires match methods")
+        if canonical_json_bytes(observed) != canonical_json_bytes(value):
             raise AssertionError(
                 f"reference mismatch: {case['input_row_id']} / {field}"
             )
@@ -295,7 +307,7 @@ def _execute_acceptance(
 ) -> None:
     spec = _verified_labels(request)
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
-    if spec["schema_version"] == 2:
+    if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
     checks["stage0_admission"] = "PASS"
     receipt.update(
@@ -316,7 +328,7 @@ def _execute_acceptance(
     for name, raw in rendered.items():
         (output_dir / name).write_bytes(raw)
     _record_pipeline_acceptance(request, receipt, cohort, batch)
-    if spec["schema_version"] == 2:
+    if spec["schema_version"] in {2, 3}:
         receipt["artifact_references"] = _publication_references(
             request, cohort, output_dir, rendered
         )
@@ -329,7 +341,7 @@ def _require_canonical_imports(spec: _ReferenceSpecification) -> None:
     """Allow only the explicit TaxID-preserving integration input profile."""
     imports = spec.get("source_imports", [])
     allowed = {BIOETL_TARGET_KERNEL_CSV_V1}
-    if spec["schema_version"] == 2:
+    if spec["schema_version"] in {2, 3}:
         allowed.add(BIOETL_TARGET_KERNEL_CSV_V2)
     if {item["source_path"] for item in imports} != set(
         spec["selected_source_paths"]
@@ -434,7 +446,7 @@ def _verify_batch_outputs(
     """Verify reviewed outcomes, evidence and frozen permutation determinism."""
     try:
         _check_cases(batch, spec, request.expected_labels.parent)
-        if spec["schema_version"] == 2:
+        if spec["schema_version"] in {2, 3}:
             validate_executed_reference_coverage(batch, spec)
     except AssertionError:
         checks["reference_cases"] = "FAIL"

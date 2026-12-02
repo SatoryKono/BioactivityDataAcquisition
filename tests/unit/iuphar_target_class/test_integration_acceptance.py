@@ -13,6 +13,7 @@ from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
     verify_pipeline_proof,
+    _check_cases,
     _check_evidence,
     _check_reference_case,
     _require_canonical_imports,
@@ -455,6 +456,61 @@ def test_extended_canonical_import_requires_versioned_reference_spec(acceptance_
     spec["source_imports"][0]["target_kind"] = "complex"
     with pytest.raises(ValueError, match="canonical TaxID"):
         _require_canonical_imports(spec)
+
+
+def test_extended_reference_checks_result_fields_and_row_methods(
+    tmp_path, acceptance_inputs
+):
+    request, snapshot = acceptance_inputs
+    batch = classify_batch(
+        (RawTargetRow("r1", {"uniprot": "P12345", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="reference-fixture",
+    )
+    source = tmp_path / "source.json"
+    source.write_bytes(b"independent synthetic source")
+    row = batch.rows[0]
+    result = replace(
+        row.result,
+        iuphar_family_id="320",
+        iuphar_family_name="family",
+        iuphar_type_name="type",
+        iuphar_type_index="1-02",
+        family_scope="target",
+        type_scope="target",
+    )
+    batch = replace(
+        batch, rows=(replace(row, result=result, match_methods=("ensembl_gene",)),)
+    )
+    spec = _verified_labels(request)
+    spec["schema_version"] = 3
+    spec["cases"] = [
+        {
+            "input_row_id": "r1",
+            "source_references": [{"path": source.name, "sha256": sha256_file(source)}],
+            "expected": {
+                "iuphar_family_id": "320",
+                "iuphar_family_name": "family",
+                "iuphar_type_name": "type",
+                "iuphar_type_index": "1-02",
+                "family_scope": "target",
+                "type_scope": "target",
+                "match_methods": ["ensembl_gene"],
+            },
+        }
+    ]
+    _check_cases(batch, spec, tmp_path)
+    for field in spec["cases"][0]["expected"]:
+        expected = spec["cases"][0]["expected"]
+        original = expected[field]
+        expected[field] = ["wrong"] if field == "match_methods" else "wrong"
+        with pytest.raises(AssertionError, match=field):
+            _check_cases(batch, spec, tmp_path)
+        expected[field] = original
+    spec["schema_version"] = 2
+    with pytest.raises(ValueError, match="reviewed source proof"):
+        _check_cases(batch, spec, tmp_path)
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
