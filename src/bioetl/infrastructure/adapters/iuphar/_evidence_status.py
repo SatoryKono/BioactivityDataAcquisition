@@ -2,14 +2,20 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Literal
+
+from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
 )
-from iuphar_target_class.stage0.io import canonical_json_bytes
+from bioetl.infrastructure.control_plane._durability import (
+    flush_control_plane_file_descriptor,
+)
 
 from ._evidence_row_io import object_document, sha256
 
@@ -97,6 +103,17 @@ def read_status(
     return status, stage, reason, expected
 
 
+def _sync_directory(path: Path) -> None:
+    # Windows cannot open directory handles with os.open().
+    if os.name != "posix":
+        return
+    file_descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        flush_control_plane_file_descriptor(file_descriptor)
+    finally:
+        os.close(file_descriptor)
+
+
 def write_incomplete_status(
     *,
     run_root: Path,
@@ -136,10 +153,22 @@ def write_incomplete_status(
     }
     payload = canonical_json_bytes(document)
     path = status_path(run_root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_bytes(payload)
-    temporary.replace(path)
+    new_directory = not run_root.is_dir()
+    run_root.mkdir(parents=True, exist_ok=True)
+    temporary: Path | None = None
+    try:
+        with NamedTemporaryFile(dir=run_root, suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(payload)
+            handle.flush()
+            flush_control_plane_file_descriptor(handle.fileno())
+        temporary.replace(path)
+        _sync_directory(run_root)
+        if new_directory:
+            _sync_directory(run_root.parent)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
     return TargetClassificationArtifactReference(path.as_uri(), sha256(payload))
 
 

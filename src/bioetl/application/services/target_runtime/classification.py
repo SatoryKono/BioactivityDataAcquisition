@@ -6,7 +6,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
-from bioetl.application.services.run_reports.observations import record_run_observation
+from bioetl.application.services.run_reports.observations import (
+    record_run_observation,
+    run_observations,
+)
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
@@ -23,6 +26,16 @@ if TYPE_CHECKING:
 _EVIDENCE_DOMAIN = "Target Classification"
 _FAILURE_STAGES = frozenset({"publish", "finalize", "repair"})
 _EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError)
+_BINDING_PROFILE_FIELDS = frozenset(
+    {
+        "acceptance_sha256",
+        "acceptance_uri",
+        "reference_pins",
+        "reference_uris",
+        "classification_schema_version",
+        "table_contract",
+    }
+)
 
 
 def _record_stage(
@@ -42,11 +55,18 @@ def _record_stage(
     }
     if facts:
         payload.update(facts)
+    previous = run_observations().get(_EVIDENCE_DOMAIN, {}) if verdict == "OK" else {}
+    previous_facts = previous.get("facts")
     record_run_observation(
         _EVIDENCE_DOMAIN,
         verdict=verdict,
         reason=reason,
         facts=payload,
+        replace_provisional=(
+            previous.get("verdict") == "INCOMPLETE"
+            and isinstance(previous_facts, Mapping)
+            and previous_facts.get("run_id") == run_id
+        ),
     )
 
 
@@ -189,15 +209,15 @@ class TargetClassificationRunState:
                 self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
                 self._published.setdefault(key[0], set()).add(result.input_row_id)
                 del self._detached[key]
-            return self.finalize_run_id(run_id)
         except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 run_id,
-                stage="publish" if pending else "finalize",
+                stage="publish",
                 reason=type(exc).__name__,
                 expected_row_ids=self._expected_for(run_id),
             )
             raise
+        return self.finalize_run_id(run_id)
 
     def abandon_detached(self, run_id: str) -> None:
         """Drop unpublished detached rows. A completed manifest is not written."""
@@ -323,7 +343,6 @@ class TargetClassificationRunState:
                     result.input_row_id
                 )
                 del self._detached[detached_key]
-            return self.finalize_run_id(run_id)
         except _EVIDENCE_ERRORS as exc:
             self._mark_incomplete(
                 run_id,
@@ -332,13 +351,21 @@ class TargetClassificationRunState:
                 expected_row_ids=self._expected_for(run_id),
             )
             raise
+        return self.finalize_run_id(run_id)
 
 
 def equivalent_target_binding(
     stored: Mapping[str, object], binding: Mapping[str, object]
 ) -> bool:
-    """Treat a missing table_contract and an explicit null as the same pin."""
-    return _normalize_target_binding(stored) == _normalize_target_binding(binding)
+    """Compare persisted pins, allowing older bindings of the same profile."""
+    previous = _normalize_target_binding(stored)
+    current = _normalize_target_binding(binding)
+    if previous.get("profile_sha256") and previous.get("snapshot_manifest_sha256"):
+        # These fields can be reconstructed from the verified profile and config.
+        # Every field present in the stored binding still has to match.
+        for field_name in _BINDING_PROFILE_FIELDS.difference(previous):
+            current.pop(field_name, None)
+    return previous == current
 
 
 def _normalize_target_binding(value: Mapping[str, object]) -> dict[str, object]:

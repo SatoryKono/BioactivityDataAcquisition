@@ -490,8 +490,9 @@ def test_standalone_failed_publication_survives_cleanup_and_can_retry(
     assert len(list(root.rglob("row-manifest.json"))) == 1
 
 
+@pytest.mark.parametrize("after_write", [False, True])
 def test_finalize_retry_after_manifest_write_interruption(
-    classification_boundary, monkeypatch
+    classification_boundary, monkeypatch, after_write
 ):
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -519,15 +520,21 @@ def test_finalize_retry_after_manifest_write_interruption(
     write = evidence_store._write_same
 
     def interrupted(path, payload):
-        write(path, payload)
-        if path.name == "manifest.json":
-            raise OSError("injected finalize failure")
+        if path.name != "manifest.json":
+            write(path, payload)
+            return
+        if after_write:
+            write(path, payload)
+        raise OSError("injected finalize failure")
 
     with monkeypatch.context() as patch:
         patch.setattr(evidence_store, "_write_same", interrupted)
         with pytest.raises(OSError, match="injected finalize failure"):
             session.commit_detached("run-a")
-    assert (root / "run-a/manifest.json").exists()
+    assert (root / "run-a/manifest.json").exists() == after_write
+    if not after_write:
+        status = json.loads((root / "run-a/run-status.json").read_bytes())
+        assert status["stage"] == "finalize"
     reference = session.commit_detached("run-a")
     assert session.commit_detached("run-a") == reference
     assert len(list(root.rglob("row-manifest.json"))) == 1
@@ -588,6 +595,7 @@ def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
     from bioetl.application.services.run_reports.observations import (
         bind_run_observations,
         reset_run_observations,
+        run_observations,
     )
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -639,6 +647,7 @@ def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
         assert status["status"] == "recovery_required"
         assert status["stage"] == "publish"
         assert status["profile_sha256"] == classifier.profile_sha256
+        assert run_observations()["Target Classification"]["verdict"] == "INCOMPLETE"
 
         restarted = LocalTargetClassificationEvidenceStore(
             root,
@@ -685,6 +694,10 @@ def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
         assert repair_session.finalize(repair_context) == first
         assert (root / "run-repair/manifest.json").is_file()
         assert not status_path.exists()
+        observation = run_observations()["Target Classification"]
+        assert observation["verdict"] == "OK"
+        assert observation["facts"]["evidence_manifest_sha256"] == first.sha256
+        assert observation["facts"]["evidence_manifest_uri"] == first.uri
         completed = json.loads((root / "run-repair/manifest.json").read_bytes())
         assert completed["status"] == "complete"
         assert completed["input_row_ids"] == list(inspection.expected_row_ids)

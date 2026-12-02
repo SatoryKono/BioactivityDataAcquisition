@@ -771,6 +771,21 @@ def test_workflow_dependency_pins_profile_and_rechecks_bytes(
         assert pinned.target_classification.mode == "shadow"
         validate_target_runtime_dependency(pinned)
         assert preflight_workflow_target_dependencies(workflow, launch) == launch
+        new_fields = {
+            "acceptance_sha256",
+            "acceptance_uri",
+            "reference_pins",
+            "reference_uris",
+            "classification_schema_version",
+            "table_contract",
+        }
+        legacy = {key: value for key, value in binding.items() if key not in new_fields}
+        assert (
+            preflight_workflow_target_dependencies(
+                workflow, {TARGET_CLASSIFICATION_DEPENDENCY_KEY: legacy}
+            )
+            == launch
+        )
         (tmp_path / "targets.json").write_text("[]")
         with pytest.raises(ValueError, match="hash|SHA|digest"):
             validate_target_runtime_dependency(pinned)
@@ -1498,16 +1513,26 @@ def test_v33_selector_restores_physical_projector_not_current_default(shadow_con
 
 def test_stale_reference_pin_rejected_before_writes(shadow_config):
     """T55/T69: changed reference pins are detected before a target run writes."""
+    from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
+
+    profile = load_target_runtime_profile(shadow_config)
+    assert profile is not None
     binding = {
         "target_config": shadow_config.model_dump(mode="json"),
-        "profile_sha256": shadow_config.target_classification.snapshot_manifest_sha256,
-        "snapshot_manifest_sha256": (
-            shadow_config.target_classification.snapshot_manifest_sha256
-        ),
-        "reference_pins": {"reference_bundle": "0" * 64},
-        "classification_schema_version": "3.1.0",
+        "profile_sha256": profile.profile_sha256,
+        "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+        "reference_pins": dict(profile.reference_pins),
+        "classification_schema_version": profile.classification_schema_version,
     }
-    token = bind_target_classification_dependency(binding)
+    valid_token = bind_target_classification_dependency(binding)
+    try:
+        validate_target_runtime_dependency(shadow_config)
+    finally:
+        reset_target_classification_dependency(valid_token)
+
+    token = bind_target_classification_dependency(
+        {**binding, "reference_pins": {"reference_bundle": "0" * 64}}
+    )
     try:
         with pytest.raises(ValueError, match="dependency identity changed"):
             validate_target_runtime_dependency(shadow_config)
