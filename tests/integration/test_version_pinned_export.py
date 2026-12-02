@@ -51,9 +51,23 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
     table_path = root / "chembl" / "target"
     long_text = "Δ" * 40000
     before = pa.table(
-        {"family_id": ["001", "002"], "detail": [long_text, None], "secret": ["x", "y"]}
+        {
+            "iuphar_family_name": [long_text, None],
+            "iuphar_family_id": ["001", "002"],
+            "iuphar_type_name": ["Ion channel", None],
+            "iuphar_type_index": ["0007", None],
+            "secret": ["x", "y"],
+        }
     )
-    after = pa.table({"family_id": ["999"], "detail": ["new"], "secret": ["z"]})
+    after = pa.table(
+        {
+            "iuphar_family_name": ["new"],
+            "iuphar_family_id": ["999"],
+            "iuphar_type_name": ["new"],
+            "iuphar_type_index": ["9999"],
+            "secret": ["z"],
+        }
+    )
     write_deltalake(str(table_path), before)
     write_deltalake(str(table_path), after, mode="overwrite")
     service = ExportService(
@@ -85,22 +99,28 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
     evidence = json.loads(
         (out / "silver_chembl_target.provenance-manifest.json").read_text()
     )
+    expected_columns = [
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+    ]
     assert evidence["table_version"] == 0
-    assert evidence["source_columns"] == ["family_id", "detail"]
+    assert evidence["source_columns"] == expected_columns
     if fmt == "xlsx":
         restored = restore_xlsx_table(str(path))
         manifest = read_xlsx_export_manifest(str(path))
         assert manifest["identity"]["table_version"] == "0"
-        assert manifest["source_columns"] == ["family_id", "detail"]
+        assert manifest["source_columns"] == expected_columns
     else:
         restored = csv.read_csv(
             path,
             convert_options=csv.ConvertOptions(
-                column_types={"family_id": pa.string(), "detail": pa.string()},
+                column_types={name: pa.string() for name in expected_columns},
                 strings_can_be_null=True,
             ),
         )
-    assert restored.to_pylist() == before.select(["family_id", "detail"]).to_pylist()
+    assert restored.to_pylist() == before.select(expected_columns).to_pylist()
 
     latest_out = tmp_path / "latest"
     latest = CliRunner().invoke(
@@ -118,7 +138,7 @@ def test_cli_exports_historical_version_with_redaction_and_readback(
         (latest_out / "silver_chembl_target.provenance-manifest.json").read_text()
     )
     assert latest_evidence["table_version"] == 1
-    assert latest_evidence["source_columns"] == ["family_id", "detail"]
+    assert latest_evidence["source_columns"] == expected_columns
 
     missing = CliRunner().invoke(
         export_module.export_command,
