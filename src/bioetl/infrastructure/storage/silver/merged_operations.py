@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
@@ -202,12 +203,10 @@ async def _write_silver_merged_delta(
         await asyncio.shield(task)
     except asyncio.CancelledError:
         while not task.done():
-            try:
-                await asyncio.shield(task)
-            except asyncio.CancelledError:
-                continue
-            except Exception:
-                break
+            # Defer repeated cancellation until the physical write has ended;
+            # the original cancellation is re-raised after observing its result.
+            with suppress(asyncio.CancelledError):
+                await asyncio.wait((task,))
         if not task.cancelled():
             task.exception()
         raise

@@ -552,13 +552,11 @@ class LocalTargetClassificationEvidenceStore:
                 self._snapshot_hash,
             )
 
-    def _validate_finalization_intents(
+    def _committed_intents(
         self,
         run_root: Path,
         run_id: str,
-        row_ids: set[str],
-        expected_row_ids: tuple[str, ...],
-    ) -> None:
+    ) -> list[tuple[str, TargetClassificationResult]]:
         intents: list[tuple[str, TargetClassificationResult]] = []
         seen_attempt = False
         committed_attempt = False
@@ -581,6 +579,16 @@ class LocalTargetClassificationEvidenceStore:
             intents.extend(self._intents(run_id, attempt.name))
         if seen_attempt and not committed_attempt:
             raise ValueError(_COMMIT_ERROR)
+        return intents
+
+    def _validate_finalization_intents(
+        self,
+        run_root: Path,
+        run_id: str,
+        row_ids: set[str],
+        expected_row_ids: tuple[str, ...],
+    ) -> None:
+        intents = self._committed_intents(run_root, run_id)
         intended = {result.input_row_id for _, result in intents}
         if not intended.issubset(row_ids) or not intended.issubset(expected_row_ids):
             raise ValueError(_INCOMPLETE_INTENTS_ERROR)
