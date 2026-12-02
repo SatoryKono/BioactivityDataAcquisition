@@ -803,7 +803,10 @@ _STRONG_GROUP_CHANNELS = frozenset({"ensembl_gene", "entrez_gene"})
 
 
 def _required_identity_is_text_only(query: MatchQuery) -> bool:
-    """True when required groups alone establish identity without strong IDs."""
+    """True when required groups alone establish identity without strong IDs.
+
+    Primary anchors and strong required channels short-circuit the text gate.
+    """
     required = [
         channel
         for channel in query.identity_channels
@@ -840,6 +843,7 @@ def _unattributed_group_values(query: MatchQuery) -> bool:
             (GENE_NAME, query.gene_names),
         )
     )
+
 
 def _required_group_candidates(
     query: MatchQuery, required: list[IdentityChannel]
@@ -894,6 +898,7 @@ def _check_optional_groups(
                 "ambiguous", None, _ids({target, *group}), methods, ("ambiguous_match",)
             )
     return None
+
 
 def _independent_symbol_conflict_codes(
     candidates: tuple[Candidate, ...], target: str
