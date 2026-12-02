@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8a26501b63fc6f351813ef808245be7df2c2747f",
+  "source_ref": "48272f9d1f48f0b599f2b7b6ebfcba5785baf079",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch onto main: extended input contract selection unchanged vs prior EX-004 tip; no new independent acquisition or lifecycle ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "EX-004 rematch onto main: project extended identity fields into existing canonical v2 columns; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "EX-004 rematch onto main: allow existing extended input contract with canonical v2; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "EX-004 rematch onto main: record selected extended input contract in existing conversion ledger; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch layered onto main reference_pins: keep request_classification_identities for adapter LOC budget; no external resource acquisition or lifecycle ownership changes."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
