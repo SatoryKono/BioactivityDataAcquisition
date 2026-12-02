@@ -809,6 +809,40 @@ def test_v33_seals_scalars_and_hashes_deterministically() -> None:
     assert once["content_hash"].to_list() == twice["content_hash"].to_list()
 
 
+def test_classified_hash_survives_physical_replay_and_tracks_business_values(
+    tmp_path,
+) -> None:
+    stage, _classifier, _evidence = _stage(table_contract="3.3.0")
+    source = _joined_frame().with_columns(pl.lit("a" * 64).alias("content_hash"))
+    frame = stage.apply(source, run_id="run-v33", started_at=_STARTED)
+    frame = stage.refresh_content_hash(stage.seal_decision(frame))
+    path = tmp_path / "classified.parquet"
+    frame.write_parquet(path)
+    replay = pl.read_parquet(path)
+    digest = frame["content_hash"][0]
+    assert stage.refresh_content_hash(replay)["content_hash"][0] == digest
+    projected = project_gold_classification_frame(replay, CompositeTargetGoldSchema)
+    assert "_target_classification_source_hash" not in projected.columns
+    with pytest.raises(ValueError, match="lacks source hash provenance"):
+        stage.refresh_content_hash(replay.drop("_target_classification_source_hash"))
+    other_stage, _, _ = _stage(table_contract="3.3.0")
+    other_source = source.with_columns(pl.lit("b" * 64).alias("content_hash"))
+    other = other_stage.apply(other_source, run_id="run-v33", started_at=_STARTED)
+    other = other_stage.refresh_content_hash(other_stage.seal_decision(other))
+    assert other["content_hash"][0] != digest
+    for column, value in (
+        ("chembl.target.pref_name", "Changed"),
+        ("effective_class", "Changed"),
+    ):
+        changed = replay.with_columns(pl.lit(value).alias(column))
+        assert stage.refresh_content_hash(changed)["content_hash"][0] != digest
+    legacy = replay.with_columns(
+        pl.lit("legacy").alias("target_classification_owner"),
+        pl.lit("legacy-hash").alias("content_hash"),
+    )
+    assert stage.refresh_content_hash(legacy)["content_hash"][0] == "legacy-hash"
+
+
 def test_scoped_gene_input_is_versioned_for_legacy_replay() -> None:
     frame = _joined_frame().with_columns(
         pl.lit("GENE1").alias("uniprot.protein.gene_primary"),

@@ -10,6 +10,7 @@ import polars as pl
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
     METADATA_FIELDS,
+    SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
     project_row,
 )
@@ -23,7 +24,6 @@ from bioetl.application.services.target_runtime.classification import (
 from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
-    TARGET_CLASSIFICATION_FIELDS,
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
@@ -45,9 +45,6 @@ class CompositeTargetClassification:
         fields = selected_fields if session.mode == "enrich" else ()
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
-        self._hash_fields = tuple(
-            dict.fromkeys((*TARGET_CLASSIFICATION_FIELDS, *self._write_fields))
-        )
         self._decisions: dict[str, dict[str, str | None]] = {}
 
     def apply(
@@ -62,6 +59,20 @@ class CompositeTargetClassification:
         self._decisions = {}
         if not _has_targets(df):
             return df
+        if SOURCE_HASH_FIELD not in df.columns:
+            if (
+                "target_classification_owner" in df.columns
+                and (
+                    df["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER
+                ).any()
+            ):
+                raise ValueError("classified target row lacks source hash provenance")
+            source = (
+                pl.col("content_hash")
+                if "content_hash" in df.columns
+                else pl.lit(None, dtype=pl.String)
+            )
+            df = df.with_columns(source.alias(SOURCE_HASH_FIELD))
         updates, decisions = _collect(
             df,
             session=self._session,
@@ -88,10 +99,7 @@ class CompositeTargetClassification:
         return df.with_columns(
             pl.Series(
                 name="content_hash",
-                values=[
-                    _row_hash(row, self._hash_fields)
-                    for row in df.iter_rows(named=True)
-                ],
+                values=[_row_hash(row) for row in df.iter_rows(named=True)],
                 dtype=pl.Utf8,
             )
         )
@@ -217,13 +225,17 @@ def _write_columns(
     return result
 
 
-def _row_hash(row: Mapping[str, object], fields: tuple[str, ...]) -> str | None:
+def _row_hash(row: Mapping[str, object]) -> str | None:
     if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
         return text_value(row.get("content_hash"))
-    payload: JsonDict = {"prior_content_hash": text_value(row.get("content_hash"))}
-    for field_name in ("target_id", *fields):
-        if field_name in row:
-            payload[field_name] = row.get(field_name)
+    if SOURCE_HASH_FIELD not in row:
+        raise ValueError("classified target row lacks source hash provenance")
+    payload: JsonDict = {
+        name: value
+        for name, value in row.items()
+        if name != "content_hash" and not name.startswith("_")
+    }
+    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
     return str(generate_content_hash(payload, "composite_target"))
 
 
