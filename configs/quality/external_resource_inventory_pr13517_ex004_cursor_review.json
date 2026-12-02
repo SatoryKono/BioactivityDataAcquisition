@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "e2703fb26ce5e309658cc8d81ae54ddf9db2cdbe",
-  "source_ref": "e2703fb26ce5e309658cc8d81ae54ddf9db2cdbe",
+  "catalog_ref": "68a54c29086d5db0474699a50c463f7370258f2f",
+  "source_ref": "023761a4a0b30bab73ed9b36850efd14dc23ef9b",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select the existing pure input projection contract via matching_policy_version; request identity validation moved to snapshot_models. No external resources or lifecycle ownership changes.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Host request_classification_identities extracted from adapter to keep adapter_layer under the removable-complexity LOC budget. No external resource acquisition or lifecycle ownership changes."
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select pure input projection contract via input_contract_for_policy; request identity validation lives in snapshot_models. No external resource changes."
   }
 }
