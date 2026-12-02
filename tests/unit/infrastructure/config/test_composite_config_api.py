@@ -326,3 +326,47 @@ def test_public_config_package_reexports_load_composite_config(
 
     assert public_load_composite_config is load_composite_config
     assert config.name == "composite_publication"
+
+
+def test_target_schema_version_resolvers() -> None:
+    from bioetl.domain.contracts.gold import (
+        CompositeTargetGoldSchema,
+        CompositeTargetGoldSchemaV120,
+    )
+    from bioetl.infrastructure.config._composite_gold_schema_registry import (
+        DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY,
+        resolve_composite_target_gold_schema,
+    )
+
+    assert DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY["target"] is CompositeTargetGoldSchema
+    assert resolve_composite_target_gold_schema() is CompositeTargetGoldSchema
+    assert resolve_composite_target_gold_schema("1.1.0") is CompositeTargetGoldSchema
+    assert (
+        resolve_composite_target_gold_schema("1.2.0") is CompositeTargetGoldSchemaV120
+    )
+    with pytest.raises(ValueError):
+        resolve_composite_target_gold_schema("1.9.0")
+    assert resolve_composite_gold_schema("target") is CompositeTargetGoldSchema
+    assert (
+        resolve_composite_gold_schema("composite_target", version="1.1.0")
+        is CompositeTargetGoldSchema
+    )
+    assert (
+        resolve_composite_gold_schema("target", version="1.2.0")
+        is CompositeTargetGoldSchemaV120
+    )
+    assert resolve_composite_gold_schema("composite_unknown") is None
+    assert (
+        resolve_composite_gold_schema("target", schema_registry={"target": str}) is str
+    )
+    for name, version in [
+        ("target", "bad"),
+        ("publication", "1.2.0"),
+        ("unknown", "1.2.0"),
+    ]:
+        with pytest.raises(ValueError):
+            resolve_composite_gold_schema(name, version=version)
+    with pytest.raises(ValueError):
+        resolve_composite_gold_schema(
+            "target", schema_registry={"target": str}, version="1.2.0"
+        )
