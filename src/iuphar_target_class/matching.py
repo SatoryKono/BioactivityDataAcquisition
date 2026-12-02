@@ -666,30 +666,26 @@ def _origin_for(query: MatchQuery, method: str, value: str) -> str:
     return method
 
 
+def _optional_singleton(value: str | None) -> tuple[str, ...]:
+    return () if value is None else (value,)
+
+
 def _query_values(query: MatchQuery, method: str) -> tuple[str, ...]:
-    if method == EXPLICIT:
-        return () if query.target_id is None else (query.target_id,)
-    if method == UNIPROT:
-        return query.uniprot_ids
-    if method == HGNC:
-        return query.hgnc_ids
-    if method == GENE_ID:
-        return () if query.gene_id is None else (query.gene_id,)
-    if method == ENSEMBL_GENE:
-        return query.ensembl_gene_ids
-    if method == ENTREZ_GENE:
-        return query.entrez_gene_ids
-    if method == HGNC_NAME:
-        return _extended_hgnc_name_values(query)
-    if method == GENE_NAME:
-        return query.gene_names
-    if method == GENE_SYMBOL:
-        return () if query.gene_symbol is None else (query.gene_symbol,)
-    if method == EXACT_NAME:
-        return () if query.name is None else (query.name,)
-    if method == EXACT_SYNONYM:
-        return query.synonyms
-    return ()
+    extractors = {
+        EXPLICIT: lambda q: _optional_singleton(q.target_id),
+        UNIPROT: lambda q: q.uniprot_ids,
+        HGNC: lambda q: q.hgnc_ids,
+        GENE_ID: lambda q: _optional_singleton(q.gene_id),
+        ENSEMBL_GENE: lambda q: q.ensembl_gene_ids,
+        ENTREZ_GENE: lambda q: q.entrez_gene_ids,
+        HGNC_NAME: _extended_hgnc_name_values,
+        GENE_NAME: lambda q: q.gene_names,
+        GENE_SYMBOL: lambda q: _optional_singleton(q.gene_symbol),
+        EXACT_NAME: lambda q: _optional_singleton(q.name),
+        EXACT_SYNONYM: lambda q: q.synonyms,
+    }
+    extractor = extractors.get(method)
+    return () if extractor is None else extractor(query)
 
 
 def _text_value_hits(
