@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "4c2a24d583579976122b8d65d63b85b8af608931",
-  "source_ref": "b50d7287a32d3ec3570d79dc3af851d52e02a583",
+  "catalog_ref": "6e989b74999000df85d00158b31ffa43a9855a9f",
+  "source_ref": "2c441616fa01e63225d7ee3315340c4d0003e4e3",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports the isolated bundle reader and writer; no acquisition occurs in the module initializer.",
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Moves reference construction into candidate loading, adds in-memory graph and projection validation, and accepts explicit limits. Existing source loading retains its owners.",
