@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "catalog_ref": "38bae3841fb69adfd632b0d4b1eb6df3d2029120",
-  "source_ref": "b2171963b323efdd27ca3c65cebc6632b135b577",
+  "catalog_ref": "4c2a24d583579976122b8d65d63b85b8af608931",
+  "source_ref": "20b6342722c41478fe7e638d0bf5454ad0d80d6e",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: load ExactScope overlay pin with require_acceptance gate; refuse extended_reference under production enrich receipts. No new external acquisition sites.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-009 #13522/#13643: forward extended_reference through V33 projection selectors; no family/type selection and no file or network I/O.",
-    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "EX-009 #13522/#13643: ExactScope validation before V33 scalars; radon extract of _extended_projection. Pure in-memory projection without acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "EX-009 #13522/#13643: ExactScope validation before V33 scalars; radon extract of _extended_projection; versioned render_batch. Pure in-memory projection without acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/exact_scope_reference.py": "EX-009 #13522/#13643: new ExactScopeReference parse/load helpers for overlay pins. No open/read/network acquisition sites.",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-009 #13522/#13643: LoadedIupharProfile.extended_reference field and compatibility checks. No new acquisition.",
     "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-009 #13522/#13643: include extended_reference in profile dependency closure; existing _copy_verified and collector read/open sites retain ownership after +3 line shifts."
