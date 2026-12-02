@@ -1531,9 +1531,7 @@ def test_stale_reference_pin_rejected_before_writes(shadow_config):
     finally:
         reset_target_classification_dependency(valid_token)
 
-    legacy = {
-        key: value for key, value in binding.items() if key != "reference_pins"
-    }
+    legacy = {key: value for key, value in binding.items() if key != "reference_pins"}
     legacy_token = bind_target_classification_dependency(legacy)
     try:
         validate_target_runtime_dependency(shadow_config)
