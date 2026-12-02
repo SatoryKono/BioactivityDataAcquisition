@@ -109,6 +109,20 @@ async def test_other_composite_families_replay_physical_outputs(
     tmp_path, family, monkeypatch, request, relative_capture, relative_replay
 ):
     """Exercise each real family config and production writer without network I/O."""
+    await _replay_family(
+        tmp_path, family, monkeypatch, request, relative_capture, relative_replay
+    )
+
+
+async def _replay_family(
+    tmp_path,
+    family,
+    monkeypatch,
+    request,
+    relative_capture,
+    relative_replay,
+    source_hash="a" * 64,
+):
     from uuid import UUID
     import httpx
     from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
@@ -167,7 +181,7 @@ async def test_other_composite_families_replay_physical_outputs(
     )
     record = {
         "entity_id": "1" * 64,
-        "content_hash": "a" * 64,
+        "content_hash": source_hash,
         "activity_id": "1",
         "assay_id": "CHEMBL1",
         "molecule_id": "CHEMBL25",
@@ -301,6 +315,37 @@ async def test_other_composite_families_replay_physical_outputs(
         await _assert_mapping_after_failed_replays(
             root, digest, tmp_path, monkeypatch, default_mapping
         )
+    if classify_target:
+        from deltalake import DeltaTable
+        from bioetl.application.composite.helpers.replay_context import (
+            output_table_name,
+        )
+
+        path = storage.get_table_path(
+            output_table_name(config.merge.output_silver_path, "silver"),
+            layer="silver",
+        )
+        return DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]["content_hash"]
+
+
+async def test_target_production_replay_preserves_upstream_digest_sensitivity(
+    tmp_path, monkeypatch, request
+):
+    hashes = []
+    for source_hash in ("a" * 64, "b" * 64):
+        with monkeypatch.context() as scoped:
+            hashes.append(
+                await _replay_family(
+                    tmp_path / source_hash[0],
+                    "target",
+                    scoped,
+                    request,
+                    False,
+                    False,
+                    source_hash,
+                )
+            )
+    assert hashes[0] != hashes[1]
 
 
 async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_path):
