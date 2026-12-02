@@ -43,6 +43,9 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     assert_candidate_cohort_closure as _assert_candidate_cohort_closure,
 )
+from bioetl.infrastructure.storage.target_migration_profile_validation import (
+    _frozen_v31_hash_fields,
+)
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     by_id as _by_id,
 )
@@ -50,7 +53,6 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
-    _frozen_v31_hash_fields,
     _load_candidate_profile,
     compare_target_rows,
     validate_target_candidate,
