@@ -175,7 +175,11 @@ def _extended_canonical_fields(
     fields: Mapping[str, str | None], typed: Mapping[str, object]
 ) -> dict[str, str]:
     _reject_classifier_owned_scalars(typed)
-    return {name: fields.get(name) or "" for name in _EXTENDED_IDENTITY_COLUMNS}
+    result = {name: fields.get(name) or "" for name in _EXTENDED_IDENTITY_COLUMNS}
+    for name in ("ensembl_gene", "entrez_gene"):
+        if name in fields:
+            result[f"{name}_id"] = fields[name] or ""
+    return result
 
 
 def _validate_direct_column(direct_column: str, input_contract: str) -> None:
