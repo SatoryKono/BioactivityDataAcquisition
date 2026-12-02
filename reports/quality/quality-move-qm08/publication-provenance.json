@@ -3628,7 +3628,7 @@
       "verification_mode": "live_github",
       "trust_statement": "Verified PR #13649 merge metadata, source ancestry, and identical published head and merge trees. Publication lineage only.",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13649",
-      "retrieved_at_utc": "2026-12-02T16:50:00Z",
+      "retrieved_at_utc": "2026-12-02T16:58:19Z",
       "github_pull_request": {
         "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
         "head": {"sha": "bae278a26bdcc66e3a3a0e0d6d62eee6ace7a30f"},
