@@ -5,6 +5,7 @@ from dataclasses import replace
 import pyarrow as pa
 import pytest
 from deltalake import write_deltalake
+from deltalake.exceptions import DeltaError
 
 from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.storage.delta.merged_transaction import (
@@ -59,3 +60,36 @@ def test_unreadable_history_fails_closed(tmp_path, monkeypatch):
         silver=metadata,
         gold=replace(metadata, layer="gold", table="g"),
     )
+
+
+def test_corrupt_delta_log_fails_closed(tmp_path):
+    silver = MergedTransactionMetadata("run", "attempt", "seal", "silver", "s")
+    gold = replace(silver, layer="gold", table="g")
+    log = tmp_path / "s" / "_delta_log"
+    log.mkdir(parents=True)
+    (log / "00000000000000000000.json").write_text("invalid json\n")
+
+    assert not verify_merged_commits(
+        str(tmp_path / "s"), str(tmp_path / "g"), silver=silver, gold=gold
+    )
+
+
+@pytest.mark.parametrize("error", [DeltaError("unavailable"), RuntimeError("bug")])
+def test_delta_errors_fail_closed_but_programming_errors_propagate(
+    tmp_path, monkeypatch, error
+):
+    import bioetl.infrastructure.storage.delta.merged_transaction as module
+
+    silver = MergedTransactionMetadata("run", "attempt", "seal", "silver", "s")
+    gold = replace(silver, layer="gold", table="g")
+
+    def inaccessible(_uri):
+        raise error
+
+    monkeypatch.setattr(module, "DeltaTable", inaccessible)
+    args = (str(tmp_path / "s"), str(tmp_path / "g"))
+    if isinstance(error, DeltaError):
+        assert not verify_merged_commits(*args, silver=silver, gold=gold)
+    else:
+        with pytest.raises(RuntimeError, match="bug"):
+            verify_merged_commits(*args, silver=silver, gold=gold)

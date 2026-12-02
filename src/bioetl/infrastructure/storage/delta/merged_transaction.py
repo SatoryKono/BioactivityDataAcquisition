@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import asdict
+from json import JSONDecodeError
 
 from deltalake import CommitProperties, DeltaTable
+from deltalake.exceptions import DeltaError
 
 from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
@@ -57,6 +59,7 @@ def verify_merged_commits(
                 history[0].get(key) != value for key, value in asdict(expected).items()
             ):
                 return False
-    except Exception:  # Unavailable or corrupt storage cannot establish a commit.
+    except (DeltaError, OSError, JSONDecodeError):
+        # Unavailable or corrupt storage cannot establish a commit.
         return False
     return True
