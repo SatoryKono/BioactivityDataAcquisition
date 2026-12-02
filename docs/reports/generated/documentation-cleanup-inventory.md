@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4225 |
-| Tracked doc-like files | 4225 |
+| Doc-like files | 4227 |
+| Tracked doc-like files | 4227 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4225 |
+| tracked | 4227 |
 
 ## Lifecycle Counts
 
@@ -52,7 +52,7 @@
 
 | Status | Count |
 | --- | --- |
-| Active | 785 |
+| Active | 787 |
 | Archived | 1554 |
 | Canonical | 78 |
 | Generated | 1073 |
@@ -62,7 +62,7 @@
 
 | Surface | Count |
 | --- | --- |
-| active | 785 |
+| active | 787 |
 | archive | 1554 |
 | canonical | 78 |
 | generated | 1073 |
@@ -74,7 +74,7 @@
 | --- | --- |
 | archive-after-migration | 441 |
 | generate-automatically | 1073 |
-| keep | 2711 |
+| keep | 2713 |
 
 ## Cleanup Candidates
 

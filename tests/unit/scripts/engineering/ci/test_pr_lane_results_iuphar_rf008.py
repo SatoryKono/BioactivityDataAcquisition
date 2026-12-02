@@ -58,3 +58,23 @@ def test_extended_paths_select_executable_owners(path: str, expected: str) -> No
     report = build_shadow_compare([path], repo_root=root)
     assert expected in report["selected"]
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+        "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+        "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
+        "tests/contract/_gold_schema_snapshot_registry.py",
+        "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+    ],
+)
+def test_extended_gold_paths_select_contract_checks(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert {
+        "tests/contract/test_gold_schema_snapshot_registry.py",
+        "tests/contract/test_iuphar_extended_contracts.py",
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+    } <= set(report["selected"])

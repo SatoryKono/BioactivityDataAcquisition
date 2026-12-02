@@ -129,6 +129,35 @@ def test_contract_registry_dq_identity_metadata_is_entry_aligned() -> None:
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize(
+    ("ref", "pipeline", "active_version", "inactive_version"),
+    [
+        ("chembl.target", "chembl_target", "3.0.0", "3.3.0"),
+        ("composite.target", "composite_target", "1.1.0", "1.2.0"),
+    ],
+)
+def test_prepared_extended_contract_does_not_activate_registry_or_dq(
+    ref: str, pipeline: str, active_version: str, inactive_version: str
+) -> None:
+    registry = FileContractRegistryStore(_REGISTRY_PATH).load()
+    entry = registry.entries[ref]
+    dq = DQContractConfigLoader(_CONFIGS_ROOT).load_dq_config_for_pipeline(pipeline)
+    suffix = ".".join(inactive_version.split(".")[:2])
+    prepared = _GOLD_CONTRACTS_ROOT / f"{pipeline}_v{suffix}.json"
+
+    assert prepared.exists()
+    assert entry.identity.contract_version == active_version
+    assert dq.contract_ref == ref
+    assert dq.contract_version == active_version
+    assert dq.rule_bundle_version == entry.identity.rule_bundle_version
+    assert prepared.resolve() not in {
+        resolve_path(path, _REGISTRY_PATH.parent).resolve()
+        for path in entry.published_artifacts
+    }
+    assert resolve_latest_gold_contract_path(pipeline).resolve() != prepared.resolve()
+
+
+@pytest.mark.integration
 def test_active_contract_registry_surfaces_resolve_latest_published_gold_artifact() -> (
     None
 ):

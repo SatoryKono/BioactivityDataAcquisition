@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from iuphar_target_class.pipeline import IndexedSnapshot
 from iuphar_target_class.reference_catalog import ReferenceCatalog
 
 from ._manifest import object_document, sha256
@@ -27,6 +28,38 @@ class LoadedIupharCandidate:
     admission_policy: AdmissionPolicy
     profile_sha256: str
     snapshot_sha256: str
+
+    @property
+    def snapshot(self) -> IndexedSnapshot:
+        """Return the indexed base with the verified reference for offline qualification.
+
+        This projection is not an admitted profile and does not confer acceptance.
+        The base snapshot and its legacy indexes remain unchanged.
+        """
+        base = self.base.snapshot
+        return IndexedSnapshot(
+            snapshot_id=base.snapshot_id,
+            mapping_version=base.mapping_version,
+            complete=base.complete,
+            catalog=base.catalog,
+            lookup=base.lookup,
+            annotations=base.annotations,
+            families=base.families,
+            type_to_class=base.type_to_class,
+            family_to_class=base.family_to_class,
+            identifier_catalog=base.identifier_catalog,
+            complex_ids=base.complex_ids,
+            species_annotations=base.species_annotations,
+            admission_complete=base.admission_complete,
+            type_to_subclass=base.type_to_subclass,
+            family_to_subclass=base.family_to_subclass,
+            graph_defect=base.graph_defect,
+            reviewed_classes=base.reviewed_classes,
+            reviewed_anchors=base.reviewed_anchors,
+            official_species=base.official_species,
+            accepted_reference=base.accepted_reference,
+            reference_catalog=self.reference_catalog,
+        )
 
 
 def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCandidate:

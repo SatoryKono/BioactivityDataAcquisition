@@ -87,17 +87,15 @@ def _extended_projection(
     }
     if extended_reference is not None and not include_extended:
         raise ValueError("extended reference requires the V33 table contract")
-    if any(value is not None for value in extended.values()) and (
-        not include_extended or extended_reference is None
-    ):
-        raise ValueError("extended classification reference validation unavailable")
-    if include_extended and extended_reference is not None:
+    if extended_reference is not None:
         validate_exact_scope_projection(
             output.result,
             extended_reference,
             taxon=output.validated.taxon,
             entity=output.validated.target_kind,
         )
+    elif any(value is not None for value in extended.values()):
+        raise ValueError("extended classification reference validation unavailable")
     return extended if include_extended else {}
 
 

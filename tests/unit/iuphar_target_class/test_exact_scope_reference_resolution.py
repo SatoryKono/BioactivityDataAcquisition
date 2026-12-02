@@ -118,39 +118,61 @@ def test_explicit_reference_projection_and_legacy_bytes():
     assert row["family_scope"] == "Human:protein"
 
 
-def test_adapter_projection_requires_verified_reference():
-    result = batch(reference(), required=True)
+def test_bioetl_row_projection_requires_matching_reference():
+    ref = reference()
+    classified = batch(ref, required=True)
     with pytest.raises(ValueError, match="validation unavailable"):
-        row_result(result, "a" * 64, include_detail=True, include_extended=True)
+        row_result(classified, "profile", include_detail=False, include_extended=True)
     with pytest.raises(ValueError, match="requires the V33"):
+        row_result(classified, "profile", include_detail=False, extended_reference=ref)
+    with pytest.raises(ValueError, match="not accepted"):
         row_result(
-            result, "a" * 64, include_detail=True, extended_reference=reference()
+            classified,
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=reference(names=(FamilyName("0320", "other", P),)),
         )
     projected = row_result(
-        result,
-        "a" * 64,
-        include_detail=True,
+        classified,
+        "profile",
+        include_detail=False,
         include_extended=True,
-        extended_reference=reference(),
+        extended_reference=ref,
     )
     assert projected.projection["iuphar_family_id"] == "0320"
     assert projected.projection["iuphar_type_index"] == "1-02"
+    artifacts = {artifact.name: artifact.payload for artifact in projected.artifacts}
+    assert (
+        json.loads(artifacts["classification.json"])[0]["family_scope"]
+        == "Human:protein"
+    )
     forged = replace(
-        result,
+        classified,
         rows=(
             replace(
-                result.rows[0],
-                result=replace(result.rows[0].result, iuphar_family_name="invented"),
+                classified.rows[0],
+                result=replace(
+                    classified.rows[0].result, iuphar_family_name="invented"
+                ),
             ),
         ),
     )
     with pytest.raises(ValueError, match="not accepted"):
         row_result(
             forged,
-            "a" * 64,
-            include_detail=True,
+            "profile",
+            include_detail=False,
             include_extended=True,
-            extended_reference=reference(),
+            extended_reference=ref,
+        )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            batch(),
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=ref,
         )
 
 
