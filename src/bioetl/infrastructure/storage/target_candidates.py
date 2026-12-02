@@ -16,6 +16,7 @@ from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIE
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
@@ -340,11 +341,12 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         raise ValueError("V31 refresh requires contract 3.1.0")
     columns = classification_fields(contract)
     fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
-    normalization = (
-        target_v32_normalization_profile()
-        if contract == "3.2.0"
-        else target_v31_normalization_profile()
-    )
+    if contract == "3.3.0":
+        normalization = target_v33_normalization_profile()
+    elif contract == "3.2.0":
+        normalization = target_v32_normalization_profile()
+    else:
+        normalization = target_v31_normalization_profile()
     old_silver, old_gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
     expected_cohorts = _cohort_keys(old_silver, old_gold)
     if frozen["cohorts"] != expected_cohorts:
