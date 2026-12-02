@@ -362,6 +362,35 @@ def test_receipt_from_another_execution_version_cannot_admit_enrich(field):
         validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
 
 
+def test_extended_receipt_requires_policy_specific_checks_and_capabilities(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+        EXTENDED_PROFILE_VERSIONS,
+        acceptance_contract,
+    )
+
+    receipt = synthetic_reference_receipt("a" * 64, root=tmp_path / "receipt")
+    for key, value in zip(
+        (
+            "normalization_version",
+            "rules_version",
+            "classification_schema_version",
+            "matching_policy_version",
+        ),
+        EXTENDED_PROFILE_VERSIONS,
+        strict=True,
+    ):
+        receipt[key] = value
+    contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
+    receipt["capabilities"] = sorted(contract.capabilities)
+    with pytest.raises(ValueError, match="missing executed"):
+        validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+    receipt["checks"] = dict.fromkeys(contract.required_checks, "PASS")
+    validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+    receipt["capabilities"] = []
+    with pytest.raises(ValueError, match="capabilities"):
+        validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+
+
 def test_receipt_cannot_admit_a_different_profile_version(tmp_path):
     profile = _profile(tmp_path, accepted=True)
     path = _profile_path(profile)

@@ -7,6 +7,7 @@ from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import (
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     ACCEPTANCE_CONTRACTS,
+    EXTENDED_PROFILE_VERSIONS,
     OUTPUT_NAMES,
     REQUIRED_ACCEPTANCE_CHECKS,
     acceptance_contract,
@@ -14,16 +15,25 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
 
 
 def test_catalog_matches_existing_receipt_admissions() -> None:
-    assert set(ACCEPTANCE_CONTRACTS) == {
+    historical = {
         (receipt, *versions)
         for receipt in (1, 2)
         for versions in _ADMITTED_PROFILE_VERSIONS
     }
-    for receipt, *versions in ACCEPTANCE_CONTRACTS:
+    assert set(ACCEPTANCE_CONTRACTS) == historical | {(2, *EXTENDED_PROFILE_VERSIONS)}
+    for receipt, *versions in historical:
         contract = acceptance_contract(receipt, tuple(versions))
         assert contract.required_checks == REQUIRED_ACCEPTANCE_CHECKS
         assert contract.output_names == OUTPUT_NAMES
         assert len(contract.output_names) == 6
+
+
+def test_extended_receipt_contract_does_not_admit_old_receipts() -> None:
+    with pytest.raises(ValueError):
+        acceptance_contract(1, EXTENDED_PROFILE_VERSIONS)
+    extended = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
+    assert extended.required_checks > REQUIRED_ACCEPTANCE_CHECKS
+    assert extended.capabilities
 
 
 @pytest.mark.parametrize("receipt", [0, 3, True, "1"])

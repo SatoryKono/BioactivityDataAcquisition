@@ -44,7 +44,11 @@ def _hgnc_snapshot() -> IndexedSnapshot:
         (),
         (),
         (),
-        (Coverage(scope, True, source),),
+        (
+            Coverage(scope, True, source),
+            Coverage(Scope("text", "full_name", "9606", "target"), True, source),
+            Coverage(Scope("text", "synonym", "9606", "target"), True, source),
+        ),
         (),
         Limits(10, 10),
     )
