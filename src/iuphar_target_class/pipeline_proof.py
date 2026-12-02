@@ -231,6 +231,21 @@ def _verify_rows(
     return found
 
 
+def _bind_semantics(row: Mapping[str, object], semantic: Mapping[str, object]) -> None:
+    fields: tuple[str, ...] = _SEMANTIC_FIELDS
+    if semantic.get("status") != "not_applicable":
+        fields += tuple(sorted(EXTENDED_RESULT_FIELDS.intersection(semantic)))
+    for field in fields:
+        if (
+            field in EXTENDED_RESULT_FIELDS and field not in row
+        ) or canonical_json_bytes(row.get(field)) != canonical_json_bytes(
+            semantic[field]
+        ):
+            raise ValueError(
+                "pipeline proof result differs from the admitted execution"
+            )
+
+
 def _bind_executed_cohort(
     found: Mapping[str, dict[str, bytes]],
     execution: tuple[PipelineExecutionBinding, ...],
@@ -255,18 +270,7 @@ def _bind_executed_cohort(
             _classification_input_projection(row.get("raw_fields"))
         ) != canonical_json_bytes(_classification_input_projection(item.raw_fields)):
             raise ValueError("pipeline proof input differs from the admitted cohort")
-        fields: tuple[str, ...] = _SEMANTIC_FIELDS
-        if item.semantic.get("status") != "not_applicable":
-            fields += tuple(sorted(EXTENDED_RESULT_FIELDS.intersection(item.semantic)))
-        for field in fields:
-            if (
-                field in EXTENDED_RESULT_FIELDS and field not in row
-            ) or canonical_json_bytes(row.get(field)) != canonical_json_bytes(
-                item.semantic[field]
-            ):
-                raise ValueError(
-                    "pipeline proof result differs from the admitted execution"
-                )
+        _bind_semantics(row, item.semantic)
 
 
 def _report_content(
