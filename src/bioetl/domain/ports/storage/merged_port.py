@@ -27,13 +27,23 @@ class MergedStoragePort(Protocol):
     def merged_transaction_targets(
         self, silver_table: str, gold_table: str
     ) -> MergedTransactionTargets:
-        """Resolve the canonical identities of both merged outputs."""
+        """Resolve the canonical identities of both merged outputs.
+
+        Args:
+            silver_table: Logical Silver table name.
+            gold_table: Logical Gold table name.
+        """
         ...
 
     def merged_write_pair_lock(
         self, silver_table: str, gold_table: str
     ) -> AbstractAsyncContextManager[None]:
-        """Fence cooperating writers for the two physical output tables."""
+        """Fence cooperating writers for the two physical output tables.
+
+        Args:
+            silver_table: Logical Silver table name.
+            gold_table: Logical Gold table name.
+        """
         ...
 
     async def write_silver_merged(
@@ -67,6 +77,7 @@ class MergedStoragePort(Protocol):
             preserve_column_order: If True, skip canonical_column_order()
                 and preserve the column order from records (e.g. semantic
                 ordering applied by ColumnOrderService in composite pipelines).
+            transaction_metadata: Optional sealed evidence identity for this write.
         """
         ...
 
@@ -99,5 +110,6 @@ class MergedStoragePort(Protocol):
                 and preserve the column order from records (e.g. semantic
                 ordering applied by ColumnOrderService in composite pipelines).
             schema: Opaque strict-schema payload used for contract validation.
+            transaction_metadata: Optional sealed evidence identity for this write.
         """
         ...
