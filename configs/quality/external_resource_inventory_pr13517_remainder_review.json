@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "312c0c31e216b4c8246eed763ec09471c1410ca9",
-  "source_ref": "579c704f695439b151c61848429bf5eb7d8945a6",
+  "catalog_ref": "d42a695465610f7e00521daf40486297e1a55398",
+  "source_ref": "d42a695465610f7e00521daf40486297e1a55398",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select the existing pure input projection contract using the matching policy; no external resources or lifecycle ownership changes.",
     "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "Project extended input fields into existing canonical v2 columns without changing external resource acquisition.",
