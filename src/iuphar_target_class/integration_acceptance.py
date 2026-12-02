@@ -468,7 +468,12 @@ def _verify_batch_outputs(
         checks["evidence_integrity"] = "FAIL"
         raise
     checks["evidence_integrity"] = "PASS"
-    rendered = render_batch(batch)
+    output_version = "3.3.0" if request.extended_reference is not None else "3.1.0"
+    rendered = render_batch(
+        batch,
+        output_version=output_version,
+        extended_reference=request.extended_reference,
+    )
     repeated = classify_batch(
         tuple(reversed(rows)),
         snapshot=snapshot,
@@ -478,7 +483,11 @@ def _verify_batch_outputs(
         require_extended_reference=request.require_extended_reference
         or request.extended_reference is not None,
     )
-    if rendered != render_batch(repeated):
+    if rendered != render_batch(
+        repeated,
+        output_version=output_version,
+        extended_reference=request.extended_reference,
+    ):
         checks["semantic_determinism"] = "FAIL"
         raise AssertionError("frozen-provenance permutation determinism failed")
     checks["semantic_determinism"] = "PASS"

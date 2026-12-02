@@ -533,6 +533,7 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from iuphar_target_class.integration_acceptance import (
         _admit_acceptance_cohort,
         _execute_cohort,
+        _verify_batch_outputs,
     )
     from iuphar_target_class.reference_annotations import (
         ExactScopeReference,
@@ -579,6 +580,10 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     assert (result.iuphar_family_id, result.iuphar_family_name) == ("0320", "Family")
     assert (result.iuphar_type_name, result.iuphar_type_index) == ("Receptor", "1-02")
     assert result.family_scope == "9606:protein"
+    outputs = _verify_batch_outputs(
+        request, snapshot, cohort.rows, batch, _verified_labels(request), {}
+    )
+    assert json.loads(outputs["classification.json"])[0]["iuphar_family_id"] == "0320"
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
