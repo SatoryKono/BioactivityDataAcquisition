@@ -1749,3 +1749,45 @@ def test_keyword_fallback_does_not_classify_a_functional_partner(
     assert result.projection["iuphar_target_id"] is None
     assert result.projection["effective_class"] is None
     assert result.projection["effective_source"] != "keyword_rule"
+
+
+def test_v33_adapter_passes_same_reference_to_kernel_and_projection(
+    tmp_path, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import adapter as adapter_module
+    from tests.unit.iuphar_target_class.test_exact_scope_reference_resolution import (
+        reference,
+    )
+
+    profile = _profile(tmp_path)
+    ref = replace(reference(), snapshot_id=profile.snapshot.snapshot.snapshot_id)
+    profile = replace(
+        profile, classification_schema_version="3.3.0", extended_reference=ref
+    )
+    with pytest.raises(
+        ValueError, match="unsupported IUPHAR computational profile tuple"
+    ):
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+
+    # Exercise the wiring only; this does not grant the synthetic tuple admission.
+    monkeypatch.setattr(
+        adapter_module, "validate_adapter_compatibility", lambda *a, **k: None
+    )
+    real_batch = adapter_module.classify_batch
+    real_project = adapter_module._row_result
+    observed = []
+
+    def classify(*args, **kwargs):
+        observed.append(("kernel", kwargs["extended_reference"]))
+        assert kwargs["require_extended_reference"] is True
+        return real_batch(*args, **kwargs)
+
+    def project(*args, **kwargs):
+        observed.append(("projection", kwargs["extended_reference"]))
+        return real_project(*args, **kwargs)
+
+    monkeypatch.setattr(adapter_module, "classify_batch", classify)
+    monkeypatch.setattr(adapter_module, "_row_result", project)
+    _classify(IupharTargetClassificationAdapter(profile, table_contract="3.3.0"))
+    assert observed == [("kernel", ref), ("projection", ref)]
+    assert all(value is ref for _, value in observed)
