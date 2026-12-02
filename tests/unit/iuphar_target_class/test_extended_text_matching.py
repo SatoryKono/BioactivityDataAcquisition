@@ -14,11 +14,19 @@ from iuphar_target_class.matching import (
     resolve_match,
 )
 from iuphar_target_class.reference_catalog import (
+    Coverage,
+    IdentityEdge,
     LedgerEntry,
+    Limits,
     Provenance,
+    ReferenceCatalog,
     Scope,
     SearchResult,
 )
+from iuphar_target_class import pipeline
+from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.normalization import validate_input
 
 pytestmark = pytest.mark.unit
 
@@ -80,6 +88,7 @@ def _query(**kwargs: object) -> MatchQuery:
         None,
         (),
         extended_policy=True,
+        ec_state="absent",
     )
     return replace(base, **kwargs)
 
@@ -353,7 +362,9 @@ def test_t24_synonym_blocked_when_use_synonyms_false_valid_ec():
 
 
 def test_t25_exact_name_alone_is_admissible_text_match():
-    target = _target("1", names=("full receptor name",))
+    target = _target(
+        "1", names=("full receptor name",), full_names=("full receptor name",)
+    )
     query = _query(name="full receptor name", ranked_text=True)
     result = resolve_match(query, (target,), snapshot_complete=True)
     assert result.match_status == "matched"
@@ -550,8 +561,8 @@ def test_t31_rejected_with_proof_alternative_does_not_block():
 
 def test_t32_text_narrows_strong_multi_set_without_first_hit():
     catalog = (
-        _target("1", uniprot_ids=("Pshared",), names=("alpha",)),
-        _target("2", uniprot_ids=("Pshared",), names=("beta",)),
+        _target("1", uniprot_ids=("Pshared",), names=("alpha",), full_names=("alpha",)),
+        _target("2", uniprot_ids=("Pshared",), names=("beta",), full_names=("beta",)),
     )
     query = _query(uniprot_ids=("Pshared",), name="beta", ranked_text=True)
     result = resolve_match(query, catalog, snapshot_complete=True)
@@ -706,8 +717,8 @@ def test_complete_snapshot_without_hits_is_not_found():
 
 def test_r3_uncorroborated_synonym_does_not_narrow_other_text_options():
     catalog = (
-        _target("1", names=("shared",), synonyms=("alias-2",)),
-        _target("2", names=("shared",), synonyms=("alias-2",)),
+        _target("1", names=("shared",), synonyms=("alias-2",), full_names=("shared",)),
+        _target("2", names=("shared",), synonyms=("alias-2",), full_names=("shared",)),
     )
     query = _query(
         name="shared", synonyms=("alias-2",), use_synonyms=True, ranked_text=True
@@ -744,6 +755,7 @@ def test_same_origin_alternatives_do_not_fake_symbol_conflict():
             approved_hgnc_symbols=("KEEP",),
             gene_names=("keep",),
             names=("keep-name",),
+            full_names=("keep-name",),
         ),
         replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
     )
@@ -755,8 +767,8 @@ def test_same_origin_alternatives_do_not_fake_symbol_conflict():
 
 def test_outside_pool_text_keeps_strong_multi_set_ambiguous():
     catalog = (
-        _target("1", uniprot_ids=("Pshared",), names=("alpha",)),
-        _target("2", uniprot_ids=("Pshared",), names=("beta",)),
+        _target("1", uniprot_ids=("Pshared",), names=("alpha",), full_names=("alpha",)),
+        _target("2", uniprot_ids=("Pshared",), names=("beta",), full_names=("beta",)),
         replace(_target("3"), gene_names=("outside",)),
     )
     query = _query(
@@ -781,6 +793,7 @@ def test_per_value_origins_keep_independent_gene_name_constraints():
             approved_hgnc_symbols=("KEEP",),
             gene_names=("alpha",),
             names=("solo",),
+            full_names=("solo",),
         ),
         replace(
             _target("2"),
@@ -854,3 +867,305 @@ def test_independent_origin_text_may_narrow_strong_multi_set():
     result = resolve_match(query, catalog, snapshot_complete=True)
     assert result.match_status == "matched"
     assert result.matched_target_id == "1"
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (None, "absent"),
+        ("", "absent"),
+        ("1.2.3.4", "present"),
+        ("3.1.26.n2", "present"),
+    ],
+)
+def test_pipeline_ec_state_from_normalized_input(raw, expected):
+    provenance = RunProvenance(
+        "s", None, None, None, "retrieved", "started", EXTENDED_POLICY_VERSION
+    )
+    row = validate_input(
+        RawTargetRow("row", {"ec": raw, "organism": "human"}, "protein"),
+        provenance=provenance,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    assert pipeline._match_query(row, snapshot).ec_state == expected
+
+
+@pytest.mark.parametrize("method", ["exact_name", "exact_synonym"])
+def test_scoped_text_indexed_and_exhaustive(method):
+    p = Provenance("fixture", "row", "hash", "admitted")
+    scope = Scope(
+        "text", "full_name" if method == "exact_name" else "synonym", "9606", "target"
+    )
+    target = CatalogTarget(
+        "1",
+        (),
+        None,
+        None,
+        "9606",
+        ("alpha",) if method == "exact_name" else (),
+        ("alpha",) if method == "exact_synonym" else (),
+        full_names=("alpha",) if method == "exact_name" else (),
+    )
+    ref = ReferenceCatalog(
+        (IdentityEdge("1", scope, "alpha", p),),
+        (),
+        (),
+        (),
+        (Coverage(scope, True, p),),
+        (LedgerEntry(scope, "alpha", "1", "accepted", p, "admitted"),),
+        Limits(10, 10),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "alpha" if method == "exact_name" else None,
+        ("alpha",) if method == "exact_synonym" else (),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state="present" if method == "exact_name" else "absent",
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    indexed = resolve_match(
+        query, pipeline._shortlist(query, snapshot), snapshot_complete=True
+    )
+    exhaustive = resolve_match(query, snapshot.catalog, snapshot_complete=True)
+    assert indexed == exhaustive
+    assert indexed.match_status == "matched"
+    assert ref.search(scope, "alpha") == ref.search(scope, "alpha", indexed=False)
+
+
+@pytest.mark.parametrize("state", ["present", "unknown"])
+def test_synonym_gate_fails_closed(state):
+    target = CatalogTarget("1", (), None, None, "9606", (), ("alpha",))
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        ("alpha",),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state=state,
+    )
+    assert (
+        resolve_match(query, (target,), snapshot_complete=True).match_status
+        == "source_unavailable"
+    )
+
+
+def test_unscoped_synonym_coverage_is_not_species_coverage():
+    p = Provenance("fixture", "row", "hash", "admitted")
+    scope = Scope("text", "synonym", None, "target")
+    target = CatalogTarget("1", (), None, None, "9606", (), ("alpha",))
+    ref = ReferenceCatalog(
+        (IdentityEdge("1", scope, "alpha", p),),
+        (),
+        (),
+        (),
+        (Coverage(scope, True, p),),
+        (),
+        Limits(10, 10),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        None,
+        ("alpha",),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state="absent",
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    assert (
+        resolve_match(
+            query, pipeline._shortlist(query, snapshot), snapshot_complete=True
+        ).match_status
+        == "source_unavailable"
+    )
+
+
+def test_covered_full_name_no_hit_is_not_global_source_absence():
+    p = Provenance("fixture", "row", "hash", "admitted")
+    scope = Scope("text", "full_name", "9606", "target")
+    reference = ReferenceCatalog(
+        (), (), (), (), (Coverage(scope, True, p),), (), Limits(10, 10)
+    )
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "missing",
+        (),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state="present",
+        reference_results=(
+            ("exact_name", "missing", reference.search(scope, "missing")),
+        ),
+    )
+    assert resolve_match(query, (), snapshot_complete=False).match_status == "not_found"
+    unknown = replace(query, ec_state="unknown")
+    assert (
+        resolve_match(unknown, (), snapshot_complete=False).match_status
+        == "source_unavailable"
+    )
+
+
+@pytest.mark.parametrize(
+    ("decision", "complete", "limits", "expected"),
+    [
+        ("rejected_with_proof", True, Limits(10, 10), "matched"),
+        ("unresolved", True, Limits(10, 10), "source_unavailable"),
+        ("rejected_with_proof", False, Limits(10, 10), "source_unavailable"),
+        ("rejected_with_proof", True, Limits(1, 1), "source_unavailable"),
+    ],
+)
+def test_full_name_exclusion_coverage_and_limits(decision, complete, limits, expected):
+    p = Provenance("fixture", "row", "hash", "admitted")
+    scope = Scope("text", "full_name", "9606", "target")
+    target = CatalogTarget(
+        "1", (), None, None, "9606", ("alpha",), (), full_names=("alpha",)
+    )
+    ref = ReferenceCatalog(
+        (IdentityEdge("1", scope, "alpha", p),),
+        (),
+        (),
+        (),
+        (Coverage(scope, complete, p),),
+        (LedgerEntry(scope, "alpha", "2", decision, p, "fixture decision"),),
+        limits,
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "alpha",
+        (),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state="present",
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    assert resolve_match(
+        query, pipeline._shortlist(query, snapshot), snapshot_complete=True
+    ) == resolve_match(query, snapshot.catalog, snapshot_complete=True)
+    assert (
+        resolve_match(query, snapshot.catalog, snapshot_complete=True).match_status
+        == expected
+    )
+
+
+def test_independent_full_name_and_gene_name_conflict():
+    p = Provenance("fixture", "row", "hash", "admitted")
+    name_scope = Scope("text", "full_name", "9606", "target")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    targets = (
+        CatalogTarget(
+            "1", (), None, None, "9606", ("alpha",), (), full_names=("alpha",)
+        ),
+        CatalogTarget("2", (), None, None, "9606", (), (), gene_names=("beta",)),
+    )
+    ref = ReferenceCatalog(
+        (
+            IdentityEdge("1", name_scope, "alpha", p),
+            IdentityEdge("2", gene_scope, "beta", p),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(name_scope, True, p), Coverage(gene_scope, True, p)),
+        (),
+        Limits(10, 10),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=targets,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=ref)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "alpha",
+        (),
+        ranked_text=True,
+        extended_policy=True,
+        ec_state="present",
+        gene_names=("beta",),
+    )
+    query = replace(
+        query, reference_results=pipeline._extended_reference_results(query, snapshot)
+    )
+    indexed = resolve_match(
+        query, pipeline._shortlist(query, snapshot), snapshot_complete=True
+    )
+    assert indexed == resolve_match(query, targets, snapshot_complete=True)
+    assert indexed.match_status == "ambiguous"

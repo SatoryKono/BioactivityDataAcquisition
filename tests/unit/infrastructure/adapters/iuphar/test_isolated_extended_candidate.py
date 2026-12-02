@@ -8,7 +8,12 @@ import json
 
 import pytest
 
-from bioetl.infrastructure.adapters.iuphar import load_profile
+from bioetl.infrastructure.adapters.iuphar import _extended_candidate
+from bioetl.infrastructure.adapters.iuphar import (
+    load_isolated_candidate_bundle,
+    load_profile,
+    write_isolated_candidate_bundle,
+)
 from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
     load_isolated_extended_candidate,
 )
@@ -36,6 +41,7 @@ def candidate(tmp_path):
             writer.writerow(
                 {
                     "family_id": "01",
+                    "family_name": "Family",
                     "target_id": "3",
                     "Type_name": "Type",
                     "type_index": "x",
@@ -50,7 +56,10 @@ def candidate(tmp_path):
 
 def _load(path, usage="isolated_qualification"):
     return load_isolated_extended_candidate(
-        path, _digest(path.read_bytes()), usage=usage
+        path,
+        _digest(path.read_bytes()),
+        usage=usage,
+        limits=Limits(max_records=100, max_candidates=10),
     )
 
 
@@ -105,6 +114,87 @@ def test_qualification_requires_explicit_isolation(candidate):
             usage="production",
             limits=Limits(max_records=100, max_candidates=10),
         )
+
+
+def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path):
+    path, _ = candidate
+    limits = Limits(100, 10)
+    destination = tmp_path / "candidate.bundle.json"
+    bundle_hash = write_isolated_candidate_bundle(
+        path, _digest(path.read_bytes()), destination, limits=limits
+    )
+    result = load_isolated_candidate_bundle(
+        destination, bundle_hash, usage="isolated_qualification", limits=limits
+    )
+    assert result.snapshot_bytes == (path.parent / "snapshot.json").read_bytes()
+    with pytest.raises(ValueError, match="isolated_qualification"):
+        load_isolated_candidate_bundle(
+            destination, bundle_hash, usage="production", limits=limits
+        )
+    original = json.loads(destination.read_bytes())
+    for field in ("profile_sha256", "snapshot_sha256", "reference_sha256"):
+        tampered = dict(original)
+        tampered[field] = "0" * 64
+        destination.write_bytes(encoded(tampered))
+        with pytest.raises(ValueError, match="digest mismatch"):
+            load_isolated_candidate_bundle(
+                destination,
+                _digest(destination.read_bytes()),
+                usage="isolated_qualification",
+                limits=limits,
+            )
+    original["sources"][next(iter(original["sources"]))] = "dGFtcGVyZWQ="
+    destination.write_bytes(encoded(original))
+    with pytest.raises(ValueError, match="source digest mismatch"):
+        load_isolated_candidate_bundle(
+            destination,
+            _digest(destination.read_bytes()),
+            usage="isolated_qualification",
+            limits=limits,
+        )
+
+
+@pytest.mark.parametrize("parent", ["01", "missing"])
+def test_invalid_source_graph_rejected_after_rebuild(candidate, parent):
+    path, source = candidate
+    family_path = source / "_IUPHAR_family.csv"
+    with family_path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0]["parent_family_id"] = parent
+    with family_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=HEADERS[family_path.name])
+        writer.writeheader()
+        writer.writerows(rows)
+    snapshot, profile = build(source)
+    (path.parent / "snapshot.json").write_bytes(encoded(snapshot))
+    path.write_bytes(encoded(profile))
+    with pytest.raises(ValueError, match="invalid_graph"):
+        _load(path)
+
+
+def test_resource_limit_fails_closed(candidate):
+    path, _ = candidate
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=1, max_candidates=1),
+        )
+
+
+def test_projection_validator_runs_and_failure_propagates(candidate, monkeypatch):
+    path, _ = candidate
+
+    def reject(projection, reference):
+        assert projection.candidate_ids == ("3",)
+        assert projection.taxon is None and projection.entity == "target"
+        assert projection.iuphar_type_name is None
+        raise ValueError("projection rejected")
+
+    monkeypatch.setattr(_extended_candidate, "validate_reference_projection", reject)
+    with pytest.raises(ValueError, match="projection rejected"):
+        _load(path)
 
 
 def test_source_tampering_rejected(candidate):
