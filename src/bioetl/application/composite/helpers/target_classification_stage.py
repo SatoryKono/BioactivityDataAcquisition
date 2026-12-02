@@ -207,15 +207,10 @@ def _sealed_columns(
 ) -> dict[str, list[str | None]]:
     updates: dict[str, list[str | None]] = {name: [] for name in fields}
     for row in df.iter_rows(named=True):
-        target_id = next(
-            (
-                value
-                for column in TARGET_ID_COLUMNS
-                if (value := text_value(row.get(column)))
-            ),
-            "",
+        target_id = text_value(row.get("target_id")) or text_value(
+            row.get("chembl.target.target_id")
         )
-        decision = decisions.get(target_id)
+        decision = decisions.get(target_id or "")
         for name in fields:
             if decision is None:
                 updates[name].append(text_value(row.get(name)))
