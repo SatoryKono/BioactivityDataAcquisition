@@ -33,8 +33,27 @@ class TargetMigrationPaths:
     candidate_gold: Path
     candidate_config: Path
     backup: Path
+    composite_silver: Path | None = None
+    composite_gold: Path | None = None
+    candidate_composite_silver: Path | None = None
+    candidate_composite_gold: Path | None = None
 
     def checked(self) -> dict[str, Path]:
+        composite = (
+            self.composite_silver,
+            self.composite_gold,
+            self.candidate_composite_silver,
+            self.candidate_composite_gold,
+        )
+        if any(path is not None for path in composite):
+            if any(path is None for path in composite):
+                raise ValueError(
+                    "composite migration requires all four composite paths"
+                )
+            raise ValueError(
+                "four-table promotion is disabled: composite Delta version, history, "
+                "binding and maintenance authority validation are not integrated"
+            )
         root = self.workspace.resolve(strict=True)
         paths = {
             name: getattr(self, name).absolute()
