@@ -63,6 +63,20 @@ def test_extended_paths_select_executable_owners(path: str, expected: str) -> No
 @pytest.mark.parametrize(
     "path",
     [
+        "src/iuphar_target_class/reference_annotations.py",
+        "src/iuphar_target_class/reference_catalog.py",
+    ],
+)
+def test_reference_changes_select_extended_contract_checks(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert "tests/contract/test_iuphar_extended_contracts.py" in report["selected"]
+    assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
         "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
         "docs/04-reference/contracts/gold/composite_target_v1.2.json",
         "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
