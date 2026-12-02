@@ -653,9 +653,7 @@ def _text_only_required_gate(
     if any(values for _, values in text_supplied) and not (
         _extended_references_available(query, catalog, text_supplied)
     ):
-        return _result(
-            "source_unavailable", None, (), methods, ("source_unavailable",)
-        )
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     return _independent_text_disagreement(query, candidates, methods, target)
 
 
@@ -673,9 +671,7 @@ def _constrain_group_anchors(
         for channel in query.identity_channels
         if channel.multiplicity_role == "required_group"
     }
-    non_group = tuple(
-        c for c in candidates if c.match_method not in required_methods
-    )
+    non_group = tuple(c for c in candidates if c.match_method not in required_methods)
     if _required_anchor_gap(query, catalog, non_group):
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     strong = _extended_strong_decision(query, catalog, non_group, methods)

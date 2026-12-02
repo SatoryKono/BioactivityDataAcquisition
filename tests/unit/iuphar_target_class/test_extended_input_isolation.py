@@ -509,9 +509,7 @@ def test_strong_required_group_ignores_incomplete_independent_text() -> None:
 
     ensembl = "ENSG00000141510"
     catalog = (
-        CatalogTarget(
-            "1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)
-        ),
+        CatalogTarget("1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)),
     )
     ensembl_hit = SearchResult(
         status="matched",
