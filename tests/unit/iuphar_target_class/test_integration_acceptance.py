@@ -29,6 +29,7 @@ from iuphar_target_class.pipeline_io import (
 from iuphar_target_class.pipeline_proof import (
     PipelineExecutionBinding,
     _bind_executed_cohort,
+    _bind_semantics,
     _classification_input_projection,
     execution_semantics,
 )
@@ -146,6 +147,28 @@ def test_classification_input_projection_equates_null_and_absent_business_fields
     assert "protein_classifications" not in json.loads(
         projected["source_business_data"]
     )
+
+
+def test_extended_pipeline_proof_rejects_wrong_match_method(acceptance_inputs):
+    from iuphar_target_class.integration_acceptance import (
+        _admit_acceptance_cohort,
+        _execution_bindings,
+    )
+
+    request, snapshot = acceptance_inputs
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="fixture",
+    )
+    semantic = _execution_bindings(cohort, batch, extended=True)[0].semantic
+    stored = dict(semantic)
+    _bind_semantics(stored, semantic)
+    stored["match_method"] = ["wrong_method"]
+    with pytest.raises(ValueError, match="pipeline proof result differs"):
+        _bind_semantics(stored, semantic)
 
 
 def test_extended_pipeline_proof_accepts_not_applicable_without_extended_fields(

@@ -502,14 +502,17 @@ def _execution_bindings(
     extended: bool = False,
 ) -> tuple[PipelineExecutionBinding, ...]:
     """Bind each admitted input to the semantic result of this execution."""
-    by_row = {row.result.input_row_id: row.result for row in batch.rows}
+    by_row = {row.result.input_row_id: row for row in batch.rows}
     bindings: list[PipelineExecutionBinding] = []
     for row in cohort.rows:
-        result = by_row.get(row.input_row_id)
-        if result is None:
+        matched_row = by_row.get(row.input_row_id)
+        if matched_row is None:
             raise ValueError("pipeline proof belongs to another admitted cohort")
+        result = matched_row.result
         raw_fields: Mapping[str, object] = dict(row.fields)
         semantic = execution_semantics(result, extended=extended)
+        if extended:
+            semantic["match_method"] = list(matched_row.match_methods)
         business_json = row.fields.get("source_business_data")
         if business_json:
             if species_taxon_ids is None:

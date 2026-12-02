@@ -235,9 +235,11 @@ def _bind_semantics(row: Mapping[str, object], semantic: Mapping[str, object]) -
     fields: tuple[str, ...] = _SEMANTIC_FIELDS
     if semantic.get("status") != "not_applicable":
         fields += tuple(sorted(EXTENDED_RESULT_FIELDS.intersection(semantic)))
+        if "match_method" in semantic:
+            fields += ("match_method",)
     for field in fields:
         if (
-            field in EXTENDED_RESULT_FIELDS and field not in row
+            field in EXTENDED_RESULT_FIELDS | {"match_method"} and field not in row
         ) or canonical_json_bytes(row.get(field)) != canonical_json_bytes(
             semantic[field]
         ):
