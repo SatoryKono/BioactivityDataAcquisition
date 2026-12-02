@@ -19329,6 +19329,16 @@
       "source_lines": 203
     },
     {
+      "coverage_percent": null,
+      "coverage_status": "unmeasured",
+      "covered_lines": null,
+      "executable_lines": null,
+      "missing_lines": null,
+      "module": "bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
+      "source_lines": 158
+    },
+    {
       "coverage_percent": 92.45,
       "coverage_status": "partially_covered",
       "covered_lines": 98,
@@ -46281,6 +46291,16 @@
       "source_lines": 203
     },
     {
+      "coverage_percent": null,
+      "coverage_status": "unmeasured",
+      "covered_lines": null,
+      "executable_lines": null,
+      "missing_lines": null,
+      "module": "bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle",
+      "path": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
+      "source_lines": 158
+    },
+    {
       "coverage_percent": 92.45,
       "coverage_status": "partially_covered",
       "covered_lines": 98,
@@ -53913,7 +53933,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "3759960c2e475ae997fa2e95ff39c8e16eaae984a2fc3fbe8768fa2e6a36522d",
+  "source_tree_sha256": "820102648f5c8b78e1ca8b2a63b5a26c5be078d253e2546bbbc55914133ef0bc",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -54068,18 +54088,24 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2695,
+    "source_module_count": 2696,
     "status_counts": {
       "coverage_xml_missing": 12,
       "fully_covered": 2539,
       "no_executable_lines": 1,
       "partially_covered": 143,
       "uncovered": 0,
-      "unmeasured": 0
+      "unmeasured": 1
     },
     "uncovered_module_count": 0,
     "uncovered_modules": [],
-    "unmeasured_module_count": 0,
-    "unmeasured_modules": []
+    "unmeasured_module_count": 1,
+    "unmeasured_modules": [
+      {
+        "module": "bioetl.infrastructure.adapters.iuphar.isolated_candidate_bundle",
+        "path": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
+        "reason": "coverage_xml_has_no_class_entry"
+      }
+    ]
   }
 }
