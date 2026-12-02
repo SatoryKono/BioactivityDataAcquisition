@@ -993,6 +993,7 @@ def test_required_group_independent_evidence(kind: str, complete: bool) -> None:
     [
         ("ensembl_gene", ("gene_name",), "text_conflict"),
         ("gene_name", ("ensembl_gene", "HGNC_NAME"), "symbol_conflict"),
+        ("HGNC_NAME", ("HGNC_NAME",), "symbol_conflict"),
     ],
 )
 def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
@@ -1007,6 +1008,7 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         (
             IdentityEdge("1", gene_scope, "alpha", source),
             IdentityEdge("1", ensembl_scope, ensembl, source),
+            IdentityEdge("1", hgnc_scope, "ALPHA", source),
             IdentityEdge("2", gene_scope, "beta", source),
             IdentityEdge("2", hgnc_scope, "OTHER", source),
         ),
@@ -1027,7 +1029,7 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         catalog=(
             CatalogTarget(
                 "1",
-                (),
+                ("P12345",),
                 None,
                 None,
                 "9606",
@@ -1035,6 +1037,7 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
                 (),
                 gene_names=("alpha",),
                 ensembl_gene_ids=(ensembl,),
+                hgnc_names=("ALPHA",),
             ),
             CatalogTarget(
                 "2",
@@ -1063,20 +1066,27 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         replace(
             declared_channel_projection(
                 channel=channel,
-                raw_field_value=values[channel],
+                raw_field_value=(
+                    "ALPHA"
+                    if role == "required_group" and channel == "HGNC_NAME"
+                    else values[channel]
+                ),
                 source_field=channel,
                 source_record="1",
                 source_hash="hash",
                 taxon="9606",
             ),
-            origin_group=channel,
-            multiplicity_role="required_group"
-            if channel == required
-            else "alternative",
+            origin_group=f"{role}:{channel}",
+            multiplicity_role=role,
         )
-        for channel in (required, *alternatives)
+        for channel, role in (
+            (required, "required_group"),
+            *((item, "alternative") for item in alternatives),
+        )
     )
     fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    if required == "HGNC_NAME":
+        fields["uniprot"] = "P12345"
     result = (
         classify_batch(
             (RawTargetRow("row", fields, "protein"),),
@@ -1090,3 +1100,5 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
     assert result.match_status == "matched"
     assert result.matched_target_id == "1"
     assert any(item.code == conflict for item in result.diagnostics)
+    if conflict == "symbol_conflict":
+        assert result.decision_status == "requires_review"

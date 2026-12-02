@@ -640,15 +640,13 @@ def _decide_required_groups(
             return optional
         codes = _independent_symbol_conflict_codes(
             tuple(
-                c
-                for c in candidates
-                if c.match_method not in _GROUP_METHODS.values()
-                or (stable and c.match_method == HGNC_NAME)
+                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
             ),
             ids[0],
         )
-        if stable and _optional_gene_name_conflicts(query, set(groups), ids[0]):
-            codes = (*codes, "text_conflict")
+        if stable:
+            optional_codes = _optional_text_conflict_codes(query, set(groups), ids[0])
+            codes = tuple(dict.fromkeys((*codes, *optional_codes)))
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
@@ -670,9 +668,9 @@ def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:
     return groups is not None and shared in groups.values()
 
 
-def _optional_gene_name_conflicts(
+def _optional_text_conflict_codes(
     query: MatchQuery, required_origins: set[str], target: str
-) -> bool:
+) -> tuple[str, ...]:
     channels = [
         channel
         for channel in query.identity_channels
@@ -683,19 +681,18 @@ def _optional_gene_name_conflicts(
     ]
     groups = _required_group_candidates(query, channels)
     if groups is None:
-        return False
+        return ()
+    code_by_channel = {"HGNC_NAME": "symbol_conflict", "gene_name": "text_conflict"}
+    codes: set[str] = set()
     for origin, ids in groups.items():
+        if not ids or target in ids:
+            continue
         names = {
             channel.channel for channel in channels if channel.origin_group == origin
         }
-        if (
-            "gene_name" in names
-            and names <= {"gene_name", "HGNC_NAME"}
-            and ids
-            and target not in ids
-        ):
-            return True
-    return False
+        if names <= code_by_channel.keys():
+            codes.update(code_by_channel[name] for name in names)
+    return tuple(sorted(codes))
 
 
 def _check_required_group_text(
