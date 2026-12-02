@@ -602,7 +602,7 @@ def _finish(
         conflict = _with_subclass_conflict(row, source, subclasses, codes)
     if row.match_conflict_codes:
         conflict = tuple(dict.fromkeys((*conflict, *row.match_conflict_codes)))
-    if "subclass_conflict" in conflict or "symbol_conflict" in conflict:
+    if {"subclass_conflict", "symbol_conflict", "text_conflict"}.intersection(conflict):
         decision = "requires_review"
     if not effective_class and (source != "none" or decision == "resolved"):
         conflict = (*conflict, "contract_error")

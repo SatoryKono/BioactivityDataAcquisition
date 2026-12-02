@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "66a066418201d75bbfbe8f632024493926ed54ad",
+  "source_ref": "66a066418201d75bbfbe8f632024493926ed54ad",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Select the existing pure input projection contract using the matching policy; no external resources or lifecycle ownership changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "Project extended input fields into existing canonical v2 columns without changing external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Allow the existing extended input contract with canonical v2; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "Record the selected extended input contract in the existing conversion ledger; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "Move in-memory batch row and unclassified-result projections from the adapter; no external resources or lifecycle ownership changes."
+  }
+}
