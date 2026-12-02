@@ -157,12 +157,14 @@ class IupharTargetClassificationAdapter:
     def __init__(
         self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
     ) -> None:
-        # EX-010 preflight: historical physical contracts including 3.3.0 null
-        # projection stay usable; extended computational tuples fail closed.
+        # Historical physical contracts including 3.3.0 null projection stay
+        # usable; extended matching-policy tuples fail closed. A verified
+        # ExactScopeReference may overlay admitted profiles for V33 scalars.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_detail = table_contract in {"3.2.0", "3.3.0"}
         self._include_extended = table_contract == "3.3.0"
+        self._extended_reference = profile.extended_reference
         # 3.0 retains the historical adapter projection used by shadow mode.
         self._expected_fields = frozenset(
             target_classification_fields_for_version(
@@ -217,8 +219,8 @@ class IupharTargetClassificationAdapter:
                 matching_policy_version=profile.matching_policy_version,
             ),
             run_id=run_id,
-            extended_reference=profile.extended_reference,
-            require_extended_reference=profile.classification_schema_version == "3.3.0",
+            extended_reference=self._extended_reference,
+            require_extended_reference=self._extended_reference is not None,
         )
         results.update(
             _project_rows(
@@ -226,7 +228,7 @@ class IupharTargetClassificationAdapter:
                 self.profile_sha256,
                 include_detail=self._include_detail,
                 include_extended=self._include_extended,
-                extended_reference=profile.extended_reference,
+                extended_reference=self._extended_reference,
             )
         )
         for result in results.values():
