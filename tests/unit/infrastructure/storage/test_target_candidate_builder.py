@@ -10,6 +10,8 @@ import pyarrow as pa
 import pytest
 import yaml
 from deltalake import DeltaTable, write_deltalake
+from pandera.pandas import DataFrameModel
+from pandera.typing import Series
 
 from bioetl.infrastructure.storage import target_candidates as builder
 from bioetl.infrastructure.storage import target_migration_validation as validation
@@ -21,6 +23,9 @@ from bioetl.infrastructure.storage.target_classification_migration import (
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     classification_fields,
     classification_input,
+)
+from bioetl.infrastructure.storage.target_migration_physical import (
+    validate_physical_projection,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
@@ -385,3 +390,40 @@ def test_build_evidence_cannot_overlap_candidate_tables(source_bundle, name, nes
     with pytest.raises(ValueError, match="overlaps a preserved resource"):
         builder.build_target_candidates(request)
     assert not path.exists()
+
+
+class _PhysicalShapeSchema(DataFrameModel):
+    target_id: Series[str]
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_physical_projection_requires_complete_source_and_destination(source):
+    old = {"target_id": "CHEMBL1", **dict.fromkeys(classification_fields(source))}
+    new = {**old, **dict.fromkeys(classification_fields("3.3.0"))}
+    result = validate_physical_projection(
+        "silver", _PhysicalShapeSchema, [old], [new], "3.3.0", source_contract=source
+    )
+    assert result["policy_id"] == f"target_v3{source[2]}_to_v33_physical_v1"
+
+    incomplete = dict(old)
+    del incomplete[classification_fields(source)[0]]
+    with pytest.raises(ValueError, match="source physical columns"):
+        validate_physical_projection(
+            "silver",
+            _PhysicalShapeSchema,
+            [incomplete],
+            [new],
+            "3.3.0",
+            source_contract=source,
+        )
+    partial = dict(new)
+    del partial[classification_fields("3.3.0")[-1]]
+    with pytest.raises(ValueError, match="candidate physical columns"):
+        validate_physical_projection(
+            "silver",
+            _PhysicalShapeSchema,
+            [old],
+            [partial],
+            "3.3.0",
+            source_contract=source,
+        )

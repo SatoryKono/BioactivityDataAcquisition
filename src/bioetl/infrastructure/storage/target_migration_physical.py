@@ -51,6 +51,7 @@ def validate_physical_projection(
     contract: str = "3.1.0",
     *,
     refresh_v31: bool = False,
+    source_contract: str | None = None,
 ) -> dict[str, object]:
     """Validate a frozen physical projection without changing runtime schemas.
 
@@ -60,7 +61,25 @@ def validate_physical_projection(
     """
     previous, current = _physical_columns(old), _physical_columns(new)
     added = set(classification_fields(contract))
-    if refresh_v31:
+    if source_contract is not None:
+        if (
+            refresh_v31
+            or contract != "3.3.0"
+            or source_contract
+            not in {
+                "3.1.0",
+                "3.2.0",
+            }
+        ):
+            raise ValueError("unsupported explicit physical transition")
+        source_fields = set(classification_fields(source_contract))
+        if previous.intersection(added) != source_fields:
+            raise ValueError("source physical columns do not match source contract")
+        if current != previous.union(added - source_fields):
+            raise ValueError(
+                "candidate physical columns do not match destination contract"
+            )
+    elif refresh_v31:
         if not added.issubset(previous) or current != previous:
             raise ValueError("V31 refresh must preserve the complete physical schema")
     elif previous.intersection(added):
@@ -85,11 +104,15 @@ def validate_physical_projection(
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
     return {
-        "policy_id": V31_REFRESH_PHYSICAL_POLICY
-        if refresh_v31
-        else _physical_policy_id(
-            contract,
-            legacy=any((omissions, storage, nullable_absences)),
+        "policy_id": (
+            f"target_v3{source_contract[2]}_to_v33_physical_v1"
+            if source_contract is not None
+            else V31_REFRESH_PHYSICAL_POLICY
+            if refresh_v31
+            else _physical_policy_id(
+                contract,
+                legacy=any((omissions, storage, nullable_absences)),
+            )
         ),
         "omitted_runtime_columns": omissions,
         "logical_nullable_absences": nullable_absences,
