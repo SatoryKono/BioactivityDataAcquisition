@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "62710451bd50438da878e713f0013f43b562962d",
-  "source_ref": "e7580c6d3fb250284f1c1a0821b9850cfbb19359",
+  "catalog_ref": "e90b98313e50950497b981b99758fbb662cbf93d",
+  "source_ref": "baaca75e2268e26971cec297cd93ca347e5b4773",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch after #13637: keep #13642 adapter helpers (input_contract_for_policy / local unclassified projection) atop main detail_projection; no new independent acquisition or lifecycle ownership.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch after #13637: keep request_classification_identities for adapter LOC budget; no external resource acquisition or lifecycle ownership changes."
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch after #13675: reuse detail_projection unclassified/project_rows; keep input_contract_for_policy + request_classification_identities; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch after #13675: keep request_classification_identities helper; no external resource acquisition changes."
   },
   "expression_updates": {},
   "segment_updates": {},
