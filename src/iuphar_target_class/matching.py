@@ -760,7 +760,7 @@ def _extended_strong_decision(
     if conflict is not None:
         return conflict
     if groups:
-        shared = set.intersection(*(ids for ids in groups.values()))
+        shared = set.intersection(*groups.values())
         if not shared:
             return _result(
                 "identity_conflict",
