@@ -1767,3 +1767,4 @@ def test_v33_adapter_passes_same_reference_to_kernel_and_projection(
     monkeypatch.setattr(adapter_module, "_row_result", project)
     _classify(IupharTargetClassificationAdapter(profile, table_contract="3.3.0"))
     assert observed == [("kernel", ref), ("projection", ref)]
+    assert all(value is ref for _, value in observed)
