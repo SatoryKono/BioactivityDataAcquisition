@@ -498,6 +498,8 @@ def _execution_bindings(
     cohort: AdmittedCohort,
     batch: BatchResult,
     species_taxon_ids: frozenset[str] | None = None,
+    *,
+    extended: bool = False,
 ) -> tuple[PipelineExecutionBinding, ...]:
     """Bind each admitted input to the semantic result of this execution."""
     by_row = {row.result.input_row_id: row.result for row in batch.rows}
@@ -507,7 +509,7 @@ def _execution_bindings(
         if result is None:
             raise ValueError("pipeline proof belongs to another admitted cohort")
         raw_fields: Mapping[str, object] = dict(row.fields)
-        semantic = execution_semantics(result)
+        semantic = execution_semantics(result, extended=extended)
         business_json = row.fields.get("source_business_data")
         if business_json:
             if species_taxon_ids is None:
@@ -552,7 +554,10 @@ def _record_pipeline_acceptance(
         provenance=request.provenance,
         expected_row_ids=tuple(row.input_row_id for row in cohort.rows),
         expected_execution=_execution_bindings(
-            cohort, batch, request.species_taxon_ids
+            cohort,
+            batch,
+            request.species_taxon_ids,
+            extended=request.extended_reference is not None,
         ),
     )
     if request.pipeline_report is not None:

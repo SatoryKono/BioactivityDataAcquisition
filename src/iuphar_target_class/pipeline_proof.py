@@ -18,7 +18,7 @@ from ._pipeline_proof_rows import (
     validate_row_outputs,
     version_identity,
 )
-from .models import ClassificationResult, RunProvenance
+from .models import EXTENDED_RESULT_FIELDS, ClassificationResult, RunProvenance
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
 _SEMANTIC_FIELDS = (
@@ -95,10 +95,17 @@ class PipelineExecutionBinding:
     semantic: Mapping[str, object]
 
 
-def execution_semantics(result: ClassificationResult) -> dict[str, object]:
+def execution_semantics(
+    result: ClassificationResult, *, extended: bool = False
+) -> dict[str, object]:
     """Project the fields a stored proof must share with the admitted execution."""
     projected: dict[str, object] = {}
-    for name in _SEMANTIC_FIELDS:
+    fields = (
+        _SEMANTIC_FIELDS + tuple(sorted(EXTENDED_RESULT_FIELDS))
+        if extended
+        else _SEMANTIC_FIELDS
+    )
+    for name in fields:
         value = getattr(result, name)
         projected[name] = list(value) if isinstance(value, tuple) else value
     return projected
@@ -248,8 +255,13 @@ def _bind_executed_cohort(
             _classification_input_projection(row.get("raw_fields"))
         ) != canonical_json_bytes(_classification_input_projection(item.raw_fields)):
             raise ValueError("pipeline proof input differs from the admitted cohort")
-        for field in _SEMANTIC_FIELDS:
-            if canonical_json_bytes(row.get(field)) != canonical_json_bytes(
+        fields = _SEMANTIC_FIELDS + tuple(
+            sorted(EXTENDED_RESULT_FIELDS.intersection(item.semantic))
+        )
+        for field in fields:
+            if (
+                field in EXTENDED_RESULT_FIELDS and field not in row
+            ) or canonical_json_bytes(row.get(field)) != canonical_json_bytes(
                 item.semantic[field]
             ):
                 raise ValueError(

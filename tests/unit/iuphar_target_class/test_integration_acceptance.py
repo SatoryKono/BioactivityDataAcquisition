@@ -533,6 +533,7 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from iuphar_target_class.integration_acceptance import (
         _admit_acceptance_cohort,
         _execute_cohort,
+        _record_pipeline_acceptance,
         _verify_batch_outputs,
     )
     from iuphar_target_class.reference_annotations import (
@@ -584,6 +585,8 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
         request, snapshot, cohort.rows, batch, _verified_labels(request), {}
     )
     assert json.loads(outputs["classification.json"])[0]["iuphar_family_id"] == "0320"
+    with pytest.raises(ValueError, match="pipeline proof result differs"):
+        _record_pipeline_acceptance(request, {}, cohort, batch)
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
