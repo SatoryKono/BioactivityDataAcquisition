@@ -23,8 +23,15 @@ from bioetl.composition.bootstrap.assembly.target_classification_identity import
     target_classification_normalization_identity,
 )
 from bioetl.composition.runtime_builders.config_access import load_pipeline_config
+from bioetl.infrastructure.config.composite_config_api import (
+    resolve_composite_gold_schema,
+)
 from bioetl.infrastructure.config.contract_identity_resolution import (
     resolve_contract_identity,
+)
+from bioetl.infrastructure.config.contract_registry_loader import (
+    load_contract_registry_entry,
+    select_contract_registry_identity,
 )
 from bioetl.infrastructure.config.dq_contract_config_loader import (
     DQContractConfigLoader,
@@ -36,6 +43,7 @@ from bioetl.infrastructure.control_plane.file_contract_registry_store import (
 from scripts.engineering.qa.generate_semantic_pipeline_audit import (
     resolve_latest_gold_contract_path,
 )
+from tests.contract._gold_schema_snapshot_registry import versioned_gold_schema
 
 _CONFIGS_ROOT = Path("configs")
 _ENTITY_CONFIGS_ROOT = _CONFIGS_ROOT / "entities"
@@ -176,6 +184,35 @@ def test_prepared_extended_contract_does_not_activate_registry_or_dq(
         for path in entry.published_artifacts
     }
     assert resolve_latest_gold_contract_path(pipeline).resolve() != prepared.resolve()
+
+
+@pytest.mark.integration
+def test_composite_candidate_runtime_registry_and_export_agree() -> None:
+    """The opt-in runtime and golden contract describe exactly the same version."""
+    registry = FileContractRegistryStore(_REGISTRY_PATH).load()
+    candidate = registry.get_entry_by_version("composite.target", "1.2.0")
+    assert candidate is not None
+    schema, path = versioned_gold_schema("composite_target", "1.2.0")
+    assert resolve_composite_gold_schema("target", version="1.2.0") is schema
+    prepared = select_contract_registry_identity(
+        load_contract_registry_entry("composite.target"), "1.2.0"
+    )
+    published = json.loads(Path(path).read_text(encoding="utf-8"))
+    assert candidate.identity.schema_hash == prepared["schema_hash"]
+    assert prepared["schema_hash"] == published["x-bioetl-schema-sha256"]
+    for field in (
+        "dq_policy_ref",
+        "rule_bundle_version",
+        "normalization_profile_ref",
+        "normalization_profile_version",
+        "normalization_profile_hash",
+    ):
+        assert getattr(candidate.identity, field) == prepared[field]
+    dq = DQContractConfigLoader(_CONFIGS_ROOT).load_dq_config_for_pipeline(
+        "composite_target", contract_version="1.2.0"
+    )
+    assert dq.contract_version == "1.2.0"
+    assert dq.rule_bundle_version == prepared["rule_bundle_version"]
 
 
 @pytest.mark.integration
