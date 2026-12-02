@@ -604,6 +604,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             CURSOR_SKILL_SYNC_TEST,
             "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+            TECH_DEBT_5847_5852_CLOSEOUT_TEST,
         ),
     ),
     ".amp/settings.json": (

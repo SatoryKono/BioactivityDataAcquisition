@@ -331,7 +331,9 @@ def test_shadow_compare_routes_github_governance_changes(
     assert report["selected"] == expected
 
 
-@pytest.mark.parametrize("command", ["post-change", "pre-commit", "qodo-sync", "review"])
+@pytest.mark.parametrize(
+    "command", ["post-change", "pre-commit", "qodo-sync", "review"]
+)
 def test_shadow_compare_routes_migrated_source_command_skills(command: str) -> None:
     repo_root = Path(__file__).resolve().parents[5]
 
@@ -342,6 +344,7 @@ def test_shadow_compare_routes_migrated_source_command_skills(command: str) -> N
     assert report["selected"] == [
         "tests/architecture/test_cursor_skill_sync_safety.py",
         "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+        "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
     ]
 
 
