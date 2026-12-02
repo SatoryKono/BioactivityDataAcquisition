@@ -23,6 +23,10 @@ from bioetl.infrastructure.adapters.iuphar import (
     LocalTargetClassificationEvidenceStore,
 )
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+from bioetl.infrastructure.storage.target_candidate_output import (
+    _input_facts,
+    _safe_output,
+)
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
     _tree_hashes,
@@ -181,6 +185,8 @@ def _append_frozen_restoration(
     gold: list[dict[str, object]],
 ) -> tuple[Path | None, list[dict[str, object]], list[dict[str, object]]]:
     """Add the frozen restored rows after the original cohort identity check."""
+    if frozen["cohorts"] != _cohort_keys(silver, gold):
+        raise ValueError("target frozen cohort identity differs")
     record = frozen.get("fk_restoration")
     if not isinstance(record, dict):
         return None, silver, gold
@@ -214,83 +220,6 @@ def _cohort_keys(
         name: [list(key) for key in sorted(_by_id(rows))]
         for name, rows in (("silver", silver), ("gold", gold))
     }
-
-
-def _input_facts(paths: dict[str, Path]) -> dict[str, object]:
-    """Capture Delta identities, versions, file hashes, and config digest."""
-    facts: dict[str, object] = {}
-    for name in ("silver", "gold", "assay"):
-        table = DeltaTable(str(paths[name]))
-        _assert_local_files(table, paths[name])
-        facts[name] = {
-            "uri": paths[name].as_uri(),
-            "version": table.version(),
-            "table_id": table.metadata().id,
-            "files": _tree_hashes(paths[name]),
-        }
-    facts["config"] = {
-        "uri": paths["config"].as_uri(),
-        "sha256": sha256_file(paths["config"]),
-    }
-    return facts
-
-
-def _assert_local_files(table: DeltaTable, root: Path) -> None:
-    """Reject Delta data files outside the preserved table root."""
-    from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
-
-    for uri in table.file_uris():
-        path = Path(resolve_parquet_file_uri(uri)).resolve()
-        if not path.is_relative_to(root.resolve()) or path.is_symlink():
-            raise ValueError("target bundle has external Delta data-file references")
-
-
-def _safe_output(path: Path, paths: TargetMigrationPaths, *, directory: bool) -> None:
-    """Validate output containment, disjointness, and occurrence freshness."""
-    resolved = path.resolve()
-    if (
-        path.name == ".env"
-        or path.name.startswith(".env.")
-        or path.name.endswith(".env")
-    ):
-        raise ValueError("candidate outputs cannot be environment files")
-    if (
-        not resolved.is_relative_to(paths.workspace.resolve())
-        or resolved == paths.workspace.resolve()
-    ):
-        raise ValueError("candidate output escapes the approved workspace")
-    _assert_output_disjoint(resolved, paths)
-    if path.exists() and (not directory or any(path.iterdir())):
-        raise ValueError("candidate output occurrence already exists")
-    _assert_no_path_links(path)
-
-
-def _assert_output_disjoint(resolved: Path, paths: TargetMigrationPaths) -> None:
-    """Reject output paths that overlap preserved or candidate resources."""
-    for original in (
-        paths.silver,
-        paths.gold,
-        paths.assay,
-        paths.config,
-        paths.backup,
-        paths.candidate_silver,
-        paths.candidate_gold,
-        paths.candidate_config,
-    ):
-        source = original.resolve()
-        if (
-            resolved == source
-            or resolved.is_relative_to(source)
-            or source.is_relative_to(resolved)
-        ):
-            raise ValueError("candidate evidence output overlaps a preserved resource")
-
-
-def _assert_no_path_links(path: Path) -> None:
-    """Reject symlink and junction ancestors before creating output."""
-    for parent in (path, *path.parents):
-        if parent.is_symlink() or parent.is_junction():
-            raise ValueError("candidate output refuses symlink/junction paths")
 
 
 def _verified_inputs(
@@ -385,13 +314,18 @@ def _candidate_layer_schema(
     return schema
 
 
+def _check_candidate_destinations(checked: dict[str, Path]) -> None:
+    """Require fresh candidate table destinations before creating evidence."""
+    for name in ("candidate_silver", "candidate_gold"):
+        if checked[name].exists() and any(checked[name].iterdir()):
+            raise ValueError("target candidate destination is not empty")
+
+
 def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
     """Publish only new destinations; a failed occurrence is retained for review."""
     checked = request.paths.checked()
     validate_deployment_binding(checked, request.deployment)
-    for name in ("candidate_silver", "candidate_gold"):
-        if checked[name].exists() and any(checked[name].iterdir()):
-            raise ValueError("target candidate destination is not empty")
+    _check_candidate_destinations(checked)
     _safe_output(request.output_dir, request.paths, directory=True)
     frozen = _verified_inputs(request, checked)
     profile = _load_candidate_profile(checked, workspace=request.paths.workspace)
@@ -415,9 +349,6 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     else:
         normalization = target_v31_normalization_profile()
     old_silver, old_gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
-    expected_cohorts = _cohort_keys(old_silver, old_gold)
-    if frozen["cohorts"] != expected_cohorts:
-        raise ValueError("target frozen cohort identity differs")
     restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
         request, frozen, old_silver, old_gold
     )
