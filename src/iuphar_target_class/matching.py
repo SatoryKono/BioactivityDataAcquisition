@@ -945,35 +945,60 @@ def _strong_evidence_origins(
     return frozenset(origins)
 
 
+def _merge_origin_hit_group(
+    groups: dict[str, tuple[set[str], set[str]]],
+    query: MatchQuery,
+    method: str,
+    value: str,
+    ids: set[str],
+) -> None:
+    for origin in _origins_for(query, method, value):
+        methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+        groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
+
+
+def _origin_conflict_evidence_groups(
+    query: MatchQuery, candidates: tuple[Candidate, ...]
+) -> dict[str, tuple[set[str], set[str]]]:
+    """OR strong and text hits inside each origin before conflict diagnosis."""
+    groups: dict[str, tuple[set[str], set[str]]] = {}
+    for method in _STRONG_METHODS:
+        for value, ids in _strong_value_hits(query, candidates, method):
+            _merge_origin_hit_group(groups, query, method, value, ids)
+    for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
+        for value, ids in _text_value_hits(query, candidates, method):
+            _merge_origin_hit_group(groups, query, method, value, ids)
+    return groups
+
+
+def _codes_for_independent_text_conflicts(
+    groups: dict[str, tuple[set[str], set[str]]], target: str
+) -> tuple[str, ...]:
+    codes: list[str] = []
+    text_methods_all = _SYMBOL_TEXT_METHODS | _WEAK_TEXT_METHODS
+    for methods_in_group, ids in groups.values():
+        if target in ids:
+            continue
+        text_methods = methods_in_group & text_methods_all
+        if not text_methods:
+            continue
+        code = (
+            "symbol_conflict"
+            if text_methods & _SYMBOL_TEXT_METHODS
+            else "text_conflict"
+        )
+        if code not in codes:
+            codes.append(code)
+    return tuple(codes)
+
+
 def _independent_text_conflict_codes(
     query: MatchQuery, candidates: tuple[Candidate, ...], target: str
 ) -> tuple[str, ...]:
     """Surface conflicts on origin groups, not on alternative values of one origin."""
-    groups: dict[str, tuple[set[str], set[str]]] = {}
-    # Same-origin strong IDs OR with text; do not flag dependent text as conflict.
-    for method in _STRONG_METHODS:
-        for value, ids in _strong_value_hits(query, candidates, method):
-            for origin in _origins_for(query, method, value):
-                methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
-                groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
-    for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
-        for value, ids in _text_value_hits(query, candidates, method):
-            for origin in _origins_for(query, method, value):
-                methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
-                groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
-    codes: list[str] = []
-    for methods_in_group, ids in groups.values():
-        if target in ids:
-            continue
-        text_methods = methods_in_group & (_SYMBOL_TEXT_METHODS | _WEAK_TEXT_METHODS)
-        if not text_methods:
-            continue
-        if text_methods & _SYMBOL_TEXT_METHODS:
-            if "symbol_conflict" not in codes:
-                codes.append("symbol_conflict")
-        elif "text_conflict" not in codes:
-            codes.append("text_conflict")
-    return tuple(codes)
+    return _codes_for_independent_text_conflicts(
+        _origin_conflict_evidence_groups(query, candidates), target
+    )
 
 
 def _extended_references_available(
