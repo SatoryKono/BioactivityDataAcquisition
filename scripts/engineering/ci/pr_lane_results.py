@@ -2486,6 +2486,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/integration/test_grafana_datasource_provisioning.py",
         DASHBOARD_OPERATOR_READABILITY_TEST,
     ),
+    "docker-compose.monitoring.render-hairpin.yml": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        "tests/integration/test_grafana_datasource_provisioning.py",
+    ),
     "grafana/scripts/bootstrap-datasources.sh": (
         "tests/integration/test_grafana_datasource_provisioning.py",
     ),
