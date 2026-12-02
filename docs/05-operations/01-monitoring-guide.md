@@ -316,23 +316,23 @@ QA image, rule fixtures, and monitoring-profile pins in one reviewed change.
   1. Если Grafana Render API (`/render/...`) возвращает `500` /
      `rendering.serverTimeout`, сначала проверьте bridge vs hairpin:
      - `docker exec bioetl-grafana wget -qO- -T 5 http://renderer:8081/` —
-       таймаут при живом `http://127.0.0.1:8081/` означает мёртвый
+       таймаут при живом host-published renderer означает мёртвый
        container↔container TCP на monitoring bridge.
-     - `docker exec bioetl-monitoring-renderer-1` (или `getent`/`bash
-       /dev/tcp`) до `grafana:3000` — тот же симптом на callback path.
-     - На таких хостах hairpin через host publish (без правки `.env` файла —
-       только shell export на recreate):
+     - Callback path `grafana:3000` из renderer с тем же симптомом.
+     - На таких хостах примените optional overlay
+       `docker-compose.monitoring.render-hairpin.yml` (публикует Grafana/
+       renderer на `0.0.0.0` и ставит `host.docker.internal` URLs; default
+       compose остаётся loopback-only / service DNS):
        ```bash
-       export GRAFANA_HOST_BIND=0.0.0.0
-       export GF_RENDERING_SERVER_URL=http://host.docker.internal:8081/render
-       export GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/
-       docker compose -p bioetl-monitoring -f docker-compose.monitoring.yml \
+       docker compose -p bioetl-monitoring \
+         -f docker-compose.monitoring.yml \
+         -f docker-compose.monitoring.render-hairpin.yml \
          up -d --force-recreate --no-deps grafana renderer
        ```
-       `GRAFANA_HOST_BIND=0.0.0.0` нужен, потому что loopback-only
-       `127.0.0.1:3000` не принимает callback с host-gateway.
-       Default bind остаётся `127.0.0.1`. Renderer уже публикует `:8081` и
-       имеет `extra_hosts: host.docker.internal:host-gateway`.
+       Renderer в base compose уже имеет
+       `extra_hosts: host.docker.internal:host-gateway`. Не коммитьте
+       hairpin publish на shared hosts, где Grafana должна оставаться
+       `127.0.0.1`-only.
      - Если bridge здоров, достаточно
        `python scripts/ops/observability/grafana/recover_renderer.py` /
        recreate `renderer`+`grafana` из текущего

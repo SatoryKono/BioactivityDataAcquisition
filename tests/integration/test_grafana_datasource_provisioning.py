@@ -283,9 +283,9 @@ def test_grafana_uses_remote_renderer_sidecar() -> None:
         "GF_RENDERING_RENDERER_TOKEN=${GF_RENDERING_RENDERER_TOKEN:?GF_RENDERING_RENDERER_TOKEN is required}"
         in grafana["environment"]
     )
-    assert "${GRAFANA_HOST_BIND:-127.0.0.1}:3000:3000" in grafana["ports"]
+    assert "127.0.0.1:3000:3000" in grafana["ports"]
     assert renderer.get("extra_hosts") == ["host.docker.internal:host-gateway"]
-    assert "${RENDERER_HOST_BIND:-0.0.0.0}:8081:8081" in renderer["ports"]
+    assert "ports" not in renderer
     assert grafana["entrypoint"] == [
         "/bin/sh",
         "/usr/local/bin/bioetl-bootstrap-grafana.sh",
@@ -306,6 +306,28 @@ def test_grafana_uses_remote_renderer_sidecar() -> None:
         "healthcheck",
     ]
     assert renderer["healthcheck"]["start_period"] == "45s"
+
+
+def test_render_hairpin_overlay_keeps_base_localhost_defaults() -> None:
+    """Broken-bridge hosts use an optional overlay; base compose stays loopback-only."""
+    overlay = yaml.safe_load(
+        Path("docker-compose.monitoring.render-hairpin.yml").read_text(encoding="utf-8")
+    )
+    grafana = overlay["services"]["grafana"]
+    renderer = overlay["services"]["renderer"]
+    assert "0.0.0.0:3000:3000" in grafana["ports"]
+    assert "0.0.0.0:8081:8081" in renderer["ports"]
+    assert (
+        "GF_RENDERING_SERVER_URL=http://host.docker.internal:8081/render"
+        in grafana["environment"]
+    )
+    assert (
+        "GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/"
+        in grafana["environment"]
+    )
+    base = _load_monitoring_compose()
+    assert "127.0.0.1:3000:3000" in base["services"]["grafana"]["ports"]
+    assert "ports" not in base["services"]["renderer"]
 
 
 def test_grafana_does_not_hard_depend_on_renderer_health() -> None:

@@ -1,0 +1,25 @@
+# Optional overlay for hosts where the monitoring docker bridge drops
+# container↔container TCP (GD-29 / RF-006 Render API 500 residual).
+#
+# Keeps ADR-010 localhost-bound defaults in docker-compose.monitoring.yml.
+# Merge only when hairpinning Grafana↔renderer through the host gateway:
+#
+#   docker compose -p bioetl-monitoring \
+#     -f docker-compose.monitoring.yml \
+#     -f docker-compose.monitoring.render-hairpin.yml \
+#     up -d --force-recreate --no-deps grafana renderer
+#
+# Publishes Grafana/renderer on 0.0.0.0 so host.docker.internal callbacks work.
+# Do not use on shared hosts that must keep loopback-only Grafana.
+
+services:
+  grafana:
+    ports:
+      - "0.0.0.0:3000:3000"
+    environment:
+      - GF_RENDERING_SERVER_URL=http://host.docker.internal:8081/render
+      - GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/
+
+  renderer:
+    ports:
+      - "0.0.0.0:8081:8081"
