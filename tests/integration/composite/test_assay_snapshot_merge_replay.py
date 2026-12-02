@@ -682,10 +682,17 @@ async def _verify_production_http_chain(
     server = cli.build_health_server(
         host="127.0.0.1", port=0, deps=deps, quarantine_service=None
     )
+    # Keep unrelated recent-run catalog scans out of the selected-run HTTP check.
+    monkeypatch.setattr(
+        "bioetl.interfaces.http.health_server.run_periodic_run_explorer_snapshot",
+        AsyncMock(return_value=None),
+    )
     await server.start()
     try:
         port = server._server.sockets[0].getsockname()[1]
-        async with httpx.AsyncClient(trust_env=False) as client:
+        # Evidence reads can take longer on WSL-mounted source trees.
+        timeout = httpx.Timeout(5.0, read=30.0)
+        async with httpx.AsyncClient(trust_env=False, timeout=timeout) as client:
             for pipeline, selected_id in identities:
                 response = await client.get(
                     f"http://127.0.0.1:{port}/ops/observability/selected-run-status",
