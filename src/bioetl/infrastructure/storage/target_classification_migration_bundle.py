@@ -133,7 +133,10 @@ def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> Non
                 raise ValueError("cannot identify original tables during recovery")
         else:
             if live.exists():
-                live.rename(backup / ("failed-" + name))
+                displaced = backup / ("failed-" + name)
+                if displaced.exists() or displaced.is_symlink():
+                    raise ValueError("rollback candidate preservation path already exists")
+                live.rename(displaced)
             original.rename(live)
         restored.append(name)
         _save(backup, state)
