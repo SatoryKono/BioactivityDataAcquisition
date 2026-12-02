@@ -1136,6 +1136,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
             "tests/contract/_gold_schema_snapshot_registry.py",
             "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+            "src/bioetl/domain/contracts/gold/composite_target_v120.py",
+            "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
         ),
         (
             GOLD_SCHEMA_SNAPSHOT_TEST,
