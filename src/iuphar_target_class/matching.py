@@ -6,7 +6,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
-from .identifier_normalization import approved_symbol_key, normalize_text
+from .identifier_normalization import (
+    approved_symbol_key,
+    normalize_text,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+    parse_uniprot_isoform,
+)
 from .models import Diagnostic, MatchResult
 from .reference_catalog import SearchResult
 
@@ -544,6 +550,21 @@ def _extended_decide_preflight(
     return _variant_species_conflict(query, catalog)
 
 
+def _scoped_text_references_block(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+) -> bool:
+    """True when attached exact_name/synonym searches are incomplete or inconsistent."""
+    if not any(
+        method in {EXACT_NAME, EXACT_SYNONYM}
+        for method, _, _ in query.reference_results
+    ):
+        return False
+    return not _extended_references_available(
+        query, catalog, _extended_text_supplied(query)
+    )
+
+
 def _extended_apply_strong(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
@@ -559,6 +580,11 @@ def _extended_apply_strong(
         return None
     if strong_result.match_status != "ambiguous":
         return strong_result
+    # Snapshot completeness does not waive scoped text search limits.
+    if _scoped_text_references_block(query, catalog):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
     narrowed = _extended_text_decision(
         query,
         candidates,
@@ -581,11 +607,7 @@ def _extended_text_or_absence(
     snapshot_complete: bool,
 ) -> MatchResult:
     """Apply text evidence, then terminal absence / unavailability outcomes."""
-    text_supplied = _extended_text_supplied(query)
-    if any(
-        method in {EXACT_NAME, EXACT_SYNONYM}
-        for method, _, _ in query.reference_results
-    ) and not _extended_references_available(query, catalog, text_supplied):
+    if _scoped_text_references_block(query, catalog):
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
@@ -687,6 +709,30 @@ def _extended_references_exclude_matches(query: MatchQuery) -> bool:
     )
 
 
+def _accumulate_strong_origin_ids(
+    groups: dict[str, set[str]],
+    query: MatchQuery,
+    method: str,
+    value: str,
+    ids: set[str],
+) -> None:
+    if not ids:
+        return
+    groups.setdefault(_origin_for(query, method, value), set()).update(ids)
+
+
+def _strong_method_origin_groups(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+) -> dict[str, set[str]]:
+    """OR same-origin strong method hits before AND across origins."""
+    groups: dict[str, set[str]] = {}
+    for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE):
+        for value, ids in _strong_value_hits(query, candidates, method):
+            _accumulate_strong_origin_ids(groups, query, method, value, ids)
+    return groups
+
+
 def _extended_strong_decision(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
@@ -694,40 +740,32 @@ def _extended_strong_decision(
     methods: tuple[str, ...],
 ) -> MatchResult | None:
     """Resolve strong identifier channels before considering text matches."""
-    strong: list[tuple[str, tuple[str, ...]]] = [
-        (method, _ids_of(candidates, method))
-        for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE)
-    ]
-    unfiltered = list(strong)
-    # Each primary UniProt accession is its own exact channel; merging them
-    # would let an explicit target mask a contradictory accession.
+    groups = _strong_method_origin_groups(query, candidates)
+    unfiltered = {origin: set(ids) for origin, ids in groups.items()}
+    # Each primary UniProt accession is its own exact channel unless origins say OR.
     targets = _species_targets(query, catalog)
     for accession in query.uniprot_ids:
-        unfiltered.append(
-            (UNIPROT, _ids(t.target_id for t in catalog if accession in t.uniprot_ids))
+        origin = _origin_for(query, UNIPROT, accession)
+        unfiltered.setdefault(origin, set()).update(
+            t.target_id for t in catalog if accession in t.uniprot_ids
         )
-        strong.append(
-            (
-                UNIPROT,
-                _ids(
-                    target.target_id
-                    for target in targets
-                    if accession in target.uniprot_ids
-                ),
-            )
+        groups.setdefault(origin, set()).update(
+            target.target_id for target in targets if accession in target.uniprot_ids
         )
-    strong = [(method, ids) for method, ids in strong if ids]
-    conflict = _identity_conflict([(method, ids) for method, ids in unfiltered if ids])
+    groups = {origin: ids for origin, ids in groups.items() if ids}
+    unfiltered = {origin: ids for origin, ids in unfiltered.items() if ids}
+    conflict = _identity_conflict(
+        [(origin, _ids(ids)) for origin, ids in unfiltered.items()]
+    )
     if conflict is not None:
         return conflict
-    if strong:
-        shared = set.intersection(*(set(ids) for _, ids in strong))
+    if groups:
+        shared = set.intersection(*(ids for ids in groups.values()))
         if not shared:
-            # Nonempty independent groups with empty AND have no admissible identity.
             return _result(
                 "identity_conflict",
                 None,
-                _ids(tid for _, ids in strong for tid in ids),
+                _ids(tid for ids in groups.values() for tid in ids),
                 methods,
                 ("identity_conflict",),
             )
@@ -766,6 +804,12 @@ def _evidence_value_key(method: str, value: str) -> str:
         return normalize_text(value)
     if method == HGNC_NAME:
         return approved_symbol_key(value)
+    if method == ENSEMBL_GENE:
+        return parse_ensembl_gene(value).value or value
+    if method == ENTREZ_GENE:
+        return parse_entrez_gene(value).value or value
+    if method == UNIPROT:
+        return parse_uniprot_isoform(value).value or value
     return value
 
 
@@ -776,7 +820,35 @@ def _origin_for(query: MatchQuery, method: str, value: str) -> str:
             continue
         if _evidence_value_key(recorded_method, recorded_value) == key:
             return origin
+    # UniProt accessions stay independent unless an explicit origin was recorded.
+    if method == UNIPROT:
+        return f"{UNIPROT}:{key}"
     return method
+
+
+def _strong_value_hits(
+    query: MatchQuery, candidates: tuple[Candidate, ...], method: str
+) -> list[tuple[str, set[str]]]:
+    """Map each strong query value to the target IDs it contributes."""
+    collected = set(_ids_of(candidates, method))
+    if not collected:
+        return []
+    if method in {ENSEMBL_GENE, ENTREZ_GENE, HGNC, GENE_ID, EXPLICIT}:
+        hits: list[tuple[str, set[str]]] = []
+        for recorded_method, value, result in query.reference_results:
+            if recorded_method != method:
+                continue
+            ids = set(result.candidates) & collected
+            if ids:
+                hits.append((value, ids))
+        if hits:
+            return hits
+    values = _query_values(query, method)
+    if not values:
+        return [(method, collected)]
+    if len(values) == 1:
+        return [(values[0], collected)]
+    return [(method, collected)]
 
 
 def _optional_singleton(value: str | None) -> tuple[str, ...]:

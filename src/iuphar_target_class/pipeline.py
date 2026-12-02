@@ -41,7 +41,12 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
-from .identifier_normalization import approved_symbol_key, normalize_text
+from .identifier_normalization import (
+    approved_symbol_key,
+    normalize_text,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+)
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -962,6 +967,19 @@ _NAMESPACE_TO_MATCH_METHOD = {
 }
 
 
+def _scoped_origin_value(method: str, raw_token: str) -> str:
+    """Store namespace-normalized lookup values beside raw scoped tokens."""
+    if method == GENE_NAME:
+        return normalize_text(raw_token)
+    if method == HGNC_NAME:
+        return approved_symbol_key(raw_token)
+    if method == ENSEMBL_GENE:
+        return parse_ensembl_gene(raw_token).value or raw_token
+    if method == ENTREZ_GENE:
+        return parse_entrez_gene(raw_token).value or raw_token
+    return raw_token
+
+
 def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
     """Map each scoped value to its origin; never collapse a namespace to one origin."""
     triples: list[tuple[str, str, str]] = []
@@ -970,11 +988,12 @@ def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
         method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
         if method is None:
             continue
-        key = (method, item.raw_token)
+        value = _scoped_origin_value(method, item.raw_token)
+        key = (method, value)
         if key in seen:
             continue
         seen.add(key)
-        triples.append((method, item.raw_token, item.origin_group))
+        triples.append((method, value, item.origin_group))
     return tuple(sorted(triples))
 
 

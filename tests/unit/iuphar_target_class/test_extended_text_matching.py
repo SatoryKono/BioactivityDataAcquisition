@@ -1169,3 +1169,111 @@ def test_independent_full_name_and_gene_name_conflict():
     )
     assert indexed == resolve_match(query, targets, snapshot_complete=True)
     assert indexed.match_status == "ambiguous"
+
+
+def test_raw_entrez_token_origin_matches_normalized_query_value():
+    """Codex P2: GeneID: prefix must not drop same-origin strong evidence."""
+    catalog = (
+        replace(_target("1"), entrez_gene_ids=("123",), gene_names=("alpha",)),
+        replace(_target("2"), entrez_gene_ids=("123",), gene_names=("other",)),
+    )
+    query = _query(
+        entrez_gene_ids=("123",),
+        gene_names=("alpha",),
+        evidence_origins=(
+            ("entrez_gene", "GeneID:123", "src"),
+            ("gene_name", "alpha", "src"),
+        ),
+        reference_results=(
+            _ref("entrez_gene", "123", candidates=("1", "2")),
+            _ref("gene_name", "alpha", candidates=("1",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_same_origin_strong_channels_are_or_not_and():
+    """Codex P2: ensembl+entrez same origin must OR before uniqueness."""
+    catalog = (
+        replace(
+            _target("1"), ensembl_gene_ids=("ENSG00000000001",), entrez_gene_ids=("1",)
+        ),
+        replace(
+            _target("2"), ensembl_gene_ids=("ENSG00000000001",), entrez_gene_ids=("2",)
+        ),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG00000000001",),
+        entrez_gene_ids=("2",),
+        evidence_origins=(
+            ("ensembl_gene", "ENSG00000000001", "src"),
+            ("entrez_gene", "2", "src"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG00000000001", candidates=("1", "2")),
+            _ref("entrez_gene", "2", candidates=("2",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_independent_strong_channels_still_and():
+    catalog = (
+        replace(
+            _target("1"), ensembl_gene_ids=("ENSG00000000001",), entrez_gene_ids=("1",)
+        ),
+        replace(
+            _target("2"), ensembl_gene_ids=("ENSG00000000001",), entrez_gene_ids=("2",)
+        ),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG00000000001",),
+        entrez_gene_ids=("2",),
+        evidence_origins=(
+            ("ensembl_gene", "ENSG00000000001", "a"),
+            ("entrez_gene", "2", "b"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG00000000001", candidates=("1", "2")),
+            _ref("entrez_gene", "2", candidates=("2",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "2"
+
+
+def test_scoped_text_limit_blocks_strong_multi_set_narrowing():
+    """Codex P2: resource_limit text must not narrow a strong multi-set."""
+    catalog = (
+        replace(
+            _target("1"), ensembl_gene_ids=("ENSG00000000001",), full_names=("alpha",)
+        ),
+        replace(
+            _target("2"), ensembl_gene_ids=("ENSG00000000001",), full_names=("beta",)
+        ),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG00000000001",),
+        name="alpha",
+        ranked_text=True,
+        reference_results=(
+            _ref("ensembl_gene", "ENSG00000000001", candidates=("1", "2")),
+            _ref(
+                "exact_name",
+                "alpha",
+                candidates=("1",),
+                status="resource_limit",
+                coverage_complete=False,
+            ),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
