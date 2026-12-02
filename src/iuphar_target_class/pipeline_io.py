@@ -20,7 +20,12 @@ from .csv_io import read_csv_records
 from .delivery import _create_new, _path_inside_root, result_names
 from .models import EXTENDED_RESULT_FIELDS, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, RowResult, classify_batch
-from .reference_annotations import ExactScopeReference, validate_exact_scope_projection
+from .reference_annotations import (
+    AcceptedReference,
+    ExactScopeReference,
+    validate_exact_scope_projection,
+    validate_reference_projection,
+)
 from .stage0.io import canonical_json_bytes
 
 BIOETL_TARGET_KERNEL_CSV_V1 = "bioetl_target_kernel_csv_v1"
@@ -459,6 +464,53 @@ def render_batch(
     if tuple(artifacts) != OUTPUT_ARTIFACT_NAMES:
         raise ValueError("classification output package must keep the six named files")
     return MappingProxyType(artifacts)
+
+
+def render_candidate_reference_companion(
+    result: BatchResult, *, reference: AcceptedReference
+) -> bytes:
+    """Serialize the isolated candidate's projections and their full source facts.
+
+    This is a qualification companion, not an admission or a V33 output.
+    Each row remains singular even where multiple memberships or alternatives
+    contributed to its projection.
+    """
+    rows = []
+    for output in result.rows:
+        projection = output.reference_projection
+        if projection is None:
+            if output.result.input_validation_status == "invalid_input":
+                rows.append(
+                    {"input_row_id": output.result.input_row_id, "projection": None}
+                )
+                continue
+            raise ValueError("candidate reference projection is missing")
+        validate_reference_projection(projection, reference)
+        rows.append(
+            {
+                "input_row_id": output.result.input_row_id,
+                "projection": asdict(projection),
+            }
+        )
+    catalog = reference.catalog
+    return canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_candidate_reference_companion",
+            "schema_version": 1,
+            "acceptance": None,
+            "dictionary_version": reference.version,
+            "families": [asdict(item) for item in reference.families],
+            "family_aliases": [asdict(item) for item in reference.family_aliases],
+            "identity_edges": [asdict(item) for item in catalog.identity_edges],
+            "memberships": [asdict(item) for item in catalog.memberships],
+            "family_graph": [asdict(item) for item in catalog.family_graph],
+            "type_assertions": [asdict(item) for item in catalog.type_assertions],
+            "coverage": [asdict(item) for item in catalog.coverage],
+            "ledger": [asdict(item) for item in catalog.ledger],
+            "limits": asdict(catalog.limits),
+            "rows": rows,
+        }
+    )
 
 
 def _source_confidence(raw: Mapping[str, str | None]) -> dict[str, str | None] | None:
