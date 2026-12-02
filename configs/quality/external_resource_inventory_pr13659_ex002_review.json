@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "f9654b6469778f7302903ab863996271fda732b7",
-  "source_ref": "de44ef28b2b8ec07a385c0639c915caec98714fa",
+  "catalog_ref": "d2d986e50bd4f08b2c5b427627dbe5c5403a555f",
+  "source_ref": "fd09d6974245642dd6e3faa5329233aad0298cbc",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_candidates.py": "EX-002 #13659: select V33 normalization profile when candidate builder hashes contract 3.3.0; no new external resource acquisition.",
     "src/bioetl/infrastructure/storage/target_migration_validation.py": "EX-002 #13659: select V33 Silver/Gold schemas and V33 hash profile for contract 3.3.0 candidate validation; no new external resource acquisition."
