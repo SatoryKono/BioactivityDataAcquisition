@@ -614,6 +614,8 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
+    if len(shared) > 1:
+        _narrow_to_stable_alternatives(query, set(groups), shared)
     stable = _has_stable_identity_group(query, shared)
     if not stable and len(shared) == 1:
         non_group = tuple(
@@ -625,14 +627,14 @@ def _decide_required_groups(
             and anchor.match_status == "matched"
             and anchor.matched_target_id in shared
         )
+    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
+    if optional_result is not None:
+        return optional_result
     text_error = _check_required_group_text(
         query, catalog, candidates, methods, shared, stable
     )
     if text_error is not None:
         return text_error
-    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
-    if optional_result is not None:
-        return optional_result
     ids = _ids(shared)
     if len(ids) == 1:
         optional = _check_optional_groups(query, ids[0], methods, stable)
@@ -651,6 +653,34 @@ def _decide_required_groups(
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
+
+
+def _narrow_to_stable_alternatives(
+    query: MatchQuery, required_origins: set[str], shared: set[str]
+) -> None:
+    """Apply independently sourced stable constraints before optional text."""
+    stable_channels = {"ensembl_gene", "entrez_gene"}
+    optional = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
+    ]
+    mixed_origins = {
+        channel.origin_group
+        for channel in optional
+        if channel.channel not in stable_channels
+    }
+    anchors = _required_group_candidates(
+        query,
+        [channel for channel in optional if channel.origin_group not in mixed_origins],
+    )
+    if anchors:
+        narrowed = shared.intersection(*(ids for ids in anchors.values() if ids))
+        if narrowed:
+            shared.intersection_update(narrowed)
 
 
 def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:

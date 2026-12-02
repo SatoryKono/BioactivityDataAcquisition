@@ -989,35 +989,50 @@ def test_required_group_independent_evidence(kind: str, complete: bool) -> None:
 
 
 @pytest.mark.parametrize(
-    ("required", "alternatives", "conflict"),
+    ("required", "alternatives", "ambiguous_required", "conflict"),
     [
-        ("ensembl_gene", ("gene_name",), "text_conflict"),
-        ("gene_name", ("ensembl_gene", "HGNC_NAME"), "symbol_conflict"),
-        ("HGNC_NAME", ("HGNC_NAME",), "symbol_conflict"),
+        ("ensembl_gene", ("gene_name",), False, "text_conflict"),
+        ("gene_name", ("ensembl_gene", "HGNC_NAME"), False, "symbol_conflict"),
+        ("HGNC_NAME", ("HGNC_NAME",), False, "symbol_conflict"),
+        ("gene_name", ("ensembl_gene", "HGNC_NAME"), True, "symbol_conflict"),
+        ("gene_name", ("HGNC_NAME",), True, "ambiguous_match"),
     ],
 )
 def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
-    required: str, alternatives: tuple[str, ...], conflict: str
+    required: str,
+    alternatives: tuple[str, ...],
+    ambiguous_required: bool,
+    conflict: str,
 ) -> None:
     source = Provenance("fixture", "row", "hash", "accepted")
     gene_scope = Scope("gene", "gene_name", "9606", "target")
     ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
     hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    name_scope = Scope("text", "full_name", "9606", "target")
+    synonym_scope = Scope("text", "synonym", "9606", "target")
     ensembl = "ENSG00000141510"
+    second_gene = "alpha" if ambiguous_required else "beta"
     reference = ReferenceCatalog(
         (
             IdentityEdge("1", gene_scope, "alpha", source),
             IdentityEdge("1", ensembl_scope, ensembl, source),
             IdentityEdge("1", hgnc_scope, "ALPHA", source),
-            IdentityEdge("2", gene_scope, "beta", source),
+            IdentityEdge("2", gene_scope, second_gene, source),
             IdentityEdge("2", hgnc_scope, "OTHER", source),
+            IdentityEdge("2", name_scope, "beta", source),
         ),
         (),
         (),
         (),
         tuple(
             Coverage(scope, True, source)
-            for scope in (gene_scope, ensembl_scope, hgnc_scope)
+            for scope in (
+                gene_scope,
+                ensembl_scope,
+                hgnc_scope,
+                name_scope,
+                synonym_scope,
+            )
         ),
         (),
         Limits(10, 10),
@@ -1047,8 +1062,9 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
                 "9606",
                 (),
                 (),
-                gene_names=("beta",),
+                gene_names=(second_gene,),
                 hgnc_names=("OTHER",),
+                full_names=("beta",),
             ),
         ),
         annotations={},
@@ -1060,7 +1076,7 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
     values = {
         "ensembl_gene": ensembl,
         "gene_name": "alpha" if required == "gene_name" else "beta",
-        "HGNC_NAME": "OTHER",
+        "HGNC_NAME": "ALPHA" if conflict == "ambiguous_match" else "OTHER",
     }
     channels = tuple(
         replace(
@@ -1087,6 +1103,8 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
     fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
     if required == "HGNC_NAME":
         fields["uniprot"] = "P12345"
+    if conflict == "ambiguous_match":
+        fields["name"] = "beta"
     result = (
         classify_batch(
             (RawTargetRow("row", fields, "protein"),),
@@ -1097,8 +1115,12 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         .rows[0]
         .result
     )
-    assert result.match_status == "matched"
-    assert result.matched_target_id == "1"
+    if conflict == "ambiguous_match":
+        assert result.match_status == "ambiguous"
+        assert result.matched_target_id is None
+    else:
+        assert result.match_status == "matched"
+        assert result.matched_target_id == "1"
     assert any(item.code == conflict for item in result.diagnostics)
     if conflict == "symbol_conflict":
         assert result.decision_status == "requires_review"
