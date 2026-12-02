@@ -45,6 +45,9 @@ if TYPE_CHECKING:
         RunLedgerService,
     )
     from bioetl.application.services.quality.dq_report_service import DQReportService
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        CompositeGoldSchemaResolver,
+    )
     from bioetl.domain.composite import CompositeConfig
     from bioetl.domain.composite.field_groups import FieldGroupRegistry
     from bioetl.domain.ports import (
@@ -84,7 +87,7 @@ class CompositeSupportServicesFactory:
         config: CompositeConfig,
         runtime: CompositeRuntimeConfig,
         infra_context: CompositeInfrastructureContext,
-        resolve_gold_schema: Callable[[str], type | None],
+        resolve_gold_schema: CompositeGoldSchemaResolver,
         load_field_group_registry: Callable[
             [str, LoggerPort], FieldGroupRegistry | None
         ],
@@ -187,7 +190,7 @@ def build_support_services(
     runtime: CompositeRuntimeConfig,
     infra_context: CompositeInfrastructureContext,
     support_services_factory_cls: type[CompositeSupportServicesFactory],
-    resolve_gold_schema_fn: Callable[[str], type | None],
+    resolve_gold_schema_fn: CompositeGoldSchemaResolver,
     load_field_group_registry_fn: Callable[
         [str, LoggerPort], FieldGroupRegistry | None
     ],

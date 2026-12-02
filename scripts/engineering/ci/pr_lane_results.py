@@ -156,6 +156,7 @@ GRAFANA_CONTEXT_LINKS_TEST = (
 )
 
 GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
+GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
 DOC_CROSSREF_INTEGRITY_TEST = "tests/architecture/test_doc_crossref_integrity.py"
 DOCUMENTATION_CLEANUP_INVENTORY_TESTS: tuple[str, ...] = (
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
@@ -1115,6 +1116,20 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/contracts/gold/chembl_target_v3.2.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
     ),
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+            "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+            "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
+            "tests/contract/_gold_schema_snapshot_registry.py",
+            "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+        ),
+        (
+            GOLD_SCHEMA_SNAPSHOT_TEST,
+            "tests/contract/test_iuphar_extended_contracts.py",
+            "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        ),
+    ),
     "configs/contracts/composite/target.yaml": (
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_classification_post_join.py",
@@ -1122,15 +1137,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
-        "tests/contract/test_gold_schema_snapshot_registry.py",
+        GOLD_SCHEMA_SNAPSHOT_TEST,
     ),
     "docs/04-reference/pipelines/composite/03-target-spec.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "tests/fixtures/golden/gold/schema_registry.v1.json": (
-        "tests/contract/test_gold_schema_snapshot_registry.py",
-    ),
+    "tests/fixtures/golden/gold/schema_registry.v1.json": (GOLD_SCHEMA_SNAPSHOT_TEST,),
     "configs/base/contract_registry.yaml": (
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
@@ -1553,7 +1566,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_pr13625_ex011_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_pr13629_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13624_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -1798,6 +1819,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "reports/coverage/pr12323-missing-modules-coverage.xml",
+            "reports/coverage/pr13625-ex011-missing-modules.xml",
+            "reports/coverage/pr13624-reviewed-candidate-modules.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
         ),
