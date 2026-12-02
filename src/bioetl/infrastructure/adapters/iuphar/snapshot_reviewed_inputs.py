@@ -105,6 +105,7 @@ def parse_reviewed_inputs(raw: bytes) -> ReviewedInputs:
         raise ValueError("reviewed supplemental target has no exact identity anchor")
     return ReviewedInputs(targets, annotations, decisions, hashes)
 
+
 def load_exact_scope_reference(
     root: Path, reference: object, *, snapshot_id: str
 ) -> ExactScopeReference:
@@ -131,4 +132,3 @@ def optional_exact_scope_overlay(
     return load_exact_scope_reference(
         root, document.get("extended_reference"), snapshot_id=snapshot_id
     )
-
