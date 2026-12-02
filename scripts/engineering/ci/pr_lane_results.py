@@ -160,6 +160,9 @@ GRAFANA_CONTEXT_LINKS_TEST = (
 
 GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
 GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
+CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST = (
+    "tests/integration/config/test_contract_registry_active_surface_coverage.py"
+)
 DOC_CROSSREF_INTEGRITY_TEST = "tests/architecture/test_doc_crossref_integrity.py"
 DOCUMENTATION_CLEANUP_INVENTORY_TESTS: tuple[str, ...] = (
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
@@ -1132,11 +1135,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             GOLD_SCHEMA_SNAPSHOT_TEST,
             "tests/contract/test_iuphar_extended_contracts.py",
-            "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+            CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
         ),
     ),
     "configs/contracts/composite/target.yaml": (
-        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
         "tests/integration/composite/test_target_classification_post_join.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
@@ -1152,6 +1155,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/base/contract_registry.yaml": (
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
     ),
     "configs/field_registry/semantic_governance_authority_registry.yaml": (
         "tests/integration/config/test_semantic_governance_policy.py",
