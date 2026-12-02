@@ -1082,6 +1082,8 @@ def test_readiness_and_build_tools_fail_closed() -> None:
     assert dockerfile.count("glibc-2.44-locale-posix=2.44-r31") == 2
     assert dockerfile.count("ld-linux-2.44=2.44-r31") == 2
     assert dockerfile.count("libcrypt1-2.44=2.44-r31") == 2
+    assert dockerfile.count("openssl-4.0-libcrypto=4.0.4-r0") == 2
+    assert dockerfile.count("openssl-4.0-libssl=4.0.4-r0") == 2
     assert dockerfile.count("py3-pip-wheel=26.2.2-r2") == 2
     assert (
         dockerfile.count(
