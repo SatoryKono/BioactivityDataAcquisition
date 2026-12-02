@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "1b4308fdaad6f2d920f6ec8af6c5f86bef85089d",
+  "source_ref": "1b3055637d48d3240d080ce718a6318ce3719e10",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Main #13635 derived classification input leakage guard synced into EX-010 branch; versioned selector and derived-field stripping only, no new external acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

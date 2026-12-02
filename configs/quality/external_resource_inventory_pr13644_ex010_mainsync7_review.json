@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "58767eedb0e6f2a09bc143bd6f93d615853d3585",
+  "source_ref": "f2d50cc9e892dcc88d74f813477e8609d9d10541",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": "Main #13659 V33 migration contract selection synced into EX-010 branch; candidate build I/O ownership unchanged, no new independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Main #13659 V33 migration contract selection synced into EX-010 branch; validation helpers only, no new independent acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
