@@ -267,6 +267,9 @@ def test_required_groups_intersect_and_deduplicate_origin() -> None:
 
 def test_required_group_text_disagrees_with_independent_name() -> None:
     """A gene_name required group must not ignore contradictory exact-name evidence."""
+    from iuphar_target_class.matching import resolve_match
+    from iuphar_target_class.reference_catalog import SearchResult
+
     catalog = (
         CatalogTarget(
             "1",
@@ -291,22 +294,143 @@ def test_required_group_text_disagrees_with_independent_name() -> None:
             full_names=("beta",),
         ),
     )
-    scope = _scope("gene", "gene_name")
-    result = _classify(
-        {
-            "organism": "9606",
-            "name": "beta",
-            "identity_channels": channels_to_json(
-                (_required_channel("gene_name", "alpha"),)
-            ),
-        },
-        _snapshot_for(catalog, _reference((("1", scope, "alpha"),))),
+    gene_hit = SearchResult(
+        status="matched",
+        candidates=("1",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
     )
+    name_hit = SearchResult(
+        status="matched",
+        candidates=("2",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    query = replace(
+        _extended_query(
+            gene_names=("alpha",),
+            identity_channels=(_required_channel("gene_name", "alpha"),),
+            reference_results=(
+                ("gene_name", "alpha", gene_hit),
+                ("exact_name", "beta", name_hit),
+            ),
+            use_synonyms=False,
+            ec_state="absent",
+        ),
+        name="beta",
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
     assert result.match_status == "ambiguous"
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) == {"1", "2"}
-    assert "ambiguous_match" in result.conflict_codes
-    assert result.decision_status == "requires_review"
+    assert any(item.code == "ambiguous_match" for item in result.diagnostics)
+
+
+def test_required_hgnc_aliases_are_not_independent_text_disagreement() -> None:
+    """OR aliases inside a required HGNC_NAME group must not become independent text."""
+    from iuphar_target_class.matching import resolve_match
+
+    ensembl = "ENSG00000141510"
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            ensembl_gene_ids=(ensembl,),
+            approved_hgnc_symbols=("AAA",),
+            hgnc_names=("AAA",),
+        ),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            approved_hgnc_symbols=("BBB",),
+            hgnc_names=("BBB",),
+        ),
+    )
+    ensembl_scope = _scope("ensembl", "gene_id")
+    hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    reference = _reference(
+        (
+            ("1", ensembl_scope, ensembl),
+            ("1", hgnc_scope, "AAA"),
+            ("2", hgnc_scope, "BBB"),
+        )
+    )
+    query = _extended_query(
+        ensembl_gene_ids=(ensembl,),
+        approved_hgnc_symbols=("AAA", "BBB"),
+        hgnc_names=("AAA", "BBB"),
+        identity_channels=(
+            _required_channel("ensembl_gene", ensembl, origin_group="ids"),
+            _required_channel("HGNC_NAME", "AAA|BBB", origin_group="names"),
+        ),
+        reference_results=(
+            (
+                "ensembl_gene",
+                ensembl,
+                reference.search(ensembl_scope, ensembl, stable_id=True),
+            ),
+            ("hgnc_name", "AAA", reference.search(hgnc_scope, "AAA")),
+            ("hgnc_name", "BBB", reference.search(hgnc_scope, "BBB")),
+        ),
+    )
+    # Sanity: HGNC candidates alone span both targets before group intersection.
+    assert set(reference.search(hgnc_scope, "AAA").candidates) == {"1"}
+    assert set(reference.search(hgnc_scope, "BBB").candidates) == {"2"}
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_required_group_requires_complete_independent_text_search() -> None:
+    """Unknown independent name search must not confirm a text required-group match."""
+    from iuphar_target_class.matching import resolve_match
+    from iuphar_target_class.reference_catalog import SearchResult
+
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha",)),
+    )
+    gene_hit = SearchResult(
+        status="matched",
+        candidates=("1",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    name_unknown = SearchResult(
+        status="unknown",
+        candidates=(),
+        ledger=(),
+        coverage_complete=False,
+        limits_fingerprint="test",
+    )
+    query = replace(
+        _extended_query(
+            gene_names=("alpha",),
+            identity_channels=(_required_channel("gene_name", "alpha"),),
+            reference_results=(
+                ("gene_name", "alpha", gene_hit),
+                ("exact_name", "missing", name_unknown),
+            ),
+            use_synonyms=False,
+            ec_state="absent",
+        ),
+        name="missing",
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "source_unavailable"
+    assert result.matched_target_id is None
 
 
 def test_required_group_preserves_independent_symbol_conflict() -> None:

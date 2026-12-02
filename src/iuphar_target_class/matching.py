@@ -597,9 +597,20 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
+        # Independent text must be known-complete before a required-group match
+        # is treated as confirmed identity.
+        text_supplied = _extended_text_supplied(query)
+        if any(values for _, values in text_supplied) and not (
+            _extended_references_available(query, catalog, text_supplied)
+        ):
+            return _result(
+                "source_unavailable", None, (), methods, ("source_unavailable",)
+            )
         # Required text groups are not strong IDs: independent exact-name /
         # synonym / HGNC_NAME evidence must still agree before confirming.
-        text_conflict = _independent_text_disagreement(candidates, methods, ids[0])
+        text_conflict = _independent_text_disagreement(
+            query, candidates, methods, ids[0]
+        )
         if text_conflict is not None:
             return text_conflict
         # Required-group identity still surfaces independent symbol conflicts.
@@ -862,18 +873,26 @@ def _independent_symbol_conflict_codes(
 
 
 def _independent_text_disagreement(
+    query: MatchQuery,
     candidates: tuple[Candidate, ...],
     methods: tuple[str, ...],
     target: str,
 ) -> MatchResult | None:
     """Reject required-group matches that disagree with independent text channels.
 
-    ``gene_name`` required groups must not bypass exact-name / synonym / HGNC_NAME
-    consistency. ``gene_symbol`` disagreements stay on the symbol_conflict path.
+    Required-group methods (including HGNC_NAME aliases within one origin) are
+    not independent text: their OR alternatives are already resolved by the
+    group intersection. ``gene_symbol`` disagreements stay on symbol_conflict.
     """
+    required_methods = {
+        _GROUP_METHODS[channel.channel]
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "required_group"
+    }
     nonempty = [
         ids
         for method in (HGNC_NAME, EXACT_NAME, EXACT_SYNONYM)
+        if method not in required_methods
         for ids in (set(_ids_of(candidates, method)),)
         if ids
     ]
