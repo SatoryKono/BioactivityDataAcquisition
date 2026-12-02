@@ -2797,6 +2797,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ROOT_HYGIENE_REVIEW_REGISTRY_TEST,
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
     ),
+    "docs/00-project/governance/root-local-clutter-cleanup.md": (
+        TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "reports/quality/tech-debt-issues-5847-5852-closeout.json": (
+        TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+    ),
     ".vulture_whitelist.py": (
         "tests/architecture/test_layer_dependencies.py",
         ROOT_HYGIENE_REVIEW_REGISTRY_TEST,

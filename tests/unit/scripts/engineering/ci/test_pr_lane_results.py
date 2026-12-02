@@ -936,6 +936,22 @@ def test_shadow_compare_routes_root_vulture_whitelist_and_allowlist() -> None:
     }
 
 
+def test_shadow_compare_routes_5847_closeout_artifacts_and_guide() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        [
+            "docs/00-project/governance/root-local-clutter-cleanup.md",
+            "reports/quality/tech-debt-issues-5847-5852-closeout.json",
+        ],
+        repo_root=root,
+    )
+    assert report["covers_full_suite"] is False
+    assert set(report["selected"]) == {
+        "tests/architecture/test_documentation_cleanup_inventory.py",
+        "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
+    }
+
+
 def test_shadow_compare_routes_sec003_audit_to_metadata_parser() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
