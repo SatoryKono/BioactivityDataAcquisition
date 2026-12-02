@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "8c6b302f94baa195be323992a93ab1346dca69db",
-  "source_ref": "7debeb80a3ea3bb575fc42d85d981feed20a9858",
+  "catalog_ref": "9402d9b79782b012d865af5902e6f6edebc79342",
+  "source_ref": "8a5703a424ec89ba9a5ddb77a5935d61feed83d9",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports isolated candidate validation and qualification functions; no acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Builds an in-memory index from verified candidate membership identifiers; no new acquisition.",
