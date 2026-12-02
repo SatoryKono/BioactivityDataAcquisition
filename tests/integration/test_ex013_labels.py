@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import importlib.util
 import json
@@ -46,6 +47,25 @@ def test_rejects_altered_source():
     raw = (ROOT / builder.SOURCE).read_bytes()
     with pytest.raises(ValueError, match="unexpected raw source bytes"):
         builder.build(raw + b" ")
+
+
+def test_csv_export_preserves_source_and_record_provenance(tmp_path):
+    artifact = builder.build((ROOT / builder.SOURCE).read_bytes())
+    destination = tmp_path / "candidates.csv"
+    builder.export_csv(artifact, destination)
+    with destination.open(encoding="utf-8", newline="") as stream:
+        exported = list(csv.DictReader(stream))
+    assert len(exported) == len(artifact["labels"])
+    for actual, expected in zip(exported, artifact["labels"], strict=True):
+        assert actual == {
+            "source_path": artifact["source_path"],
+            "source_sha256": artifact["source_sha256"],
+            "source_commit": artifact["source_commit"],
+            "status": "DRAFT_UNREVIEWED",
+            **{key: str(value) for key, value in expected.items()},
+        }
+    with pytest.raises(FileExistsError):
+        builder.export_csv(artifact, destination)
 
 
 def test_composite_identifiers_associated_with_multiple_targets_are_excluded():

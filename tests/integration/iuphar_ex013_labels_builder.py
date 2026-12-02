@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
@@ -152,8 +153,33 @@ def build(raw):
     }
 
 
+def export_csv(data, destination):
+    """Export source candidates with provenance, without asserting review."""
+    rows = data["labels"]
+    fields = ["source_path", "source_sha256", "source_commit", "status", *rows[0]]
+    with destination.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow(
+                {
+                    "source_path": data["source_path"],
+                    "source_sha256": data["source_sha256"],
+                    "source_commit": data["source_commit"],
+                    "status": data["status"],
+                    **row,
+                }
+            )
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-csv", type=Path)
+    args = parser.parse_args()
     data = build((ROOT / SOURCE).read_bytes())
+    if args.export_csv is not None:
+        export_csv(data, args.export_csv)
+        raise SystemExit(0)
     rows = data.pop("labels")
     header = json.dumps(data, ensure_ascii=False, indent=2)
     encoded_rows = ",\n".join(
