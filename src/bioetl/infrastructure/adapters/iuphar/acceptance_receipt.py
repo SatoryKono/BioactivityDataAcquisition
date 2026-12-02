@@ -103,6 +103,15 @@ def validate_acceptance_receipt(
             "acceptance versions differ from the executing adapter"
         ) from exc
     _executed_checks(document.get("checks"), contract)
+    if contract.capabilities:
+        capabilities = document.get("capabilities")
+        if (
+            not isinstance(capabilities, list)
+            or any(not isinstance(item, str) for item in capabilities)
+            or len(capabilities) != len(contract.capabilities)
+            or frozenset(capabilities) != contract.capabilities
+        ):
+            raise ValueError("acceptance capabilities differ from the policy")
     _bound_acceptance_outputs(document, contract)
     if receipt_version == 2:
         from iuphar_target_class.reference_coverage import (
