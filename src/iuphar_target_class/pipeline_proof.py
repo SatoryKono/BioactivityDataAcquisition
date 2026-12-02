@@ -255,9 +255,9 @@ def _bind_executed_cohort(
             _classification_input_projection(row.get("raw_fields"))
         ) != canonical_json_bytes(_classification_input_projection(item.raw_fields)):
             raise ValueError("pipeline proof input differs from the admitted cohort")
-        fields = _SEMANTIC_FIELDS + tuple(
-            sorted(EXTENDED_RESULT_FIELDS.intersection(item.semantic))
-        )
+        fields: tuple[str, ...] = _SEMANTIC_FIELDS
+        if item.semantic.get("status") != "not_applicable":
+            fields += tuple(sorted(EXTENDED_RESULT_FIELDS.intersection(item.semantic)))
         for field in fields:
             if (
                 field in EXTENDED_RESULT_FIELDS and field not in row
