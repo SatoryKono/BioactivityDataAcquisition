@@ -189,6 +189,31 @@ Audit control counts from epic #13308 are observations only.
 4. `Table.Distinct`-style selection must not hide ambiguity.
 5. Matched counts ≠ `biological_accuracy_accepted`.
 
+## Incremental T01–T80 engineering evidence (#13518)
+
+The EX-006 passport in
+`tests/unit/iuphar_target_class/test_ex006_remainder_passport.py` maps named
+pytest nodes to its engineering criteria. In
+`tests/unit/iuphar_target_class/test_extended_text_matching.py`, the named
+tests `test_t01_*` through `test_t35_*`, plus `test_t52_*`, `test_t61_*`,
+`test_t74_*`, `test_t75_*` and `test_t80_*`, provide direct fixture-level
+evidence for their named behaviors. Each name resolves to a distinct node;
+the full node IDs can be listed with `pytest --collect-only` for that file.
+
+Additional named evidence is in `test_extended_identity_inputs.py` (T11,
+T27/T34/T35, T64/T66, T73/T80) and
+`test_ex008_serialization_remainders.py` (T55, T64, T65, T70), both under
+`tests/unit/iuphar_target_class/`. These names do not establish the complete
+original criterion. In particular, T36–T51, T53–T54, T56–T60, T62–T63,
+T67–T69, T71–T72 and T76–T79 have no direct named mapping established in
+this increment; other tests may exist.
+
+For **every** T-ID, the original matrix oracle, independent biological
+acceptance and final profile qualification remain NOT_PROVEN. Test names,
+historical passport labels and passing synthetic fixtures cannot establish
+those claims. The original `bioetl_iuphar_test_traceability_v3_1.csv` was
+not found in the checked main tree; absence elsewhere has not been proven.
+
 ## Related
 
 - Runbook: [iuphar-target-classification.md](../../../05-operations/runbooks/iuphar-target-classification.md)
