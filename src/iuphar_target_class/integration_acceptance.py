@@ -33,6 +33,7 @@ from .pipeline_proof import (
     verify_stored_pipeline_proof,
 )
 from .policy import VOLUME_TEST_SECONDS
+from .reference_annotations import ExactScopeReference
 from .reference_coverage import (
     EXTENDED_REFERENCE_FIELDS,
     SUPPORTED_REFERENCE_FIELDS,
@@ -117,6 +118,8 @@ class IntegrationAcceptanceRequest:
     pipeline_proof: Path | None = None
     pipeline_report: Path | None = None
     species_taxon_ids: frozenset[str] | None = None
+    extended_reference: ExactScopeReference | None = None
+    require_extended_reference: bool = False
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -306,6 +309,10 @@ def _execute_acceptance(
     checks: dict[str, str],
 ) -> None:
     spec = _verified_labels(request)
+    if spec["schema_version"] == 3 and request.extended_reference is None:
+        raise ValueError(
+            "schema 3 acceptance requires an extended reference for the snapshot"
+        )
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
@@ -428,6 +435,9 @@ def _execute_cohort(
         snapshot=snapshot,
         provenance=request.provenance,
         run_id=request.run_id,
+        extended_reference=request.extended_reference,
+        require_extended_reference=request.require_extended_reference
+        or request.extended_reference is not None,
     )
     elapsed = clock() - start
     if batch.status != "processed" or not 0 <= elapsed <= VOLUME_TEST_SECONDS:
@@ -464,6 +474,9 @@ def _verify_batch_outputs(
         snapshot=snapshot,
         provenance=request.provenance,
         run_id=request.run_id,
+        extended_reference=request.extended_reference,
+        require_extended_reference=request.require_extended_reference
+        or request.extended_reference is not None,
     )
     if rendered != render_batch(repeated):
         checks["semantic_determinism"] = "FAIL"

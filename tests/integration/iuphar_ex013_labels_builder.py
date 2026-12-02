@@ -7,6 +7,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -154,22 +155,33 @@ def build(raw):
 
 
 def export_csv(data, destination):
-    """Export source candidates with provenance, without asserting review."""
+    """Export source candidates with provenance, without asserting review.
+
+    Writes a complete temp file first, then publishes exclusively via ``os.link``
+    so a failed or interrupted write never leaves a partial final path.
+    """
+    destination = Path(destination)
     rows = data["labels"]
     fields = ["source_path", "source_sha256", "source_commit", "status", *rows[0]]
-    with destination.open("x", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(
-                {
-                    "source_path": data["source_path"],
-                    "source_sha256": data["source_sha256"],
-                    "source_commit": data["source_commit"],
-                    "status": data["status"],
-                    **row,
-                }
-            )
+    tmp = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    try:
+        with tmp.open("x", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            for row in rows:
+                writer.writerow(
+                    {
+                        "source_path": data["source_path"],
+                        "source_sha256": data["source_sha256"],
+                        "source_commit": data["source_commit"],
+                        "status": data["status"],
+                        **row,
+                    }
+                )
+        os.link(tmp, destination)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def verified_package(path, raw):

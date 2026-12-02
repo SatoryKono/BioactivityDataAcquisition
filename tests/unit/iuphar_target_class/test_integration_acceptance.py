@@ -513,6 +513,71 @@ def test_extended_reference_checks_result_fields_and_row_methods(
         _check_cases(batch, spec, tmp_path)
 
 
+def test_schema3_public_path_requires_extended_reference(tmp_path, acceptance_inputs):
+    request, snapshot = acceptance_inputs
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels["schema_version"] = 3
+    request = replace(
+        request, expected_labels_sha256=_write(request.expected_labels, labels)
+    )
+    report = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "schema3-missing-ref"
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "extended reference" in str(report.get("reason", "")).lower()
+
+
+def test_execute_cohort_applies_extended_reference(acceptance_inputs):
+    from time import perf_counter
+
+    from iuphar_target_class.integration_acceptance import (
+        _admit_acceptance_cohort,
+        _execute_cohort,
+    )
+    from iuphar_target_class.reference_annotations import ExactScopeReference, FamilyName
+    from iuphar_target_class.reference_catalog import (
+        Limits,
+        Membership,
+        Provenance,
+        ReferenceCatalog,
+        TypeAssertion,
+    )
+
+    request, snapshot = acceptance_inputs
+    provenance = Provenance("fixture", "row", "hash", "decision")
+    extended = ExactScopeReference(
+        "synthetic-fixture",
+        "test-dictionary-v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "0320", "9606", "protein", None, provenance),),
+            (),
+            (
+                TypeAssertion(
+                    "1", "Receptor", "1-02", "9606", "protein", None, provenance
+                ),
+            ),
+            (),
+            (),
+            Limits(20, 20),
+        ),
+        (FamilyName("0320", "Family", provenance),),
+    )
+    request = replace(
+        request,
+        extended_reference=extended,
+        require_extended_reference=True,
+    )
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch, _elapsed = _execute_cohort(
+        request, snapshot, cohort.rows, clock=perf_counter
+    )
+    result = batch.rows[0].result
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("0320", "Family")
+    assert (result.iuphar_type_name, result.iuphar_type_index) == ("Receptor", "1-02")
+    assert result.family_scope == "9606:protein"
+
+
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
     request, snapshot = acceptance_inputs
     labels = json.loads(request.expected_labels.read_bytes())
