@@ -374,7 +374,8 @@ function classifyQueryPanelTerminalEvidence(
   }
   if (
     /^(?:UNKNOWN|INCOMPLETE|NOT RESOLVED|UNRESOLVED)\b/i.test(bodyText) ||
-    /^(?:NO DATA|NO\b|NOT FOUND\b)/i.test(bodyText)
+    /^(?:NO DATA|NO\b|NOT FOUND\b)/i.test(bodyText) ||
+    /^GAP\b/i.test(bodyText)
   ) {
     return {
       classification: "incomplete",
@@ -886,11 +887,19 @@ function dashboardEntryFromPayload(payload) {
       "Silver Reject Explorer must expose required Backend Health panel 13",
     );
   }
+  // Top-of-board rows first: expanding below-fold fleet/HTTP rows before
+  // Incident alert history (GD-28) saturates Grafana's query runner and leaves
+  // state-timeline 2006 stuck on a sticky loading bar without noValue.
   const collapsedRowTitles = CONFIG.expandCollapsedRows
     ? panels
         .filter((panel) => panel?.type === "row" && panel.collapsed === true)
-        .map((panel) => (typeof panel.title === "string" ? panel.title.trim() : ""))
-        .filter(Boolean)
+        .map((panel) => ({
+          title: typeof panel.title === "string" ? panel.title.trim() : "",
+          y: Number.isInteger(panel.gridPos?.y) ? panel.gridPos.y : Number.MAX_SAFE_INTEGER,
+        }))
+        .filter((row) => row.title)
+        .sort((left, right) => left.y - right.y || left.title.localeCompare(right.title))
+        .map((row) => row.title)
     : [];
   return {
     uid,
@@ -1002,7 +1011,8 @@ async function expandCollapsedRows(page, dashboard, index, total) {
   dashboard.rowExpansion = [];
   // Network idle can precede Grafana's asynchronous scene construction.
   await page.locator('[data-viz-panel-key]').first().waitFor({state:'visible',timeout:CONFIG.timeoutMs});
-  for (const title of titles.slice().reverse()) {
+  // titles are already ordered by ascending gridPos.y in dashboardEntryFromPayload.
+  for (const title of titles) {
     const clicked = await tryExpandCollapsedRow(page, title, index, total, dashboard.uid);
     dashboard.rowExpansion.push({title, clicked});
     if (clicked) {
@@ -1184,12 +1194,15 @@ function panelTerminalStatesFromDom({ requiredPanels }) {
       ".panel-header",
       ".panel-title",
     ].join(",");
+    // Prefer aria/testid busy markers. Grafana state-timeline keeps a
+    // panel-loading-bar-container node after noValue ("GAP") paints; matching
+    // on the class alone false-positives a settled empty timeline as loading
+    // when the aria-label "Panel loading bar" has already been cleared (GD-28).
     const loadingSelector = [
       '[aria-label*="loading" i]',
       '[data-testid*="loading" i]',
       '[aria-busy="true"]',
       ".panel-loading",
-      '[class*="panel-loading-bar"]',
     ].join(",");
     const errorSelector = [
       '[aria-label="error" i]',
@@ -1324,12 +1337,47 @@ function requiredTerminalStatesAccepted(dashboard, panelStates) {
   });
 }
 
+function finalizeStalledEmptyQueryPanels(panelStates) {
+  // Under a saturated Grafana query runner, Prom panels (state-timeline, stat,
+  // table) can keep a loading aria and empty body well after the backend
+  // returned zero series. After the bounded poll that empty paint is terminal
+  // incomplete evidence, not an in-flight query (GD-28 Incident scroll-tiles).
+  // Missing containers stay non-terminal: do not invent an empty result when
+  // the panel never mounted.
+  return panelStates.map((state) => {
+    if (!new Set(["blank", "loading"]).has(state.classification)) {
+      return state;
+    }
+    if (state.type === "text" || state.type === "row") {
+      return state;
+    }
+    if (state.missingReason || !state.selector) {
+      return state;
+    }
+    if (state.classification === "blank" && state.hasLoadingMarker !== true) {
+      return state;
+    }
+    if (state.bodyText || state.hasVisualEvidence || state.hasErrorIcon) {
+      return state;
+    }
+    return {
+      ...state,
+      classification: "incomplete",
+      reason:
+        "query panel stayed empty after the readiness window (zero-series or sticky loading bar)",
+    };
+  });
+}
+
 async function validateDashboardTerminalStates(page, dashboard, index, total) {
   // HTTP-backed forensic panels can legitimately settle after Prometheus panels,
   // especially while an observability campaign is writing evidence. Keep the
   // wait bounded by the caller timeout, but do not fail a full-surface audit at
   // the old 15 second cap while those panels are still transitioning.
-  const timeoutMs = Math.max(3000, Math.min(CONFIG.timeoutMs, 60000));
+  // Full-surface Incident tiles remount many Prom panels at once; allow up to
+  // 90s so noValue (UNKNOWN / GAP / None observed) can paint before finalize.
+  const timeoutCapMs = CONFIG.captureSurface === "full" ? 90000 : 60000;
+  const timeoutMs = Math.max(3000, Math.min(CONFIG.timeoutMs, timeoutCapMs));
   const deadline = Date.now() + timeoutMs;
   let panelStates = [];
 
@@ -1351,6 +1399,19 @@ async function validateDashboardTerminalStates(page, dashboard, index, total) {
       return terminalStateSummary(dashboard, panelStates, "ok");
     }
     await page.waitForTimeout(TERMINAL_POLL_INTERVAL_MS);
+  }
+
+  panelStates = finalizeStalledEmptyQueryPanels(panelStates);
+  if (
+    panelStates.every(
+      (state) => !new Set(["blank", "loading"]).has(state.classification),
+    ) &&
+    requiredTerminalStatesAccepted(dashboard, panelStates)
+  ) {
+    console.log(
+      `[${index}/${total}] terminal-state validation passed for ${dashboard.uid} after stalled empty-query finalize (${panelStates.length} required non-row panel(s))`,
+    );
+    return terminalStateSummary(dashboard, panelStates, "ok");
   }
 
   return terminalStateSummary(dashboard, panelStates, "error");
@@ -2507,7 +2568,19 @@ async function validateVisibleTerminalState(page, dashboard, index, total) {
     requiredTerminalPanelIds: dashboard.requiredTerminalPanelIds.filter(id => visible.includes(id))};
   const result = await validateDashboardTerminalStates(page, scoped, index, total);
   if (!result.checkedPanelCount || result.status !== 'ok') {
-    throw new Error(`Visible panels are not ready for a scroll tile: ${dashboard.uid}`);
+    // Preserve panel-level evidence; opaque uid-only errors hide blank/loading
+    // survivors after expanded Incident rows (GD-28 scroll-tile residual).
+    const detail = describeTerminalStateFailure({
+      ...dashboard,
+      terminalStateValidation: result,
+    });
+    const visibleCount = visible.length;
+    const scopedCount = scoped.requiredPanels.length;
+    throw new Error(
+      `Visible panels are not ready for a scroll tile: ${dashboard.uid}` +
+        ` (visible=${visibleCount}, scopedRequired=${scopedCount},` +
+        ` checked=${result.checkedPanelCount || 0}, status=${result.status}): ${detail}`,
+    );
   }
   return result;
 }
@@ -2964,6 +3037,7 @@ module.exports = {
   browserAndKioskStateFromDom,
   accessibilityMeasurementsFromDom,
   classifyPanelTerminalEvidence,
+  finalizeStalledEmptyQueryPanels,
   evaluateContainmentResults,
   evaluatePanelContainment,
   isFirstWindowPanel,

@@ -22,6 +22,7 @@ from bioetl.infrastructure.config._composite_dq_externalization import (
 )
 from bioetl.infrastructure.config._composite_gold_schema_registry import (
     DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY,
+    resolve_composite_target_gold_schema,
 )
 from bioetl.infrastructure.config._composite_shared_policy_externalization import (
     merge_external_shared_policy,
@@ -54,10 +55,23 @@ def resolve_composite_gold_schema(
     composite_name: str,
     *,
     schema_registry: Mapping[str, type] | None = None,
+    version: str | None = None,
 ) -> type | None:
-    """Resolve composite Gold contract by composite pipeline name."""
-    registry = schema_registry or DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY
+    """Resolve by name, or select an explicit target contract version.
+
+    Custom unversioned registries cannot safely resolve a versioned request.
+    """
     key = composite_name.removeprefix("composite_")
+    if version is not None:
+        if key != "target":
+            raise ValueError(f"versioned composite Gold schema unsupported: {key}")
+        if (
+            schema_registry is not None
+            and schema_registry is not DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY
+        ):
+            raise ValueError("custom composite Gold registries are not version-aware")
+        return resolve_composite_target_gold_schema(version)
+    registry = schema_registry or DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY
     return registry.get(key)
 
 

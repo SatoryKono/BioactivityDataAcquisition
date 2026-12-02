@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -133,8 +134,12 @@ def _migrate(
     restoration: Path | None,
     source_profile: str,
     destination_profile: str,
+    offline_candidate: tuple[Path, str] | None,
 ) -> None:
     if args.action == "prepare":
+        candidate_args = (
+            {"offline_candidate": offline_candidate} if offline_candidate else {}
+        )
         state = prepare_target_migration(
             paths,
             legacy_include_fields=fields,
@@ -142,6 +147,7 @@ def _migrate(
             restoration_manifest=restoration,
             source_profile=source_profile,
             destination_profile=destination_profile,
+            **candidate_args,
         )
     elif args.action == "promote":
         state = promote_target_migration(
@@ -176,13 +182,28 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     )
     fields = tuple(document["legacy_include_fields"])
     restoration = _restoration_manifest(parser, args, active_root)
+    offline_candidate = None
+    if args.offline_candidate is not None:
+        candidate = args.offline_candidate.expanduser()
+        confined_io_path(candidate, root=active_root)
+        # Retain the lexical path so storage can reject symlinks and traversal.
+        candidate = candidate if candidate.is_absolute() else active_root / candidate
+        offline_candidate = (candidate, args.offline_candidate_sha256)
     if args.action == "freeze-inputs":
         _freeze_inputs(parser, args, paths, fields, restoration, source_profile)
         return
     if args.action == "build-candidates":
         _build_candidates(parser, args, paths, fields, source_profile)
         return
-    _migrate(args, paths, fields, restoration, source_profile, destination_profile)
+    _migrate(
+        args,
+        paths,
+        fields,
+        restoration,
+        source_profile,
+        destination_profile,
+        offline_candidate,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -203,6 +224,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id")
     parser.add_argument("--run-started-at")
+    parser.add_argument(
+        "--offline-candidate",
+        type=Path,
+        help="Pinned offline candidate profile (prepare only)",
+    )
+    parser.add_argument(
+        "--offline-candidate-sha256",
+        help="Externally pinned candidate SHA-256 (prepare only)",
+    )
     parser.add_argument(
         "--restoration-manifest",
         type=Path,
@@ -236,6 +266,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit 1 unless promotion_decision is READY or LIVE_ACCEPTED",
     )
     args = parser.parse_args(argv)
+    if args.offline_candidate is not None or args.offline_candidate_sha256 is not None:
+        if args.action != "prepare":
+            parser.error(
+                "--offline-candidate and --offline-candidate-sha256 apply only to prepare"
+            )
+        if args.offline_candidate is None or args.offline_candidate_sha256 is None:
+            parser.error(
+                "--offline-candidate and --offline-candidate-sha256 must be supplied together"
+            )
+        if re.fullmatch(r"[a-f0-9]{64}", args.offline_candidate_sha256) is None:
+            parser.error("--offline-candidate-sha256 must be a lowercase SHA-256")
     if args.action == "contour-report":
         return _contour_report(parser, args)
     _run_migration(parser, args)

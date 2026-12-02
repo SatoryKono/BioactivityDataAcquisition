@@ -57,6 +57,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     backup_target_dependencies,
+    collect_target_candidate_dependencies,
     collect_target_dependencies,
     verify_target_dependencies,
 )
@@ -166,6 +167,22 @@ def _build_prepared_state(
     }
 
 
+def _add_offline_candidate_dependencies(
+    workspace: Path, dependencies: dict[str, str], candidate: tuple[Path, str] | None
+) -> dict[str, str]:
+    if candidate is None:
+        return dependencies
+    profile, digest = candidate
+    candidate_dependencies = collect_target_candidate_dependencies(
+        workspace=workspace, profile=profile, profile_sha256=digest
+    )
+    for name, candidate_digest in candidate_dependencies.items():
+        if name in dependencies and dependencies[name] != candidate_digest:
+            raise ValueError("target dependency changed during collection")
+        dependencies[name] = candidate_digest
+    return dict(sorted(dependencies.items()))
+
+
 def prepare_target_migration(
     paths: TargetMigrationPaths,
     *,
@@ -174,8 +191,12 @@ def prepare_target_migration(
     source_profile: str = "V30",
     destination_profile: str = "V31",
     restoration_manifest: Path | None = None,
+    offline_candidate: tuple[Path, str] | None = None,
 ) -> TargetMigrationJournal:
-    """Validate complete cohorts and copy the entire recoverable old bundle."""
+    """Back up the deployment and an optional externally pinned offline candidate.
+
+    The candidate is preservation-only; it does not grant runtime acceptance.
+    """
     transition = resolve_target_migration_transition(
         source_profile, destination_profile
     )
@@ -200,6 +221,9 @@ def prepare_target_migration(
             workspace=paths.workspace,
             configs=(checked["config"], checked["candidate_config"]),
             restoration_manifest=restoration_manifest,
+        )
+        dependencies = _add_offline_candidate_dependencies(
+            paths.workspace, dependencies, offline_candidate
         )
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(

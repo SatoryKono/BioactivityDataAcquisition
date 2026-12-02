@@ -17,6 +17,7 @@ See docs/02-architecture/decisions/ADR-018-gold-strict-validation.md
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -46,6 +47,7 @@ REQUIRED_SCHEMAS = (
     "chembl_target_v3.0.json",
     "chembl_target_v3.1.json",
     "chembl_target_v3.2.json",
+    "chembl_target_v3.3.json",
     "chembl_target_protein_classification_v2.2.json",
     "chembl_target_component_v1.0.json",
     "chembl_tissue_v1.0.json",
@@ -55,6 +57,7 @@ REQUIRED_SCHEMAS = (
     "composite_publication_v1.0.json",
     "composite_target_v1.0.json",
     "composite_target_v1.1.json",
+    "composite_target_v1.2.json",
     "crossref_publication_v1.0.json",
     "openalex_publication_v1.0.json",
     "pubchem_compound_v1.0.json",
@@ -235,10 +238,7 @@ class TestGoldSchemaContracts:
         unversioned = [
             name
             for name in schema_files.keys()
-            if not any(
-                f"_v{v}" in name
-                for v in ["1.0", "1.1", "2.0", "2.1", "2.2", "3.0", "3.1", "3.2"]
-            )
+            if not re.search(r"_v\d+\.\d+\.json$", name)
         ]
 
         assert not unversioned, (
