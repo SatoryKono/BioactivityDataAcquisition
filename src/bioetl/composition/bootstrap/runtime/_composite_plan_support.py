@@ -9,7 +9,7 @@ from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     reset_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.runtime.composite_target_binding import (
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
     resolve_composite_target_binding,
 )
 from bioetl.composition.bootstrap.composite_infrastructure_context import (
@@ -17,6 +17,7 @@ from bioetl.composition.bootstrap.composite_infrastructure_context import (
 )
 from bioetl.composition.bootstrap.runtime._composite_plan_runtime_support import (
     build_bootstrap_runtime_resources,
+    build_bootstrap_runner_factories,
     build_bootstrap_support_services,
     create_composite_runner_from_plan_impl,
     load_runtime_composite_config_impl,
@@ -95,17 +96,6 @@ class CompositeBootstrapPlan:
     enricher_runner_factory: DataFrameRunnerFactory
     support_services: CompositeSupportServices
     target_classification_dependency: dict[str, object] | None = None
-
-
-def build_bootstrap_runner_factories(
-    *,
-    build_runner_factories_fn: Callable[..., RunnerFactoryBundle],
-    config: CompositeConfig,
-    runtime: CompositeRuntimeConfig,
-    logger: LoggerPort,
-) -> RunnerFactoryBundle:
-    """Resolve the canonical runner-factory bundle."""
-    return build_runner_factories_fn(config=config, runtime=runtime, logger=logger)
 
 
 def load_composite_config_impl(

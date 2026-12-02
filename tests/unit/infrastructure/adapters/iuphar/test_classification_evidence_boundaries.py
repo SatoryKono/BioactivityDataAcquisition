@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 from dataclasses import replace
 from datetime import datetime, UTC
+from itertools import count
 from types import SimpleNamespace
 
 import pytest
@@ -28,6 +30,47 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
 
 pytestmark = pytest.mark.unit
+_attempt_ids = count()
+
+
+def _attempt_id():
+    return f"test-attempt-{next(_attempt_ids)}"
+
+
+def _compete_for_attempt(root, barrier, results):
+    store = LocalTargetClassificationEvidenceStore(
+        root, snapshot_manifest_sha256="a" * 64, profile_sha256="b" * 64
+    )
+    barrier.wait(timeout=15)
+    try:
+        store.begin_attempt(run_id="run", attempt_id="same-attempt")
+        store.begin_attempt(run_id="run", attempt_id="same-attempt")
+        results.put("owned")
+    except ValueError as exc:
+        results.put(str(exc))
+
+
+def test_attempt_ownership_is_atomic_across_processes(tmp_path):
+    ctx = multiprocessing.get_context("spawn")
+    barrier = ctx.Barrier(2)
+    results = ctx.Queue()
+    workers = [
+        ctx.Process(target=_compete_for_attempt, args=(tmp_path, barrier, results))
+        for _ in range(2)
+    ]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=30)
+        assert worker.exitcode == 0
+    assert sorted(results.get(timeout=5) for _ in workers) == [
+        "classification write ownership is not established",
+        "owned",
+    ]
+    store = LocalTargetClassificationEvidenceStore(
+        tmp_path, snapshot_manifest_sha256="a" * 64, profile_sha256="b" * 64
+    )
+    assert store.list_attempt_ids(run_id="run") == ("same-attempt",)
 
 
 @pytest.fixture
@@ -413,6 +456,7 @@ def test_detached_publication_failure_requires_repair_before_finalize(
         rules_version=profile.rules_version,
         classification_schema_version=profile.classification_schema_version,
         matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=_attempt_id,
     )
     session.classify_detached(
         run_id="run-a",
@@ -521,6 +565,7 @@ def test_finalize_retry_after_manifest_write_interruption(
         profile.rules_version,
         profile.classification_schema_version,
         profile.matching_policy_version,
+        _attempt_id,
     )
     session.classify_detached(
         run_id="run-a",
@@ -640,6 +685,7 @@ def test_finalize_failure_keeps_full_expected_set_in_recovery_marker(
         profile.rules_version,
         profile.classification_schema_version,
         profile.matching_policy_version,
+        _attempt_id,
     )
     session.classify_detached(
         run_id="run-ab",
@@ -891,6 +937,7 @@ def test_detached_session_recovers_after_restart(classification_boundary, target
             profile.rules_version,
             profile.classification_schema_version,
             profile.matching_policy_version,
+            _attempt_id,
         )
 
     original = session()
@@ -934,6 +981,7 @@ async def test_ambiguous_failed_write_is_not_replayed_or_retried(
         profile.rules_version,
         profile.classification_schema_version,
         profile.matching_policy_version,
+        _attempt_id,
     )
     session.classify_detached(
         run_id="run-a",

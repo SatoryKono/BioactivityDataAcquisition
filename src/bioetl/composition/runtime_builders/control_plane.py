@@ -16,7 +16,7 @@ from bioetl.composition.runtime_builders._run_manifest_context_updates import (
     extract_optional_updates_from_refs,
     iter_optional_control_plane_updates_from_mapping,
 )
-from bioetl.composition.runtime_builders._run_manifest_creation_support_helpers import (
+from bioetl.composition.runtime_builders._run_manifest_creation_support import (
     build_manifest_source_refs,
 )
 from bioetl.composition.runtime_builders.effective_config_artifact_builder import (

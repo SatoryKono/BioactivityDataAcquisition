@@ -8,9 +8,11 @@ from typing import TYPE_CHECKING
 
 from bioetl.application.composite.runner_pkg import CompositePipelineRunner
 from bioetl.application.services.target_runtime.scope import (
-    bind_target_classification_dependency,
     get_target_classification_dependency,
-    reset_target_classification_dependency,
+)
+from bioetl.composition.bootstrap.runtime._composite_plan_runtime_support import (
+    TargetBoundCompositeRunner as _TargetBoundCompositeRunner,
+    requires_explicit_control_plane_run_id as _requires_explicit_control_plane_run_id,
 )
 from bioetl.application.composite.runtime_wiring_api import (
     CompositeCheckpointService,
@@ -51,7 +53,6 @@ if TYPE_CHECKING:
         CompositeSupportServices,
     )
     from bioetl.domain.composite import CompositeConfig
-    from bioetl.domain.composite.result import CompositeResult
     from bioetl.domain.ports import (
         ClockPort,
         LockPort,
@@ -95,27 +96,8 @@ CompositeRunnerFactory = Callable[
 ]
 
 
-class _TargetBoundCompositeRunner(CompositePipelineRunner):
-    """Bind the launch dependency for all async child work and replay capture."""
-
-    _target_dependency: dict[str, object] | None
-
-    async def run(self) -> CompositeResult:
-        token = bind_target_classification_dependency(self._target_dependency)
-        try:
-            return await super().run()
-        finally:
-            reset_target_classification_dependency(token)
-
-
 def resolve_effective_run_id(run_id: str | None) -> str:
     return run_id or create_runtime_occurrence_id("composite_runner")
-
-
-def _requires_explicit_control_plane_run_id(
-    inputs: CompositeRunnerServiceInputs,
-) -> bool:
-    return inputs.manifest_id is not None or inputs.run_ledger_service is not None
 
 
 def build_composite_runner_dependencies(

@@ -4,19 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections.abc import Mapping
 from pathlib import Path
+
+from ._artifact_fields import header as header
+from ._artifact_fields import require_sha256 as require_sha256
+from ._artifact_fields import text as text
 
 
 def sha256(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
-
-
-def require_sha256(value: object) -> str:
-    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
-        raise ValueError("expected a lowercase SHA-256 digest")
-    return value
 
 
 def decode_json(payload: bytes) -> object:
@@ -64,22 +61,3 @@ def referenced_path(root: Path, reference: object) -> tuple[Path, str]:
     if not path.is_relative_to(root.resolve()) or path == root.resolve():
         raise ValueError("IUPHAR artifact reference escapes its manifest directory")
     return path, require_sha256(reference.get("sha256"))
-
-
-def text(document: Mapping[str, object], key: str) -> str:
-    value = document.get(key)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"missing IUPHAR manifest field: {key}")
-    return value
-
-
-def header(
-    document: Mapping[str, object], artifact: str, *, versions: tuple[int, ...] = (1,)
-) -> None:
-    version = document.get("schema_version")
-    if (
-        document.get("artifact") != artifact
-        or type(version) is not int
-        or version not in versions
-    ):
-        raise ValueError("unsupported IUPHAR artifact schema")

@@ -12,7 +12,9 @@ from bioetl.application.services.target_runtime.scope import (
     get_target_classification_dependency,
     reset_target_classification_dependency,
 )
-from bioetl.composition.bootstrap.runtime import composite_target_binding
+from bioetl.composition.bootstrap.assembly import (
+    target_classification_runtime as composite_target_binding,
+)
 from bioetl.composition.bootstrap.runtime import _composite_plan_support as plan_support
 from bioetl.composition.bootstrap.runtime._runner_assembly_support import (
     CompositePipelineRunner,

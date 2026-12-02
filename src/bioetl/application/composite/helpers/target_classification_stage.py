@@ -8,12 +8,17 @@ from typing import Protocol, cast
 
 import polars as pl
 
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    collect as _collect,
+)
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    sealed_columns as _sealed_columns,
+)
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
     METADATA_FIELDS,
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
-    project_row,
 )
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
@@ -189,55 +194,6 @@ def _started_at(value: datetime | None) -> str:
     if value is None:
         return HASH_ANCHOR
     return value.isoformat()
-
-
-def _collect(
-    df: pl.DataFrame,
-    *,
-    session: TargetClassificationRunState,
-    occurrence: str,
-    started_at: str,
-    hashes: Mapping[tuple[str, str], str],
-    classification_fields: tuple[str, ...],
-) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
-    write_fields = (*classification_fields, *METADATA_FIELDS)
-    updates: dict[str, list[str | None]] = {name: [] for name in write_fields}
-    decisions: dict[str, dict[str, str | None]] = {}
-    seen: set[str] = set()
-    for row in df.iter_rows(named=True):
-        projected = project_row(
-            row,
-            source_hashes_index=hashes,
-            session=session,
-            classification_fields=classification_fields,
-            occurrence=occurrence,
-            started_at=started_at,
-            seen=seen,
-        )
-        target_id = text_value(row.get("target_id")) or text_value(
-            row.get("chembl.target.target_id")
-        )
-        if target_id is not None:
-            decisions[target_id] = projected
-        for name in write_fields:
-            updates[name].append(projected.get(name))
-    return updates, decisions
-
-
-def _sealed_columns(
-    df: pl.DataFrame,
-    decisions: Mapping[str, dict[str, str | None]],
-    fields: tuple[str, ...],
-) -> dict[str, list[str | None]]:
-    updates: dict[str, list[str | None]] = {name: [] for name in fields}
-    for row in df.iter_rows(named=True):
-        decision = decisions.get(text_value(row.get("target_id")) or "")
-        for name in fields:
-            if decision is None:
-                updates[name].append(text_value(row.get(name)))
-            else:
-                updates[name].append(decision.get(name))
-    return updates
 
 
 def _write_columns(

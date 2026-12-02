@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from bioetl.application.services.lineage.metadata_coordinator import MetadataCoordinator
 from bioetl.composition.factories.storage import StorageBundle
+from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
 from bioetl.composition.factories.storage.resilience import (
     create_silver_atomic_retry_policy,
     create_silver_merge_resilience_policy,
@@ -276,7 +277,13 @@ def build_target_classification_session(
         classifier.snapshot_manifest_sha256 == profile.snapshot.snapshot_manifest_sha256
     )
     return TargetClassificationRunState(
-        classifier=classifier, evidence=store, mode=mode, **versions
+        classifier=classifier,
+        evidence=store,
+        mode=mode,
+        occurrence_id_factory=lambda: create_runtime_occurrence_id(
+            "target_classification_attempt"
+        ),
+        **versions,
     )
 
 

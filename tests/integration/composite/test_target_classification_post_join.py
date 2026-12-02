@@ -173,6 +173,7 @@ def _stage(
         rules_version="plan-v1-r8",
         classification_schema_version="3.1.0",
         matching_policy_version=MATCHING_POLICY_VERSION,
+        occurrence_id_factory=lambda: "test-attempt",
     )
     return (
         CompositeTargetClassification(session, table_contract=table_contract),

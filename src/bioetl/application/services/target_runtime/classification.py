@@ -5,11 +5,18 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
-from uuid import uuid4
 
 from bioetl.application.services.run_reports.observations import (
     record_run_observation,
     run_observations,
+)
+from bioetl.application.services.target_runtime.classification_binding import (
+    equivalent_target_binding,
+)
+from bioetl.application.services.target_runtime.classification_repair import (
+    expected_for,
+    hydrate_published_from_store,
+    repair_failed_publications,
 )
 from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import (
@@ -31,16 +38,6 @@ if TYPE_CHECKING:
 _EVIDENCE_DOMAIN = "Target Classification"
 _FAILURE_STAGES = frozenset({"publish", "finalize", "repair"})
 _EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError)
-_BINDING_PROFILE_FIELDS = frozenset(
-    {
-        "acceptance_sha256",
-        "acceptance_uri",
-        "reference_pins",
-        "reference_uris",
-        "classification_schema_version",
-        "table_contract",
-    }
-)
 
 
 def _record_stage(
@@ -86,6 +83,7 @@ class TargetClassificationRunState:
     rules_version: str
     classification_schema_version: str
     matching_policy_version: str
+    occurrence_id_factory: Callable[[], str] | None = None
     _pending: dict[tuple[str, str, int], TargetClassificationResult] = field(
         default_factory=dict, init=False
     )
@@ -99,6 +97,13 @@ class TargetClassificationRunState:
     _expected: dict[str, set[str]] = field(default_factory=dict, init=False)
     _attempts: dict[str, str] = field(default_factory=dict, init=False)
     _sealed: set[str] = field(default_factory=set, init=False)
+
+    def _attempt_for(self, run_id: str) -> str:
+        if run_id not in self._attempts:
+            if self.occurrence_id_factory is None:
+                raise RuntimeError("classification occurrence ID factory is required")
+            self._attempts[run_id] = self.occurrence_id_factory()
+        return self._attempts[run_id]
 
     @staticmethod
     def _key(context: PipelineContext, index: int) -> tuple[str, str, int]:
@@ -138,30 +143,11 @@ class TargetClassificationRunState:
         )
 
     def _expected_for(self, run_id: str) -> tuple[str, ...]:
-        expected = set(self._expected.get(run_id, set()))
-        expected.update(self._published.get(run_id, set()))
-        for failed_key, result in self._failed_publications.items():
-            if failed_key[0] == run_id:
-                expected.add(result.input_row_id)
-        for detached_key, result in self._detached.items():
-            if detached_key[0] == run_id:
-                expected.add(result.input_row_id)
-        for pending_key, result in self._pending.items():
-            if pending_key[0] == run_id:
-                expected.add(result.input_row_id)
-        return tuple(sorted(expected))
+        return expected_for(self, run_id)
 
     def hydrate_published_from_store(self, run_id: str) -> tuple[str, ...]:
         """Reload durable published row identities after process restart."""
-        inspect = getattr(self.evidence, "inspect_run", None)
-        if not callable(inspect):
-            return tuple(sorted(self._published.get(run_id, set())))
-        inspection = inspect(run_id=run_id)
-        published = set(inspection.published_row_ids)
-        self._published[run_id] = published
-        if inspection.expected_row_ids:
-            self._expected[run_id] = set(inspection.expected_row_ids)
-        return tuple(sorted(published))
+        return hydrate_published_from_store(self, run_id)
 
     def reconcile_attempt(
         self,
@@ -229,7 +215,7 @@ class TargetClassificationRunState:
             run_id=run_id,
             run_started_at=run_started_at,
         )
-        attempt = self._attempts.setdefault(run_id, uuid4().hex)
+        attempt = self._attempt_for(run_id)
         self.evidence.begin_attempt(run_id=run_id, attempt_id=attempt)
         self.evidence.prepare_result(
             result, run_id=run_id, batch_id=batch_id, attempt_id=attempt
@@ -242,7 +228,7 @@ class TargetClassificationRunState:
         self, run_id: str, targets: MergedTransactionTargets
     ) -> MergedTransactionIdentity:
         """Seal exactly the rows prepared for the next data-write invocation."""
-        attempt = self._attempts.setdefault(run_id, uuid4().hex)
+        attempt = self._attempt_for(run_id)
         self.evidence.begin_attempt(run_id=run_id, attempt_id=attempt)
         rows = tuple(
             sorted((key[1], key[2]) for key in self._detached if key[0] == run_id)
@@ -386,71 +372,7 @@ class TargetClassificationRunState:
         self, run_id: str
     ) -> TargetClassificationArtifactReference:
         """Idempotently republish failed rows under the original profile pins."""
-        failed_keys = sorted(
-            key for key in self._failed_publications if key[0] == run_id
-        )
-        detached_keys = sorted(key for key in self._detached if key[0] == run_id)
-        try:
-            for failed_key in failed_keys:
-                result = self._failed_publications[failed_key]
-                self.evidence.publish_result(
-                    result, run_id=failed_key[0], batch_id=failed_key[1]
-                )
-                self._published.setdefault(failed_key[0], set()).add(
-                    result.input_row_id
-                )
-                del self._failed_publications[failed_key]
-            for detached_key in detached_keys:
-                result = self._detached[detached_key]
-                self.evidence.publish_result(
-                    result, run_id=detached_key[0], batch_id=detached_key[1]
-                )
-                self._published.setdefault(detached_key[0], set()).add(
-                    result.input_row_id
-                )
-                del self._detached[detached_key]
-        except _EVIDENCE_ERRORS as exc:
-            self._mark_incomplete(
-                run_id,
-                stage="repair",
-                reason=type(exc).__name__,
-                expected_row_ids=self._expected_for(run_id),
-            )
-            raise
-        return self.finalize_run_id(run_id)
-
-
-def equivalent_target_binding(
-    stored: Mapping[str, object], binding: Mapping[str, object]
-) -> bool:
-    """Compare persisted pins, allowing older bindings of the same profile."""
-    previous = _normalize_target_binding(stored)
-    current = _normalize_target_binding(binding)
-    if previous.get("profile_sha256") and previous.get("snapshot_manifest_sha256"):
-        # These fields can be reconstructed from the verified profile and config.
-        # Every field present in the stored binding still has to match.
-        for field_name in _BINDING_PROFILE_FIELDS.difference(previous):
-            current.pop(field_name, None)
-    return previous == current
-
-
-def _normalize_target_binding(value: Mapping[str, object]) -> dict[str, object]:
-    rendered = dict(value)
-    config = rendered.get("target_config")
-    if not isinstance(config, dict):
-        return rendered
-    classification = config.get("target_classification")
-    if (
-        not isinstance(classification, dict)
-        or classification.get("table_contract") is not None
-    ):
-        return rendered
-    config = dict(config)
-    config["target_classification"] = {
-        key: item for key, item in classification.items() if key != "table_contract"
-    }
-    rendered["target_config"] = config
-    return rendered
+        return repair_failed_publications(self, run_id)
 
 
 __all__ = ["TargetClassificationRunState", "equivalent_target_binding"]

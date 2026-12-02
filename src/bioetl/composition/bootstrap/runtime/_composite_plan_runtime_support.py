@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from bioetl.application.composite.runner_pkg import CompositePipelineRunner
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     reset_target_classification_dependency,
@@ -25,12 +26,16 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from bioetl.application.composite.runner_pkg import CompositePipelineRunner
     from bioetl.application.composite.runtime_models import CompositeRuntimeConfig
     from bioetl.composition.bootstrap.runtime._composite_plan_support import (
         CompositeBootstrapPlan,
+        RunnerFactoryBundle,
+    )
+    from bioetl.composition.bootstrap.runtime._runner_assembly_support import (
+        CompositeRunnerServiceInputs,
     )
     from bioetl.domain.composite import CompositeConfig
+    from bioetl.domain.composite.result import CompositeResult
     from bioetl.domain.ports import (
         ClockPort,
         LockPort,
@@ -42,6 +47,36 @@ if TYPE_CHECKING:
     from bioetl.infrastructure.config.composite_config_api import (
         ConfigPayloadValidator,
     )
+
+
+def requires_explicit_control_plane_run_id(
+    inputs: CompositeRunnerServiceInputs,
+) -> bool:
+    return inputs.manifest_id is not None or inputs.run_ledger_service is not None
+
+
+class TargetBoundCompositeRunner(CompositePipelineRunner):
+    """Bind the launch dependency for all async child work and replay capture."""
+
+    _target_dependency: dict[str, object] | None
+
+    async def run(self) -> CompositeResult:
+        token = bind_target_classification_dependency(self._target_dependency)
+        try:
+            return await super().run()
+        finally:
+            reset_target_classification_dependency(token)
+
+
+def build_bootstrap_runner_factories(
+    *,
+    build_runner_factories_fn: Callable[..., RunnerFactoryBundle],
+    config: CompositeConfig,
+    runtime: CompositeRuntimeConfig,
+    logger: LoggerPort,
+) -> RunnerFactoryBundle:
+    """Resolve the canonical runner-factory bundle."""
+    return build_runner_factories_fn(config=config, runtime=runtime, logger=logger)
 
 
 @dataclass(frozen=True, slots=True)

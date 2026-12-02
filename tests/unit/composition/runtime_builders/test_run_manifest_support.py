@@ -46,6 +46,9 @@ from bioetl.composition.runtime_builders import (
     _run_manifest_creation_support_helpers as creation_helper_module,
 )
 from bioetl.composition.runtime_builders import (
+    _run_manifest_creation_support as creation_module,
+)
+from bioetl.composition.runtime_builders import (
     _run_manifest_replay_support as replay_helper_module,
 )
 from bioetl.composition.runtime_builders._run_manifest_creation_support import (
@@ -190,7 +193,7 @@ def test_build_manifest_create_request_uses_supplied_reproducibility_context(
         captured["validated_required_profile"] = kwargs["required_persistence_profile"]
 
     monkeypatch.setattr(
-        "bioetl.composition.runtime_builders._run_manifest_creation_support._build_manifest_source_refs",
+        "bioetl.composition.runtime_builders._run_manifest_creation_support.build_manifest_source_refs",
         _fake_build_manifest_source_refs,
     )
     monkeypatch.setattr(
@@ -283,7 +286,7 @@ def test_creation_helper_build_manifest_source_refs_forwards_runtime_profile(
 ) -> None:
     source_ref_builder = MagicMock(return_value=("source-ref",))
     monkeypatch.setattr(
-        creation_helper_module,
+        creation_module,
         "build_run_source_refs",
         source_ref_builder,
     )
@@ -293,7 +296,7 @@ def test_creation_helper_build_manifest_source_refs_forwards_runtime_profile(
         settings=SimpleNamespace(test_mode=False, debug=False),
     )
 
-    result = creation_helper_module.build_manifest_source_refs(
+    result = creation_module.build_manifest_source_refs(
         ctx=ctx,
         inputs=inputs,
         provider="chembl",

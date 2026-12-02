@@ -1,18 +1,18 @@
 {
   "summary": {
-    "scanned_modules": 2703,
-    "total_internal_imports": 9022,
+    "scanned_modules": 2711,
+    "total_internal_imports": 9051,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "0ee7d0ebe100d6a6c1a48bc27c5f281dabaf4494d9c53ccd51e21b41c0aee188"
+    "source_fingerprint": "9ec4e2dc11fbed50fed921f90500610c23f77b2bb7a0215a39b217049fcc792e"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1705,
+      "imports": 1712,
       "allowed": true
     },
     {
@@ -30,7 +30,7 @@
     {
       "source": "composition",
       "target": "composition",
-      "imports": 697,
+      "imports": 696,
       "allowed": true
     },
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 847,
+      "imports": 852,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1521,
+      "imports": 1539,
       "allowed": true
     },
     {
@@ -97,7 +97,7 @@
     {
       "source": "infrastructure.adapters",
       "target": "domain.types",
-      "imports": 126
+      "imports": 128
     },
     {
       "source": "application.composite",
@@ -127,7 +127,7 @@
     {
       "source": "composition.bootstrap",
       "target": "application.services",
-      "imports": 64
+      "imports": 63
     },
     {
       "source": "application.services",
@@ -250,6 +250,11 @@
       "imports": 25
     },
     {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 24
+    },
+    {
       "source": "composition.runtime_builders",
       "target": "infrastructure.config",
       "imports": 24
@@ -272,11 +277,6 @@
     {
       "source": "application.services",
       "target": "domain.exceptions",
-      "imports": 23
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
       "imports": 23
     },
     {
