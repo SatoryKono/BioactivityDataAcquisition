@@ -251,6 +251,7 @@ def test_migration_replays_saved_candidate_qualification(paths):
     ledger = json.loads(output.read_bytes())["reference_companion"]["source_snapshot"][
         "type_ledger"
     ]
+    assert len(ledger) == 2
     assert all(item["type"] == "literal type" for item in ledger)
     assert all(item["Type_name"] == "distinct name" for item in ledger)
     assert all(item["status"] == "unresolved" for item in ledger)
