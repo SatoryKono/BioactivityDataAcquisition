@@ -79,6 +79,7 @@ def export_canonical_cohort(
             **(
                 {"input_contract_version": request.input_contract_version}
                 if request.canonical_format_version == CANONICAL_FORMAT_V1
+                or request.input_contract_version == KERNEL_EXTENDED_V1
                 else {}
             ),
             "biological_accuracy_accepted": False,
