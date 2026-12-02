@@ -51,29 +51,35 @@ _TARGET_CSV = "_IUPHAR_target.csv"
 _FAMILY_CSV = "_IUPHAR_family.csv"
 
 
+def _reviewed_identity_valid(
+    assertion: dict[str, object], source: str, record: SupplementalRecord
+) -> bool:
+    fields, tokens = record.fields, record.tokens
+    identity_fields = {
+        ("ensembl", "gene_id"): "ensembl_gene",
+        ("entrez", "gene_id"): "entrez_gene",
+        ("hgnc", "name"): "HGNC_NAME",
+        ("gene", "gene_name"): "gene_name",
+        ("gene", "synonym"): "synonyms",
+    }
+    scope = assertion["scope"]
+    if not isinstance(scope, dict):
+        raise ValueError("reviewed scope must be an object")
+    field = identity_fields.get((scope["namespace"], scope["field"]))
+    if source != _TARGET_CSV or field is None:
+        return False
+    values = tokens.get(field, (fields[field],))
+    return (
+        fields["target_id"] == assertion["target_id"] and assertion["value"] in values
+    )
+
+
 def _reviewed_row_valid(
     kind: str, assertion: dict[str, object], source: str, record: SupplementalRecord
 ) -> bool:
     fields, tokens = record.fields, record.tokens
     if kind == "identity_edges":
-        identity_fields = {
-            ("ensembl", "gene_id"): "ensembl_gene",
-            ("entrez", "gene_id"): "entrez_gene",
-            ("hgnc", "name"): "HGNC_NAME",
-            ("gene", "gene_name"): "gene_name",
-            ("gene", "synonym"): "synonyms",
-        }
-        scope = assertion["scope"]
-        if not isinstance(scope, dict):
-            raise ValueError("reviewed scope must be an object")
-        field = identity_fields.get((scope["namespace"], scope["field"]))
-        if source != _TARGET_CSV or field is None:
-            return False
-        values = tokens.get(field, (fields[field],))
-        return (
-            fields["target_id"] == assertion["target_id"]
-            and assertion["value"] in values
-        )
+        return _reviewed_identity_valid(assertion, source, record)
     if kind == "memberships":
         if source == _TARGET_CSV:
             return bool(

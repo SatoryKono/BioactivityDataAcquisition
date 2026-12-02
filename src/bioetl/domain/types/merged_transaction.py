@@ -7,6 +7,16 @@ from pathlib import Path
 from typing import Literal
 
 
+def _validate_target_uri(uri: str) -> None:
+    if not isinstance(uri, str) or not uri or str(Path(uri).resolve()) != uri:
+        raise ValueError("merged transaction target must be a canonical local path")
+
+
+def _validate_table_name(name: str) -> None:
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("merged transaction table names are required")
+
+
 @dataclass(frozen=True, slots=True)
 class MergedTransactionTargets:
     """Canonical local physical paths and logical names for a merged write."""
@@ -18,17 +28,11 @@ class MergedTransactionTargets:
 
     def __post_init__(self) -> None:
         for uri in (self.silver_uri, self.gold_uri):
-            if not isinstance(uri, str) or not uri or str(Path(uri).resolve()) != uri:
-                raise ValueError(
-                    "merged transaction target must be a canonical local path"
-                )
+            _validate_target_uri(uri)
         if self.silver_uri == self.gold_uri:
             raise ValueError("merged transaction targets must be distinct")
-        if any(
-            not isinstance(name, str) or not name.strip()
-            for name in (self.silver_table, self.gold_table)
-        ):
-            raise ValueError("merged transaction table names are required")
+        for name in (self.silver_table, self.gold_table):
+            _validate_table_name(name)
 
 
 @dataclass(frozen=True, slots=True)
