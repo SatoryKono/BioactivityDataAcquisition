@@ -130,6 +130,33 @@ def test_frozen_rows_build_real_candidates_and_pass_validator(source_bundle):
     )
 
 
+def test_v33_candidate_uses_v33_schema_and_hash(source_bundle):
+    request = source_bundle
+    config = yaml.safe_load(request.paths.candidate_config.read_text(encoding="utf-8"))
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    request.paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    request = replace(
+        request,
+        deployment=replace(
+            request.deployment,
+            deployment_config_sha256=sha256_file(request.paths.candidate_config),
+        ),
+    )
+
+    report = builder.build_target_candidates(request)
+
+    assert report["validation"]["fk_closure"] == "PASS"
+    fields = (
+        *request.legacy_include_fields,
+        *validation.classification_fields("3.3.0"),
+    )
+    for layer in ("candidate_silver", "candidate_gold"):
+        for row in validation._read_delta(getattr(request.paths, layer)):
+            assert row["content_hash"] == scoped_target_hash(
+                row, fields, validation.target_v33_normalization_profile()
+            )
+
+
 def test_v31_refresh_preserves_history_and_ignores_old_classification(
     source_bundle, monkeypatch: pytest.MonkeyPatch
 ):
@@ -281,6 +308,25 @@ def test_restored_v32_rows_accept_only_the_selected_classification_fields():
         validation._assert_restored_values(
             "CHEMBL1", restored, {**current, "target_id": "CHEMBL2"}, contract="3.2.0"
         )
+
+
+def test_restored_v33_rows_accept_extended_fields_but_not_unknown_contracts():
+    restored = {"target_id": "CHEMBL1", "content_hash": "original"}
+    current = {
+        **restored,
+        **dict.fromkeys(validation.classification_fields("3.2.0")),
+        "iuphar_family_name": "Family",
+        "iuphar_family_id": "001",
+        "iuphar_type_name": "Type",
+        "iuphar_type_index": "3-02",
+    }
+    validation._assert_restored_values("CHEMBL1", restored, current, contract="3.3.0")
+    with pytest.raises(ValueError, match="gained unexpected fields"):
+        validation._assert_restored_values(
+            "CHEMBL1", restored, current, contract="3.2.0"
+        )
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        validation.classification_fields("3.4.0")
 
 
 def test_fresh_classification_excludes_all_prior_derived_versions() -> None:

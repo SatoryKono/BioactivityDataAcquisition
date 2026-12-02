@@ -18,6 +18,7 @@ from bioetl.domain.normalization.profiles.chembl_target import CHEMBL_TARGET_PRO
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
@@ -247,10 +248,15 @@ def validate_target_candidate(
     source_profile: str = "V30",
 ) -> dict[str, object]:
     """Validate admission, strict candidate schemas and both entire cohorts."""
-    from bioetl.domain.schemas.chembl.target import TargetSchemaV31, TargetSchemaV32
+    from bioetl.domain.schemas.chembl.target import (
+        TargetSchemaV31,
+        TargetSchemaV32,
+        TargetSchemaV33,
+    )
     from bioetl.infrastructure.config.target_classification_profile import (
         ChEMBLTargetGoldSchemaV31,
         ChEMBLTargetGoldSchemaV32,
+        ChEMBLTargetGoldSchemaV33,
     )
 
     profile = _load_candidate_profile(paths, workspace=workspace)
@@ -264,6 +270,9 @@ def validate_target_candidate(
     if contract == "3.2.0":
         silver_schema = TargetSchemaV32
         gold_schema = ChEMBLTargetGoldSchemaV32
+    elif contract == "3.3.0":
+        silver_schema = TargetSchemaV33
+        gold_schema = ChEMBLTargetGoldSchemaV33
     additions = _restoration_additions(
         paths, workspace=workspace, manifest=restoration_manifest
     )
@@ -389,11 +398,12 @@ def _validate_candidate_layer(
         if not refresh_v31 or row.get("_is_current") is not False
     ):
         raise ValueError("candidate rows belong to another IUPHAR profile")
-    hash_profile = (
-        target_v32_normalization_profile()
-        if contract == "3.2.0"
-        else target_v31_normalization_profile()
-    )
+    if contract == "3.3.0":
+        hash_profile = target_v33_normalization_profile()
+    elif contract == "3.2.0":
+        hash_profile = target_v32_normalization_profile()
+    else:
+        hash_profile = target_v31_normalization_profile()
     _verify_candidate_hashes(new, include_fields, hash_profile)
     return result, new
 
