@@ -88,9 +88,10 @@ class MatchQuery:
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
-    # Optional (match_method, origin_group). Same origin is one evidence unit (OR);
-    # distinct origins stay independent (AND). Missing entries default to method.
-    evidence_origins: tuple[tuple[str, str], ...] = ()
+    # Optional (match_method, value, origin_group). Same origin is one evidence
+    # unit (OR across values/methods); distinct origins stay independent (AND).
+    # Missing entries default to the method name as the origin.
+    evidence_origins: tuple[tuple[str, str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -550,6 +551,7 @@ def _extended_decide(
             everyone,
             methods,
             pool=pool,
+            strong_origins=_strong_evidence_origins(query, candidates),
             snapshot_complete=snapshot_complete,
         )
         if narrowed is not None:
@@ -561,6 +563,7 @@ def _extended_decide(
         everyone,
         methods,
         pool=None,
+        strong_origins=frozenset(),
         snapshot_complete=snapshot_complete,
     )
     if text_result is not None:
@@ -628,6 +631,9 @@ def _extended_strong_decision(
 _SYMBOL_TEXT_METHODS = frozenset({HGNC_NAME, GENE_SYMBOL})
 _WEAK_TEXT_METHODS = frozenset({EXACT_NAME, GENE_NAME, EXACT_SYNONYM})
 _SNAPSHOT_GATED_TEXT = frozenset({EXACT_NAME, EXACT_SYNONYM, GENE_SYMBOL})
+_STRONG_METHODS = frozenset(
+    {EXPLICIT, UNIPROT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE}
+)
 _SYNONYM_CORROBORATORS = frozenset(
     {
         EXPLICIT,
@@ -642,19 +648,103 @@ _SYNONYM_CORROBORATORS = frozenset(
 )
 
 
+def _evidence_value_key(method: str, value: str) -> str:
+    if method == GENE_NAME:
+        return normalize_text(value)
+    if method == HGNC_NAME:
+        return approved_symbol_key(value)
+    return value
+
+
+def _origin_for(query: MatchQuery, method: str, value: str) -> str:
+    key = _evidence_value_key(method, value)
+    for recorded_method, recorded_value, origin in query.evidence_origins:
+        if recorded_method != method:
+            continue
+        if _evidence_value_key(recorded_method, recorded_value) == key:
+            return origin
+    return method
+
+
+def _query_values(query: MatchQuery, method: str) -> tuple[str, ...]:
+    if method == EXPLICIT:
+        return () if query.target_id is None else (query.target_id,)
+    if method == UNIPROT:
+        return query.uniprot_ids
+    if method == HGNC:
+        return query.hgnc_ids
+    if method == GENE_ID:
+        return () if query.gene_id is None else (query.gene_id,)
+    if method == ENSEMBL_GENE:
+        return query.ensembl_gene_ids
+    if method == ENTREZ_GENE:
+        return query.entrez_gene_ids
+    if method == HGNC_NAME:
+        return _extended_hgnc_name_values(query)
+    if method == GENE_NAME:
+        return query.gene_names
+    if method == GENE_SYMBOL:
+        return () if query.gene_symbol is None else (query.gene_symbol,)
+    if method == EXACT_NAME:
+        return () if query.name is None else (query.name,)
+    if method == EXACT_SYNONYM:
+        return query.synonyms
+    return ()
+
+
+def _text_value_hits(
+    query: MatchQuery, candidates: tuple[Candidate, ...], method: str
+) -> list[tuple[str, set[str]]]:
+    """Map each query value to the target IDs it contributes on ``method``."""
+    collected = set(_ids_of(candidates, method))
+    if not collected:
+        return []
+    if method in {HGNC_NAME, GENE_NAME, ENSEMBL_GENE, ENTREZ_GENE}:
+        hits: list[tuple[str, set[str]]] = []
+        for recorded_method, value, result in query.reference_results:
+            if recorded_method != method:
+                continue
+            ids = set(result.candidates) & collected
+            if ids:
+                hits.append((value, ids))
+        if hits:
+            return hits
+    values = _query_values(query, method)
+    if not values:
+        return [(method, collected)]
+    if len(values) == 1:
+        return [(values[0], collected)]
+    # Without per-value hits we cannot split by origin safely; keep one method unit.
+    return [(method, collected)]
+
+
+def _strong_evidence_origins(
+    query: MatchQuery, candidates: tuple[Candidate, ...]
+) -> frozenset[str]:
+    """Origins of nonempty strong channels that participate in identity."""
+    origins: set[str] = set()
+    for method in _STRONG_METHODS:
+        if not _ids_of(candidates, method):
+            continue
+        values = _query_values(query, method)
+        if not values:
+            origins.add(_origin_for(query, method, method))
+            continue
+        for value in values:
+            origins.add(_origin_for(query, method, value))
+    return frozenset(origins)
+
+
 def _independent_text_conflict_codes(
     query: MatchQuery, candidates: tuple[Candidate, ...], target: str
 ) -> tuple[str, ...]:
-    """Surface conflicts on origin groups, not on alternative methods of one origin."""
-    origins = dict(query.evidence_origins)
+    """Surface conflicts on origin groups, not on alternative values of one origin."""
     groups: dict[str, tuple[set[str], set[str]]] = {}
     for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
-        ids = set(_ids_of(candidates, method))
-        if not ids:
-            continue
-        origin = origins.get(method, method)
-        methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
-        groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
+        for value, ids in _text_value_hits(query, candidates, method):
+            origin = _origin_for(query, method, value)
+            methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+            groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
     codes: list[str] = []
     for methods_in_group, ids in groups.values():
         if target in ids:
@@ -764,16 +854,16 @@ def _text_evidence_groups(
     candidates: tuple[Candidate, ...],
     *,
     pool: set[str] | None,
+    exclude_origins: frozenset[str] = frozenset(),
 ) -> list[tuple[str, set[str]]]:
-    """Collapse same-origin text channels (OR) before AND across origins."""
-    origins = dict(query.evidence_origins)
+    """Collapse same-origin text values (OR) before AND across origins."""
     groups: dict[str, set[str]] = {}
     for method in _text_methods(query, candidates, pool=pool):
-        ids = set(_ids_of(candidates, method))
-        if not ids:
-            continue
-        origin = origins.get(method, method)
-        groups.setdefault(origin, set()).update(ids)
+        for value, ids in _text_value_hits(query, candidates, method):
+            origin = _origin_for(query, method, value)
+            if origin in exclude_origins:
+                continue
+            groups.setdefault(origin, set()).update(ids)
     return list(groups.items())
 
 
@@ -823,10 +913,15 @@ def _extended_text_decision(
     methods: tuple[str, ...],
     *,
     pool: set[str] | None,
+    strong_origins: frozenset[str],
     snapshot_complete: bool,
 ) -> MatchResult | None:
     """Apply R2/R3 text after stable IDs. Channel order never picks A over B."""
-    groups = _text_evidence_groups(query, candidates, pool=pool)
+    # Same-origin text must not AND-narrow a strong multi-set (Codex P2).
+    exclude = strong_origins if pool is not None else frozenset()
+    groups = _text_evidence_groups(
+        query, candidates, pool=pool, exclude_origins=exclude
+    )
     if not groups:
         return None
     if pool is not None:

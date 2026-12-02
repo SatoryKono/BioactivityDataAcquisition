@@ -921,15 +921,20 @@ _NAMESPACE_TO_MATCH_METHOD = {
 }
 
 
-def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str], ...]:
-    """Map scoped input namespaces to matcher methods without inventing origins."""
-    origins: dict[str, str] = {}
+def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
+    """Map each scoped value to its origin; never collapse a namespace to one origin."""
+    triples: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str]] = set()
     for item in row.scoped_identifiers:
         method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
         if method is None:
             continue
-        origins.setdefault(method, item.origin_group)
-    return tuple(sorted(origins.items()))
+        key = (method, item.raw_token)
+        if key in seen:
+            continue
+        seen.add(key)
+        triples.append((method, item.raw_token, item.origin_group))
+    return tuple(sorted(triples))
 
 
 def _query_identity_fields(

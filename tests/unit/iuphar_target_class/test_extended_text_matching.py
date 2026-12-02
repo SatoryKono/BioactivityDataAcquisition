@@ -407,7 +407,10 @@ def test_t27_same_origin_hgnc_name_and_gene_name_are_one_evidence_unit():
     query = _query(
         approved_hgnc_symbols=("GENE1",),
         gene_names=("gene one",),
-        evidence_origins=(("hgnc_name", "src-a"), ("gene_name", "src-a")),
+        evidence_origins=(
+            ("hgnc_name", "GENE1", "src-a"),
+            ("gene_name", "gene one", "src-a"),
+        ),
         reference_results=(
             _ref("hgnc_name", "GENE1", candidates=("1",)),
             _ref("gene_name", "gene one", candidates=("1",)),
@@ -427,7 +430,10 @@ def test_t28_independent_text_conflict_is_not_hidden_by_channel_order():
     query = _query(
         approved_hgnc_symbols=("AAA",),
         gene_names=("name-b",),
-        evidence_origins=(("hgnc_name", "o1"), ("gene_name", "o2")),
+        evidence_origins=(
+            ("hgnc_name", "AAA", "o1"),
+            ("gene_name", "name-b", "o2"),
+        ),
         reference_results=(
             _ref("hgnc_name", "AAA", candidates=("1",)),
             _ref("gene_name", "name-b", candidates=("2",)),
@@ -443,7 +449,10 @@ def test_t28_independent_text_conflict_is_not_hidden_by_channel_order():
         _query(
             approved_hgnc_symbols=("AAA",),
             gene_names=("shared",),
-            evidence_origins=(("hgnc_name", "o1"), ("gene_name", "o2")),
+            evidence_origins=(
+                ("hgnc_name", "AAA", "o1"),
+                ("gene_name", "shared", "o2"),
+            ),
             reference_results=(
                 _ref("hgnc_name", "AAA", candidates=("1",)),
                 _ref("gene_name", "shared", candidates=("1", "2")),
@@ -719,7 +728,10 @@ def test_same_origin_alternatives_do_not_fake_symbol_conflict():
         gene_names=("keep",),
         name="keep-name",
         ranked_text=True,
-        evidence_origins=(("hgnc_name", "src"), ("gene_name", "src")),
+        evidence_origins=(
+            ("hgnc_name", "OTHER", "src"),
+            ("gene_name", "keep", "src"),
+        ),
         reference_results=(
             _ref("hgnc_name", "OTHER", candidates=("2",)),
             _ref("gene_name", "keep", candidates=("1",)),
@@ -759,3 +771,86 @@ def test_outside_pool_text_keeps_strong_multi_set_ambiguous():
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) >= {"1", "2", "3"}
     assert any(item.code == "text_conflict" for item in result.diagnostics)
+
+
+def test_per_value_origins_keep_independent_gene_name_constraints():
+    """Codex P2: do not collapse multiple gene_name values onto one origin."""
+    catalog = (
+        replace(
+            _target("1"),
+            approved_hgnc_symbols=("KEEP",),
+            gene_names=("alpha",),
+            names=("solo",),
+        ),
+        replace(
+            _target("2"),
+            approved_hgnc_symbols=("H",),
+            gene_names=("beta",),
+        ),
+    )
+    query = _query(
+        approved_hgnc_symbols=("H",),
+        gene_names=("alpha", "beta"),
+        name="solo",
+        ranked_text=True,
+        evidence_origins=(
+            ("gene_name", "alpha", "a"),
+            ("gene_name", "beta", "b"),
+            ("hgnc_name", "H", "a"),
+        ),
+        reference_results=(
+            _ref("gene_name", "alpha", candidates=("1",)),
+            _ref("gene_name", "beta", candidates=("2",)),
+            _ref("hgnc_name", "H", candidates=("2",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_same_origin_text_does_not_narrow_strong_multi_set():
+    """Codex P2: same-origin gene_name must not AND-narrow a strong multi-set."""
+    catalog = (
+        replace(_target("1"), ensembl_gene_ids=("ENSG1",), gene_names=("alpha",)),
+        replace(_target("2"), ensembl_gene_ids=("ENSG1",), gene_names=("other",)),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG1",),
+        gene_names=("alpha",),
+        evidence_origins=(
+            ("ensembl_gene", "ENSG1", "src"),
+            ("gene_name", "alpha", "src"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG1", candidates=("1", "2")),
+            _ref("gene_name", "alpha", candidates=("1",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_independent_origin_text_may_narrow_strong_multi_set():
+    catalog = (
+        replace(_target("1"), ensembl_gene_ids=("ENSG1",), gene_names=("alpha",)),
+        replace(_target("2"), ensembl_gene_ids=("ENSG1",), gene_names=("other",)),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG1",),
+        gene_names=("alpha",),
+        evidence_origins=(
+            ("ensembl_gene", "ENSG1", "strong"),
+            ("gene_name", "alpha", "text"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG1", candidates=("1", "2")),
+            _ref("gene_name", "alpha", candidates=("1",)),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
