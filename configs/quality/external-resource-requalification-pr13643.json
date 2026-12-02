@@ -1,24 +1,15 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a23a13bb3a82a01dc98cb9ea58db88c05e57c66d",
-  "source_ref": "11247b361ac5ac35eb3b0858085d719137331e5c",
+  "catalog_ref": "55d596cf88ae0d00f04ab487db0eec13a4f91516",
+  "source_ref": "0b57ba9c5ab30a54e2d7faaf68975096a3d2ece5",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: load ExactScope overlay pin with require_acceptance gate; refuse extended_reference under production enrich receipts. No new external acquisition sites.",
-    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-009 #13522/#13643: forward extended_reference through V33 projection selectors; no family/type selection and no file or network I/O.",
-    "src/bioetl/infrastructure/adapters/iuphar/detail_projection.py": "EX-009 #13522/#13643: ExactScope validation before V33 scalars; radon extract of _extended_projection; versioned render_batch. Pure in-memory projection without acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/exact_scope_reference.py": "EX-009 #13522/#13643: new ExactScopeReference parse/load helpers for overlay pins. No open/read/network acquisition sites.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-009 #13522/#13643: LoadedIupharProfile.extended_reference field and compatibility checks. No new acquisition.",
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-009 #13522/#13643: include extended_reference in profile dependency closure; existing _copy_verified and collector read/open sites retain ownership after +3 line shifts."
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: ExactScope overlay load delegated to snapshot_reviewed_inputs; keep acceptance_receipt under 250 LOC. No new acquisition sites.",
+    "src/bioetl/infrastructure/adapters/iuphar/exact_scope_reference.py": "EX-009 #13522/#13643: parse-only ExactScope dictionary helpers without _manifest imports to hold adapter_layer fan-in. No file/network acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: optional ExactScope overlay load/bind on an existing _manifest importer. Digest-checked local JSON only."
   },
   "expression_updates": {},
   "segment_updates": {},
-  "line_updates": {
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {
-      "398": 401,
-      "402": 405,
-      "409": 412
-    }
-  },
+  "line_updates": {},
   "reference_moves": [],
   "exclusion_moves": [],
   "resource_updates": {},
