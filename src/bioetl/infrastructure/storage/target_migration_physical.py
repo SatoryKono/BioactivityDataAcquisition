@@ -43,6 +43,16 @@ def _physical_policy_id(contract: str, *, legacy: bool) -> str:
     return "target_v31_runtime_shape"
 
 
+def _validate_v33_shape(
+    previous: set[str], current: set[str], source_contract: str, added: set[str]
+) -> None:
+    source_fields = set(classification_fields(source_contract))
+    if previous.intersection(added) != source_fields:
+        raise ValueError("source physical columns do not match source contract")
+    if current != previous.union(added - source_fields):
+        raise ValueError("candidate physical columns do not match destination contract")
+
+
 def validate_physical_projection(
     layer: str,
     model: type[DataFrameModel],
@@ -72,13 +82,7 @@ def validate_physical_projection(
             }
         ):
             raise ValueError("unsupported explicit physical transition")
-        source_fields = set(classification_fields(source_contract))
-        if previous.intersection(added) != source_fields:
-            raise ValueError("source physical columns do not match source contract")
-        if current != previous.union(added - source_fields):
-            raise ValueError(
-                "candidate physical columns do not match destination contract"
-            )
+        _validate_v33_shape(previous, current, source_contract, added)
     elif refresh_v31:
         if not added.issubset(previous) or current != previous:
             raise ValueError("V31 refresh must preserve the complete physical schema")
