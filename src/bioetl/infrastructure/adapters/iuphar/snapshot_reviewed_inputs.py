@@ -132,3 +132,20 @@ def optional_exact_scope_overlay(
     return load_exact_scope_reference(
         root, document.get("extended_reference"), snapshot_id=snapshot_id
     )
+
+
+def optional_reference_pins(
+    document: Mapping[str, object], root: Path
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Verify optional sibling reference pins without activating extended enrich."""
+    pins: dict[str, str] = {}
+    uris: dict[str, str] = {}
+    for key in ("reference_bundle", "reference_receipt"):
+        reference = document.get(key)
+        if reference is None:
+            continue
+        path, digest = referenced_path(root, reference)
+        checked_document(path, digest)
+        pins[key] = digest
+        uris[key] = path.as_uri()
+    return pins, uris

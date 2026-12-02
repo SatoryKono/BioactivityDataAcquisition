@@ -9,7 +9,10 @@ from ._extended_qualification import load_isolated_extended_qualification
 from ._manifest import decode_json
 from .acceptance_receipt import load_profile, validate_acceptance_receipt
 from .adapter import IupharTargetClassificationAdapter
-from .evidence_store import LocalTargetClassificationEvidenceStore
+from .evidence_store import (
+    LocalTargetClassificationEvidenceStore,
+    TargetClassificationEvidenceInspection,
+)
 from .isolated_candidate_bundle import (
     load_isolated_candidate_bundle,
     write_isolated_candidate_bundle,
@@ -29,6 +32,7 @@ __all__ = [
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
     "LocalTargetClassificationEvidenceStore",
+    "TargetClassificationEvidenceInspection",
     "decode_json",
     "load_extended_candidate",
     "load_isolated_candidate_bundle",

@@ -114,23 +114,40 @@ def target_classification_source_refs(
     profile = load_target_runtime_profile(config)
     if profile is None:
         return ()
+    snapshots = [
+        RunInputSnapshotRef(
+            snapshot_id=profile.snapshot.snapshot.snapshot_id,
+            content_hash=profile.snapshot.snapshot_manifest_sha256,
+            immutable_uri=profile.snapshot.immutable_uri,
+        ),
+        RunInputSnapshotRef(
+            snapshot_id="profile:" + profile.profile_sha256,
+            content_hash=profile.profile_sha256,
+            immutable_uri=profile.profile_uri,
+        ),
+    ]
+    if profile.acceptance_sha256 is not None:
+        snapshots.append(
+            RunInputSnapshotRef(
+                snapshot_id="acceptance:" + profile.acceptance_sha256,
+                content_hash=profile.acceptance_sha256,
+                immutable_uri=profile.acceptance_uri,
+            )
+        )
+    for name, digest in sorted(profile.reference_pins.items()):
+        snapshots.append(
+            RunInputSnapshotRef(
+                snapshot_id=f"reference:{name}:{digest}",
+                content_hash=digest,
+                immutable_uri=profile.reference_uris.get(name),
+            )
+        )
     return (
         RunSourceRef(
             provider="iuphar",
             entity="target_classification",
             pipeline_name="chembl_target",
-            input_snapshots=(
-                RunInputSnapshotRef(
-                    snapshot_id=profile.snapshot.snapshot.snapshot_id,
-                    content_hash=profile.snapshot.snapshot_manifest_sha256,
-                    immutable_uri=profile.snapshot.immutable_uri,
-                ),
-                RunInputSnapshotRef(
-                    snapshot_id="profile:" + profile.profile_sha256,
-                    content_hash=profile.profile_sha256,
-                    immutable_uri=profile.profile_uri,
-                ),
-            ),
+            input_snapshots=tuple(snapshots),
         ),
     )
 
