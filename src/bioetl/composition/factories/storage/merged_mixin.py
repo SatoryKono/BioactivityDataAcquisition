@@ -9,7 +9,10 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
-from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
+)
 from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 
 from datetime import datetime
@@ -47,6 +50,17 @@ class StorageBundleMergedMixin:
     silver: SilverWriter = cast(Any, None)  # Any: host attr default (PD5)
     gold: GoldWriter = cast(Any, None)  # Any: host attr default (PD5)
     _COMPOSITE_GOLD_SCHEMAS: ClassVar[dict[str, CompositeSchemaProvider]] = {}
+
+    def merged_transaction_targets(
+        self, silver_table: str, gold_table: str
+    ) -> MergedTransactionTargets:
+        """Resolve the actual output identities before sealing evidence."""
+        return MergedTransactionTargets(
+            silver_uri=str(self.get_table_path(silver_table, "silver").resolve()),
+            gold_uri=str(self.get_table_path(gold_table, "gold").resolve()),
+            silver_table=silver_table,
+            gold_table=gold_table,
+        )
 
     @asynccontextmanager
     async def merged_write_pair_lock(

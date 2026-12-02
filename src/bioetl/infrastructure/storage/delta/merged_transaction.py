@@ -1,5 +1,7 @@
 """Translate merged transaction identity to Delta commit metadata."""
 
+from __future__ import annotations
+
 from dataclasses import asdict
 
 from deltalake import CommitProperties, DeltaTable

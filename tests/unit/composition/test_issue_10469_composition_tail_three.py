@@ -339,6 +339,7 @@ def test_composite_plan_delegates_support_and_runner_builders() -> None:
         dependencies_runner_factory="dependencies",
         enricher_runner_factory="enricher",
         support_services="support",
+        target_classification_dependency=None,
     )
     runner = object()
     runner_builder = Mock(return_value=runner)

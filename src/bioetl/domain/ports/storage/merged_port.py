@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from contextlib import AbstractAsyncContextManager
 from datetime import datetime
-from pathlib import Path
-from typing import Literal, Protocol, runtime_checkable
+from typing import Protocol, runtime_checkable
 
 from bioetl.domain.types import BronzeRecord, GoldRecord
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
-from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
+)
 
 __all__ = ["MergedStoragePort"]
 
@@ -22,10 +24,10 @@ class MergedStoragePort(Protocol):
     merged writes require an explicit strict schema.
     """
 
-    def get_table_path(
-        self, table_name: str, layer: Literal["silver", "gold"] = "silver"
-    ) -> Path:
-        """Resolve the physical location used for the merged output."""
+    def merged_transaction_targets(
+        self, silver_table: str, gold_table: str
+    ) -> MergedTransactionTargets:
+        """Resolve the canonical identities of both merged outputs."""
         ...
 
     def merged_write_pair_lock(

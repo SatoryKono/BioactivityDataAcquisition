@@ -24,7 +24,6 @@ from bioetl.application.runtime_timestamps import derive_completion_timestamp
 from bioetl.domain.composite import EnricherConfig
 from bioetl.domain.composite.cross_validation import CrossValidationStats
 from bioetl.domain.composite.result import MergeResult
-from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
 async def persist_and_build_result(
@@ -80,17 +79,8 @@ async def persist_and_build_result(
     async with output_host._storage.merged_write_pair_lock(silver_table, gold_table):
         targets = None
         if stage is not None:
-            targets = MergedTransactionTargets(
-                silver_uri=str(
-                    output_host._storage.get_table_path(
-                        silver_table, "silver"
-                    ).resolve()
-                ),
-                gold_uri=str(
-                    output_host._storage.get_table_path(gold_table, "gold").resolve()
-                ),
-                silver_table=silver_table,
-                gold_table=gold_table,
+            targets = output_host._storage.merged_transaction_targets(
+                silver_table, gold_table
             )
         await commit_joined_classification(
             stage, run_id, _write, targets=targets, on_seal=_capture_seal
