@@ -123,7 +123,7 @@ def test_bioetl_row_projection_requires_matching_reference():
     classified = batch(ref, required=True)
     with pytest.raises(ValueError, match="validation unavailable"):
         row_result(classified, "profile", include_detail=False, include_extended=True)
-    with pytest.raises(ValueError, match="requires extended output"):
+    with pytest.raises(ValueError, match="requires the V33"):
         row_result(classified, "profile", include_detail=False, extended_reference=ref)
     with pytest.raises(ValueError, match="not accepted"):
         row_result(
@@ -141,11 +141,31 @@ def test_bioetl_row_projection_requires_matching_reference():
         extended_reference=ref,
     )
     assert projected.projection["iuphar_family_id"] == "0320"
+    assert projected.projection["iuphar_type_index"] == "1-02"
     artifacts = {artifact.name: artifact.payload for artifact in projected.artifacts}
     assert (
         json.loads(artifacts["classification.json"])[0]["family_scope"]
         == "Human:protein"
     )
+    forged = replace(
+        classified,
+        rows=(
+            replace(
+                classified.rows[0],
+                result=replace(
+                    classified.rows[0].result, iuphar_family_name="invented"
+                ),
+            ),
+        ),
+    )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            forged,
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=ref,
+        )
     with pytest.raises(ValueError, match="not accepted"):
         row_result(
             batch(),

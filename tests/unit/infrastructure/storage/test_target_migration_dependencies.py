@@ -225,6 +225,36 @@ def test_collects_both_old_shadow_and_new_enrich_profiles(deployment):
     ).as_posix() in dependencies
 
 
+def test_profile_dependency_closure_includes_exact_scope_reference(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "inputs")
+    snapshot = json.loads((root / "snapshot.json").read_bytes())
+    reference = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot["snapshot_id"],
+        "dictionary_version": "test-dictionary-v1",
+        "memberships": [],
+        "type_assertions": [],
+        "family_names": [],
+        "limits": {"max_records": 20, "max_candidates": 20},
+    }
+    reference_path = root / "exact-scope.json"
+    digest = write_fixture_json(reference_path, reference)
+    profile_path = root / "profile.json"
+    profile = json.loads(profile_path.read_bytes())
+    profile["extended_reference"] = {
+        "path": reference_path.name,
+        "sha256": digest,
+    }
+    write_fixture_json(profile_path, profile)
+    collector = _DependencyCollector(tmp_path)
+    collector.document(profile_path, "profile")
+    assert (
+        collector.dependencies[reference_path.relative_to(tmp_path).as_posix()]
+        == digest
+    )
+
+
 @pytest.mark.parametrize("mode", ["shadow", "enrich"])
 def test_legacy_receipt_is_preserved_only_for_shadow(deployment, mode):
     workspace, configs, output, _ = deployment
