@@ -14,7 +14,7 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
 )
-from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV12
+from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
@@ -28,11 +28,16 @@ from iuphar_target_class.reference_catalog import (
     ReferenceCatalog,
     TypeAssertion,
 )
+from iuphar_target_class.identifier_normalization import (
+    parse_approved_symbol,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+)
 from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 
-SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV12)
+SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV120)
 STANDALONE = target_classification_fields_for_version("3.3.0")
 COMPOSITE = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_V33_FIELDS)
 
@@ -114,6 +119,7 @@ def test_target_id_and_annotation_require_matched_status(schema_cls) -> None:
 
 
 def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> None:
+    # All identifiers, names, and provenance below are synthetic test data.
     provenance = Provenance("source", "row", "hash", "accepted")
     catalog = ReferenceCatalog(
         (),
@@ -147,3 +153,72 @@ def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> N
         validate_reference_projection(
             replace(projection, iuphar_family_name="Invented"), reference
         )
+    for change in (
+        {"iuphar_family_id": "9999"},
+        {"iuphar_type_name": "Invented"},
+        {"iuphar_type_index": "99-99"},
+        {"iuphar_type_index": None},
+        {"dictionary_version": "other"},
+        {"taxon": "mouse"},
+        {"entity": "component"},
+        {"component": "other"},
+        {"candidate_ids": ("other",)},
+    ):
+        with pytest.raises(ValueError, match="accepted reference"):
+            validate_reference_projection(replace(projection, **change), reference)
+
+
+@pytest.mark.parametrize("schema_cls", SCHEMAS)
+def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
+    frame = _frame(schema_cls)
+    frame["iuphar_match_status"] = "matched"
+    frame["iuphar_annotation_status"] = "partial"
+    with pytest.raises(pa.errors.SchemaError):
+        schema_cls.validate(frame)
+    frame["iuphar_target_id"] = "synthetic-0104"
+    validated = schema_cls.validate(frame)
+    assert validated.loc[0, "iuphar_annotation_status"] == "partial"
+    assert validated.loc[0, "iuphar_target_id"] == "synthetic-0104"
+
+
+def test_composite_rejects_standalone_detail_fields() -> None:
+    frame = _frame(CompositeTargetGoldSchemaV120)
+    for name in TARGET_CLASSIFICATION_DETAIL_FIELDS:
+        frame[name] = None
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+        CompositeTargetGoldSchemaV120.validate(frame)
+
+
+@pytest.mark.parametrize(
+    "version,expected",
+    [
+        ("3.0.0", ()),
+        ("3.1.0", TARGET_CLASSIFICATION_FIELDS),
+        (
+            "3.2.0",
+            (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS),
+        ),
+        ("3.3.0", STANDALONE),
+    ],
+)
+def test_exact_physical_version_fields(version, expected) -> None:
+    assert target_classification_fields_for_version(version) == expected
+
+
+@pytest.mark.parametrize("version", ["3.3", "3.3.1", "1.2.0", "", "latest"])
+def test_unknown_physical_versions_are_rejected(version) -> None:
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        target_classification_fields_for_version(version)
+
+
+def test_identifier_namespace_and_version_are_not_conflated() -> None:
+    # Synthetic syntactically valid identifier; no real external record is implied.
+    parsed = parse_ensembl_gene("ENSG00000000001.7")
+    assert (parsed.namespace, parsed.value, parsed.version) == (
+        "ensembl_gene_id",
+        "ENSG00000000001",
+        "7",
+    )
+    assert not parse_approved_symbol(parsed.raw_token).valid
+    assert not parse_entrez_gene(parsed.raw_token).valid
+    assert not parse_ensembl_gene("ENSG00000000001.0").valid

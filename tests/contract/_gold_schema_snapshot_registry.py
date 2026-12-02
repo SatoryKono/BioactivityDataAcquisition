@@ -39,7 +39,9 @@ from typing import Any, cast
 from bioetl.domain.contracts import gold as gold_contracts
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
-    CompositeTargetGoldSchemaV12,
+)
+from bioetl.domain.contracts.gold.composite_target_v120 import (
+    CompositeTargetGoldSchemaV120,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
@@ -73,7 +75,7 @@ VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
         "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
     ),
     ("composite_target", "1.2.0"): (
-        CompositeTargetGoldSchemaV12,
+        CompositeTargetGoldSchemaV120,
         "docs/04-reference/contracts/gold/composite_target_v1.2.json",
     ),
 }

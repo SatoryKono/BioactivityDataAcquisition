@@ -8,6 +8,8 @@ from types import MappingProxyType
 
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
+    EXTENDED_POLICY_CAPABILITIES,
+    EXTENDED_POLICY_VERSION,
     MATCHING_POLICY_VERSION,
 )
 from iuphar_target_class.pipeline import IndexedSnapshot
@@ -47,9 +49,22 @@ class AcceptanceContract:
 
     required_checks: frozenset[str]
     output_names: frozenset[str]
+    capabilities: frozenset[str] = frozenset()
 
 
 _HISTORICAL_CONTRACT = AcceptanceContract(REQUIRED_ACCEPTANCE_CHECKS, OUTPUT_NAMES)
+_EXTENDED_CONTRACT = AcceptanceContract(
+    REQUIRED_ACCEPTANCE_CHECKS
+    | {"coverage_exclusions", "method_specific_scope", "reference_semantic_schema"},
+    OUTPUT_NAMES,
+    EXTENDED_POLICY_CAPABILITIES,
+)
+EXTENDED_PROFILE_VERSIONS = (
+    NORMALIZATION_VERSION,
+    LOCAL_CATALOG_VERSION,
+    "3.3.0",
+    EXTENDED_POLICY_VERSION,
+)
 _PROFILE_VERSIONS = frozenset(
     {
         (
@@ -83,9 +98,12 @@ _PROFILE_VERSIONS = frozenset(
 )
 ACCEPTANCE_CONTRACTS = MappingProxyType(
     {
-        (receipt, *versions): _HISTORICAL_CONTRACT
-        for receipt in (1, 2)
-        for versions in _PROFILE_VERSIONS
+        **{
+            (receipt, *versions): _HISTORICAL_CONTRACT
+            for receipt in (1, 2)
+            for versions in _PROFILE_VERSIONS
+        },
+        (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
     }
 )
 
