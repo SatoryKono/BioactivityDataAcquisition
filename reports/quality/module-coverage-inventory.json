@@ -1,4 +1,4 @@
-{
+  "source_tree_sha256": "b370b725a0a9f0556e30445298a97c31b118764799c20bf5325bc4157dd125e0",
   "additive_coverage_xml_path": "reports/coverage/pr13624-reviewed-candidate-modules.xml",
   "additive_coverage_xml_sha256": "f7bb38b023ed4aba70267a6de5e1d4e7a9490b2b13d7019c8fe78eb8f6e2d697",
   "additive_measured_module_count": 2,
