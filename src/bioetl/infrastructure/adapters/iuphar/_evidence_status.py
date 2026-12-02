@@ -116,6 +116,11 @@ def write_incomplete_status(
         return TargetClassificationArtifactReference(
             completed.as_uri(), sha256(completed.read_bytes())
         )
+    _, _, _, previous_expected = read_status(
+        run_root,
+        profile_sha256=profile_sha256,
+        snapshot_manifest_sha256=snapshot_manifest_sha256,
+    )
     document = {
         "artifact": _STATUS_ARTIFACT,
         "schema_version": 1,
@@ -127,7 +132,7 @@ def write_incomplete_status(
         "status": status,
         "stage": stage,
         "reason": reason,
-        "expected_row_ids": list(expected_row_ids),
+        "expected_row_ids": sorted(set(previous_expected).union(expected_row_ids)),
         **versions,
     }
     payload = canonical_json_bytes(document)
