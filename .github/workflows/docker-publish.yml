@@ -175,12 +175,14 @@ jobs:
             echo "::error::Published SHA manifest does not contain a valid image config digest."
             exit 1
           fi
-          if [[ "${remote_config}" != "${expected_id}" ]]; then
-            echo "::error::Published image config does not match the scanned image ID."
-            exit 1
-          fi
           digest="$(sha256sum "${manifest}")"
           digest="sha256:${digest%% *}"
+          # Containerd returns the manifest digest as .Id. The legacy store
+          # returns the config digest for the same single-platform image.
+          if [[ "${digest}" != "${expected_id}" && "${remote_config}" != "${expected_id}" ]]; then
+            echo "::error::Published image manifest and config do not match the scanned image ID."
+            exit 1
+          fi
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 
       - name: Generate GHCR image SBOM
