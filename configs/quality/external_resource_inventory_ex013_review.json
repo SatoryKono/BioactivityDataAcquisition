@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "81e69d8c7a89baad9139837dc17a8d8b5f58979b",
+  "source_ref": "4b91aca5b81f42043431a9bc67c6600fae3725f1",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Extend accepted reference-case schema versions from 1 and 2 to include 3; no resource acquisition sites change."
+  }
+}
