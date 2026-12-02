@@ -745,13 +745,7 @@ def _check_required_group_text(
     shared: set[str],
     stable: bool,
 ) -> MatchResult | None:
-    if (
-        stable
-        or query.target_id
-        or query.uniprot_ids
-        or query.hgnc_ids
-        or query.gene_id
-    ):
+    if stable:
         return None
     if query.use_synonyms and query.synonyms and query.ec_state == "unknown":
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))

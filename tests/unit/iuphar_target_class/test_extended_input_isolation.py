@@ -387,6 +387,67 @@ def test_required_groups_and_ambiguous_anchors(
     assert result.matched_target_id == target
 
 
+def test_ambiguous_uniprot_does_not_hide_independent_name_conflict() -> None:
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene = Scope("gene", "gene_name", "9606", "target")
+    name = Scope("text", "full_name", "9606", "target")
+    synonym = Scope("text", "synonym", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene, "alpha", source),
+            IdentityEdge("2", name, "beta", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(Coverage(scope, True, source) for scope in (gene, name, synonym)),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget(
+            "1", ("P12345",), None, None, "9606", (), (), gene_names=("alpha",)
+        ),
+        CatalogTarget(
+            "2", ("P12345",), None, None, "9606", (), (), full_names=("beta",)
+        ),
+    )
+    channel = replace(
+        declared_channel_projection(
+            channel="gene_name",
+            raw_field_value="alpha",
+            source_field="gene_name",
+            source_record="1",
+            source_hash="hash",
+            taxon="9606",
+        ),
+        origin_group="gene",
+        multiplicity_role="required_group",
+    )
+    row = RawTargetRow(
+        "row",
+        {
+            "organism": "9606",
+            "uniprot": "P12345",
+            "name": "beta",
+            "identity_channels": channels_to_json((channel,)),
+        },
+        "protein",
+    )
+    result = (
+        classify_batch(
+            (row,),
+            snapshot=_reference_snapshot(catalog, reference),
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+
+
 @pytest.mark.parametrize(
     "failure", ["blocked", "forged", "omitted", "mismatched_taxon"]
 )
