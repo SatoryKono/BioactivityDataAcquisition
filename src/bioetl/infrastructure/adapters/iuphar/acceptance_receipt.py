@@ -112,27 +112,9 @@ def validate_acceptance_receipt(
             "acceptance versions differ from the executing adapter"
         ) from exc
     if versions == EXTENDED_PROFILE_VERSIONS:
-        pins = reference_pins or {}
-        if (
-            not pins.get("reference_bundle")
-            or document.get("reference_bundle_sha256") != pins["reference_bundle"]
-        ):
-            raise ValueError("acceptance belongs to a different reference bundle")
-        other_pins = {
-            key: value for key, value in pins.items() if key != "reference_bundle"
-        }
-        if other_pins and document.get("reference_pins") != other_pins:
-            raise ValueError("acceptance belongs to different reference pins")
+        _validate_reference_pins(document, reference_pins or {})
     _executed_checks(document.get("checks"), contract)
-    if contract.capabilities:
-        capabilities = document.get("capabilities")
-        if (
-            not isinstance(capabilities, list)
-            or frozenset(capabilities) != contract.capabilities
-            or len(capabilities) != len(contract.capabilities)
-            or any(not isinstance(item, str) for item in capabilities)
-        ):
-            raise ValueError("acceptance capabilities differ from the policy")
+    _validate_capabilities(document, contract)
     _bound_acceptance_outputs(document, contract)
     if receipt_version == 2:
         from iuphar_target_class.reference_coverage import (
@@ -142,6 +124,35 @@ def validate_acceptance_receipt(
         validate_reference_coverage_receipt(document)
     text(document, "run_id")
     text(document, "reviewer_reference")
+
+
+def _validate_reference_pins(
+    document: Mapping[str, object], pins: Mapping[str, str]
+) -> None:
+    if (
+        not pins.get("reference_bundle")
+        or document.get("reference_bundle_sha256") != pins["reference_bundle"]
+    ):
+        raise ValueError("acceptance belongs to a different reference bundle")
+    other_pins = {
+        key: value for key, value in pins.items() if key != "reference_bundle"
+    }
+    if other_pins and document.get("reference_pins") != other_pins:
+        raise ValueError("acceptance belongs to different reference pins")
+
+
+def _validate_capabilities(
+    document: Mapping[str, object], contract: AcceptanceContract
+) -> None:
+    if contract.capabilities:
+        capabilities = document.get("capabilities")
+        if (
+            not isinstance(capabilities, list)
+            or frozenset(capabilities) != contract.capabilities
+            or len(capabilities) != len(contract.capabilities)
+            or any(not isinstance(item, str) for item in capabilities)
+        ):
+            raise ValueError("acceptance capabilities differ from the policy")
 
 
 def _executed_checks(checks: object, contract: AcceptanceContract) -> None:
@@ -213,14 +224,7 @@ def _require_reviewed_inputs(
         raise ValueError("reviewed enrich requires pinned reviewed inputs")
 
 
-def load_profile(
-    path: Path, expected_sha256: str, *, require_acceptance: bool = True
-) -> LoadedIupharProfile:
-    """Resolve the noncircular profile→snapshot+acceptance dependency graph."""
-    path = path.resolve()
-    document = checked_document(path, expected_sha256)
-    header(document, "bioetl_iuphar_profile", versions=(1, 2, 3))
-    is_extended = document["schema_version"] == 3
+def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) -> None:
     if "reference_catalog" in document:
         raise ValueError("reference bundle is unsupported in legacy catalog fields")
     if is_extended and (
@@ -235,10 +239,11 @@ def load_profile(
         }
     ):
         raise ValueError("invalid extended profile fields")
-    snapshot_path, snapshot_hash = referenced_path(
-        path.parent, document.get("snapshot")
-    )
-    snapshot = load_snapshot_manifest(snapshot_path, snapshot_hash)
+
+
+def _validate_profile_snapshot(
+    snapshot: LoadedIupharSnapshot, is_extended: bool, require_acceptance: bool
+) -> None:
     if is_extended and snapshot.manifest.get("schema_version") != 2:
         raise ValueError("extended profiles require source-verified snapshot schema 2")
     if require_acceptance and snapshot.manifest.get("schema_version") != 2:
@@ -247,6 +252,22 @@ def load_profile(
         snapshot.completeness.complete and snapshot.completeness.publishable
     ):
         raise ValueError("enrich requires a complete, publishable IUPHAR snapshot")
+
+
+def load_profile(
+    path: Path, expected_sha256: str, *, require_acceptance: bool = True
+) -> LoadedIupharProfile:
+    """Resolve the noncircular profile→snapshot+acceptance dependency graph."""
+    path = path.resolve()
+    document = checked_document(path, expected_sha256)
+    header(document, "bioetl_iuphar_profile", versions=(1, 2, 3))
+    is_extended = document["schema_version"] == 3
+    _validate_profile_fields(document, is_extended)
+    snapshot_path, snapshot_hash = referenced_path(
+        path.parent, document.get("snapshot")
+    )
+    snapshot = load_snapshot_manifest(snapshot_path, snapshot_hash)
+    _validate_profile_snapshot(snapshot, is_extended, require_acceptance)
     versions = tuple(text(document, key) for key in _VERSION_KEYS)
     if is_extended != (versions == EXTENDED_PROFILE_VERSIONS):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")

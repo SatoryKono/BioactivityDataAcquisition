@@ -65,6 +65,8 @@ from bioetl.application.composite.helpers.replay_context import (
     restore_merge_request,
 )
 
+_TARGET_DEPENDENCY = "target-dependency.json"
+
 
 def _bind_target_replay(
     root: Path, envelope: JsonDict
@@ -72,14 +74,9 @@ def _bind_target_replay(
     if envelope["pipeline"] != "composite_target":
         return None
     objects = envelope["objects"]
-    if (
-        "target-dependency.json" not in objects
-        or TARGET_CLASSIFICATION_CONFIG not in objects
-    ):
+    if _TARGET_DEPENDENCY not in objects or TARGET_CLASSIFICATION_CONFIG not in objects:
         raise ValueError("composite_replay_target_dependency_missing")
-    payload = load_verified_json(
-        root, "target-dependency.json", objects["target-dependency.json"]
-    )
+    payload = load_verified_json(root, _TARGET_DEPENDENCY, objects[_TARGET_DEPENDENCY])
     original = payload.get("target_config")
     if not isinstance(original, dict):
         raise ValueError("composite_replay_target_dependency_invalid")

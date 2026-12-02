@@ -41,7 +41,81 @@ from .snapshot_models import (
     LoadedIupharSnapshot as LoadedIupharSnapshot,
 )
 from .snapshot_reviewed_inputs import parse_extended_reviewed_inputs
-from .supplemental_csv import parse_supplemental_csv
+from .supplemental_csv import (
+    SupplementalCsv,
+    SupplementalRecord,
+    parse_supplemental_csv,
+)
+
+_TARGET_CSV = "_IUPHAR_target.csv"
+_FAMILY_CSV = "_IUPHAR_family.csv"
+
+
+def _reviewed_row_valid(
+    kind: str, assertion: dict, source: str, record: SupplementalRecord
+) -> bool:
+    fields, tokens = record.fields, record.tokens
+    if kind == "identity_edges":
+        identity_fields = {
+            ("ensembl", "gene_id"): "ensembl_gene",
+            ("entrez", "gene_id"): "entrez_gene",
+            ("hgnc", "name"): "HGNC_NAME",
+            ("gene", "gene_name"): "gene_name",
+            ("gene", "synonym"): "synonyms",
+        }
+        scope = assertion["scope"]
+        field = identity_fields.get((scope["namespace"], scope["field"]))
+        if source != _TARGET_CSV or field is None:
+            return False
+        values = tokens.get(field, (fields[field],))
+        return (
+            fields["target_id"] == assertion["target_id"]
+            and assertion["value"] in values
+        )
+    if kind == "memberships":
+        if source == _TARGET_CSV:
+            return bool(
+                fields["target_id"] == assertion["target_id"]
+                and fields["family_id"] == assertion["family_id"]
+            )
+        return (
+            fields["family_id"] == assertion["family_id"]
+            and assertion["target_id"] in tokens["target_id"]
+        )
+    if kind == "family_graph":
+        return (
+            source == _FAMILY_CSV
+            and fields["family_id"] == assertion["child_family_id"]
+            and assertion["parent_family_id"] in tokens["parent_family_id"]
+        )
+    return (
+        source == _TARGET_CSV
+        and fields["target_id"] == assertion["target_id"]
+        and fields["Type_name"] == assertion["type_name"]
+        and (fields["type_index"] or None) == assertion["type_index"]
+    )
+
+
+def _reviewed_record(
+    assertion: dict, parsed: dict[str, SupplementalCsv]
+) -> tuple[str, SupplementalRecord]:
+    provenance = assertion["provenance"]
+    if not isinstance(provenance, dict):
+        raise ValueError("reviewed provenance must be an object")
+    source = provenance["source"]
+    number = provenance["source_row"]
+    if (
+        not isinstance(source, str)
+        or not isinstance(number, str)
+        or not number.isascii()
+        or not number.isdecimal()
+        or str(int(number)) != number
+    ):
+        raise ValueError("review source row must be a positive record number")
+    index = int(number) - 1
+    if source not in parsed or index < 0 or index >= len(parsed[source].records):
+        raise ValueError("review source row does not exist")
+    return source, parsed[source].records[index]
 
 
 def _validate_reviewed_rows(raw: bytes, parsed: dict) -> None:
@@ -51,13 +125,6 @@ def _validate_reviewed_rows(raw: bytes, parsed: dict) -> None:
     source row verification does not independently establish that scope.
     """
     doc = object_document(raw)
-    identity_fields = {
-        ("ensembl", "gene_id"): "ensembl_gene",
-        ("entrez", "gene_id"): "entrez_gene",
-        ("hgnc", "name"): "HGNC_NAME",
-        ("gene", "gene_name"): "gene_name",
-        ("gene", "synonym"): "synonyms",
-    }
     if doc["coverage"] or doc["ledger"]:
         raise ValueError(
             "coverage and ledger relations cannot be verified from CSV rows"
@@ -69,63 +136,8 @@ def _validate_reviewed_rows(raw: bytes, parsed: dict) -> None:
         for assertion in assertions:
             if not isinstance(assertion, dict):
                 raise ValueError("reviewed relation must be an object")
-            provenance = assertion["provenance"]
-            if not isinstance(provenance, dict):
-                raise ValueError("reviewed provenance must be an object")
-            source = provenance["source"]
-            number = provenance["source_row"]
-            if (
-                not isinstance(source, str)
-                or not isinstance(number, str)
-                or not number.isascii()
-                or not number.isdecimal()
-                or str(int(number)) != number
-            ):
-                raise ValueError("review source row must be a positive record number")
-            index = int(number) - 1
-            if (
-                source not in parsed
-                or index < 0
-                or index >= len(parsed[source].records)
-            ):
-                raise ValueError("review source row does not exist")
-            record = parsed[source].records[index]
-            fields, tokens = record.fields, record.tokens
-            if kind == "identity_edges":
-                scope = assertion["scope"]
-                field = identity_fields.get((scope["namespace"], scope["field"]))
-                valid = source == "_IUPHAR_target.csv" and field is not None
-                if valid:
-                    values = tokens.get(field, (fields[field],))
-                    valid = (
-                        fields["target_id"] == assertion["target_id"]
-                        and assertion["value"] in values
-                    )
-            elif kind == "memberships":
-                if source == "_IUPHAR_target.csv":
-                    valid = (
-                        fields["target_id"] == assertion["target_id"]
-                        and fields["family_id"] == assertion["family_id"]
-                    )
-                else:
-                    valid = (
-                        fields["family_id"] == assertion["family_id"]
-                        and assertion["target_id"] in tokens["target_id"]
-                    )
-            elif kind == "family_graph":
-                valid = (
-                    source == "_IUPHAR_family.csv"
-                    and fields["family_id"] == assertion["child_family_id"]
-                    and assertion["parent_family_id"] in tokens["parent_family_id"]
-                )
-            else:
-                valid = (
-                    source == "_IUPHAR_target.csv"
-                    and fields["target_id"] == assertion["target_id"]
-                    and fields["Type_name"] == assertion["type_name"]
-                    and (fields["type_index"] or None) == assertion["type_index"]
-                )
-            if not valid:
+            source, record = _reviewed_record(assertion, parsed)
+            if not _reviewed_row_valid(kind, assertion, source, record):
                 raise ValueError(
                     f"{kind} differs from its pinned source row or is unsupported"
                 )
@@ -161,8 +173,8 @@ def load_reference_bundle(
         raise ValueError("reference bundle belongs to a different snapshot")
     refs = doc.get("sources")
     if not isinstance(refs, dict) or set(refs) != {
-        "_IUPHAR_target.csv",
-        "_IUPHAR_family.csv",
+        _TARGET_CSV,
+        _FAMILY_CSV,
     }:
         raise ValueError("reference bundle requires both supplemental sources")
     sources = {}
@@ -180,13 +192,27 @@ def load_reference_bundle(
     raw_names = doc.get("family_names")
     if not isinstance(raw_names, list) or len(raw_names) > catalog.limits.max_records:
         raise ValueError("invalid family name dictionary")
+    names = _load_family_names(raw_names, hashes, parsed)
+    if {item.family_id for item in catalog.memberships} - {
+        item.family_id for item in names
+    }:
+        raise ValueError("accepted family name dictionary is incomplete")
+    return ExactScopeReference(
+        snapshot.snapshot.snapshot_id,
+        text(doc, "dictionary_version"),
+        catalog,
+        tuple(names),
+    )
+
+
+def _load_family_names(raw_names: list, hashes: dict, parsed: dict) -> list[FamilyName]:
     names = []
     for row in raw_names:
         if not isinstance(row, dict) or set(row) != {"family_id", "name", "provenance"}:
             raise ValueError("invalid family name record")
         provenance = _provenance(row["provenance"], hashes)
         source = row["provenance"]["source"]
-        if source != "_IUPHAR_family.csv":
+        if source != _FAMILY_CSV:
             raise ValueError("family name must refer to the pinned family source")
         number = provenance.source_row
         if not number.isascii() or not number.isdecimal() or str(int(number)) != number:
@@ -202,16 +228,7 @@ def load_reference_bundle(
         ):
             raise ValueError("family name differs from its pinned source row")
         names.append(FamilyName(family_id, name, provenance))
-    if {item.family_id for item in catalog.memberships} - {
-        item.family_id for item in names
-    }:
-        raise ValueError("accepted family name dictionary is incomplete")
-    return ExactScopeReference(
-        snapshot.snapshot.snapshot_id,
-        text(doc, "dictionary_version"),
-        catalog,
-        tuple(names),
-    )
+    return names
 
 
 __all__ = [

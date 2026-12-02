@@ -46,6 +46,18 @@ _row_manifest = row_manifest
 
 _RUN_MANIFEST_NAME = "manifest.json"
 _ROW_MANIFEST_NAME = "row-manifest.json"
+_BEGIN_NAME = "begin.json"
+_SEAL_NAME = "seal.json"
+_OUTCOME_NAME = "outcome.json"
+_INTENT_GLOB = "*/*.json"
+_OWNERSHIP_ERROR = "classification write ownership is not established"
+_CLOSED_ERROR = "classification attempt is closed"
+_FINALIZED_ERROR = "classification run is already finalized"
+_COMMIT_ERROR = "classification attempt commit is not established"
+_INCOMPLETE_INTENTS_ERROR = "classification evidence has incomplete durable intents"
+_ATTEMPTS_PATH_ERROR = "classification attempts path is invalid"
+_SEAL_TARGETS_ERROR = "classification attempt seal targets invalid"
+_DUPLICATE_ROWS_ERROR = "duplicate expected classification row identity"
 
 
 def _write_same(path: Path, payload: bytes) -> None:
@@ -102,17 +114,17 @@ class LocalTargetClassificationEvidenceStore:
         with self._lock:
             root = self._run_root(run_id) / "attempts"
             if root.is_symlink():
-                raise ValueError("classification attempts path is invalid")
+                raise ValueError(_ATTEMPTS_PATH_ERROR)
             if not root.exists():
                 return ()
             if not root.is_dir():
-                raise ValueError("classification attempts path is invalid")
+                raise ValueError(_ATTEMPTS_PATH_ERROR)
             ids = []
             for attempt in sorted(root.iterdir()):
                 if attempt.is_symlink() or not attempt.is_dir():
                     raise ValueError("classification attempt path is invalid")
                 attempt_id = _segment(attempt.name)
-                begin = attempt / "begin.json"
+                begin = attempt / _BEGIN_NAME
                 if begin.is_symlink() or not begin.is_file():
                     raise ValueError("classification attempt record is missing")
                 if object_document(begin.read_bytes()) != {
@@ -127,20 +139,20 @@ class LocalTargetClassificationEvidenceStore:
     def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
         with self._lock:
             root = self._run_root(run_id)
-            if (root / "manifest.json").exists():
-                raise ValueError("classification run is already finalized")
+            if (root / _RUN_MANIFEST_NAME).exists():
+                raise ValueError(_FINALIZED_ERROR)
             attempt = root / "attempts" / _segment(attempt_id)
             if not attempt.resolve().is_relative_to(root):
                 raise ValueError("classification attempt path escapes run root")
-            if (attempt / "begin.json").exists() and (
+            if (attempt / _BEGIN_NAME).exists() and (
                 run_id,
                 attempt_id,
             ) not in self._owned_attempts:
-                raise ValueError("classification write ownership is not established")
-            if (attempt / "seal.json").exists() or (attempt / "outcome.json").exists():
-                raise ValueError("classification attempt is closed")
+                raise ValueError(_OWNERSHIP_ERROR)
+            if (attempt / _SEAL_NAME).exists() or (attempt / _OUTCOME_NAME).exists():
+                raise ValueError(_CLOSED_ERROR)
             _write_same(
-                attempt / "begin.json",
+                attempt / _BEGIN_NAME,
                 canonical_json_bytes(
                     {"run_id": run_id, "attempt_id": attempt_id, "pins": self._pins()}
                 ),
@@ -158,7 +170,7 @@ class LocalTargetClassificationEvidenceStore:
         """Persist a complete immutable intent before the data write begins."""
         with self._lock:
             if (run_id, attempt_id) not in self._owned_attempts:
-                raise ValueError("classification write ownership is not established")
+                raise ValueError(_OWNERSHIP_ERROR)
             root = self._run_root(run_id)
             _row_root(root, result, batch_id)
             validate_row_artifacts(
@@ -175,12 +187,12 @@ class LocalTargetClassificationEvidenceStore:
             if not path.resolve().is_relative_to(root):
                 raise ValueError("classification intent path escapes run root")
             attempt = root / "attempts" / _segment(attempt_id)
-            if not (attempt / "begin.json").is_file():
+            if not (attempt / _BEGIN_NAME).is_file():
                 raise ValueError("classification attempt was not started")
-            if (attempt / "seal.json").exists() or (attempt / "outcome.json").exists():
-                raise ValueError("classification attempt is closed")
-            if (root / "manifest.json").exists() and not path.exists():
-                raise ValueError("classification run is already finalized")
+            if (attempt / _SEAL_NAME).exists() or (attempt / _OUTCOME_NAME).exists():
+                raise ValueError(_CLOSED_ERROR)
+            if (root / _RUN_MANIFEST_NAME).exists() and not path.exists():
+                raise ValueError(_FINALIZED_ERROR)
             payload = canonical_json_bytes(
                 {
                     "run_id": run_id,
@@ -204,7 +216,7 @@ class LocalTargetClassificationEvidenceStore:
         root = self._run_root(run_id)
         result = []
         for path in sorted(
-            (root / "attempts" / _segment(attempt_id) / "intents").glob("*/*.json")
+            (root / "attempts" / _segment(attempt_id) / "intents").glob(_INTENT_GLOB)
         ):
             if not path.resolve().is_relative_to(root):
                 raise ValueError("classification intent path escapes run root")
@@ -267,9 +279,9 @@ class LocalTargetClassificationEvidenceStore:
             if not isinstance(targets, MergedTransactionTargets):
                 raise ValueError("classification targets are required")
             if (run_id, attempt_id) not in self._owned_attempts:
-                raise ValueError("classification write ownership is not established")
+                raise ValueError(_OWNERSHIP_ERROR)
             attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
-            begin = attempt / "begin.json"
+            begin = attempt / _BEGIN_NAME
             if not begin.is_file() or object_document(begin.read_bytes()) != {
                 "run_id": run_id,
                 "attempt_id": attempt_id,
@@ -282,7 +294,7 @@ class LocalTargetClassificationEvidenceStore:
             actual = sorted((batch, row.input_row_id) for batch, row in intents)
             if len(rows) != len(set(rows)) or actual != sorted(rows):
                 raise ValueError("classification intent set is incomplete")
-            paths = sorted((attempt / "intents").glob("*/*.json"))
+            paths = sorted((attempt / "intents").glob(_INTENT_GLOB))
             payload = canonical_json_bytes(
                 {
                     "run_id": run_id,
@@ -296,14 +308,14 @@ class LocalTargetClassificationEvidenceStore:
                     },
                 }
             )
-            if (attempt / "outcome.json").exists():
-                raise ValueError("classification attempt is closed")
-            _write_same(attempt / "seal.json", payload)
+            if (attempt / _OUTCOME_NAME).exists():
+                raise ValueError(_CLOSED_ERROR)
+            _write_same(attempt / _SEAL_NAME, payload)
             return sha256(payload)
 
     def _seal(self, run_id: str, attempt_id: str) -> bytes:
         attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
-        path = attempt / "seal.json"
+        path = attempt / _SEAL_NAME
         if not path.is_file():
             raise ValueError("classification attempt is not sealed")
         seal = path.read_bytes()
@@ -315,9 +327,9 @@ class LocalTargetClassificationEvidenceStore:
                     raise ValueError("invalid targets")
                 targets = asdict(MergedTransactionTargets(**targets))
             except (TypeError, ValueError) as exc:
-                raise ValueError("classification attempt seal targets invalid") from exc
+                raise ValueError(_SEAL_TARGETS_ERROR) from exc
         intents = self._intents(run_id, attempt_id)
-        paths = sorted((attempt / "intents").glob("*/*.json"))
+        paths = sorted((attempt / "intents").glob(_INTENT_GLOB))
         expected: dict[str, object] = {
             "run_id": run_id,
             "attempt_id": attempt_id,
@@ -348,16 +360,16 @@ class LocalTargetClassificationEvidenceStore:
             try:
                 return MergedTransactionTargets(**targets)
             except (TypeError, ValueError) as exc:
-                raise ValueError("classification attempt seal targets invalid") from exc
+                raise ValueError(_SEAL_TARGETS_ERROR) from exc
 
     def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
         with self._lock:
             if (run_id, attempt_id) not in self._owned_attempts:
-                raise ValueError("classification write ownership is not established")
+                raise ValueError(_OWNERSHIP_ERROR)
             seal = self._seal(run_id, attempt_id)
             attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
             _write_same(
-                attempt / "outcome.json",
+                attempt / _OUTCOME_NAME,
                 canonical_json_bytes(
                     {"status": "committed", "seal_sha256": sha256(seal)}
                 ),
@@ -367,7 +379,7 @@ class LocalTargetClassificationEvidenceStore:
         with self._lock:
             attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
             _write_same(
-                attempt / "outcome.json", canonical_json_bytes({"status": "abandoned"})
+                attempt / _OUTCOME_NAME, canonical_json_bytes({"status": "abandoned"})
             )
 
     def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
@@ -378,13 +390,13 @@ class LocalTargetClassificationEvidenceStore:
                 self._run_root(run_id)
                 / "attempts"
                 / _segment(attempt_id)
-                / "outcome.json"
+                / _OUTCOME_NAME
             )
             if not outcome.is_file() or object_document(outcome.read_bytes()) != {
                 "status": "committed",
                 "seal_sha256": sha256(seal),
             }:
-                raise ValueError("classification attempt commit is not established")
+                raise ValueError(_COMMIT_ERROR)
             intents = self._intents(run_id, attempt_id)
             for batch_id, result in intents:
                 self.publish_result(result, run_id=run_id, batch_id=batch_id)
@@ -420,7 +432,7 @@ class LocalTargetClassificationEvidenceStore:
                 raise ValueError("classification physical commits are not established")
             attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
             _write_same(
-                attempt / "outcome.json",
+                attempt / _OUTCOME_NAME,
                 canonical_json_bytes({"status": "committed", "seal_sha256": digest}),
             )
             return self.recover_run(run_id=run_id, attempt_id=attempt_id)
@@ -437,7 +449,7 @@ class LocalTargetClassificationEvidenceStore:
             target = row_root(run_root, result, batch_id)
             manifest_path = target / _ROW_MANIFEST_NAME
             if (run_root / _RUN_MANIFEST_NAME).exists() and not manifest_path.exists():
-                raise ValueError("classification run is already finalized")
+                raise ValueError(_FINALIZED_ERROR)
             validate_row_artifacts(
                 result, run_id=run_id, profile_sha256=self._profile_hash
             )
@@ -501,7 +513,7 @@ class LocalTargetClassificationEvidenceStore:
         if not reason.strip():
             raise ValueError("classification evidence failure reason is required")
         if len(expected_row_ids) != len(set(expected_row_ids)):
-            raise ValueError("duplicate expected classification row identity")
+            raise ValueError(_DUPLICATE_ROWS_ERROR)
         with self._lock:
             return write_incomplete_status(
                 run_root=self._run_root(run_id),
@@ -540,12 +552,56 @@ class LocalTargetClassificationEvidenceStore:
                 self._snapshot_hash,
             )
 
+    def _validate_finalization_intents(
+        self,
+        run_root: Path,
+        run_id: str,
+        row_ids: set[str],
+        expected_row_ids: tuple[str, ...],
+    ) -> None:
+        intents: list[tuple[str, TargetClassificationResult]] = []
+        seen_attempt = False
+        committed_attempt = False
+        for attempt in sorted((run_root / "attempts").glob("*")):
+            if not attempt.is_dir():
+                continue
+            seen_attempt = True
+            outcome = attempt / _OUTCOME_NAME
+            if outcome.is_file() and object_document(outcome.read_bytes()) == {
+                "status": "abandoned"
+            }:
+                continue
+            seal = self._seal(run_id, attempt.name)
+            if not outcome.is_file() or object_document(outcome.read_bytes()) != {
+                "status": "committed",
+                "seal_sha256": sha256(seal),
+            }:
+                raise ValueError(_COMMIT_ERROR)
+            committed_attempt = True
+            intents.extend(self._intents(run_id, attempt.name))
+        if seen_attempt and not committed_attempt:
+            raise ValueError(_COMMIT_ERROR)
+        intended = {result.input_row_id for _, result in intents}
+        if not intended.issubset(row_ids) or not intended.issubset(expected_row_ids):
+            raise ValueError(_INCOMPLETE_INTENTS_ERROR)
+        for batch_id, result in intents:
+            path = _row_root(run_root, result, batch_id) / _ROW_MANIFEST_NAME
+            if not path.is_file():
+                raise ValueError(_INCOMPLETE_INTENTS_ERROR)
+            row_id, hashes = _row_manifest(path, run_root, run_id, self._profile_hash)
+            if row_id != result.input_row_id or hashes != {
+                artifact.name: sha256(artifact.payload) for artifact in result.artifacts
+            }:
+                raise ValueError(
+                    "classification evidence conflicts with durable intent"
+                )
+
     def finalize_run(
         self, *, run_id: str, expected_row_ids: tuple[str, ...]
     ) -> TargetClassificationArtifactReference:
         with self._lock:
             if len(expected_row_ids) != len(set(expected_row_ids)):
-                raise ValueError("duplicate expected classification row identity")
+                raise ValueError(_DUPLICATE_ROWS_ERROR)
             run_root = self._run_root(run_id)
             status, _stage, _reason, status_expected = read_status(
                 run_root,
@@ -564,51 +620,9 @@ class LocalTargetClassificationEvidenceStore:
                 raise ValueError(
                     "classification evidence does not cover the expected rows"
                 )
-            intents = []
-            seen_attempt = False
-            committed_attempt = False
-            for attempt in sorted((run_root / "attempts").glob("*")):
-                if not attempt.is_dir():
-                    continue
-                seen_attempt = True
-                outcome = attempt / "outcome.json"
-                if outcome.is_file() and object_document(outcome.read_bytes()) == {
-                    "status": "abandoned"
-                }:
-                    continue
-                seal = self._seal(run_id, attempt.name)
-                if not outcome.is_file() or object_document(outcome.read_bytes()) != {
-                    "status": "committed",
-                    "seal_sha256": sha256(seal),
-                }:
-                    raise ValueError("classification attempt commit is not established")
-                committed_attempt = True
-                intents.extend(self._intents(run_id, attempt.name))
-            if seen_attempt and not committed_attempt:
-                raise ValueError("classification attempt commit is not established")
-            intended = {result.input_row_id for _, result in intents}
-            if not intended.issubset(row_ids) or not intended.issubset(
-                expected_row_ids
-            ):
-                raise ValueError(
-                    "classification evidence has incomplete durable intents"
-                )
-            for batch_id, result in intents:
-                path = _row_root(run_root, result, batch_id) / "row-manifest.json"
-                if not path.is_file():
-                    raise ValueError(
-                        "classification evidence has incomplete durable intents"
-                    )
-                row_id, hashes = _row_manifest(
-                    path, run_root, run_id, self._profile_hash
-                )
-                if row_id != result.input_row_id or hashes != {
-                    artifact.name: sha256(artifact.payload)
-                    for artifact in result.artifacts
-                }:
-                    raise ValueError(
-                        "classification evidence conflicts with durable intent"
-                    )
+            self._validate_finalization_intents(
+                run_root, run_id, row_ids, expected_row_ids
+            )
             payload = canonical_json_bytes(
                 {
                     "artifact": "bioetl_iuphar_pipeline_evidence",
