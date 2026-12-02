@@ -313,9 +313,30 @@ QA image, rule fixtures, and monitoring-profile pins in one reviewed change.
      identity между monitoring и main; тот же shipped entrypoint удаляет stale
      local `grafana-image-renderer` plugin из persistent volume, когда включён
      remote renderer sidecar.
-  1. Если Grafana Render API (`/render/...`) возвращает `500`, пересоздайте
-     `renderer` и `grafana` из текущего `docker-compose.monitoring.yml`
-     (opt-in monitoring stack).
+  1. Если Grafana Render API (`/render/...`) возвращает `500` /
+     `rendering.serverTimeout`, сначала проверьте bridge vs hairpin:
+     - `docker exec bioetl-grafana wget -qO- -T 5 http://renderer:8081/` —
+       таймаут при живом `http://127.0.0.1:8081/` означает мёртвый
+       container↔container TCP на monitoring bridge.
+     - `docker exec bioetl-monitoring-renderer-1` (или `getent`/`bash
+       /dev/tcp`) до `grafana:3000` — тот же симптом на callback path.
+     - На таких хостах hairpin через host publish (без правки `.env` файла —
+       только shell export на recreate):
+       ```bash
+       export GRAFANA_HOST_BIND=0.0.0.0
+       export GF_RENDERING_SERVER_URL=http://host.docker.internal:8081/render
+       export GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/
+       docker compose -p bioetl-monitoring -f docker-compose.monitoring.yml \
+         up -d --force-recreate --no-deps grafana renderer
+       ```
+       `GRAFANA_HOST_BIND=0.0.0.0` нужен, потому что loopback-only
+       `127.0.0.1:3000` не принимает callback с host-gateway.
+       Default bind остаётся `127.0.0.1`. Renderer уже публикует `:8081` и
+       имеет `extra_hosts: host.docker.internal:host-gateway`.
+     - Если bridge здоров, достаточно
+       `python scripts/ops/observability/grafana/recover_renderer.py` /
+       recreate `renderer`+`grafana` из текущего
+       `docker-compose.monitoring.yml` (opt-in monitoring stack).
 - **Дашборд пустой**:
   1. Проверьте, что пайплайн-процесс запущен и не завершился с ошибкой.
   1. Убедитесь, что пайплайн запущен с метриками (`BIOETL_OBSERVABILITY__METRICS_ENABLED=true`).

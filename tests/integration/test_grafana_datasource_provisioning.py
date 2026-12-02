@@ -272,13 +272,20 @@ def test_grafana_uses_remote_renderer_sidecar() -> None:
     renderer = monitoring["services"]["renderer"]
 
     assert (
-        "GF_RENDERING_SERVER_URL=http://renderer:8081/render" in grafana["environment"]
+        "GF_RENDERING_SERVER_URL=${GF_RENDERING_SERVER_URL:-http://renderer:8081/render}"
+        in grafana["environment"]
     )
-    assert "GF_RENDERING_CALLBACK_URL=http://grafana:3000/" in grafana["environment"]
+    assert (
+        "GF_RENDERING_CALLBACK_URL=${GF_RENDERING_CALLBACK_URL:-http://grafana:3000/}"
+        in grafana["environment"]
+    )
     assert (
         "GF_RENDERING_RENDERER_TOKEN=${GF_RENDERING_RENDERER_TOKEN:?GF_RENDERING_RENDERER_TOKEN is required}"
         in grafana["environment"]
     )
+    assert "${GRAFANA_HOST_BIND:-127.0.0.1}:3000:3000" in grafana["ports"]
+    assert renderer.get("extra_hosts") == ["host.docker.internal:host-gateway"]
+    assert "${RENDERER_HOST_BIND:-0.0.0.0}:8081:8081" in renderer["ports"]
     assert grafana["entrypoint"] == [
         "/bin/sh",
         "/usr/local/bin/bioetl-bootstrap-grafana.sh",
