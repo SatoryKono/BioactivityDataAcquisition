@@ -160,15 +160,6 @@ class IupharTargetClassificationAdapter:
         # EX-010 preflight: historical physical contracts including 3.3.0 null
         # projection stay usable; extended computational tuples fail closed.
         validate_adapter_compatibility(profile, table_contract=table_contract)
-        if profile.extended_reference is not None and (
-            profile.classification_schema_version != "3.3.0"
-            or table_contract != "3.3.0"
-            or profile.extended_reference.snapshot_id
-            != profile.snapshot.snapshot.snapshot_id
-        ):
-            raise ValueError(
-                "extended reference requires matching V33 profile and snapshot"
-            )
         self._profile = profile
         self._include_detail = table_contract in {"3.2.0", "3.3.0"}
         self._include_extended = table_contract == "3.3.0"

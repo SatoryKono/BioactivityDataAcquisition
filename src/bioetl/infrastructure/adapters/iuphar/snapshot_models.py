@@ -151,3 +151,12 @@ def validate_adapter_compatibility(
         acceptance_contract(1, versions)
     except ValueError as exc:
         raise ValueError("unsupported IUPHAR computational profile tuple") from exc
+    if profile.extended_reference is not None and (
+        profile.classification_schema_version != "3.3.0"
+        or table_contract != "3.3.0"
+        or profile.extended_reference.snapshot_id
+        != profile.snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError(
+            "extended reference requires matching V33 profile and snapshot"
+        )
