@@ -510,9 +510,9 @@ def _execution_bindings(
             raise ValueError("pipeline proof belongs to another admitted cohort")
         result = matched_row.result
         raw_fields: Mapping[str, object] = dict(row.fields)
-        semantic = execution_semantics(result, extended=extended)
-        if extended:
-            semantic["match_method"] = list(matched_row.match_methods)
+        semantic = execution_semantics(result, extended=extended) | (
+            {"match_method": list(matched_row.match_methods)} if extended else {}
+        )
         business_json = row.fields.get("source_business_data")
         if business_json:
             if species_taxon_ids is None:
