@@ -564,8 +564,8 @@
         }
       },
       "published_contract_path": "docs/04-reference/contracts/gold/composite_target_v1.2.json",
-      "schema_class": "CompositeTargetGoldSchemaV12",
-      "schema_hash": "17c74e2bd303f73c91399e3faf08edff66a094d9544882af774e72498ef739d3",
+      "schema_class": "CompositeTargetGoldSchemaV120",
+      "schema_hash": "d9f9c4c7b76ea07f3185adf27819674c68ceb459945c4acdeb4dba1ffbafc07f",
       "strict": true
     }
   },
