@@ -1,10 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "39c900462a84bda4d02d92de77756bed898ad6a4",
-  "source_ref": "38a12f932d31a4dcbd4faa6bffce5fd2097a4cc5",
+  "catalog_ref": "14cd35a341e3d69b2b8e10739f6764123b14d000",
+  "source_ref": "b8b6c1ef03016c14f9a2bff99b8131a80a5e0068",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: ruff I001 import sort only after ExactScope overlay budget split. No acquisition changes.",
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: ruff I001 import sort only for ExactScope overlay helpers. No acquisition changes."
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: ruff format whitespace only around ExactScope overlay helpers. No acquisition changes."
   },
   "expression_updates": {},
   "segment_updates": {},
