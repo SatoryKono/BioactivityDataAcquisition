@@ -614,6 +614,32 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
+    optional_result = _constrain_optional_groups(query, groups, shared, methods)
+    if optional_result is not None:
+        return optional_result
+    ids = _ids(shared)
+    if len(ids) == 1:
+        optional = _check_optional_groups(query, ids[0], methods)
+        if optional is not None:
+            return optional
+        codes = _independent_symbol_conflict_codes(
+            tuple(
+                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+            ),
+            ids[0],
+        )
+        return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
+    if ids:
+        return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
+    return _result("not_found", None, (), methods, ())
+
+
+def _constrain_optional_groups(
+    query: MatchQuery,
+    groups: dict[str, set[str]],
+    shared: set[str],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
     optional = [
         c
         for c in query.identity_channels
@@ -635,21 +661,7 @@ def _decide_required_groups(
                     ("ambiguous_match",),
                 )
             shared.intersection_update(group)
-    ids = _ids(shared)
-    if len(ids) == 1:
-        optional = _check_optional_groups(query, ids[0], methods)
-        if optional is not None:
-            return optional
-        codes = _independent_symbol_conflict_codes(
-            tuple(
-                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-            ),
-            ids[0],
-        )
-        return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
-    if ids:
-        return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
-    return _result("not_found", None, (), methods, ())
+    return None
 
 
 def _constrain_group_anchors(

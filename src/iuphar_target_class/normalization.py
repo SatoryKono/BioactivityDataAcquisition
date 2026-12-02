@@ -209,7 +209,14 @@ def _direct_channel_errors(
             if channel.channel == name and channel.status == "present"
             for value in channel.values
         }
-        if name == "gene_name" and normalize_text(direct) in channel_values:
+        if name == "gene_name" and (
+            normalize_text(direct) in channel_values
+            or any(
+                normalize_text(direct) == "|".join(channel.values)
+                for channel in channels
+                if channel.channel == name and channel.status == "present"
+            )
+        ):
             continue
         if name == "HGNC_NAME":
             channel_values.update(

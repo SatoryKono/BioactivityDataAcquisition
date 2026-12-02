@@ -361,6 +361,35 @@ def test_extended_direct_values_reject_missing_channels(field: str, value: str) 
     assert f"{field} is inconsistent with identity_channels" in validated.input_errors
 
 
+def test_projected_gene_name_with_encoded_delimiter_and_conflict() -> None:
+    projected = project_target_fields(
+        _chembl_row(gene_name="alpha&#124;beta|gamma"),
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        source_record="1",
+        source_hash="a" * 64,
+    )
+    channel = next(
+        item
+        for item in channels_from_json(projected["identity_channels"])
+        if item.channel == "gene_name"
+    )
+    assert channel.values == ("alpha|beta", "gamma")
+    assert projected["gene_name"] == "alpha|beta|gamma"
+    valid = validate_input(
+        RawTargetRow("row-1", dict(projected), "protein"), provenance=PROVENANCE
+    )
+    assert valid.input_validation_status == "valid"
+    assert valid.gene_names == ("alpha|beta", "gamma")
+
+    projected["gene_name"] = "alpha|beta|gamma|other"
+    invalid = validate_input(
+        RawTargetRow("row-2", dict(projected), "protein"), provenance=PROVENANCE
+    )
+    assert invalid.input_validation_status == "invalid_input"
+    assert "gene_name is inconsistent with identity_channels" in invalid.input_errors
+
+
 def test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters() -> None:
     projected = project_target_fields(
         {
