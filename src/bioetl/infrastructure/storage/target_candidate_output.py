@@ -1,5 +1,7 @@
 """Contain candidate evidence outputs away from preserved resources."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from deltalake import DeltaTable
