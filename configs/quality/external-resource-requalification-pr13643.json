@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "d9964e4299c6387cd092e5dd666112d225e7f918",
-  "source_ref": "0072c31100b334b8d13d74ec2f56696594d19599",
+  "catalog_ref": "a23a13bb3a82a01dc98cb9ea58db88c05e57c66d",
+  "source_ref": "11247b361ac5ac35eb3b0858085d719137331e5c",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-009 #13522/#13643: load ExactScope overlay pin with require_acceptance gate; refuse extended_reference under production enrich receipts. No new external acquisition sites.",
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-009 #13522/#13643: forward extended_reference through V33 projection selectors; no family/type selection and no file or network I/O.",
