@@ -70,6 +70,8 @@ def test_extended_paths_select_executable_owners(path: str, expected: str) -> No
         "src/bioetl/domain/contracts/gold/composite_bioassay.py",
         "src/bioetl/domain/contracts/gold/composite_target_v120.py",
         "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
+        "src/bioetl/domain/contracts/gold/chembl_target_classification.py",
+        "src/bioetl/domain/config/target_classification.py",
     ],
 )
 def test_extended_gold_paths_select_contract_checks(path: str) -> None:
