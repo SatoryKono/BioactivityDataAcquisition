@@ -21,12 +21,12 @@ from ._manifest import (
     require_sha256,
     text,
 )
-from .exact_scope_reference import parse_exact_scope_reference
 from ._snapshot_draft_review import parse_draft_observations as parse_draft_observations
 from ._snapshot_extended_review import (
     parse_extended_reviewed_inputs as parse_extended_reviewed_inputs,
 )
 from ._snapshot_payloads import parse_target_species_payloads
+from .exact_scope_reference import parse_exact_scope_reference
 
 _SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
 

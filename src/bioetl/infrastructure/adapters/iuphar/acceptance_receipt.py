@@ -28,7 +28,6 @@ from .snapshot_models import (
 )
 from .snapshot_reviewed_inputs import optional_exact_scope_overlay
 
-
 _ADAPTER_VERSIONS = (
     NORMALIZATION_VERSION,
     LOCAL_CATALOG_VERSION,
