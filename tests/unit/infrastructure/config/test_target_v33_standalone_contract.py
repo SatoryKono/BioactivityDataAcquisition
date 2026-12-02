@@ -19,6 +19,7 @@ from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
 )
+from bioetl.domain.constants import META_FIELDS
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV32,
     ChEMBLTargetGoldSchemaV33,
@@ -213,3 +214,24 @@ def test_v33_hash_scope_and_legacy_contracts() -> None:
     assert target_v33_schema_hash() != target_v32_schema_hash()
     assert set(SCALARS).isdisjoint(TargetSchemaV32.to_schema().columns)
     assert set(SCALARS).isdisjoint(target_v32_normalization_profile().field_rules)
+
+
+@pytest.mark.parametrize("meta_field", sorted(META_FIELDS))
+def test_v33_content_hash_excludes_each_canonical_meta_field(meta_field: str) -> None:
+    processor = RecordNormalizationProcessor(
+        provider="chembl",
+        entity_type="target",
+        profile=target_v33_normalization_profile(),
+    )
+    row = {
+        "target_id": "CHEMBL1",
+        "iuphar_family_name": "Family",
+        "iuphar_family_id": "0320",
+        "iuphar_type_name": "Type",
+        "iuphar_type_index": "1-02",
+        "iuphar_family_ids": "[]",
+    }
+    digest = processor.compute_content_hash(row)
+    assert processor.compute_content_hash({**row, meta_field: "first"}) == digest
+    assert processor.compute_content_hash({**row, meta_field: "second"}) == digest
+    assert processor.compute_content_hash({**row, "iuphar_family_ids": None}) != digest
