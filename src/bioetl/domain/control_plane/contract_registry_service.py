@@ -7,12 +7,14 @@ import json
 
 from bioetl.domain.serialization import serialize_to_json_canonical
 from bioetl.domain.types import JsonDict
+from bioetl.domain.types.contract_identity import LifecycleStatus
 
 from .contract_registry_helpers import (
     build_existing_version_issue,
     build_version_regression_message,
     entry_payload,
     parse_entry_payload,
+    parse_inactive_versions,
 )
 from .contract_registry_types import (
     ContractRegistryEntry,
@@ -28,6 +30,7 @@ class ContractRegistry:
     def __init__(self, entries: dict[str, ContractRegistryEntry] | None = None) -> None:
         """Initialize the registry with optional pre-parsed entries."""
         self.entries = dict(entries or {})
+        self.inactive_versions: dict[tuple[str, str], ContractRegistryEntry] = {}
         self._registry_hash_v1: str | None = None
         self._registry_hash_v2: str | None = None
         if self.entries:
@@ -37,7 +40,10 @@ class ContractRegistry:
     def from_dict(cls, data: JsonDict) -> ContractRegistry:
         """Build a registry from a parsed mapping payload."""
         entries = cls._parse_entries(data)
-        return cls(entries=entries)
+        registry = cls(entries=entries)
+        for entry in parse_inactive_versions(data.get("inactive_versions", {})):
+            registry.add_inactive_version(entry)
+        return registry
 
     @staticmethod
     def _parse_entries(data: JsonDict) -> dict[str, ContractRegistryEntry]:
@@ -134,6 +140,13 @@ class ContractRegistry:
             return RegistryValidationResult(valid=False, issues=issues)
 
         existing = self.entries.get(entry.identity.contract_ref)
+        if (
+            entry.identity.contract_ref,
+            entry.identity.contract_version,
+        ) in self.inactive_versions:
+            raise RegistryValidationError(
+                "Contract version already exists as an inactive descriptor"
+            )
         issues.extend(self._validate_against_existing(existing, entry))
         self.entries[entry.identity.contract_ref] = entry
         self._calculate_registry_hash()
@@ -143,10 +156,35 @@ class ContractRegistry:
         """Get registry entry by contract reference."""
         return self.entries.get(contract_ref)
 
+    def add_inactive_version(self, entry: ContractRegistryEntry) -> None:
+        """Add a validated non-default descriptor without changing active entries."""
+        ref = entry.identity.contract_ref
+        version = entry.identity.contract_version
+        if entry.status == LifecycleStatus.ACTIVE:
+            raise ValueError("Inactive version descriptor cannot be active")
+        issues = entry.validate()
+        if any(issue.severity.value == "blocking" for issue in issues):
+            raise ValueError(f"Invalid inactive version descriptor for {ref}: {issues}")
+        if self.get_entry_by_version(ref, version) is not None:
+            raise ValueError(f"Duplicate contract version: {ref} {version}")
+        self.inactive_versions[(ref, version)] = entry
+
+    def get_entry_by_version(
+        self, contract_ref: str, version: str
+    ) -> ContractRegistryEntry | None:
+        """Look up an exact version, including the default entry."""
+        current = self.entries.get(contract_ref)
+        if current is not None and current.identity.contract_version == version:
+            return current
+        return self.inactive_versions.get((contract_ref, version))
+
     def validate_all(self) -> RegistryValidationResult:
         """Validate all registered entries."""
         all_issues: list[RegistryValidationIssue] = []
-        for contract_ref, entry in self.entries.items():
+        for contract_ref, entry in [
+            *self.entries.items(),
+            *((ref, entry) for (ref, _), entry in self.inactive_versions.items()),
+        ]:
             entry_issues = entry.validate()
             for issue in entry_issues:
                 if issue.contract_ref is not None:
@@ -164,10 +202,16 @@ class ContractRegistry:
 
     def to_dict(self) -> JsonDict:
         """Convert registry to dictionary for serialization."""
-        return {
+        result: JsonDict = {
             "version": "1.0",
             "entries": {
                 contract_ref: entry_payload(entry)
                 for contract_ref, entry in self.entries.items()
             },
         }
+        if self.inactive_versions:
+            versions: dict[str, dict[str, JsonDict]] = {}
+            for (ref, version), entry in sorted(self.inactive_versions.items()):
+                versions.setdefault(ref, {})[version] = entry_payload(entry)
+            result["inactive_versions"] = versions
+        return result
