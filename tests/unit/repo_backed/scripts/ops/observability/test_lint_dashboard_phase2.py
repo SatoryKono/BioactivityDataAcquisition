@@ -648,6 +648,58 @@ def test_seed_dc6_rejects_pipeline_change_on_existing_identity(tmp_path: Path) -
         )
 
 
+def test_seed_dc6_rejects_manifest_id_change_before_report_write(
+    tmp_path: Path,
+) -> None:
+    """Rejected reseed with a new --manifest-id must not rewrite the report."""
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import (
+        DEFAULT_MANIFEST_ID,
+        DEFAULT_PIPELINE,
+        DEFAULT_RUN_ID,
+        main,
+    )
+
+    report_root = tmp_path / "reports"
+    data_root = tmp_path / "data"
+    assert (
+        main(
+            [
+                "--root",
+                str(report_root),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+            ]
+        )
+        == 0
+    )
+    report_path = (
+        report_root
+        / "pipeline"
+        / DEFAULT_PIPELINE
+        / DEFAULT_RUN_ID
+        / "pipeline-run-report.json"
+    )
+    before = report_path.read_text(encoding="utf-8")
+    with pytest.raises(SystemExit, match="run_id already mapped"):
+        main(
+            [
+                "--root",
+                str(report_root),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+                "--manifest-id",
+                "seed-phase0-dc6-chembl-assay-alt",
+            ]
+        )
+    after = report_path.read_text(encoding="utf-8")
+    assert after == before
+    assert json.loads(after)["identity"]["manifest_id"] == DEFAULT_MANIFEST_ID
+
+
 def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> None:
     """F-03: QUERY ERROR maps to SOURCE ERROR; timeout/queue stay distinct."""
     root = Path("grafana/dashboards")

@@ -243,6 +243,34 @@ def _build_ledger_entry(*, run_id: str, manifest_id: str) -> RunLedgerEntry:
     )
 
 
+def _open_manifest_store(*, data_root: Path) -> FileRunManifestStore:
+    control = data_root / "output" / "control"
+    return FileRunManifestStore(
+        base_path=control / "run_manifest",
+        replay_object_verifier=ReplayObjectVerifier(
+            config_root=control / "effective_config",
+            lock_root=control / "dependency_locks",
+            bronze_root=data_root / "output" / "bronze",
+        ),
+    )
+
+
+def assert_control_plane_identity_safe(
+    *,
+    data_root: Path,
+    pipeline: str,
+    run_id: str,
+    manifest_id: str,
+) -> None:
+    """Fail closed before any report/control-plane publish on identity drift."""
+    _assert_manifest_identity_safe(
+        _open_manifest_store(data_root=data_root),
+        run_id=run_id,
+        manifest_id=manifest_id,
+        pipeline=pipeline,
+    )
+
+
 def seed_control_plane_evidence(
     *,
     data_root: Path,
@@ -254,14 +282,7 @@ def seed_control_plane_evidence(
 ) -> tuple[Path, Path]:
     """Persist DC-6 RunManifest + finished ledger snapshot under ``data_root``."""
     control = data_root / "output" / "control"
-    manifest_store = FileRunManifestStore(
-        base_path=control / "run_manifest",
-        replay_object_verifier=ReplayObjectVerifier(
-            config_root=control / "effective_config",
-            lock_root=control / "dependency_locks",
-            bronze_root=data_root / "output" / "bronze",
-        ),
-    )
+    manifest_store = _open_manifest_store(data_root=data_root)
     _assert_manifest_identity_safe(
         manifest_store,
         run_id=run_id,
@@ -326,6 +347,26 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"missing golden fixture: {GOLDEN}")
 
     manifest_id = resolve_manifest_id(run_id=args.run_id, manifest_id=args.manifest_id)
+    if not args.skip_control_plane:
+        # Identity must be validated before report publish so a rejected
+        # reseed cannot leave a mismatched pipeline-run-report (Codex P2).
+        assert_control_plane_identity_safe(
+            data_root=args.data_root,
+            pipeline=args.pipeline,
+            run_id=args.run_id,
+            manifest_id=manifest_id,
+        )
+        manifest_path, ledger_path = seed_control_plane_evidence(
+            data_root=args.data_root,
+            pipeline=args.pipeline,
+            run_id=args.run_id,
+            workflow_id=args.workflow_id,
+            workflow_run_id=args.workflow_run_id,
+            manifest_id=manifest_id,
+        )
+        print(f"wrote {manifest_path}")
+        print(f"wrote {ledger_path}")
+
     payload = _build_payload(
         pipeline=args.pipeline,
         run_id=args.run_id,
@@ -341,18 +382,6 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"wrote {json_path}")
     print(f"wrote {latest}")
-
-    if not args.skip_control_plane:
-        manifest_path, ledger_path = seed_control_plane_evidence(
-            data_root=args.data_root,
-            pipeline=args.pipeline,
-            run_id=args.run_id,
-            workflow_id=args.workflow_id,
-            workflow_run_id=args.workflow_run_id,
-            manifest_id=manifest_id,
-        )
-        print(f"wrote {manifest_path}")
-        print(f"wrote {ledger_path}")
     return 0
 
 
