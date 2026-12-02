@@ -614,17 +614,7 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
-    stable = _has_stable_required_group(query, required, shared)
-    if not stable and len(shared) == 1:
-        non_group = tuple(
-            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-        )
-        anchor = _extended_strong_decision(query, catalog, non_group, methods)
-        stable = (
-            anchor is not None
-            and anchor.match_status == "matched"
-            and anchor.matched_target_id in shared
-        )
+    stable = _has_stable_evidence(query, required, shared, catalog, candidates, methods)
     text_error = _check_required_group_text(
         query, catalog, candidates, methods, shared, stable
     )
@@ -651,6 +641,51 @@ def _decide_required_groups(
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
+
+
+def _has_stable_evidence(
+    query: MatchQuery,
+    required: list[IdentityChannel],
+    shared: set[str],
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+) -> bool:
+    if _has_stable_required_group(query, required, shared):
+        return True
+    required_origins = {c.origin_group for c in required}
+    optional_stable = [
+        c
+        for c in query.identity_channels
+        if c.multiplicity_role == "alternative"
+        and c.status == "present"
+        and c.origin_group not in required_origins
+        and c.channel in {"ensembl_gene", "entrez_gene"}
+    ]
+    if any(
+        len(ids) == 1 and ids <= shared
+        for c in optional_stable
+        for ids in (
+            {
+                target
+                for method, value, result in query.reference_results
+                if method == _GROUP_METHODS[c.channel] and value in c.values
+                for target in result.candidates
+            },
+        )
+    ):
+        return True
+    if len(shared) != 1:
+        return False
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    anchor = _extended_strong_decision(query, catalog, non_group, methods)
+    return (
+        anchor is not None
+        and anchor.match_status == "matched"
+        and anchor.matched_target_id in shared
+    )
 
 
 def _has_stable_required_group(
@@ -724,7 +759,9 @@ def _constrain_optional_groups(
         if origin in groups:
             continue
         if stable and all(
-            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
         ):
             continue
         if shared and group:
@@ -898,7 +935,9 @@ def _check_optional_groups(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     for origin, group in groups.items():
         if stable and all(
-            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
         ):
             continue
         if group and target not in group:
