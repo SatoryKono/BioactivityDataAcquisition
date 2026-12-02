@@ -20,12 +20,12 @@ from iuphar_target_class.bioetl_input import project_target_fields as _raw_field
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
-from iuphar_target_class.pipeline import BatchResult, classify_batch
-from iuphar_target_class.reference_annotations import ExactScopeReference
+from iuphar_target_class.pipeline import classify_batch
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from .detail_projection import FIELD_MAP as _FIELD_MAP
 from .detail_projection import detail_projection
+from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .snapshot_loader import LoadedIupharProfile
 from .snapshot_models import validate_adapter_compatibility
@@ -123,43 +123,6 @@ def _adapt_inputs(
     return eligible, results
 
 
-def _project_rows(
-    classified: BatchResult,
-    profile_sha256: str,
-    *,
-    include_detail: bool,
-    include_extended: bool = False,
-    extended_reference: ExactScopeReference | None = None,
-) -> dict[str, TargetClassificationResult]:
-    results: dict[str, TargetClassificationResult] = {}
-    for row in classified.rows:
-        invalid = row.result.input_validation_status == "invalid_input"
-        one = BatchResult(
-            rows=(row,),
-            diagnostics=tuple(
-                (key, value)
-                for key, value in classified.diagnostics
-                if key == row.result.input_row_id
-            ),
-            components=(),
-            metrics={
-                "rows": 1,
-                "invalid_rows": int(invalid),
-                "classified_rows": int(bool(row.result.effective_class)),
-                "class_null": int(row.result.effective_class is None),
-            },
-            status="rejected" if invalid else "processed",
-        )
-        results[row.result.input_row_id] = _row_result(
-            one,
-            profile_sha256,
-            include_detail=include_detail,
-            include_extended=include_extended,
-            extended_reference=extended_reference,
-        )
-    return results
-
-
 class IupharTargetClassificationAdapter:
     """Classify without HTTP or file writes after verified profile loading."""
 
@@ -238,6 +201,7 @@ class IupharTargetClassificationAdapter:
                 include_detail=self._include_detail,
                 include_extended=self._include_extended,
                 extended_reference=self._extended_reference,
+                project_row=_row_result,
             )
         )
         for result in results.values():

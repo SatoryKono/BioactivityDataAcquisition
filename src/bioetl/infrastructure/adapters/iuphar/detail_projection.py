@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifact,
     TargetClassificationResult,
@@ -137,3 +139,42 @@ def row_result(
             dict.fromkeys(diagnostic.code for diagnostic in output.result.diagnostics)
         ),
     )
+
+
+def project_rows(
+    classified: BatchResult,
+    profile_sha256: str,
+    *,
+    include_detail: bool,
+    include_extended: bool = False,
+    extended_reference: ExactScopeReference | None = None,
+    project_row: Callable[..., TargetClassificationResult] = row_result,
+) -> dict[str, TargetClassificationResult]:
+    """Project each batch row with its own diagnostics and metrics."""
+    results: dict[str, TargetClassificationResult] = {}
+    for row in classified.rows:
+        invalid = row.result.input_validation_status == "invalid_input"
+        one = BatchResult(
+            rows=(row,),
+            diagnostics=tuple(
+                (key, value)
+                for key, value in classified.diagnostics
+                if key == row.result.input_row_id
+            ),
+            components=(),
+            metrics={
+                "rows": 1,
+                "invalid_rows": int(invalid),
+                "classified_rows": int(bool(row.result.effective_class)),
+                "class_null": int(row.result.effective_class is None),
+            },
+            status="rejected" if invalid else "processed",
+        )
+        results[row.result.input_row_id] = project_row(
+            one,
+            profile_sha256,
+            include_detail=include_detail,
+            include_extended=include_extended,
+            extended_reference=extended_reference,
+        )
+    return results
