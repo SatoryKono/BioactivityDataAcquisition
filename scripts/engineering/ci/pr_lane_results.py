@@ -59,6 +59,9 @@ DASHBOARD_VARIABLE_DEPENDENCIES_TEST = (
 GRAFANA_DASHBOARD_PROVISIONING_TEST = (
     "tests/integration/test_grafana_dashboard_provisioning.py"
 )
+GRAFANA_DATASOURCE_PROVISIONING_TEST = (
+    "tests/integration/test_grafana_datasource_provisioning.py"
+)
 CONFTEST_FILENAME = "conftest.py"
 GENERATED_ARTIFACT_TESTS = Path("configs/quality/generated_artifact_tests.json")
 GENERATED_ARTIFACT_ROUTING = Path("configs/quality/generated_artifact_routing.yaml")
@@ -2483,16 +2486,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docker-compose.monitoring.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
-        "tests/integration/test_grafana_datasource_provisioning.py",
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
         DASHBOARD_OPERATOR_READABILITY_TEST,
     ),
     "docker-compose.monitoring.render-hairpin.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
-        "tests/integration/test_grafana_datasource_provisioning.py",
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
     ),
-    "grafana/scripts/bootstrap-datasources.sh": (
-        "tests/integration/test_grafana_datasource_provisioning.py",
-    ),
+    "grafana/scripts/bootstrap-datasources.sh": (GRAFANA_DATASOURCE_PROVISIONING_TEST,),
     "docs/00-project/ai/skills/README.md": (AI_RUNTIME_GOVERNANCE_LINKS_TEST,),
     "docs/00-project/ai/skills/COMBINED-CATALOG.md": (
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
