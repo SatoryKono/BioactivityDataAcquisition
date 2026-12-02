@@ -27,7 +27,9 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 )
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
-    CompositeTargetGoldSchemaV12,
+)
+from bioetl.domain.contracts.gold.composite_target_v120 import (
+    CompositeTargetGoldSchemaV120,
 )
 from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
@@ -373,13 +375,13 @@ def _expected_artifacts() -> dict[Path, str]:
     )
 
     composite_v12 = _build_contract(
-        CompositeTargetGoldSchemaV12, "composite_target", "1.2.0"
+        CompositeTargetGoldSchemaV120, "composite_target", "1.2.0"
     )
     composite_v12["properties"]["target_class_profile_sha256"]["pattern"] = (
         _TARGET_PROFILE_SHA256_PATTERN
     )
     composite_v12["x-bioetl-schema-sha256"] = hashlib.sha256(
-        canonical_json_dumps(CompositeTargetGoldSchemaV12.to_json_schema()).encode(
+        canonical_json_dumps(CompositeTargetGoldSchemaV120.to_json_schema()).encode(
             "utf-8"
         )
     ).hexdigest()

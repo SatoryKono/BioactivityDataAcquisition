@@ -294,6 +294,18 @@ def test_fresh_classification_excludes_all_prior_derived_versions() -> None:
         classification_fields("9.9.9")
 
 
+def test_restored_v33_rows_accept_all_classification_fields():
+    fields = validation.classification_fields("3.3.0")
+    assert len(fields) == 24
+    restored = {"target_id": "CHEMBL1", "content_hash": "original"}
+    current = {**restored, **dict.fromkeys(fields), "content_hash": "candidate"}
+    validation._assert_restored_values("CHEMBL1", restored, current, contract="3.3.0")
+    with pytest.raises(ValueError, match="gained unexpected fields"):
+        validation._assert_restored_values(
+            "CHEMBL1", restored, current, contract="3.2.0"
+        )
+
+
 def test_source_drift_refuses_before_any_candidate_write(source_bundle):
     request = source_bundle
     (request.paths.silver / "unexpected-writer.txt").write_text("new bytes")
