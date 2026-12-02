@@ -843,6 +843,49 @@ def test_classified_hash_survives_physical_replay_and_tracks_business_values(
     assert stage.refresh_content_hash(legacy)["content_hash"][0] == "legacy-hash"
 
 
+@pytest.mark.asyncio
+async def test_captured_seed_digest_is_preserved_through_delta_and_gold_projection(
+    tmp_path: Path,
+) -> None:
+    from deltalake import write_deltalake
+
+    from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+    from bioetl.infrastructure.storage.composite_replay_inputs import (
+        CompositeInputCapture,
+        CompositeReplayInputReader,
+    )
+
+    table_name = "silver/chembl/target"
+    digests = []
+    for source_hash in ("a" * 64, "b" * 64):
+        seed = _joined_frame().with_columns(pl.lit(source_hash).alias("content_hash"))
+        live = AsyncMock()
+        live.read_table.return_value = seed.to_arrow()
+        root = tmp_path / source_hash[0]
+        capture = CompositeInputCapture(root / "captured", live)
+        await capture.read_table(table_name)
+        envelope = capture.seal(required_tables=frozenset({table_name}))
+        replay = CompositeReplayInputReader(root / "captured", envelope_sha256=envelope)
+        replayed_seed = pl.from_arrow(await replay.read_table(table_name))
+        stage, _, _ = _stage(table_contract="3.3.0")
+        classified = stage.apply(replayed_seed, run_id="run-v33", started_at=_STARTED)
+        classified = stage.refresh_content_hash(stage.seal_decision(classified))
+        write_deltalake(root / "classified", classified.to_arrow())
+        restored = pl.from_arrow(DeltaTable(root / "classified").to_pyarrow_table())
+        digest = restored["content_hash"][0]
+        assert stage.refresh_content_hash(restored)["content_hash"][0] == digest
+        replay_stage, _, _ = _stage(table_contract="3.3.0")
+        rerun = replay_stage.apply(replayed_seed, run_id="run-v33", started_at=_STARTED)
+        rerun = replay_stage.refresh_content_hash(replay_stage.seal_decision(rerun))
+        assert rerun["content_hash"][0] == digest
+        for schema in (CompositeTargetGoldSchema, CompositeTargetGoldSchemaV120):
+            projected = project_gold_classification_frame(restored, schema)
+            assert projected["content_hash"][0] == digest
+            assert "_target_classification_source_hash" not in projected.columns
+        digests.append(digest)
+    assert digests[0] != digests[1]
+
+
 def test_scoped_gene_input_is_versioned_for_legacy_replay() -> None:
     frame = _joined_frame().with_columns(
         pl.lit("GENE1").alias("uniprot.protein.gene_primary"),
