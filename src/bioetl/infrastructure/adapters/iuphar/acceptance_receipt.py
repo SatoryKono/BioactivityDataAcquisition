@@ -17,7 +17,6 @@ from iuphar_target_class.policy import (
 )
 
 from ._manifest import checked_document, header, referenced_path, require_sha256, text
-from .exact_scope_reference import load_exact_scope_reference
 from .snapshot_loader import load_snapshot_manifest
 from .snapshot_models import (
     CLASSIFICATION_SCHEMA_VERSION,
@@ -27,6 +26,8 @@ from .snapshot_models import (
     LoadedIupharSnapshot,
     acceptance_contract,
 )
+from .snapshot_reviewed_inputs import optional_exact_scope_overlay
+
 
 _ADAPTER_VERSIONS = (
     NORMALIZATION_VERSION,
@@ -226,25 +227,16 @@ def load_profile(
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
-    extended_reference = None
-    if document.get("extended_reference") is not None:
-        # Overlay may accompany qualification/shadow loads only. Production
-        # enrich still lacks an acceptance receipt bound to the dictionary, so
-        # a prior snapshot receipt must not admit arbitrary new family/type facts.
-        if require_acceptance:
-            raise ValueError(
-                "exact-scope overlay has no production acceptance contract"
-            )
-        extended_reference = load_exact_scope_reference(
-            path.parent,
-            document.get("extended_reference"),
-            snapshot_id=snapshot.snapshot.snapshot_id,
-        )
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
         path.as_uri(),
         acceptance_hash,
         *versions,
-        extended_reference=extended_reference,
+        extended_reference=optional_exact_scope_overlay(
+            document,
+            root=path.parent,
+            snapshot_id=snapshot.snapshot.snapshot_id,
+            require_acceptance=require_acceptance,
+        ),
     )

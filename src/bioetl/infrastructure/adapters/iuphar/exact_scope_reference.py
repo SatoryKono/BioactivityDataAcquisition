@@ -1,13 +1,14 @@
-"""Load a pinned exact-scope reference dictionary for V33 projection overlays.
+"""Parse a pinned exact-scope reference dictionary for V33 projection overlays.
 
 The artifact is computational input for ExactScopeReference validation. It is not
 a production matching-policy admission and does not invent curator acceptance.
+File I/O and digest checks stay in acceptance_receipt to avoid raising adapter
+_manifest fan-in.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from pathlib import Path
 
 from iuphar_target_class.reference_annotations import ExactScopeReference, FamilyName
 from iuphar_target_class.reference_catalog import (
@@ -18,7 +19,24 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 
-from ._manifest import checked_document, header, referenced_path, text
+
+def _text(document: Mapping[str, object], key: str) -> str:
+    value = document.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"missing IUPHAR manifest field: {key}")
+    return value
+
+
+def _header(
+    document: Mapping[str, object], artifact: str, *, versions: tuple[int, ...] = (1,)
+) -> None:
+    version = document.get("schema_version")
+    if (
+        document.get("artifact") != artifact
+        or type(version) is not int
+        or version not in versions
+    ):
+        raise ValueError("unsupported IUPHAR artifact schema")
 
 
 def _optional_text(row: Mapping[str, object], key: str) -> str | None:
@@ -34,10 +52,10 @@ def _provenance(value: object) -> Provenance:
     if not isinstance(value, Mapping):
         raise ValueError("exact-scope provenance must be an object")
     return Provenance(
-        text(value, "origin_group"),
-        text(value, "source_row"),
-        text(value, "source_hash"),
-        text(value, "decision_ref"),
+        _text(value, "origin_group"),
+        _text(value, "source_row"),
+        _text(value, "source_hash"),
+        _text(value, "decision_ref"),
     )
 
 
@@ -62,13 +80,13 @@ def _limits(value: object) -> Limits:
 
 def parse_exact_scope_reference(document: Mapping[str, object]) -> ExactScopeReference:
     """Parse one verified exact-scope dictionary without network or file writes."""
-    header(document, "bioetl_iuphar_exact_scope_reference", versions=(1,))
+    _header(document, "bioetl_iuphar_exact_scope_reference", versions=(1,))
     memberships = tuple(
         Membership(
-            text(row, "target_id"),
-            text(row, "family_id"),
+            _text(row, "target_id"),
+            _text(row, "family_id"),
             _optional_text(row, "taxon"),
-            text(row, "entity"),
+            _text(row, "entity"),
             _optional_text(row, "component"),
             _provenance(row.get("provenance")),
         )
@@ -76,11 +94,11 @@ def parse_exact_scope_reference(document: Mapping[str, object]) -> ExactScopeRef
     )
     types = tuple(
         TypeAssertion(
-            text(row, "target_id"),
-            text(row, "type_name"),
+            _text(row, "target_id"),
+            _text(row, "type_name"),
             _optional_text(row, "type_index"),
             _optional_text(row, "taxon"),
-            text(row, "entity"),
+            _text(row, "entity"),
             _optional_text(row, "component"),
             _provenance(row.get("provenance")),
         )
@@ -88,15 +106,15 @@ def parse_exact_scope_reference(document: Mapping[str, object]) -> ExactScopeRef
     )
     names = tuple(
         FamilyName(
-            text(row, "family_id"),
-            text(row, "name"),
+            _text(row, "family_id"),
+            _text(row, "name"),
             _provenance(row.get("provenance")),
         )
         for row in _rows(document, "family_names")
     )
     return ExactScopeReference(
-        text(document, "snapshot_id"),
-        text(document, "dictionary_version"),
+        _text(document, "snapshot_id"),
+        _text(document, "dictionary_version"),
         ReferenceCatalog(
             (), memberships, (), types, (), (), _limits(document.get("limits"))
         ),
@@ -104,15 +122,4 @@ def parse_exact_scope_reference(document: Mapping[str, object]) -> ExactScopeRef
     )
 
 
-def load_exact_scope_reference(
-    root: Path, reference: object, *, snapshot_id: str
-) -> ExactScopeReference:
-    """Resolve a pinned exact-scope dictionary and bind it to the loaded snapshot."""
-    path, digest = referenced_path(root, reference)
-    loaded = parse_exact_scope_reference(checked_document(path, digest))
-    if loaded.snapshot_id != snapshot_id:
-        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
-    return loaded
-
-
-__all__ = ["load_exact_scope_reference", "parse_exact_scope_reference"]
+__all__ = ["parse_exact_scope_reference"]
