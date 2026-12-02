@@ -14,7 +14,7 @@ from bioetl.domain.config.target_classification import (
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
 )
-from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV12
+from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
@@ -37,7 +37,7 @@ from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 
-SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV12)
+SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV120)
 STANDALONE = target_classification_fields_for_version("3.3.0")
 COMPOSITE = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_V33_FIELDS)
 
@@ -182,11 +182,11 @@ def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
 
 
 def test_composite_rejects_standalone_detail_fields() -> None:
-    frame = _frame(CompositeTargetGoldSchemaV12)
+    frame = _frame(CompositeTargetGoldSchemaV120)
     for name in TARGET_CLASSIFICATION_DETAIL_FIELDS:
         frame[name] = None
     with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
-        CompositeTargetGoldSchemaV12.validate(frame)
+        CompositeTargetGoldSchemaV120.validate(frame)
 
 
 @pytest.mark.parametrize(
