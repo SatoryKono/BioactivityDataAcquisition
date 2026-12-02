@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "a1d7fe1c90f0378fc98bd0702cdd46ca0422a407",
-  "source_ref": "a1d7fe1c90f0378fc98bd0702cdd46ca0422a407",
+  "catalog_ref": "2d1f292199b00a912eea64b82d14b90dda84e35e",
+  "source_ref": "df259d5b2c49ab2c50c99506dcb062ae9baf2ff6",
   "source_reviews": {
     "src/bioetl/application/services/target_runtime/classification.py": "EX-010 #13644 after main sync: durable incomplete/repair lifecycle with OSError/ValueError/RuntimeError catches; no new external acquisition.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "EX-010 #13644: compact target classification session/preflight under composition LOC limit; composition-owned pins only.",
@@ -30,7 +30,10 @@
   "reference_moves": [
     {
       "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
         "line": 31,
@@ -45,7 +48,10 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
         "line": 63,
@@ -60,7 +66,10 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
         "line": 87,
@@ -99,6 +108,13 @@
       "call": "temporary.write_bytes",
       "expression": "temporary.write_bytes(payload)",
       "reason": "Atomic temp write then replace for run-owned status marker; temporary pathlib handle closes before return, not a retained connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
+      "scope": "checked_bytes",
+      "call": "path.read_bytes",
+      "expression": "path.read_bytes()",
+      "reason": "Synchronous pathlib read_bytes for digest verification of already-published run-owned row artifacts; temporary file stream owned inside helper, not a persistent store connection."
     }
   ]
 }
