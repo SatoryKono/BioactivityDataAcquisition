@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "62710451bd50438da878e713f0013f43b562962d",
-  "source_ref": "6f9b1d354504d0d5b5e9bcce12c952eb5d614902",
+  "source_ref": "c3f012fc1de152bbe1538839700b7e914b44ab08",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/target_candidate_output.py": "Moves candidate output safety checks and existing Delta and config input facts from target_candidates without adding an independent acquisition.",
     "src/bioetl/infrastructure/storage/target_candidates.py": "Extends V33 candidate schema and row checks and moves input facts to target_candidate_output; existing candidate Delta I/O is unchanged.",
