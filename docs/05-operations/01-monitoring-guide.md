@@ -320,9 +320,11 @@ QA image, rule fixtures, and monitoring-profile pins in one reviewed change.
        container↔container TCP на monitoring bridge.
      - Callback path `grafana:3000` из renderer с тем же симптомом.
      - На таких хостах примените optional overlay
-       `docker-compose.monitoring.render-hairpin.yml` (публикует Grafana/
-       renderer на `0.0.0.0` и ставит `host.docker.internal` URLs; default
-       compose остаётся loopback-only / service DNS):
+       `docker-compose.monitoring.render-hairpin.yml` (через `ports: !override`
+       публикует Grafana/renderer на `0.0.0.0` вместо loopback и ставит
+       `host.docker.internal` URLs; default compose остаётся loopback-only /
+       service DNS). Без `!override` Compose сохранит оба bind на :3000 и
+       recreate Grafana упадёт с конфликтом порта:
        ```bash
        docker compose -p bioetl-monitoring \
          -f docker-compose.monitoring.yml \
