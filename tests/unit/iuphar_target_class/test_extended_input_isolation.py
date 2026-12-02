@@ -38,6 +38,24 @@ PROVENANCE = RunProvenance(
 )
 
 
+def _reference_snapshot(
+    catalog: tuple[CatalogTarget, ...], reference: ReferenceCatalog
+) -> IndexedSnapshot:
+    return replace(
+        IndexedSnapshot.build(
+            snapshot_id="fixture",
+            mapping_version="fixture",
+            complete=True,
+            catalog=catalog,
+            annotations={},
+            family_nodes=(),
+            type_to_class={},
+            family_to_class={},
+        ),
+        reference_catalog=reference,
+    )
+
+
 def _snapshot() -> IndexedSnapshot:
     scope = Scope("gene", "gene_name", "9606", "target")
     source = Provenance("fixture", "row", "hash", "accepted")
@@ -243,19 +261,7 @@ def test_required_gene_with_independent_hgnc_and_primary_anchor(
         ),
         CatalogTarget("2", (), None, None, "9606", (), (), hgnc_names=("OTHER",)),
     )
-    snapshot = replace(
-        IndexedSnapshot.build(
-            snapshot_id="fixture",
-            mapping_version="fixture",
-            complete=True,
-            catalog=catalog,
-            annotations={},
-            family_nodes=(),
-            type_to_class={},
-            family_to_class={},
-        ),
-        reference_catalog=reference,
-    )
+    snapshot = _reference_snapshot(catalog, reference)
     channels = tuple(
         replace(
             declared_channel_projection(
@@ -517,19 +523,7 @@ def test_required_group_is_refined_by_independent_alternative(
         )
         for i in ("1", "2", "3")
     )
-    snapshot = replace(
-        IndexedSnapshot.build(
-            snapshot_id="fixture",
-            mapping_version="fixture",
-            complete=True,
-            catalog=catalog,
-            annotations={},
-            family_nodes=(),
-            type_to_class={},
-            family_to_class={},
-        ),
-        reference_catalog=reference,
-    )
+    snapshot = _reference_snapshot(catalog, reference)
     channels = tuple(
         replace(
             declared_channel_projection(

@@ -616,17 +616,7 @@ def _decide_required_groups(
         )
     if len(shared) > 1:
         _narrow_to_stable_alternatives(query, set(groups), shared)
-    stable = _has_stable_identity_group(query, shared)
-    if not stable and len(shared) == 1:
-        non_group = tuple(
-            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-        )
-        anchor = _extended_strong_decision(query, catalog, non_group, methods)
-        stable = (
-            anchor is not None
-            and anchor.match_status == "matched"
-            and anchor.matched_target_id in shared
-        )
+    stable = _has_stable_group_or_anchor(query, catalog, candidates, methods, shared)
     optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
     if optional_result is not None:
         return optional_result
@@ -653,6 +643,28 @@ def _decide_required_groups(
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
+
+
+def _has_stable_group_or_anchor(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+) -> bool:
+    if _has_stable_identity_group(query, shared):
+        return True
+    if len(shared) != 1:
+        return False
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    anchor = _extended_strong_decision(query, catalog, non_group, methods)
+    return (
+        anchor is not None
+        and anchor.match_status == "matched"
+        and anchor.matched_target_id in shared
+    )
 
 
 def _narrow_to_stable_alternatives(
