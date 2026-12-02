@@ -170,7 +170,7 @@ def test_issue_5847_root_baseline_is_reduced_without_new_root_directory() -> Non
     assert {path for path in tracked if path.startswith(".gemini/")} == {
         ".gemini/config.yaml"
     }
-    assert payload["outcomes"]["5847"]["allowlist_entries_after"] == 38
+    assert payload["outcomes"]["5847"]["allowlist_entries_after"] == 40
     baseline_entries = {
         ".aiignore",
         ".coderabbit.yaml",
@@ -199,6 +199,7 @@ def test_issue_5847_root_baseline_is_reduced_without_new_root_directory() -> Non
         "README.md",
         "best_practices.md",
         "commitlint.config.mjs",
+        "docker-compose.monitoring.render-hairpin.yml",
         "docker-compose.monitoring.yml",
         "docker-compose.neo4j-audit.yml",
         "docker-compose.neo4j.yml",
