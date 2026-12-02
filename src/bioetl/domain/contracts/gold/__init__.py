@@ -50,7 +50,6 @@ from bioetl.domain.contracts.gold.composite import (
     CompositeMoleculeGoldSchema,
     CompositePublicationGoldSchema,
     CompositeTargetGoldSchema,
-    CompositeTargetGoldSchemaV12,
     CompositeTargetGoldSchemaV120,
 )
 from bioetl.domain.contracts.gold.pubchem import PubChemCompoundGoldSchema
@@ -87,7 +86,6 @@ __all__ = [
     "CompositeMoleculeGoldSchema",
     "CompositePublicationGoldSchema",
     "CompositeTargetGoldSchema",
-    "CompositeTargetGoldSchemaV12",
     "CompositeTargetGoldSchemaV120",
     "CrossRefPublicationGoldSchema",
     "OpenAlexPublicationGoldSchema",
