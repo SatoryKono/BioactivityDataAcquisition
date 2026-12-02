@@ -37,6 +37,7 @@ _SEAL_TARGETS_ERROR = "classification attempt seal targets invalid"
 def _seal(
     store: LocalTargetClassificationEvidenceStore, run_id: str, attempt_id: str
 ) -> bytes:
+    """Load a seal and verify its identity, pins, targets and intents."""
     attempt = store._run_root(run_id) / "attempts" / _segment(attempt_id)
     path = attempt / _SEAL_NAME
     if not path.is_file():
@@ -90,6 +91,7 @@ def sealed_targets(
 def commit_attempt(
     store: LocalTargetClassificationEvidenceStore, *, run_id: str, attempt_id: str
 ) -> None:
+    """Record a committed outcome for an owned, verified attempt."""
     with store._lock:
         if (run_id, attempt_id) not in store._owned_attempts:
             raise ValueError(_OWNERSHIP_ERROR)
@@ -104,6 +106,7 @@ def commit_attempt(
 def abandon_attempt(
     store: LocalTargetClassificationEvidenceStore, *, run_id: str, attempt_id: str
 ) -> None:
+    """Record an abandoned outcome for an attempt."""
     with store._lock:
         attempt = store._run_root(run_id) / "attempts" / _segment(attempt_id)
         store._write_same(
@@ -170,6 +173,7 @@ def _committed_intents(
     run_root: Path,
     run_id: str,
 ) -> list[tuple[str, TargetClassificationResult]]:
+    """Collect intents from verified committed attempts, ignoring abandoned ones."""
     intents: list[tuple[str, TargetClassificationResult]] = []
     seen_attempt = False
     committed_attempt = False

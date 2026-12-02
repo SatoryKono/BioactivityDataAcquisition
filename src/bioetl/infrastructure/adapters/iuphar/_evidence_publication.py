@@ -33,6 +33,7 @@ def publish_result(
     run_id: str,
     batch_id: str,
 ) -> TargetClassificationArtifactReference:
+    """Publish validated row artifacts and return their manifest reference."""
     with store._lock:
         run_root = store._run_root(run_id)
         target = row_root(run_root, result, batch_id)
@@ -75,6 +76,7 @@ def _collect_rows(
     *,
     allow_incomplete: bool = False,
 ) -> tuple[set[str], dict[str, str]]:
+    """Collect row identities and verified artifact hashes for a run."""
     rows: dict[str, dict[str, str]] = {}
     artifacts: dict[str, str] = {}
     for path in run_root.glob("batches/*/rows/*"):
@@ -97,6 +99,7 @@ def finalize_run(
     run_id: str,
     expected_row_ids: tuple[str, ...],
 ) -> TargetClassificationArtifactReference:
+    """Validate run coverage and publish the final evidence manifest."""
     with store._lock:
         if len(expected_row_ids) != len(set(expected_row_ids)):
             raise ValueError(_DUPLICATE_ROWS_ERROR)

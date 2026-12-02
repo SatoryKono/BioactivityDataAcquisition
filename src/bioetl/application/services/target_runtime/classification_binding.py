@@ -1,5 +1,7 @@
 """Comparison of persisted target classification bindings."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 
 _BINDING_PROFILE_FIELDS = frozenset(

@@ -69,6 +69,7 @@ def list_attempt_ids(
 def begin_attempt(
     store: LocalTargetClassificationEvidenceStore, *, run_id: str, attempt_id: str
 ) -> None:
+    """Create and claim a durable attempt with the current pins."""
     with store._lock:
         root = store._run_root(run_id)
         if (root / _RUN_MANIFEST_NAME).exists():
@@ -148,6 +149,7 @@ def prepare_result(
 def _intents(
     store: LocalTargetClassificationEvidenceStore, run_id: str, attempt_id: str
 ) -> list[tuple[str, TargetClassificationResult]]:
+    """Load and validate the durable intents for an attempt."""
     root = store._run_root(run_id)
     result = []
     for path in sorted(
@@ -209,6 +211,7 @@ def seal_attempt(
     rows: tuple[tuple[str, str], ...],
     targets: MergedTransactionTargets,
 ) -> str:
+    """Seal the complete intent set and transaction targets; return its hash."""
     with store._lock:
         if not isinstance(targets, MergedTransactionTargets):
             raise ValueError("classification targets are required")
