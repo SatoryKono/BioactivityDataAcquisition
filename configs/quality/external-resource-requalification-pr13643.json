@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "14cd35a341e3d69b2b8e10739f6764123b14d000",
-  "source_ref": "b8b6c1ef03016c14f9a2bff99b8131a80a5e0068",
+  "catalog_ref": "92f2a144128cd52c2a789db1a3c6bf78286d2f13",
+  "source_ref": "0e2987062855ac308d6e450410bba004bb29b9be",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-009 #13522/#13643: ruff format whitespace only around ExactScope overlay helpers. No acquisition changes."
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Merged from #13636/#13515: migration helper selects the 24-field V33 set via target_classification_fields_for_version when physical contract is 3.3.0. No new external acquisition; production policy remains inactive."
   },
   "expression_updates": {},
   "segment_updates": {},
