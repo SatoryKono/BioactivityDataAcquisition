@@ -47,7 +47,9 @@ class TargetMigrationPaths:
         )
         if any(path is not None for path in composite):
             if any(path is None for path in composite):
-                raise ValueError("composite migration requires all four composite paths")
+                raise ValueError(
+                    "composite migration requires all four composite paths"
+                )
             raise ValueError(
                 "four-table promotion is disabled: composite Delta version, history, "
                 "binding and maintenance authority validation are not integrated"

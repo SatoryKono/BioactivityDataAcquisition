@@ -453,13 +453,7 @@ def _validate_candidate_layer(
     old = _read_delta(paths[name])
     new = _read_delta(paths["candidate_" + name])
     if source_profile is not None:
-        if (
-            contract != "3.3.0"
-            or source_profile not in {"V31", "V32"}
-            or additions
-            or refresh_v31
-        ):
-            raise ValueError("invalid V33 source validation policy")
+        _require_v33_layer_policy(contract, source_profile, additions, refresh_v31)
         result: dict[str, object] = _validate_v33_source_rows(
             name, old, new, legacy_include_fields, source_profile
         )
@@ -504,6 +498,21 @@ def _validate_candidate_layer(
     )
     _verify_candidate_hashes(hash_rows, include_fields, hash_profile)
     return result, new
+
+
+def _require_v33_layer_policy(
+    contract: str,
+    source_profile: str,
+    additions: Mapping[tuple[str, int | None], Mapping[str, object]],
+    refresh_v31: bool,
+) -> None:
+    if (
+        contract != "3.3.0"
+        or source_profile not in {"V31", "V32"}
+        or additions
+        or refresh_v31
+    ):
+        raise ValueError("invalid V33 source validation policy")
 
 
 def _validate_v33_source_rows(

@@ -35,6 +35,12 @@ def test_composite_paths_fail_before_any_workspace_mutation(tmp_path: Path) -> N
         replace(paths, **composite).checked()
     assert list(tmp_path.iterdir()) == []
     assert set(paths.checked()) == {
-        "silver", "gold", "assay", "config", "candidate_silver", "candidate_gold",
-        "candidate_config", "backup",
+        "silver",
+        "gold",
+        "assay",
+        "config",
+        "candidate_silver",
+        "candidate_gold",
+        "candidate_config",
+        "backup",
     }
