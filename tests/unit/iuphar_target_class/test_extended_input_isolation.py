@@ -433,6 +433,119 @@ def test_required_group_requires_complete_independent_text_search() -> None:
     assert result.matched_target_id is None
 
 
+def test_alternative_ensembl_disambiguates_required_gene_name_group() -> None:
+    """Independent alternative Ensembl must constrain an ambiguous required group."""
+    from iuphar_target_class.matching import resolve_match
+    from iuphar_target_class.reference_catalog import SearchResult
+
+    ensembl = "ENSG00000141510"
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha",)),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("beta",),
+            ensembl_gene_ids=(ensembl,),
+        ),
+    )
+    gene_alpha = SearchResult(
+        status="matched",
+        candidates=("1",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    gene_beta = SearchResult(
+        status="matched",
+        candidates=("2",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    ensembl_hit = SearchResult(
+        status="matched",
+        candidates=("2",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    gene_channel = _required_channel("gene_name", "alpha|beta", origin_group="names")
+    ensembl_channel = replace(
+        declared_channel_projection(
+            channel="ensembl_gene",
+            raw_field_value=ensembl,
+            source_field="ensembl_gene",
+            source_record="1",
+            source_hash="hash",
+            taxon="9606",
+        ),
+        multiplicity_role="alternative",
+        origin_group="ensembl",
+    )
+    query = _extended_query(
+        gene_names=("alpha", "beta"),
+        ensembl_gene_ids=(ensembl,),
+        identity_channels=(gene_channel, ensembl_channel),
+        reference_results=(
+            ("gene_name", "alpha", gene_alpha),
+            ("gene_name", "beta", gene_beta),
+            ("ensembl_gene", ensembl, ensembl_hit),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "2"
+
+
+def test_strong_required_group_ignores_incomplete_independent_text() -> None:
+    """Strong required Ensembl + target_id must not wait on incomplete name search."""
+    from iuphar_target_class.matching import resolve_match
+    from iuphar_target_class.reference_catalog import SearchResult
+
+    ensembl = "ENSG00000141510"
+    catalog = (
+        CatalogTarget(
+            "1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)
+        ),
+    )
+    ensembl_hit = SearchResult(
+        status="matched",
+        candidates=("1",),
+        ledger=(),
+        coverage_complete=True,
+        limits_fingerprint="test",
+    )
+    name_unknown = SearchResult(
+        status="unknown",
+        candidates=(),
+        ledger=(),
+        coverage_complete=False,
+        limits_fingerprint="test",
+    )
+    query = replace(
+        _extended_query(
+            ensembl_gene_ids=(ensembl,),
+            identity_channels=(_required_channel("ensembl_gene", ensembl),),
+            reference_results=(
+                ("ensembl_gene", ensembl, ensembl_hit),
+                ("exact_name", "missing", name_unknown),
+            ),
+            use_synonyms=False,
+            ec_state="absent",
+        ),
+        target_id="1",
+        name="missing",
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
 def test_required_group_preserves_independent_symbol_conflict() -> None:
     catalog = (
         CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha|beta",)),

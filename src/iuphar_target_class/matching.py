@@ -597,22 +597,23 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
-        # Independent text must be known-complete before a required-group match
-        # is treated as confirmed identity.
-        text_supplied = _extended_text_supplied(query)
-        if any(values for _, values in text_supplied) and not (
-            _extended_references_available(query, catalog, text_supplied)
-        ):
-            return _result(
-                "source_unavailable", None, (), methods, ("source_unavailable",)
+        # Text-only required groups need known-complete independent text and
+        # agreement with independent name/synonym/HGNC channels. Strong IDs
+        # (required ensembl/entrez or primary anchors) already confirm identity
+        # the same way `_extended_strong_decision` does before text.
+        if _required_identity_is_text_only(query):
+            text_supplied = _extended_text_supplied(query)
+            if any(values for _, values in text_supplied) and not (
+                _extended_references_available(query, catalog, text_supplied)
+            ):
+                return _result(
+                    "source_unavailable", None, (), methods, ("source_unavailable",)
+                )
+            text_conflict = _independent_text_disagreement(
+                query, candidates, methods, ids[0]
             )
-        # Required text groups are not strong IDs: independent exact-name /
-        # synonym / HGNC_NAME evidence must still agree before confirming.
-        text_conflict = _independent_text_disagreement(
-            query, candidates, methods, ids[0]
-        )
-        if text_conflict is not None:
-            return text_conflict
+            if text_conflict is not None:
+                return text_conflict
         # Required-group identity still surfaces independent symbol conflicts.
         codes = _independent_symbol_conflict_codes(
             tuple(
@@ -644,8 +645,15 @@ def _constrain_group_anchors(
     methods: tuple[str, ...],
     shared: set[str],
 ) -> MatchResult | None:
+    # Exclude only methods already consumed as required_group origins. Independent
+    # alternative Ensembl/Entrez channels must still constrain ``shared``.
+    required_methods = {
+        _GROUP_METHODS[channel.channel]
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "required_group"
+    }
     non_group = tuple(
-        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+        c for c in candidates if c.match_method not in required_methods
     )
     if _required_anchor_gap(query, catalog, non_group):
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
@@ -706,6 +714,30 @@ _GROUP_METHODS = {
     "entrez_gene": ENTREZ_GENE,
     "gene_name": GENE_NAME,
 }
+_TEXT_GROUP_CHANNELS = frozenset({"HGNC_NAME", "gene_name"})
+_STRONG_GROUP_CHANNELS = frozenset({"ensembl_gene", "entrez_gene"})
+
+
+def _required_identity_is_text_only(query: MatchQuery) -> bool:
+    """True when required groups alone establish identity without strong IDs."""
+    required = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "required_group"
+    ]
+    if not required or any(
+        channel.channel not in _TEXT_GROUP_CHANNELS for channel in required
+    ):
+        return False
+    if query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
+        return False
+    return not any(
+        channel.multiplicity_role == "alternative"
+        and channel.channel in _STRONG_GROUP_CHANNELS
+        and channel.status == "present"
+        and channel.values
+        for channel in query.identity_channels
+    )
 
 
 def _unattributed_group_values(query: MatchQuery) -> bool:
