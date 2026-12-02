@@ -265,6 +265,50 @@ def test_required_groups_intersect_and_deduplicate_origin() -> None:
     assert result.result.matched_target_id == "1"
 
 
+def test_required_group_text_disagrees_with_independent_name() -> None:
+    """A gene_name required group must not ignore contradictory exact-name evidence."""
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("alpha",),
+            full_names=("alpha protein",),
+        ),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("other",),
+            full_names=("beta",),
+        ),
+    )
+    scope = _scope("gene", "gene_name")
+    result = _classify(
+        {
+            "organism": "9606",
+            "name": "beta",
+            "identity_channels": channels_to_json(
+                (_required_channel("gene_name", "alpha"),)
+            ),
+        },
+        _snapshot_for(catalog, _reference((("1", scope, "alpha"),))),
+    )
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+    assert "ambiguous_match" in result.conflict_codes
+    assert result.decision_status == "requires_review"
+
+
 def test_required_group_preserves_independent_symbol_conflict() -> None:
     catalog = (
         CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha|beta",)),

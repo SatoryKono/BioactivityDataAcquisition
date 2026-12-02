@@ -597,6 +597,11 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods)
         if optional is not None:
             return optional
+        # Required text groups are not strong IDs: independent exact-name /
+        # synonym / HGNC_NAME evidence must still agree before confirming.
+        text_conflict = _independent_text_disagreement(candidates, methods, ids[0])
+        if text_conflict is not None:
+            return text_conflict
         # Required-group identity still surfaces independent symbol conflicts.
         codes = _independent_symbol_conflict_codes(
             tuple(
@@ -854,6 +859,36 @@ def _independent_symbol_conflict_codes(
         if ids and target not in ids:
             return ("symbol_conflict",)
     return ()
+
+
+def _independent_text_disagreement(
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    target: str,
+) -> MatchResult | None:
+    """Reject required-group matches that disagree with independent text channels.
+
+    ``gene_name`` required groups must not bypass exact-name / synonym / HGNC_NAME
+    consistency. ``gene_symbol`` disagreements stay on the symbol_conflict path.
+    """
+    nonempty = [
+        ids
+        for method in (HGNC_NAME, EXACT_NAME, EXACT_SYNONYM)
+        for ids in (set(_ids_of(candidates, method)),)
+        if ids
+    ]
+    if not nonempty:
+        return None
+    observed = set.union(*nonempty)
+    if len(observed) == 1 and target in observed:
+        return None
+    return _result(
+        "ambiguous",
+        None,
+        _ids(observed | {target}),
+        methods,
+        ("ambiguous_match",),
+    )
 
 
 def _extended_references_available(
