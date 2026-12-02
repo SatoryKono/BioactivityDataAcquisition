@@ -63,7 +63,8 @@ def classification_input(
     row: Mapping[str, object], fields: tuple[str, ...]
 ) -> dict[str, object]:
     """Exclude derived classification fields from the inputs to a fresh classification."""
-    return {key: value for key, value in hash_input(row).items() if key not in fields}
+    derived = set(fields) | set(target_classification_fields_for_version("3.3.0"))
+    return {key: value for key, value in hash_input(row).items() if key not in derived}
 
 
 def candidate_input_row_id(target_id: str) -> str:

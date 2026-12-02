@@ -18,6 +18,10 @@ from bioetl.infrastructure.storage.target_migration_row_ops import scoped_target
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
 )
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    classification_fields,
+    classification_input,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -296,6 +300,17 @@ def test_restored_v33_rows_accept_extended_fields_but_not_unknown_contracts():
         )
     with pytest.raises(ValueError, match="unknown target table contract"):
         validation.classification_fields("3.4.0")
+
+
+def test_fresh_classification_excludes_all_prior_derived_versions() -> None:
+    fields = classification_fields("3.3.0")
+    assert len(fields) == 24
+    row = {"target_id": "CHEMBL1", **dict.fromkeys(fields, "prior")}
+    assert classification_input(row, classification_fields("3.1.0")) == {
+        "target_id": "CHEMBL1"
+    }
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        classification_fields("9.9.9")
 
 
 def test_restored_v33_rows_accept_all_classification_fields():
