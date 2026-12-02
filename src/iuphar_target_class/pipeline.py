@@ -57,7 +57,7 @@ from .identifier_roles import (
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
-from .identity_channels import synonym_allowed_for_ec_state
+from .identity_channels import channels_from_json, synonym_allowed_for_ec_state
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
@@ -950,6 +950,9 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
+        identity_channels=(
+            channels_from_json(row.identity_channels_json) if extended else ()
+        ),
         evidence_origins=_evidence_origins(row) if extended else (),
         ec_state=ec_state,
     )
@@ -1320,7 +1323,9 @@ def _resolution_input(
         candidate_target_ids=candidate_ids,
         # Keep a strong match, but surface independent-symbol conflicts for review.
         match_conflict_codes=tuple(
-            item.code for item in match.diagnostics if item.code == "symbol_conflict"
+            item.code
+            for item in match.diagnostics
+            if item.code in {"symbol_conflict", "text_conflict"}
         ),
     )
 

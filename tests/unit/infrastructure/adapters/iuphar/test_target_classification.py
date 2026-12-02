@@ -1508,6 +1508,29 @@ def test_ambiguous_channel_anchor_blocks_every_ec_fallback(tmp_path, policy):
     assert result.projection["effective_class"] is None
 
 
+def test_extended_runtime_projection_is_policy_selected(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
+    from iuphar_target_class.bioetl_input import KERNEL_EXTENDED_V1
+
+    profile = replace(
+        _profile(tmp_path), matching_policy_version=EXTENDED_POLICY_VERSION
+    )
+    business = _business(hgnc_name="TP53", ensembl_gene_id="ENSG00000141510.1")
+    inputs, rejected = _adapt_inputs(
+        (TargetClassificationInput("target:1", business),),
+        profile,
+        include_detail=False,
+    )
+    assert not rejected
+    assert inputs[0].fields == project_target_fields(
+        business, "9606", input_contract_version=KERNEL_EXTENDED_V1
+    )
+    assert inputs[0].fields["input_contract_version"] == KERNEL_EXTENDED_V1
+    # Selection does not grant production admission to the unqualified policy.
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        IupharTargetClassificationAdapter(profile)
+
+
 def test_hgnc_anchor_runtime_and_canonical_fields_match(tmp_path):
     from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
     from iuphar_target_class.bioetl_input import project_target_fields
