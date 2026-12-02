@@ -11,9 +11,6 @@ from typing import Literal
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
 )
-from bioetl.infrastructure.control_plane._durability import (
-    flush_control_plane_file_descriptor,
-)
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from ._evidence_row_io import object_document, sha256
@@ -102,13 +99,18 @@ def read_status(
     return status, stage, reason, expected
 
 
+def _flush_file_descriptor(file_descriptor: int) -> None:
+    # Keep durability local: adapters must not import control-plane private helpers.
+    os.fsync(file_descriptor)
+
+
 def _sync_directory(path: Path) -> None:
     # Windows cannot open directory handles with os.open().
     if os.name != "posix":
         return
     file_descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
     try:
-        flush_control_plane_file_descriptor(file_descriptor)
+        _flush_file_descriptor(file_descriptor)
     finally:
         os.close(file_descriptor)
 
@@ -160,7 +162,7 @@ def write_incomplete_status(
             temporary = Path(handle.name)
             handle.write(payload)
             handle.flush()
-            flush_control_plane_file_descriptor(handle.fileno())
+            _flush_file_descriptor(handle.fileno())
         temporary.replace(path)
         _sync_directory(run_root)
         if new_directory:
