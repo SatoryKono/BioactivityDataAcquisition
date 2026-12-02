@@ -41,7 +41,13 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
-from .identifier_normalization import approved_symbol_key, normalize_text
+from .identifier_normalization import (
+    approved_symbol_key,
+    decode_token_escapes,
+    normalize_text,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+)
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -944,6 +950,7 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
+        evidence_origins=_evidence_origins(row) if extended else (),
         ec_state=ec_state,
     )
     if extended:
@@ -951,6 +958,45 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
             query, reference_results=_extended_reference_results(query, snapshot)
         )
     return query
+
+
+_NAMESPACE_TO_MATCH_METHOD = {
+    "hgnc_name": HGNC_NAME,
+    "gene_name": GENE_NAME,
+    "ensembl_gene": ENSEMBL_GENE,
+    "entrez_gene": ENTREZ_GENE,
+}
+
+
+def _scoped_origin_value(method: str, raw_token: str) -> str:
+    """Store namespace-normalized lookup values beside raw scoped tokens."""
+    if method == GENE_NAME:
+        # Match parse_channel_tokens: decode escapes before normalize_text.
+        return normalize_text(decode_token_escapes(raw_token))
+    if method == HGNC_NAME:
+        return approved_symbol_key(raw_token)
+    if method == ENSEMBL_GENE:
+        return parse_ensembl_gene(raw_token).value or raw_token
+    if method == ENTREZ_GENE:
+        return parse_entrez_gene(raw_token).value or raw_token
+    return raw_token
+
+
+def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
+    """Map each scoped value to every origin; keep repeated values across groups."""
+    triples: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for item in row.scoped_identifiers:
+        method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
+        if method is None:
+            continue
+        value = _scoped_origin_value(method, item.raw_token)
+        key = (method, value, item.origin_group)
+        if key in seen:
+            continue
+        seen.add(key)
+        triples.append(key)
+    return tuple(sorted(triples))
 
 
 def _query_identity_fields(
@@ -1126,8 +1172,10 @@ def _publication_hits(
         hgnc_names=query.hgnc_names,
         ensembl_gene_ids=query.ensembl_gene_ids,
         entrez_gene_ids=query.entrez_gene_ids,
+        approved_hgnc_symbols=query.approved_hgnc_symbols,
         gene_names=query.gene_names,
         reference_results=query.reference_results,
+        evidence_origins=query.evidence_origins,
         ec_state=query.ec_state,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
