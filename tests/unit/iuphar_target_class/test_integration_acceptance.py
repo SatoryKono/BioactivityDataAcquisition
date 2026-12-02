@@ -534,7 +534,10 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
         _admit_acceptance_cohort,
         _execute_cohort,
     )
-    from iuphar_target_class.reference_annotations import ExactScopeReference, FamilyName
+    from iuphar_target_class.reference_annotations import (
+        ExactScopeReference,
+        FamilyName,
+    )
     from iuphar_target_class.reference_catalog import (
         Limits,
         Membership,
