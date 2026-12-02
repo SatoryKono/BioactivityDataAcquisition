@@ -1,18 +1,20 @@
 """Extended input parsing preserves row isolation and literal gene names."""
 
+import hashlib
 import json
 from dataclasses import replace
 
 import pytest
 
 from iuphar_target_class.bioetl_input import KERNEL_EXTENDED_V1, project_target_fields
+from iuphar_target_class.hierarchy import FamilyNode
 from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.identity_channels import (
     channels_to_json,
     declared_channel_projection,
 )
 from iuphar_target_class.matching import CatalogTarget
-from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.models import ProviderAnnotation, RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
 from iuphar_target_class.reference_catalog import (
     Coverage,
@@ -1037,6 +1039,15 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         (),
         Limits(10, 10),
     )
+    raw_annotation = '{"id":"1","type":"gpcr"}'
+    annotation = ProviderAnnotation(
+        "1",
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw_annotation.encode()).hexdigest(),
+        "9606",
+        raw_annotation,
+    )
     snapshot = IndexedSnapshot.build(
         snapshot_id="fixture",
         mapping_version="fixture",
@@ -1067,9 +1078,9 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
                 full_names=("beta",),
             ),
         ),
-        annotations={},
-        family_nodes=(),
-        type_to_class={},
+        annotations={"1": annotation},
+        family_nodes=(FamilyNode("family", (), "gpcr"),),
+        type_to_class={"gpcr": "Receptor"},
         family_to_class={},
     )
     snapshot = replace(snapshot, reference_catalog=reference)
@@ -1122,5 +1133,7 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         assert result.match_status == "matched"
         assert result.matched_target_id == "1"
     assert any(item.code == conflict for item in result.diagnostics)
-    if conflict == "symbol_conflict":
+    if conflict in {"symbol_conflict", "text_conflict"}:
+        assert conflict in result.conflict_codes
+        assert result.effective_class == "Receptor"
         assert result.decision_status == "requires_review"
