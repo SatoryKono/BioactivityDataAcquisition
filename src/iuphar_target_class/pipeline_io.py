@@ -32,8 +32,9 @@ BIOETL_TARGET_KERNEL_CSV_V1 = "bioetl_target_kernel_csv_v1"
 BIOETL_TARGET_KERNEL_CSV_V2 = "bioetl_target_kernel_csv_v2"
 HISTORICAL_OUTPUT_VERSIONS = frozenset({"3.0.0", "3.1.0"})
 SUPPORTED_OUTPUT_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.3.0"})
+_CLASSIFICATION_JSON = "classification.json"
 OUTPUT_ARTIFACT_NAMES = (
-    "classification.json",
+    _CLASSIFICATION_JSON,
     "evidence.json",
     "candidates.json",
     "components.json",
@@ -438,7 +439,7 @@ def render_batch(
         for output in result.rows
     ]
     artifacts = {
-        "classification.json": canonical_json_bytes(rows),
+        _CLASSIFICATION_JSON: canonical_json_bytes(rows),
         "evidence.json": canonical_json_bytes(
             [asdict(item) for output in result.rows for item in output.evidence.records]
         ),
@@ -551,7 +552,7 @@ def render_isolated_candidate_qualification(
     result = classify_batch(
         rows, snapshot=snapshot, provenance=provenance, run_id=run_id
     )
-    output = json.loads(render_batch(result)["classification.json"])
+    output = json.loads(render_batch(result)[_CLASSIFICATION_JSON])
     for row, classified in zip(output, result.rows, strict=True):
         projection = classified.reference_projection
         for field in (

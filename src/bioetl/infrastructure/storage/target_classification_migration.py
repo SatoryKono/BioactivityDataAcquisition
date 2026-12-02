@@ -23,6 +23,7 @@ else:
 
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
+    CandidateQualificationRecord,
     qualification_from_record,
     verify_candidate_qualification,
 )
@@ -188,6 +189,23 @@ def _add_offline_candidate_dependencies(
     return dict(sorted(dependencies.items()))
 
 
+def _add_candidate_qualification(
+    workspace: Path,
+    dependencies: dict[str, str],
+    request: CandidateQualificationInput | None,
+) -> CandidateQualificationRecord | None:
+    if request is None:
+        return None
+    qualification, candidate_dependencies = verify_candidate_qualification(
+        workspace, request
+    )
+    for name, digest in candidate_dependencies.items():
+        if name in dependencies and dependencies[name] != digest:
+            raise ValueError("target dependency changed during collection")
+        dependencies[name] = digest
+    return qualification
+
+
 def prepare_target_migration(
     paths: TargetMigrationPaths,
     *,
@@ -231,15 +249,9 @@ def prepare_target_migration(
         dependencies = _add_offline_candidate_dependencies(
             paths.workspace, dependencies, offline_candidate
         )
-        qualification = None
-        if candidate_qualification is not None:
-            qualification, candidate_dependencies = verify_candidate_qualification(
-                paths.workspace, candidate_qualification
-            )
-            for name, digest in candidate_dependencies.items():
-                if name in dependencies and dependencies[name] != digest:
-                    raise ValueError("target dependency changed during collection")
-                dependencies[name] = digest
+        qualification = _add_candidate_qualification(
+            paths.workspace, dependencies, candidate_qualification
+        )
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
