@@ -250,6 +250,171 @@ def test_t10_stable_intersection_and_permutation_are_deterministic():
     assert forward.matched_target_id == "b"
 
 
+# --- T11–T16: namespace / version / isoform / multiplicity / scope ------
+
+
+def test_t11_ensembl_token_in_entrez_channel_does_not_match_as_entrez():
+    """Matcher keeps entrez and ensembl namespaces disjoint (EX-004 T11 at resolve)."""
+    catalog = (
+        replace(_target("entrez-hit"), entrez_gene_ids=("309262",)),
+        replace(_target("ensembl-hit"), ensembl_gene_ids=("ENSRNOG00000057814",)),
+    )
+    result = resolve_match(
+        _query(
+            entrez_gene_ids=("309262",),
+            reference_results=(
+                _ref("entrez_gene", "309262", candidates=("entrez-hit",)),
+                # Malformed Ensembl token must not be treated as Entrez evidence.
+                _ref(
+                    "entrez_gene",
+                    "ENSRNOG00000057814",
+                    candidates=(),
+                    status="no_hit",
+                ),
+            ),
+        ),
+        catalog,
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "entrez-hit"
+    assert result.matched_target_id != "ensembl-hit"
+
+
+def test_t12_ensembl_version_is_stripped_before_match_key():
+    """Versioned Ensembl is matched on the canonical gene id, not the version suffix."""
+    from iuphar_target_class.identifier_normalization import parse_ensembl_gene
+
+    parsed = parse_ensembl_gene("ENSG00000000001.4")
+    assert parsed.value == "ENSG00000000001"
+    assert parsed.version == "4"
+    target = replace(_target("1"), ensembl_gene_ids=(parsed.value,))
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=(parsed.value,),
+            reference_results=(_ref("ensembl_gene", parsed.value, candidates=("1",)),),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    # Raw versioned token is not an alternate catalog key.
+    raw_miss = resolve_match(
+        _query(
+            ensembl_gene_ids=("ENSG00000000001.4",),
+            reference_results=(
+                _ref(
+                    "ensembl_gene",
+                    "ENSG00000000001.4",
+                    candidates=(),
+                    status="no_hit",
+                ),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert raw_miss.match_status == "not_found"
+    assert raw_miss.matched_target_id is None
+
+
+def test_t13_uniprot_isoform_does_not_silently_equal_base_accession():
+    """Isoform accession stays distinct from the base UniProt primary channel."""
+    from iuphar_target_class.identifier_normalization import parse_uniprot_isoform
+
+    isoform = parse_uniprot_isoform("P12345-2")
+    assert isoform.value == "P12345"
+    assert isoform.isoform_suffix == "-2"
+    base = _target("base", uniprot_ids=("P12345",))
+    isoform_row = _target("iso", uniprot_ids=("P12345-2",))
+    # Exact primary-channel match: isoform query hits only the isoform row.
+    hit = resolve_match(
+        _query(uniprot_ids=("P12345-2",)),
+        (base, isoform_row),
+        snapshot_complete=True,
+    )
+    assert hit.match_status == "matched"
+    assert hit.matched_target_id == "iso"
+    # Base accession does not pull the isoform row through silent suffix strip.
+    base_hit = resolve_match(
+        _query(uniprot_ids=("P12345",)),
+        (base, isoform_row),
+        snapshot_complete=True,
+    )
+    assert base_hit.match_status == "matched"
+    assert base_hit.matched_target_id == "base"
+
+
+def test_t14_alias_multiplicity_within_one_target_is_or():
+    """Multiple aliases of one target are OR alternatives, not AND requirements."""
+    target = replace(
+        _target("1"),
+        ensembl_gene_ids=("ENSG00000000001", "ENSG00000000002"),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("ENSG00000000002",),
+            reference_results=(
+                _ref("ensembl_gene", "ENSG00000000002", candidates=("1",)),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_t15_independent_required_channels_remain_and():
+    """Distinct stable namespaces stay AND: disagreeing targets are identity_conflict."""
+    catalog = (
+        replace(_target("a"), ensembl_gene_ids=("ENSG00000000001",)),
+        replace(_target("b"), entrez_gene_ids=("123",)),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("ENSG00000000001",),
+            entrez_gene_ids=("123",),
+            reference_results=(
+                _ref("ensembl_gene", "ENSG00000000001", candidates=("a",)),
+                _ref("entrez_gene", "123", candidates=("b",)),
+            ),
+            evidence_origins=(
+                ("ensembl_gene", "ENSG00000000001", "src-ensembl"),
+                ("entrez_gene", "123", "src-entrez"),
+            ),
+        ),
+        catalog,
+        snapshot_complete=True,
+    )
+    assert result.match_status == "identity_conflict"
+    assert result.matched_target_id is None
+
+
+def test_t16_component_scope_does_not_promote_complex_identity():
+    """Component-scoped Ensembl hit stays on the component, never the complex row."""
+    complex_row = _target("complex", names=("receptor complex",), uniprot_ids=())
+    component = replace(
+        _target("comp"),
+        ensembl_gene_ids=("ENSG00000000001",),
+        uniprot_ids=("P99999",),
+    )
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("ENSG00000000001",),
+            reference_results=(
+                _ref("ensembl_gene", "ENSG00000000001", candidates=("comp",)),
+            ),
+        ),
+        (complex_row, component),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "comp"
+    assert result.matched_target_id != "complex"
+
+
 # --- T17–T20: alternatives vs components / complex ---------------------
 
 
@@ -580,6 +745,67 @@ def test_t33_circular_family_assertion_is_not_identity_evidence():
     result = resolve_match(query, (family_only,), snapshot_complete=True)
     assert result.match_status == "not_found"
     assert result.matched_target_id is None
+
+
+def test_t34_duplicate_same_origin_value_is_one_evidence_unit():
+    """T34: repeating the same origin+value does not invent a second confirmation."""
+    target = replace(_target("1"), ensembl_gene_ids=("ENSG00000000001",))
+    result = resolve_match(
+        _query(
+            ensembl_gene_ids=("ENSG00000000001", "ENSG00000000001"),
+            evidence_origins=(
+                ("ensembl_gene", "ENSG00000000001", "src-a"),
+                ("ensembl_gene", "ENSG00000000001", "src-a"),
+            ),
+            reference_results=(
+                _ref("ensembl_gene", "ENSG00000000001", candidates=("1",)),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert result.match_method.count("ensembl_gene") == 1
+
+
+def test_t35_escaped_delimiter_does_not_split_into_false_ids():
+    """T35: escaped pipe stays one token; matching uses the decoded single value."""
+    from iuphar_target_class.identifier_normalization import (
+        decode_token_escapes,
+        split_tokens,
+    )
+
+    tokens = split_tokens(r"gene\|alias")
+    assert tokens == (r"gene\|alias",)
+    decoded = decode_token_escapes(tokens[0])
+    assert decoded == "gene|alias"
+    target = replace(_target("1"), gene_names=(decoded,))
+    result = resolve_match(
+        _query(
+            gene_names=(decoded,),
+            evidence_origins=(("gene_name", decoded, "src-a"),),
+            reference_results=(_ref("gene_name", decoded, candidates=("1",)),),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    # Unescaped pipe would invent two tokens — must not match the single catalog name.
+    forged = resolve_match(
+        _query(
+            gene_names=("gene", "alias"),
+            reference_results=(
+                _ref("gene_name", "gene", candidates=(), status="no_hit"),
+                _ref("gene_name", "alias", candidates=(), status="no_hit"),
+            ),
+        ),
+        (target,),
+        snapshot_complete=True,
+    )
+    assert forged.match_status == "not_found"
+    assert forged.matched_target_id is None
 
 
 # --- T52 / T61 / T74–T75: CALM, coverage, symbol conflict --------------
