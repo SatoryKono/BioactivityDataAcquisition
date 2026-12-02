@@ -23,6 +23,10 @@ from bioetl.infrastructure.adapters.iuphar import (
     LocalTargetClassificationEvidenceStore,
 )
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+from bioetl.infrastructure.storage.target_candidate_output import (
+    _input_facts,
+    _safe_output,
+)
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
     _tree_hashes,
@@ -33,10 +37,14 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _classify_candidate_rows,
+    _compare_single_row,
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     assert_candidate_cohort_closure as _assert_candidate_cohort_closure,
+)
+from bioetl.infrastructure.storage.target_migration_profile_validation import (
+    _frozen_v31_hash_fields,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     by_id as _by_id,
@@ -45,7 +53,6 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
-    _frozen_v31_hash_fields,
     _load_candidate_profile,
     compare_target_rows,
     validate_target_candidate,
@@ -82,11 +89,16 @@ def freeze_target_inputs(
     safe_output = workspace.joinpath(*relative_output.parts)
     before = _input_facts(checked)
     silver, gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
-    refresh_v31 = source_profile == "V31"
-    if refresh_v31 and restoration_manifest is not None:
-        raise ValueError("V31 refresh requires unchanged cohorts")
-    compare_target_rows(silver, silver, legacy_include_fields, refresh_v31=refresh_v31)
-    compare_target_rows(gold, gold, legacy_include_fields, refresh_v31=refresh_v31)
+    if source_profile not in {"V30", "V31", "V32"}:
+        raise ValueError("unsupported target source profile")
+    existing = source_profile in {"V31", "V32"}
+    if existing and restoration_manifest is not None:
+        raise ValueError("existing classification source requires unchanged cohorts")
+    if source_profile == "V32":
+        _validate_frozen_v32_rows(silver, gold, legacy_include_fields)
+    else:
+        compare_target_rows(silver, silver, legacy_include_fields, refresh_v31=existing)
+        compare_target_rows(gold, gold, legacy_include_fields, refresh_v31=existing)
     if not {identity for (identity, _), _row in _by_id(gold).items()}.issubset(
         identity for (identity, _), _row in _by_id(silver).items()
     ):
@@ -105,12 +117,40 @@ def freeze_target_inputs(
         "legacy_include_fields": list(legacy_include_fields),
         "fk_restoration": restoration_record,
     }
-    if refresh_v31:
+    if existing:
         document["source_profile"] = source_profile
     safe_output.parent.mkdir(parents=True, exist_ok=True)
     with safe_output.open("xb") as handle:
         handle.write(canonical_json_bytes(document))
     return document
+
+
+def _validate_frozen_v32_rows(
+    silver: list[dict[str, object]],
+    gold: list[dict[str, object]],
+    legacy_include_fields: tuple[str, ...],
+) -> None:
+    """Validate the frozen V32 classification schema and row hashes."""
+    if not legacy_include_fields:
+        raise ValueError("explicit frozen legacy hash include-policy required")
+    columns = classification_fields("3.2.0")
+    fields = tuple(dict.fromkeys((*legacy_include_fields, *columns)))
+    for rows in (silver, gold):
+        for key, row in _by_id(rows).items():
+            if set(row).intersection(classification_fields("3.3.0")) != set(columns):
+                raise ValueError(
+                    "source classification schema does not match source profile"
+                )
+            _compare_single_row(
+                key,
+                row,
+                row,
+                legacy_include_fields=legacy_include_fields,
+                source_fields=fields,
+                source_profile=target_v32_normalization_profile(),
+                classification=frozenset(columns),
+                refresh_v31=True,
+            )
 
 
 def _frozen_restoration(
@@ -147,6 +187,8 @@ def _append_frozen_restoration(
     gold: list[dict[str, object]],
 ) -> tuple[Path | None, list[dict[str, object]], list[dict[str, object]]]:
     """Add the frozen restored rows after the original cohort identity check."""
+    if frozen["cohorts"] != _cohort_keys(silver, gold):
+        raise ValueError("target frozen cohort identity differs")
     record = frozen.get("fk_restoration")
     if not isinstance(record, dict):
         return None, silver, gold
@@ -182,83 +224,6 @@ def _cohort_keys(
     }
 
 
-def _input_facts(paths: dict[str, Path]) -> dict[str, object]:
-    """Capture Delta identities, versions, file hashes, and config digest."""
-    facts: dict[str, object] = {}
-    for name in ("silver", "gold", "assay"):
-        table = DeltaTable(str(paths[name]))
-        _assert_local_files(table, paths[name])
-        facts[name] = {
-            "uri": paths[name].as_uri(),
-            "version": table.version(),
-            "table_id": table.metadata().id,
-            "files": _tree_hashes(paths[name]),
-        }
-    facts["config"] = {
-        "uri": paths["config"].as_uri(),
-        "sha256": sha256_file(paths["config"]),
-    }
-    return facts
-
-
-def _assert_local_files(table: DeltaTable, root: Path) -> None:
-    """Reject Delta data files outside the preserved table root."""
-    from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
-
-    for uri in table.file_uris():
-        path = Path(resolve_parquet_file_uri(uri)).resolve()
-        if not path.is_relative_to(root.resolve()) or path.is_symlink():
-            raise ValueError("target bundle has external Delta data-file references")
-
-
-def _safe_output(path: Path, paths: TargetMigrationPaths, *, directory: bool) -> None:
-    """Validate output containment, disjointness, and occurrence freshness."""
-    resolved = path.resolve()
-    if (
-        path.name == ".env"
-        or path.name.startswith(".env.")
-        or path.name.endswith(".env")
-    ):
-        raise ValueError("candidate outputs cannot be environment files")
-    if (
-        not resolved.is_relative_to(paths.workspace.resolve())
-        or resolved == paths.workspace.resolve()
-    ):
-        raise ValueError("candidate output escapes the approved workspace")
-    _assert_output_disjoint(resolved, paths)
-    if path.exists() and (not directory or any(path.iterdir())):
-        raise ValueError("candidate output occurrence already exists")
-    _assert_no_path_links(path)
-
-
-def _assert_output_disjoint(resolved: Path, paths: TargetMigrationPaths) -> None:
-    """Reject output paths that overlap preserved or candidate resources."""
-    for original in (
-        paths.silver,
-        paths.gold,
-        paths.assay,
-        paths.config,
-        paths.backup,
-        paths.candidate_silver,
-        paths.candidate_gold,
-        paths.candidate_config,
-    ):
-        source = original.resolve()
-        if (
-            resolved == source
-            or resolved.is_relative_to(source)
-            or source.is_relative_to(resolved)
-        ):
-            raise ValueError("candidate evidence output overlaps a preserved resource")
-
-
-def _assert_no_path_links(path: Path) -> None:
-    """Reject symlink and junction ancestors before creating output."""
-    for parent in (path, *path.parents):
-        if parent.is_symlink() or parent.is_junction():
-            raise ValueError("candidate output refuses symlink/junction paths")
-
-
 def _verified_inputs(
     request: TargetCandidateBuildRequest, checked: dict[str, Path]
 ) -> dict[str, object]:
@@ -287,24 +252,14 @@ def _write_layer(
     columns: tuple[str, ...] = TARGET_CLASSIFICATION_FIELDS,
     *,
     refresh_v31: bool = False,
+    source_profile: str = "V30",
 ) -> None:
     """Write additive classification fields while retaining the original Delta schema."""
     table = DeltaTable(str(original))
     old_schema = delta_schema_to_pyarrow(table.schema())
-    names = set(old_schema.names)
-    if refresh_v31:
-        if not set(columns).issubset(names):
-            raise ValueError("V31 refresh requires all existing classification columns")
-        if destination.exists() and any(destination.iterdir()):
-            raise ValueError("target refresh destination is not empty")
-        shutil.copytree(original, destination, dirs_exist_ok=True)
-        schema = old_schema
-    else:
-        if names.intersection(columns):
-            raise ValueError("candidate builder requires a legacy V30 source")
-        schema = pa.schema(
-            [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
-        )
+    schema = _candidate_layer_schema(
+        old_schema, destination, original, columns, refresh_v31, source_profile
+    )
     output = pa.Table.from_pylist(rows, schema=schema)
     write_deltalake(
         str(destination),
@@ -321,13 +276,58 @@ def _write_layer(
     )
 
 
+def _candidate_layer_schema(
+    old_schema: pa.Schema,
+    destination: Path,
+    original: Path,
+    columns: tuple[str, ...],
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Validate the source schema and prepare the candidate schema."""
+    names = set(old_schema.names)
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    if migrate_v33:
+        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
+        source_columns = set(classification_fields(source_contract))
+        if names.intersection(columns) != source_columns:
+            raise ValueError(
+                "source classification schema does not match source profile"
+            )
+        schema = pa.schema(
+            [
+                *old_schema,
+                *(pa.field(name, pa.string()) for name in columns if name not in names),
+            ]
+        )
+    elif refresh_v31:
+        if not set(columns).issubset(names):
+            raise ValueError("V31 refresh requires all existing classification columns")
+        if destination.exists() and any(destination.iterdir()):
+            raise ValueError("target refresh destination is not empty")
+        shutil.copytree(original, destination, dirs_exist_ok=True)
+        schema = old_schema
+    else:
+        if names.intersection(columns):
+            raise ValueError("candidate builder requires a legacy V30 source")
+        schema = pa.schema(
+            [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
+        )
+    return schema
+
+
+def _check_candidate_destinations(checked: dict[str, Path]) -> None:
+    """Require fresh candidate table destinations before creating evidence."""
+    for name in ("candidate_silver", "candidate_gold"):
+        if checked[name].exists() and any(checked[name].iterdir()):
+            raise ValueError("target candidate destination is not empty")
+
+
 def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
     """Publish only new destinations; a failed occurrence is retained for review."""
     checked = request.paths.checked()
     validate_deployment_binding(checked, request.deployment)
-    for name in ("candidate_silver", "candidate_gold"):
-        if checked[name].exists() and any(checked[name].iterdir()):
-            raise ValueError("target candidate destination is not empty")
+    _check_candidate_destinations(checked)
     _safe_output(request.output_dir, request.paths, directory=True)
     frozen = _verified_inputs(request, checked)
     profile = _load_candidate_profile(checked, workspace=request.paths.workspace)
@@ -336,9 +336,12 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     )
 
     contract = _candidate_table_contract(checked)
-    refresh_v31 = request.source_profile == "V31"
+    migrate_v33 = contract == "3.3.0" and request.source_profile in {"V31", "V32"}
+    refresh_v31 = request.source_profile == "V31" and not migrate_v33
     if refresh_v31 and contract != "3.1.0":
         raise ValueError("V31 refresh requires contract 3.1.0")
+    if request.source_profile == "V32" and not migrate_v33:
+        raise ValueError("V32 source requires contract 3.3.0")
     columns = classification_fields(contract)
     fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
     if contract == "3.3.0":
@@ -348,9 +351,6 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     else:
         normalization = target_v31_normalization_profile()
     old_silver, old_gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
-    expected_cohorts = _cohort_keys(old_silver, old_gold)
-    if frozen["cohorts"] != expected_cohorts:
-        raise ValueError("target frozen cohort identity differs")
     restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
         request, frozen, old_silver, old_gold
     )
@@ -376,7 +376,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         normalization,
         run_id=request.run_id,
         run_started_at=request.run_started_at,
-        refresh_v31=refresh_v31,
+        refresh_v31=refresh_v31 or migrate_v33,
     )
     _verified_inputs(request, checked)
     _write_layer(
@@ -385,6 +385,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         new_silver,
         columns,
         refresh_v31=refresh_v31,
+        source_profile=request.source_profile,
     )
     _write_layer(
         checked["candidate_gold"],
@@ -392,6 +393,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         new_gold,
         columns,
         refresh_v31=refresh_v31,
+        source_profile=request.source_profile,
     )
     validation = validate_target_candidate(
         checked,

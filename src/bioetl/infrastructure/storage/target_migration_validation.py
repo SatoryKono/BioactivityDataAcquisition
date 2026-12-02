@@ -42,11 +42,26 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 from bioetl.infrastructure.storage.target_migration_physical import (
     validate_physical_projection,
 )
+from bioetl.infrastructure.storage.target_migration_profile_validation import (
+    _candidate_source_policy,
+    _frozen_v31_hash_fields,
+    verify_candidate_profile_rows,
+)
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     by_id as _by_id,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
+)
+from bioetl.infrastructure.storage.target_migration_v33_validation import (
+    _require_v33_layer_policy,
+    _validate_v33_source_rows,
+)
+from bioetl.infrastructure.storage.target_migration_v33_validation import (
+    _verify_closed_gold_row as _verify_closed_gold_row,
+)
+from bioetl.infrastructure.storage.target_migration_v33_validation import (
+    _verify_v33_closed_gold_history as _verify_v33_closed_gold_history,
 )
 
 
@@ -204,23 +219,6 @@ def compare_target_rows(
     }
 
 
-def _frozen_v31_hash_fields(
-    paths: dict[str, Path],
-    legacy_include_fields: tuple[str, ...],
-    contract: str = "3.1.0",
-) -> tuple[str, ...]:
-    """Extend the exact canonical V30 scope; candidate YAML cannot weaken it."""
-    config = yaml.safe_load(paths["config"].read_text(encoding="utf-8"))
-    configured = tuple(config["hash_policy"]["hash_policy"]["include_fields"])
-    if not configured or configured != legacy_include_fields:
-        raise ValueError(
-            "migration hash scope differs from the frozen canonical V30 policy"
-        )
-    return tuple(
-        dict.fromkeys((*legacy_include_fields, *classification_fields(contract)))
-    )
-
-
 def _candidate_classification(paths: dict[str, Path]) -> dict[str, object]:
     config = yaml.safe_load(paths["candidate_config"].read_text(encoding="utf-8"))
     classification = config["pipeline"]["target_classification"]
@@ -261,9 +259,9 @@ def validate_target_candidate(
 
     profile = _load_candidate_profile(paths, workspace=workspace)
     contract = _candidate_table_contract(paths)
-    refresh_v31 = source_profile == "V31"
-    if refresh_v31 and (contract != "3.1.0" or restoration_manifest is not None):
-        raise ValueError("V31 refresh requires contract 3.1.0 and unchanged cohorts")
+    migrate_v33, refresh_v31 = _candidate_source_policy(
+        source_profile, contract, restoration_manifest
+    )
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema: type[DataFrameModel] = TargetSchemaV31
     gold_schema: type[DataFrameModel] = ChEMBLTargetGoldSchemaV31
@@ -292,9 +290,10 @@ def validate_target_candidate(
             contract,
             additions[name],
             refresh_v31=refresh_v31,
+            source_profile=source_profile if migrate_v33 else None,
         )
     _verify_source_classifications(
-        layers, profile, contract, preserve_closed_gold=refresh_v31
+        layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
@@ -368,19 +367,26 @@ def _validate_candidate_layer(
     additions: Mapping[tuple[str, int | None], Mapping[str, object]],
     *,
     refresh_v31: bool = False,
+    source_profile: str | None = None,
 ) -> tuple[dict[str, object], list[dict[str, object]]]:
     """Validate one full layer and its unchanged legacy/hash projection."""
     old = _read_delta(paths[name])
     new = _read_delta(paths["candidate_" + name])
-    result: dict[str, object] = dict(
-        compare_target_rows(
-            old,
-            new,
-            legacy_include_fields,
-            allowed_additions=frozenset(additions),
-            refresh_v31=refresh_v31,
+    if source_profile is not None:
+        _require_v33_layer_policy(contract, source_profile, additions, refresh_v31)
+        result: dict[str, object] = _validate_v33_source_rows(
+            name, old, new, legacy_include_fields, source_profile
         )
-    )
+    else:
+        result = dict(
+            compare_target_rows(
+                old,
+                new,
+                legacy_include_fields,
+                allowed_additions=frozenset(additions),
+                refresh_v31=refresh_v31,
+            )
+        )
     if additions:
         current = _by_id(new)
         for key, published in additions.items():
@@ -392,19 +398,23 @@ def _validate_candidate_layer(
     )
     if refresh_v31:
         _validate_refresh_history(paths[name], paths["candidate_" + name])
-    if any(
-        row.get("target_class_profile_sha256") != profile_sha256
-        for row in new
-        if not refresh_v31 or row.get("_is_current") is not False
-    ):
-        raise ValueError("candidate rows belong to another IUPHAR profile")
+    verify_candidate_profile_rows(
+        new,
+        profile_sha256,
+        preserve_closed=refresh_v31 or (source_profile is not None and name == "gold"),
+    )
     if contract == "3.3.0":
         hash_profile = target_v33_normalization_profile()
     elif contract == "3.2.0":
         hash_profile = target_v32_normalization_profile()
     else:
         hash_profile = target_v31_normalization_profile()
-    _verify_candidate_hashes(new, include_fields, hash_profile)
+    hash_rows = (
+        [row for row in new if row.get("_is_current") is not False]
+        if source_profile is not None and name == "gold"
+        else new
+    )
+    _verify_candidate_hashes(hash_rows, include_fields, hash_profile)
     return result, new
 
 
