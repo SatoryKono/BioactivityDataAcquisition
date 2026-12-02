@@ -1131,6 +1131,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/bioetl/domain/contracts/gold/composite_bioassay.py",
             "src/bioetl/domain/contracts/gold/composite_target_v120.py",
             "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
+            "src/bioetl/domain/contracts/gold/chembl_target_classification.py",
+            "src/bioetl/domain/config/target_classification.py",
         ),
         (
             GOLD_SCHEMA_SNAPSHOT_TEST,
