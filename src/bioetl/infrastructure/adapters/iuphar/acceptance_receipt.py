@@ -26,7 +26,10 @@ from .snapshot_models import (
     LoadedIupharSnapshot,
     acceptance_contract,
 )
-from .snapshot_reviewed_inputs import optional_exact_scope_overlay
+from .snapshot_reviewed_inputs import (
+    optional_exact_scope_overlay,
+    optional_reference_pins,
+)
 
 _ADAPTER_VERSIONS = (
     NORMALIZATION_VERSION,
@@ -107,8 +110,8 @@ def validate_acceptance_receipt(
         capabilities = document.get("capabilities")
         if (
             not isinstance(capabilities, list)
-            or len(capabilities) != len(contract.capabilities)
             or frozenset(capabilities) != contract.capabilities
+            or len(capabilities) != len(contract.capabilities)
             or any(not isinstance(item, str) for item in capabilities)
         ):
             raise ValueError("acceptance capabilities differ from the policy")
@@ -227,16 +230,7 @@ def load_profile(
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
-    pins: dict[str, str] = {}
-    uris: dict[str, str] = {}
-    for key in ("reference_bundle", "reference_receipt"):
-        reference = document.get(key)
-        if reference is None:
-            continue
-        pin_path, digest = referenced_path(path.parent, reference)
-        checked_document(pin_path, digest)
-        pins[key] = digest
-        uris[key] = pin_path.as_uri()
+    pins, uris = optional_reference_pins(document, path.parent)
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
