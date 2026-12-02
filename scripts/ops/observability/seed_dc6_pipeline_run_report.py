@@ -100,8 +100,9 @@ def _assert_manifest_identity_safe(
     *,
     run_id: str,
     manifest_id: str,
+    pipeline: str,
 ) -> None:
-    """Fail closed when ``manifest_id`` already belongs to another run_id."""
+    """Fail closed when identity already belongs to another run_id or pipeline."""
     typed_run_id = RunID(UUID(run_id))
     existing = store.get(manifest_id)
     if existing is not None and existing.run_id != typed_run_id:
@@ -109,11 +110,21 @@ def _assert_manifest_identity_safe(
             "manifest_id already belongs to a different run_id: "
             f"{manifest_id} -> {existing.run_id} (requested {run_id})"
         )
+    if existing is not None and existing.pipeline_name != pipeline:
+        raise SystemExit(
+            "manifest_id already belongs to a different pipeline: "
+            f"{manifest_id} -> {existing.pipeline_name} (requested {pipeline})"
+        )
     indexed = store.get_by_run_id(typed_run_id)
     if indexed is not None and indexed.manifest_id != manifest_id:
         raise SystemExit(
             "run_id already mapped to a different manifest_id: "
             f"{run_id} -> {indexed.manifest_id} (requested {manifest_id})"
+        )
+    if indexed is not None and indexed.pipeline_name != pipeline:
+        raise SystemExit(
+            "run_id already mapped to a different pipeline: "
+            f"{run_id} -> {indexed.pipeline_name} (requested {pipeline})"
         )
 
 
@@ -252,7 +263,10 @@ def seed_control_plane_evidence(
         ),
     )
     _assert_manifest_identity_safe(
-        manifest_store, run_id=run_id, manifest_id=manifest_id
+        manifest_store,
+        run_id=run_id,
+        manifest_id=manifest_id,
+        pipeline=pipeline,
     )
     manifest = _build_manifest(
         pipeline=pipeline,

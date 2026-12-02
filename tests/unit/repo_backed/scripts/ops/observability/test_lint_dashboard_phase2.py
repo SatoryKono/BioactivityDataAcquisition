@@ -609,6 +609,45 @@ def test_seed_dc6_rejects_manifest_id_owned_by_other_run(tmp_path: Path) -> None
         )
 
 
+def test_seed_dc6_rejects_pipeline_change_on_existing_identity(tmp_path: Path) -> None:
+    """Same run_id/manifest_id with a different --pipeline must fail closed."""
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import (
+        DEFAULT_PIPELINE,
+        DEFAULT_RUN_ID,
+        main,
+    )
+
+    data_root = tmp_path / "data"
+    assert (
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+                "--pipeline",
+                DEFAULT_PIPELINE,
+            ]
+        )
+        == 0
+    )
+    with pytest.raises(SystemExit, match="already belongs to a different pipeline"):
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports-alt"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+                "--pipeline",
+                "chembl_activity",
+            ]
+        )
+
+
 def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> None:
     """F-03: QUERY ERROR maps to SOURCE ERROR; timeout/queue stay distinct."""
     root = Path("grafana/dashboards")
