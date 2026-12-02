@@ -8,6 +8,7 @@ from iuphar_target_class.reference_annotations import (
     FamilyIdentifierAlias,
     resolve_reference_annotations,
     validate_reference_projection,
+    validate_saved_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
     FamilyEdge,
@@ -28,6 +29,39 @@ def reference(memberships=(), graph=(), types=(), families=()):
 
 def resolve(ref, *ids):
     return resolve_reference_annotations(ids, ref, taxon="human", entity="target")
+
+
+def test_saved_projection_requires_independent_snapshot_scope_and_reference():
+    ref = reference(
+        (Membership("a", "1", "human", "target", None, P),),
+        families=(FamilyDefinition("1", "family", P),),
+    )
+    saved = resolve(ref, "a")
+    context = {
+        "snapshot_id": "snapshot-1",
+        "expected_snapshot_id": "snapshot-1",
+        "candidate_ids": ("a",),
+        "taxon": "human",
+        "entity": "target",
+        "component": None,
+    }
+    validate_saved_reference_projection(saved, ref, **context)
+    for changed in (
+        {"snapshot_id": "other"},
+        {"snapshot_id": "", "expected_snapshot_id": ""},
+        {"candidate_ids": ("other",)},
+        {"taxon": "mouse"},
+        {"entity": "component"},
+        {"component": "x"},
+    ):
+        with pytest.raises(ValueError):
+            validate_saved_reference_projection(saved, ref, **(context | changed))
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(
+            replace(saved, iuphar_family_name="forged"), ref, **context
+        )
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(saved, reference(), **context)
 
 
 def test_chain_consensus_and_validator():
@@ -148,6 +182,47 @@ def test_type_pair_is_target_specific_even_if_index_is_shared():
         "3-02",
     )
     validate_reference_projection(result, ref)
+
+
+def test_family_membership_does_not_replace_target_specific_type():
+    ref = reference(
+        memberships=(
+            Membership("1797", "0320", "human", "target", None, P),
+            Membership("2435", "0104", "human", "target", None, P),
+        ),
+        types=(
+            TypeAssertion(
+                "1797",
+                "Receptor.Catalytic Receptor",
+                "1-02",
+                "human",
+                "target",
+                None,
+                P,
+            ),
+            TypeAssertion(
+                "2435", "Enzyme.Transferase", "3-02", "human", "target", None, P
+            ),
+        ),
+        families=(
+            FamilyDefinition("0320", "EGFR family", P),
+            FamilyDefinition("0104", "Isomerase family", P),
+        ),
+    )
+    egfr = resolve(ref, "1797")
+    assert (egfr.iuphar_family_id, egfr.iuphar_type_name, egfr.iuphar_type_index) == (
+        "0320",
+        "Receptor.Catalytic Receptor",
+        "1-02",
+    )
+    kinase = resolve(ref, "2435")
+    assert (
+        kinase.iuphar_family_id,
+        kinase.iuphar_type_name,
+        kinase.iuphar_type_index,
+    ) == ("0104", "Enzyme.Transferase", "3-02")
+    validate_reference_projection(egfr, ref)
+    validate_reference_projection(kinase, ref)
 
 
 @pytest.mark.parametrize("name", ["", "  "])
