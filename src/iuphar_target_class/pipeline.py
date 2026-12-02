@@ -950,10 +950,10 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         entrez_gene_ids=entrez_ids,
         approved_hgnc_symbols=approved,
         gene_names=gene_names,
-        evidence_origins=_evidence_origins(row) if extended else (),
         identity_channels=(
             channels_from_json(row.identity_channels_json) if extended else ()
         ),
+        evidence_origins=_evidence_origins(row) if extended else (),
         ec_state=ec_state,
     )
     if extended:
@@ -1324,7 +1324,9 @@ def _resolution_input(
         candidate_target_ids=candidate_ids,
         # Keep a strong match, but surface independent-symbol conflicts for review.
         match_conflict_codes=tuple(
-            item.code for item in match.diagnostics if item.code == "symbol_conflict"
+            item.code
+            for item in match.diagnostics
+            if item.code in {"symbol_conflict", "text_conflict"}
         ),
     )
 

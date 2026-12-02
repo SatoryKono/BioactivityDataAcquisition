@@ -483,6 +483,23 @@ def _verify_one_conversion(
     return sha256_bytes(payloads[ledger_name])
 
 
+def _verify_channel_binding(
+    row: Mapping[str, str], raw: JsonObject, index: int
+) -> None:
+    channels = json.loads(row.get("identity_channels") or "null")
+    if (
+        not isinstance(channels, list)
+        or not channels
+        or any(
+            not isinstance(channel, dict)
+            or channel.get("source_hash") != raw.get("sha256")
+            or channel.get("source_record") != str(index)
+            for channel in channels
+        )
+    ):
+        raise ValueError("conversion identity channels lack source binding")
+
+
 def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> None:
     """Verify every canonical record binding rather than accepting a summary hash."""
     if ledger.get("source_schema_version") != "chembl.target.normalized_silver.v1":

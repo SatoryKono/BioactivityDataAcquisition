@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from typing import cast
 
 from .identifier_normalization import (
+    normalize_text,
     parse_approved_symbol,
     parse_ensembl_gene,
     parse_entrez_gene,
@@ -191,6 +192,58 @@ def _copy_input_row(row: RawTargetRow) -> RawTargetRow:
     return cast(RawTargetRow, copied)
 
 
+def _serialized_gene_name_matches(
+    direct: str, channels: tuple[IdentityChannel, ...], values: set[str]
+) -> bool:
+    normalized = normalize_text(direct)
+    return normalized in values or any(
+        normalized == "|".join(channel.values)
+        for channel in channels
+        if channel.channel == "gene_name" and channel.status == "present"
+    )
+
+
+def _direct_channel_errors(
+    normalized: dict[str, str | None], raw_channels: str
+) -> list[str]:
+    channels = channels_from_json(raw_channels)
+    errors: list[str] = []
+    for name in ("ensembl_gene", "entrez_gene", "HGNC_NAME", "gene_name"):
+        field = CHANNEL_KERNEL_FIELDS[name]
+        direct = normalized.get(field)
+        if not direct:
+            continue
+        tokens = parse_channel_tokens(name, direct)
+        channel_values = {
+            value
+            for channel in channels
+            if channel.channel == name and channel.status == "present"
+            for value in channel.values
+        }
+        if name == "gene_name" and _serialized_gene_name_matches(
+            direct, channels, channel_values
+        ):
+            continue
+        if name == "HGNC_NAME":
+            channel_values.update(
+                token.value
+                for channel in channels
+                if channel.channel == name and channel.status == "present"
+                for raw in channel.raw_tokens
+                if f"hgnc_name_requires_human_taxon:{raw}" in channel.diagnostics
+                for token in parse_channel_tokens(name, raw)
+                if token.value is not None
+            )
+        if any(
+            token.value is None or token.value not in channel_values
+            for token in tokens
+            if name not in {"HGNC_NAME", "gene_name"}
+            or token.raw_token.strip().casefold() not in _CHANNEL_ABSENCE_MARKERS
+        ):
+            errors.append(f"{field} is inconsistent with identity_channels")
+    return errors
+
+
 def validate_input(
     row: RawTargetRow,
     *,
@@ -204,6 +257,8 @@ def validate_input(
     fixtures: tuple[GlueFixture, ...] = glue_fixtures
     normalized, errors = _normalized_input_fields(row, glue_fixtures=fixtures)
     raw_channels = normalized.get("identity_channels")
+    if raw_channels and not errors:
+        errors.extend(_direct_channel_errors(normalized, raw_channels))
     if (
         raw_channels
         and not errors

@@ -256,6 +256,144 @@ def test_multiple_channels_in_one_namespace_keep_all_distinct_values() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("direct", "channel_value", "valid"),
+    [
+        ("ENSG00000141510", None, False),
+        ("ENSG00000141510", "ENSG00000146648", False),
+        ("ENSG00000141510|ENSG00000146648", "ENSG00000141510", False),
+        ("ENSG00000141510|bad", "ENSG00000141510", False),
+        ("ENSG00000141510.2", "ENSG00000141510", True),
+    ],
+)
+def test_direct_ensembl_must_be_represented_in_channels(
+    direct: str, channel_value: str | None, valid: bool
+) -> None:
+    channels = (
+        ()
+        if channel_value is None
+        else (
+            declared_channel_projection(
+                channel="ensembl_gene",
+                raw_field_value=channel_value,
+                source_field="ensembl_gene",
+                source_record="1",
+                source_hash="a" * 64,
+                taxon="9606",
+            ),
+        )
+    )
+    validated = validate_input(
+        RawTargetRow(
+            "row-1",
+            {
+                "organism": "9606",
+                "ensembl_gene": direct,
+                "identity_channels": channels_to_json(channels),
+            },
+            "protein",
+        ),
+        provenance=PROVENANCE,
+    )
+    if valid:
+        assert validated.input_validation_status == "valid"
+        assert validated.ensembl_gene_ids == ("ENSG00000141510",)
+    else:
+        assert validated.input_validation_status == "invalid_input"
+        assert (
+            "ensembl_gene is inconsistent with identity_channels"
+            in validated.input_errors
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "channel", "direct", "channel_value", "valid"),
+    [
+        ("entrez_gene", "entrez_gene", "GeneID: 7157", "7157", True),
+        ("entrez_gene", "entrez_gene", "7157|bad", "7157", False),
+        ("entrez_gene", "entrez_gene", "7157|123", "7157", False),
+        ("hgnc_name", "HGNC_NAME", "tp53", "TP53", True),
+        ("hgnc_name", "HGNC_NAME", "TP53|BRCA1", "TP53", False),
+        ("hgnc_name", "HGNC_NAME", "TP53|N/A", "TP53", True),
+        ("gene_name", "gene_name", "Tumor  Protein", "tumor protein", True),
+        ("gene_name", "gene_name", r"alpha\|beta", r"alpha\|beta", True),
+        ("gene_name", "gene_name", "alpha|beta", "alpha", False),
+        ("gene_name", "gene_name", "alpha|N/A", "alpha", True),
+    ],
+)
+def test_extended_direct_values_must_be_represented(
+    field: str, channel: str, direct: str, channel_value: str, valid: bool
+) -> None:
+    projected = declared_channel_projection(
+        channel=channel,
+        raw_field_value=channel_value,
+        source_field=field,
+        source_record="1",
+        source_hash="a" * 64,
+        taxon="9606",
+    )
+    validated = validate_input(
+        RawTargetRow(
+            "row-1",
+            {
+                field: direct,
+                "organism": "9606",
+                "identity_channels": channels_to_json((projected,)),
+            },
+            "protein",
+        ),
+        provenance=PROVENANCE,
+    )
+    assert validated.input_validation_status == ("valid" if valid else "invalid_input")
+    if not valid:
+        assert (
+            f"{field} is inconsistent with identity_channels" in validated.input_errors
+        )
+        assert validated.normalized_fields == {}
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("entrez_gene", "7157"), ("hgnc_name", "TP53"), ("gene_name", "alpha")],
+)
+def test_extended_direct_values_reject_missing_channels(field: str, value: str) -> None:
+    validated = validate_input(
+        RawTargetRow("row-1", {field: value, "identity_channels": "[]"}, "protein"),
+        provenance=PROVENANCE,
+    )
+    assert validated.input_validation_status == "invalid_input"
+    assert f"{field} is inconsistent with identity_channels" in validated.input_errors
+
+
+def test_projected_gene_name_with_encoded_delimiter_and_conflict() -> None:
+    projected = project_target_fields(
+        _chembl_row(gene_name="alpha&#124;beta|gamma"),
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        source_record="1",
+        source_hash="a" * 64,
+    )
+    channel = next(
+        item
+        for item in channels_from_json(projected["identity_channels"])
+        if item.channel == "gene_name"
+    )
+    assert channel.values == ("alpha|beta", "gamma")
+    assert projected["gene_name"] == "alpha|beta|gamma"
+    valid = validate_input(
+        RawTargetRow("row-1", dict(projected), "protein"), provenance=PROVENANCE
+    )
+    assert valid.input_validation_status == "valid"
+    assert valid.gene_names == ("alpha|beta", "gamma")
+
+    projected["gene_name"] = "alpha|beta|gamma|other"
+    invalid = validate_input(
+        RawTargetRow("row-2", dict(projected), "protein"), provenance=PROVENANCE
+    )
+    assert invalid.input_validation_status == "invalid_input"
+    assert "gene_name is inconsistent with identity_channels" in invalid.input_errors
+
+
 def test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters() -> None:
     projected = project_target_fields(
         {
