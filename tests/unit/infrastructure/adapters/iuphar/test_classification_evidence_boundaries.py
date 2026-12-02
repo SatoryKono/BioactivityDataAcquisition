@@ -540,6 +540,75 @@ def test_finalize_retry_after_manifest_write_interruption(
     assert len(list(root.rglob("row-manifest.json"))) == 1
 
 
+def test_finalize_allows_expected_growth_but_rejects_shrink_vs_recovery_marker(
+    classification_boundary,
+):
+    """Codex P2: marker lag may omit later successful rows; growth is OK, shrink is not."""
+    classifier, store, _fixture_result, business, root = classification_boundary
+    first = classifier.classify_record(
+        business,
+        input_row_id="target:1",
+        run_id="run-grow",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    second = classifier.classify_record(
+        {**business, "target_id": "CHEMBL2"},
+        input_row_id="target:2",
+        run_id="run-grow",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    store.mark_run_incomplete(
+        run_id="run-grow",
+        stage="publish",
+        reason="injected sibling failure",
+        expected_row_ids=(first.input_row_id,),
+        status="recovery_required",
+    )
+    store.publish_result(first, run_id="run-grow", batch_id="batch-1")
+    store.publish_result(second, run_id="run-grow", batch_id="batch-1")
+    # Growth A → A+B must not require a second mark_incomplete union pass.
+    completed = store.finalize_run(
+        run_id="run-grow",
+        expected_row_ids=(first.input_row_id, second.input_row_id),
+    )
+    assert completed.sha256
+    assert (root / "run-grow/manifest.json").is_file()
+    assert not (root / "run-grow/run-status.json").exists()
+
+    shrink_root = root / "run-shrink"
+    shrink_store = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    shrink_first = classifier.classify_record(
+        business,
+        input_row_id="target:1",
+        run_id="run-shrink",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    shrink_second = classifier.classify_record(
+        {**business, "target_id": "CHEMBL2"},
+        input_row_id="target:2",
+        run_id="run-shrink",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    shrink_store.mark_run_incomplete(
+        run_id="run-shrink",
+        stage="publish",
+        reason="full expected set",
+        expected_row_ids=(shrink_first.input_row_id, shrink_second.input_row_id),
+        status="recovery_required",
+    )
+    shrink_store.publish_result(shrink_first, run_id="run-shrink", batch_id="batch-1")
+    shrink_store.publish_result(shrink_second, run_id="run-shrink", batch_id="batch-1")
+    with pytest.raises(ValueError, match="expected rows drifted"):
+        shrink_store.finalize_run(
+            run_id="run-shrink", expected_row_ids=(shrink_first.input_row_id,)
+        )
+    assert shrink_root.joinpath("run-status.json").is_file()
+
+
 def test_finalize_failure_keeps_full_expected_set_in_recovery_marker(
     classification_boundary,
 ):

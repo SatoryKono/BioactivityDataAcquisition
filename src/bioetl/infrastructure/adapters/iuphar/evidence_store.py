@@ -204,8 +204,9 @@ class LocalTargetClassificationEvidenceStore:
             if (
                 status in {"incomplete", "FAILED", "recovery_required"}
                 and status_expected
-                and set(status_expected) != set(expected_row_ids)
+                and not set(status_expected).issubset(expected_row_ids)
             ):
+                # Allow expected growth after sibling success; forbid shrink.
                 raise ValueError("classification evidence repair expected rows drifted")
             row_ids, artifacts = self._collect_rows(run_root, run_id)
             if row_ids != set(expected_row_ids):
