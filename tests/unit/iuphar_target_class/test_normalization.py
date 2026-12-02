@@ -287,6 +287,20 @@ def test_partial_ec_keeps_depth_and_is_not_expanded() -> None:
     assert deeper[0].raw == "3.1.-.-"
 
 
+def test_preliminary_ec_is_valid_only_under_supported_policy() -> None:
+    from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+
+    row = _row(ec="3.1.26.n2")
+    extended = validate_input(
+        row,
+        provenance=replace(PROVENANCE, matching_policy_version=EXTENDED_POLICY_VERSION),
+    )
+    legacy = validate_input(row, provenance=PROVENANCE)
+    assert extended.ec_numbers[0].valid is True
+    assert extended.ec_numbers[0].confirmed_levels == ("3", "3.1", "3.1.26")
+    assert legacy.ec_numbers[0].valid is False
+
+
 def test_invalid_ec_is_kept_as_a_diagnostic() -> None:
     validated = validate_input(
         _row(target_id="100", ec="not-an-ec"),
