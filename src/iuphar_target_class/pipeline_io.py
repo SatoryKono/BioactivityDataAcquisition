@@ -479,6 +479,11 @@ def render_candidate_reference_companion(
     for output in result.rows:
         projection = output.reference_projection
         if projection is None:
+            if output.result.input_validation_status == "invalid_input":
+                rows.append(
+                    {"input_row_id": output.result.input_row_id, "projection": None}
+                )
+                continue
             raise ValueError("candidate reference projection is missing")
         validate_reference_projection(projection, reference)
         rows.append(
