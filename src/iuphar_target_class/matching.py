@@ -614,7 +614,7 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
-    stable = _has_stable_required_group(query, required, shared)
+    stable = _has_stable_identity_group(query, shared)
     if not stable and len(shared) == 1:
         non_group = tuple(
             c for c in candidates if c.match_method not in _GROUP_METHODS.values()
@@ -647,27 +647,55 @@ def _decide_required_groups(
             ),
             ids[0],
         )
+        if stable and _optional_gene_name_conflicts(query, set(groups), ids[0]):
+            codes = (*codes, "text_conflict")
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
 
 
-def _has_stable_required_group(
-    query: MatchQuery, required: list[IdentityChannel], shared: set[str]
+def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:
+    if len(shared) != 1:
+        return False
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.channel in {"ensembl_gene", "entrez_gene"}
+        and channel.multiplicity_role in {"required_group", "alternative"}
+        and channel.status == "present"
+        and channel.values
+    ]
+    groups = _required_group_candidates(query, channels)
+    return groups is not None and shared in groups.values()
+
+
+def _optional_gene_name_conflicts(
+    query: MatchQuery, required_origins: set[str], target: str
 ) -> bool:
-    return any(
-        c.channel in {"ensembl_gene", "entrez_gene"}
-        and len(shared) == 1
-        and {
-            target
-            for method, value, result in query.reference_results
-            if method == _GROUP_METHODS[c.channel] and value in c.values
-            for target in result.candidates
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
+    ]
+    groups = _required_group_candidates(query, channels)
+    if groups is None:
+        return False
+    for origin, ids in groups.items():
+        names = {
+            channel.channel for channel in channels if channel.origin_group == origin
         }
-        == shared
-        for c in required
-    )
+        if (
+            "gene_name" in names
+            and names <= {"gene_name", "HGNC_NAME"}
+            and ids
+            and target not in ids
+        ):
+            return True
+    return False
 
 
 def _check_required_group_text(
@@ -724,7 +752,9 @@ def _constrain_optional_groups(
         if origin in groups:
             continue
         if stable and all(
-            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
         ):
             continue
         if shared and group:
@@ -898,7 +928,9 @@ def _check_optional_groups(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     for origin, group in groups.items():
         if stable and all(
-            c.channel == "HGNC_NAME" for c in optional if c.origin_group == origin
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
         ):
             continue
         if group and target not in group:

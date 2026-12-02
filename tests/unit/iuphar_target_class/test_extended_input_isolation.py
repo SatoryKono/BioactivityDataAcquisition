@@ -986,3 +986,107 @@ def test_required_group_independent_evidence(kind: str, complete: bool) -> None:
     else:
         assert result.match_status == "ambiguous"
         assert result.matched_target_id is None
+
+
+@pytest.mark.parametrize(
+    ("required", "alternatives", "conflict"),
+    [
+        ("ensembl_gene", ("gene_name",), "text_conflict"),
+        ("gene_name", ("ensembl_gene", "HGNC_NAME"), "symbol_conflict"),
+    ],
+)
+def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
+    required: str, alternatives: tuple[str, ...], conflict: str
+) -> None:
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
+    hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    ensembl = "ENSG00000141510"
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("1", ensembl_scope, ensembl, source),
+            IdentityEdge("2", gene_scope, "beta", source),
+            IdentityEdge("2", hgnc_scope, "OTHER", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source)
+            for scope in (gene_scope, ensembl_scope, hgnc_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=True,
+        catalog=(
+            CatalogTarget(
+                "1",
+                (),
+                None,
+                None,
+                "9606",
+                (),
+                (),
+                gene_names=("alpha",),
+                ensembl_gene_ids=(ensembl,),
+            ),
+            CatalogTarget(
+                "2",
+                (),
+                None,
+                None,
+                "9606",
+                (),
+                (),
+                gene_names=("beta",),
+                hgnc_names=("OTHER",),
+            ),
+        ),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reference_catalog=reference)
+    values = {
+        "ensembl_gene": ensembl,
+        "gene_name": "alpha" if required == "gene_name" else "beta",
+        "HGNC_NAME": "OTHER",
+    }
+    channels = tuple(
+        replace(
+            declared_channel_projection(
+                channel=channel,
+                raw_field_value=values[channel],
+                source_field=channel,
+                source_record="1",
+                source_hash="hash",
+                taxon="9606",
+            ),
+            origin_group=channel,
+            multiplicity_role="required_group"
+            if channel == required
+            else "alternative",
+        )
+        for channel in (required, *alternatives)
+    )
+    fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    result = (
+        classify_batch(
+            (RawTargetRow("row", fields, "protein"),),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert any(item.code == conflict for item in result.diagnostics)
