@@ -208,7 +208,7 @@ def test_unverified_target_rows_and_live_v32_promotion_are_refused() -> None:
     assert plan["main_tables"] == "unchanged"
     with pytest.raises(ValueError, match="unsupported"):
         plan_target_contract_transition("3.2.0", "9.9.9")
-    with pytest.raises(ValueError, match="live 3.2.0"):
+    with pytest.raises(ValueError, match=r"live 3\.2\.0"):
         assert_live_promotion_allowed({"table_contract": "3.2.0"})
     assert_live_promotion_allowed({})
 
@@ -221,6 +221,8 @@ def test_v33_plans_do_not_authorize_live_promotion(source: str) -> None:
         "destination_contract": "3.3.0",
         "main_tables": "unchanged",
     }
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+fix(iuphar): refuse live promotion for V33 transition plans        assert_live_promotion_allowed(plan)
     with pytest.raises(ValueError, match="live target promotion is refused"):
         assert_live_promotion_allowed({"table_contract": "3.3.0"})
     with pytest.raises(ValueError, match="unsupported"):
