@@ -130,31 +130,14 @@ def bootstrap_storage_adapter(
     enable_csv_export: bool = False,
     settings: Settings | None = None,
 ) -> StorageBundle:
-    """Create a storage bundle for callers with explicit runtime context.
+    """Create Bronze/Silver/Gold writers for an explicit runtime context.
 
-    Layer: Returns a composition storage bundle containing
-    Bronze, Silver, and Gold writers.
-
-    Note:
-        Lock validation is performed at Application layer (BatchWriter)
-        per RULES.md §4.6 Safety Guard. Infrastructure writers are pure I/O.
-
-    Args:
-        run_context: Explicit runtime identity and timestamp context owned by
-            the caller.
-        logger: LoggerPort wired by the caller.
-        metrics: MetricsPort wired by the caller.
-        tracing: TracingPort wired by the caller.
-        enable_csv_export: If True, creates CsvExporters for Silver and Gold.
-        settings: Optional Settings override for tests; defaults to get_settings().
-
-    Returns:
-        StorageBundle configured for the current environment.
+    Lock validation stays in Application (BatchWriter) per RULES.md §4.6;
+    infrastructure writers remain pure I/O.
     """
     effective_settings = settings if settings is not None else get_settings()
     silver_clock = SystemClock()
-
-    # ADR-025: Use data/output/ hierarchy for consistency with pipeline configs
+    # ADR-025: data/output hierarchy matches pipeline configs
     output_dir = Path(effective_settings.data_dir) / "output"
     (
         metadata_writer,
@@ -289,8 +272,8 @@ def build_target_classification_session(
         **versions,
     )
     assert classifier.profile_sha256 == profile.profile_sha256
-    assert classifier.snapshot_manifest_sha256 == (
-        profile.snapshot.snapshot_manifest_sha256
+    assert (
+        classifier.snapshot_manifest_sha256 == profile.snapshot.snapshot_manifest_sha256
     )
     return TargetClassificationRunState(
         classifier=classifier, evidence=store, mode=mode, **versions
@@ -348,7 +331,5 @@ def preflight_workflow_target_dependencies(
     if isinstance(stored, Mapping):
         if not equivalent_target_binding(stored, binding):
             raise ValueError("stored target classification dependency identity changed")
-        # Keep the persisted shape for resume fingerprints: upgrading missing
-        # EX-010 fields here would rewrite launch_context and fail validate_resume.
         return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: dict(stored)}
     return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}
