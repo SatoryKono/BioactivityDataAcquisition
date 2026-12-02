@@ -29,6 +29,7 @@ from bioetl.domain.composite.enriched_target_features import (
 from bioetl.domain.types import JsonDict
 
 HASH_ANCHOR: Final = "1970-01-01T00:00:00+00:00"
+SOURCE_HASH_FIELD: Final = "_target_classification_source_hash"
 METADATA_FIELDS: Final = (
     "target_classification_owner",
     "target_classification_completeness",
@@ -64,6 +65,7 @@ def project_gold_classification_frame(df: pl.DataFrame, schema: object) -> pl.Da
     hidden = [
         column
         for column in (
+            SOURCE_HASH_FIELD,
             *FRAME_FIELDS,
             *TARGET_CLASSIFICATION_DETAIL_FIELDS,
             *COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
