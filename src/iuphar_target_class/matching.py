@@ -614,6 +614,27 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
+    optional = [
+        c
+        for c in query.identity_channels
+        if c.multiplicity_role == "alternative" and c.status == "present" and c.values
+    ]
+    optional_groups = _required_group_candidates(query, optional)
+    if optional_groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for origin, group in optional_groups.items():
+        if origin in groups:
+            continue
+        if shared and group:
+            if shared.isdisjoint(group):
+                return _result(
+                    "ambiguous",
+                    None,
+                    _ids(shared | group),
+                    methods,
+                    ("ambiguous_match",),
+                )
+            shared.intersection_update(group)
     ids = _ids(shared)
     if len(ids) == 1:
         optional = _check_optional_groups(query, ids[0], methods)

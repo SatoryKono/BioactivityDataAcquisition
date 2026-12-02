@@ -390,6 +390,101 @@ def test_unattributed_direct_ensembl_cannot_be_ignored() -> None:
     assert result.matched_target_id is None
 
 
+@pytest.mark.parametrize(
+    ("entrez_target", "complete", "expected", "target"),
+    [
+        ("2", True, "matched", "2"),
+        ("3", True, "ambiguous", None),
+        (None, True, "ambiguous", None),
+        ("2", False, "source_unavailable", None),
+    ],
+)
+def test_required_group_is_refined_by_independent_alternative(
+    entrez_target: str | None, complete: bool, expected: str, target: str | None
+) -> None:
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    entrez_scope = Scope("entrez", "gene_id", "9606", "target")
+    source = Provenance("fixture", "row", "hash", "accepted")
+    edges = [IdentityEdge(i, gene_scope, "shared", source) for i in ("1", "2")]
+    if entrez_target:
+        edges.append(IdentityEdge(entrez_target, entrez_scope, "123", source))
+    reference = ReferenceCatalog(
+        tuple(edges),
+        (),
+        (),
+        (),
+        (Coverage(gene_scope, complete, source), Coverage(entrez_scope, True, source)),
+        (),
+        Limits(10, 10),
+    )
+    catalog = tuple(
+        CatalogTarget(
+            i,
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("shared",) if i in ("1", "2") else (),
+            entrez_gene_ids=("123",) if i == entrez_target else (),
+        )
+        for i in ("1", "2", "3")
+    )
+    snapshot = replace(
+        IndexedSnapshot.build(
+            snapshot_id="fixture",
+            mapping_version="fixture",
+            complete=True,
+            catalog=catalog,
+            annotations={},
+            family_nodes=(),
+            type_to_class={},
+            family_to_class={},
+        ),
+        reference_catalog=reference,
+    )
+    channels = tuple(
+        replace(
+            declared_channel_projection(
+                channel=channel,
+                raw_field_value=value,
+                source_field=channel,
+                source_record="1",
+                source_hash="hash",
+                taxon="9606",
+            ),
+            origin_group=channel,
+            multiplicity_role=role,
+        )
+        for channel, value, role in (
+            ("gene_name", "shared", "required_group"),
+            ("entrez_gene", "123", "alternative"),
+        )
+    )
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {
+                        "organism": "9606",
+                        "identity_channels": channels_to_json(channels),
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == expected
+    assert result.matched_target_id == target
+
+
 @pytest.mark.parametrize("anchor", [None, "1"])
 @pytest.mark.parametrize("complete", [True, False])
 def test_required_origins_intersect_reference_sets(
