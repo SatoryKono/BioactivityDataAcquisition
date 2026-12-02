@@ -8,14 +8,13 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
 
-from iuphar_target_class.stage0.io import canonical_json_bytes
-
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
 )
 from bioetl.infrastructure.control_plane._durability import (
     flush_control_plane_file_descriptor,
 )
+from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from ._evidence_row_io import object_document, sha256
 
