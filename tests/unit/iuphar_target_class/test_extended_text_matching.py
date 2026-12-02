@@ -1379,3 +1379,41 @@ def test_species_identity_conflict_preserves_uniprot_method():
     assert set(result.candidate_target_ids) == {"1", "2"}
     assert "explicit_target_id" in result.match_method
     assert "uniprot_xref" in result.match_method
+
+
+def test_strong_no_hit_origin_does_not_exclude_independent_text():
+    """Codex P2: no_hit ensembl value must not mark its origin as strong evidence."""
+    catalog = (
+        replace(
+            _target("1"),
+            ensembl_gene_ids=("ENSG00000000001",),
+            full_names=("alpha",),
+        ),
+        replace(
+            _target("2"),
+            ensembl_gene_ids=("ENSG00000000001",),
+            gene_names=("beta",),
+        ),
+    )
+    query = _query(
+        ensembl_gene_ids=("ENSG00000000001", "ENSG00000000002"),
+        gene_names=("beta",),
+        name="alpha",
+        ranked_text=True,
+        evidence_origins=(
+            ("ensembl_gene", "ENSG00000000001", "a"),
+            ("ensembl_gene", "ENSG00000000002", "b"),
+            ("gene_name", "beta", "b"),
+        ),
+        reference_results=(
+            _ref("ensembl_gene", "ENSG00000000001", candidates=("1", "2")),
+            _ref("ensembl_gene", "ENSG00000000002", status="no_hit"),
+            _ref("gene_name", "beta", candidates=("2",)),
+            _ref("exact_name", "alpha", candidates=("1",)),
+            _ref("exact_synonym", "alpha", status="no_hit"),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}

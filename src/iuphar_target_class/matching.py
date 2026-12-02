@@ -935,16 +935,12 @@ def _text_value_hits(
 def _strong_evidence_origins(
     query: MatchQuery, candidates: tuple[Candidate, ...]
 ) -> frozenset[str]:
-    """Origins of nonempty strong channels that participate in identity."""
+    """Origins of strong values with nonempty hits only (never no_hit siblings)."""
     origins: set[str] = set()
     for method in _STRONG_METHODS:
-        if not _ids_of(candidates, method):
-            continue
-        values = _query_values(query, method)
-        if not values:
-            origins.update(_origins_for(query, method, method))
-            continue
-        for value in values:
+        for value, ids in _strong_value_hits(query, candidates, method):
+            if not ids:
+                continue
             origins.update(_origins_for(query, method, value))
     return frozenset(origins)
 
