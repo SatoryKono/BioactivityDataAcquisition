@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "08012adbcc2ec57664159398ca9a82618ceb591d",
+  "source_ref": "670e572e92f9d223ac8212ee3d0305009db8fae5",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "EX-010 resume fingerprint fix: when a stored target classification dependency remains equivalent, return the persisted binding shape instead of rewriting newer EX-010 fields into launch_context; resource-free composition helper."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

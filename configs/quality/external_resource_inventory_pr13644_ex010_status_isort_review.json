@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "e64c2228dfb4a981d5abf98969768e8f895b38ec",
+  "source_ref": "6f79a358dd17c09c3f6ff73deefe0cea7c81c8ca",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "Import-order only style fix for Class lane ruff I001; no semantic change to durable recovery marker pathlib/os sync sites."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "86": 85,
+      "110": 109,
+      "133": 132,
+      "160": 159
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
