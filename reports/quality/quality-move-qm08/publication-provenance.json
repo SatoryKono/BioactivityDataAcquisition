@@ -3490,23 +3490,14 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13609",
       "retrieved_at_utc": "2026-12-02T06:04:38Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "4c8b2d8a2b986b2a2bb15d71cae2dc5549a0f700"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "4c8b2d8a2b986b2a2bb15d71cae2dc5549a0f700"},
         "merge_commit_sha": "4dd51dfcb1594b6d2d0fa5eb167dcfbaf3d21bfd",
         "merged": true,
         "merged_at": "2026-12-01T16:09:12Z",
         "number": 13609
       },
-      "reviewed_source_commits": [
-        "b9eda0d4430eed5095dc8d1c937b79ad74be02c7"
-      ]
+      "reviewed_source_commits": ["b9eda0d4430eed5095dc8d1c937b79ad74be02c7"]
     },
     {
       "schema_version": 1,
@@ -3515,23 +3506,14 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13634",
       "retrieved_at_utc": "2026-12-02T07:03:35Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "9cd4019670b1b0291722db51a46c5dc4ae43aff3"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "9cd4019670b1b0291722db51a46c5dc4ae43aff3"},
         "merge_commit_sha": "a23a13bb3a82a01dc98cb9ea58db88c05e57c66d",
         "merged": true,
         "merged_at": "2026-12-02T06:59:19Z",
         "number": 13634
       },
-      "reviewed_source_commits": [
-        "ff86adfad66e45cd3ec2bc6f14f8237217ef37f6"
-      ]
+      "reviewed_source_commits": ["ff86adfad66e45cd3ec2bc6f14f8237217ef37f6"]
     },
     {
       "schema_version": 1,
@@ -3540,15 +3522,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13636",
       "retrieved_at_utc": "2026-12-02T08:47:06Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "14c270fa5a84d148c98dbf6dbe3c95d258678150"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "14c270fa5a84d148c98dbf6dbe3c95d258678150"},
         "merge_commit_sha": "eb87232ab1b2cd8f1db54231ec85b6ac287bcdb9",
         "merged": true,
         "merged_at": "2026-12-02T08:19:50Z",
@@ -3556,9 +3531,7 @@
       },
       "merged_tree": "183266c5b90bafa270e3cf5f120268c67c1ca9e4",
       "published_tree": "183266c5b90bafa270e3cf5f120268c67c1ca9e4",
-      "reviewed_source_commits": [
-        "9316a101e97cd45887325328591257445bc600c3"
-      ]
+      "reviewed_source_commits": ["9316a101e97cd45887325328591257445bc600c3"]
     },
     {
       "schema_version": 1,
@@ -3567,15 +3540,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13643",
       "retrieved_at_utc": "2026-12-02T09:19:07Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "cf79a2a4188388ada1651b05f66243ed08453219"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "cf79a2a4188388ada1651b05f66243ed08453219"},
         "merge_commit_sha": "4b4615bc3a6d939a87aef196da6e3b3e8a968fdb",
         "merged": true,
         "merged_at": "2026-12-02T08:59:46Z",
@@ -3583,9 +3549,7 @@
       },
       "merged_tree": "d9804e06a7780475bb5039969362318e317d96ce",
       "published_tree": "d9804e06a7780475bb5039969362318e317d96ce",
-      "reviewed_source_commits": [
-        "0e2987062855ac308d6e450410bba004bb29b9be"
-      ]
+      "reviewed_source_commits": ["0e2987062855ac308d6e450410bba004bb29b9be"]
     },
     {
       "schema_version": 1,
@@ -3594,15 +3558,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13657",
       "retrieved_at_utc": "2026-12-02T09:54:16Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "d4b9118cae339445a40233f61bd6a93e171b00df"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "d4b9118cae339445a40233f61bd6a93e171b00df"},
         "merge_commit_sha": "9c91c14be367bff2c096b7a1d1f710c0b4ad9c23",
         "merged": true,
         "merged_at": "2026-12-02T09:33:33Z",
@@ -3610,9 +3567,7 @@
       },
       "merged_tree": "dc8f52c6fba1bb7446d7743faa5cbaf8b6721275",
       "published_tree": "dc8f52c6fba1bb7446d7743faa5cbaf8b6721275",
-      "reviewed_source_commits": [
-        "9865000a8504f8383f002de2c402246da07ddfb2"
-      ]
+      "reviewed_source_commits": ["9865000a8504f8383f002de2c402246da07ddfb2"]
     },
     {
       "schema_version": 1,
@@ -3621,15 +3576,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13635",
       "retrieved_at_utc": "2026-12-02T11:27:50Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "d286b90e14430fd0a73902c71237c1b984299e2d"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "d286b90e14430fd0a73902c71237c1b984299e2d"},
         "merge_commit_sha": "c45ba1b10c6b8164672cbd1953a2c7202d26b364",
         "merged": true,
         "merged_at": "2026-12-02T10:58:06Z",
@@ -3637,9 +3585,7 @@
       },
       "merged_tree": "5f2e64152080cb994b39ccc39d49fb7ab9db07c7",
       "published_tree": "5f2e64152080cb994b39ccc39d49fb7ab9db07c7",
-      "reviewed_source_commits": [
-        "9689de17e450c1f16e1c317c7be95d6984669e42"
-      ]
+      "reviewed_source_commits": ["9689de17e450c1f16e1c317c7be95d6984669e42"]
     },
     {
       "schema_version": 1,
@@ -3648,15 +3594,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13659",
       "retrieved_at_utc": "2026-12-02T15:01:47Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "bbb3f3128427366ef2c963aaf8e17222b7ae869e"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "bbb3f3128427366ef2c963aaf8e17222b7ae869e"},
         "merge_commit_sha": "a81a4a45e4f4382a51539b5211c0d2da5c5a322a",
         "merged": true,
         "merged_at": "2026-12-02T12:59:01Z",
@@ -3664,9 +3603,7 @@
       },
       "merged_tree": "51cf2403c177e80004ba998a09d551f8928b7248",
       "published_tree": "51cf2403c177e80004ba998a09d551f8928b7248",
-      "reviewed_source_commits": [
-        "fd09d6974245642dd6e3faa5329233aad0298cbc"
-      ]
+      "reviewed_source_commits": ["fd09d6974245642dd6e3faa5329233aad0298cbc"]
     },
     {
       "schema_version": 1,
@@ -3675,15 +3612,8 @@
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13644",
       "retrieved_at_utc": "2026-12-02T16:03:39Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "e5710cf7d86db8ee3e56126ff1a7e7b8f61905a7"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "e5710cf7d86db8ee3e56126ff1a7e7b8f61905a7"},
         "merge_commit_sha": "3dc65e88b607fce357d7ef0c7aa289a7164b1591",
         "merged": true,
         "merged_at": "2026-12-02T15:44:07Z",
@@ -3691,26 +3621,17 @@
       },
       "merged_tree": "44ebcf26174a78860532964f34d538625797e2e2",
       "published_tree": "44ebcf26174a78860532964f34d538625797e2e2",
-      "reviewed_source_commits": [
-        "e82eeb8ab9546ca1294f702e43cf55426dc67cc1"
-      ]
+      "reviewed_source_commits": ["e82eeb8ab9546ca1294f702e43cf55426dc67cc1"]
     },
     {
       "schema_version": 1,
       "verification_mode": "live_github",
       "trust_statement": "Verified PR #13649 merge metadata, source ancestry, and identical published head and merge trees. Publication lineage only.",
       "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13649",
-      "retrieved_at_utc": "2026-12-02T17:03:35Z",
+      "retrieved_at_utc": "2026-12-02T16:58:19Z",
       "github_pull_request": {
-        "base": {
-          "ref": "main",
-          "repo": {
-            "full_name": "SatoryKono/BioactivityDataAcquisition"
-          }
-        },
-        "head": {
-          "sha": "bae278a26bdcc66e3a3a0e0d6d62eee6ace7a30f"
-        },
+        "base": {"ref": "main", "repo": {"full_name": "SatoryKono/BioactivityDataAcquisition"}},
+        "head": {"sha": "bae278a26bdcc66e3a3a0e0d6d62eee6ace7a30f"},
         "merge_commit_sha": "8a26501b63fc6f351813ef808245be7df2c2747f",
         "merged": true,
         "merged_at": "2026-12-02T16:42:59Z",
@@ -3718,9 +3639,7 @@
       },
       "merged_tree": "0e720fcdf8cadbb4a75a5d9954c781d7cd535258",
       "published_tree": "0e720fcdf8cadbb4a75a5d9954c781d7cd535258",
-      "reviewed_source_commits": [
-        "817b858262e91598654266d7dcd829692cd939b5"
-      ]
+      "reviewed_source_commits": ["817b858262e91598654266d7dcd829692cd939b5"]
     }
   ],
   "schema_version": 1,
