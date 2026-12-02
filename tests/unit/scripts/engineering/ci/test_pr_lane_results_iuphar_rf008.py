@@ -80,3 +80,14 @@ def test_extended_gold_paths_select_contract_checks(path: str) -> None:
         "tests/contract/test_iuphar_extended_contracts.py",
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
     } <= set(report["selected"])
+
+
+def test_registry_changes_select_versioned_contract_tuple_checks() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["configs/base/contract_registry.yaml"], repo_root=root
+    )
+    assert (
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py"
+        in report["selected"]
+    )
