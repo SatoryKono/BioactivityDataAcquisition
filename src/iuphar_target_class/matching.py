@@ -594,34 +594,9 @@ def _decide_required_groups(
         return anchor_error
     ids = _ids(shared)
     if len(ids) == 1:
-        optional = _check_optional_groups(query, ids[0], methods)
-        if optional is not None:
-            return optional
-        # Text-only required groups need known-complete independent text and
-        # agreement with independent name/synonym/HGNC channels. Strong IDs
-        # (required ensembl/entrez or primary anchors) already confirm identity
-        # the same way `_extended_strong_decision` does before text.
-        if _required_identity_is_text_only(query):
-            text_supplied = _extended_text_supplied(query)
-            if any(values for _, values in text_supplied) and not (
-                _extended_references_available(query, catalog, text_supplied)
-            ):
-                return _result(
-                    "source_unavailable", None, (), methods, ("source_unavailable",)
-                )
-            text_conflict = _independent_text_disagreement(
-                query, candidates, methods, ids[0]
-            )
-            if text_conflict is not None:
-                return text_conflict
-        # Required-group identity still surfaces independent symbol conflicts.
-        codes = _independent_symbol_conflict_codes(
-            tuple(
-                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-            ),
-            ids[0],
+        return _confirm_unique_required_match(
+            query, catalog, candidates, methods, shared, ids[0]
         )
-        return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     nonempty = [group for group in groups.values() if group]
@@ -636,6 +611,52 @@ def _decide_required_groups(
             ("identity_conflict",),
         )
     return _result("not_found", None, (), methods, ())
+
+
+def _confirm_unique_required_match(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+    target: str,
+) -> MatchResult:
+    """Finalize a unique required-group intersection after optional/text gates."""
+    optional = _check_optional_groups(query, target, methods)
+    if optional is not None:
+        return optional
+    text_gate = _text_only_required_gate(query, catalog, candidates, methods, target)
+    if text_gate is not None:
+        return text_gate
+    codes = _independent_symbol_conflict_codes(
+        tuple(c for c in candidates if c.match_method not in _GROUP_METHODS.values()),
+        target,
+    )
+    return _result("matched", target, (target,), _methods(candidates, shared), codes)
+
+
+def _text_only_required_gate(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    target: str,
+) -> MatchResult | None:
+    """Gate text-only required identity on complete independent text agreement.
+
+    Strong IDs (required ensembl/entrez or primary anchors) already confirm
+    identity the same way ``_extended_strong_decision`` does before text.
+    """
+    if not _required_identity_is_text_only(query):
+        return None
+    text_supplied = _extended_text_supplied(query)
+    if any(values for _, values in text_supplied) and not (
+        _extended_references_available(query, catalog, text_supplied)
+    ):
+        return _result(
+            "source_unavailable", None, (), methods, ("source_unavailable",)
+        )
+    return _independent_text_disagreement(query, candidates, methods, target)
 
 
 def _constrain_group_anchors(
