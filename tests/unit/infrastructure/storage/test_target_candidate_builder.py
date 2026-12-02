@@ -130,6 +130,33 @@ def test_frozen_rows_build_real_candidates_and_pass_validator(source_bundle):
     )
 
 
+def test_v33_candidate_uses_v33_schema_and_hash(source_bundle):
+    request = source_bundle
+    config = yaml.safe_load(request.paths.candidate_config.read_text(encoding="utf-8"))
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    request.paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    request = replace(
+        request,
+        deployment=replace(
+            request.deployment,
+            deployment_config_sha256=sha256_file(request.paths.candidate_config),
+        ),
+    )
+
+    report = builder.build_target_candidates(request)
+
+    assert report["validation"]["fk_closure"] == "PASS"
+    fields = (
+        *request.legacy_include_fields,
+        *validation.classification_fields("3.3.0"),
+    )
+    for layer in ("candidate_silver", "candidate_gold"):
+        for row in validation._read_delta(getattr(request.paths, layer)):
+            assert row["content_hash"] == scoped_target_hash(
+                row, fields, validation.target_v33_normalization_profile()
+            )
+
+
 def test_v31_refresh_preserves_history_and_ignores_old_classification(
     source_bundle, monkeypatch: pytest.MonkeyPatch
 ):
