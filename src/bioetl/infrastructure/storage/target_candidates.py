@@ -89,28 +89,7 @@ def freeze_target_inputs(
     if existing and restoration_manifest is not None:
         raise ValueError("existing classification source requires unchanged cohorts")
     if source_profile == "V32":
-        if not legacy_include_fields:
-            raise ValueError("explicit frozen legacy hash include-policy required")
-        columns = classification_fields("3.2.0")
-        fields = tuple(dict.fromkeys((*legacy_include_fields, *columns)))
-        for rows in (silver, gold):
-            for key, row in _by_id(rows).items():
-                if set(row).intersection(classification_fields("3.3.0")) != set(
-                    columns
-                ):
-                    raise ValueError(
-                        "source classification schema does not match source profile"
-                    )
-                _compare_single_row(
-                    key,
-                    row,
-                    row,
-                    legacy_include_fields=legacy_include_fields,
-                    source_fields=fields,
-                    source_profile=target_v32_normalization_profile(),
-                    classification=frozenset(columns),
-                    refresh_v31=True,
-                )
+        _validate_frozen_v32_rows(silver, gold, legacy_include_fields)
     else:
         compare_target_rows(silver, silver, legacy_include_fields, refresh_v31=existing)
         compare_target_rows(gold, gold, legacy_include_fields, refresh_v31=existing)
@@ -138,6 +117,34 @@ def freeze_target_inputs(
     with safe_output.open("xb") as handle:
         handle.write(canonical_json_bytes(document))
     return document
+
+
+def _validate_frozen_v32_rows(
+    silver: list[dict[str, object]],
+    gold: list[dict[str, object]],
+    legacy_include_fields: tuple[str, ...],
+) -> None:
+    """Validate the frozen V32 classification schema and row hashes."""
+    if not legacy_include_fields:
+        raise ValueError("explicit frozen legacy hash include-policy required")
+    columns = classification_fields("3.2.0")
+    fields = tuple(dict.fromkeys((*legacy_include_fields, *columns)))
+    for rows in (silver, gold):
+        for key, row in _by_id(rows).items():
+            if set(row).intersection(classification_fields("3.3.0")) != set(columns):
+                raise ValueError(
+                    "source classification schema does not match source profile"
+                )
+            _compare_single_row(
+                key,
+                row,
+                row,
+                legacy_include_fields=legacy_include_fields,
+                source_fields=fields,
+                source_profile=target_v32_normalization_profile(),
+                classification=frozenset(columns),
+                refresh_v31=True,
+            )
 
 
 def _frozen_restoration(
@@ -319,6 +326,34 @@ def _write_layer(
     """Write additive classification fields while retaining the original Delta schema."""
     table = DeltaTable(str(original))
     old_schema = delta_schema_to_pyarrow(table.schema())
+    schema = _candidate_layer_schema(
+        old_schema, destination, original, columns, refresh_v31, source_profile
+    )
+    output = pa.Table.from_pylist(rows, schema=schema)
+    write_deltalake(
+        str(destination),
+        output,
+        mode="overwrite" if refresh_v31 else "error",
+        partition_by=table.metadata().partition_columns or None,
+        post_commithook_properties=(
+            PostCommitHookProperties(
+                create_checkpoint=False, cleanup_expired_logs=False
+            )
+            if refresh_v31
+            else None
+        ),
+    )
+
+
+def _candidate_layer_schema(
+    old_schema: pa.Schema,
+    destination: Path,
+    original: Path,
+    columns: tuple[str, ...],
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Validate the source schema and prepare the candidate schema."""
     names = set(old_schema.names)
     migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
     if migrate_v33:
@@ -347,20 +382,7 @@ def _write_layer(
         schema = pa.schema(
             [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
         )
-    output = pa.Table.from_pylist(rows, schema=schema)
-    write_deltalake(
-        str(destination),
-        output,
-        mode="overwrite" if refresh_v31 else "error",
-        partition_by=table.metadata().partition_columns or None,
-        post_commithook_properties=(
-            PostCommitHookProperties(
-                create_checkpoint=False, cleanup_expired_logs=False
-            )
-            if refresh_v31
-            else None
-        ),
-    )
+    return schema
 
 
 def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
