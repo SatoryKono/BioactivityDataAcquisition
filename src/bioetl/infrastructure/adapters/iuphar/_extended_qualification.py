@@ -2,22 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from iuphar_target_class.pipeline import IndexedSnapshot
-from iuphar_target_class.reference_annotations import (
-    AcceptedReference,
-    FamilyDefinition,
-)
-from iuphar_target_class.reference_catalog import (
-    FamilyEdge,
-    Limits,
-    Membership,
-    Provenance,
-    ReferenceCatalog,
-)
+from iuphar_target_class.reference_annotations import AcceptedReference
+from iuphar_target_class.reference_catalog import Limits
 
 from ._extended_candidate import (
     IsolatedExtendedCandidate,
@@ -44,47 +34,11 @@ def load_isolated_extended_qualification(
     unresolved type ledger entries are retained only in candidate bytes.
     Limits are supplied by the qualification caller, not inferred from the CSV.
     """
-    candidate = load_isolated_extended_candidate(path, expected_sha256, usage=usage)
-    document = json.loads(candidate.snapshot_bytes)
-    families = []
-    edges = []
-    memberships = []
-    for relation in document["relations"]:
-        provenance = relation["provenance"]
-        for row in provenance["source_records"]:
-            origin = Provenance(
-                origin_group=provenance["source"],
-                source_row=str(row),
-                source_hash=provenance["source_sha256"],
-                decision_ref="unreviewed:" + provenance["rule_version"],
-            )
-            if relation["kind"] == "family":
-                families.append(
-                    FamilyDefinition(relation["family_id"], relation["name"], origin)
-                )
-            elif relation["kind"] == "family_edge":
-                edges.append(
-                    FamilyEdge(
-                        relation["child_family_id"],
-                        relation["parent_family_id"],
-                        origin,
-                    )
-                )
-            elif relation["kind"] == "membership":
-                memberships.append(
-                    Membership(
-                        relation["target_id"],
-                        relation["family_id"],
-                        None,
-                        "target",
-                        None,
-                        origin,
-                    )
-                )
-            else:
-                raise ValueError("unsupported extended candidate relation")
-    catalog = ReferenceCatalog((), tuple(memberships), tuple(edges), (), (), (), limits)
-    reference = AcceptedReference("extended-v1", catalog, tuple(families))
+    candidate = load_isolated_extended_candidate(
+        path, expected_sha256, usage=usage, limits=limits
+    )
+    reference = candidate.reference
+    catalog = reference.catalog
     snapshot = IndexedSnapshot.build(
         snapshot_id="isolated-candidate:" + candidate.snapshot_sha256,
         mapping_version="extended-v1",

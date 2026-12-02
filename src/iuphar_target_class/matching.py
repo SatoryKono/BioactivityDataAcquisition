@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Literal
 
 from .identifier_normalization import approved_symbol_key, normalize_text
 from .models import Diagnostic, MatchResult
@@ -88,6 +89,7 @@ class MatchQuery:
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
+    ec_state: Literal["absent", "present", "unknown"] = "unknown"
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +274,14 @@ def _gene_candidates(
     )
 
 
+def _full_names(query: MatchQuery, target: CatalogTarget) -> tuple[str, ...]:
+    if query.extended_policy:
+        return target.full_names or ()
+    if target.full_names is None:
+        return target.names
+    return target.full_names
+
+
 def _name_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -281,19 +291,25 @@ def _name_candidates(
         wanted.add(query.name)
     for target in _species_targets(query, catalog):
         names = set(target.names)
-        full_names = target.names if target.full_names is None else target.full_names
+        full_names = _full_names(query, target)
         exact_name = (
-            query.name in full_names if query.ranked_text else bool(names & wanted)
+            query.name in full_names
+            if query.ranked_text or query.extended_policy
+            else bool(names & wanted)
         )
         if exact_name:
             found.append(Candidate(target.target_id, EXACT_NAME))
-        if query.use_synonyms and (
-            set(target.synonyms) & wanted
-            or (
-                query.ranked_text
-                and (
-                    names.intersection(query.synonyms)
-                    or (query.name in names and not exact_name)
+        if (
+            query.use_synonyms
+            and (not query.extended_policy or query.ec_state == "absent")
+            and (
+                set(target.synonyms) & wanted
+                or (
+                    query.ranked_text
+                    and (
+                        names.intersection(query.synonyms)
+                        or (query.name in names and not exact_name)
+                    )
                 )
             )
         ):
@@ -538,9 +554,16 @@ def _extended_decide(
     strong_result = _extended_strong_decision(query, catalog, candidates, methods)
     if strong_result is not None:
         return strong_result
-    text_result = _extended_text_decision(candidates, everyone, methods)
+    text_supplied = _extended_text_supplied(query)
+    if not _extended_references_available(query, catalog, text_supplied):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    text_result = _extended_text_decision(query, candidates, everyone, methods)
     if text_result is not None:
         return text_result
+    if _extended_references_exclude_matches(query):
+        return _result("not_found", None, (), (), ())
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     if not any(values for _, values in supplied) or any(
@@ -556,6 +579,39 @@ def _extended_decide(
     ):
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
     return _result("not_found", None, (), (), ())
+
+
+def _extended_text_supplied(
+    query: MatchQuery,
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    names = (query.name,) if query.name else ()
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        synonyms = _ids((*query.synonyms, *names))
+    return (
+        (EXACT_NAME, names),
+        (EXACT_SYNONYM, synonyms),
+    )
+
+
+def _extended_references_exclude_matches(query: MatchQuery) -> bool:
+    return bool(
+        query.reference_results
+        and not any(
+            (
+                query.target_id,
+                query.uniprot_ids,
+                query.hgnc_ids,
+                query.gene_id,
+                query.gene_symbol,
+            )
+        )
+        and not (query.ec_state == "unknown" and (query.name or query.synonyms))
+        and all(
+            result.coverage_complete and result.status in {"no_hit", "incompatible"}
+            for _, _, result in query.reference_results
+        )
+    )
 
 
 def _extended_strong_decision(
@@ -634,14 +690,16 @@ def _extended_references_available(
             actual = _ids(
                 t.target_id
                 for t in _species_targets(query, catalog)
-                if _extended_catalog_holds(method, t, value)
+                if _extended_catalog_holds(method, t, value, query)
             )
             if set(actual) != set(result.candidates):
                 return False
     return True
 
 
-def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> bool:
+def _extended_catalog_holds(
+    method: str, target: CatalogTarget, value: str, query: MatchQuery
+) -> bool:
     """Whether the typed catalog records ``value`` for the extended channel."""
     if method == ENSEMBL_GENE:
         return value in target.ensembl_gene_ids
@@ -652,6 +710,19 @@ def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> b
     if method == HGNC_NAME:
         return approved_symbol_key(value) in _hgnc_name_keys(
             _target_hgnc_name_values(target)
+        )
+    if method == EXACT_NAME:
+        return value in (target.full_names or ())
+    if method == EXACT_SYNONYM:
+        return value in target.synonyms or (
+            value in target.names
+            and (
+                value in query.synonyms
+                or (
+                    value == query.name
+                    and not _extended_catalog_holds(EXACT_NAME, target, value, query)
+                )
+            )
         )
     return False
 
@@ -669,11 +740,15 @@ def _reference_result_available(method: str, result: SearchResult) -> bool:
             result.status == "ambiguous"
             and any(entry.decision == "accepted" for entry in result.ledger)
         )
-        or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
+        or (
+            method in {HGNC_NAME, GENE_NAME, EXACT_NAME, EXACT_SYNONYM}
+            and not result.coverage_complete
+        )
     )
 
 
 def _extended_text_decision(
+    query: MatchQuery,
     candidates: tuple[Candidate, ...],
     everyone: tuple[str, ...],
     methods: tuple[str, ...],
@@ -691,8 +766,9 @@ def _extended_text_decision(
             return _result(
                 "ambiguous", None, _ids(all_ids), methods, ("ambiguous_match",)
             )
-        if any(
-            method in {EXACT_NAME, GENE_SYMBOL, EXACT_SYNONYM} for method, _ in nonempty
+        if any(method == GENE_SYMBOL for method, _ in nonempty) or (
+            any(method == EXACT_SYNONYM for method, _ in nonempty)
+            and query.ec_state != "absent"
         ):
             return _result(
                 "source_unavailable", None, everyone, methods, ("source_unavailable",)

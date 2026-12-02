@@ -39,10 +39,14 @@ from iuphar_target_class.pipeline_io import (
     read_bioetl_target_kernel_csv_v1,
     read_bioetl_target_kernel_csv_v2,
     render_batch,
+    render_candidate_reference_companion,
 )
 from iuphar_target_class.reference_annotations import (
+    AcceptedReference,
     ExactScopeReference,
+    FamilyDefinition,
     FamilyName,
+    resolve_reference_annotations,
 )
 from iuphar_target_class.reference_catalog import (
     Limits,
@@ -148,6 +152,45 @@ def _batch(
         extended_reference=ref,
         require_extended_reference=ref is not None,
     )
+
+
+def test_candidate_companion_preserves_memberships_and_provenance():
+    provenance = Provenance("fixture", "row", "hash", "rule")
+    reference = AcceptedReference(
+        "v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "0320", "9606", "target", None, provenance),),
+            (),
+            (
+                TypeAssertion(
+                    "1", "Receptor", "1-02", "9606", "target", None, provenance
+                ),
+            ),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("0320", "EGFR family", provenance),),
+    )
+    batch = _batch()
+    projection = resolve_reference_annotations(
+        ("1",), reference, taxon="9606", entity="target"
+    )
+    batch = replace(
+        batch, rows=(replace(batch.rows[0], reference_projection=projection),)
+    )
+    companion = json.loads(
+        render_candidate_reference_companion(batch, reference=reference)
+    )
+    assert len(companion["rows"]) == 1
+    assert companion["rows"][0]["projection"]["iuphar_family_id"] == "0320"
+    assert companion["memberships"][0]["provenance"]["decision_ref"] == "rule"
+    assert companion["acceptance"] is None
+    altered = replace(projection, iuphar_type_name="fabricated")
+    bad = replace(batch, rows=(replace(batch.rows[0], reference_projection=altered),))
+    with pytest.raises(ValueError, match="projection does not match"):
+        render_candidate_reference_companion(bad, reference=reference)
 
 
 def _reference(*, types=None, memberships=None) -> ExactScopeReference:
