@@ -209,6 +209,90 @@ def test_required_group_preserves_independent_symbol_conflict(
 
 
 @pytest.mark.parametrize(
+    ("anchor", "complete", "expected"),
+    [
+        ("P12345", True, "matched"),
+        (None, True, "ambiguous"),
+        ("P12345", False, "source_unavailable"),
+        ("Q99999", True, "source_unavailable"),
+    ],
+)
+def test_required_gene_with_independent_hgnc_and_primary_anchor(
+    anchor: str | None, complete: bool, expected: str
+) -> None:
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("2", hgnc_scope, "OTHER", source),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(gene_scope, True, source), Coverage(hgnc_scope, complete, source)),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget(
+            "1", ("P12345",), None, None, "9606", (), (), gene_names=("alpha",)
+        ),
+        CatalogTarget("2", (), None, None, "9606", (), (), hgnc_names=("OTHER",)),
+    )
+    snapshot = replace(
+        IndexedSnapshot.build(
+            snapshot_id="fixture",
+            mapping_version="fixture",
+            complete=True,
+            catalog=catalog,
+            annotations={},
+            family_nodes=(),
+            type_to_class={},
+            family_to_class={},
+        ),
+        reference_catalog=reference,
+    )
+    channels = tuple(
+        replace(
+            declared_channel_projection(
+                channel=channel,
+                raw_field_value=value,
+                source_field=channel,
+                source_record="1",
+                source_hash="hash",
+                taxon="9606",
+            ),
+            origin_group=channel,
+            multiplicity_role=role,
+        )
+        for channel, value, role in (
+            ("gene_name", "alpha", "required_group"),
+            ("HGNC_NAME", "OTHER", "alternative"),
+        )
+    )
+    fields = {"organism": "9606", "identity_channels": channels_to_json(channels)}
+    if anchor:
+        fields["uniprot"] = anchor
+    result = (
+        classify_batch(
+            (RawTargetRow("row", fields, "protein"),),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == expected
+    assert result.matched_target_id == ("1" if expected == "matched" else None)
+    if expected == "matched":
+        assert "symbol_conflict" in result.conflict_codes
+        assert result.decision_status == "requires_review"
+
+
+@pytest.mark.parametrize(
     ("groups", "anchor", "expected", "target"),
     [
         (("a", "b"), None, "identity_conflict", None),

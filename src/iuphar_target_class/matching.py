@@ -615,6 +615,16 @@ def _decide_required_groups(
             ("identity_conflict",),
         )
     stable = _has_stable_required_group(query, required, shared)
+    if not stable and len(shared) == 1:
+        non_group = tuple(
+            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+        )
+        anchor = _extended_strong_decision(query, catalog, non_group, methods)
+        stable = (
+            anchor is not None
+            and anchor.match_status == "matched"
+            and anchor.matched_target_id in shared
+        )
     text_error = _check_required_group_text(
         query, catalog, candidates, methods, shared, stable
     )
