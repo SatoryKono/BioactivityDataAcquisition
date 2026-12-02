@@ -15,6 +15,7 @@ from bioetl.application.composite.helpers.target_classification_values import (
     put_value,
     sha256_text,
 )
+from bioetl.application.composite.helpers.target_gene_origins import gene_origins
 from bioetl.application.composite.target_protein_classification_summary import (
     agreed_chembl_release,
 )
@@ -34,8 +35,9 @@ _EC_COLUMNS: Final = (
 )
 _CHEMBL_EC_COLUMNS: Final = ("chembl.target.target_ec_numbers", "target_ec_numbers")
 _KEYWORD_COLUMNS: Final = ("uniprot.protein.keywords", "keywords")
+_IDMAPPING_ACCESSION: Final = "uniprot.idmapping.uniprot_accession"
 _ACCESSION_COLUMNS: Final = (
-    "uniprot.idmapping.uniprot_accession",
+    _IDMAPPING_ACCESSION,
     "uniprot.protein.accession",
     "uniprot_accession",
 )
@@ -80,6 +82,7 @@ def feature_bundle(
     absent = _absent(origins)
     business = _business(
         row,
+        hashes=hashes,
         target_id=target_id,
         accession=accession,
         ec_value=ec_value,
@@ -170,6 +173,7 @@ def _origins(
 def _business(
     row: Mapping[str, object],
     *,
+    hashes: Mapping[tuple[str, str], str],
     target_id: str | None,
     accession: str | None,
     ec_value: object,
@@ -201,6 +205,9 @@ def _business(
         put_value(
             business, name, first_present(row, (f"chembl.target.{name}", name))[1]
         )
+    scoped_origins = gene_origins(row, hashes, target_id=target_id, accession=accession)
+    if scoped_origins:
+        business["scoped_identifiers"] = scoped_origins
     if ec_value is not None:
         business["target_ec_numbers"] = ec_value
     if keyword_ids:

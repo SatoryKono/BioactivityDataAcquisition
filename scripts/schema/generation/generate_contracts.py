@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import inspect
 import json
 import re
@@ -19,14 +20,19 @@ from bioetl.domain.contracts import gold as gold_contracts
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
+    ChEMBLTargetGoldSchemaV33,
     target_v31_schema_hash,
     target_v32_schema_hash,
+    target_v33_schema_hash,
 )
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
+    CompositeTargetGoldSchemaV12,
 )
+from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v32_normalization_profile,
+    target_v33_normalization_profile,
 )
 from bioetl.domain.normalization.profiles import (
     resolve_normalization_profile_identity,
@@ -345,6 +351,40 @@ def _expected_artifacts() -> dict[Path, str]:
     target_v32["x-bioetl-computational-contract"] = "independent"
     artifacts[CONTRACTS_DIR / "chembl_target_v3.2.json"] = (
         json.dumps(target_v32, indent=2, ensure_ascii=False) + "\n"
+    )
+
+    target_v33 = _build_contract(ChEMBLTargetGoldSchemaV33, "chembl_target", "3.3.0")
+    target_v33["properties"]["target_class_profile_sha256"]["pattern"] = (
+        _TARGET_PROFILE_SHA256_PATTERN
+    )
+    for name, annotation in _detail_logical_contract().items():
+        target_v33["properties"][name].update(annotation)
+    profile_v33 = target_v33_normalization_profile().identity
+    target_v33["normalization_profile"] = {
+        "ref": profile_v33.profile_name,
+        "version": profile_v33.profile_version,
+        "hash": profile_v33.profile_hash,
+    }
+    target_v33["x-bioetl-schema-sha256"] = target_v33_schema_hash()
+    target_v33["x-bioetl-physical-contract"] = "3.3.0"
+    target_v33["x-bioetl-computational-contract"] = "independent"
+    artifacts[CONTRACTS_DIR / "chembl_target_v3.3.json"] = (
+        json.dumps(target_v33, indent=2, ensure_ascii=False) + "\n"
+    )
+
+    composite_v12 = _build_contract(
+        CompositeTargetGoldSchemaV12, "composite_target", "1.2.0"
+    )
+    composite_v12["properties"]["target_class_profile_sha256"]["pattern"] = (
+        _TARGET_PROFILE_SHA256_PATTERN
+    )
+    composite_v12["x-bioetl-schema-sha256"] = hashlib.sha256(
+        canonical_json_dumps(CompositeTargetGoldSchemaV12.to_json_schema()).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+    artifacts[CONTRACTS_DIR / "composite_target_v1.2.json"] = (
+        json.dumps(composite_v12, indent=2, ensure_ascii=False) + "\n"
     )
 
     return artifacts

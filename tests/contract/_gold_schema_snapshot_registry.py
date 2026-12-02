@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -38,11 +39,14 @@ from typing import Any, cast
 from bioetl.domain.contracts import gold as gold_contracts
 from bioetl.domain.contracts.gold.composite_bioassay import (
     COMPOSITE_TARGET_GOLD_VERSION,
+    CompositeTargetGoldSchemaV12,
 )
 from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV31,
     ChEMBLTargetGoldSchemaV32,
+    ChEMBLTargetGoldSchemaV33,
 )
+from bioetl.domain.transformations import canonical_json_dumps
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLD_SNAPSHOT_REGISTRY_PATH = (
@@ -63,6 +67,14 @@ VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
     ("chembl_target", "3.2.0"): (
         ChEMBLTargetGoldSchemaV32,
         "docs/04-reference/contracts/gold/chembl_target_v3.2.json",
+    ),
+    ("chembl_target", "3.3.0"): (
+        ChEMBLTargetGoldSchemaV33,
+        "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+    ),
+    ("composite_target", "1.2.0"): (
+        CompositeTargetGoldSchemaV12,
+        "docs/04-reference/contracts/gold/composite_target_v1.2.json",
     ),
 }
 
@@ -275,6 +287,34 @@ def _field_snapshot(schema_cls: type[Any]) -> dict[str, dict[str, Any]]:
     return dict(sorted(fields.items()))
 
 
+EXTENDED_SNAPSHOT_PATH = (
+    ROOT / "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json"
+)
+EXTENDED_VERSIONS = (("chembl_target", "3.3.0"), ("composite_target", "1.2.0"))
+
+
+def build_iuphar_extended_snapshot() -> dict[str, Any]:
+    """Build snapshots from explicit versioned models, never legacy discovery."""
+    contracts = {}
+    for entity, version in EXTENDED_VERSIONS:
+        schema, path = versioned_gold_schema(entity, version)
+        contracts[f"{entity}@{version}"] = {
+            "schema_class": schema.__name__,
+            "contract_version": version,
+            "published_contract_path": path,
+            "strict": bool(schema.to_schema().strict),
+            "schema_hash": hashlib.sha256(
+                canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+            ).hexdigest(),
+            "fields": _field_snapshot(schema),
+        }
+    return {
+        "surface": "iuphar_extended_gold_contracts",
+        "version": 1,
+        "contracts": contracts,
+    }
+
+
 def build_gold_schema_snapshot_registry() -> dict[str, Any]:
     entities: dict[str, Any] = {}
     for entity, schema_cls in _gold_schema_classes().items():
@@ -424,3 +464,10 @@ def assert_gold_schema_entity_matches_snapshot(
         "pytest tests/contract/test_gold_schema_snapshot_registry.py"
     )
     pytest.fail("\n".join(lines))
+
+
+if __name__ == "__main__":
+    EXTENDED_SNAPSHOT_PATH.write_text(
+        json.dumps(build_iuphar_extended_snapshot(), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
