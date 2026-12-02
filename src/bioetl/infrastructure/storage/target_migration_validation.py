@@ -48,6 +48,9 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
 )
+from bioetl.infrastructure.storage.target_migration_row_ops import (
+    scoped_target_hash as _scoped_target_hash,
+)
 
 
 def assert_no_managed_writers() -> None:
@@ -239,6 +242,56 @@ def _candidate_table_contract(paths: dict[str, Path]) -> str:
     return resolve_physical_table_contract("enrich", selected)
 
 
+def _verify_v33_closed_gold_history(
+    original: Sequence[Mapping[str, object]],
+    candidate: Sequence[Mapping[str, object]],
+    legacy_include_fields: tuple[str, ...],
+    source_profile: str,
+) -> None:
+    """Verify old Gold versions against their own frozen hash policy.
+
+    Newly introduced columns are permitted only as nulls: historical
+    classifications and provenance cannot be reconstructed from a new snapshot.
+    """
+    policies = {
+        "V31": ("3.1.0", target_v31_normalization_profile),
+        "V32": ("3.2.0", target_v32_normalization_profile),
+    }
+    if source_profile not in policies or not legacy_include_fields:
+        raise ValueError("closed Gold history requires a frozen V31 or V32 policy")
+    contract, profile_factory = policies[source_profile]
+    source_columns = set(classification_fields(contract))
+    added = set(classification_fields("3.3.0")) - source_columns
+    fields = tuple(
+        dict.fromkeys((*legacy_include_fields, *classification_fields(contract)))
+    )
+    old, new = _by_id(original), _by_id(candidate)
+    if set(old) != set(new):
+        raise ValueError("closed Gold history requires unchanged cohorts")
+    for key, previous in old.items():
+        if previous.get("_is_current") is not False:
+            continue
+        current = new[key]
+        if (
+            not source_columns.issubset(previous)
+            or set(current) != set(previous) | added
+        ):
+            raise ValueError(
+                "closed Gold history has an incomplete physical projection"
+            )
+        if any(
+            type(current[field]) is not type(value) or current[field] != value
+            for field, value in previous.items()
+        ):
+            raise ValueError("closed Gold history changed an original value")
+        if any(current[field] is not None for field in added):
+            raise ValueError("closed Gold history gained classification provenance")
+        if previous.get("content_hash") != _scoped_target_hash(
+            previous, fields, profile_factory()
+        ):
+            raise ValueError("closed Gold history source hash verification failed")
+
+
 def validate_target_candidate(
     paths: dict[str, Path],
     legacy_include_fields: tuple[str, ...],
@@ -261,7 +314,14 @@ def validate_target_candidate(
 
     profile = _load_candidate_profile(paths, workspace=workspace)
     contract = _candidate_table_contract(paths)
-    refresh_v31 = source_profile == "V31"
+    if source_profile not in {"V30", "V31", "V32"}:
+        raise ValueError("unsupported source profile")
+    migrate_v33 = contract == "3.3.0" and source_profile in {"V31", "V32"}
+    if source_profile == "V32" and not migrate_v33:
+        raise ValueError("V32 source requires contract 3.3.0")
+    if migrate_v33 and restoration_manifest is not None:
+        raise ValueError("V33 source validation requires unchanged cohorts")
+    refresh_v31 = source_profile == "V31" and not migrate_v33
     if refresh_v31 and (contract != "3.1.0" or restoration_manifest is not None):
         raise ValueError("V31 refresh requires contract 3.1.0 and unchanged cohorts")
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
@@ -292,9 +352,10 @@ def validate_target_candidate(
             contract,
             additions[name],
             refresh_v31=refresh_v31,
+            source_profile=source_profile if migrate_v33 else None,
         )
     _verify_source_classifications(
-        layers, profile, contract, preserve_closed_gold=refresh_v31
+        layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
@@ -368,19 +429,76 @@ def _validate_candidate_layer(
     additions: Mapping[tuple[str, int | None], Mapping[str, object]],
     *,
     refresh_v31: bool = False,
+    source_profile: str | None = None,
 ) -> tuple[dict[str, object], list[dict[str, object]]]:
     """Validate one full layer and its unchanged legacy/hash projection."""
     old = _read_delta(paths[name])
     new = _read_delta(paths["candidate_" + name])
-    result: dict[str, object] = dict(
-        compare_target_rows(
-            old,
-            new,
-            legacy_include_fields,
-            allowed_additions=frozenset(additions),
-            refresh_v31=refresh_v31,
+    if source_profile is not None:
+        if (
+            contract != "3.3.0"
+            or source_profile not in {"V31", "V32"}
+            or additions
+            or refresh_v31
+        ):
+            raise ValueError("invalid V33 source validation policy")
+        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
+        source_classification = frozenset(classification_fields(source_contract))
+        all_classification = frozenset(classification_fields("3.3.0"))
+        if any(
+            set(row).intersection(all_classification) != source_classification
+            for row in old
+        ):
+            raise ValueError(
+                "source classification schema does not match source profile"
+            )
+        old_by_id, new_by_id = _by_id(old), _by_id(new)
+        if set(old_by_id) != set(new_by_id):
+            raise ValueError(
+                "candidate target IDs differ from the full canonical cohort"
+            )
+        source_fields = tuple(
+            dict.fromkeys(
+                (*legacy_include_fields, *classification_fields(source_contract))
+            )
         )
-    )
+        if not legacy_include_fields:
+            raise ValueError("explicit frozen legacy hash include-policy required")
+        source_hash_profile = (
+            target_v31_normalization_profile()
+            if source_profile == "V31"
+            else target_v32_normalization_profile()
+        )
+        for key, previous in old_by_id.items():
+            _compare_single_row(
+                key,
+                previous,
+                new_by_id[key],
+                legacy_include_fields=legacy_include_fields,
+                source_fields=source_fields,
+                source_profile=source_hash_profile,
+                classification=source_classification,
+                refresh_v31=True,
+            )
+        if name == "gold":
+            _verify_v33_closed_gold_history(
+                old, new, legacy_include_fields, source_profile
+            )
+        result: dict[str, object] = {
+            "rows": len(new),
+            "legacy_hashes_verified": len(old),
+            "restored_rows": 0,
+        }
+    else:
+        result = dict(
+            compare_target_rows(
+                old,
+                new,
+                legacy_include_fields,
+                allowed_additions=frozenset(additions),
+                refresh_v31=refresh_v31,
+            )
+        )
     if additions:
         current = _by_id(new)
         for key, published in additions.items():
@@ -395,7 +513,8 @@ def _validate_candidate_layer(
     if any(
         row.get("target_class_profile_sha256") != profile_sha256
         for row in new
-        if not refresh_v31 or row.get("_is_current") is not False
+        if not (refresh_v31 or (source_profile is not None and name == "gold"))
+        or row.get("_is_current") is not False
     ):
         raise ValueError("candidate rows belong to another IUPHAR profile")
     if contract == "3.3.0":
@@ -404,7 +523,12 @@ def _validate_candidate_layer(
         hash_profile = target_v32_normalization_profile()
     else:
         hash_profile = target_v31_normalization_profile()
-    _verify_candidate_hashes(new, include_fields, hash_profile)
+    hash_rows = (
+        [row for row in new if row.get("_is_current") is not False]
+        if source_profile is not None and name == "gold"
+        else new
+    )
+    _verify_candidate_hashes(hash_rows, include_fields, hash_profile)
     return result, new
 
 

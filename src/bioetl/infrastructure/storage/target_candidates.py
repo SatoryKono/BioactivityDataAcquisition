@@ -33,6 +33,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _classify_candidate_rows,
+    _compare_single_row,
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
@@ -82,11 +83,37 @@ def freeze_target_inputs(
     safe_output = workspace.joinpath(*relative_output.parts)
     before = _input_facts(checked)
     silver, gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
-    refresh_v31 = source_profile == "V31"
-    if refresh_v31 and restoration_manifest is not None:
-        raise ValueError("V31 refresh requires unchanged cohorts")
-    compare_target_rows(silver, silver, legacy_include_fields, refresh_v31=refresh_v31)
-    compare_target_rows(gold, gold, legacy_include_fields, refresh_v31=refresh_v31)
+    if source_profile not in {"V30", "V31", "V32"}:
+        raise ValueError("unsupported target source profile")
+    existing = source_profile in {"V31", "V32"}
+    if existing and restoration_manifest is not None:
+        raise ValueError("existing classification source requires unchanged cohorts")
+    if source_profile == "V32":
+        if not legacy_include_fields:
+            raise ValueError("explicit frozen legacy hash include-policy required")
+        columns = classification_fields("3.2.0")
+        fields = tuple(dict.fromkeys((*legacy_include_fields, *columns)))
+        for rows in (silver, gold):
+            for key, row in _by_id(rows).items():
+                if set(row).intersection(classification_fields("3.3.0")) != set(
+                    columns
+                ):
+                    raise ValueError(
+                        "source classification schema does not match source profile"
+                    )
+                _compare_single_row(
+                    key,
+                    row,
+                    row,
+                    legacy_include_fields=legacy_include_fields,
+                    source_fields=fields,
+                    source_profile=target_v32_normalization_profile(),
+                    classification=frozenset(columns),
+                    refresh_v31=True,
+                )
+    else:
+        compare_target_rows(silver, silver, legacy_include_fields, refresh_v31=existing)
+        compare_target_rows(gold, gold, legacy_include_fields, refresh_v31=existing)
     if not {identity for (identity, _), _row in _by_id(gold).items()}.issubset(
         identity for (identity, _), _row in _by_id(silver).items()
     ):
@@ -105,7 +132,7 @@ def freeze_target_inputs(
         "legacy_include_fields": list(legacy_include_fields),
         "fk_restoration": restoration_record,
     }
-    if refresh_v31:
+    if existing:
         document["source_profile"] = source_profile
     safe_output.parent.mkdir(parents=True, exist_ok=True)
     with safe_output.open("xb") as handle:
@@ -287,12 +314,27 @@ def _write_layer(
     columns: tuple[str, ...] = TARGET_CLASSIFICATION_FIELDS,
     *,
     refresh_v31: bool = False,
+    source_profile: str = "V30",
 ) -> None:
     """Write additive classification fields while retaining the original Delta schema."""
     table = DeltaTable(str(original))
     old_schema = delta_schema_to_pyarrow(table.schema())
     names = set(old_schema.names)
-    if refresh_v31:
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    if migrate_v33:
+        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
+        source_columns = set(classification_fields(source_contract))
+        if names.intersection(columns) != source_columns:
+            raise ValueError(
+                "source classification schema does not match source profile"
+            )
+        schema = pa.schema(
+            [
+                *old_schema,
+                *(pa.field(name, pa.string()) for name in columns if name not in names),
+            ]
+        )
+    elif refresh_v31:
         if not set(columns).issubset(names):
             raise ValueError("V31 refresh requires all existing classification columns")
         if destination.exists() and any(destination.iterdir()):
@@ -336,9 +378,12 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     )
 
     contract = _candidate_table_contract(checked)
-    refresh_v31 = request.source_profile == "V31"
+    migrate_v33 = contract == "3.3.0" and request.source_profile in {"V31", "V32"}
+    refresh_v31 = request.source_profile == "V31" and not migrate_v33
     if refresh_v31 and contract != "3.1.0":
         raise ValueError("V31 refresh requires contract 3.1.0")
+    if request.source_profile == "V32" and not migrate_v33:
+        raise ValueError("V32 source requires contract 3.3.0")
     columns = classification_fields(contract)
     fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
     if contract == "3.3.0":
@@ -376,7 +421,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         normalization,
         run_id=request.run_id,
         run_started_at=request.run_started_at,
-        refresh_v31=refresh_v31,
+        refresh_v31=refresh_v31 or migrate_v33,
     )
     _verified_inputs(request, checked)
     _write_layer(
@@ -385,6 +430,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         new_silver,
         columns,
         refresh_v31=refresh_v31,
+        source_profile=request.source_profile,
     )
     _write_layer(
         checked["candidate_gold"],
@@ -392,6 +438,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         new_gold,
         columns,
         refresh_v31=refresh_v31,
+        source_profile=request.source_profile,
     )
     validation = validate_target_candidate(
         checked,

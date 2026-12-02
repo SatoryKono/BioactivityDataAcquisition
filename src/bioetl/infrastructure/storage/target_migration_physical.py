@@ -38,6 +38,8 @@ def _physical_policy_id(contract: str, *, legacy: bool) -> str:
     """Name the physical shape without nesting the contract choice."""
     if legacy:
         return _LEGACY_PHYSICAL_POLICY
+    if contract == "3.3.0":
+        return "target_v33_runtime_shape"
     if contract == "3.2.0":
         return "target_v32_runtime_shape"
     return "target_v31_runtime_shape"
@@ -60,7 +62,24 @@ def validate_physical_projection(
     """
     previous, current = _physical_columns(old), _physical_columns(new)
     added = set(classification_fields(contract))
-    if refresh_v31:
+    if contract == "3.3.0":
+        if refresh_v31:
+            raise ValueError("V31 refresh cannot use the V33 physical contract")
+        v31 = set(classification_fields("3.1.0"))
+        v32 = set(classification_fields("3.2.0"))
+        present = previous.intersection(added)
+        if present and (
+            not v31.issubset(previous) or previous.intersection(added - v32)
+        ):
+            raise ValueError("V33 migration requires a complete V31 or V32 cohort")
+        detail = previous.intersection(v32 - v31)
+        if detail and detail != v32 - v31:
+            raise ValueError("V33 migration requires a complete V31 or V32 cohort")
+        if current != previous.union(added):
+            raise ValueError(
+                "candidate physical columns must equal source columns plus the V33 delta"
+            )
+    elif refresh_v31:
         if not added.issubset(previous) or current != previous:
             raise ValueError("V31 refresh must preserve the complete physical schema")
     elif previous.intersection(added):

@@ -219,6 +219,14 @@ def test_live_promotion_refuses_unqualified_contracts(contract: object) -> None:
         assert_live_promotion_allowed({"table_contract": contract})
 
 
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_transition_plan_does_not_authorize_live_promotion(source: str) -> None:
+    plan = plan_target_contract_transition(source, "3.3.0")
+    assert plan["main_tables"] == "unchanged"
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": plan["destination_contract"]})
+
+
 def test_v33_ownership_preserves_v32_semantics_and_negative_controls() -> None:
     from bioetl.domain.config.target_classification import (
         TARGET_CLASSIFICATION_DETAIL_FIELDS,
