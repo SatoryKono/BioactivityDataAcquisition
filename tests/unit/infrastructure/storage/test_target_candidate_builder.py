@@ -310,6 +310,25 @@ def test_restored_v32_rows_accept_only_the_selected_classification_fields():
         )
 
 
+def test_restored_v33_rows_accept_extended_fields_but_not_unknown_contracts():
+    restored = {"target_id": "CHEMBL1", "content_hash": "original"}
+    current = {
+        **restored,
+        **dict.fromkeys(validation.classification_fields("3.2.0")),
+        "iuphar_family_name": "Family",
+        "iuphar_family_id": "001",
+        "iuphar_type_name": "Type",
+        "iuphar_type_index": "3-02",
+    }
+    validation._assert_restored_values("CHEMBL1", restored, current, contract="3.3.0")
+    with pytest.raises(ValueError, match="gained unexpected fields"):
+        validation._assert_restored_values(
+            "CHEMBL1", restored, current, contract="3.2.0"
+        )
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        validation.classification_fields("3.4.0")
+
+
 def test_fresh_classification_excludes_all_prior_derived_versions() -> None:
     fields = classification_fields("3.3.0")
     assert len(fields) == 24
