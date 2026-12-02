@@ -53893,7 +53893,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "5460014fa75ced0e012a3adb3c996027f443726f08aeac96821e6eb8d4ae6aed",
+  "source_tree_sha256": "f58a125dc8586cdb572479c4f18354fc8036e9daf70808f6bf5db2374c71a64d",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

@@ -53,11 +53,11 @@ class CandidateDependencyHandlers:
         self, path: Path, document: Mapping[str, object]
     ) -> None:
         """Preserve the fixed, source-bound EX-007 qualification closure."""
-        from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
-            _validate_profile,
+        from bioetl.infrastructure.adapters.iuphar import (
+            validate_isolated_candidate_profile,
         )
 
-        _validate_profile(document)
+        validate_isolated_candidate_profile(document)
         snapshot = _mapping(document.get("snapshot"))
         if (
             set(snapshot) != {"path", "sha256"}

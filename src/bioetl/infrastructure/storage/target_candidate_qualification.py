@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
-from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
+from bioetl.infrastructure.adapters.iuphar import (
     load_isolated_extended_qualification,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
@@ -65,6 +65,24 @@ class CandidateQualificationInput:
     provenance: RunProvenance
     run_id: str
     target_kind: str
+
+
+def add_candidate_qualification(
+    workspace: Path,
+    dependencies: dict[str, str],
+    request: CandidateQualificationInput | None,
+) -> CandidateQualificationRecord | None:
+    """Verify an optional qualification and add its pinned dependencies."""
+    if request is None:
+        return None
+    qualification, candidate_dependencies = verify_candidate_qualification(
+        workspace, request
+    )
+    for name, digest in candidate_dependencies.items():
+        if name in dependencies and dependencies[name] != digest:
+            raise ValueError("target dependency changed during collection")
+        dependencies[name] = digest
+    return qualification
 
 
 def _read_pinned(path: Path, digest: str) -> bytes:
