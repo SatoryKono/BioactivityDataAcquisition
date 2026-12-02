@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
+from pathlib import Path
 
 import pytest
 
@@ -26,6 +28,52 @@ from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encod
 
 def _digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def test_checked_in_memberships_trace_to_every_pinned_csv_record():
+    """Literal source trace is evidence, not curator acceptance of the candidate."""
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    profile = json.loads((root / "candidate-profile.json").read_bytes())
+    snapshot_bytes = (root / profile["snapshot"]["path"]).read_bytes()
+    assert _digest(snapshot_bytes) == profile["snapshot"]["sha256"]
+    snapshot = json.loads(snapshot_bytes)
+    source_rows = {}
+    expected = set()
+    for source in profile["sources"].values():
+        raw = (root / source["path"]).read_bytes()
+        assert _digest(raw) == source["sha256"]
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
+        source_rows[source["path"]] = (source["sha256"], rows)
+        for number, row in enumerate(rows, 2):
+            targets = [value.strip() for value in row["target_id"].split("|")]
+            families = [value.strip() for value in row["family_id"].split("|")]
+            if len(targets) == 1 or len(families) == 1:
+                expected.update(
+                    (source["path"], number, target, family)
+                    for target in targets
+                    for family in families
+                    if target and family
+                )
+    actual = set()
+    for relation in snapshot["relations"]:
+        if relation["kind"] != "membership":
+            continue
+        provenance = relation["provenance"]
+        digest, rows = source_rows[provenance["source"]]
+        assert provenance["source_sha256"] == digest
+        assert provenance["source_records"]
+        for number in provenance["source_records"]:
+            assert 2 <= number < len(rows) + 2
+            actual.add(
+                (
+                    provenance["source"],
+                    number,
+                    relation["target_id"],
+                    relation["family_id"],
+                )
+            )
+    assert actual == expected
+    assert actual
 
 
 @pytest.fixture
