@@ -20,6 +20,19 @@ FAMILY = "_IUPHAR_family.csv"
 OUTPUT = BASE / "ledger-source-evidence.json"
 
 
+def _select_type_examples(
+    name: str,
+    rows: tuple[SupplementalRecord, ...],
+    selected: dict[tuple[str, int], set[str]],
+) -> None:
+    seen: set[str] = set()
+    for row in rows:
+        typ = row.fields["type"]
+        if row.fields["type_index"] == "3-02" and typ and typ not in seen:
+            seen.add(typ)
+            selected[name, row.record_number].add("3_02_type_example")
+
+
 def _select_examples(
     targets: tuple[SupplementalRecord, ...],
     families: tuple[SupplementalRecord, ...],
@@ -38,12 +51,7 @@ def _select_examples(
         if "-" in r.fields["family_id"]:
             selected[FAMILY, r.record_number].add("hyphenated_family_id")
     for n, rows in ((TARGET, targets), (FAMILY, families)):
-        seen = set()
-        for r in rows:
-            typ = r.fields["type"]
-            if r.fields["type_index"] == "3-02" and typ and typ not in seen:
-                seen.add(typ)
-                selected[n, r.record_number].add("3_02_type_example")
+        _select_type_examples(n, rows, selected)
     if (
         targets
         and "species" not in targets[0].fields
