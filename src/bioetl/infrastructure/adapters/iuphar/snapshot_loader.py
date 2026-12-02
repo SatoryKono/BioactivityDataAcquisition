@@ -52,7 +52,7 @@ _FAMILY_CSV = "_IUPHAR_family.csv"
 
 
 def _reviewed_row_valid(
-    kind: str, assertion: dict, source: str, record: SupplementalRecord
+    kind: str, assertion: dict[str, object], source: str, record: SupplementalRecord
 ) -> bool:
     fields, tokens = record.fields, record.tokens
     if kind == "identity_edges":
@@ -64,6 +64,8 @@ def _reviewed_row_valid(
             ("gene", "synonym"): "synonyms",
         }
         scope = assertion["scope"]
+        if not isinstance(scope, dict):
+            raise ValueError("reviewed scope must be an object")
         field = identity_fields.get((scope["namespace"], scope["field"]))
         if source != _TARGET_CSV or field is None:
             return False
@@ -97,7 +99,7 @@ def _reviewed_row_valid(
 
 
 def _reviewed_record(
-    assertion: dict, parsed: dict[str, SupplementalCsv]
+    assertion: dict[str, object], parsed: dict[str, SupplementalCsv]
 ) -> tuple[str, SupplementalRecord]:
     provenance = assertion["provenance"]
     if not isinstance(provenance, dict):
@@ -118,7 +120,7 @@ def _reviewed_record(
     return source, parsed[source].records[index]
 
 
-def _validate_reviewed_rows(raw: bytes, parsed: dict) -> None:
+def _validate_reviewed_rows(raw: bytes, parsed: dict[str, SupplementalCsv]) -> None:
     """Bind supported reviewed relations to the exact cited data record.
 
     Taxon, entity and component are review scope, not columns in these CSVs;
@@ -205,13 +207,18 @@ def load_reference_bundle(
     )
 
 
-def _load_family_names(raw_names: list, hashes: dict, parsed: dict) -> list[FamilyName]:
+def _load_family_names(
+    raw_names: list[object], hashes: dict[str, str], parsed: dict[str, SupplementalCsv]
+) -> list[FamilyName]:
     names = []
     for row in raw_names:
         if not isinstance(row, dict) or set(row) != {"family_id", "name", "provenance"}:
             raise ValueError("invalid family name record")
-        provenance = _provenance(row["provenance"], hashes)
-        source = row["provenance"]["source"]
+        raw_provenance = row["provenance"]
+        provenance = _provenance(raw_provenance, hashes)
+        if not isinstance(raw_provenance, dict):
+            raise ValueError("invalid family name provenance")
+        source = text(raw_provenance, "source")
         if source != _FAMILY_CSV:
             raise ValueError("family name must refer to the pinned family source")
         number = provenance.source_row
