@@ -521,16 +521,14 @@ def _extended_hgnc_name_values(query: MatchQuery) -> tuple[str, ...]:
     return _ids((*query.hgnc_names, *query.approved_hgnc_symbols))
 
 
-def _extended_decide(
+def _extended_decide_preflight(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
-    candidates: tuple[Candidate, ...],
-    snapshot_complete: bool,
-) -> MatchResult:
-    """Decide only from scoped, non-truncated facts; never infer coverage."""
-    everyone = _ids(candidate.target_id for candidate in candidates)
-    methods = _methods(candidates, set(everyone))
-    hgnc_names = _extended_hgnc_name_values(query)
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    hgnc_names: tuple[str, ...],
+) -> MatchResult | None:
+    """Fail closed on organism/species/reference gaps before identity resolution."""
     if query.organism is None or (hgnc_names and query.organism != "9606"):
         return _result(
             "insufficient_input", None, everyone, methods, ("insufficient_input",)
@@ -543,39 +541,46 @@ def _extended_decide(
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
-    variant_conflict = _variant_species_conflict(query, catalog)
-    if variant_conflict is not None:
-        return variant_conflict
+    return _variant_species_conflict(query, catalog)
 
-    supplied = (
-        (ENSEMBL_GENE, query.ensembl_gene_ids),
-        (ENTREZ_GENE, query.entrez_gene_ids),
-        (HGNC_NAME, hgnc_names),
-        (GENE_NAME, query.gene_names),
-    )
-    if not _extended_references_available(query, catalog, supplied):
-        return _result(
-            "source_unavailable", None, everyone, methods, ("source_unavailable",)
-        )
 
+def _extended_apply_strong(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    *,
+    snapshot_complete: bool,
+) -> MatchResult | None:
+    """Resolve strong IDs; text may only narrow an ambiguous strong multi-set."""
     strong_result = _extended_strong_decision(query, catalog, candidates, methods)
-    if strong_result is not None:
-        if strong_result.match_status != "ambiguous":
-            return strong_result
-        # Text may only narrow a strong multi-set; it never introduces an outsider.
-        pool = set(strong_result.candidate_target_ids)
-        narrowed = _extended_text_decision(
-            query,
-            candidates,
-            everyone,
-            methods,
-            pool=pool,
-            strong_origins=_strong_evidence_origins(query, candidates),
-            snapshot_complete=snapshot_complete,
-        )
-        if narrowed is not None:
-            return narrowed
+    if strong_result is None:
+        return None
+    if strong_result.match_status != "ambiguous":
         return strong_result
+    narrowed = _extended_text_decision(
+        query,
+        candidates,
+        everyone,
+        methods,
+        pool=set(strong_result.candidate_target_ids),
+        strong_origins=_strong_evidence_origins(query, candidates),
+        snapshot_complete=snapshot_complete,
+    )
+    return narrowed if narrowed is not None else strong_result
+
+
+def _extended_text_or_absence(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    *,
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Apply text evidence, then terminal absence / unavailability outcomes."""
     text_supplied = _extended_text_supplied(query)
     if any(
         method in {EXACT_NAME, EXACT_SYNONYM}
@@ -599,11 +604,54 @@ def _extended_decide(
         return _result("not_found", None, (), (), ())
     if not snapshot_complete:
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    # Synonym input under a non-absent EC cannot be admitted as identity evidence.
     if query.synonyms and query.ec_state != "absent":
         return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    # Complete applicable search with no remaining candidate is absence, not a gap.
     return _result("not_found", None, (), (), ())
+
+
+def _extended_decide(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Decide only from scoped, non-truncated facts; never infer coverage."""
+    everyone = _ids(candidate.target_id for candidate in candidates)
+    methods = _methods(candidates, set(everyone))
+    hgnc_names = _extended_hgnc_name_values(query)
+    preflight = _extended_decide_preflight(
+        query, catalog, everyone, methods, hgnc_names
+    )
+    if preflight is not None:
+        return preflight
+    supplied = (
+        (ENSEMBL_GENE, query.ensembl_gene_ids),
+        (ENTREZ_GENE, query.entrez_gene_ids),
+        (HGNC_NAME, hgnc_names),
+        (GENE_NAME, query.gene_names),
+    )
+    if not _extended_references_available(query, catalog, supplied):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    strong = _extended_apply_strong(
+        query,
+        catalog,
+        candidates,
+        everyone,
+        methods,
+        snapshot_complete=snapshot_complete,
+    )
+    if strong is not None:
+        return strong
+    return _extended_text_or_absence(
+        query,
+        catalog,
+        candidates,
+        everyone,
+        methods,
+        snapshot_complete=snapshot_complete,
+    )
 
 
 def _extended_text_supplied(
