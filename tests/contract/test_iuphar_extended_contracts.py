@@ -181,11 +181,11 @@ def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
     assert validated.loc[0, "iuphar_target_id"] == "synthetic-0104"
 
 
-def test_composite_rejects_standalone_detail_fields() -> None:
+@pytest.mark.parametrize("name", TARGET_CLASSIFICATION_DETAIL_FIELDS)
+def test_composite_rejects_standalone_detail_fields(name: str) -> None:
     frame = _frame(CompositeTargetGoldSchemaV120)
-    for name in TARGET_CLASSIFICATION_DETAIL_FIELDS:
-        frame[name] = None
-    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+    frame[name] = None
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors), match=name):
         CompositeTargetGoldSchemaV120.validate(frame)
 
 
