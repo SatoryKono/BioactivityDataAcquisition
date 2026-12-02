@@ -50,8 +50,6 @@ DEFAULT_WORKFLOW_RUN_ID = "00000000-0000-4000-8000-000000000941"
 DEFAULT_MANIFEST_ID = "seed-phase0-dc6-chembl-assay-942"
 DEFAULT_STARTED_AT = datetime(2026, 8, 27, 8, 46, tzinfo=UTC)
 DEFAULT_COMPLETED_AT = datetime(2026, 8, 27, 8, 47, tzinfo=UTC)
-DEFAULT_LEDGER_ENTRY_ID = "seed-dc6-run-finished"
-DEFAULT_LEDGER_IDEMPOTENCY_KEY = "seed-dc6-chembl-assay-942-run-finished"
 
 # Match golden ``layers`` so DQ 9403 resolves to numeric accounting rows.
 DEFAULT_METRICS_SNAPSHOT: dict[str, int] = {
@@ -67,6 +65,56 @@ DEFAULT_METRICS_SNAPSHOT: dict[str, int] = {
 def _default_data_root() -> Path:
     configured = os.environ.get("BIOETL_DASHBOARD_DATA_ROOT", "").strip()
     return Path(configured) if configured else ROOT / "data"
+
+
+def resolve_manifest_id(
+    *,
+    run_id: str,
+    manifest_id: str | None,
+) -> str:
+    """Resolve the manifest identity for one seed invocation.
+
+    When ``manifest_id`` is omitted, keep the DC-6 default for the canonical
+    UUID and otherwise derive a unique id from ``run_id``. An explicit
+    ``manifest_id`` is used as-is and later fail-closed against ownership
+    conflicts (Codex P2 / GD-30).
+    """
+    if manifest_id is not None:
+        return manifest_id
+    if run_id == DEFAULT_RUN_ID:
+        return DEFAULT_MANIFEST_ID
+    suffix = run_id.rsplit("-", maxsplit=1)[-1]
+    return f"seed-phase0-dc6-chembl-assay-{suffix}"
+
+
+def _ledger_identity(manifest_id: str) -> tuple[str, str]:
+    """Stable entry_id + idempotency key scoped to one manifest identity."""
+    return (
+        f"seed-dc6-run-finished-{manifest_id}",
+        f"{manifest_id}-run-finished",
+    )
+
+
+def _assert_manifest_identity_safe(
+    store: FileRunManifestStore,
+    *,
+    run_id: str,
+    manifest_id: str,
+) -> None:
+    """Fail closed when ``manifest_id`` already belongs to another run_id."""
+    typed_run_id = RunID(UUID(run_id))
+    existing = store.get(manifest_id)
+    if existing is not None and existing.run_id != typed_run_id:
+        raise SystemExit(
+            "manifest_id already belongs to a different run_id: "
+            f"{manifest_id} -> {existing.run_id} (requested {run_id})"
+        )
+    indexed = store.get_by_run_id(typed_run_id)
+    if indexed is not None and indexed.manifest_id != manifest_id:
+        raise SystemExit(
+            "run_id already mapped to a different manifest_id: "
+            f"{run_id} -> {indexed.manifest_id} (requested {manifest_id})"
+        )
 
 
 def _build_payload(
@@ -171,14 +219,15 @@ def _build_manifest(
 
 
 def _build_ledger_entry(*, run_id: str, manifest_id: str) -> RunLedgerEntry:
+    entry_id, idempotency_key = _ledger_identity(manifest_id)
     return RunLedgerEntry(
-        entry_id=DEFAULT_LEDGER_ENTRY_ID,
+        entry_id=entry_id,
         manifest_id=manifest_id,
         run_id=RunID(UUID(run_id)),
         event_type="run_finished",
         occurred_at=DEFAULT_COMPLETED_AT,
         status="success",
-        idempotency_key=DEFAULT_LEDGER_IDEMPOTENCY_KEY,
+        idempotency_key=idempotency_key,
         metrics_snapshot=dict(DEFAULT_METRICS_SNAPSHOT),
     )
 
@@ -201,6 +250,9 @@ def seed_control_plane_evidence(
             lock_root=control / "dependency_locks",
             bronze_root=data_root / "output" / "bronze",
         ),
+    )
+    _assert_manifest_identity_safe(
+        manifest_store, run_id=run_id, manifest_id=manifest_id
     )
     manifest = _build_manifest(
         pipeline=pipeline,
@@ -246,18 +298,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-id", default=DEFAULT_RUN_ID)
     parser.add_argument("--workflow-id", default=DEFAULT_WORKFLOW_ID)
     parser.add_argument("--workflow-run-id", default=DEFAULT_WORKFLOW_RUN_ID)
-    parser.add_argument("--manifest-id", default=DEFAULT_MANIFEST_ID)
+    parser.add_argument(
+        "--manifest-id",
+        default=None,
+        help=(
+            "Control-plane manifest_id. Default: DC-6 id for the canonical "
+            "run_id, otherwise seed-phase0-dc6-chembl-assay-<uuid-suffix>."
+        ),
+    )
     args = parser.parse_args(argv)
 
     if not GOLDEN.is_file():
         raise SystemExit(f"missing golden fixture: {GOLDEN}")
 
+    manifest_id = resolve_manifest_id(
+        run_id=args.run_id, manifest_id=args.manifest_id
+    )
     payload = _build_payload(
         pipeline=args.pipeline,
         run_id=args.run_id,
         workflow_id=args.workflow_id,
         workflow_run_id=args.workflow_run_id,
-        manifest_id=args.manifest_id,
+        manifest_id=manifest_id,
     )
     json_path, latest = _write_report(
         root=args.root,
@@ -275,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
             run_id=args.run_id,
             workflow_id=args.workflow_id,
             workflow_run_id=args.workflow_run_id,
-            manifest_id=args.manifest_id,
+            manifest_id=manifest_id,
         )
         print(f"wrote {manifest_path}")
         print(f"wrote {ledger_path}")

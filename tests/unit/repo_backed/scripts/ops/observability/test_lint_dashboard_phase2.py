@@ -508,6 +508,107 @@ def test_seed_dc6_skip_control_plane_keeps_report_only(tmp_path: Path) -> None:
     assert not (data_root / "output" / "control").exists()
 
 
+def test_seed_dc6_derives_manifest_id_for_alternate_run_id(tmp_path: Path) -> None:
+    """Alternate --run-id must not reuse the default DC-6 manifest_id (Codex P2)."""
+    from uuid import UUID
+
+    from bioetl.domain.types import RunID
+    from bioetl.infrastructure.control_plane import FileRunManifestStore
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import (
+        DEFAULT_MANIFEST_ID,
+        DEFAULT_RUN_ID,
+        main,
+        resolve_manifest_id,
+    )
+
+    alt_run = "00000000-0000-4000-8000-000000000943"
+    assert (
+        resolve_manifest_id(run_id=DEFAULT_RUN_ID, manifest_id=None)
+        == DEFAULT_MANIFEST_ID
+    )
+    derived = resolve_manifest_id(run_id=alt_run, manifest_id=None)
+    assert derived == "seed-phase0-dc6-chembl-assay-000000000943"
+    assert derived != DEFAULT_MANIFEST_ID
+    assert (
+        resolve_manifest_id(run_id=alt_run, manifest_id=DEFAULT_MANIFEST_ID)
+        == DEFAULT_MANIFEST_ID
+    )
+
+    data_root = tmp_path / "data"
+    assert (
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+            ]
+        )
+        == 0
+    )
+    assert (
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports-alt"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                alt_run,
+            ]
+        )
+        == 0
+    )
+    store = FileRunManifestStore(
+        base_path=data_root / "output" / "control" / "run_manifest"
+    )
+    first = store.get_by_run_id(RunID(UUID(DEFAULT_RUN_ID)))
+    second = store.get_by_run_id(RunID(UUID(alt_run)))
+    assert first is not None and first.manifest_id == DEFAULT_MANIFEST_ID
+    assert second is not None and second.manifest_id == derived
+
+
+def test_seed_dc6_rejects_manifest_id_owned_by_other_run(tmp_path: Path) -> None:
+    """Explicit shared --manifest-id across run_ids must fail closed."""
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import (
+        DEFAULT_MANIFEST_ID,
+        DEFAULT_RUN_ID,
+        main,
+    )
+
+    data_root = tmp_path / "data"
+    assert (
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                DEFAULT_RUN_ID,
+                "--manifest-id",
+                DEFAULT_MANIFEST_ID,
+            ]
+        )
+        == 0
+    )
+    with pytest.raises(SystemExit, match="manifest_id already belongs"):
+        main(
+            [
+                "--root",
+                str(tmp_path / "reports-alt"),
+                "--data-root",
+                str(data_root),
+                "--run-id",
+                "00000000-0000-4000-8000-000000000943",
+                "--manifest-id",
+                DEFAULT_MANIFEST_ID,
+            ]
+        )
+
+
 def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> None:
     """F-03: QUERY ERROR maps to SOURCE ERROR; timeout/queue stay distinct."""
     root = Path("grafana/dashboards")
