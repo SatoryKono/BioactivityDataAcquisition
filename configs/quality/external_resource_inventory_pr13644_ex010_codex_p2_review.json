@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "81db29add148037bc86154a29b41f9f0d5ed2b4c",
+  "source_ref": "58b0296117fe419f52240ec061a635777959666f",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "EX-010 Codex P2: call read_status before immutable row publish so a foreign recovery marker fails closed before artifact writes; no new acquisition site.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "EX-010 Codex P2: allow missing reference_pins on legacy runtime bindings during validate_target_runtime_dependency while keeping explicit pin mismatches strict; resource-free composition helper."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "21a0e232109a87c365e1346de6f4ead2139077d7",
+  "source_ref": "e82eeb8ab9546ca1294f702e43cf55426dc67cc1",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "EX-010: composition LOC shrink for bootstrap docstring only; equivalent stored binding return retained; no new acquisition site.",
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "EX-010 Codex P2: finalize_run treats recovery marker expected rows as a lower bound (allow A->A+B growth after sibling success); shrinking stored ids still fails closed; no new acquisition site."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

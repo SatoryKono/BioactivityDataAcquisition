@@ -26,7 +26,10 @@ from .snapshot_models import (
     LoadedIupharSnapshot,
     acceptance_contract,
 )
-from .snapshot_reviewed_inputs import optional_exact_scope_overlay
+from .snapshot_reviewed_inputs import (
+    optional_exact_scope_overlay,
+    optional_reference_pins,
+)
 
 _ADAPTER_VERSIONS = (
     NORMALIZATION_VERSION,
@@ -107,9 +110,9 @@ def validate_acceptance_receipt(
         capabilities = document.get("capabilities")
         if (
             not isinstance(capabilities, list)
-            or any(not isinstance(item, str) for item in capabilities)
-            or len(capabilities) != len(contract.capabilities)
             or frozenset(capabilities) != contract.capabilities
+            or len(capabilities) != len(contract.capabilities)
+            or any(not isinstance(item, str) for item in capabilities)
         ):
             raise ValueError("acceptance capabilities differ from the policy")
     _bound_acceptance_outputs(document, contract)
@@ -147,7 +150,7 @@ def _load_acceptance(
     root: Path,
     snapshot: LoadedIupharSnapshot,
     required: bool,
-) -> tuple[str, tuple[str, str, str, str]] | None:
+) -> tuple[str, str, tuple[str, str, str, str]] | None:
     reference = document.get("acceptance")
     if reference is None:
         if required:
@@ -166,7 +169,7 @@ def _load_acceptance(
         text(receipt, "classification_schema_version"),
         text(receipt, "matching_policy_version"),
     )
-    return digest, versions
+    return digest, path.as_uri(), versions
 
 
 def _require_reviewed_inputs(
@@ -220,18 +223,23 @@ def load_profile(
     if versions not in _ADMITTED_PROFILE_VERSIONS:
         raise ValueError("IUPHAR profile versions differ from the executing adapter")
     acceptance_hash = None
+    acceptance_uri = None
     if loaded_acceptance is not None:
-        acceptance_hash, receipt_versions = loaded_acceptance
+        acceptance_hash, acceptance_uri, receipt_versions = loaded_acceptance
         if receipt_versions != versions:
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
+    pins, uris = optional_reference_pins(document, path.parent)
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
         path.as_uri(),
         acceptance_hash,
         *versions,
+        reference_pins=pins,
+        reference_uris=uris,
+        acceptance_uri=acceptance_uri,
         extended_reference=optional_exact_scope_overlay(
             document,
             root=path.parent,
