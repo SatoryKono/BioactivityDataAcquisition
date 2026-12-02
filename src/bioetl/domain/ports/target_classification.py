@@ -63,6 +63,11 @@ class TargetClassificationEvidencePort(Protocol):
     def list_attempt_ids(self, *, run_id: str) -> tuple[str, ...]:
         """List persisted attempt identities, rejecting inconsistent records."""
 
+    def sealed_targets(
+        self, *, run_id: str, attempt_id: str
+    ) -> MergedTransactionTargets:
+        """Read physical targets from a verified sealed attempt."""
+
     def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
         """Record an attempt before preparing its first row."""
 

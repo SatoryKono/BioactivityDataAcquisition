@@ -28,6 +28,19 @@ def test_targets_are_bound_and_recovery_rejects_drift(tmp_path):
     seal = (tmp_path / "evidence/run/attempts/attempt/seal.json").read_bytes()
     assert sha256(seal).hexdigest() == digest
     assert json.loads(seal)["targets"] == asdict(targets)
+    restarted = LocalTargetClassificationEvidenceStore(
+        tmp_path / "evidence",
+        snapshot_manifest_sha256="a" * 64,
+        profile_sha256="b" * 64,
+    )
+    assert restarted.sealed_targets(run_id="run", attempt_id="attempt") == targets
+    foreign = LocalTargetClassificationEvidenceStore(
+        tmp_path / "evidence",
+        snapshot_manifest_sha256="a" * 64,
+        profile_sha256="c" * 64,
+    )
+    with pytest.raises(ValueError, match="seal mismatch"):
+        foreign.sealed_targets(run_id="run", attempt_id="attempt")
     for changed in (
         replace(targets, silver_uri=str(tmp_path / "other-silver")),
         replace(targets, gold_uri=str(tmp_path / "other-gold")),

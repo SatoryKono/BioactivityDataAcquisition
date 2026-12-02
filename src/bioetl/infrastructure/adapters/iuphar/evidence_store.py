@@ -336,6 +336,20 @@ class LocalTargetClassificationEvidenceStore:
             raise ValueError("classification attempt seal mismatch")
         return seal
 
+    def sealed_targets(
+        self, *, run_id: str, attempt_id: str
+    ) -> MergedTransactionTargets:
+        """Return targets only after validating the complete seal and its pins."""
+        with self._lock:
+            document = object_document(self._seal(run_id, attempt_id))
+            targets = document.get("targets")
+            if not isinstance(targets, dict):
+                raise ValueError("classification attempt has no sealed targets")
+            try:
+                return MergedTransactionTargets(**targets)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("classification attempt seal targets invalid") from exc
+
     def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
         with self._lock:
             if (run_id, attempt_id) not in self._owned_attempts:
