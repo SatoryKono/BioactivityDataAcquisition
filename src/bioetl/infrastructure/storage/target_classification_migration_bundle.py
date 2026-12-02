@@ -116,6 +116,12 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
     temporary.replace(backup / _JOURNAL_JSON)
 
 
+def _preserve_displaced(live: Path, displaced: Path) -> None:
+    if displaced.exists() or displaced.is_symlink():
+        raise ValueError("rollback candidate preservation path already exists")
+    live.rename(displaced)
+
+
 def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
     """Move original directories back; preserve every displaced candidate."""
     backup = paths["backup"]
@@ -133,10 +139,7 @@ def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> Non
                 raise ValueError("cannot identify original tables during recovery")
         else:
             if live.exists():
-                displaced = backup / ("failed-" + name)
-                if displaced.exists() or displaced.is_symlink():
-                    raise ValueError("rollback candidate preservation path already exists")
-                live.rename(displaced)
+                _preserve_displaced(live, backup / ("failed-" + name))
             original.rename(live)
         restored.append(name)
         _save(backup, state)
