@@ -62,6 +62,8 @@ best_practices.md
 # DOCKER_QUICKSTART.md is NOT root-allowed; use docs/DOCKER_QUICKSTART.md.
 # docker-compose.monitoring.desktop.yml was dropped from main (no tracked overlay).
 docker-compose.monitoring.yml
+# Optional Render API hairpin overlay for broken monitoring-bridge hosts (GD-29).
+docker-compose.monitoring.render-hairpin.yml
 docker-compose.neo4j-audit.yml
 docker-compose.neo4j.yml
 docker-compose.yml
