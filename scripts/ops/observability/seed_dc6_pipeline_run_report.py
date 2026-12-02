@@ -311,9 +311,7 @@ def main(argv: list[str] | None = None) -> int:
     if not GOLDEN.is_file():
         raise SystemExit(f"missing golden fixture: {GOLDEN}")
 
-    manifest_id = resolve_manifest_id(
-        run_id=args.run_id, manifest_id=args.manifest_id
-    )
+    manifest_id = resolve_manifest_id(run_id=args.run_id, manifest_id=args.manifest_id)
     payload = _build_payload(
         pipeline=args.pipeline,
         run_id=args.run_id,
