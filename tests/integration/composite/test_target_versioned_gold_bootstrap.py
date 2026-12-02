@@ -69,11 +69,30 @@ async def test_target_version_survives_replay_and_selects_gold_write(
     }
     if version == "1.2.0":
         row.update(dict.fromkeys(COMPOSITE_CLASSIFICATION_V12_FIELDS))
+        row.update(
+            {
+                "iuphar_match_status": "matched",
+                "iuphar_target_id": "synthetic-target",
+                "iuphar_family_name": "Synthetic family",
+                "iuphar_family_id": "0104",
+                "iuphar_type_name": "Synthetic type",
+                "iuphar_type_index": "03-02",
+            }
+        )
     await merger._write_merged_gold(pl.DataFrame([row]))
     table = DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table()
     assert table.to_pylist()[0]["target_id"] == "CHEMBL1"
     if version == "1.2.0":
         assert set(COMPOSITE_CLASSIFICATION_V12_FIELDS) <= set(table.column_names)
+        stored = table.to_pylist()[0]
+        for field in (
+            "iuphar_target_id",
+            "iuphar_family_name",
+            "iuphar_family_id",
+            "iuphar_type_name",
+            "iuphar_type_index",
+        ):
+            assert stored[field] == row[field]
 
 
 @pytest.mark.integration
