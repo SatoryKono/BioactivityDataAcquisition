@@ -7,7 +7,6 @@ from pathlib import Path
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
-    TARGET_CLASSIFICATION_FIELDS,
     target_classification_fields_for_version,
 )
 from bioetl.domain.normalization.profiles.base import NormalizationProfile
@@ -57,18 +56,15 @@ def verify_candidate_hashes(
 
 def classification_fields(contract: str) -> tuple[str, ...]:
     """Return the additive columns owned by the selected physical contract."""
-    if contract == "3.3.0":
-        return target_classification_fields_for_version(contract)
-    if contract == "3.2.0":
-        return (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_DETAIL_FIELDS)
-    return TARGET_CLASSIFICATION_FIELDS
+    return target_classification_fields_for_version(contract)
 
 
 def classification_input(
     row: Mapping[str, object], fields: tuple[str, ...]
 ) -> dict[str, object]:
     """Exclude derived classification fields from the inputs to a fresh classification."""
-    return {key: value for key, value in hash_input(row).items() if key not in fields}
+    derived = set(fields) | set(target_classification_fields_for_version("3.3.0"))
+    return {key: value for key, value in hash_input(row).items() if key not in derived}
 
 
 def candidate_input_row_id(target_id: str) -> str:
