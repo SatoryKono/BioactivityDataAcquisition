@@ -58,6 +58,7 @@ def test_pr13166_inventory_review_snapshots_keep_bounded_owners(path: str) -> No
     "path",
     [
         "configs/quality/external_resource_inventory_issue13518_review.json",
+        "configs/quality/external_resource_inventory_pr13649_final_boundary_review.json",
         "configs/quality/external_resource_inventory_issue13520_review.json",
         "configs/quality/external_resource_inventory_pr13608_ex008_review.json",
         "configs/quality/external_resource_inventory_pr13608_ex008_mypy_review.json",
@@ -72,6 +73,7 @@ def test_pr13166_inventory_review_snapshots_keep_bounded_owners(path: str) -> No
         "configs/quality/external_resource_inventory_pr13517_ex004_cursor_review.json",
         "configs/quality/external_resource_inventory_pr13606_ex008_merge_review.json",
         "configs/quality/external_resource_inventory_pr13615_ex002_review.json",
+        "configs/quality/external_resource_inventory_pr13659_ex002_review.json",
         "configs/quality/external_resource_inventory_pr13571_review.json",
         "configs/quality/external_resource_inventory_pr13587_review.json",
         "configs/quality/external_resource_inventory_pr13506_review.json",

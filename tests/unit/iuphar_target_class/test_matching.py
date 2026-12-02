@@ -103,13 +103,14 @@ def _query(
     )
 
 
-def test_catalog_order_does_not_change_the_result() -> None:
+@pytest.mark.parametrize("extended_policy", [False, True])
+def test_catalog_order_does_not_change_the_result(extended_policy: bool) -> None:
     first = (
         _target("2", uniprot="P35372", species="human"),
         _target("1", uniprot="P35372", species="human"),
     )
     second = (first[1], first[0])
-    query = _query(uniprot_ids=("P35372",))
+    query = replace(_query(uniprot_ids=("P35372",)), extended_policy=extended_policy)
     assert resolve_match(query, first, snapshot_complete=True) == resolve_match(
         query, second, snapshot_complete=True
     )
@@ -147,13 +148,17 @@ def test_reviewed_policy_prioritizes_confirmed_anchors(
     )
 
 
-def test_one_uniprot_with_several_targets_is_ambiguous() -> None:
+@pytest.mark.parametrize("extended_policy", [False, True])
+def test_one_uniprot_with_several_targets_is_ambiguous(extended_policy: bool) -> None:
     catalog = (
         _target("1", uniprot="P35372", species="human"),
         _target("2", uniprot="P35372", species="human"),
     )
     result = resolve_match(
-        _query(uniprot_ids=("P35372",), organism="human"),
+        replace(
+            _query(uniprot_ids=("P35372",), organism="human"),
+            extended_policy=extended_policy,
+        ),
         catalog,
         snapshot_complete=True,
     )
@@ -182,13 +187,17 @@ def test_same_gene_symbol_in_different_species() -> None:
     assert missing_species.match_status == "insufficient_input"
 
 
-def test_explicit_target_id_conflicting_with_uniprot() -> None:
+@pytest.mark.parametrize("extended_policy", [False, True])
+def test_explicit_target_id_conflicting_with_uniprot(extended_policy: bool) -> None:
     catalog = (
         _target("1", uniprot="P11111", species="human"),
         _target("2", uniprot="P22222", species="human"),
     )
     result = resolve_match(
-        _query(target_id="1", uniprot_ids=("P22222",), organism="human"),
+        replace(
+            _query(target_id="1", uniprot_ids=("P22222",), organism="human"),
+            extended_policy=extended_policy,
+        ),
         catalog,
         snapshot_complete=True,
     )

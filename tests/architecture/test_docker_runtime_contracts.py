@@ -12,9 +12,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
+import os
 import re
+import shutil
+import subprocess
 import sys
 from collections import namedtuple
 from pathlib import Path
@@ -1074,15 +1078,17 @@ def test_readiness_and_build_tools_fail_closed() -> None:
         encoding="utf-8"
     )
     assert "uv=0.11.26-r0" in dockerfile
-    assert dockerfile.count("glibc-2.44=2.44-r25") == 2
-    assert dockerfile.count("glibc-2.44-locale-posix=2.44-r25") == 2
-    assert dockerfile.count("ld-linux-2.44=2.44-r25") == 2
-    assert dockerfile.count("libcrypt1-2.44=2.44-r25") == 2
+    assert dockerfile.count("glibc-2.44=2.44-r31") == 2
+    assert dockerfile.count("glibc-2.44-locale-posix=2.44-r31") == 2
+    assert dockerfile.count("ld-linux-2.44=2.44-r31") == 2
+    assert dockerfile.count("libcrypt1-2.44=2.44-r31") == 2
+    assert dockerfile.count("openssl-4.0-libcrypto=4.0.4-r0") == 2
+    assert dockerfile.count("openssl-4.0-libssl=4.0.4-r0") == 2
     assert dockerfile.count("py3-pip-wheel=26.2.2-r2") == 2
     assert (
         dockerfile.count(
             "chainguard/wolfi-base@sha256:"
-            "360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7"
+            "37b0731176b66bf79b928f00b7f0c650d18c633a862ac6b131eef58d2072e709"
         )
         == 2
     )
@@ -1510,8 +1516,91 @@ def test_docker_push_uses_environment_and_does_not_publish_latest_on_main() -> N
     assert "docker buildx imagetools inspect --raw" in rendered
     publish = next(step for step in job["steps"] if step.get("id") == "publish")
     assert "remote_config" in publish["run"]
-    assert '"${remote_config}" != "${expected_id}"' in publish["run"]
     assert 'docker push "${branch_ref}"' not in publish["run"]
+
+
+@pytest.mark.parametrize(
+    ("identity", "config_is_valid", "error"),
+    [
+        ("manifest", True, None),
+        ("config", True, None),
+        ("unrelated", True, "do not match the scanned image ID"),
+        ("manifest", False, "does not contain a valid image config digest"),
+    ],
+)
+def test_ghcr_publish_verifies_scanned_image_identity(
+    tmp_path: Path, identity: str, config_is_valid: bool, error: str | None
+) -> None:
+    bash = shutil.which("bash")
+    if os.name == "nt":
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
+        bash = str(git_bash) if git_bash and git_bash.is_file() else None
+    if not bash or not shutil.which("jq"):
+        pytest.skip("Bash and jq are required to execute the publish step")
+
+    config_digest = "sha256:" + "c" * 64
+    manifest = json.dumps(
+        {
+            "schemaVersion": 2,
+            "mediaType": "application/vnd.oci.image.manifest.v1+json",
+            "config": {"digest": config_digest if config_is_valid else "invalid"},
+            "layers": [],
+        }
+    ).encode()
+    (tmp_path / "registry-manifest.json").write_bytes(manifest)
+    manifest_digest = "sha256:" + hashlib.sha256(manifest).hexdigest()
+    scanned = tmp_path / "scanned-image"
+    scanned.mkdir()
+    expected_id = {
+        "manifest": manifest_digest,
+        "config": config_digest,
+        "unrelated": "sha256:" + "d" * 64,
+    }[identity]
+    (scanned / "bioetl-image-id.txt").write_bytes((expected_id + "\n").encode())
+
+    workflow = _load_yaml(ROOT / ".github/workflows/docker-publish.yml")
+    publish = next(
+        step
+        for step in workflow["jobs"]["docker-push"]["steps"]
+        if step.get("id") == "publish"
+    )
+    commands = """
+gh() { printf '%s\\n' "$SOURCE_SHA"; }
+docker() {
+  case "$1" in
+    tag|push) return 0 ;;
+    buildx) cat registry-manifest.json ;;
+    *) return 99 ;;
+  esac
+}
+"""
+    sha = "a" * 40
+    result = subprocess.run(
+        [bash, "--noprofile", "--norc", "-c", commands + publish["run"]],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "SOURCE_SHA": sha,
+            "TESTED_SHA": sha,
+            "REPOSITORY": "owner/repo",
+            "IMAGE_REF": f"bioetl:{sha}",
+            "IMAGE_BASE": "ghcr.io/owner/bioactivitydataacquisition",
+            "GITHUB_OUTPUT": "output.txt",
+        },
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    output = tmp_path / "output.txt"
+    if error is None:
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert output.read_text(encoding="utf-8") == f"digest={manifest_digest}\n"
+    else:
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert error in result.stdout
+        assert not output.exists()
 
 
 def test_docker_push_requires_all_validation_jobs() -> None:

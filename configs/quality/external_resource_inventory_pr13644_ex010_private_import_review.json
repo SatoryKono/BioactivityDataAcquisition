@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "1f40f8a9c93aaba85dc9feab2c8e527b356715c6",
+  "source_ref": "275aeb449eab639c7741acdbb1f01c288a983867",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "EX-010 Architecture fix: replace cross-owner control_plane._durability import with local os.fsync helper; same NamedTemporaryFile/posix directory sync ownership for run-owned status marker, no new external acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "85": 82,
+      "109": 111,
+      "132": 134,
+      "159": 161
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

@@ -33,3 +33,57 @@ def test_invalid_input_keeps_extended_scalars_null() -> None:
     assert result.iuphar_type_name is result.iuphar_type_index is None
     assert not {"text_conflict", "resource_limit"} & MATCH_STATUSES.keys()
     assert {"text_conflict", "resource_limit"} <= EXTENDED_DIAGNOSTIC_REASONS.keys()
+
+
+def test_evidence_origins_preserve_per_value_origin_groups() -> None:
+    from iuphar_target_class.pipeline import _evidence_origins
+
+    provenance = RunProvenance("snapshot", None, None, None, "at", "at")
+    row = validate_input(RawTargetRow("one", {}), provenance=provenance)
+    scoped = replace(
+        row,
+        scoped_identifiers=(
+            ScopedIdentifier("alpha", "gene_name", "a", "primary"),
+            ScopedIdentifier("beta", "gene_name", "b", "alternative"),
+            ScopedIdentifier("H", "hgnc_name", "a", "primary"),
+        ),
+    )
+    assert _evidence_origins(scoped) == (
+        ("gene_name", "alpha", "a"),
+        ("gene_name", "beta", "b"),
+        ("hgnc_name", "H", "a"),
+    )
+
+
+def test_evidence_origins_keep_repeated_value_across_origins() -> None:
+    from iuphar_target_class.pipeline import _evidence_origins
+
+    provenance = RunProvenance("snapshot", None, None, None, "at", "at")
+    row = validate_input(RawTargetRow("one", {}), provenance=provenance)
+    scoped = replace(
+        row,
+        scoped_identifiers=(
+            ScopedIdentifier("alpha", "gene_name", "a", "primary"),
+            ScopedIdentifier("alpha", "gene_name", "b", "alternative"),
+            ScopedIdentifier("H", "hgnc_name", "a", "primary"),
+        ),
+    )
+    assert _evidence_origins(scoped) == (
+        ("gene_name", "alpha", "a"),
+        ("gene_name", "alpha", "b"),
+        ("hgnc_name", "H", "a"),
+    )
+
+
+def test_evidence_origins_decode_gene_name_escapes() -> None:
+    from iuphar_target_class.pipeline import _evidence_origins
+
+    provenance = RunProvenance("snapshot", None, None, None, "at", "at")
+    row = validate_input(RawTargetRow("one", {}), provenance=provenance)
+    scoped = replace(
+        row,
+        scoped_identifiers=(
+            ScopedIdentifier(r"alpha\|beta", "gene_name", "src", "primary"),
+        ),
+    )
+    assert _evidence_origins(scoped) == (("gene_name", "alpha|beta", "src"),)

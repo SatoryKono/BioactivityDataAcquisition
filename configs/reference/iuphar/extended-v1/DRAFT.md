@@ -2,7 +2,11 @@
 
 This is a compact review queue, not a biological reference, qualification,
 admission, or authorization to activate a snapshot. Source hashes
-establish byte identity, not correctness. No reviewer or owner approval exists.
+establish byte identity, not correctness. The owner approved the admission
+policy on 2026-12-02:
+https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518#issuecomment-7345174774
+This approval does not itself adjudicate individual biological relations or
+record a qualification result.
 All source records, including those absent from the ledger, are unreviewed; no
 identity, membership, family edge, type, coverage, or rejection is approved or
 inferred. A ledger observation is unresolved, not an accepted fact.
@@ -64,17 +68,18 @@ necessary.
 
 ## Admission policy
 
-`admission-policy.json` proposes schema v1 plus `status: DRAFT`; `reviewer` is
-null because no reviewer exists. The experimental validator now accepts this
-combination and preserves the draft status; validation is not approval. Never
-invent a reviewer merely to pass validation. Its proposed maximum error 0.01, one-sided
-95% Clopper–Pearson upper bound, minimum support 300, and resource limits 100
-records / 5 candidates are DRAFT only, not empirically justified or approved.
+`admission-policy.json` retains schema v1, `status: DRAFT`, and a null reviewer
+in the pinned artifact. The owner subsequently approved the policy in issue
+#13518, comment 7345174774; that decision does not change the artifact bytes.
+The experimental validator preserves the recorded draft status; validation is
+not itself approval. Never invent a reviewer merely to pass validation. The
+approved policy specifies maximum error 0.01, a one-sided 95% Clopper–Pearson
+upper bound, minimum support 300, and resource limits 100 records / 5 candidates.
 Support must mean independently adjudicated examples within the defined scope;
-300 zero-error examples give an upper bound approximately 0.00994. Owner must
-define sampling, outcome, independence, multiplicity and method scopes, and
-approve thresholds before qualification. Resource limits do not prove
-accuracy or complete coverage.
+300 zero-error examples give an upper bound approximately 0.00994. Qualification
+still needs defined sampling, outcome, independence, multiplicity and method
+scopes, as well as actual independently adjudicated results. Resource limits
+do not prove accuracy or complete coverage.
 
 ## Deterministic verification
 
