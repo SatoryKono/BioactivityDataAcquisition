@@ -53,6 +53,37 @@ def _validate_v33_shape(
         raise ValueError("candidate physical columns do not match destination contract")
 
 
+def _validate_projection_columns(
+    previous: set[str],
+    current: set[str],
+    contract: str,
+    source_contract: str | None,
+    *,
+    refresh_v31: bool,
+) -> None:
+    added = set(classification_fields(contract))
+    if source_contract is not None:
+        if (
+            refresh_v31
+            or contract != "3.3.0"
+            or source_contract not in {"3.1.0", "3.2.0"}
+        ):
+            raise ValueError("unsupported explicit physical transition")
+        _validate_v33_shape(previous, current, source_contract, added)
+    elif refresh_v31:
+        if not added.issubset(previous) or current != previous:
+            raise ValueError("V31 refresh must preserve the complete physical schema")
+    elif previous.intersection(added):
+        raise ValueError("physical target migration requires a legacy V30 cohort")
+    elif current != previous.union(added):
+        message = (
+            "candidate physical columns must equal old columns plus the 3.2.0 classification fields"
+            if contract == "3.2.0"
+            else "candidate physical columns must equal old columns plus nine classification fields"
+        )
+        raise ValueError(message)
+
+
 def validate_physical_projection(
     layer: str,
     model: type[DataFrameModel],
@@ -70,31 +101,9 @@ def validate_physical_projection(
     never materialized into the preserved rows or used as invented provenance.
     """
     previous, current = _physical_columns(old), _physical_columns(new)
-    added = set(classification_fields(contract))
-    if source_contract is not None:
-        if (
-            refresh_v31
-            or contract != "3.3.0"
-            or source_contract
-            not in {
-                "3.1.0",
-                "3.2.0",
-            }
-        ):
-            raise ValueError("unsupported explicit physical transition")
-        _validate_v33_shape(previous, current, source_contract, added)
-    elif refresh_v31:
-        if not added.issubset(previous) or current != previous:
-            raise ValueError("V31 refresh must preserve the complete physical schema")
-    elif previous.intersection(added):
-        raise ValueError("physical target migration requires a legacy V30 cohort")
-    elif current != previous.union(added):
-        message = (
-            "candidate physical columns must equal old columns plus the 3.2.0 classification fields"
-            if contract == "3.2.0"
-            else "candidate physical columns must equal old columns plus nine classification fields"
-        )
-        raise ValueError(message)
+    _validate_projection_columns(
+        previous, current, contract, source_contract, refresh_v31=refresh_v31
+    )
     schema = model.to_schema()
     omissions = sorted(
         _OMITTABLE_RUNTIME_COLUMNS[layer].intersection(schema.columns) - previous
@@ -107,17 +116,15 @@ def validate_physical_projection(
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
+    policy_id = _physical_policy_id(
+        contract, legacy=any((omissions, storage, nullable_absences))
+    )
+    if refresh_v31:
+        policy_id = V31_REFRESH_PHYSICAL_POLICY
+    if source_contract is not None:
+        policy_id = f"target_v3{source_contract[2]}_to_v33_physical_v1"
     return {
-        "policy_id": (
-            f"target_v3{source_contract[2]}_to_v33_physical_v1"
-            if source_contract is not None
-            else V31_REFRESH_PHYSICAL_POLICY
-            if refresh_v31
-            else _physical_policy_id(
-                contract,
-                legacy=any((omissions, storage, nullable_absences)),
-            )
-        ),
+        "policy_id": policy_id,
         "omitted_runtime_columns": omissions,
         "logical_nullable_absences": nullable_absences,
         "storage_envelope_columns": storage,
