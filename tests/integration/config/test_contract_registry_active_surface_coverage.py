@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 
@@ -23,7 +25,10 @@ from bioetl.composition.bootstrap.assembly.target_classification_identity import
     target_classification_normalization_identity,
 )
 from bioetl.composition.runtime_builders.config_access import load_pipeline_config
+from bioetl.domain.composite import CompositeConfig
+from bioetl.domain.transformations import canonical_json_dumps
 from bioetl.infrastructure.config.composite_config_api import (
+    load_composite_config,
     resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.config.contract_identity_resolution import (
@@ -184,6 +189,41 @@ def test_prepared_extended_contract_does_not_activate_registry_or_dq(
         for path in entry.published_artifacts
     }
     assert resolve_latest_gold_contract_path(pipeline).resolve() != prepared.resolve()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("version", ["1.1.0", "1.2.0"])
+def test_composite_target_effective_config_binds_contract_tuple(version: str) -> None:
+    """An explicit config selects the same model, registry, artifact and DQ version."""
+    default_config = load_composite_config("target")
+    assert default_config.gold_contract_version is None
+    configured = replace(default_config, gold_contract_version=version)
+    effective = CompositeConfig.from_dict(configured.to_dict())
+    schema = resolve_composite_gold_schema(
+        "target", version=effective.gold_contract_version
+    )
+    assert schema is not None
+    digest = hashlib.sha256(
+        canonical_json_dumps(schema.to_json_schema()).encode("utf-8")
+    ).hexdigest()
+    identity = select_contract_registry_identity(
+        load_contract_registry_entry("composite.target"), version
+    )
+    published = json.loads(
+        (_GOLD_CONTRACTS_ROOT / f"composite_target_v{version[:3]}.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    dq = DQContractConfigLoader(_CONFIGS_ROOT).load_dq_config_for_pipeline(
+        "composite_target", contract_version=version
+    )
+    assert effective.gold_contract_version == identity["contract_version"] == version
+    assert digest == identity["schema_hash"]
+    if version == "1.2.0":
+        assert digest == published["x-bioetl-schema-sha256"]
+    assert published["$version"] == dq.contract_version == version
+    assert dq.contract_ref == "composite.target"
+    assert dq.rule_bundle_version == identity["rule_bundle_version"]
 
 
 @pytest.mark.integration
