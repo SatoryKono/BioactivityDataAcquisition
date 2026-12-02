@@ -911,6 +911,44 @@ def _independent_symbol_conflict_codes(
     return ()
 
 
+def _independent_text_disagreement(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    target: str,
+) -> MatchResult | None:
+    """Reject required-group matches that disagree with independent text channels.
+
+    Required-group methods (including HGNC_NAME aliases within one origin) are
+    not independent text: their OR alternatives are already resolved by the
+    group intersection. ``gene_symbol`` disagreements stay on symbol_conflict.
+    """
+    required_methods = {
+        _GROUP_METHODS[channel.channel]
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "required_group"
+    }
+    nonempty = [
+        ids
+        for method in (HGNC_NAME, EXACT_NAME, EXACT_SYNONYM)
+        if method not in required_methods
+        for ids in (set(_ids_of(candidates, method)),)
+        if ids
+    ]
+    if not nonempty:
+        return None
+    observed = set.union(*nonempty)
+    if len(observed) == 1 and target in observed:
+        return None
+    return _result(
+        "ambiguous",
+        None,
+        _ids(observed | {target}),
+        methods,
+        ("ambiguous_match",),
+    )
+
+
 def _extended_decide(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
