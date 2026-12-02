@@ -1265,15 +1265,21 @@ def test_stable_ensembl_keeps_match_when_alternative_gene_name_conflicts() -> No
         (),
         (),
         (),
-        tuple(
-            Coverage(scope, True, source) for scope in (ensembl_scope, gene_scope)
-        ),
+        tuple(Coverage(scope, True, source) for scope in (ensembl_scope, gene_scope)),
         (),
         Limits(10, 10),
     )
     catalog = (
         CatalogTarget(
-            "1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,), gene_names=("alpha",)
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            ensembl_gene_ids=(ensembl,),
+            gene_names=("alpha",),
         ),
         CatalogTarget("2", (), None, None, "9606", (), (), gene_names=("beta",)),
     )
@@ -1287,7 +1293,10 @@ def test_stable_ensembl_keeps_match_when_alternative_gene_name_conflicts() -> No
             (
                 RawTargetRow(
                     "row",
-                    {"organism": "9606", "identity_channels": channels_to_json(channels)},
+                    {
+                        "organism": "9606",
+                        "identity_channels": channels_to_json(channels),
+                    },
                     "protein",
                 ),
             ),
@@ -1372,7 +1381,9 @@ def test_joint_stable_alternatives_pin_target_before_symbol_conflict() -> None:
     snapshot = _annotated_snapshot(catalog, reference)
     channels = (
         _channel("gene_name", "alpha", role="required_group", origin="gene"),
-        _channel("ensembl_gene", "ENSG00000000001", role="alternative", origin="ensembl"),
+        _channel(
+            "ensembl_gene", "ENSG00000000001", role="alternative", origin="ensembl"
+        ),
         _channel("entrez_gene", "11", role="alternative", origin="entrez"),
         _channel("HGNC_NAME", "OTHER", role="alternative", origin="hgnc"),
     )
@@ -1381,7 +1392,10 @@ def test_joint_stable_alternatives_pin_target_before_symbol_conflict() -> None:
             (
                 RawTargetRow(
                     "row",
-                    {"organism": "9606", "identity_channels": channels_to_json(channels)},
+                    {
+                        "organism": "9606",
+                        "identity_channels": channels_to_json(channels),
+                    },
                     "protein",
                 ),
             ),
@@ -1422,10 +1436,14 @@ def test_independent_name_conflict_kept_when_stable_ensembl_matches() -> None:
     )
     catalog = (
         CatalogTarget("1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)),
-        CatalogTarget("2", (), None, None, "9606", ("other",), (), full_names=("other",)),
+        CatalogTarget(
+            "2", (), None, None, "9606", ("other",), (), full_names=("other",)
+        ),
     )
     snapshot = _annotated_snapshot(catalog, reference)
-    channels = (_channel("ensembl_gene", ensembl, role="required_group", origin="ensembl"),)
+    channels = (
+        _channel("ensembl_gene", ensembl, role="required_group", origin="ensembl"),
+    )
     result = (
         classify_batch(
             (
@@ -1583,7 +1601,9 @@ def test_required_hgnc_keeps_match_with_conflicting_alternative_hgnc_origin() ->
         Limits(10, 10),
     )
     catalog = (
-        CatalogTarget("1", ("P12345",), None, None, "9606", (), (), hgnc_names=("ALPHA",)),
+        CatalogTarget(
+            "1", ("P12345",), None, None, "9606", (), (), hgnc_names=("ALPHA",)
+        ),
         CatalogTarget("2", (), None, None, "9606", (), (), hgnc_names=("BETA",)),
     )
     snapshot = _annotated_snapshot(catalog, reference)
