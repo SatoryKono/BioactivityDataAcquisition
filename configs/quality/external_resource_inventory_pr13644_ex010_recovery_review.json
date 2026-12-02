@@ -26,7 +26,8 @@
         "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
         "scope": "write_incomplete_status",
         "call": "NamedTemporaryFile",
-        "expression": "NamedTemporaryFile(dir=run_root, suffix='.tmp', delete=False)"
+        "expression": "NamedTemporaryFile(dir=run_root, suffix='.tmp', delete=False)",
+        "reason": "Atomic NamedTemporaryFile write with fsync then replace for run-owned status marker; temporary handle closes before return, not a retained connection."
       }
     }
   ],
