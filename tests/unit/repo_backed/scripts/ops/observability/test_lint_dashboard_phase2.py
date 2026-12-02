@@ -435,18 +435,77 @@ def test_f30_domains_panel_heights_are_compact() -> None:
 def test_seed_dc6_pipeline_run_report_writes_matching_identity(
     tmp_path: Path,
 ) -> None:
-    """DC-6 helper materializes a v1 report whose identity matches the seed."""
-    from scripts.ops.observability.seed_dc6_pipeline_run_report import main
+    """DC-6 helper materializes report + forensic manifest/ledger for DQ 9403."""
+    from uuid import UUID
 
-    assert main(["--root", str(tmp_path)]) == 0
+    from bioetl.domain.types import RunID
+    from bioetl.infrastructure.control_plane import (
+        FileRunLedgerStore,
+        FileRunManifestStore,
+    )
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import (
+        DEFAULT_MANIFEST_ID,
+        DEFAULT_METRICS_SNAPSHOT,
+        main,
+    )
+
+    report_root = tmp_path / "reports"
+    data_root = tmp_path / "data"
+    assert main(["--root", str(report_root), "--data-root", str(data_root)]) == 0
     run_id = "00000000-0000-4000-8000-000000000942"
-    path = tmp_path / "pipeline" / "chembl_assay" / run_id / "pipeline-run-report.json"
+    path = (
+        report_root / "pipeline" / "chembl_assay" / run_id / "pipeline-run-report.json"
+    )
     payload = json.loads(path.read_text(encoding="utf-8"))
     assert payload["schema_version"] == "pipeline_run_report_v1"
     assert payload["identity"]["run_id"] == run_id
     assert payload["identity"]["pipeline_name"] == "chembl_assay"
     assert payload["identity"]["workflow_id"] == "chembl_baseline"
-    assert (tmp_path / "pipeline" / "chembl_assay" / "_latest.json").is_file()
+    assert payload["identity"]["manifest_id"] == DEFAULT_MANIFEST_ID
+    assert (report_root / "pipeline" / "chembl_assay" / "_latest.json").is_file()
+
+    typed_run_id = RunID(UUID(run_id))
+    manifest = FileRunManifestStore(
+        base_path=data_root / "output" / "control" / "run_manifest"
+    ).get_by_run_id(typed_run_id)
+    assert manifest is not None
+    assert manifest.manifest_id == DEFAULT_MANIFEST_ID
+    assert manifest.pipeline_name == "chembl_assay"
+    assert manifest.run_type.value == "backfill"
+
+    entries = FileRunLedgerStore(
+        base_path=data_root / "output" / "control" / "run_ledger"
+    ).list_entries_by_run_id(typed_run_id)
+    assert len(entries) == 1
+    assert entries[0].metrics_snapshot == DEFAULT_METRICS_SNAPSHOT
+
+
+def test_seed_dc6_skip_control_plane_keeps_report_only(tmp_path: Path) -> None:
+    """Legacy report-only mode must not create control-plane files."""
+    from scripts.ops.observability.seed_dc6_pipeline_run_report import main
+
+    report_root = tmp_path / "reports"
+    data_root = tmp_path / "data"
+    assert (
+        main(
+            [
+                "--root",
+                str(report_root),
+                "--data-root",
+                str(data_root),
+                "--skip-control-plane",
+            ]
+        )
+        == 0
+    )
+    assert (
+        report_root
+        / "pipeline"
+        / "chembl_assay"
+        / "00000000-0000-4000-8000-000000000942"
+        / "pipeline-run-report.json"
+    ).is_file()
+    assert not (data_root / "output" / "control").exists()
 
 
 def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> None:
