@@ -58,21 +58,41 @@ def _successful_publication_enricher_inputs(config, tables, record):
     return results
 
 
-def _activate_target_classifier(root, monkeypatch):
+def _activate_target_classifier(root, monkeypatch, *, mode="shadow"):
     from bioetl.composition.bootstrap.assembly import target_classification_runtime
     from bioetl.composition.bootstrap.runtime import assay_replay_capture
-    from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
+    from tests.helpers.iuphar_snapshot import (
+        synthetic_reference_receipt,
+        synthetic_snapshot_bundle,
+        write_fixture_json,
+    )
 
     snapshot, bundle = synthetic_snapshot_bundle(root)
+    profile_path = snapshot / "profile.json"
+    profile_hash = bundle.profile_sha256
+    if mode == "enrich":
+        profile = json.loads(profile_path.read_bytes())
+        receipt_hash = write_fixture_json(
+            snapshot / "synthetic-acceptance.json",
+            synthetic_reference_receipt(
+                bundle.snapshot_sha256, root=snapshot / "reference-fixture"
+            ),
+        )
+        profile["acceptance"] = {
+            "path": "synthetic-acceptance.json",
+            "sha256": receipt_hash,
+        }
+        profile_path = snapshot / "enrich-profile.json"
+        profile_hash = write_fixture_json(profile_path, profile)
     load = target_classification_runtime.load_pipeline_config
 
     def load_with_classifier(name):
         config = load(name)
         payload = config.model_dump(exclude_defaults=True)
         payload["target_classification"] = {
-            "mode": "shadow",
-            "snapshot_manifest": str(snapshot / "profile.json"),
-            "snapshot_manifest_sha256": bundle.profile_sha256,
+            "mode": mode,
+            "snapshot_manifest": str(profile_path),
+            "snapshot_manifest_sha256": profile_hash,
         }
         return type(config).model_validate(payload)
 
@@ -124,6 +144,7 @@ async def _replay_family(
     source_hash="a" * 64,
     gold_version=None,
     evidence_failure=False,
+    mode="shadow",
 ):
     from dataclasses import replace
     from uuid import UUID
@@ -151,7 +172,7 @@ async def _replay_family(
     classifier_root = tmp_path / "original-classifier"
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
-        _activate_target_classifier(classifier_root, monkeypatch)
+        _activate_target_classifier(classifier_root, monkeypatch, mode=mode)
     monkeypatch.setattr(
         httpx.AsyncClient,
         "request",
@@ -335,7 +356,8 @@ async def _replay_family(
     root = settings.report_root / "pipeline" / config.name / run_id / "replay"
     digest = digest_bytes((root / "parent.json").read_bytes())
     if classify_target:
-        assert (root / "target-classifier" / "profile.json").is_file()
+        profile_name = "enrich-profile.json" if mode == "enrich" else "profile.json"
+        assert (root / "target-classifier" / profile_name).is_file()
         classifier_root.rename(tmp_path / "unavailable-at-original-path")
         root = root.rename(tmp_path / "relocated-replay")
     assert {call.args[0] for call in live.read_table.await_args_list} == set(tables)
@@ -376,14 +398,15 @@ async def _replay_family(
                 output_table_name(config.merge.output_gold_path, "gold"),
                 layer="gold",
             )
-            gold_columns = set(
-                DeltaTable(str(gold_path)).to_pyarrow_table().column_names
-            )
+            gold_table = DeltaTable(str(gold_path)).to_pyarrow_table()
+            gold_columns = set(gold_table.column_names)
             classification_fields = set(COMPOSITE_CLASSIFICATION_V12_FIELDS)
             if gold_version == "1.2.0":
                 assert classification_fields <= gold_columns
             else:
                 assert not classification_fields <= gold_columns
+            if mode == "enrich":
+                assert gold_table.to_pylist()[0]["target_class_profile_sha256"]
         return DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]["content_hash"]
 
 
@@ -439,6 +462,19 @@ async def test_target_merge_gold_survives_evidence_failure(
         False,
         gold_version="1.2.0",
         evidence_failure=True,
+    )
+
+
+async def test_target_enrich_replay_with_gold_v120(tmp_path, monkeypatch, request):
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        mode="enrich",
     )
 
 
