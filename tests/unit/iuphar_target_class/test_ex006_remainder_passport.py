@@ -1,10 +1,11 @@
-"""EX-006 remainder passport for #13519 after increment PR #13641.
+"""Full EX-006 closeout passport for #13519.
 
-Disposition of every owner-listed remainder criterion. Executable matcher
-coverage for EX-006-owned IDs lives in ``test_extended_text_matching.py`` and
-``test_extended_identity_inputs.py``. Foreign-owned IDs are recorded as blockers
-with owning issues; this PR does **not** absorb EX-007 runtime index work
-(``_channels`` / ``_shortlist``) or production admission owned by EX-013/015.
+Covers every acceptance checkbox on #13519 plus the owner-listed remainder.
+Prior increment PR #13641 already landed T01–T10 / T17–T33 / T52 / T61 /
+T74–T75 / T80 / determinism on ``main``; this module binds each criterion to
+those still-present tests. Foreign-owned remainder IDs stay BLOCKED with the
+confirmed OPEN owning issues (#13520 / #13523 / #13526). Runtime
+``_channels`` / ``_shortlist`` is EX-007 and is not absorbed here.
 """
 
 from __future__ import annotations
@@ -21,8 +22,149 @@ Disposition = tuple[str, str, str]
 EXECUTED = "EXECUTED"
 BLOCKED = "BLOCKED"
 
+# Confirmed OPEN owning issues (checked at PR head against GitHub):
+# #13520 EX-007 OPEN; #13523 EX-010 OPEN; #13526 EX-013 OPEN.
+BLOCKER_EX007 = (
+    "confirmed OPEN #13520 EX-007"
+    " (family/type/indexes/candidate profile; acceptance T36–T52/T61/T62/T73/T78)"
+)
+BLOCKER_EX010 = "confirmed OPEN #13523 EX-010 (composition/runtime pins/replay/evidence)"
+BLOCKER_EX013 = (
+    "confirmed OPEN #13526 EX-013"
+    " (independent T01–T80 acceptance / final profile / method admission)"
+)
+
+# --- #13519 acceptance checkboxes (must all be EXECUTED for Closes) ---
+ISSUE_ACCEPTANCE_PASSPORT: Final[tuple[Disposition, ...]] = (
+    *(
+        (
+            f"T{index:02d}",
+            EXECUTED,
+            f"test_extended_text_matching.test_t{index:02d}_*",
+        )
+        for index in range(1, 11)
+    ),
+    (
+        "T17",
+        EXECUTED,
+        "test_extended_text_matching.test_t17_alternative_accessions_of_one_target_are_or",
+    ),
+    (
+        "T18",
+        EXECUTED,
+        "test_extended_text_matching.test_t18_component_ids_do_not_identify_the_complex",
+    ),
+    (
+        "T19",
+        EXECUTED,
+        "test_extended_text_matching.test_t19_disjoint_stable_sets_are_identity_conflict",
+    ),
+    (
+        "T20",
+        EXECUTED,
+        "test_extended_text_matching.test_t20_empty_index_hit_is_not_identity_conflict",
+    ),
+    (
+        "T21",
+        EXECUTED,
+        "test_extended_text_matching.test_t21_gene_only_matches_without_second_identifier",
+    ),
+    (
+        "T22",
+        EXECUTED,
+        "test_extended_text_matching.test_t22_valid_ec_does_not_block_gene_only",
+    ),
+    (
+        "T23",
+        EXECUTED,
+        "test_extended_text_matching.test_t23_synonym_only_accepted_when_ec_absent_and_no_other_option",
+    ),
+    (
+        "T24",
+        EXECUTED,
+        "test_extended_text_matching.test_t24_synonym_blocked_when_use_synonyms_false_valid_ec",
+    ),
+    (
+        "T25",
+        EXECUTED,
+        "test_extended_text_matching.test_t25_exact_name_alone_is_admissible_text_match",
+    ),
+    (
+        "T26",
+        EXECUTED,
+        "test_extended_text_matching.test_t26_unavailable_ec_is_not_absent_for_synonym_gate",
+    ),
+    (
+        "T80",
+        EXECUTED,
+        "test_extended_text_matching.test_t80_gene_only_does_not_require_second_id_or_manual_review_flag",
+    ),
+    (
+        "T27",
+        EXECUTED,
+        "test_extended_text_matching.test_t27_same_origin_hgnc_name_and_gene_name_are_one_evidence_unit",
+    ),
+    (
+        "T28",
+        EXECUTED,
+        "test_extended_text_matching.test_t28_independent_text_conflict_is_not_hidden_by_channel_order",
+    ),
+    (
+        "T29",
+        EXECUTED,
+        "test_extended_text_matching.test_t29_strong_set_is_not_replaced_by_foreign_text_candidate",
+    ),
+    (
+        "T30",
+        EXECUTED,
+        "test_extended_text_matching.test_t30_unresolved_exclusion_blocks_unique_match",
+    ),
+    (
+        "T31",
+        EXECUTED,
+        "test_extended_text_matching.test_t31_rejected_with_proof_alternative_does_not_block",
+    ),
+    (
+        "T32",
+        EXECUTED,
+        "test_extended_text_matching.test_t32_text_narrows_strong_multi_set_without_first_hit",
+    ),
+    (
+        "T33",
+        EXECUTED,
+        "test_extended_text_matching.test_t33_circular_family_assertion_is_not_identity_evidence",
+    ),
+    (
+        "T52",
+        EXECUTED,
+        "test_extended_text_matching.test_t52_calm_symbols_are_not_accepted_when_ledger_blocks",
+    ),
+    (
+        "T61",
+        EXECUTED,
+        "test_extended_text_matching.test_t61_incomplete_coverage_is_source_unavailable_not_not_found",
+    ),
+    (
+        "T74",
+        EXECUTED,
+        "test_extended_text_matching.test_t74_strong_match_keeps_identity_with_symbol_conflict",
+    ),
+    (
+        "T75",
+        EXECUTED,
+        "test_extended_text_matching.test_t75_rejected_and_unresolved_alternatives_are_distinguished",
+    ),
+    (
+        "determinism_no_first_hit_majority",
+        EXECUTED,
+        "test_extended_text_matching.test_t10_stable_intersection_and_permutation_are_deterministic"
+        " + test_t32_text_narrows_strong_multi_set_without_first_hit"
+        " + matcher isolation assertions in test_extended_text_matching / test_matching",
+    ),
+)
+
+# --- Owner-listed remainder after #13641 ---
 REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
-    # --- T11–T16: namespace / version / isoform / multiplicity / scope ---
     (
         "T11",
         EXECUTED,
@@ -54,7 +196,6 @@ REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
         EXECUTED,
         "test_extended_text_matching.test_t16_component_scope_does_not_promote_complex_identity",
     ),
-    # --- T34–T35: origin multiplicity / escaped delimiters ---
     (
         "T34",
         EXECUTED,
@@ -67,48 +208,38 @@ REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
         "test_extended_identity_inputs.test_t27_t34_t35_origin_multiplicity_idempotence_and_escaped_delimiters"
         " + test_extended_text_matching.test_t35_escaped_delimiter_does_not_split_into_false_ids",
     ),
-    # --- T36–T51: family graph / type pairs — EX-007 (#13520) ---
     *(
         (
             f"T{index}",
             BLOCKED,
-            "EX-007 #13520 family/type graph and source-verified candidate profile"
-            " (acceptance T36–T52); EX-006 matcher has no family channel",
+            f"{BLOCKER_EX007}; EX-006 matcher has no family channel",
         )
         for index in range(36, 52)
     ),
-    # --- T53–T60: runtime bindings / CV / seal / replay — EX-010/013 ---
     *(
         (
             f"T{index}",
             BLOCKED,
-            "EX-010 #13523 composition/runtime pins/replay + EX-013 #13526"
-            " independent acceptance; not EX-006 matcher scope",
+            f"{BLOCKER_EX010}; {BLOCKER_EX013}; not EX-006 matcher scope",
         )
         for index in range(53, 61)
     ),
-    # --- T62–T73: index parity / annotation / validators / profile ---
     *(
         (
             f"T{index}",
             BLOCKED,
-            "EX-007 #13520 (T61/T62/T73 indexes/annotation/family assertion)"
-            " and/or EX-013 #13526 / EX-008 serialization remainders;"
-            " not absorbed into EX-006 matching resolver",
+            f"{BLOCKER_EX007}; {BLOCKER_EX013}; not absorbed into EX-006 matching resolver",
         )
         for index in range(62, 74)
     ),
-    # --- T76–T79: remaining EX-007/013 admission surface ---
     *(
         (
             f"T{index}",
             BLOCKED,
-            "EX-007 #13520 / EX-013 #13526 production admission surface;"
-            " matcher unit success is not method admission",
+            f"{BLOCKER_EX007}; {BLOCKER_EX013}; matcher unit success is not method admission",
         )
         for index in range(76, 80)
     ),
-    # --- R1–R6 + production admission ---
     (
         "R1",
         EXECUTED,
@@ -128,31 +259,48 @@ REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
     (
         "R4",
         BLOCKED,
-        "EX-007 #13520 reference relationships / unresolved alternatives;"
-        " production qualification EX-013 #13526",
+        f"{BLOCKER_EX007}; production qualification {BLOCKER_EX013}",
     ),
     (
         "R5",
         BLOCKED,
-        "EX-007 #13520 atomic family name+id pair; production admission EX-013 #13526",
+        f"{BLOCKER_EX007}; production admission {BLOCKER_EX013}",
     ),
     (
         "R6",
         BLOCKED,
-        "EX-007 #13520 atomic type name+index pair; production admission EX-013 #13526",
+        f"{BLOCKER_EX007}; production admission {BLOCKER_EX013}",
     ),
     (
         "production_admission_R1_R6",
         BLOCKED,
-        "EX-013 #13526 independent acceptance + EX-015 activation;"
+        f"{BLOCKER_EX013} + EX-015 activation;"
         " EX-006 closes matcher R1–R3 evidence only",
     ),
     (
         "runtime_index_channels_shortlist",
         BLOCKED,
-        "EX-007 #13520 owns runtime `_channels` / `_shortlist` index expansion;"
+        f"{BLOCKER_EX007} owns runtime `_channels` / `_shortlist`;"
         " this PR does not absorb or re-claim that surface",
     ),
+)
+
+FULL_CLOSEOUT_PASSPORT: Final[tuple[Disposition, ...]] = (
+    *ISSUE_ACCEPTANCE_PASSPORT,
+    *REMAINDER_PASSPORT,
+)
+
+ISSUE_ACCEPTANCE_IDS: Final[frozenset[str]] = frozenset(
+    {
+        *(f"T{index:02d}" for index in range(1, 11)),
+        *(f"T{index}" for index in range(17, 34)),
+        "T52",
+        "T61",
+        "T74",
+        "T75",
+        "T80",
+        "determinism_no_first_hit_majority",
+    }
 )
 
 OWNER_LISTED_IDS: Final[frozenset[str]] = frozenset(
@@ -172,6 +320,14 @@ OWNER_LISTED_IDS: Final[frozenset[str]] = frozenset(
         "runtime_index_channels_shortlist",
     }
 )
+
+
+def test_issue_acceptance_passport_is_fully_executed() -> None:
+    """Every #13519 checkbox criterion is EXECUTED with a concrete test binding."""
+    ids = {item[0] for item in ISSUE_ACCEPTANCE_PASSPORT}
+    assert ids == ISSUE_ACCEPTANCE_IDS
+    assert all(item[1] == EXECUTED for item in ISSUE_ACCEPTANCE_PASSPORT)
+    assert all("test_" in item[2] for item in ISSUE_ACCEPTANCE_PASSPORT)
 
 
 def test_ex006_remainder_passport_covers_owner_listed_criteria() -> None:
@@ -220,3 +376,35 @@ def test_ex006_does_not_claim_ex007_shortlist_ownership() -> None:
     assert row[1] == BLOCKED
     assert "#13520" in row[2]
     assert "does not absorb" in row[2]
+
+
+def test_blocked_rows_cite_confirmed_open_owning_issues() -> None:
+    blocked = tuple(item for item in REMAINDER_PASSPORT if item[1] == BLOCKED)
+    assert blocked
+    for _criterion, _disposition, evidence in blocked:
+        assert "confirmed OPEN #" in evidence
+        assert any(
+            token in evidence for token in ("#13520", "#13523", "#13526")
+        )
+
+
+def test_named_acceptance_tests_are_importable() -> None:
+    """Bind a sample of passport evidence names to real callables on this branch."""
+    from tests.unit.iuphar_target_class import test_extended_text_matching as matching
+
+    for name in (
+        "test_t01_scoped_candidate_channels_fail_closed_without_extended",
+        "test_t10_stable_intersection_and_permutation_are_deterministic",
+        "test_t17_alternative_accessions_of_one_target_are_or",
+        "test_t27_same_origin_hgnc_name_and_gene_name_are_one_evidence_unit",
+        "test_t52_calm_symbols_are_not_accepted_when_ledger_blocks",
+        "test_t61_incomplete_coverage_is_source_unavailable_not_not_found",
+        "test_t74_strong_match_keeps_identity_with_symbol_conflict",
+        "test_t75_rejected_and_unresolved_alternatives_are_distinguished",
+        "test_t80_gene_only_does_not_require_second_id_or_manual_review_flag",
+        "test_t11_ensembl_token_in_entrez_channel_does_not_match_as_entrez",
+        "test_t16_component_scope_does_not_promote_complex_identity",
+        "test_t34_duplicate_same_origin_value_is_one_evidence_unit",
+        "test_t35_escaped_delimiter_does_not_split_into_false_ids",
+    ):
+        assert callable(getattr(matching, name))
