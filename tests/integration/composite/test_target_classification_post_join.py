@@ -941,6 +941,13 @@ async def test_evidence_publication_failure_keeps_failed_and_pending_rows(
         "composite.target:CHEMBL2",
         "composite.target:CHEMBL3",
     ]
+    events_before_retry = list(evidence.events)
+    stage.commit("partial")
+    assert [event for event in evidence.events if event[0] == "publish"] == [
+        event for event in events_before_retry if event[0] == "publish"
+    ]
+    assert evidence.events[-1] == events_before_retry[-1]
+    assert writes == 1
 
 
 def test_finalization_failure_discards_detached_evidence() -> None:
