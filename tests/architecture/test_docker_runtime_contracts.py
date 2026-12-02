@@ -1084,7 +1084,7 @@ def test_readiness_and_build_tools_fail_closed() -> None:
     assert (
         dockerfile.count(
             "chainguard/wolfi-base@sha256:"
-            "360896efb0753a5701c48f860e17130c205eae5a264797aa3e7ea126ee2923a7"
+            "37b0731176b66bf79b928f00b7f0c650d18c633a862ac6b131eef58d2072e709"
         )
         == 2
     )
