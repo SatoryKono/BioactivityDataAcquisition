@@ -122,7 +122,9 @@ async def _replay_family(
     relative_capture,
     relative_replay,
     source_hash="a" * 64,
+    gold_version=None,
 ):
+    from dataclasses import replace
     from uuid import UUID
     import httpx
     from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
@@ -143,6 +145,8 @@ async def _replay_family(
     from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
 
     config = load_composite_config(family)
+    if gold_version is not None:
+        config = replace(config, gold_contract_version=gold_version)
     classifier_root = tmp_path / "original-classifier"
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
@@ -320,11 +324,27 @@ async def _replay_family(
         from bioetl.application.composite.helpers.replay_context import (
             output_table_name,
         )
+        from bioetl.domain.composite.enriched_target_features import (
+            COMPOSITE_CLASSIFICATION_V12_FIELDS,
+        )
 
         path = storage.get_table_path(
             output_table_name(config.merge.output_silver_path, "silver"),
             layer="silver",
         )
+        if gold_version is not None:
+            gold_path = storage.get_table_path(
+                output_table_name(config.merge.output_gold_path, "gold"),
+                layer="gold",
+            )
+            gold_columns = set(
+                DeltaTable(str(gold_path)).to_pyarrow_table().column_names
+            )
+            classification_fields = set(COMPOSITE_CLASSIFICATION_V12_FIELDS)
+            if gold_version == "1.2.0":
+                assert classification_fields <= gold_columns
+            else:
+                assert not classification_fields <= gold_columns
         return DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]["content_hash"]
 
 
@@ -346,6 +366,26 @@ async def test_target_production_replay_preserves_upstream_digest_sensitivity(
                 )
             )
     assert hashes[0] != hashes[1]
+
+
+async def test_target_replay_across_gold_contract_projections(
+    tmp_path, monkeypatch, request
+):
+    hashes = []
+    for version in ("1.1.0", "1.2.0"):
+        with monkeypatch.context() as scoped:
+            hashes.append(
+                await _replay_family(
+                    tmp_path / version,
+                    "target",
+                    scoped,
+                    request,
+                    False,
+                    False,
+                    gold_version=version,
+                )
+            )
+    assert hashes[0] == hashes[1]
 
 
 async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_path):
