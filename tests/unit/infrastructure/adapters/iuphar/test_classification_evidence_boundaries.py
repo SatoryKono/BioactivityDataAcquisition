@@ -490,8 +490,9 @@ def test_standalone_failed_publication_survives_cleanup_and_can_retry(
     assert len(list(root.rglob("row-manifest.json"))) == 1
 
 
+@pytest.mark.parametrize("after_write", [False, True])
 def test_finalize_retry_after_manifest_write_interruption(
-    classification_boundary, monkeypatch
+    classification_boundary, monkeypatch, after_write
 ):
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -519,15 +520,283 @@ def test_finalize_retry_after_manifest_write_interruption(
     write = evidence_store._write_same
 
     def interrupted(path, payload):
-        write(path, payload)
-        if path.name == "manifest.json":
-            raise OSError("injected finalize failure")
+        if path.name != "manifest.json":
+            write(path, payload)
+            return
+        if after_write:
+            write(path, payload)
+        raise OSError("injected finalize failure")
 
     with monkeypatch.context() as patch:
         patch.setattr(evidence_store, "_write_same", interrupted)
         with pytest.raises(OSError, match="injected finalize failure"):
             session.commit_detached("run-a")
-    assert (root / "run-a/manifest.json").exists()
+    assert (root / "run-a/manifest.json").exists() == after_write
+    if not after_write:
+        status = json.loads((root / "run-a/run-status.json").read_bytes())
+        assert status["stage"] == "finalize"
     reference = session.commit_detached("run-a")
     assert session.commit_detached("run-a") == reference
     assert len(list(root.rglob("row-manifest.json"))) == 1
+
+
+def test_finalize_allows_expected_growth_but_rejects_shrink_vs_recovery_marker(
+    classification_boundary,
+):
+    """Codex P2: marker lag may omit later successful rows; growth is OK, shrink is not."""
+    classifier, store, _fixture_result, business, root = classification_boundary
+    first = classifier.classify_record(
+        business,
+        input_row_id="target:1",
+        run_id="run-grow",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    second = classifier.classify_record(
+        {**business, "target_id": "CHEMBL2"},
+        input_row_id="target:2",
+        run_id="run-grow",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    store.mark_run_incomplete(
+        run_id="run-grow",
+        stage="publish",
+        reason="injected sibling failure",
+        expected_row_ids=(first.input_row_id,),
+        status="recovery_required",
+    )
+    store.publish_result(first, run_id="run-grow", batch_id="batch-1")
+    store.publish_result(second, run_id="run-grow", batch_id="batch-1")
+    # Growth A → A+B must not require a second mark_incomplete union pass.
+    completed = store.finalize_run(
+        run_id="run-grow",
+        expected_row_ids=(first.input_row_id, second.input_row_id),
+    )
+    assert completed.sha256
+    assert (root / "run-grow/manifest.json").is_file()
+    assert not (root / "run-grow/run-status.json").exists()
+
+    shrink_root = root / "run-shrink"
+    shrink_store = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    shrink_first = classifier.classify_record(
+        business,
+        input_row_id="target:1",
+        run_id="run-shrink",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    shrink_second = classifier.classify_record(
+        {**business, "target_id": "CHEMBL2"},
+        input_row_id="target:2",
+        run_id="run-shrink",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    shrink_store.mark_run_incomplete(
+        run_id="run-shrink",
+        stage="publish",
+        reason="full expected set",
+        expected_row_ids=(shrink_first.input_row_id, shrink_second.input_row_id),
+        status="recovery_required",
+    )
+    shrink_store.publish_result(shrink_first, run_id="run-shrink", batch_id="batch-1")
+    shrink_store.publish_result(shrink_second, run_id="run-shrink", batch_id="batch-1")
+    with pytest.raises(ValueError, match="expected rows drifted"):
+        shrink_store.finalize_run(
+            run_id="run-shrink", expected_row_ids=(shrink_first.input_row_id,)
+        )
+    assert shrink_root.joinpath("run-status.json").is_file()
+
+
+def test_finalize_failure_keeps_full_expected_set_in_recovery_marker(
+    classification_boundary,
+):
+    """P1: failed finalize must not shrink durable expected rows to published-only."""
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier,
+        store,
+        "shadow",
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    session.classify_detached(
+        run_id="run-ab",
+        batch_id="batch-1",
+        row_id="chembl.target:A",
+        business_data={**business, "target_id": "A"},
+        run_started_at="fixed",
+    )
+    session.classify_detached(
+        run_id="run-ab",
+        batch_id="batch-1",
+        row_id="chembl.target:B",
+        business_data={**business, "target_id": "B"},
+        run_started_at="fixed",
+    )
+    first = session._detached[("run-ab", "batch-1", "chembl.target:A")]
+    store.publish_result(first, run_id="run-ab", batch_id="batch-1")
+    # Restart-shaped session: only A published on disk, expected still A+B.
+    session._detached.clear()
+    session._published.clear()
+    session._expected.clear()
+    session.hydrate_published_from_store("run-ab")
+    session._expected["run-ab"] = {"chembl.target:A", "chembl.target:B"}
+    with pytest.raises(ValueError, match="does not cover|incomplete"):
+        session.finalize_run_id("run-ab")
+    status = json.loads((root / "run-ab/run-status.json").read_bytes())
+    assert status["status"] == "recovery_required"
+    assert set(status["expected_row_ids"]) == {"chembl.target:A", "chembl.target:B"}
+
+
+def test_data_success_evidence_failure_keeps_recovery_required_across_restart(
+    classification_boundary, monkeypatch
+):
+    """T72: data commit succeeded; evidence failure stays incomplete until repair."""
+    from bioetl.application.services.run_reports.observations import (
+        bind_run_observations,
+        reset_run_observations,
+        run_observations,
+    )
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+    from bioetl.infrastructure.adapters.iuphar import evidence_store
+
+    classifier, store, result, business, root = classification_boundary
+    profile = classifier._profile
+    token = bind_run_observations()
+    try:
+        session = TargetClassificationRunState(
+            classifier,
+            store,
+            "shadow",
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        )
+        context = SimpleNamespace(
+            run_id="run-repair",
+            source_batch_id="batch-1",
+            replay_timestamp_anchor=None,
+            started_at=datetime(2026, 11, 16, tzinfo=UTC),
+        )
+        session.enrich(context, 0, business)
+        write = evidence_store._write_same
+        calls = 0
+
+        def interrupted(path, payload):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise OSError("injected publication failure")
+            write(path, payload)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(evidence_store, "_write_same", interrupted)
+            with pytest.raises(OSError, match="injected publication failure"):
+                try:
+                    session.publish(context, 0)
+                finally:
+                    session.discard(context, 0)
+
+        status_path = root / "run-repair/run-status.json"
+        assert status_path.is_file()
+        assert not (root / "run-repair/manifest.json").exists()
+        status = json.loads(status_path.read_bytes())
+        assert status["status"] == "recovery_required"
+        assert status["stage"] == "publish"
+        assert status["profile_sha256"] == classifier.profile_sha256
+        assert run_observations()["Target Classification"]["verdict"] == "INCOMPLETE"
+
+        restarted = LocalTargetClassificationEvidenceStore(
+            root,
+            mode="shadow",
+            snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+            profile_sha256=classifier.profile_sha256,
+            normalization_version=profile.normalization_version,
+            rules_version=profile.rules_version,
+            classification_schema_version=profile.classification_schema_version,
+            matching_policy_version=profile.matching_policy_version,
+        )
+        inspection = restarted.inspect_run(run_id="run-repair")
+        assert inspection.status == "recovery_required"
+        assert inspection.expected_row_ids == ("chembl.target:CHEMBL1",)
+        assert inspection.missing_row_ids == inspection.expected_row_ids
+        with pytest.raises(
+            ValueError, match="incomplete classification row|does not cover"
+        ):
+            restarted.finalize_run(
+                run_id="run-repair", expected_row_ids=inspection.expected_row_ids
+            )
+        assert not (root / "run-repair/manifest.json").exists()
+
+        repair_session = TargetClassificationRunState(
+            classifier,
+            restarted,
+            "shadow",
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        )
+        repair_session.hydrate_published_from_store("run-repair")
+        # Same pins and run anchors recreate the unpublished evidence bytes.
+        repair_context = SimpleNamespace(
+            run_id="run-repair",
+            source_batch_id="batch-1",
+            replay_timestamp_anchor=None,
+            started_at=datetime(2026, 11, 16, tzinfo=UTC),
+        )
+        repair_session.enrich(repair_context, 0, business)
+        repair_session.publish(repair_context, 0)
+        first = repair_session.finalize(repair_context)
+        assert repair_session.finalize(repair_context) == first
+        assert (root / "run-repair/manifest.json").is_file()
+        assert not status_path.exists()
+        observation = run_observations()["Target Classification"]
+        assert observation["verdict"] == "OK"
+        assert observation["facts"]["evidence_manifest_sha256"] == first.sha256
+        assert observation["facts"]["evidence_manifest_uri"] == first.uri
+        completed = json.loads((root / "run-repair/manifest.json").read_bytes())
+        assert completed["status"] == "complete"
+        assert completed["input_row_ids"] == list(inspection.expected_row_ids)
+        assert len(list(root.rglob("row-manifest.json"))) == 1
+    finally:
+        reset_run_observations(token)
+
+
+def test_publish_rejects_foreign_recovery_marker_before_row_writes(
+    classification_boundary,
+):
+    """A foreign recovery marker must block immutable row publication."""
+    from bioetl.infrastructure.adapters.iuphar._evidence_status import (
+        write_incomplete_status,
+    )
+
+    _classifier, store, result, _business, root = classification_boundary
+    run_root = root / "run-a"
+    write_incomplete_status(
+        run_root=run_root,
+        run_id="run-a",
+        mode="shadow",
+        profile_sha256="a" * 64,
+        snapshot_manifest_sha256="b" * 64,
+        stage="publish",
+        reason="foreign profile marker",
+        expected_row_ids=(result.input_row_id,),
+        status="recovery_required",
+        versions={},
+    )
+    with pytest.raises(ValueError, match="belongs to another profile"):
+        store.publish_result(result, run_id="run-a", batch_id="batch-1")
+    assert not any(run_root.rglob("row-manifest.json"))

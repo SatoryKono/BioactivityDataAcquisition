@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "44b36a746ce429e3ae2c0ab172d6bf56c9a35306",
+  "source_ref": "44b36a746ce429e3ae2c0ab172d6bf56c9a35306",
+  "source_reviews": {
+    "src/bioetl/application/services/target_runtime/classification.py": "EX-010 durable evidence recovery: preserve expected-row set and replace provisional incomplete observation after successful repair; OSError/ValueError/RuntimeError catches; no new external acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": "EX-010 durable incomplete/recovery status with fsync-backed marker write via NamedTemporaryFile and posix directory sync; local run-owned status/manifest bytes only."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py": {
+      "80": 86,
+      "116": 133
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
+        "line": 141,
+        "expression": "temporary.write_bytes(payload)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
+        "scope": "write_incomplete_status",
+        "call": "NamedTemporaryFile",
+        "expression": "NamedTemporaryFile(dir=run_root, suffix='.tmp', delete=False)",
+        "reason": "Atomic NamedTemporaryFile write with fsync then replace for run-owned status marker; temporary handle closes before return, not a retained connection."
+      }
+    }
+  ],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_status.py",
+      "scope": "_sync_directory",
+      "call": "os.open",
+      "expression": "os.open(path, os.O_RDONLY | os.O_DIRECTORY)",
+      "reason": "Synchronous posix directory fd opened only to fsync run-owned evidence directory after atomic marker replace; closed before return, not a retained connection."
+    }
+  ]
+}
