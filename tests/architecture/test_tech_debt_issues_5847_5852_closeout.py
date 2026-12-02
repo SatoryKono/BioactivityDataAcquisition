@@ -139,7 +139,14 @@ def test_issue_5847_root_baseline_is_reduced_without_new_root_directory() -> Non
         (
             ".agents",
             "derived_native_agent_skill_discovery_surface",
-            {"setup", "resume"},
+            {
+                "setup",
+                "resume",
+                "skills/source-command-post-change/SKILL.md",
+                "skills/source-command-pre-commit/SKILL.md",
+                "skills/source-command-qodo-sync/SKILL.md",
+                "skills/source-command-review/SKILL.md",
+            },
         ),
         (".amp", "amp_subordinate_surface_project_config", {"settings.json"}),
     ):
