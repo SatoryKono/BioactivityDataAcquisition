@@ -135,8 +135,10 @@ services:
       # Remote renderer is optional for UI. When renderer is down/OOM, Grafana must
       # fail screenshot/PDF calls quickly — not hang worker threads (was unbounded
       # wait against dead Chromium). Dashboards keep working without renderer.
-      - GF_RENDERING_SERVER_URL=http://renderer:8081/render
-      - GF_RENDERING_CALLBACK_URL=http://grafana:3000/
+      # Defaults keep service DNS. Override both URLs to host.docker.internal when
+      # the monitoring bridge drops container↔container TCP (GD-29 / RF-006).
+      - GF_RENDERING_SERVER_URL=${GF_RENDERING_SERVER_URL:-http://renderer:8081/render}
+      - GF_RENDERING_CALLBACK_URL=${GF_RENDERING_CALLBACK_URL:-http://grafana:3000/}
       - GF_RENDERING_RENDERER_TOKEN=${GF_RENDERING_RENDERER_TOKEN:?GF_RENDERING_RENDERER_TOKEN is required}
       # Bounded client timeout toward renderer. 20s aborted table d-solo (408/500)
       # while Chromium was still waiting on Live WS / query-ready. 60s matches
@@ -242,6 +244,10 @@ services:
       # Serial renders by default (was 2). Override only on high-RAM audit hosts.
       - RENDERING_CLUSTERING_MAX_CONCURRENCY=${GRAFANA_IMAGE_RENDERER_MAX_CONCURRENCY:-1}
       - GOMEMLIMIT=${GRAFANA_IMAGE_RENDERER_GOMEMLIMIT:-1GiB}
+    extra_hosts:
+      # Required for GF_RENDERING_CALLBACK_URL=http://host.docker.internal:3000/
+      # hairpin when container↔container bridge TCP is unavailable.
+      - "host.docker.internal:host-gateway"
     networks:
       - monitoring
     # Recovery: bounded restarts after OOM/crash; stay down after 3 failures so
