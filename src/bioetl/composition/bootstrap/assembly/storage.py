@@ -345,6 +345,10 @@ def preflight_workflow_target_dependencies(
                 "table_contract": target.target_classification.to_domain().contract_version,
             }
         )
-    if isinstance(stored, Mapping) and not equivalent_target_binding(stored, binding):
-        raise ValueError("stored target classification dependency identity changed")
+    if isinstance(stored, Mapping):
+        if not equivalent_target_binding(stored, binding):
+            raise ValueError("stored target classification dependency identity changed")
+        # Keep the persisted shape for resume fingerprints: upgrading missing
+        # EX-010 fields here would rewrite launch_context and fail validate_resume.
+        return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: dict(stored)}
     return {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}

@@ -780,11 +780,10 @@ def test_workflow_dependency_pins_profile_and_rechecks_bytes(
             "table_contract",
         }
         legacy = {key: value for key, value in binding.items() if key not in new_fields}
+        legacy_launch = {TARGET_CLASSIFICATION_DEPENDENCY_KEY: legacy}
         assert (
-            preflight_workflow_target_dependencies(
-                workflow, {TARGET_CLASSIFICATION_DEPENDENCY_KEY: legacy}
-            )
-            == launch
+            preflight_workflow_target_dependencies(workflow, legacy_launch)
+            == legacy_launch
         )
         (tmp_path / "targets.json").write_text("[]")
         with pytest.raises(ValueError, match="hash|SHA|digest"):
