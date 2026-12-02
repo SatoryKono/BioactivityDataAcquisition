@@ -13,7 +13,7 @@ from .identifier_normalization import (
     parse_entrez_gene,
     split_tokens,
 )
-from .identifier_roles import RANKED_CLASS_POLICIES
+from .identifier_roles import EXTENDED_POLICY_VERSION, RANKED_CLASS_POLICIES
 from .identity_channels import (
     CHANNEL_KERNEL_FIELDS,
     IdentityChannel,
@@ -215,8 +215,10 @@ def validate_input(
         if ec_input_state in {"absent", "unavailable"}
         else parse_ec_numbers(
             ec_raw,
-            allow_preliminary=provenance.matching_policy_version
-            in RANKED_CLASS_POLICIES,
+            allow_preliminary=(
+                provenance.matching_policy_version in RANKED_CLASS_POLICIES
+                or provenance.matching_policy_version == EXTENDED_POLICY_VERSION
+            ),
         )
     )
     diagnostics = _ec_diagnostics(ec_numbers)
