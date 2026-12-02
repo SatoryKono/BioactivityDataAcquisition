@@ -116,9 +116,11 @@ zero findings and exit code `0`.
 
 The SBOM is generated in the same `docker-build` job from the same local image
 reference as the Trivy scan. On `main`, that exact image is exported after the
-blocking gate, transferred as an OCI archive, loaded without rebuilding, and
-published only after its local and registry config digests match the scanned
-image ID.
+blocking gate, transferred as an OCI archive, and loaded without rebuilding.
+The publish job checks the loaded image ID against the scan result. Before
+attestation and promotion of the main tag, it compares that ID with the
+published OCI manifest digest (containerd store) or the config digest
+(legacy Docker store).
 
 ### Output contract
 
@@ -141,13 +143,13 @@ must cite the workflow URL, source SHA, image ID/digest, and artifact name.
 - Strict Trivy gate (`--exit-code 1` on CRITICAL,HIGH,MEDIUM) exits `0`.
 - Closure notes cite workflow URL, source SHA, image ID/digest, and artifact
   name `bioetl-security-baseline-<sha>`.
-- On `main` publish path, local and registry config digests match the scanned
-  image ID.
+- On the `main` publish path, the loaded image ID matches the scanned image ID.
+  The registry manifest or config digest matches that same scanned ID.
 
 ## Rollback/Recovery
 
-Do not publish or retag an image whose config digest does not match the
-scanned local image ID. Discard local `bioetl:<sha>` / `bioetl-builder:<sha>`
+Stop promotion if neither the registry manifest nor its config digest matches
+the scanned local image ID. Discard local `bioetl:<sha>` / `bioetl-builder:<sha>`
 tags from a failed measurement and rebuild from the same commit. Do not unpin
 the Wolfi base digest or direct package versions to force a green scan.
 
