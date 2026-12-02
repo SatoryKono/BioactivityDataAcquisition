@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
+    SupplementalRecord,
     parse_supplemental_csv,
 )
 
@@ -17,6 +18,63 @@ SOURCES = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"
 TARGET = "_IUPHAR_target.csv"
 FAMILY = "_IUPHAR_family.csv"
 OUTPUT = BASE / "ledger-source-evidence.json"
+
+
+def _select_examples(
+    targets: tuple[SupplementalRecord, ...],
+    families: tuple[SupplementalRecord, ...],
+    selected: dict[tuple[str, int], set[str]],
+) -> None:
+    for r in targets:
+        if r.fields["target_id"] == "2351" and r.fields["HGNC_NAME"] in {
+            "CALM1",
+            "CALM2",
+            "CALM3",
+        }:
+            selected[TARGET, r.record_number].add("calm_2351")
+    for r in families:
+        if r.fields["family_name"] == "Kinases":
+            selected[FAMILY, r.record_number].add("kinases_homonym")
+        if "-" in r.fields["family_id"]:
+            selected[FAMILY, r.record_number].add("hyphenated_family_id")
+    for n, rows in ((TARGET, targets), (FAMILY, families)):
+        seen = set()
+        for r in rows:
+            typ = r.fields["type"]
+            if r.fields["type_index"] == "3-02" and typ and typ not in seen:
+                seen.add(typ)
+                selected[n, r.record_number].add("3_02_type_example")
+    if (
+        targets
+        and "species" not in targets[0].fields
+        and not targets[0].fields["subunit_id"]
+    ):
+        selected[TARGET, targets[0].record_number].add("species_component_gap_example")
+
+
+def _select_mismatches(
+    targets: tuple[SupplementalRecord, ...],
+    families: tuple[SupplementalRecord, ...],
+    selected: dict[tuple[str, int], set[str]],
+) -> dict[tuple[str, int], list[SupplementalRecord]]:
+    by_family = defaultdict(list)
+    for family in families:
+        by_family[family.fields["family_id"]].append(family)
+    mismatches = defaultdict(list)
+    for r in targets:
+        v = r.fields
+        for f in by_family[v["family_id"]]:
+            if (
+                v["family_id"]
+                and v["type"]
+                and f.fields["type"]
+                and v["type"] != f.fields["type"]
+            ):
+                selected[TARGET, r.record_number].add("target_family_type_mismatch")
+                selected[FAMILY, f.record_number].add("target_family_type_mismatch")
+                mismatches[TARGET, r.record_number].append(f)
+                mismatches[FAMILY, f.record_number].append(r)
+    return mismatches
 
 
 def build() -> dict:
@@ -31,53 +89,9 @@ def build() -> dict:
         raise ValueError("Ledger status or source hashes differ")
     targets, families = sources[TARGET].records, sources[FAMILY].records
     records = {n: {r.record_number: r for r in s.records} for n, s in sources.items()}
-    by_family = defaultdict(list)
-    for family in families:
-        by_family[family.fields["family_id"]].append(family)
-    selected = defaultdict(set)
-
-    def add(n, r, rule):
-        selected[n, r.record_number].add(rule)
-
-    for r in targets:
-        if r.fields["target_id"] == "2351" and r.fields["HGNC_NAME"] in {
-            "CALM1",
-            "CALM2",
-            "CALM3",
-        }:
-            add(TARGET, r, "calm_2351")
-    for r in families:
-        if r.fields["family_name"] == "Kinases":
-            add(FAMILY, r, "kinases_homonym")
-        if "-" in r.fields["family_id"]:
-            add(FAMILY, r, "hyphenated_family_id")
-    for n, rows in ((TARGET, targets), (FAMILY, families)):
-        seen = set()
-        for r in rows:
-            typ = r.fields["type"]
-            if r.fields["type_index"] == "3-02" and typ and typ not in seen:
-                seen.add(typ)
-                add(n, r, "3_02_type_example")
-    mismatches = defaultdict(list)
-    for r in targets:
-        v = r.fields
-        for f in by_family[v["family_id"]]:
-            if (
-                v["family_id"]
-                and v["type"]
-                and f.fields["type"]
-                and v["type"] != f.fields["type"]
-            ):
-                add(TARGET, r, "target_family_type_mismatch")
-                add(FAMILY, f, "target_family_type_mismatch")
-                mismatches[TARGET, r.record_number].append(f)
-                mismatches[FAMILY, f.record_number].append(r)
-    if (
-        targets
-        and "species" not in targets[0].fields
-        and not targets[0].fields["subunit_id"]
-    ):
-        add(TARGET, targets[0], "species_component_gap_example")
+    selected: dict[tuple[str, int], set[str]] = defaultdict(set)
+    _select_examples(targets, families, selected)
+    mismatches = _select_mismatches(targets, families, selected)
     expected = []
     for (n, i), rules in sorted(
         selected.items(),
