@@ -34,6 +34,7 @@ def require_sha256(value: object) -> str:
 
 def object_document(payload: bytes) -> dict[str, object]:
     """Decode a UTF-8 JSON object and reject duplicate keys."""
+
     def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
         result: dict[str, object] = {}
         for key, item in pairs:
