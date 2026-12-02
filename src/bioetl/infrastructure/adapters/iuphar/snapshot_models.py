@@ -16,6 +16,7 @@ from iuphar_target_class.policy import (
     LOCAL_RULE_CATALOG_VERSION,
     PLAN_VERSION,
 )
+from iuphar_target_class.reference_annotations import ExactScopeReference
 from iuphar_target_class.snapshot import Completeness
 
 REQUIRED_ACCEPTANCE_CHECKS = frozenset(
@@ -123,6 +124,7 @@ class LoadedIupharProfile:
     rules_version: str
     classification_schema_version: str
     matching_policy_version: str
+    extended_reference: ExactScopeReference | None = None
 
 
 def validate_adapter_compatibility(

@@ -19,6 +19,7 @@ from iuphar_target_class.bioetl_input import project_target_fields as _raw_field
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import BatchResult, classify_batch
+from iuphar_target_class.reference_annotations import ExactScopeReference
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from .detail_projection import FIELD_MAP as _FIELD_MAP
@@ -119,6 +120,7 @@ def _project_rows(
     *,
     include_detail: bool,
     include_extended: bool = False,
+    extended_reference: ExactScopeReference | None = None,
 ) -> dict[str, TargetClassificationResult]:
     results: dict[str, TargetClassificationResult] = {}
     for row in classified.rows:
@@ -144,6 +146,7 @@ def _project_rows(
             profile_sha256,
             include_detail=include_detail,
             include_extended=include_extended,
+            extended_reference=extended_reference,
         )
     return results
 
@@ -157,6 +160,15 @@ class IupharTargetClassificationAdapter:
         # EX-010 preflight: historical physical contracts including 3.3.0 null
         # projection stay usable; extended computational tuples fail closed.
         validate_adapter_compatibility(profile, table_contract=table_contract)
+        if profile.extended_reference is not None and (
+            profile.classification_schema_version != "3.3.0"
+            or table_contract != "3.3.0"
+            or profile.extended_reference.snapshot_id
+            != profile.snapshot.snapshot.snapshot_id
+        ):
+            raise ValueError(
+                "extended reference requires matching V33 profile and snapshot"
+            )
         self._profile = profile
         self._include_detail = table_contract in {"3.2.0", "3.3.0"}
         self._include_extended = table_contract == "3.3.0"
@@ -214,6 +226,8 @@ class IupharTargetClassificationAdapter:
                 matching_policy_version=profile.matching_policy_version,
             ),
             run_id=run_id,
+            extended_reference=profile.extended_reference,
+            require_extended_reference=profile.classification_schema_version == "3.3.0",
         )
         results.update(
             _project_rows(
@@ -221,6 +235,7 @@ class IupharTargetClassificationAdapter:
                 self.profile_sha256,
                 include_detail=self._include_detail,
                 include_extended=self._include_extended,
+                extended_reference=profile.extended_reference,
             )
         )
         for result in results.values():
