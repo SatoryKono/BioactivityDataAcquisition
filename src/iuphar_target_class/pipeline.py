@@ -1275,7 +1275,9 @@ def _resolution_input(
         candidate_target_ids=candidate_ids,
         # Keep a strong match, but surface independent-symbol conflicts for review.
         match_conflict_codes=tuple(
-            item.code for item in match.diagnostics if item.code == "symbol_conflict"
+            item.code
+            for item in match.diagnostics
+            if item.code in {"symbol_conflict", "text_conflict"}
         ),
     )
 

@@ -614,15 +614,27 @@ def _decide_required_groups(
             methods,
             ("identity_conflict",),
         )
-    stable = _has_stable_evidence(query, required, shared, catalog, candidates, methods)
+    if len(shared) > 1:
+        _narrow_to_stable_alternatives(query, set(groups), shared)
+    stable = _has_stable_identity_group(query, shared)
+    if not stable and len(shared) == 1:
+        non_group = tuple(
+            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+        )
+        anchor = _extended_strong_decision(query, catalog, non_group, methods)
+        stable = (
+            anchor is not None
+            and anchor.match_status == "matched"
+            and anchor.matched_target_id in shared
+        )
+    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
+    if optional_result is not None:
+        return optional_result
     text_error = _check_required_group_text(
         query, catalog, candidates, methods, shared, stable
     )
     if text_error is not None:
         return text_error
-    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
-    if optional_result is not None:
-        return optional_result
     ids = _ids(shared)
     if len(ids) == 1:
         optional = _check_optional_groups(query, ids[0], methods, stable)
@@ -630,79 +642,87 @@ def _decide_required_groups(
             return optional
         codes = _independent_symbol_conflict_codes(
             tuple(
-                c
-                for c in candidates
-                if c.match_method not in _GROUP_METHODS.values()
-                or (stable and c.match_method == HGNC_NAME)
+                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
             ),
             ids[0],
         )
+        if stable:
+            optional_codes = _optional_text_conflict_codes(query, set(groups), ids[0])
+            codes = tuple(dict.fromkeys((*codes, *optional_codes)))
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
 
 
-def _has_stable_evidence(
-    query: MatchQuery,
-    required: list[IdentityChannel],
-    shared: set[str],
-    catalog: tuple[CatalogTarget, ...],
-    candidates: tuple[Candidate, ...],
-    methods: tuple[str, ...],
-) -> bool:
-    if _has_stable_required_group(query, required, shared):
-        return True
-    required_origins = {c.origin_group for c in required}
-    optional_stable = [
-        c
-        for c in query.identity_channels
-        if c.multiplicity_role == "alternative"
-        and c.status == "present"
-        and c.origin_group not in required_origins
-        and c.channel in {"ensembl_gene", "entrez_gene"}
+def _narrow_to_stable_alternatives(
+    query: MatchQuery, required_origins: set[str], shared: set[str]
+) -> None:
+    """Apply independently sourced stable constraints before optional text."""
+    stable_channels = {"ensembl_gene", "entrez_gene"}
+    optional = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
     ]
-    if any(
-        len(ids) == 1 and ids <= shared
-        for c in optional_stable
-        for ids in (
-            {
-                target
-                for method, value, result in query.reference_results
-                if method == _GROUP_METHODS[c.channel] and value in c.values
-                for target in result.candidates
-            },
-        )
-    ):
-        return True
+    mixed_origins = {
+        channel.origin_group
+        for channel in optional
+        if channel.channel not in stable_channels
+    }
+    anchors = _required_group_candidates(
+        query,
+        [channel for channel in optional if channel.origin_group not in mixed_origins],
+    )
+    if anchors:
+        narrowed = shared.intersection(*(ids for ids in anchors.values() if ids))
+        if narrowed:
+            shared.intersection_update(narrowed)
+
+
+def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:
     if len(shared) != 1:
         return False
-    non_group = tuple(
-        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-    )
-    anchor = _extended_strong_decision(query, catalog, non_group, methods)
-    return (
-        anchor is not None
-        and anchor.match_status == "matched"
-        and anchor.matched_target_id in shared
-    )
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.channel in {"ensembl_gene", "entrez_gene"}
+        and channel.multiplicity_role in {"required_group", "alternative"}
+        and channel.status == "present"
+        and channel.values
+    ]
+    groups = _required_group_candidates(query, channels)
+    return groups is not None and shared in groups.values()
 
 
-def _has_stable_required_group(
-    query: MatchQuery, required: list[IdentityChannel], shared: set[str]
-) -> bool:
-    return any(
-        c.channel in {"ensembl_gene", "entrez_gene"}
-        and len(shared) == 1
-        and {
-            target
-            for method, value, result in query.reference_results
-            if method == _GROUP_METHODS[c.channel] and value in c.values
-            for target in result.candidates
+def _optional_text_conflict_codes(
+    query: MatchQuery, required_origins: set[str], target: str
+) -> tuple[str, ...]:
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
+    ]
+    groups = _required_group_candidates(query, channels)
+    if groups is None:
+        return ()
+    code_by_channel = {"HGNC_NAME": "symbol_conflict", "gene_name": "text_conflict"}
+    codes: set[str] = set()
+    for origin, ids in groups.items():
+        if not ids or target in ids:
+            continue
+        names = {
+            channel.channel for channel in channels if channel.origin_group == origin
         }
-        == shared
-        for c in required
-    )
+        if names <= code_by_channel.keys():
+            codes.update(code_by_channel[name] for name in names)
+    return tuple(sorted(codes))
 
 
 def _check_required_group_text(
