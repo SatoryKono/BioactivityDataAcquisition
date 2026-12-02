@@ -1381,6 +1381,44 @@ def test_species_identity_conflict_preserves_uniprot_method():
     assert "uniprot_xref" in result.match_method
 
 
+def test_multi_uniprot_keeps_value_level_origins_for_text_exclusion():
+    """Codex P2: multi UniProt must not collapse origins to the method name."""
+    catalog = (
+        _target("1", uniprot_ids=("P11111", "P22222"), gene_names=("alpha",)),
+        _target("2", uniprot_ids=("P11111", "P22222")),
+    )
+    query = _query(
+        uniprot_ids=("P11111", "P22222"),
+        gene_names=("alpha",),
+        evidence_origins=(
+            ("uniprot_xref", "P11111", "src"),
+            ("uniprot_xref", "P22222", "src"),
+            ("gene_name", "alpha", "src"),
+        ),
+        reference_results=(_ref("gene_name", "alpha", candidates=("1",)),),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+    single = resolve_match(
+        replace(
+            query,
+            uniprot_ids=("P11111",),
+            evidence_origins=(
+                ("uniprot_xref", "P11111", "src"),
+                ("gene_name", "alpha", "src"),
+            ),
+        ),
+        (
+            _target("1", uniprot_ids=("P11111",), gene_names=("alpha",)),
+            _target("2", uniprot_ids=("P11111",)),
+        ),
+        snapshot_complete=True,
+    )
+    assert single.match_status == "ambiguous"
+
+
 def test_strong_no_hit_origin_does_not_exclude_independent_text():
     """Codex P2: no_hit ensembl value must not mark its origin as strong evidence."""
     catalog = (

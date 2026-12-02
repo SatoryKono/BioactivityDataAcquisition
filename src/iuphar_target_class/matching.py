@@ -881,7 +881,9 @@ def _strong_value_hits(
         return [(method, collected)]
     if len(values) == 1:
         return [(values[0], collected)]
-    return [(method, collected)]
+    # Keep value-level keys so origin lookup does not collapse to the method name
+    # (multi-UniProt must retain per-accession origins for text exclusion).
+    return [(value, set(collected)) for value in values]
 
 
 def _optional_singleton(value: str | None) -> tuple[str, ...]:
