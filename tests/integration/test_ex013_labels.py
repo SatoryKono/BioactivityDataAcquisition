@@ -68,6 +68,17 @@ def test_csv_export_preserves_source_and_record_provenance(tmp_path):
         builder.export_csv(artifact, destination)
 
 
+def test_package_verification_rejects_modified_expectations(tmp_path):
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    path = DIRECTORY / "ex013-labels-candidates.json"
+    artifact = builder.verified_package(path, raw)
+    artifact["labels"][0]["target_id"] = "changed"
+    altered = tmp_path / "altered.json"
+    altered.write_text(json.dumps(artifact), encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from pinned source"):
+        builder.verified_package(altered, raw)
+
+
 def test_composite_identifiers_associated_with_multiple_targets_are_excluded():
     raw = (ROOT / builder.SOURCE).read_bytes()
     rows = builder.build(raw)["labels"]

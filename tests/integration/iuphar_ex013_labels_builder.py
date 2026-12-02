@@ -172,11 +172,26 @@ def export_csv(data, destination):
             )
 
 
+def verified_package(path, raw):
+    """Require the supplied package to reconstruct from the pinned source."""
+    package = json.loads(path.read_text(encoding="utf-8"))
+    if package != build(raw):
+        raise ValueError("candidate package differs from pinned source reconstruction")
+    return package
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export-csv", type=Path)
+    parser.add_argument("--candidate-labels", type=Path)
     args = parser.parse_args()
-    data = build((ROOT / SOURCE).read_bytes())
+    raw = (ROOT / SOURCE).read_bytes()
+    if args.candidate_labels is not None:
+        if args.export_csv is None:
+            parser.error("--candidate-labels requires --export-csv")
+        data = verified_package(args.candidate_labels, raw)
+    else:
+        data = build(raw)
     if args.export_csv is not None:
         export_csv(data, args.export_csv)
         raise SystemExit(0)
