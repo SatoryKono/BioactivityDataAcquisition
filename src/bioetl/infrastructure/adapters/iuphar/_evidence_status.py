@@ -21,7 +21,6 @@ EvidenceRunStatus = Literal[
     "absent", "incomplete", "FAILED", "recovery_required", "complete"
 ]
 EvidenceFailureStage = Literal["publish", "finalize", "repair"]
-_INCOMPLETE_STATUSES = frozenset({"incomplete", "FAILED", "recovery_required"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +87,7 @@ def read_status(
     ):
         raise ValueError("classification evidence status belongs to another profile")
     status = document.get("status")
-    if status not in _INCOMPLETE_STATUSES:
+    if status != "incomplete" and status != "FAILED" and status != "recovery_required":
         raise ValueError("invalid classification evidence status")
     expected = _require_str_list(
         document.get("expected_row_ids"), label="expected rows"
