@@ -12,12 +12,14 @@ SUPPORTED_TRANSITIONS = frozenset(
         ("3.2.0", "3.0.0"),
         ("3.1.0", "3.2.0"),
         ("3.2.0", "3.1.0"),
+        ("3.1.0", "3.3.0"),
+        ("3.2.0", "3.3.0"),
     }
 )
 
 
 def plan_target_contract_transition(source: str, destination: str) -> dict[str, str]:
-    """Record a supported pair. This planner does not switch live tables."""
+    """Record a planning pair without authorizing execution or live promotion."""
     if (source, destination) not in SUPPORTED_TRANSITIONS:
         raise ValueError("unsupported target contract transition")
     return {

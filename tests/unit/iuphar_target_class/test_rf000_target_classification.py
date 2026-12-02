@@ -213,6 +213,20 @@ def test_unverified_target_rows_and_live_v32_promotion_are_refused() -> None:
     assert_live_promotion_allowed({})
 
 
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_plans_do_not_authorize_live_promotion(source: str) -> None:
+    plan = plan_target_contract_transition(source, "3.3.0")
+    assert plan == {
+        "source_contract": source,
+        "destination_contract": "3.3.0",
+        "main_tables": "unchanged",
+    }
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": "3.3.0"})
+    with pytest.raises(ValueError, match="unsupported"):
+        plan_target_contract_transition("3.0.0", "3.3.0")
+
+
 @pytest.mark.parametrize("contract", ["3.3.0", "9.9.9", None])
 def test_live_promotion_refuses_unqualified_contracts(contract: object) -> None:
     with pytest.raises(ValueError, match="live target promotion is refused"):
