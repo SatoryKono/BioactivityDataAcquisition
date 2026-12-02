@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "92f2a144128cd52c2a789db1a3c6bf78286d2f13",
+  "source_ref": "0e2987062855ac308d6e450410bba004bb29b9be",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Merged from #13636/#13515: migration helper selects the 24-field V33 set via target_classification_fields_for_version when physical contract is 3.3.0. No new external acquisition; production policy remains inactive."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
