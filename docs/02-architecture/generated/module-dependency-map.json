@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2693,
-    "total_internal_imports": 8966,
+    "total_internal_imports": 8967,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "cfba7072f7802057cd8f35c0476c5e41071de3e19003f3d1ade37080e5aa797d"
+    "source_fingerprint": "eb3aa0b0310570f1d7e201be3159ffbded1896951750cd48481d8304c3accccd"
   },
   "layer_edges": [
     {
@@ -48,7 +48,7 @@
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1340,
+      "imports": 1341,
       "allowed": true
     },
     {
