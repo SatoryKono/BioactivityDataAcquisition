@@ -730,29 +730,45 @@ def _decide_required_groups(
         return text_error
     ids = _ids(shared)
     if len(ids) == 1:
-        optional = _check_optional_groups(query, ids[0], methods, stable)
-        if optional is not None:
-            return optional
-        non_group = tuple(
-            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+        return _required_group_matched_result(
+            query, catalog, candidates, methods, shared, groups, ids[0], stable
         )
-        codes = _independent_symbol_conflict_codes(non_group, ids[0])
-        optional_codes = _optional_text_conflict_codes(query, set(groups), ids[0])
-        field_codes = _independent_text_conflict_codes(
-            query, candidates, ids[0], catalog
-        )
-        if stable:
-            codes = tuple(
-                dict.fromkeys((*codes, *optional_codes, *field_codes))
-            )
-        else:
-            # R3 may keep a required-group match that synonym cannot overturn;
-            # still surface independent text diagnostics.
-            codes = tuple(dict.fromkeys((*codes, *field_codes)))
-        return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
     return _result("not_found", None, (), methods, ())
+
+
+def _required_group_matched_result(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+    groups: dict[str, set[str]],
+    matched_id: str,
+    stable: bool,
+) -> MatchResult:
+    """Build matched / optional conflict result for a singleton required set."""
+    optional = _check_optional_groups(query, matched_id, methods, stable)
+    if optional is not None:
+        return optional
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    codes = _independent_symbol_conflict_codes(non_group, matched_id)
+    optional_codes = _optional_text_conflict_codes(query, set(groups), matched_id)
+    field_codes = _independent_text_conflict_codes(
+        query, candidates, matched_id, catalog
+    )
+    if stable:
+        codes = tuple(dict.fromkeys((*codes, *optional_codes, *field_codes)))
+    else:
+        # R3 may keep a required-group match that synonym cannot overturn;
+        # still surface independent text diagnostics.
+        codes = tuple(dict.fromkeys((*codes, *field_codes)))
+    return _result(
+        "matched", matched_id, (matched_id,), _methods(candidates, shared), codes
+    )
 
 
 def _has_stable_group_or_anchor(
