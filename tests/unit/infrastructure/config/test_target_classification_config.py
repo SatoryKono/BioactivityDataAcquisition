@@ -210,6 +210,9 @@ def test_v33_profile_selects_all_physical_contracts_and_hash_fields() -> None:
         TargetSchemaV33,
         TargetV33,
     )
+    from bioetl.infrastructure.config.target_classification_profile import (
+        _target_schemas,
+    )
     from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
         CHEMBL_TARGET_SCHEMA_V33,
     )
@@ -222,6 +225,21 @@ def test_v33_profile_selects_all_physical_contracts_and_hash_fields() -> None:
     assert profile.pandera_silver_schema is TargetSchemaV33
     assert profile.gold_schema is ChEMBLTargetGoldSchemaV33
     assert set(fields_v33) <= set(profile.content_hash_include_fields)
+    entity, silver, pandera, gold = _target_schemas("3.3.0")
+    assert (entity, silver, pandera, gold) == (
+        TargetV33,
+        CHEMBL_TARGET_SCHEMA_V33,
+        TargetSchemaV33,
+        ChEMBLTargetGoldSchemaV33,
+    )
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        _target_schemas("9.9.9")
+    again = resolve_target_classification_profile(_config("enrich", "3.3.0"))
+    assert again.contract_version == "3.3.0"
+    assert again.entity_class is TargetV33
+    assert again.content_hash_include_fields == profile.content_hash_include_fields
+    assert again.resolved_yaml_config.content_hash_policy is not None
+    assert again.resolved_yaml_config.content_hash_policy.contract.version == "3.3.0"
 
 
 def test_other_pipelines_cannot_enable_iuphar_target_classification() -> None:

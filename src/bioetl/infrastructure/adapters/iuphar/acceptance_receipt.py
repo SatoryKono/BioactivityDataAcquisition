@@ -26,6 +26,7 @@ from .snapshot_models import (
     LoadedIupharSnapshot,
     acceptance_contract,
 )
+from .snapshot_reviewed_inputs import optional_exact_scope_overlay
 
 _ADAPTER_VERSIONS = (
     NORMALIZATION_VERSION,
@@ -245,4 +246,10 @@ def load_profile(
         reference_pins=pins,
         reference_uris=uris,
         acceptance_uri=acceptance_uri,
+        extended_reference=optional_exact_scope_overlay(
+            document,
+            root=path.parent,
+            snapshot_id=snapshot.snapshot.snapshot_id,
+            require_acceptance=require_acceptance,
+        ),
     )

@@ -18,6 +18,7 @@ from iuphar_target_class.policy import (
     LOCAL_RULE_CATALOG_VERSION,
     PLAN_VERSION,
 )
+from iuphar_target_class.reference_annotations import ExactScopeReference
 from iuphar_target_class.snapshot import Completeness
 
 _EMPTY_REFERENCE_PINS: Mapping[str, str] = MappingProxyType({})
@@ -146,6 +147,7 @@ class LoadedIupharProfile:
     reference_pins: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
     reference_uris: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
     acceptance_uri: str | None = None
+    extended_reference: ExactScopeReference | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(
@@ -163,13 +165,23 @@ def validate_adapter_compatibility(
 
     Historical profiles remain usable for shadow, qualification and replay,
     including profiles loaded without admission. Live admission is separately
-    enforced by the profile loader and composition. Extended tuples are not
-    yet implemented and cannot be activated merely by supplying a receipt hash.
+    enforced by the profile loader and composition. Extended matching-policy
+    tuples stay fail-closed and cannot be activated by a receipt hash alone.
+    An optional ExactScopeReference overlay may accompany an admitted profile
+    for physical 3.3.0 projection without admitting the extended policy.
     """
     # Physical 3.3.0 projects explicit nulls for V33 reference fields; extended
     # computational tuples remain fail-closed via acceptance_contract below.
     if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
         raise ValueError("unknown or unsupported target table contract")
+    if profile.extended_reference is not None and table_contract != "3.3.0":
+        raise ValueError("extended reference requires the V33 table contract")
+    if (
+        profile.extended_reference is not None
+        and profile.extended_reference.snapshot_id
+        != profile.snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
     versions = (
         profile.normalization_version,
         profile.rules_version,

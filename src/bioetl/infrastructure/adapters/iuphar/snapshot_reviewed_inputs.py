@@ -4,19 +4,29 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 from iuphar_target_class.identifier_roles import normalize_hgnc_ids
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import ProviderAnnotation
+from iuphar_target_class.reference_annotations import ExactScopeReference
 from iuphar_target_class.reviewed_classes import ReviewedClass, ReviewKey
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
-from ._manifest import header, object_document, require_sha256, text
+from ._manifest import (
+    checked_document,
+    header,
+    object_document,
+    referenced_path,
+    require_sha256,
+    text,
+)
 from ._snapshot_draft_review import parse_draft_observations as parse_draft_observations
 from ._snapshot_extended_review import (
     parse_extended_reviewed_inputs as parse_extended_reviewed_inputs,
 )
 from ._snapshot_payloads import parse_target_species_payloads
+from .exact_scope_reference import parse_exact_scope_reference
 
 _SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
 
@@ -94,3 +104,31 @@ def parse_reviewed_inputs(raw: bytes) -> ReviewedInputs:
     if any(not (target.uniprot_ids or target.hgnc_ids) for target in targets):
         raise ValueError("reviewed supplemental target has no exact identity anchor")
     return ReviewedInputs(targets, annotations, decisions, hashes)
+
+
+def load_exact_scope_reference(
+    root: Path, reference: object, *, snapshot_id: str
+) -> ExactScopeReference:
+    """Resolve a pinned exact-scope dictionary and bind it to the loaded snapshot."""
+    path, digest = referenced_path(root, reference)
+    loaded = parse_exact_scope_reference(checked_document(path, digest))
+    if loaded.snapshot_id != snapshot_id:
+        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
+    return loaded
+
+
+def optional_exact_scope_overlay(
+    document: Mapping[str, object],
+    *,
+    root: Path,
+    snapshot_id: str,
+    require_acceptance: bool,
+) -> ExactScopeReference | None:
+    """Load a shadow ExactScope overlay; refuse under production enrich."""
+    if document.get("extended_reference") is None:
+        return None
+    if require_acceptance:
+        raise ValueError("exact-scope overlay has no production acceptance contract")
+    return load_exact_scope_reference(
+        root, document.get("extended_reference"), snapshot_id=snapshot_id
+    )
