@@ -160,6 +160,9 @@ class _DependencyCollector(CandidateDependencyHandlers):
         self.reference(path.parent, document.get("snapshot"), "snapshot")
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
+        if document.get("extended_reference") is not None:
+            # Exact-scope dictionary bytes must travel with replay archives.
+            self.reference(path.parent, document["extended_reference"])
 
     def snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_snapshot", (1, 2))

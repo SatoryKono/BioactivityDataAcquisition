@@ -219,6 +219,33 @@ def test_live_promotion_refuses_unqualified_contracts(contract: object) -> None:
         assert_live_promotion_allowed({"table_contract": contract})
 
 
+def test_v33_ownership_preserves_v32_semantics_and_negative_controls() -> None:
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        TARGET_CLASSIFICATION_FIELDS,
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        target_classification_fields_for_version,
+    )
+    from bioetl.infrastructure.config.target_classification_profile import (
+        _target_schemas,
+    )
+
+    fields_v32 = target_classification_fields_for_version("3.2.0")
+    fields_v33 = target_classification_fields_for_version("3.3.0")
+    assert fields_v32 == (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    )
+    assert fields_v33 == (*fields_v32, *TARGET_CLASSIFICATION_V33_FIELDS)
+    assert len(fields_v33) == 24
+    assert set(TARGET_CLASSIFICATION_DETAIL_FIELDS).issubset(fields_v33)
+    assert set(TARGET_CLASSIFICATION_V33_FIELDS).isdisjoint(fields_v32)
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        _target_schemas("3.4.0")
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": "3.3.0"})
+
+
 def test_missing_path_is_not_invented_as_unchanged() -> None:
     shared = {"iuphar_class": "Enzyme", "iuphar_family_paths": '[["Enzyme"]]'}
     other = {"iuphar_class": "Enzyme", "iuphar_family_paths": '[["Receptor"]]'}
