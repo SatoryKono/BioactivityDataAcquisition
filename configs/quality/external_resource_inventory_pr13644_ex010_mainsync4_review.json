@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "eeddd76a78f3413cc0dde0bb198597bab3b0d1ce",
-  "source_ref": "eeddd76a78f3413cc0dde0bb198597bab3b0d1ce",
+  "source_ref": "58e4bfb27579f57902affe54663321da1cdde4b8",
   "source_reviews": {
     "src/bioetl/application/services/target_runtime/classification.py": "EX-010 #13644 after main sync: durable incomplete/repair lifecycle with OSError/ValueError/RuntimeError catches; no new external acquisition.",
     "src/bioetl/composition/bootstrap/assembly/storage.py": "EX-010 #13644: compact target classification session/preflight under composition LOC limit; composition-owned pins only.",
