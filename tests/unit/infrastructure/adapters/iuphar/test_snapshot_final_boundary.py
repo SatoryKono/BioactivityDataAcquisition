@@ -8,7 +8,7 @@ import pytest
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
-from bioetl.infrastructure.adapters.iuphar.snapshot_final_boundary import (
+from bioetl.infrastructure.adapters.iuphar.snapshot_candidate_loader import (
     inspect_extended_final,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
