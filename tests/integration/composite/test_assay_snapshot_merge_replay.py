@@ -487,8 +487,11 @@ async def test_target_replay_across_gold_contract_projections(
     assert hashes[0] == hashes[1]
 
 
+@pytest.mark.parametrize(
+    ("mode", "table_contract"), [("shadow", None), ("enrich", "3.3.0")]
+)
 async def test_target_merge_gold_survives_evidence_failure(
-    tmp_path, monkeypatch, request
+    tmp_path, monkeypatch, request, mode, table_contract
 ):
     await _replay_family(
         tmp_path,
@@ -499,6 +502,8 @@ async def test_target_merge_gold_survives_evidence_failure(
         False,
         gold_version="1.2.0",
         evidence_failure=True,
+        mode=mode,
+        table_contract=table_contract,
     )
 
 
