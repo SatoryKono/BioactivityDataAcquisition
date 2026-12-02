@@ -1152,6 +1152,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "configs/base/contract_registry.yaml": (
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
     ),
     "configs/field_registry/semantic_governance_authority_registry.yaml": (
         "tests/integration/config/test_semantic_governance_policy.py",
