@@ -1040,6 +1040,11 @@ def test_required_group_independent_evidence(kind: str, complete: bool) -> None:
         assert row.match_status == "matched"
         assert "symbol_conflict" in row.conflict_codes
         assert row.decision_status == "requires_review"
+    elif kind == "synonym":
+        # R3: uncorroborated synonym cannot overturn the required gene_name match.
+        assert result.match_status == "matched"
+        assert result.matched_target_id == "1"
+        assert any(d.code == "text_conflict" for d in result.diagnostics)
     else:
         assert result.match_status == "ambiguous"
         assert result.matched_target_id is None
@@ -1192,3 +1197,421 @@ def test_confirmed_stable_groups_keep_conflicting_text_as_diagnostics(
         assert conflict in result.conflict_codes
         assert result.effective_class == "Receptor"
         assert result.decision_status == "requires_review"
+
+
+def _annotated_snapshot(
+    catalog: tuple[CatalogTarget, ...],
+    reference: ReferenceCatalog,
+    *,
+    target_id: str = "1",
+) -> IndexedSnapshot:
+    raw_annotation = f'{{"id":"{target_id}","type":"gpcr"}}'
+    annotation = ProviderAnnotation(
+        target_id,
+        "gpcr",
+        ("family",),
+        hashlib.sha256(raw_annotation.encode()).hexdigest(),
+        "9606",
+        raw_annotation,
+    )
+    return replace(
+        IndexedSnapshot.build(
+            snapshot_id="fixture",
+            mapping_version="fixture",
+            complete=True,
+            catalog=catalog,
+            annotations={target_id: annotation},
+            family_nodes=(FamilyNode("family", (), "gpcr"),),
+            type_to_class={"gpcr": "Receptor"},
+            family_to_class={},
+        ),
+        reference_catalog=reference,
+    )
+
+
+def _channel(
+    name: str,
+    value: str,
+    *,
+    role: str,
+    origin: str,
+) -> object:
+    return replace(
+        declared_channel_projection(
+            channel=name,
+            raw_field_value=value,
+            source_field=name,
+            source_record="1",
+            source_hash="hash",
+            taxon="9606",
+        ),
+        multiplicity_role=role,
+        origin_group=origin,
+    )
+
+
+def test_stable_ensembl_keeps_match_when_alternative_gene_name_conflicts() -> None:
+    """Codex 4767858056: alternative gene_name must not overturn stable ensembl."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    ensembl = "ENSG00000141510"
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", ensembl_scope, ensembl, source),
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("2", gene_scope, "beta", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source) for scope in (ensembl_scope, gene_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget(
+            "1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,), gene_names=("alpha",)
+        ),
+        CatalogTarget("2", (), None, None, "9606", (), (), gene_names=("beta",)),
+    )
+    snapshot = _annotated_snapshot(catalog, reference)
+    channels = (
+        _channel("ensembl_gene", ensembl, role="required_group", origin="ensembl"),
+        _channel("gene_name", "beta", role="alternative", origin="gene"),
+    )
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {"organism": "9606", "identity_channels": channels_to_json(channels)},
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "text_conflict" in result.conflict_codes
+    assert result.decision_status == "requires_review"
+
+
+def test_joint_stable_alternatives_pin_target_before_symbol_conflict() -> None:
+    """Codex 4768396089 / 4767858066: joint Ensembl∩Entrez is stable."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
+    entrez_scope = Scope("entrez", "gene_id", "9606", "target")
+    hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("2", gene_scope, "alpha", source),
+            IdentityEdge("3", gene_scope, "alpha", source),
+            IdentityEdge("1", ensembl_scope, "ENSG00000000001", source),
+            IdentityEdge("2", ensembl_scope, "ENSG00000000001", source),
+            IdentityEdge("1", entrez_scope, "11", source),
+            IdentityEdge("3", entrez_scope, "11", source),
+            IdentityEdge("2", hgnc_scope, "OTHER", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source)
+            for scope in (gene_scope, ensembl_scope, entrez_scope, hgnc_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("alpha",),
+            ensembl_gene_ids=("ENSG00000000001",),
+            entrez_gene_ids=("11",),
+        ),
+        CatalogTarget(
+            "2",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("alpha",),
+            ensembl_gene_ids=("ENSG00000000001",),
+            hgnc_names=("OTHER",),
+        ),
+        CatalogTarget(
+            "3",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("alpha",),
+            entrez_gene_ids=("11",),
+        ),
+    )
+    snapshot = _annotated_snapshot(catalog, reference)
+    channels = (
+        _channel("gene_name", "alpha", role="required_group", origin="gene"),
+        _channel("ensembl_gene", "ENSG00000000001", role="alternative", origin="ensembl"),
+        _channel("entrez_gene", "11", role="alternative", origin="entrez"),
+        _channel("HGNC_NAME", "OTHER", role="alternative", origin="hgnc"),
+    )
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {"organism": "9606", "identity_channels": channels_to_json(channels)},
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "symbol_conflict" in result.conflict_codes
+    assert result.decision_status == "requires_review"
+
+
+def test_independent_name_conflict_kept_when_stable_ensembl_matches() -> None:
+    """Codex 4769595389: independent name stays as text_conflict under stable match."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    ensembl = "ENSG00000141510"
+    ensembl_scope = Scope("ensembl", "gene_id", "9606", "target")
+    name_scope = Scope("text", "full_name", "9606", "target")
+    synonym_scope = Scope("text", "synonym", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", ensembl_scope, ensembl, source),
+            IdentityEdge("2", name_scope, "other", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source)
+            for scope in (ensembl_scope, name_scope, synonym_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), ensembl_gene_ids=(ensembl,)),
+        CatalogTarget("2", (), None, None, "9606", ("other",), (), full_names=("other",)),
+    )
+    snapshot = _annotated_snapshot(catalog, reference)
+    channels = (_channel("ensembl_gene", ensembl, role="required_group", origin="ensembl"),)
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {
+                        "organism": "9606",
+                        "name": "other",
+                        "identity_channels": channels_to_json(channels),
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "text_conflict" in result.conflict_codes
+    assert result.decision_status == "requires_review"
+    assert result.effective_class == "Receptor"
+
+
+def test_independent_name_refines_ambiguous_required_gene_name() -> None:
+    """Codex 4769595403: compatible independent name may disambiguate required group."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    name_scope = Scope("text", "full_name", "9606", "target")
+    synonym_scope = Scope("text", "synonym", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("2", gene_scope, "alpha", source),
+            IdentityEdge("1", name_scope, "only-one", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source)
+            for scope in (gene_scope, name_scope, synonym_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget(
+            "1",
+            (),
+            None,
+            None,
+            "9606",
+            (),
+            (),
+            gene_names=("alpha",),
+            full_names=("only-one",),
+        ),
+        CatalogTarget("2", (), None, None, "9606", (), (), gene_names=("alpha",)),
+    )
+    snapshot = _annotated_snapshot(catalog, reference)
+    channels = (_channel("gene_name", "alpha", role="required_group", origin="gene"),)
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {
+                        "organism": "9606",
+                        "name": "only-one",
+                        "identity_channels": channels_to_json(channels),
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_uncorroborated_synonym_does_not_overturn_required_gene_name() -> None:
+    """Codex 4772101097: R3 blocks uncorroborated synonym from overturning match."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    gene_scope = Scope("gene", "gene_name", "9606", "target")
+    synonym_scope = Scope("text", "synonym", "9606", "target")
+    name_scope = Scope("text", "full_name", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", gene_scope, "alpha", source),
+            IdentityEdge("2", synonym_scope, "beta", source),
+        ),
+        (),
+        (),
+        (),
+        tuple(
+            Coverage(scope, True, source)
+            for scope in (gene_scope, synonym_scope, name_scope)
+        ),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget("1", (), None, None, "9606", (), (), gene_names=("alpha",)),
+        CatalogTarget("2", (), None, None, "9606", (), ("beta",)),
+    )
+    snapshot = _reference_snapshot(catalog, reference)
+    channels = (_channel("gene_name", "alpha", role="required_group", origin="gene"),)
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {
+                        "organism": "9606",
+                        "synonyms": "beta",
+                        "identity_channels": channels_to_json(channels),
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+
+
+def test_required_hgnc_keeps_match_with_conflicting_alternative_hgnc_origin() -> None:
+    """Codex 4768083057: per-origin HGNC conflict stays matched with symbol_conflict."""
+    source = Provenance("fixture", "row", "hash", "accepted")
+    hgnc_scope = Scope("hgnc", "name", "9606", "target")
+    reference = ReferenceCatalog(
+        (
+            IdentityEdge("1", hgnc_scope, "ALPHA", source),
+            IdentityEdge("2", hgnc_scope, "BETA", source),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(hgnc_scope, True, source),),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        CatalogTarget("1", ("P12345",), None, None, "9606", (), (), hgnc_names=("ALPHA",)),
+        CatalogTarget("2", (), None, None, "9606", (), (), hgnc_names=("BETA",)),
+    )
+    snapshot = _annotated_snapshot(catalog, reference)
+    channels = (
+        _channel("HGNC_NAME", "ALPHA", role="required_group", origin="required"),
+        _channel("HGNC_NAME", "BETA", role="alternative", origin="other"),
+    )
+    result = (
+        classify_batch(
+            (
+                RawTargetRow(
+                    "row",
+                    {
+                        "organism": "9606",
+                        "uniprot": "P12345",
+                        "identity_channels": channels_to_json(channels),
+                    },
+                    "protein",
+                ),
+            ),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        )
+        .rows[0]
+        .result
+    )
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "1"
+    assert "symbol_conflict" in result.conflict_codes
+    assert result.decision_status == "requires_review"

@@ -721,6 +721,8 @@ def _decide_required_groups(
     optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
     if optional_result is not None:
         return optional_result
+    # Optional stable anchors may have narrowed shared; recompute before text.
+    stable = _has_stable_group_or_anchor(query, catalog, candidates, methods, shared)
     text_error = _check_required_group_text(
         query, catalog, candidates, methods, shared, stable
     )
@@ -731,15 +733,22 @@ def _decide_required_groups(
         optional = _check_optional_groups(query, ids[0], methods, stable)
         if optional is not None:
             return optional
-        codes = _independent_symbol_conflict_codes(
-            tuple(
-                c for c in candidates if c.match_method not in _GROUP_METHODS.values()
-            ),
-            ids[0],
+        non_group = tuple(
+            c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+        )
+        codes = _independent_symbol_conflict_codes(non_group, ids[0])
+        optional_codes = _optional_text_conflict_codes(query, set(groups), ids[0])
+        field_codes = _independent_text_conflict_codes(
+            query, candidates, ids[0], catalog
         )
         if stable:
-            optional_codes = _optional_text_conflict_codes(query, set(groups), ids[0])
-            codes = tuple(dict.fromkeys((*codes, *optional_codes)))
+            codes = tuple(
+                dict.fromkeys((*codes, *optional_codes, *field_codes))
+            )
+        else:
+            # R3 may keep a required-group match that synonym cannot overturn;
+            # still surface independent text diagnostics.
+            codes = tuple(dict.fromkeys((*codes, *field_codes)))
         return _result("matched", ids[0], ids, _methods(candidates, shared), codes)
     if ids:
         return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
@@ -808,7 +817,14 @@ def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:
         and channel.values
     ]
     groups = _required_group_candidates(query, channels)
-    return groups is not None and shared in groups.values()
+    if groups is None:
+        return False
+    nonempty = [ids for ids in groups.values() if ids]
+    if not nonempty:
+        return False
+    # Independently sourced stable groups AND together; a single singleton is
+    # sufficient, and several multi-valued groups may jointly pin one target.
+    return set.intersection(*nonempty) == shared
 
 
 def _optional_text_conflict_codes(
@@ -847,6 +863,8 @@ def _check_required_group_text(
     stable: bool,
 ) -> MatchResult | None:
     if stable:
+        # Confirmed stable identity keeps the match; name/synonym conflicts are
+        # surfaced as diagnostics on the matched path instead of overturning it.
         return None
     if query.use_synonyms and query.synonyms and query.ec_state == "unknown":
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
@@ -856,7 +874,14 @@ def _check_required_group_text(
         return _result("source_unavailable", None, (), methods, ("source_unavailable",))
     for method in (EXACT_NAME, EXACT_SYNONYM):
         text_ids = set(_ids_of(candidates, method))
-        if shared and text_ids and shared.isdisjoint(text_ids):
+        if not shared or not text_ids:
+            continue
+        if method == EXACT_SYNONYM and not _synonym_allowed_as_text_evidence(
+            query, candidates, pool=set(shared)
+        ):
+            # R3: uncorroborated synonym may not overturn a required-group match.
+            continue
+        if shared.isdisjoint(text_ids):
             return _result(
                 "ambiguous",
                 None,
@@ -864,6 +889,8 @@ def _check_required_group_text(
                 methods,
                 ("ambiguous_match",),
             )
+        # Compatible independent text may refine an ambiguous required group.
+        shared.intersection_update(text_ids)
     return None
 
 
