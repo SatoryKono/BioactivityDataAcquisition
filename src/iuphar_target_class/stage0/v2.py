@@ -483,6 +483,23 @@ def _verify_one_conversion(
     return sha256_bytes(payloads[ledger_name])
 
 
+def _verify_channel_binding(
+    row: Mapping[str, str], raw: JsonObject, index: int
+) -> None:
+    channels = json.loads(row.get("identity_channels") or "null")
+    if (
+        not isinstance(channels, list)
+        or not channels
+        or any(
+            not isinstance(channel, dict)
+            or channel.get("source_hash") != raw.get("sha256")
+            or channel.get("source_record") != str(index)
+            for channel in channels
+        )
+    ):
+        raise ValueError("conversion identity channels lack source binding")
+
+
 def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> None:
     """Verify every canonical record binding rather than accepting a summary hash."""
     if ledger.get("source_schema_version") != "chembl.target.normalized_silver.v1":
@@ -509,6 +526,10 @@ def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> N
             expected["input_contract_version"] = "chembl_target_kernel_extended_v1"
             if row.get("input_contract_version") != expected["input_contract_version"]:
                 raise ValueError("conversion row input contract mismatch")
+            if metadata.get("format_version") == "bioetl_target_kernel_csv_v2":
+                _verify_channel_binding(
+                    row, cast(JsonObject, ledger["raw_source"]), index
+                )
         if record != expected:
             raise ValueError("conversion ledger row binding mismatch")
 
