@@ -591,8 +591,9 @@ def _extended_apply_strong(
         everyone,
         methods,
         pool=set(strong_result.candidate_target_ids),
-        strong_origins=_strong_evidence_origins(query, candidates),
+        strong_origins=_strong_evidence_origins(query, candidates, catalog),
         snapshot_complete=snapshot_complete,
+        catalog=catalog,
     )
     return narrowed if narrowed is not None else strong_result
 
@@ -619,6 +620,7 @@ def _extended_text_or_absence(
         pool=None,
         strong_origins=frozenset(),
         snapshot_complete=snapshot_complete,
+        catalog=catalog,
     )
     if text_result is not None:
         return text_result
@@ -795,7 +797,7 @@ def _extended_strong_decision(
             )
         if len(shared) == 1:
             target = next(iter(shared))
-            codes = _independent_text_conflict_codes(query, candidates, target)
+            codes = _independent_text_conflict_codes(query, candidates, target, catalog)
             return _result(
                 "matched", target, _ids(shared), _methods(candidates, shared), codes
             )
@@ -859,10 +861,49 @@ def _origins_for(query: MatchQuery, method: str, value: str) -> tuple[str, ...]:
     return (method,)
 
 
+def _uniprot_value_hits(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None,
+) -> list[tuple[str, set[str]]]:
+    """Per-accession UniProt hits only; never copy the method union onto a no_hit."""
+    collected = set(_ids_of(candidates, UNIPROT))
+    if not collected:
+        return []
+    hits: list[tuple[str, set[str]]] = []
+    for recorded_method, value, result in query.reference_results:
+        if recorded_method != UNIPROT:
+            continue
+        ids = set(result.candidates) & collected
+        if ids:
+            hits.append((value, ids))
+    if hits:
+        return hits
+    if catalog is not None:
+        for accession in query.uniprot_ids:
+            ids = {
+                target.target_id
+                for target in catalog
+                if accession in target.uniprot_ids
+            } & collected
+            if ids:
+                hits.append((accession, ids))
+        return hits
+    values = query.uniprot_ids
+    if len(values) == 1:
+        return [(values[0], collected)]
+    return [(UNIPROT, collected)]
+
+
 def _strong_value_hits(
-    query: MatchQuery, candidates: tuple[Candidate, ...], method: str
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    method: str,
+    catalog: tuple[CatalogTarget, ...] | None = None,
 ) -> list[tuple[str, set[str]]]:
     """Map each strong query value to the target IDs it contributes."""
+    if method == UNIPROT:
+        return _uniprot_value_hits(query, candidates, catalog)
     collected = set(_ids_of(candidates, method))
     if not collected:
         return []
@@ -881,9 +922,7 @@ def _strong_value_hits(
         return [(method, collected)]
     if len(values) == 1:
         return [(values[0], collected)]
-    # Keep value-level keys so origin lookup does not collapse to the method name
-    # (multi-UniProt must retain per-accession origins for text exclusion).
-    return [(value, set(collected)) for value in values]
+    return [(method, collected)]
 
 
 def _optional_singleton(value: str | None) -> tuple[str, ...]:
@@ -915,7 +954,14 @@ def _text_value_hits(
     collected = set(_ids_of(candidates, method))
     if not collected:
         return []
-    if method in {HGNC_NAME, GENE_NAME, ENSEMBL_GENE, ENTREZ_GENE}:
+    if method in {
+        HGNC_NAME,
+        GENE_NAME,
+        ENSEMBL_GENE,
+        ENTREZ_GENE,
+        EXACT_NAME,
+        EXACT_SYNONYM,
+    }:
         hits: list[tuple[str, set[str]]] = []
         for recorded_method, value, result in query.reference_results:
             if recorded_method != method:
@@ -935,12 +981,14 @@ def _text_value_hits(
 
 
 def _strong_evidence_origins(
-    query: MatchQuery, candidates: tuple[Candidate, ...]
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None = None,
 ) -> frozenset[str]:
     """Origins of strong values with nonempty hits only (never no_hit siblings)."""
     origins: set[str] = set()
     for method in _STRONG_METHODS:
-        for value, ids in _strong_value_hits(query, candidates, method):
+        for value, ids in _strong_value_hits(query, candidates, method, catalog):
             if not ids:
                 continue
             origins.update(_origins_for(query, method, value))
@@ -960,12 +1008,14 @@ def _merge_origin_hit_group(
 
 
 def _origin_conflict_evidence_groups(
-    query: MatchQuery, candidates: tuple[Candidate, ...]
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None = None,
 ) -> dict[str, tuple[set[str], set[str]]]:
     """OR strong and text hits inside each origin before conflict diagnosis."""
     groups: dict[str, tuple[set[str], set[str]]] = {}
     for method in _STRONG_METHODS:
-        for value, ids in _strong_value_hits(query, candidates, method):
+        for value, ids in _strong_value_hits(query, candidates, method, catalog):
             _merge_origin_hit_group(groups, query, method, value, ids)
     for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
         for value, ids in _text_value_hits(query, candidates, method):
@@ -995,11 +1045,14 @@ def _codes_for_independent_text_conflicts(
 
 
 def _independent_text_conflict_codes(
-    query: MatchQuery, candidates: tuple[Candidate, ...], target: str
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    target: str,
+    catalog: tuple[CatalogTarget, ...] | None = None,
 ) -> tuple[str, ...]:
     """Surface conflicts on origin groups, not on alternative values of one origin."""
     return _codes_for_independent_text_conflicts(
-        _origin_conflict_evidence_groups(query, candidates), target
+        _origin_conflict_evidence_groups(query, candidates, catalog), target
     )
 
 
@@ -1192,6 +1245,7 @@ def _extended_text_decision(
     pool: set[str] | None,
     strong_origins: frozenset[str],
     snapshot_complete: bool,
+    catalog: tuple[CatalogTarget, ...] | None = None,
 ) -> MatchResult | None:
     """Apply R2/R3 text after stable IDs. Channel order never picks A over B."""
     # Same-origin text must not AND-narrow a strong multi-set (Codex P2).
@@ -1226,7 +1280,7 @@ def _extended_text_decision(
             "source_unavailable", None, _ids(shared), methods, ("source_unavailable",)
         )
     target = next(iter(shared))
-    codes = _independent_text_conflict_codes(query, candidates, target)
+    codes = _independent_text_conflict_codes(query, candidates, target, catalog)
     return _result("matched", target, (target,), _methods(candidates, {target}), codes)
 
 

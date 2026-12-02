@@ -1401,22 +1401,73 @@ def test_multi_uniprot_keeps_value_level_origins_for_text_exclusion():
     assert result.match_status == "ambiguous"
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) == {"1", "2"}
-    single = resolve_match(
-        replace(
-            query,
-            uniprot_ids=("P11111",),
-            evidence_origins=(
-                ("uniprot_xref", "P11111", "src"),
-                ("gene_name", "alpha", "src"),
-            ),
-        ),
-        (
-            _target("1", uniprot_ids=("P11111",), gene_names=("alpha",)),
-            _target("2", uniprot_ids=("P11111",)),
-        ),
-        snapshot_complete=True,
+
+
+def test_uniprot_no_hit_accession_does_not_exclude_independent_text():
+    """Codex P2: absent UniProt accession must not donate its origin to exclusion."""
+    catalog = (
+        replace(_target("1", uniprot_ids=("P11111",)), full_names=("alpha",)),
+        _target("2", uniprot_ids=("P11111",), gene_names=("beta",)),
     )
-    assert single.match_status == "ambiguous"
+    query = _query(
+        uniprot_ids=("P11111", "P22222"),
+        gene_names=("beta",),
+        name="alpha",
+        ranked_text=True,
+        evidence_origins=(
+            ("uniprot_xref", "P11111", "a"),
+            ("uniprot_xref", "P22222", "b"),
+            ("gene_name", "beta", "b"),
+        ),
+        reference_results=(
+            _ref("gene_name", "beta", candidates=("2",)),
+            _ref("exact_name", "alpha", candidates=("1",)),
+            _ref("exact_synonym", "alpha", status="no_hit"),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_synonym_value_level_origins_preserve_independent_groups():
+    """Codex P2: scoped exact_synonym hits must keep per-value origins."""
+    catalog = (
+        replace(
+            _target("1"),
+            gene_symbol="SYM",
+            synonyms=("alpha",),
+            full_names=("shared",),
+        ),
+        replace(
+            _target("2"),
+            gene_symbol="SYM",
+            synonyms=("alpha", "beta"),
+        ),
+    )
+    query = _query(
+        gene_symbol="SYM",
+        synonyms=("alpha", "beta"),
+        name="shared",
+        ranked_text=True,
+        ec_state="absent",
+        evidence_origins=(
+            ("exact_synonym", "alpha", "a"),
+            ("exact_synonym", "beta", "b"),
+        ),
+        reference_results=(
+            _ref("exact_synonym", "alpha", candidates=("1", "2")),
+            _ref("exact_synonym", "beta", candidates=("2",)),
+            _ref("exact_synonym", "shared", status="no_hit"),
+            _ref("exact_name", "shared", candidates=("1",)),
+            _ref("gene_symbol", "SYM", candidates=("1", "2")),
+        ),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "ambiguous"
+    assert result.matched_target_id is None
+    assert set(result.candidate_target_ids) == {"1", "2"}
 
 
 def test_strong_no_hit_origin_does_not_exclude_independent_text():
