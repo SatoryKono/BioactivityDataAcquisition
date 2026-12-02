@@ -1,0 +1,49 @@
+"""Identity bound to one physical merged Delta transaction."""
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal
+
+
+@dataclass(frozen=True, slots=True)
+class MergedTransactionTargets:
+    """Canonical local physical paths and logical names for a merged write."""
+
+    silver_uri: str
+    gold_uri: str
+    silver_table: str
+    gold_table: str
+
+    def __post_init__(self) -> None:
+        for uri in (self.silver_uri, self.gold_uri):
+            if not isinstance(uri, str) or not uri or str(Path(uri).resolve()) != uri:
+                raise ValueError(
+                    "merged transaction target must be a canonical local path"
+                )
+        if self.silver_uri == self.gold_uri:
+            raise ValueError("merged transaction targets must be distinct")
+        if any(
+            not isinstance(name, str) or not name.strip()
+            for name in (self.silver_table, self.gold_table)
+        ):
+            raise ValueError("merged transaction table names are required")
+
+
+@dataclass(frozen=True, slots=True)
+class MergedTransactionIdentity:
+    """Identity of the sealed evidence associated with merged writes."""
+
+    run_id: str
+    attempt_id: str
+    seal_digest: str
+
+
+@dataclass(frozen=True, slots=True)
+class MergedTransactionMetadata:
+    """Immutable identity of the evidence seal and its intended target."""
+
+    run_id: str
+    attempt_id: str
+    seal_digest: str
+    layer: Literal["silver", "gold"]
+    table: str

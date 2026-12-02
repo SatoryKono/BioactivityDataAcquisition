@@ -16,6 +16,7 @@ from typing import Any, cast
 from bioetl.domain.models.metadata import validate_utc_datetime
 from bioetl.domain.ports import ClockPort, SilverWriteRequest
 from bioetl.domain.types import BronzeRecord
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.domain.value_objects.silver_result import SilverWriteResult
 from bioetl.infrastructure.storage.silver.delta_helpers import _DeltaWriteRequest
 from bioetl.infrastructure.storage.silver.operations.delta_operations import (
@@ -180,6 +181,7 @@ class SilverWriterRuntimeFacade(
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         """Write merged records to Silver through merged runtime operations."""
         if self._merged is None:
@@ -193,6 +195,11 @@ class SilverWriterRuntimeFacade(
             run_id=run_id,
             sources_used=sources_used,
             preserve_column_order=preserve_column_order,
+            **(
+                {"transaction_metadata": transaction_metadata}
+                if transaction_metadata
+                else {}
+            ),
         )
 
     async def write_silver(

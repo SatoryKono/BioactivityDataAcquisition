@@ -7,6 +7,11 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from bioetl.application.composite.runner_pkg import CompositePipelineRunner
+from bioetl.application.services.target_runtime.scope import (
+    bind_target_classification_dependency,
+    get_target_classification_dependency,
+    reset_target_classification_dependency,
+)
 from bioetl.application.composite.runtime_wiring_api import (
     CompositeCheckpointService,
     CompositeLifecycleObserverService,
@@ -46,6 +51,7 @@ if TYPE_CHECKING:
         CompositeSupportServices,
     )
     from bioetl.domain.composite import CompositeConfig
+    from bioetl.domain.composite.result import CompositeResult
     from bioetl.domain.ports import (
         ClockPort,
         LockPort,
@@ -87,6 +93,19 @@ CompositeRunnerFactory = Callable[
     [CompositeRunnerServiceInputs],
     CompositePipelineRunner,
 ]
+
+
+class _TargetBoundCompositeRunner(CompositePipelineRunner):
+    """Bind the launch dependency for all async child work and replay capture."""
+
+    _target_dependency: dict[str, object] | None
+
+    async def run(self) -> CompositeResult:
+        token = bind_target_classification_dependency(self._target_dependency)
+        try:
+            return await super().run()
+        finally:
+            reset_target_classification_dependency(token)
 
 
 def resolve_effective_run_id(run_id: str | None) -> str:
@@ -217,7 +236,13 @@ def create_composite_runner_service_from_inputs(
         normalized_inputs.run_id
     )
     deps = build_composite_runner_dependencies(normalized_inputs)
-    return CompositePipelineRunner(
+    binding = get_target_classification_dependency()
+    runner_type = (
+        _TargetBoundCompositeRunner
+        if normalized_inputs.config.name == "composite_target" and binding is not None
+        else CompositePipelineRunner
+    )
+    runner = runner_type(
         config=normalized_inputs.config,
         runtime=normalized_inputs.runtime,
         deps=deps,
@@ -236,3 +261,6 @@ def create_composite_runner_service_from_inputs(
         if normalized_inputs.manifest_id
         else None,
     )
+    if isinstance(runner, _TargetBoundCompositeRunner):
+        runner._target_dependency = binding
+    return runner

@@ -73,6 +73,7 @@ _GOLD_WRITER_REEXPORTS = (TableNotFoundError, coerce_null_types_for_delta)
 
 if TYPE_CHECKING:
     import pyarrow as pa
+    from deltalake import CommitProperties
     from deltalake import DeltaTable as DeltaTableType
     from pandera.polars import DataFrameSchema
 
@@ -125,6 +126,7 @@ def write_deltalake(
     partition_by: list[str] | str | None = None,
     mode: Literal["error", "append", "overwrite", "ignore"] = "error",
     schema_mode: Literal["overwrite"] | None = None,
+    commit_properties: CommitProperties | None = None,
 ) -> None:
     """Lazy compatibility seam for tests and Delta write helpers."""
     from deltalake import write_deltalake as _write_deltalake
@@ -140,6 +142,7 @@ def write_deltalake(
         partition_by=partition_by,
         mode=mode,
         schema_mode=schema_mode,
+        commit_properties=commit_properties,
     )
 
 

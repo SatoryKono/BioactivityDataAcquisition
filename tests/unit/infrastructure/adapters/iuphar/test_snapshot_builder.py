@@ -104,6 +104,31 @@ def test_legacy_snapshot_rejects_unimplemented_reference_bundle(tmp_path, key):
         load_snapshot_manifest(path, digest)
 
 
+@pytest.mark.parametrize("key", ["reference_catalog"])
+@pytest.mark.parametrize("require_acceptance", [False, True])
+def test_legacy_profile_rejects_unimplemented_reference_bundle(
+    tmp_path, key, require_acceptance
+):
+    root, _ = synthetic_snapshot_bundle(tmp_path)
+    path = root / "profile.json"
+    document = json.loads(path.read_bytes())
+    document[key] = {"path": "unverified.json", "sha256": "a" * 64}
+    digest = write_fixture_json(path, document)
+    with pytest.raises(ValueError, match="reference bundle is unsupported"):
+        load_profile(path, digest, require_acceptance=require_acceptance)
+
+
+@pytest.mark.parametrize("require_acceptance", [False, True])
+def test_profile_rejects_missing_pinned_reference_bundle(tmp_path, require_acceptance):
+    root, _ = synthetic_snapshot_bundle(tmp_path)
+    path = root / "profile.json"
+    document = json.loads(path.read_bytes())
+    document["reference_bundle"] = {"path": "unverified.json", "sha256": "a" * 64}
+    digest = write_fixture_json(path, document)
+    with pytest.raises(FileNotFoundError):
+        load_profile(path, digest, require_acceptance=require_acceptance)
+
+
 def test_snapshot_rejects_unbound_supplemental_sources(tmp_path):
     root, _ = synthetic_snapshot_bundle(tmp_path)
     path = root / "snapshot.json"

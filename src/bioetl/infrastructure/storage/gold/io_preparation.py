@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, cast
 
 import pyarrow as pa
 
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.storage.gold.io_helpers import (
     load_gold_writer_module as _load_gold_writer_module,
 )
@@ -39,6 +40,7 @@ class _GoldMergedWriteRequest:
     run_id: str | None
     sources_used: list[str] | None
     preserve_column_order: bool = False
+    transaction_metadata: MergedTransactionMetadata | None = None
 
 
 @dataclass(frozen=True, slots=True)

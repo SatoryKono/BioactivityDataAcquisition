@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+import base64
+from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from threading import RLock
 from typing import Literal
 
 from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationArtifact,
     TargetClassificationArtifactReference,
     TargetClassificationResult,
+)
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from . import _evidence_row_io as _row_io
 from ._evidence_row_io import (
+    object_document,
     publish_files,
     row_manifest,
     row_root,
@@ -29,6 +38,11 @@ from ._evidence_status import (
 )
 from ._evidence_validation import validate_row_artifacts
 from ._manifest import require_sha256, sha256
+from .snapshot_loader import OUTPUT_NAMES
+
+_segment = segment
+_row_root = row_root
+_row_manifest = row_manifest
 
 _RUN_MANIFEST_NAME = "manifest.json"
 _ROW_MANIFEST_NAME = "row-manifest.json"
@@ -67,12 +81,335 @@ class LocalTargetClassificationEvidenceStore:
             "matching_policy_version": matching_policy_version,
         }
         self._lock = RLock()
+        self._owned_attempts: set[tuple[str, str]] = set()
 
     def _run_root(self, run_id: str) -> Path:
         path = (self._root / segment(run_id)).resolve()
         if not path.is_relative_to(self._root):
             raise ValueError("classification run path escapes artifact root")
         return path
+
+    def _pins(self) -> dict[str, object]:
+        return {
+            "mode": self._mode,
+            "snapshot_manifest_sha256": self._snapshot_hash,
+            "profile_sha256": self._profile_hash,
+            **self._versions,
+        }
+
+    def list_attempt_ids(self, *, run_id: str) -> tuple[str, ...]:
+        """Enumerate durable attempts without accepting foreign or malformed pins."""
+        with self._lock:
+            root = self._run_root(run_id) / "attempts"
+            if root.is_symlink():
+                raise ValueError("classification attempts path is invalid")
+            if not root.exists():
+                return ()
+            if not root.is_dir():
+                raise ValueError("classification attempts path is invalid")
+            ids = []
+            for attempt in sorted(root.iterdir()):
+                if attempt.is_symlink() or not attempt.is_dir():
+                    raise ValueError("classification attempt path is invalid")
+                attempt_id = _segment(attempt.name)
+                begin = attempt / "begin.json"
+                if begin.is_symlink() or not begin.is_file():
+                    raise ValueError("classification attempt record is missing")
+                if object_document(begin.read_bytes()) != {
+                    "run_id": run_id,
+                    "attempt_id": attempt_id,
+                    "pins": self._pins(),
+                }:
+                    raise ValueError("classification attempt identity or pins mismatch")
+                ids.append(attempt_id)
+            return tuple(ids)
+
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        with self._lock:
+            root = self._run_root(run_id)
+            if (root / "manifest.json").exists():
+                raise ValueError("classification run is already finalized")
+            attempt = root / "attempts" / _segment(attempt_id)
+            if not attempt.resolve().is_relative_to(root):
+                raise ValueError("classification attempt path escapes run root")
+            if (attempt / "begin.json").exists() and (
+                run_id,
+                attempt_id,
+            ) not in self._owned_attempts:
+                raise ValueError("classification write ownership is not established")
+            if (attempt / "seal.json").exists() or (attempt / "outcome.json").exists():
+                raise ValueError("classification attempt is closed")
+            _write_same(
+                attempt / "begin.json",
+                canonical_json_bytes(
+                    {"run_id": run_id, "attempt_id": attempt_id, "pins": self._pins()}
+                ),
+            )
+            self._owned_attempts.add((run_id, attempt_id))
+
+    def prepare_result(
+        self,
+        result: TargetClassificationResult,
+        *,
+        run_id: str,
+        batch_id: str,
+        attempt_id: str,
+    ) -> None:
+        """Persist a complete immutable intent before the data write begins."""
+        with self._lock:
+            if (run_id, attempt_id) not in self._owned_attempts:
+                raise ValueError("classification write ownership is not established")
+            root = self._run_root(run_id)
+            _row_root(root, result, batch_id)
+            validate_row_artifacts(
+                result, run_id=run_id, profile_sha256=self._profile_hash
+            )
+            path = (
+                root
+                / "attempts"
+                / _segment(attempt_id)
+                / "intents"
+                / _segment(batch_id)
+                / (sha256(result.input_row_id.encode("utf-8")) + ".json")
+            )
+            if not path.resolve().is_relative_to(root):
+                raise ValueError("classification intent path escapes run root")
+            attempt = root / "attempts" / _segment(attempt_id)
+            if not (attempt / "begin.json").is_file():
+                raise ValueError("classification attempt was not started")
+            if (attempt / "seal.json").exists() or (attempt / "outcome.json").exists():
+                raise ValueError("classification attempt is closed")
+            if (root / "manifest.json").exists() and not path.exists():
+                raise ValueError("classification run is already finalized")
+            payload = canonical_json_bytes(
+                {
+                    "run_id": run_id,
+                    "batch_id": batch_id,
+                    "attempt_id": attempt_id,
+                    "input_row_id": result.input_row_id,
+                    "projection": dict(result.projection),
+                    "diagnostic_codes": list(result.diagnostic_codes),
+                    "artifacts": {
+                        a.name: base64.b64encode(a.payload).decode("ascii")
+                        for a in result.artifacts
+                    },
+                    "pins": self._pins(),
+                }
+            )
+            _write_same(path, payload)
+
+    def _intents(
+        self, run_id: str, attempt_id: str
+    ) -> list[tuple[str, TargetClassificationResult]]:
+        root = self._run_root(run_id)
+        result = []
+        for path in sorted(
+            (root / "attempts" / _segment(attempt_id) / "intents").glob("*/*.json")
+        ):
+            if not path.resolve().is_relative_to(root):
+                raise ValueError("classification intent path escapes run root")
+            document = object_document(path.read_bytes())
+            if (
+                document.get("run_id") != run_id
+                or document.get("attempt_id") != attempt_id
+                or document.get("pins") != self._pins()
+            ):
+                raise ValueError("classification intent run or pins mismatch")
+            row_id, batch_id = document.get("input_row_id"), document.get("batch_id")
+            artifacts, projection = (
+                document.get("artifacts"),
+                document.get("projection"),
+            )
+            codes = document.get("diagnostic_codes")
+            if (
+                not isinstance(row_id, str)
+                or not isinstance(batch_id, str)
+                or not isinstance(artifacts, dict)
+                or not isinstance(projection, dict)
+                or not isinstance(codes, list)
+            ):
+                raise ValueError("invalid classification intent")
+            expected = (
+                root
+                / "attempts"
+                / _segment(attempt_id)
+                / "intents"
+                / _segment(batch_id)
+                / (sha256(row_id.encode("utf-8")) + ".json")
+            )
+            if path != expected or set(artifacts) != OUTPUT_NAMES:
+                raise ValueError("classification intent identity or outputs mismatch")
+            try:
+                values = tuple(
+                    TargetClassificationArtifact(
+                        name, base64.b64decode(value, validate=True)
+                    )
+                    for name, value in artifacts.items()
+                )
+            except (ValueError, TypeError) as exc:
+                raise ValueError("invalid classification intent payload") from exc
+            row = TargetClassificationResult(row_id, projection, values, tuple(codes))
+            validate_row_artifacts(
+                row, run_id=run_id, profile_sha256=self._profile_hash
+            )
+            result.append((batch_id, row))
+        return result
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: MergedTransactionTargets,
+    ) -> str:
+        with self._lock:
+            if not isinstance(targets, MergedTransactionTargets):
+                raise ValueError("classification targets are required")
+            if (run_id, attempt_id) not in self._owned_attempts:
+                raise ValueError("classification write ownership is not established")
+            attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
+            begin = attempt / "begin.json"
+            if not begin.is_file() or object_document(begin.read_bytes()) != {
+                "run_id": run_id,
+                "attempt_id": attempt_id,
+                "pins": self._pins(),
+            }:
+                raise ValueError(
+                    "classification attempt was not started or pins mismatch"
+                )
+            intents = self._intents(run_id, attempt_id)
+            actual = sorted((batch, row.input_row_id) for batch, row in intents)
+            if len(rows) != len(set(rows)) or actual != sorted(rows):
+                raise ValueError("classification intent set is incomplete")
+            paths = sorted((attempt / "intents").glob("*/*.json"))
+            payload = canonical_json_bytes(
+                {
+                    "run_id": run_id,
+                    "attempt_id": attempt_id,
+                    "pins": self._pins(),
+                    "rows": actual,
+                    "targets": asdict(targets),
+                    "intents": {
+                        p.relative_to(attempt).as_posix(): sha256(p.read_bytes())
+                        for p in paths
+                    },
+                }
+            )
+            if (attempt / "outcome.json").exists():
+                raise ValueError("classification attempt is closed")
+            _write_same(attempt / "seal.json", payload)
+            return sha256(payload)
+
+    def _seal(self, run_id: str, attempt_id: str) -> bytes:
+        attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
+        path = attempt / "seal.json"
+        if not path.is_file():
+            raise ValueError("classification attempt is not sealed")
+        seal = path.read_bytes()
+        document = object_document(seal)
+        targets = document.get("targets")
+        if "targets" in document:
+            try:
+                if not isinstance(targets, dict):
+                    raise ValueError("invalid targets")
+                targets = asdict(MergedTransactionTargets(**targets))
+            except (TypeError, ValueError) as exc:
+                raise ValueError("classification attempt seal targets invalid") from exc
+        intents = self._intents(run_id, attempt_id)
+        paths = sorted((attempt / "intents").glob("*/*.json"))
+        expected: dict[str, object] = {
+            "run_id": run_id,
+            "attempt_id": attempt_id,
+            "pins": self._pins(),
+            "rows": [
+                list(item)
+                for item in sorted((batch, row.input_row_id) for batch, row in intents)
+            ],
+            "intents": {
+                p.relative_to(attempt).as_posix(): sha256(p.read_bytes()) for p in paths
+            },
+        }
+        if "targets" in document:
+            expected["targets"] = targets
+        if document != expected:
+            raise ValueError("classification attempt seal mismatch")
+        return seal
+
+    def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        with self._lock:
+            if (run_id, attempt_id) not in self._owned_attempts:
+                raise ValueError("classification write ownership is not established")
+            seal = self._seal(run_id, attempt_id)
+            attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
+            _write_same(
+                attempt / "outcome.json",
+                canonical_json_bytes(
+                    {"status": "committed", "seal_sha256": sha256(seal)}
+                ),
+            )
+
+    def abandon_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        with self._lock:
+            attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
+            _write_same(
+                attempt / "outcome.json", canonical_json_bytes({"status": "abandoned"})
+            )
+
+    def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
+        """Replay only an explicitly committed and sealed write attempt."""
+        with self._lock:
+            seal = self._seal(run_id, attempt_id)
+            outcome = (
+                self._run_root(run_id)
+                / "attempts"
+                / _segment(attempt_id)
+                / "outcome.json"
+            )
+            if not outcome.is_file() or object_document(outcome.read_bytes()) != {
+                "status": "committed",
+                "seal_sha256": sha256(seal),
+            }:
+                raise ValueError("classification attempt commit is not established")
+            intents = self._intents(run_id, attempt_id)
+            for batch_id, result in intents:
+                self.publish_result(result, run_id=run_id, batch_id=batch_id)
+            return tuple(sorted({result.input_row_id for _, result in intents}))
+
+    def recover_verified_run(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        silver_uri: str,
+        gold_uri: str,
+        silver_table: str,
+        gold_table: str,
+        verify: Callable[..., bool],
+    ) -> tuple[str, ...]:
+        """Reconcile an uncertain write only after both physical commits verify."""
+        with self._lock:
+            seal = self._seal(run_id, attempt_id)
+            targets = MergedTransactionTargets(
+                silver_uri, gold_uri, silver_table, gold_table
+            )
+            if object_document(seal).get("targets") != asdict(targets):
+                raise ValueError("classification recovery targets mismatch")
+            digest = sha256(seal)
+            silver = MergedTransactionMetadata(
+                run_id, attempt_id, digest, "silver", silver_table
+            )
+            gold = MergedTransactionMetadata(
+                run_id, attempt_id, digest, "gold", gold_table
+            )
+            if verify(silver_uri, gold_uri, silver=silver, gold=gold) is not True:
+                raise ValueError("classification physical commits are not established")
+            attempt = self._run_root(run_id) / "attempts" / _segment(attempt_id)
+            _write_same(
+                attempt / "outcome.json",
+                canonical_json_bytes({"status": "committed", "seal_sha256": digest}),
+            )
+            return self.recover_run(run_id=run_id, attempt_id=attempt_id)
 
     def publish_result(
         self,
@@ -213,6 +550,51 @@ class LocalTargetClassificationEvidenceStore:
                 raise ValueError(
                     "classification evidence does not cover the expected rows"
                 )
+            intents = []
+            seen_attempt = False
+            committed_attempt = False
+            for attempt in sorted((run_root / "attempts").glob("*")):
+                if not attempt.is_dir():
+                    continue
+                seen_attempt = True
+                outcome = attempt / "outcome.json"
+                if outcome.is_file() and object_document(outcome.read_bytes()) == {
+                    "status": "abandoned"
+                }:
+                    continue
+                seal = self._seal(run_id, attempt.name)
+                if not outcome.is_file() or object_document(outcome.read_bytes()) != {
+                    "status": "committed",
+                    "seal_sha256": sha256(seal),
+                }:
+                    raise ValueError("classification attempt commit is not established")
+                committed_attempt = True
+                intents.extend(self._intents(run_id, attempt.name))
+            if seen_attempt and not committed_attempt:
+                raise ValueError("classification attempt commit is not established")
+            intended = {result.input_row_id for _, result in intents}
+            if not intended.issubset(row_ids) or not intended.issubset(
+                expected_row_ids
+            ):
+                raise ValueError(
+                    "classification evidence has incomplete durable intents"
+                )
+            for batch_id, result in intents:
+                path = _row_root(run_root, result, batch_id) / "row-manifest.json"
+                if not path.is_file():
+                    raise ValueError(
+                        "classification evidence has incomplete durable intents"
+                    )
+                row_id, hashes = _row_manifest(
+                    path, run_root, run_id, self._profile_hash
+                )
+                if row_id != result.input_row_id or hashes != {
+                    artifact.name: sha256(artifact.payload)
+                    for artifact in result.artifacts
+                }:
+                    raise ValueError(
+                        "classification evidence conflicts with durable intent"
+                    )
             payload = canonical_json_bytes(
                 {
                     "artifact": "bioetl_iuphar_pipeline_evidence",

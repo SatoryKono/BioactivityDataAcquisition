@@ -58,7 +58,12 @@ class AcceptanceContract:
 _HISTORICAL_CONTRACT = AcceptanceContract(REQUIRED_ACCEPTANCE_CHECKS, OUTPUT_NAMES)
 _EXTENDED_CONTRACT = AcceptanceContract(
     REQUIRED_ACCEPTANCE_CHECKS
-    | {"coverage_exclusions", "method_specific_scope", "reference_semantic_schema"},
+    | {
+        "coverage_exclusions",
+        "method_specific_scope",
+        "reference_semantic_schema",
+        "extended_reference",
+    },
     OUTPUT_NAMES,
     EXTENDED_POLICY_CAPABILITIES,
 )
@@ -166,12 +171,9 @@ def validate_adapter_compatibility(
     Historical profiles remain usable for shadow, qualification and replay,
     including profiles loaded without admission. Live admission is separately
     enforced by the profile loader and composition. Extended matching-policy
-    tuples stay fail-closed and cannot be activated by a receipt hash alone.
-    An optional ExactScopeReference overlay may accompany an admitted profile
-    for physical 3.3.0 projection without admitting the extended policy.
+    tuples require a verified reference; live admission additionally requires
+    the bound acceptance receipt. Historical profiles may use a shadow overlay.
     """
-    # Physical 3.3.0 projects explicit nulls for V33 reference fields; extended
-    # computational tuples remain fail-closed via acceptance_contract below.
     if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
         raise ValueError("unknown or unsupported target table contract")
     if profile.extended_reference is not None and table_contract != "3.3.0":
@@ -188,6 +190,10 @@ def validate_adapter_compatibility(
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
+    if versions == EXTENDED_PROFILE_VERSIONS:
+        if table_contract != "3.3.0" or profile.extended_reference is None:
+            raise ValueError("unsupported IUPHAR computational profile tuple")
+        return
     try:
         acceptance_contract(1, versions)
     except ValueError as exc:

@@ -2,6 +2,19 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
+from iuphar_target_class.reference_annotations import ExactScopeReference, FamilyName
+
+from ._manifest import (
+    checked_bytes,
+    checked_document,
+    header,
+    object_document,
+    referenced_path,
+    text,
+)
+from ._snapshot_extended_review import _provenance
 from ._snapshot_payloads import parse_target_payloads as parse_target_payloads
 from .snapshot_candidate_base_loader import (
     attach_official_hgnc as attach_official_hgnc,
@@ -27,6 +40,179 @@ from .snapshot_models import (
 from .snapshot_models import (
     LoadedIupharSnapshot as LoadedIupharSnapshot,
 )
+from .snapshot_reviewed_inputs import parse_extended_reviewed_inputs
+from .supplemental_csv import parse_supplemental_csv
+
+
+def _validate_reviewed_rows(raw: bytes, parsed: dict) -> None:
+    """Bind supported reviewed relations to the exact cited data record.
+
+    Taxon, entity and component are review scope, not columns in these CSVs;
+    source row verification does not independently establish that scope.
+    """
+    doc = object_document(raw)
+    identity_fields = {
+        ("ensembl", "gene_id"): "ensembl_gene",
+        ("entrez", "gene_id"): "entrez_gene",
+        ("hgnc", "name"): "HGNC_NAME",
+        ("gene", "gene_name"): "gene_name",
+        ("gene", "synonym"): "synonyms",
+    }
+    if doc["coverage"] or doc["ledger"]:
+        raise ValueError(
+            "coverage and ledger relations cannot be verified from CSV rows"
+        )
+    for kind in ("identity_edges", "memberships", "family_graph", "type_assertions"):
+        assertions = doc[kind]
+        if not isinstance(assertions, list):
+            raise ValueError("reviewed relations must be a list")
+        for assertion in assertions:
+            if not isinstance(assertion, dict):
+                raise ValueError("reviewed relation must be an object")
+            provenance = assertion["provenance"]
+            if not isinstance(provenance, dict):
+                raise ValueError("reviewed provenance must be an object")
+            source = provenance["source"]
+            number = provenance["source_row"]
+            if (
+                not isinstance(source, str)
+                or not isinstance(number, str)
+                or not number.isascii()
+                or not number.isdecimal()
+                or str(int(number)) != number
+            ):
+                raise ValueError("review source row must be a positive record number")
+            index = int(number) - 1
+            if (
+                source not in parsed
+                or index < 0
+                or index >= len(parsed[source].records)
+            ):
+                raise ValueError("review source row does not exist")
+            record = parsed[source].records[index]
+            fields, tokens = record.fields, record.tokens
+            if kind == "identity_edges":
+                scope = assertion["scope"]
+                field = identity_fields.get((scope["namespace"], scope["field"]))
+                valid = source == "_IUPHAR_target.csv" and field is not None
+                if valid:
+                    values = tokens.get(field, (fields[field],))
+                    valid = (
+                        fields["target_id"] == assertion["target_id"]
+                        and assertion["value"] in values
+                    )
+            elif kind == "memberships":
+                if source == "_IUPHAR_target.csv":
+                    valid = (
+                        fields["target_id"] == assertion["target_id"]
+                        and fields["family_id"] == assertion["family_id"]
+                    )
+                else:
+                    valid = (
+                        fields["family_id"] == assertion["family_id"]
+                        and assertion["target_id"] in tokens["target_id"]
+                    )
+            elif kind == "family_graph":
+                valid = (
+                    source == "_IUPHAR_family.csv"
+                    and fields["family_id"] == assertion["child_family_id"]
+                    and assertion["parent_family_id"] in tokens["parent_family_id"]
+                )
+            else:
+                valid = (
+                    source == "_IUPHAR_target.csv"
+                    and fields["target_id"] == assertion["target_id"]
+                    and fields["Type_name"] == assertion["type_name"]
+                    and (fields["type_index"] or None) == assertion["type_index"]
+                )
+            if not valid:
+                raise ValueError(
+                    f"{kind} differs from its pinned source row or is unsupported"
+                )
+
+
+def load_reference_bundle(
+    path: Path, expected_sha256: str, *, snapshot: LoadedIupharSnapshot
+) -> ExactScopeReference:
+    """Load a pinned exact-scope bundle; verified source bytes are not approval.
+
+    Bundle v1 pins the base snapshot hash and ID, a v2 reviewed-input document,
+    both supplemental source files, and source-row-bound family-name decisions.
+    The profile and its acceptance receipt independently bind this bundle hash.
+    """
+    path = path.resolve()
+    doc = checked_document(path, expected_sha256)
+    header(doc, "bioetl_iuphar_exact_scope_reference", versions=(1,))
+    if set(doc) != {
+        "artifact",
+        "schema_version",
+        "snapshot_id",
+        "snapshot_manifest_sha256",
+        "dictionary_version",
+        "reviewed_inputs",
+        "sources",
+        "family_names",
+    }:
+        raise ValueError("invalid exact-scope reference bundle fields")
+    if (
+        text(doc, "snapshot_id") != snapshot.snapshot.snapshot_id
+        or doc.get("snapshot_manifest_sha256") != snapshot.snapshot_manifest_sha256
+    ):
+        raise ValueError("reference bundle belongs to a different snapshot")
+    refs = doc.get("sources")
+    if not isinstance(refs, dict) or set(refs) != {
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    }:
+        raise ValueError("reference bundle requires both supplemental sources")
+    sources = {}
+    hashes = {}
+    parsed = {}
+    for name, ref in refs.items():
+        source_path, digest = referenced_path(path.parent, ref)
+        sources[name] = checked_bytes(source_path, digest)
+        hashes[name] = digest
+        parsed[name] = parse_supplemental_csv(sources[name], name)
+    review_path, review_hash = referenced_path(path.parent, doc.get("reviewed_inputs"))
+    review_raw = checked_bytes(review_path, review_hash)
+    catalog = parse_extended_reviewed_inputs(review_raw, sources=sources)
+    _validate_reviewed_rows(review_raw, parsed)
+    raw_names = doc.get("family_names")
+    if not isinstance(raw_names, list) or len(raw_names) > catalog.limits.max_records:
+        raise ValueError("invalid family name dictionary")
+    names = []
+    for row in raw_names:
+        if not isinstance(row, dict) or set(row) != {"family_id", "name", "provenance"}:
+            raise ValueError("invalid family name record")
+        provenance = _provenance(row["provenance"], hashes)
+        source = row["provenance"]["source"]
+        if source != "_IUPHAR_family.csv":
+            raise ValueError("family name must refer to the pinned family source")
+        number = provenance.source_row
+        if not number.isascii() or not number.isdecimal() or str(int(number)) != number:
+            raise ValueError("family name source row must be a positive record number")
+        index = int(number) - 1
+        records = parsed[source].records
+        family_id, name = text(row, "family_id"), text(row, "name")
+        if (
+            index < 0
+            or index >= len(records)
+            or records[index].fields["family_id"] != family_id
+            or records[index].fields["family_name"] != name
+        ):
+            raise ValueError("family name differs from its pinned source row")
+        names.append(FamilyName(family_id, name, provenance))
+    if {item.family_id for item in catalog.memberships} - {
+        item.family_id for item in names
+    }:
+        raise ValueError("accepted family name dictionary is incomplete")
+    return ExactScopeReference(
+        snapshot.snapshot.snapshot_id,
+        text(doc, "dictionary_version"),
+        catalog,
+        tuple(names),
+    )
+
 
 __all__ = [
     "OUTPUT_NAMES",
@@ -35,6 +221,7 @@ __all__ = [
     "LoadedIupharProfile",
     "LoadedIupharSnapshot",
     "load_extended_candidate",
+    "load_reference_bundle",
     "load_snapshot_manifest",
     "parse_target_payloads",
 ]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Protocol, runtime_checkable
 
 from bioetl.domain.entities.target_classification_boundary import (
@@ -11,6 +11,7 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
     TargetClassificationResult,
 )
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
 @runtime_checkable
@@ -58,6 +59,54 @@ class TargetClassificationPort(Protocol):
 @runtime_checkable
 class TargetClassificationEvidencePort(Protocol):
     """Persist evidence without hiding a conflict or an incomplete run."""
+
+    def list_attempt_ids(self, *, run_id: str) -> tuple[str, ...]:
+        """List persisted attempt identities, rejecting inconsistent records."""
+
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        """Record an attempt before preparing its first row."""
+
+    def prepare_result(
+        self,
+        result: TargetClassificationResult,
+        *,
+        run_id: str,
+        batch_id: str,
+        attempt_id: str,
+    ) -> None:
+        """Durably record a row before its associated data write."""
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: MergedTransactionTargets,
+    ) -> str:
+        """Seal the expected set and return its SHA-256 digest."""
+
+    def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        """Record the successful return of the associated data write."""
+
+    def abandon_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        """Permanently prevent publication for a failed write attempt."""
+
+    def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
+        """Replay a sealed attempt only when its commit marker exists."""
+
+    def recover_verified_run(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        silver_uri: str,
+        gold_uri: str,
+        silver_table: str,
+        gold_table: str,
+        verify: Callable[..., bool],
+    ) -> tuple[str, ...]:
+        """Verify both physical targets before reconciling an uncertain attempt."""
 
     def publish_result(
         self,

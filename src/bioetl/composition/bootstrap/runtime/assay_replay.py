@@ -43,6 +43,7 @@ import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.composite_replay_bundle import (
     SUPPORTED_COMPOSITES,
+    TARGET_CLASSIFICATION_CONFIG,
     digest_bytes,
     load_verified_json,
     publish_json,
@@ -70,10 +71,37 @@ def _bind_target_replay(
 ) -> Token[dict[str, object] | None] | None:
     if envelope["pipeline"] != "composite_target":
         return None
+    objects = envelope["objects"]
+    if (
+        "target-dependency.json" not in objects
+        or TARGET_CLASSIFICATION_CONFIG not in objects
+    ):
+        raise ValueError("composite_replay_target_dependency_missing")
+    payload = load_verified_json(
+        root, "target-dependency.json", objects["target-dependency.json"]
+    )
+    original = payload.get("target_config")
+    if not isinstance(original, dict):
+        raise ValueError("composite_replay_target_dependency_invalid")
+    sealed_config = load_verified_json(
+        root, TARGET_CLASSIFICATION_CONFIG, objects[TARGET_CLASSIFICATION_CONFIG]
+    )
+    original_classification = original.get("target_classification")
+    sealed_classification = sealed_config.get("target_classification")
+    if not isinstance(original_classification, dict) or not isinstance(
+        sealed_classification, dict
+    ):
+        raise ValueError("composite_replay_target_dependency_invalid")
+    sealed_classification["snapshot_manifest"] = original_classification.get(
+        "snapshot_manifest"
+    )
+    if sealed_config != original:
+        raise ValueError("composite_replay_target_dependency_mismatch")
     pinned = restore_target_classification_config(root, envelope["objects"])
-    payload: dict[str, object] = {"replay_mode": "historical"}
-    if pinned is not None:
-        payload["target_config"] = pinned
+    if pinned is None:
+        raise ValueError("composite_replay_target_dependency_missing")
+    payload["replay_mode"] = "historical"
+    payload["target_config"] = pinned
     return bind_target_classification_dependency(payload)
 
 

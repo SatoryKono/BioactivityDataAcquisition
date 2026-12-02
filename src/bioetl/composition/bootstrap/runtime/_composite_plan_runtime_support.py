@@ -7,6 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from bioetl.application.services.target_runtime.scope import (
+    bind_target_classification_dependency,
+    reset_target_classification_dependency,
+)
 from bioetl.composition.bootstrap.composite_infrastructure_context import (
     CompositeInfrastructureContext,
 )
@@ -141,20 +145,28 @@ def create_composite_runner_from_plan_impl(
     runner_factory: Callable[..., CompositePipelineRunner],
 ) -> CompositePipelineRunner:
     """Create the final composite runner from a resolved bootstrap plan."""
-    return create_composite_runner_builder_fn(
-        config=config,
-        runtime=runtime,
-        run_id=plan.run_id,
-        logger=plan.logger,
-        metrics=plan.metrics,
-        tracer=plan.tracer,
-        lock=plan.lock,
-        seed_runner_factory=plan.seed_runner_factory,
-        dependencies_runner_factory=plan.dependencies_runner_factory,
-        enricher_runner_factory=plan.enricher_runner_factory,
-        support_services=plan.support_services,
-        runner_factory=runner_factory,
+    binding = plan.target_classification_dependency
+    token = (
+        bind_target_classification_dependency(binding) if binding is not None else None
     )
+    try:
+        return create_composite_runner_builder_fn(
+            config=config,
+            runtime=runtime,
+            run_id=plan.run_id,
+            logger=plan.logger,
+            metrics=plan.metrics,
+            tracer=plan.tracer,
+            lock=plan.lock,
+            seed_runner_factory=plan.seed_runner_factory,
+            dependencies_runner_factory=plan.dependencies_runner_factory,
+            enricher_runner_factory=plan.enricher_runner_factory,
+            support_services=plan.support_services,
+            runner_factory=runner_factory,
+        )
+    finally:
+        if token is not None:
+            reset_target_classification_dependency(token)
 
 
 def _coerce_named_runtime_bundle(

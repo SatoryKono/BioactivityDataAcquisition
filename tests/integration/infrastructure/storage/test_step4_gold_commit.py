@@ -12,6 +12,7 @@ from bioetl.domain.exceptions.base_exceptions import BioETLDomainError
 from bioetl.domain.exceptions.gold_write import GoldWriteFailure
 from bioetl.infrastructure.storage.gold.commit_outcome import GoldWriteCancelled
 from bioetl.domain.types.gold_contracts import GoldWriteCategory as Category
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.gold.runtime_helpers import (
     build_gold_writer_runtime_services,
@@ -55,6 +56,31 @@ def rows(writer):
         .to_pyarrow_table()
         .to_pylist()
     )
+
+
+@pytest.mark.asyncio
+async def test_merged_gold_transaction_history(writer, schema):
+    metadata = MergedTransactionMetadata(
+        "run-1", "attempt-1", "digest-1", "gold", "test.activity"
+    )
+    await writer.write_gold_merged(
+        "test.activity", RECORDS, schema=schema, transaction_metadata=metadata
+    )
+    await writer.write_gold_merged("test.activity", RECORDS, schema=schema)
+    table = DeltaTable(str(writer.get_table_path("test.activity")))
+    history = list(table.history())
+    assert rows(writer) == RECORDS
+    assert {
+        key: history[1][key]
+        for key in ("run_id", "attempt_id", "seal_digest", "layer", "table")
+    } == {
+        "run_id": "run-1",
+        "attempt_id": "attempt-1",
+        "seal_digest": "digest-1",
+        "layer": "gold",
+        "table": "test.activity",
+    }
+    assert "seal_digest" not in history[0]
 
 
 @pytest.mark.asyncio

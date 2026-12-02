@@ -29,6 +29,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
 
 from datetime import UTC, datetime
@@ -79,6 +81,33 @@ def test_get_table_path_gold() -> None:
     path = mixin.get_table_path("test.table", layer="gold")
     assert path == Path("/gold/table")
     mixin.gold.get_table_path.assert_called_once_with("test.table")
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_pair_lock_contention_cancellation_and_exception(tmp_path: Path) -> None:
+    mixin = _make_mixin()
+    mixin.silver.get_table_path.side_effect = lambda name: tmp_path / "silver" / name
+    mixin.gold.get_table_path.side_effect = lambda name: tmp_path / "gold" / name
+    entered = asyncio.Event()
+
+    async def contender() -> None:
+        async with mixin.merged_write_pair_lock("one", "two"):
+            entered.set()
+
+    async with mixin.merged_write_pair_lock("one", "two"):
+        task = asyncio.create_task(contender())
+        await asyncio.sleep(0.05)
+        assert not entered.is_set()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(task, timeout=1)
+
+    with pytest.raises(ValueError):
+        async with mixin.merged_write_pair_lock("one", "two"):
+            raise ValueError("failure")
+    await asyncio.wait_for(contender(), timeout=2)
+    assert entered.is_set()
 
 
 @pytest.mark.unit

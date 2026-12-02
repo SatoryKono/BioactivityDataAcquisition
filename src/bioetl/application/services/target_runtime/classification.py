@@ -2,15 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
+from uuid import uuid4
 
 from bioetl.application.services.run_reports.observations import (
     record_run_observation,
     run_observations,
 )
 from bioetl.domain.types import JsonDict
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionIdentity,
+    MergedTransactionTargets,
+)
 
 if TYPE_CHECKING:
     from bioetl.domain.context import PipelineContext
@@ -92,6 +97,8 @@ class TargetClassificationRunState:
     )
     _published: dict[str, set[str]] = field(default_factory=dict, init=False)
     _expected: dict[str, set[str]] = field(default_factory=dict, init=False)
+    _attempts: dict[str, str] = field(default_factory=dict, init=False)
+    _sealed: set[str] = field(default_factory=set, init=False)
 
     @staticmethod
     def _key(context: PipelineContext, index: int) -> tuple[str, str, int]:
@@ -156,6 +163,32 @@ class TargetClassificationRunState:
             self._expected[run_id] = set(inspection.expected_row_ids)
         return tuple(sorted(published))
 
+    def reconcile_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        silver_uri: str,
+        gold_uri: str,
+        silver_table: str,
+        gold_table: str,
+        verify: Callable[..., bool],
+    ) -> tuple[str, ...]:
+        """Reconcile a restarted attempt using a physical commit verifier."""
+        self.hydrate_published_from_store(run_id)
+        rows = self.evidence.recover_verified_run(
+            run_id=run_id,
+            attempt_id=attempt_id,
+            silver_uri=silver_uri,
+            gold_uri=gold_uri,
+            silver_table=silver_table,
+            gold_table=gold_table,
+            verify=verify,
+        )
+        self._published.setdefault(run_id, set()).update(rows)
+        self._expected.setdefault(run_id, set()).update(rows)
+        return rows
+
     def enrich(
         self, context: PipelineContext, index: int, business_data: JsonDict
     ) -> JsonDict:
@@ -196,12 +229,40 @@ class TargetClassificationRunState:
             run_id=run_id,
             run_started_at=run_started_at,
         )
+        attempt = self._attempts.setdefault(run_id, uuid4().hex)
+        self.evidence.begin_attempt(run_id=run_id, attempt_id=attempt)
+        self.evidence.prepare_result(
+            result, run_id=run_id, batch_id=batch_id, attempt_id=attempt
+        )
         self._detached[(run_id, batch_id, row_id)] = result
         self._expected.setdefault(run_id, set()).add(result.input_row_id)
         return result
 
+    def seal_detached(
+        self, run_id: str, targets: MergedTransactionTargets
+    ) -> MergedTransactionIdentity:
+        """Seal exactly the rows prepared for the next data-write invocation."""
+        attempt = self._attempts.setdefault(run_id, uuid4().hex)
+        self.evidence.begin_attempt(run_id=run_id, attempt_id=attempt)
+        rows = tuple(
+            sorted((key[1], key[2]) for key in self._detached if key[0] == run_id)
+        )
+        digest = self.evidence.seal_attempt(
+            run_id=run_id, attempt_id=attempt, rows=rows, targets=targets
+        )
+        self._sealed.add(run_id)
+        return MergedTransactionIdentity(run_id, attempt, digest)
+
     def commit_detached(self, run_id: str) -> TargetClassificationArtifactReference:
         """Publish every detached row for ``run_id``, then complete the run."""
+        if run_id not in self._sealed:
+            raise RuntimeError(
+                "classification write attempt was not sealed in this process"
+            )
+        attempt = self._attempts[run_id]
+        self.evidence.commit_attempt(run_id=run_id, attempt_id=attempt)
+        recovered = self.evidence.recover_run(run_id=run_id, attempt_id=attempt)
+        self._published.setdefault(run_id, set()).update(recovered)
         pending = sorted(key for key in self._detached if key[0] == run_id)
         try:
             for key in pending:
@@ -221,6 +282,11 @@ class TargetClassificationRunState:
 
     def abandon_detached(self, run_id: str) -> None:
         """Drop unpublished detached rows. A completed manifest is not written."""
+        attempt = self._attempts.get(run_id)
+        if attempt is not None:
+            self.evidence.abandon_attempt(run_id=run_id, attempt_id=attempt)
+            del self._attempts[run_id]
+        self._sealed.discard(run_id)
         pending = [key for key in self._detached if key[0] == run_id]
         expected = self._expected.get(run_id)
         for key in pending:

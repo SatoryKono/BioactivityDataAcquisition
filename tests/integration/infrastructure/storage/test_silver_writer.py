@@ -23,6 +23,7 @@ import pytest
 from deltalake import DeltaTable
 
 from bioetl.domain.types.contract_rollout import ContractRolloutPolicy
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.domain.transformations import generate_content_hash
 from bioetl.infrastructure.storage.silver.runtime_helpers import (
     SilverWriterRuntimeServicesRequest,
@@ -641,6 +642,31 @@ async def test_write_silver_merged_creates_table(silver_writer, temp_delta_path)
     df = dt.to_pandas()
     assert len(df) == 2
     assert set(df.columns) == {"id", "name", "value"}
+
+
+@pytest.mark.asyncio
+async def test_merged_silver_transaction_history(silver_writer, temp_delta_path):
+    metadata = MergedTransactionMetadata(
+        "run-1", "attempt-1", "digest-1", "silver", "bound"
+    )
+    await silver_writer.write_silver_merged(
+        "bound", [{"id": "1"}], transaction_metadata=metadata
+    )
+    await silver_writer.write_silver_merged("bound", [{"id": "2"}])
+    table = DeltaTable(f"{temp_delta_path}/bound")
+    history = list(table.history())
+    assert table.to_pyarrow_table().to_pylist() == [{"id": "2"}]
+    assert {
+        key: history[1][key]
+        for key in ("run_id", "attempt_id", "seal_digest", "layer", "table")
+    } == {
+        "run_id": "run-1",
+        "attempt_id": "attempt-1",
+        "seal_digest": "digest-1",
+        "layer": "silver",
+        "table": "bound",
+    }
+    assert "seal_digest" not in history[0]
 
 
 @pytest.mark.asyncio

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from bioetl.domain.ports import MergedStoragePort, SilverStoragePort
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
 if TYPE_CHECKING:
     from bioetl.domain.ports import (
@@ -51,6 +52,7 @@ class SilverMergedWriteProtocol(Protocol):
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         """Write merged Silver layer records with schema and lineage."""
         ...
@@ -71,6 +73,7 @@ class GoldMergedWriteProtocol(Protocol):
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> GoldWriteReceipt:
         """Write merged Gold layer records with schema and completion metadata."""
         ...

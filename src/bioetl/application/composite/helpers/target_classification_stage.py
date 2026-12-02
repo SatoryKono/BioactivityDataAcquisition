@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
+from typing import Protocol, cast
 
 import polars as pl
 
@@ -28,6 +29,15 @@ from bioetl.domain.composite.enriched_target_features import (
     target_classification_fields_for_version,
 )
 from bioetl.domain.types import JsonDict
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
+
+
+class SealIdentity(Protocol):
+    """Identity returned by the classification evidence seal."""
+
+    run_id: str
+    attempt_id: str
+    seal_digest: str
 
 
 class CompositeTargetClassification:
@@ -108,6 +118,17 @@ class CompositeTargetClassification:
         """Publish evidence after the merge write has succeeded."""
         self._session.commit_detached(composite_classification_run_id(run_id))
 
+    def seal(
+        self, run_id: str, targets: MergedTransactionTargets
+    ) -> SealIdentity | None:
+        """Seal the evidence set before the associated merge write."""
+        return cast(
+            "SealIdentity | None",
+            self._session.seal_detached(
+                composite_classification_run_id(run_id), targets
+            ),
+        )
+
     def abandon(self, run_id: str) -> None:
         """Drop unpublished evidence when persistence fails."""
         self._session.abandon_detached(composite_classification_run_id(run_id))
@@ -136,15 +157,18 @@ async def commit_joined_classification(
     stage: CompositeTargetClassification | None,
     run_id: str,
     write: Callable[[], Awaitable[None]],
+    *,
+    targets: MergedTransactionTargets | None,
+    on_seal: Callable[[SealIdentity | None], None] | None = None,
 ) -> None:
-    """Commit evidence only after ``write`` returns."""
-    written = False
-    try:
-        await write()
-        written = True
-    finally:
-        if not written and stage is not None:
-            stage.abandon(run_id)
+    """Preserve sealed evidence on an ambiguous write failure."""
+    if stage is not None:
+        if targets is None:
+            raise ValueError("classified merge requires physical output targets")
+        identity = stage.seal(run_id, targets)
+        if on_seal is not None:
+            on_seal(identity)
+    await write()
     if stage is not None:
         stage.commit(run_id)
 

@@ -29,6 +29,7 @@ from bioetl.composition.runtime_builders.config_access import (
 )
 from bioetl.domain.ports import ContractPolicyProtocol
 from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
@@ -40,7 +41,7 @@ from bioetl.infrastructure.schemas.pipeline_contract_policy import (
 )
 
 STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
-COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0"})
+COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
@@ -73,6 +74,7 @@ def select_target_classification_versions(
             raise ValueError(
                 f"unsupported IUPHAR computational profile tuple: {computational}"
             )
+        validate_adapter_compatibility(profile, table_contract=standalone)
     composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
     return TargetClassificationVersionTuple(standalone, computational, composite)
 

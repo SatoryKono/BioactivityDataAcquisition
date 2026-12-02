@@ -157,9 +157,8 @@ class IupharTargetClassificationAdapter:
     def __init__(
         self, profile: LoadedIupharProfile, *, table_contract: str = "3.1.0"
     ) -> None:
-        # Historical physical contracts including 3.3.0 null projection stay
-        # usable; extended matching-policy tuples fail closed. A verified
-        # ExactScopeReference may overlay admitted profiles for V33 scalars.
+        # Historical physical contracts remain usable. Extended policy and
+        # shadow overlays require a snapshot-bound V33 reference.
         validate_adapter_compatibility(profile, table_contract=table_contract)
         self._profile = profile
         self._include_detail = table_contract in {"3.2.0", "3.3.0"}

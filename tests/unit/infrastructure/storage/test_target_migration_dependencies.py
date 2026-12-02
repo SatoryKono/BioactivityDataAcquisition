@@ -13,8 +13,10 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     _DependencyCollector,
     backup_target_dependencies,
     collect_target_dependencies,
+    collect_target_profile_runtime_files,
     verify_target_dependencies,
 )
+from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import _fixture
 from tests.helpers.iuphar_snapshot import (
     synthetic_reference_receipt,
     synthetic_snapshot_bundle,
@@ -22,6 +24,53 @@ from tests.helpers.iuphar_snapshot import (
 )
 
 pytestmark = pytest.mark.unit
+
+
+def test_schema3_closure_backup_and_runtime_replay(tmp_path):
+    root, _, profile, _ = _fixture(tmp_path / "inputs")
+    profile["acceptance"] = None
+    profile_path = root / "v33-profile.json"
+    write_fixture_json(profile_path, profile)
+    config = _config(tmp_path / "config.yaml", profile_path, "shadow")
+    dependencies = collect_target_dependencies(workspace=tmp_path, configs=(config,))
+    runtime = collect_target_profile_runtime_files(profile_path, _sha(profile_path))
+    for name in (
+        "reference.json",
+        "extended-review.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ):
+        path = root / name
+        assert dependencies[path.relative_to(tmp_path).as_posix()] == _sha(path)
+        assert runtime[name] == _sha(path)
+    backup = tmp_path / "backup"
+    backup_target_dependencies(
+        workspace=tmp_path, dependencies=dependencies, destination=backup
+    )
+    replay_profile = backup / profile_path.relative_to(tmp_path)
+    assert (
+        collect_target_profile_runtime_files(replay_profile, _sha(replay_profile))
+        == runtime
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "reference.json",
+        "extended-review.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ],
+)
+def test_schema3_tampered_bundle_dependencies_fail_collection(tmp_path, name):
+    root, _, profile, _ = _fixture(tmp_path / "inputs")
+    profile_path = root / "v33-profile.json"
+    write_fixture_json(profile_path, profile)
+    config = _config(tmp_path / "config.yaml", profile_path, "shadow")
+    (root / name).write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_dependencies(workspace=tmp_path, configs=(config,))
 
 
 def _sha(path):

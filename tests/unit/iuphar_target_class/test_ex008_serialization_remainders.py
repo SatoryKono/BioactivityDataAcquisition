@@ -240,6 +240,44 @@ def test_t64_historical_six_outputs_are_byte_identical_to_pinned_baselines() -> 
     assert render_batch(_batch(), output_version="3.0.0") == artifacts
 
 
+def test_adapter_projection_requires_exact_reference_for_v33_values() -> None:
+    from bioetl.infrastructure.adapters.iuphar.detail_projection import row_result
+
+    reference = _reference()
+    batch = _batch(
+        RawTargetRow(
+            "row:egfr",
+            {"uniprot": "P00533", "organism": "9606", "name": "EGFR"},
+            "protein",
+        ),
+        ref=reference,
+        provenance=_provenance(schema_version="3.3.0"),
+    )
+    result = row_result(
+        batch,
+        "a" * 64,
+        include_detail=True,
+        include_extended=True,
+        extended_reference=reference,
+    )
+    assert result.projection["iuphar_family_id"] == "0320"
+    rendered = {artifact.name: artifact.payload for artifact in result.artifacts}
+    assert json.loads(rendered["classification.json"])[0]["iuphar_type_index"] == "1-02"
+    with pytest.raises(ValueError, match="reference validation unavailable"):
+        row_result(batch, "a" * 64, include_detail=True, include_extended=True)
+    tampered_row = replace(
+        batch.rows[0], result=replace(batch.rows[0].result, iuphar_family_id="999")
+    )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            replace(batch, rows=(tampered_row,)),
+            "a" * 64,
+            include_detail=True,
+            include_extended=True,
+            extended_reference=reference,
+        )
+
+
 def test_extended_canonical_csv_v2_preserves_ids_and_keeps_v1_unchanged() -> None:
     headers = (
         "input_row_id",

@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from bioetl.domain import ports
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 from bioetl.domain.ports import (
     TargetClassificationEvidencePort,
     TargetClassificationPort,
@@ -27,6 +28,16 @@ from iuphar_target_class.stage0.io import canonical_json_bytes
 from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def targets(tmp_path):
+    return MergedTransactionTargets(
+        str((tmp_path / "silver").resolve()),
+        str((tmp_path / "gold").resolve()),
+        "silver-table",
+        "gold-table",
+    )
 
 
 @pytest.mark.parametrize(
@@ -385,7 +396,7 @@ def test_partial_row_cannot_be_finalized_as_empty_after_restart(
 
 
 def test_detached_publication_failure_requires_repair_before_finalize(
-    classification_boundary, monkeypatch
+    classification_boundary, monkeypatch, targets
 ):
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -410,6 +421,7 @@ def test_detached_publication_failure_requires_repair_before_finalize(
         business_data=business,
         run_started_at="fixed",
     )
+    session.seal_detached("run-a", targets)
     write = evidence_store._write_same
     calls = 0
 
@@ -492,7 +504,7 @@ def test_standalone_failed_publication_survives_cleanup_and_can_retry(
 
 @pytest.mark.parametrize("after_write", [False, True])
 def test_finalize_retry_after_manifest_write_interruption(
-    classification_boundary, monkeypatch, after_write
+    classification_boundary, monkeypatch, after_write, targets
 ):
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -517,6 +529,7 @@ def test_finalize_retry_after_manifest_write_interruption(
         business_data=business,
         run_started_at="fixed",
     )
+    session.seal_detached("run-a", targets)
     write = evidence_store._write_same
 
     def interrupted(path, payload):
@@ -800,3 +813,276 @@ def test_publish_rejects_foreign_recovery_marker_before_row_writes(
     with pytest.raises(ValueError, match="belongs to another profile"):
         store.publish_result(result, run_id="run-a", batch_id="batch-1")
     assert not any(run_root.rglob("row-manifest.json"))
+
+
+def test_attempt_enumeration_rejects_incomplete_record(classification_boundary):
+    _classifier, store, _result, _, root = classification_boundary
+    (root / "run-a" / "attempts" / "attempt-1").mkdir(parents=True)
+    with pytest.raises(ValueError, match="record is missing"):
+        store.list_attempt_ids(run_id="run-a")
+
+
+def test_durable_intent_restart_recovery_and_pin_mismatch(
+    classification_boundary, targets
+):
+    classifier, store, result, _, root = classification_boundary
+    store.begin_attempt(run_id="run-a", attempt_id="attempt-1")
+    store.prepare_result(
+        result, run_id="run-a", batch_id="batch-1", attempt_id="attempt-1"
+    )
+    restarted = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    assert restarted.list_attempt_ids(run_id="run-a") == ("attempt-1",)
+    assert restarted.list_attempt_ids(run_id="other-run") == ()
+    with pytest.raises(ValueError, match="not sealed"):
+        restarted.finalize_run(run_id="run-a", expected_row_ids=())
+    store.seal_attempt(
+        run_id="run-a",
+        attempt_id="attempt-1",
+        rows=(("batch-1", result.input_row_id),),
+        targets=targets,
+    )
+    with pytest.raises(ValueError, match="ownership"):
+        restarted.commit_attempt(run_id="run-a", attempt_id="attempt-1")
+    with pytest.raises(ValueError, match="commit is not established"):
+        restarted.recover_run(run_id="run-a", attempt_id="attempt-1")
+    wrong = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256="0" * 64,
+        profile_sha256=classifier.profile_sha256,
+    )
+    with pytest.raises(ValueError, match="pins mismatch"):
+        wrong.list_attempt_ids(run_id="run-a")
+    with pytest.raises(ValueError, match="pins mismatch"):
+        wrong.recover_run(run_id="run-a", attempt_id="attempt-1")
+    store.commit_attempt(run_id="run-a", attempt_id="attempt-1")
+    assert restarted.recover_run(run_id="run-a", attempt_id="attempt-1") == (
+        result.input_row_id,
+    )
+    assert restarted.recover_run(run_id="run-a", attempt_id="attempt-1") == (
+        result.input_row_id,
+    )
+    reference = restarted.finalize_run(
+        run_id="run-a", expected_row_ids=(result.input_row_id,)
+    )
+    assert (
+        restarted.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))
+        == reference
+    )
+
+
+def test_detached_session_recovers_after_restart(classification_boundary, targets):
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+
+    classifier, store, result, business, _ = classification_boundary
+    profile = classifier._profile
+
+    def session():
+        return TargetClassificationRunState(
+            classifier,
+            store,
+            "shadow",
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        )
+
+    original = session()
+    original.classify_detached(
+        run_id="run-a",
+        batch_id="batch-1",
+        row_id=result.input_row_id,
+        business_data=business,
+        run_started_at="fixed",
+    )
+    original.seal_detached("run-a", targets)
+    restarted = session()
+    with pytest.raises(RuntimeError, match="not sealed in this process"):
+        restarted.commit_detached("run-a")
+    attempt = original._attempts["run-a"]
+    store.commit_attempt(run_id="run-a", attempt_id=attempt)
+    assert store.recover_run(run_id="run-a", attempt_id=attempt) == (
+        result.input_row_id,
+    )
+
+
+@pytest.mark.asyncio
+async def test_ambiguous_failed_write_is_not_replayed_or_retried(
+    classification_boundary,
+    targets,
+):
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        commit_joined_classification,
+    )
+    from bioetl.application.services.target_runtime.classification import (
+        TargetClassificationRunState,
+    )
+
+    classifier, store, _, business, root = classification_boundary
+    profile = classifier._profile
+    session = TargetClassificationRunState(
+        classifier,
+        store,
+        "shadow",
+        profile.normalization_version,
+        profile.rules_version,
+        profile.classification_schema_version,
+        profile.matching_policy_version,
+    )
+    session.classify_detached(
+        run_id="run-a",
+        batch_id="batch-1",
+        row_id="old",
+        business_data=business,
+        run_started_at="fixed",
+    )
+    abandoned = session._attempts["run-a"]
+    stage = SimpleNamespace(
+        seal=session.seal_detached,
+        abandon=session.abandon_detached,
+        commit=session.commit_detached,
+    )
+
+    async def failed_write():
+        raise OSError("write failed")
+
+    with pytest.raises(OSError, match="write failed"):
+        await commit_joined_classification(
+            stage, "run-a", failed_write, targets=targets
+        )
+    with pytest.raises(ValueError, match="commit is not established"):
+        store.recover_run(run_id="run-a", attempt_id=abandoned)
+    with pytest.raises(ValueError, match="attempt is closed"):
+        session.classify_detached(
+            run_id="run-a",
+            batch_id="batch-1",
+            row_id="new",
+            business_data=business,
+            run_started_at="fixed",
+        )
+    assert not (root / "run-a/manifest.json").exists()
+
+
+def test_interrupted_preparation_cannot_seal_or_finalize(
+    classification_boundary, targets
+):
+    _, store, result, _, _ = classification_boundary
+    store.begin_attempt(run_id="run-a", attempt_id="attempt-1")
+    store.prepare_result(
+        result, run_id="run-a", batch_id="batch-1", attempt_id="attempt-1"
+    )
+    with pytest.raises(ValueError, match="intent set is incomplete"):
+        store.seal_attempt(
+            run_id="run-a",
+            attempt_id="attempt-1",
+            rows=(("batch-1", result.input_row_id), ("batch-1", "missing")),
+            targets=targets,
+        )
+    with pytest.raises(ValueError, match="not sealed"):
+        store.recover_run(run_id="run-a", attempt_id="attempt-1")
+    with pytest.raises(ValueError, match="not sealed"):
+        store.finalize_run(run_id="run-a", expected_row_ids=())
+
+
+def test_restart_reconciliation_requires_physical_verification(
+    classification_boundary, targets
+):
+    _, store, result, _, root = classification_boundary
+    store.begin_attempt(run_id="run-a", attempt_id="attempt-1")
+    store.prepare_result(
+        result, run_id="run-a", batch_id="batch-1", attempt_id="attempt-1"
+    )
+    digest = store.seal_attempt(
+        run_id="run-a",
+        attempt_id="attempt-1",
+        rows=(("batch-1", result.input_row_id),),
+        targets=targets,
+    )
+    args = {
+        "run_id": "run-a",
+        "attempt_id": "attempt-1",
+        "silver_uri": targets.silver_uri,
+        "gold_uri": targets.gold_uri,
+        "silver_table": targets.silver_table,
+        "gold_table": targets.gold_table,
+    }
+    with pytest.raises(ValueError, match="physical commits"):
+        store.recover_verified_run(**args, verify=lambda *a, **kw: False)
+    assert not (root / "run-a/attempts/attempt-1/outcome.json").exists()
+
+    def verify(silver_uri, gold_uri, *, silver, gold):
+        assert (silver_uri, gold_uri) == (targets.silver_uri, targets.gold_uri)
+        assert (silver.seal_digest, gold.seal_digest) == (digest, digest)
+        assert (silver.table, gold.table) == ("silver-table", "gold-table")
+        assert (silver.layer, gold.layer) == ("silver", "gold")
+        return True
+
+    assert store.recover_verified_run(**args, verify=verify) == (result.input_row_id,)
+    assert store.recover_verified_run(**args, verify=verify) == (result.input_row_id,)
+    store.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))
+
+
+def test_restart_reconciles_only_after_both_real_delta_commits(
+    classification_boundary, targets
+):
+    import pyarrow as pa
+    from deltalake import write_deltalake
+
+    from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
+    from bioetl.infrastructure.storage.delta.merged_transaction import (
+        merged_commit_properties,
+        verify_merged_commits,
+    )
+
+    classifier, store, result, _, root = classification_boundary
+    store.begin_attempt(run_id="run-a", attempt_id="attempt-1")
+    store.prepare_result(
+        result, run_id="run-a", batch_id="batch-1", attempt_id="attempt-1"
+    )
+    digest = store.seal_attempt(
+        run_id="run-a",
+        attempt_id="attempt-1",
+        rows=(("batch-1", result.input_row_id),),
+        targets=targets,
+    )
+    restarted = LocalTargetClassificationEvidenceStore(
+        root,
+        snapshot_manifest_sha256=classifier.snapshot_manifest_sha256,
+        profile_sha256=classifier.profile_sha256,
+    )
+    silver, gold = targets.silver_uri, targets.gold_uri
+    args = {
+        "run_id": "run-a",
+        "attempt_id": "attempt-1",
+        "silver_uri": silver,
+        "gold_uri": gold,
+        "silver_table": targets.silver_table,
+        "gold_table": targets.gold_table,
+        "verify": verify_merged_commits,
+    }
+    data = pa.table({"id": [1]})
+    for path, layer, name in (
+        (silver, "silver", targets.silver_table),
+        (gold, "gold", targets.gold_table),
+    ):
+        metadata = MergedTransactionMetadata("run-a", "attempt-1", digest, layer, name)
+        write_deltalake(
+            path,
+            data,
+            commit_properties=merged_commit_properties(
+                metadata, layer=layer, table=name
+            ),
+        )
+        if layer == "silver":
+            with pytest.raises(ValueError, match="physical commits"):
+                restarted.recover_verified_run(**args)
+            assert not (root / "run-a/manifest.json").exists()
+    assert restarted.recover_verified_run(**args) == (result.input_row_id,)
+    assert restarted.recover_verified_run(**args) == (result.input_row_id,)
+    restarted.finalize_run(run_id="run-a", expected_row_ids=(result.input_row_id,))

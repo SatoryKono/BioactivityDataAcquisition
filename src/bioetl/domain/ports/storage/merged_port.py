@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from contextlib import AbstractAsyncContextManager
 from datetime import datetime
-from typing import Protocol, runtime_checkable
+from pathlib import Path
+from typing import Literal, Protocol, runtime_checkable
 
 from bioetl.domain.types import BronzeRecord, GoldRecord
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
 __all__ = ["MergedStoragePort"]
 
@@ -19,6 +22,18 @@ class MergedStoragePort(Protocol):
     merged writes require an explicit strict schema.
     """
 
+    def get_table_path(
+        self, table_name: str, layer: Literal["silver", "gold"] = "silver"
+    ) -> Path:
+        """Resolve the physical location used for the merged output."""
+        ...
+
+    def merged_write_pair_lock(
+        self, silver_table: str, gold_table: str
+    ) -> AbstractAsyncContextManager[None]:
+        """Fence cooperating writers for the two physical output tables."""
+        ...
+
     async def write_silver_merged(
         self,
         table_name: str,
@@ -30,6 +45,7 @@ class MergedStoragePort(Protocol):
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         """Write merged records to Silver layer with optional core-schema validation.
 
@@ -63,6 +79,7 @@ class MergedStoragePort(Protocol):
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> GoldWriteReceipt:
         """Write merged records to Gold layer with mandatory strict schema.
 
