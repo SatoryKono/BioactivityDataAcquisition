@@ -22,7 +22,11 @@ from .pipeline_acceptance import (
     VolumePlan,
     load_admitted_cohort,
 )
-from .pipeline_io import render_batch
+from .pipeline_io import (
+    BIOETL_TARGET_KERNEL_CSV_V1,
+    BIOETL_TARGET_KERNEL_CSV_V2,
+    render_batch,
+)
 from .pipeline_proof import (
     PipelineExecutionBinding,
     execution_semantics,
@@ -324,11 +328,13 @@ def _execute_acceptance(
 def _require_canonical_imports(spec: _ReferenceSpecification) -> None:
     """Allow only the explicit TaxID-preserving integration input profile."""
     imports = spec.get("source_imports", [])
+    allowed = {BIOETL_TARGET_KERNEL_CSV_V1}
+    if spec["schema_version"] == 2:
+        allowed.add(BIOETL_TARGET_KERNEL_CSV_V2)
     if {item["source_path"] for item in imports} != set(
         spec["selected_source_paths"]
     ) or any(
-        item["format_version"] != "bioetl_target_kernel_csv_v1"
-        or item["target_kind"] != "protein"
+        item["format_version"] not in allowed or item["target_kind"] != "protein"
         for item in imports
     ):
         raise ValueError(

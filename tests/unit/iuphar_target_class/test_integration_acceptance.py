@@ -15,6 +15,7 @@ from iuphar_target_class.integration_acceptance import (
     verify_pipeline_proof,
     _check_evidence,
     _check_reference_case,
+    _require_canonical_imports,
     _verified_labels,
 )
 from iuphar_target_class.matching import CatalogTarget
@@ -441,6 +442,19 @@ def test_unversioned_species_names_cannot_enter_reference_acceptance(
     )
     assert report["status"] == "BLOCKED_INPUT"
     assert "canonical TaxID" in report["reason"]
+
+
+def test_extended_canonical_import_requires_versioned_reference_spec(acceptance_inputs):
+    request, _ = acceptance_inputs
+    spec = _verified_labels(request)
+    spec["source_imports"][0]["format_version"] = "bioetl_target_kernel_csv_v2"
+    with pytest.raises(ValueError, match="canonical TaxID"):
+        _require_canonical_imports(spec)
+    spec["schema_version"] = 2
+    _require_canonical_imports(spec)
+    spec["source_imports"][0]["target_kind"] = "complex"
+    with pytest.raises(ValueError, match="canonical TaxID"):
+        _require_canonical_imports(spec)
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
