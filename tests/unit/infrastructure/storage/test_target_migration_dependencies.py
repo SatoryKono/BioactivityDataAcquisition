@@ -29,6 +29,9 @@ pytestmark = pytest.mark.unit
 def test_schema3_closure_backup_and_runtime_replay(tmp_path):
     root, _, profile, _ = _fixture(tmp_path / "inputs")
     profile["acceptance"] = None
+    receipt = root / "reference-receipt.json"
+    receipt_hash = write_fixture_json(receipt, {"synthetic": True})
+    profile["reference_receipt"] = {"path": receipt.name, "sha256": receipt_hash}
     profile_path = root / "v33-profile.json"
     write_fixture_json(profile_path, profile)
     config = _config(tmp_path / "config.yaml", profile_path, "shadow")
@@ -36,6 +39,7 @@ def test_schema3_closure_backup_and_runtime_replay(tmp_path):
     runtime = collect_target_profile_runtime_files(profile_path, _sha(profile_path))
     for name in (
         "reference.json",
+        "reference-receipt.json",
         "extended-review.json",
         "_IUPHAR_target.csv",
         "_IUPHAR_family.csv",

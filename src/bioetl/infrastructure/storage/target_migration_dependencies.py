@@ -165,6 +165,8 @@ class _DependencyCollector(CandidateDependencyHandlers):
             )
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
+        if document.get("reference_receipt") is not None:
+            self.reference(path.parent, document["reference_receipt"])
         if document.get("extended_reference") is not None:
             # Exact-scope dictionary bytes must travel with replay archives.
             self.reference(path.parent, document["extended_reference"])
