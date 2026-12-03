@@ -82,7 +82,12 @@ def _validate_exact_scope(
         reference_kind: require_sha256(document.get(reference_kind + "_sha256")),
         "shadow_profile": require_sha256(document.get("shadow_profile_sha256")),
     }
-    references = document.get("artifact_references")
+    _validate_exact_scope_references(document.get("artifact_references"), digests)
+
+
+def _validate_exact_scope_references(
+    references: object, digests: Mapping[str, str]
+) -> None:
     if not isinstance(references, list) or any(
         [
             item.get("sha256")

@@ -88,6 +88,67 @@ def _classification_input_projection(
     return projected
 
 
+def _admitted_source_hash(
+    channels: list[object], source_hash: object, record: str
+) -> str:
+    """Require every identity channel to cite the same source occurrence."""
+    if (
+        not isinstance(source_hash, str)
+        or re.fullmatch(r"[0-9a-f]{64}", source_hash) is None
+        or any(
+            not isinstance(channel, dict)
+            or channel.get("source_hash") != source_hash
+            or channel.get("source_record") != record
+            for channel in channels
+        )
+    ):
+        raise ValueError
+    return source_hash
+
+
+def _admitted_source_inputs(
+    row_id: str, fields: Mapping[str, object]
+) -> tuple[dict[str, object], str, str, str]:
+    """Decode and validate the admitted row before replaying its projection."""
+    business = json.loads(str(fields[_SOURCE_BUSINESS_DATA]))
+    channels = json.loads(str(fields["identity_channels"]))
+    record = fields["source_record"]
+    taxon = fields["organism"]
+    if (
+        not isinstance(business, dict)
+        or not isinstance(business.get("target_id"), str)
+        or row_id != f"chembl.target:{business['target_id']}"
+        or not isinstance(channels, list)
+        or not channels
+        or not isinstance(channels[0], dict)
+        or not isinstance(record, str)
+        or not isinstance(taxon, str)
+    ):
+        raise ValueError
+    source_hash = _admitted_source_hash(
+        channels, channels[0].get("source_hash"), record
+    )
+    return business, taxon, record, source_hash
+
+
+def _require_admitted_projection(
+    fields: Mapping[str, object], canonical: Mapping[str, object]
+) -> None:
+    """Bind the frozen business fields and aliases to their source projection."""
+    actual = _classification_input_projection(fields)
+    for alias, field in (
+        ("ensembl_gene_id", "ensembl_gene"),
+        ("entrez_gene_id", "entrez_gene"),
+    ):
+        if actual.pop(alias, None) != canonical.get(field):
+            raise ValueError
+    actual = {key: value for key, value in actual.items() if value is not None}
+    projected = _classification_input_projection(canonical)
+    projected = {key: value for key, value in projected.items() if value is not None}
+    if actual != projected:
+        raise ValueError
+
+
 def _runtime_projection_from_admitted_row(
     row_id: str, fields: Mapping[str, object]
 ) -> dict[str, object]:
@@ -103,33 +164,7 @@ def _runtime_projection_from_admitted_row(
     ):
         return _classification_input_projection(fields)
     try:
-        business = json.loads(str(fields[_SOURCE_BUSINESS_DATA]))
-        channels = json.loads(str(fields["identity_channels"]))
-        record = fields["source_record"]
-        taxon = fields["organism"]
-        if (
-            not isinstance(business, dict)
-            or not isinstance(business.get("target_id"), str)
-            or row_id != f"chembl.target:{business['target_id']}"
-            or not isinstance(channels, list)
-            or not channels
-            or not isinstance(channels[0], dict)
-            or not isinstance(record, str)
-            or not isinstance(taxon, str)
-        ):
-            raise ValueError
-        source_hash = channels[0].get("source_hash")
-        if (
-            not isinstance(source_hash, str)
-            or re.fullmatch(r"[0-9a-f]{64}", source_hash) is None
-            or any(
-                not isinstance(channel, dict)
-                or channel.get("source_hash") != source_hash
-                or channel.get("source_record") != record
-                for channel in channels
-            )
-        ):
-            raise ValueError
+        business, taxon, record, source_hash = _admitted_source_inputs(row_id, fields)
         canonical = project_target_fields(
             business,
             taxon or None,
@@ -137,20 +172,7 @@ def _runtime_projection_from_admitted_row(
             source_record=record,
             source_hash=source_hash,
         )
-        actual = _classification_input_projection(fields)
-        for alias, field in (
-            ("ensembl_gene_id", "ensembl_gene"),
-            ("entrez_gene_id", "entrez_gene"),
-        ):
-            if actual.pop(alias, None) != canonical.get(field):
-                raise ValueError
-        actual = {key: value for key, value in actual.items() if value is not None}
-        projected = _classification_input_projection(canonical)
-        projected = {
-            key: value for key, value in projected.items() if value is not None
-        }
-        if actual != projected:
-            raise ValueError
+        _require_admitted_projection(fields, canonical)
         runtime = project_target_fields(
             business,
             taxon or None,
@@ -428,6 +450,26 @@ def _has_nonempty_file_uri_path(uri: object) -> bool:
     return bool(remainder.strip())
 
 
+def _require_expected_cohort(
+    rows: set[str],
+    expected_row_ids: tuple[str, ...] | None,
+    expected_execution: tuple[PipelineExecutionBinding, ...] | None,
+) -> None:
+    """Require execution and explicit row identities to match the stored cohort."""
+    if expected_execution is not None:
+        bound_ids = tuple(item.input_row_id for item in expected_execution)
+        if len(set(bound_ids)) != len(bound_ids):
+            raise ValueError(_OTHER_COHORT)
+        if expected_row_ids is not None and set(expected_row_ids) != set(bound_ids):
+            raise ValueError(_OTHER_COHORT)
+        expected_row_ids = bound_ids
+    if expected_row_ids is not None and (
+        len(set(expected_row_ids)) != len(expected_row_ids)
+        or rows != set(expected_row_ids)
+    ):
+        raise ValueError(_OTHER_COHORT)
+
+
 def verify_stored_pipeline_proof(
     path: Path,
     snapshot_sha256: str,
@@ -447,18 +489,7 @@ def verify_stored_pipeline_proof(
         expected_profile_sha256
     ):
         raise ValueError("pipeline proof shadow profile digest mismatch")
-    if expected_execution is not None:
-        bound_ids = tuple(item.input_row_id for item in expected_execution)
-        if len(set(bound_ids)) != len(bound_ids):
-            raise ValueError(_OTHER_COHORT)
-        if expected_row_ids is not None and set(expected_row_ids) != set(bound_ids):
-            raise ValueError(_OTHER_COHORT)
-        expected_row_ids = bound_ids
-    if expected_row_ids is not None and (
-        len(set(expected_row_ids)) != len(expected_row_ids)
-        or rows != set(expected_row_ids)
-    ):
-        raise ValueError(_OTHER_COHORT)
+    _require_expected_cohort(rows, expected_row_ids, expected_execution)
     artifacts = _load_artifacts(path.parent, proof)
     found = _verify_rows(
         artifacts, rows=rows, run_id=run_id, profile=profile, provenance=provenance

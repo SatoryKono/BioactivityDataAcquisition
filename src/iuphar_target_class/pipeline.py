@@ -1438,6 +1438,35 @@ def _keeps_effective_class(
     return bool(outcome.effective_class) and not outside_scope
 
 
+def _priority_effective_class(
+    row: ValidatedInput,
+    snapshot: IndexedSnapshot,
+    match: MatchResult,
+    outcome: Resolution,
+    local: LocalInference,
+    reviewed: ReviewedClass | None,
+) -> tuple[Resolution, str] | None:
+    selected = select_channel_priority(outcome)
+    if selected.rule_id == CHANNEL_PRIORITY_RULE:
+        return (
+            selected,
+            "Ion Channel and Enzyme in the matched annotation or supported local evidence",
+        )
+    fallback = _fallback_effective_class(
+        row,
+        snapshot,
+        match,
+        outcome,
+        local,
+        ranked=row.provenance.matching_policy_version in RANKED_CLASS_POLICIES,
+    )
+    if fallback is None and reviewed is not None and outcome.effective_class is None:
+        return select_reviewed_class(
+            outcome, reviewed.effective_class
+        ), _review_content(reviewed)
+    return fallback
+
+
 def _effective_policy(
     row: ValidatedInput,
     snapshot: IndexedSnapshot,
@@ -1459,30 +1488,12 @@ def _effective_policy(
     else:
         if policy not in EC_EFFECTIVE_POLICIES:
             return outcome, None
-        selected = select_channel_priority(outcome)
-        if selected.rule_id == CHANNEL_PRIORITY_RULE:
-            content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
-        else:
-            fallback = _fallback_effective_class(
-                row,
-                snapshot,
-                match,
-                outcome,
-                local,
-                ranked=policy in RANKED_CLASS_POLICIES,
-            )
-            if (
-                fallback is None
-                and reviewed is not None
-                and outcome.effective_class is None
-            ):
-                fallback = (
-                    select_reviewed_class(outcome, reviewed.effective_class),
-                    _review_content(reviewed),
-                )
-            if fallback is None:
-                return outcome, None
-            selected, content = fallback
+        fallback = _priority_effective_class(
+            row, snapshot, match, outcome, local, reviewed
+        )
+        if fallback is None:
+            return outcome, None
+        selected, content = fallback
     witness = EvidenceDraft(
         row.input_row_id,
         "local_rule",

@@ -27,7 +27,7 @@ from .matching import (
     HGNC_NAME,
 )
 from .models import ClassificationResult, RawTargetRow, RunProvenance
-from .pipeline import BatchResult, IndexedSnapshot, classify_batch
+from .pipeline import BatchResult, IndexedSnapshot, RowResult, classify_batch
 from .pipeline_acceptance import (
     AdmittedCohort,
     SourceImport,
@@ -46,6 +46,7 @@ from .pipeline_proof import (
 )
 from .policy import VOLUME_TEST_SECONDS
 from .reference_annotations import ExactScopeReference
+from .reference_catalog import Membership, Provenance, TypeAssertion
 from .reference_coverage import (
     EXTENDED_REFERENCE_FIELDS,
     SUPPORTED_REFERENCE_FIELDS,
@@ -172,6 +173,37 @@ class IntegrationAcceptanceRequest:
         return parse_exact_scope_reference(document)
 
 
+def _verify_bundle_review_pin(
+    bundle: dict[str, object],
+    review: dict[str, object],
+    review_bytes: bytes,
+    snapshot_sha256: str,
+) -> None:
+    review_pin = bundle.get("reviewed_inputs")
+    if (
+        not isinstance(review_pin, dict)
+        or review_pin.get("sha256") != sha256_bytes(review_bytes)
+        or bundle.get("snapshot_manifest_sha256") != snapshot_sha256
+        or review.get("artifact") != "bioetl_iuphar_reviewed_inputs"
+        or type(review.get("schema_version")) is not int
+        or review.get("schema_version") != 2
+    ):
+        raise ValueError("reference bundle review or snapshot digest mismatch")
+
+
+def _reviewed_bundle_reference(
+    review: dict[str, object], reference: ExactScopeReference | None
+) -> ExactScopeReference:
+    if (
+        any(review.get(key) != [] for key in ("coverage", "ledger"))
+        or reference is None
+        or reference.catalog.coverage
+        or reference.catalog.ledger
+    ):
+        raise ValueError("reference bundle contains facts outside reviewed scope")
+    return reference
+
+
 def _verify_bundle_facts(request: IntegrationAcceptanceRequest) -> None:
     """Bind loaded facts to pinned documents; the loader verifies source rows."""
     if not isinstance(request.reference_bundle_bytes, bytes) or not isinstance(
@@ -182,24 +214,10 @@ def _verify_bundle_facts(request: IntegrationAcceptanceRequest) -> None:
     review = json.loads(request.bundle_review_bytes, object_pairs_hook=_unique_pairs)
     if not isinstance(bundle, dict) or not isinstance(review, dict):
         raise ValueError("reference bundle and review must be objects")
-    review_pin = bundle.get("reviewed_inputs")
-    if (
-        not isinstance(review_pin, dict)
-        or review_pin.get("sha256") != sha256_bytes(request.bundle_review_bytes)
-        or bundle.get("snapshot_manifest_sha256") != request.snapshot_manifest_sha256
-        or review.get("artifact") != "bioetl_iuphar_reviewed_inputs"
-        or type(review.get("schema_version")) is not int
-        or review.get("schema_version") != 2
-    ):
-        raise ValueError("reference bundle review or snapshot digest mismatch")
-    reference = request.bundle_reference
-    if (
-        any(review.get(key) != [] for key in ("coverage", "ledger"))
-        or reference is None
-        or reference.catalog.coverage
-        or reference.catalog.ledger
-    ):
-        raise ValueError("reference bundle contains facts outside reviewed scope")
+    _verify_bundle_review_pin(
+        bundle, review, request.bundle_review_bytes, request.snapshot_manifest_sha256
+    )
+    reference = _reviewed_bundle_reference(review, request.bundle_reference)
     projected = parse_exact_scope_reference(
         {
             "artifact": bundle.get("artifact"),
@@ -221,14 +239,19 @@ def _verify_bundle_facts(request: IntegrationAcceptanceRequest) -> None:
     _verify_bundle_relations(bundle, review, reference)
 
 
-def _verify_bundle_relations(
-    bundle: dict[str, object], review: dict[str, object], reference: ExactScopeReference
-) -> None:
-    """Compare all relation fields, including provenance, with the loaded catalog.
+def _valid_bundle_pin(source: object, pin: object) -> bool:
+    return bool(
+        isinstance(source, dict)
+        and isinstance(pin, str)
+        and len(pin) == 64
+        and all(char in "0123456789abcdef" for char in pin)
+        and source.get("sha256") == pin
+    )
 
-    The request does not carry supplemental CSV bytes. Source-row validation is
-    therefore the public loader's responsibility, not a consequence of hashes.
-    """
+
+def _bundle_source_pins(
+    bundle: dict[str, object], review: dict[str, object]
+) -> dict[str, str]:
     target_source, family_source = "_IUPHAR_target.csv", "_IUPHAR_family.csv"
     sources, pins = bundle.get("sources"), review.get("source_sha256")
     if (
@@ -239,45 +262,56 @@ def _verify_bundle_relations(
     ):
         raise ValueError("reference bundle source pins differ from reviewed inputs")
     for name, pin in pins.items():
-        source = sources[name]
-        if (
-            not isinstance(source, dict)
-            or not isinstance(pin, str)
-            or len(pin) != 64
-            or any(char not in "0123456789abcdef" for char in pin)
-            or source.get("sha256") != pin
-        ):
+        if not _valid_bundle_pin(sources[name], pin):
             raise ValueError("reference bundle source pins differ from reviewed inputs")
+    return pins
+
+
+def _pinned_relation_rows(
+    rows: object, source_name: str, source_hash: str
+) -> set[bytes]:
+    if not isinstance(rows, list):
+        raise ValueError("reviewed relations must be a list")
+    pinned = set()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("provenance"), dict):
+            raise ValueError("reviewed relation provenance must be an object")
+        provenance = row["provenance"]
+        if (
+            provenance.get("source") != source_name
+            or provenance.get("source_hash") != source_hash
+        ):
+            raise ValueError("reviewed relation references an unpinned source")
+        pinned.add(
+            canonical_json_bytes(
+                {
+                    **row,
+                    "provenance": {
+                        key: value
+                        for key, value in provenance.items()
+                        if key != "source"
+                    },
+                }
+            )
+        )
+    return pinned
+
+
+def _verify_bundle_relations(
+    bundle: dict[str, object], review: dict[str, object], reference: ExactScopeReference
+) -> None:
+    """Compare all relation fields, including provenance, with the loaded catalog.
+
+    The request does not carry supplemental CSV bytes. Source-row validation is
+    therefore the public loader's responsibility, not a consequence of hashes.
+    """
+    pins = _bundle_source_pins(bundle, review)
 
     for kind, source_name in (
-        ("identity_edges", target_source),
-        ("family_graph", family_source),
+        ("identity_edges", "_IUPHAR_target.csv"),
+        ("family_graph", "_IUPHAR_family.csv"),
     ):
-        rows = review.get(kind)
-        if not isinstance(rows, list):
-            raise ValueError("reviewed relations must be a list")
-        pinned = set()
-        for row in rows:
-            if not isinstance(row, dict) or not isinstance(row.get("provenance"), dict):
-                raise ValueError("reviewed relation provenance must be an object")
-            provenance = row["provenance"]
-            if (
-                provenance.get("source") != source_name
-                or provenance.get("source_hash") != pins[source_name]
-            ):
-                raise ValueError("reviewed relation references an unpinned source")
-            pinned.add(
-                canonical_json_bytes(
-                    {
-                        **row,
-                        "provenance": {
-                            key: value
-                            for key, value in provenance.items()
-                            if key != "source"
-                        },
-                    }
-                )
-            )
+        pinned = _pinned_relation_rows(review.get(kind), source_name, pins[source_name])
         loaded = {
             canonical_json_bytes(asdict(item))
             for item in getattr(reference.catalog, kind)
@@ -379,25 +413,32 @@ def _check_reference_case(
             )
 
 
+def _check_evidence_ownership(row: RowResult) -> None:
+    if any(
+        item.input_row_id != row.result.input_row_id for item in row.evidence.records
+    ):
+        raise AssertionError("evidence belongs to another input row")
+    if any(item.run_id != row.evidence.run_id for item in row.evidence.records):
+        raise AssertionError("evidence belongs to another run")
+
+
+def _check_row_evidence(row: RowResult, run_id: str) -> None:
+    if row.evidence.run_id != run_id:
+        raise AssertionError("evidence table belongs to another run")
+    ids = {item.evidence_id for item in row.evidence.records}
+    if len(ids) != len(row.evidence.records):
+        raise AssertionError("duplicate evidence references")
+    wanted = {*row.result.match_evidence_ids, *row.result.local_evidence_ids}
+    if not wanted.issubset(ids):
+        raise AssertionError("classification has dangling evidence references")
+    if row.result.iuphar_class and not row.annotation:
+        raise AssertionError("direct class has no frozen provider annotation")
+    _check_evidence_ownership(row)
+
+
 def _check_evidence(batch: BatchResult, run_id: str) -> None:
     for row in batch.rows:
-        if row.evidence.run_id != run_id:
-            raise AssertionError("evidence table belongs to another run")
-        ids = {item.evidence_id for item in row.evidence.records}
-        if len(ids) != len(row.evidence.records):
-            raise AssertionError("duplicate evidence references")
-        wanted = {*row.result.match_evidence_ids, *row.result.local_evidence_ids}
-        if not wanted.issubset(ids):
-            raise AssertionError("classification has dangling evidence references")
-        if row.result.iuphar_class and not row.annotation:
-            raise AssertionError("direct class has no frozen provider annotation")
-        if any(
-            item.input_row_id != row.result.input_row_id
-            for item in row.evidence.records
-        ):
-            raise AssertionError("evidence belongs to another input row")
-        if any(item.run_id != row.evidence.run_id for item in row.evidence.records):
-            raise AssertionError("evidence belongs to another run")
+        _check_row_evidence(row, run_id)
 
 
 def verify_pipeline_proof(
@@ -468,6 +509,107 @@ def run_integration_acceptance(
     return receipt
 
 
+def _record_shadow_receipt_pin(
+    shadow: dict[str, object], receipt: dict[str, object]
+) -> None:
+    reference_receipt = shadow.get("reference_receipt")
+    if reference_receipt is not None:
+        if not isinstance(reference_receipt, dict) or not isinstance(
+            reference_receipt.get("sha256"), str
+        ):
+            raise ValueError("invalid shadow profile reference receipt pin")
+        receipt["reference_pins"] = {"reference_receipt": reference_receipt["sha256"]}
+
+
+def _verify_executing_bundle(
+    request: IntegrationAcceptanceRequest,
+    snapshot: IndexedSnapshot,
+    spec: _ReferenceSpecification,
+    reference: ExactScopeReference,
+    shadow: dict[str, object],
+    receipt: dict[str, object],
+) -> None:
+    _verify_bundle_facts(request)
+    if (
+        request.provenance.schema_version != "3.3.0"
+        or request.provenance.matching_policy_version != EXTENDED_POLICY_VERSION
+        or snapshot.reference_catalog != reference.catalog
+    ):
+        raise ValueError("reference bundle differs from the executing profile")
+    if any((reference.catalog.coverage, reference.catalog.ledger)):
+        raise ValueError("reference bundle contains facts outside reviewed scope")
+    for case in spec.get("cases", []):
+        if case.get("reference_status") == "real_reference" and not isinstance(
+            case.get("expected", {}).get("match_methods"), list
+        ):
+            raise ValueError("extended reference cases require match methods")
+    _record_shadow_receipt_pin(shadow, receipt)
+
+
+def _acceptance_reference_bytes(
+    request: IntegrationAcceptanceRequest, spec: _ReferenceSpecification
+) -> bytes | None:
+    if spec["schema_version"] == 3 and request.extended_reference is None:
+        raise ValueError(
+            "schema 3 acceptance requires an extended reference for the snapshot"
+        )
+    if (request.reference_bundle_bytes is None) != (request.bundle_reference is None):
+        raise ValueError(
+            "reference bundle bytes and loaded reference are both required"
+        )
+    return (
+        request.reference_bundle_bytes
+        if request.reference_bundle_bytes is not None
+        else request.extended_reference_bytes
+    )
+
+
+def _shadow_reference(
+    request: IntegrationAcceptanceRequest, spec: _ReferenceSpecification, raw: bytes
+) -> tuple[dict[str, object], str, bytes]:
+    if spec["schema_version"] != 3:
+        raise ValueError("exact-scope overlay requires schema 3 reference cases")
+    if not isinstance(request.shadow_profile_bytes, bytes):
+        raise ValueError(
+            "exact-scope acceptance requires immutable shadow profile bytes"
+        )
+    shadow = json.loads(request.shadow_profile_bytes, object_pairs_hook=_unique_pairs)
+    is_bundle = request.reference_bundle_bytes is not None
+    reference_key = "reference_bundle" if is_bundle else "extended_reference"
+    reference_pin = shadow.get(reference_key) if isinstance(shadow, dict) else None
+    if not isinstance(reference_pin, dict) or reference_pin.get(
+        "sha256"
+    ) != sha256_bytes(raw):
+        raise ValueError("shadow profile overlay digest mismatch")
+    return shadow, reference_key, request.shadow_profile_bytes
+
+
+def _bind_acceptance_reference(
+    request: IntegrationAcceptanceRequest,
+    snapshot: IndexedSnapshot,
+    spec: _ReferenceSpecification,
+    receipt: dict[str, object],
+) -> bytes | None:
+    """Validate the exact reference and shadow pins before admitting the cohort."""
+    reference_bytes = _acceptance_reference_bytes(request, spec)
+    if reference_bytes is None:
+        return None
+    shadow, reference_key, shadow_bytes = _shadow_reference(
+        request, spec, reference_bytes
+    )
+    reference = request.extended_reference
+    if reference is None or reference.snapshot_id != snapshot.snapshot_id:
+        raise ValueError("exact-scope reference belongs to a different snapshot")
+    if request.reference_bundle_bytes is not None:
+        _verify_executing_bundle(request, snapshot, spec, reference, shadow, receipt)
+    if not _has_reviewed_overlay_outcome(spec.get("cases", [])):
+        raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
+    receipt[reference_key + "_sha256"] = sha256_bytes(reference_bytes)
+    receipt["shadow_profile_sha256"] = sha256_bytes(shadow_bytes)
+    receipt["reference_cases_schema_version"] = 3
+    return reference_bytes
+
+
 def _execute_acceptance(
     request: IntegrationAcceptanceRequest,
     snapshot: IndexedSnapshot,
@@ -477,76 +619,8 @@ def _execute_acceptance(
     checks: dict[str, str],
 ) -> None:
     spec = _verified_labels(request)
-    if spec["schema_version"] == 3 and request.extended_reference is None:
-        raise ValueError(
-            "schema 3 acceptance requires an extended reference for the snapshot"
-        )
-    if (request.reference_bundle_bytes is None) != (request.bundle_reference is None):
-        raise ValueError(
-            "reference bundle bytes and loaded reference are both required"
-        )
-    reference_bytes = (
-        request.reference_bundle_bytes
-        if request.reference_bundle_bytes is not None
-        else request.extended_reference_bytes
-    )
+    reference_bytes = _bind_acceptance_reference(request, snapshot, spec, receipt)
     is_bundle = request.reference_bundle_bytes is not None
-    if reference_bytes is not None:
-        if spec["schema_version"] != 3:
-            raise ValueError("exact-scope overlay requires schema 3 reference cases")
-        if not isinstance(request.shadow_profile_bytes, bytes):
-            raise ValueError(
-                "exact-scope acceptance requires immutable shadow profile bytes"
-            )
-
-        shadow = json.loads(
-            request.shadow_profile_bytes, object_pairs_hook=_unique_pairs
-        )
-        reference_key = "reference_bundle" if is_bundle else "extended_reference"
-        reference_pin = shadow.get(reference_key) if isinstance(shadow, dict) else None
-        if not isinstance(reference_pin, dict) or reference_pin.get(
-            "sha256"
-        ) != sha256_bytes(reference_bytes):
-            raise ValueError("shadow profile overlay digest mismatch")
-        reference = request.extended_reference
-        if reference is None or reference.snapshot_id != snapshot.snapshot_id:
-            raise ValueError("exact-scope reference belongs to a different snapshot")
-        if is_bundle:
-            _verify_bundle_facts(request)
-            if (
-                request.provenance.schema_version != "3.3.0"
-                or request.provenance.matching_policy_version != EXTENDED_POLICY_VERSION
-                or snapshot.reference_catalog != reference.catalog
-            ):
-                raise ValueError("reference bundle differs from the executing profile")
-            if any(
-                (
-                    reference.catalog.coverage,
-                    reference.catalog.ledger,
-                )
-            ):
-                raise ValueError(
-                    "reference bundle contains facts outside reviewed scope"
-                )
-            for case in spec.get("cases", []):
-                if case.get("reference_status") == "real_reference" and not isinstance(
-                    case.get("expected", {}).get("match_methods"), list
-                ):
-                    raise ValueError("extended reference cases require match methods")
-            reference_receipt = shadow.get("reference_receipt")
-            if reference_receipt is not None:
-                if not isinstance(reference_receipt, dict) or not isinstance(
-                    reference_receipt.get("sha256"), str
-                ):
-                    raise ValueError("invalid shadow profile reference receipt pin")
-                receipt["reference_pins"] = {
-                    "reference_receipt": reference_receipt["sha256"]
-                }
-        if not _has_reviewed_overlay_outcome(spec.get("cases", [])):
-            raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
-        receipt[reference_key + "_sha256"] = sha256_bytes(reference_bytes)
-        receipt["shadow_profile_sha256"] = sha256_bytes(request.shadow_profile_bytes)
-        receipt["reference_cases_schema_version"] = 3
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
@@ -598,15 +672,65 @@ def _execute_acceptance(
     receipt["status"] = "PASS"
 
 
-def _require_extended_capability_coverage(
-    batch: BatchResult, spec: _ReferenceSpecification
-) -> None:
-    """Qualify the full V33 capability set only from compared real cases.
+def _has_identity_anchor(row: RowResult) -> bool:
+    inputs = row.validated
+    return any(
+        (
+            inputs.target_id,
+            inputs.uniprot_accessions,
+            inputs.auxiliary_uniprot_accessions,
+            inputs.gene_id,
+            inputs.gene_symbol,
+            inputs.ensembl_gene_ids,
+            inputs.entrez_gene_ids,
+            inputs.approved_hgnc_symbols,
+            inputs.raw_fields.get("hgnc"),
+            inputs.raw_fields.get("ensembl_gene_id"),
+            inputs.raw_fields.get("entrez_gene_id"),
+        )
+    )
 
-    The caller has already verified the reviewed scope, case expectations,
-    executed scenarios and evidence integrity. Unreviewed rows and merely
-    present methods cannot establish these capabilities.
-    """
+
+def _has_reviewed_class(row: RowResult, expected: dict[str, object]) -> bool:
+    return bool(
+        isinstance(expected.get("effective_class"), str)
+        and expected["effective_class"]
+        and expected["effective_class"] == row.result.effective_class
+        and expected.get("effective_source") == row.result.effective_source
+        and row.result.effective_source == "local_rule"
+        and any(
+            item.evidence_id in row.result.local_evidence_ids
+            and item.source_id == REVIEWED_CLASS_RULE
+            for item in row.evidence.records
+        )
+    )
+
+
+def _record_reviewed_methods(
+    row: RowResult,
+    expected: dict[str, object],
+    methods: set[str],
+    text_only_methods: set[str],
+) -> None:
+    if not (
+        expected.get("match_status") == row.result.match_status == "matched"
+        and expected.get("matched_target_id") == row.result.matched_target_id
+        and row.result.matched_target_id
+    ):
+        return
+    observed = set(row.match_methods)
+    if len(observed) != 1:
+        return
+    methods.update(observed)
+    if observed <= {EXACT_NAME, EXACT_SYNONYM, GENE_NAME} and not _has_identity_anchor(
+        row
+    ):
+        text_only_methods.update(observed)
+
+
+def _reviewed_executions(
+    batch: BatchResult, spec: _ReferenceSpecification
+) -> tuple[set[str], set[str], bool]:
     rows = {row.result.input_row_id: row for row in batch.rows}
     reviewed_ids = spec.get("scope_declaration", {}).get("reviewed_row_ids", [])
     if not isinstance(reviewed_ids, list) or any(
@@ -617,7 +741,6 @@ def _require_extended_capability_coverage(
     methods: set[str] = set()
     text_only_methods: set[str] = set()
     reviewed_class = False
-    text_methods = {EXACT_NAME, EXACT_SYNONYM, GENE_NAME}
     for case in spec.get("cases", []):
         row_id = case["input_row_id"]
         if case.get("reference_status") != "real_reference" or row_id not in reviewed:
@@ -626,49 +749,28 @@ def _require_extended_capability_coverage(
         expected = case["expected"]
         if expected.get("match_methods") != list(row.match_methods):
             continue
-        if (
-            expected.get("match_status") == row.result.match_status == "matched"
-            and expected.get("matched_target_id") == row.result.matched_target_id
-            and row.result.matched_target_id
-        ):
-            observed = set(row.match_methods)
-            if len(observed) == 1:
-                methods.update(observed)
-            inputs = row.validated
-            anchors = (
-                inputs.target_id,
-                inputs.uniprot_accessions,
-                inputs.auxiliary_uniprot_accessions,
-                inputs.gene_id,
-                inputs.gene_symbol,
-                inputs.ensembl_gene_ids,
-                inputs.entrez_gene_ids,
-                inputs.approved_hgnc_symbols,
-                inputs.raw_fields.get("hgnc"),
-                inputs.raw_fields.get("ensembl_gene_id"),
-                inputs.raw_fields.get("entrez_gene_id"),
-            )
-            if len(observed) == 1 and observed <= text_methods and not any(anchors):
-                text_only_methods.update(observed)
-        if (
-            isinstance(expected.get("effective_class"), str)
-            and bool(expected["effective_class"])
-            and expected["effective_class"] == row.result.effective_class
-            and expected.get("effective_source") == row.result.effective_source
-            and row.result.effective_source == "local_rule"
-            and any(
-                item.evidence_id in row.result.local_evidence_ids
-                and item.source_id == REVIEWED_CLASS_RULE
-                for item in row.evidence.records
-            )
-        ):
+        _record_reviewed_methods(row, expected, methods, text_only_methods)
+        if _has_reviewed_class(row, expected):
             reviewed_class = True
+    return methods, text_only_methods, reviewed_class
+
+
+def _require_extended_capability_coverage(
+    batch: BatchResult, spec: _ReferenceSpecification
+) -> None:
+    """Qualify the full V33 capability set only from compared real cases.
+
+    The caller has already verified the reviewed scope, case expectations,
+    executed scenarios and evidence integrity. Unreviewed rows and merely
+    present methods cannot establish these capabilities.
+    """
+    methods, text_only_methods, reviewed_class = _reviewed_executions(batch, spec)
     covered: set[str] = set()
     if {HGNC, ENSEMBL_GENE, ENTREZ_GENE} <= methods:
         covered.add("stable_gene_ids")
     if HGNC_NAME in methods:
         covered.add("approved_symbol")
-    if text_methods <= text_only_methods:
+    if {EXACT_NAME, EXACT_SYNONYM, GENE_NAME} <= text_only_methods:
         covered.add("text_only")
     if reviewed_class:
         covered.add("reviewed_class")
@@ -703,43 +805,52 @@ def _has_reviewed_overlay_outcome(cases: object) -> bool:
     return False
 
 
-def _require_reviewed_overlay_coverage(
-    reference: ExactScopeReference, spec: _ReferenceSpecification
-) -> None:
-    """Do not admit facts beyond the exact outcomes reviewed in this receipt."""
-    scope = spec.get("scope_declaration", {})
-    reviewed = scope.get("reviewed_row_ids", [])
-    if not isinstance(reviewed, list):
-        raise ValueError("exact-scope acceptance needs reviewed row identities")
-    family_outcomes: dict[
-        tuple[object, ...], list[tuple[frozenset[str], frozenset[str]]]
-    ] = {}
-    type_outcomes: dict[
-        tuple[object, ...], list[tuple[frozenset[str], frozenset[str]]]
-    ] = {}
+_OverlayProof = tuple[frozenset[str], frozenset[str]]
+_OverlayOutcomes = dict[tuple[object, ...], list[_OverlayProof]]
+
+
+def _overlay_decisions(expected: dict[str, object]) -> frozenset[str] | None:
+    annotation_ids = expected.get("accepted_annotation_ids")
+    if (
+        not isinstance(annotation_ids, list)
+        or not annotation_ids
+        or any(not isinstance(item, str) or not item.strip() for item in annotation_ids)
+        or len(set(annotation_ids)) != len(annotation_ids)
+    ):
+        return None
+    return frozenset(annotation_ids)
+
+
+def _case_overlay_proof(
+    case: _ReferenceCase, reviewed: list[object]
+) -> tuple[dict[str, object], _OverlayProof] | None:
+    if (
+        case.get("reference_status") != "real_reference"
+        or case.get("input_row_id") not in reviewed
+    ):
+        return None
+    expected = case.get("expected", {})
+    if not isinstance(expected, dict) or expected.get("match_status") != "matched":
+        return None
+    decisions = _overlay_decisions(expected)
+    if decisions is None:
+        return None
+    source_hashes = frozenset(
+        item["sha256"] for item in case.get("source_references", [])
+    )
+    return expected, (source_hashes, decisions)
+
+
+def _overlay_outcomes(
+    spec: _ReferenceSpecification, reviewed: list[object]
+) -> tuple[_OverlayOutcomes, _OverlayOutcomes]:
+    family_outcomes: _OverlayOutcomes = {}
+    type_outcomes: _OverlayOutcomes = {}
     for case in spec.get("cases", []):
-        if (
-            case.get("reference_status") != "real_reference"
-            or case.get("input_row_id") not in reviewed
-        ):
+        proof = _case_overlay_proof(case, reviewed)
+        if proof is None:
             continue
-        expected = case.get("expected", {})
-        if not isinstance(expected, dict) or expected.get("match_status") != "matched":
-            continue
-        annotation_ids = expected.get("accepted_annotation_ids")
-        if (
-            not isinstance(annotation_ids, list)
-            or not annotation_ids
-            or any(
-                not isinstance(item, str) or not item.strip() for item in annotation_ids
-            )
-            or len(set(annotation_ids)) != len(annotation_ids)
-        ):
-            continue
-        decisions = frozenset(annotation_ids)
-        source_hashes = frozenset(
-            item["sha256"] for item in case.get("source_references", [])
-        )
+        expected, evidence = proof
         for fields, outcomes in (
             (
                 (
@@ -762,7 +873,13 @@ def _require_reviewed_overlay_coverage(
         ):
             values = tuple(expected.get(field) for field in fields)
             if all(isinstance(value, str) and value.strip() for value in values):
-                outcomes.setdefault(values, []).append((source_hashes, decisions))
+                outcomes.setdefault(values, []).append(evidence)
+    return family_outcomes, type_outcomes
+
+
+def _require_reviewed_family_names(
+    reference: ExactScopeReference, family_outcomes: _OverlayOutcomes
+) -> None:
     reviewed_family_names = {
         (key[1], key[2], source_hash, decision)
         for key, source_sets in family_outcomes.items()
@@ -778,45 +895,77 @@ def _require_reviewed_overlay_coverage(
             name.provenance.decision_ref,
         ) not in reviewed_family_names:
             raise ValueError("unreviewed exact-scope family name in overlay")
+
+
+def _provenance_in_proof(provenance: Provenance, proof: _OverlayProof) -> bool:
+    hashes, decisions = proof
+    return provenance.source_hash in hashes and provenance.decision_ref in decisions
+
+
+def _membership_has_reviewed_outcome(
+    membership: Membership, reference: ExactScopeReference, outcomes: _OverlayOutcomes
+) -> bool:
+    item_scope = f"{membership.taxon}:{membership.entity}"
+    return any(
+        _provenance_in_proof(membership.provenance, proof)
+        and _provenance_in_proof(name.provenance, proof)
+        for name in reference.family_names
+        if name.family_id == membership.family_id
+        for proof in outcomes.get(
+            (membership.target_id, membership.family_id, name.name, item_scope), ()
+        )
+    )
+
+
+def _type_has_reviewed_outcome(
+    assertion: TypeAssertion, outcomes: _OverlayOutcomes
+) -> bool:
+    item_scope = f"{assertion.taxon}:{assertion.entity}"
+    key = (assertion.target_id, assertion.type_name, assertion.type_index, item_scope)
+    return any(
+        _provenance_in_proof(assertion.provenance, proof)
+        for proof in outcomes.get(key, ())
+    )
+
+
+def _require_reviewed_memberships(
+    reference: ExactScopeReference, family_outcomes: _OverlayOutcomes
+) -> None:
     for membership in reference.catalog.memberships:
-        item_scope = f"{membership.taxon}:{membership.entity}"
         if (
             not membership.taxon
             or membership.component is not None
-            or not any(
-                membership.provenance.source_hash in hashes
-                and membership.provenance.decision_ref in decisions
-                and name.provenance.source_hash in hashes
-                and name.provenance.decision_ref in decisions
-                for name in reference.family_names
-                if name.family_id == membership.family_id
-                for hashes, decisions in family_outcomes.get(
-                    (membership.target_id, membership.family_id, name.name, item_scope),
-                    (),
-                )
+            or not _membership_has_reviewed_outcome(
+                membership, reference, family_outcomes
             )
         ):
             raise ValueError("unreviewed exact-scope family membership in overlay")
+
+
+def _require_reviewed_type_assertions(
+    reference: ExactScopeReference, type_outcomes: _OverlayOutcomes
+) -> None:
     for assertion in reference.catalog.type_assertions:
-        item_scope = f"{assertion.taxon}:{assertion.entity}"
         if (
             not assertion.taxon
             or assertion.component is not None
-            or not any(
-                assertion.provenance.source_hash in hashes
-                and assertion.provenance.decision_ref in decisions
-                for hashes, decisions in type_outcomes.get(
-                    (
-                        assertion.target_id,
-                        assertion.type_name,
-                        assertion.type_index,
-                        item_scope,
-                    ),
-                    (),
-                )
-            )
+            or not _type_has_reviewed_outcome(assertion, type_outcomes)
         ):
             raise ValueError("unreviewed exact-scope type assertion in overlay")
+
+
+def _require_reviewed_overlay_coverage(
+    reference: ExactScopeReference, spec: _ReferenceSpecification
+) -> None:
+    """Do not admit facts beyond the exact outcomes reviewed in this receipt."""
+    scope = spec.get("scope_declaration", {})
+    reviewed = scope.get("reviewed_row_ids", [])
+    if not isinstance(reviewed, list):
+        raise ValueError("exact-scope acceptance needs reviewed row identities")
+    family_outcomes, type_outcomes = _overlay_outcomes(spec, reviewed)
+    _require_reviewed_family_names(reference, family_outcomes)
+    _require_reviewed_memberships(reference, family_outcomes)
+    _require_reviewed_type_assertions(reference, type_outcomes)
     if not reference.catalog.memberships and not reference.catalog.type_assertions:
         raise ValueError("exact-scope acceptance needs reviewed overlay facts")
 

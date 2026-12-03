@@ -56,7 +56,7 @@ def _checked_file(path: Path, digest: object) -> bytes:
     return raw
 
 
-def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, bytes]:
+def _artifact_reference(receipt: Mapping[str, object], kind: str) -> dict[str, object]:
     references = receipt.get("artifact_references")
     if not isinstance(references, list):
         raise ValueError("missing acceptance artifact references")
@@ -67,7 +67,12 @@ def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, b
     ]
     if len(matches) != 1:
         raise ValueError(f"missing or duplicate acceptance artifact: {kind}")
-    uri = urlsplit(_text(matches[0], "immutable_uri"))
+    return matches[0]
+
+
+def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, bytes]:
+    reference = _artifact_reference(receipt, kind)
+    uri = urlsplit(_text(reference, "immutable_uri"))
     if (
         uri.scheme != "file"
         or uri.netloc not in {"", "localhost"}
@@ -77,7 +82,7 @@ def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, b
     ):
         raise ValueError("acceptance artifact must be a local file URI")
     path = Path(url2pathname(uri.path)).resolve(strict=True)
-    return path, _checked_file(path, matches[0].get("sha256"))
+    return path, _checked_file(path, reference.get("sha256"))
 
 
 def _reviewed_bytes(reference_path: Path, reference_raw: bytes) -> bytes:
@@ -93,6 +98,35 @@ def _reviewed_bytes(reference_path: Path, reference_raw: bytes) -> bytes:
     return _checked_file(path, pin.get("sha256"))
 
 
+def _verify_pipeline_proof(
+    receipt: Mapping[str, object], proof_raw: bytes, snapshot_sha256: str
+) -> None:
+    proof = document(proof_raw)
+    if (
+        proof.get("profile_sha256") != receipt.get("shadow_profile_sha256")
+        or proof.get("snapshot_manifest_sha256") != snapshot_sha256
+        or any(proof.get(key) != receipt.get(key) for key in _VERSION_KEYS)
+    ):
+        raise ValueError("pipeline proof differs from the accepted shadow profile")
+
+
+def _execution_provenance(
+    receipt: Mapping[str, object], retrieved_at: str
+) -> dict[str, object]:
+    _, classification_raw = _receipt_artifact(receipt, "classification.json")
+    rows = json.loads(classification_raw, object_pairs_hook=_unique_pairs)
+    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
+        raise ValueError("acceptance classification lacks execution provenance")
+    row_provenance = rows[0].get("provenance")
+    if not isinstance(row_provenance, dict):
+        raise ValueError("acceptance classification lacks execution provenance")
+    if row_provenance.get("retrieved_at") != retrieved_at:
+        raise ValueError(
+            "acceptance execution belongs to a different snapshot retrieval"
+        )
+    return row_provenance
+
+
 def _request(
     receipt: Mapping[str, object],
     *,
@@ -106,13 +140,7 @@ def _request(
     shadow_raw: bytes,
 ) -> IntegrationAcceptanceRequest:
     proof_path, proof_raw = _receipt_artifact(receipt, "pipeline_proof")
-    proof = document(proof_raw)
-    if (
-        proof.get("profile_sha256") != receipt.get("shadow_profile_sha256")
-        or proof.get("snapshot_manifest_sha256") != snapshot_sha256
-        or any(proof.get(key) != receipt.get(key) for key in _VERSION_KEYS)
-    ):
-        raise ValueError("pipeline proof differs from the accepted shadow profile")
+    _verify_pipeline_proof(receipt, proof_raw, snapshot_sha256)
     stage0_path, _ = _receipt_artifact(receipt, "stage0_manifest")
     labels_path, _ = _receipt_artifact(receipt, "expected_labels")
     report_path, _ = _receipt_artifact(receipt, "pipeline_report")
@@ -123,17 +151,7 @@ def _request(
     _, recorded_review = _receipt_artifact(receipt, "reference_reviewed_inputs")
     if review_raw != recorded_review:
         raise ValueError("acceptance reviewed inputs differ from the reference bundle")
-    _, classification_raw = _receipt_artifact(receipt, "classification.json")
-    rows = json.loads(classification_raw, object_pairs_hook=_unique_pairs)
-    if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
-        raise ValueError("acceptance classification lacks execution provenance")
-    row_provenance = rows[0].get("provenance")
-    if not isinstance(row_provenance, dict):
-        raise ValueError("acceptance classification lacks execution provenance")
-    if row_provenance.get("retrieved_at") != retrieved_at:
-        raise ValueError(
-            "acceptance execution belongs to a different snapshot retrieval"
-        )
+    row_provenance = _execution_provenance(receipt, retrieved_at)
     provenance = RunProvenance(
         snapshot_id=snapshot.snapshot_id,
         normalization_version=_text(receipt, "normalization_version"),
@@ -160,6 +178,37 @@ def _request(
     )
 
 
+def _verify_shadow_profile(
+    profile: Mapping[str, object], receipt: Mapping[str, object]
+) -> bytes:
+    _, shadow_raw = _receipt_artifact(receipt, "shadow_profile")
+    shadow = document(shadow_raw)
+    if {key: value for key, value in shadow.items() if key != "acceptance"} != {
+        key: value for key, value in profile.items() if key != "acceptance"
+    }:
+        raise ValueError("acceptance shadow profile differs from the selected profile")
+    return shadow_raw
+
+
+def _verify_replayed_outputs(
+    receipt: Mapping[str, object], rendered: Mapping[str, bytes]
+) -> None:
+    outputs = receipt.get("output_sha256")
+    if not isinstance(outputs, dict):
+        raise ValueError("acceptance outputs are missing")
+    for name, raw in rendered.items():
+        _, recorded = _receipt_artifact(receipt, name)
+        if raw != recorded or sha256_bytes(raw) != outputs.get(name):
+            raise ValueError("acceptance output differs from the replayed execution")
+
+
+def _require_receipt_fields(
+    receipt: Mapping[str, object], expected: Mapping[str, object], reason: str
+) -> None:
+    if any(receipt.get(key) != value for key, value in expected.items()):
+        raise ValueError(reason)
+
+
 def verify_extended_receipt_bindings(
     profile: Mapping[str, object],
     receipt: Mapping[str, object],
@@ -174,12 +223,7 @@ def verify_extended_receipt_bindings(
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
 ) -> None:
     """Verify actual evidence bytes and replay the bounded qualification."""
-    _, shadow_raw = _receipt_artifact(receipt, "shadow_profile")
-    shadow = document(shadow_raw)
-    if {key: value for key, value in shadow.items() if key != "acceptance"} != {
-        key: value for key, value in profile.items() if key != "acceptance"
-    }:
-        raise ValueError("acceptance shadow profile differs from the selected profile")
+    shadow_raw = _verify_shadow_profile(profile, receipt)
     request = _request(
         receipt,
         snapshot=snapshot,
@@ -202,8 +246,9 @@ def verify_extended_receipt_bindings(
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     scope: dict[str, object] = {}
     _prepare_reference_scope(request, cohort, spec, scope)
-    if any(receipt.get(key) != value for key, value in scope.items()):
-        raise ValueError("acceptance scope differs from its pinned reference cases")
+    _require_receipt_fields(
+        receipt, scope, "acceptance scope differs from its pinned reference cases"
+    )
     _require_reviewed_overlay_coverage(reference, spec)
     batch = classify_batch(
         cohort.rows,
@@ -221,14 +266,9 @@ def verify_extended_receipt_bindings(
         _require_extended_capability_coverage(batch, spec)
     except AssertionError as exc:
         raise ValueError("acceptance cases do not replay successfully") from exc
-    outputs = receipt.get("output_sha256")
-    if not isinstance(outputs, dict):
-        raise ValueError("acceptance outputs are missing")
-    for name, raw in rendered.items():
-        _, recorded = _receipt_artifact(receipt, name)
-        if raw != recorded or sha256_bytes(raw) != outputs.get(name):
-            raise ValueError("acceptance output differs from the replayed execution")
+    _verify_replayed_outputs(receipt, rendered)
     replay: dict[str, object] = {}
     _record_pipeline_acceptance(request, replay, cohort, batch)
-    if any(receipt.get(key) != value for key, value in replay.items()):
-        raise ValueError("acceptance pipeline evidence differs from the replay")
+    _require_receipt_fields(
+        receipt, replay, "acceptance pipeline evidence differs from the replay"
+    )

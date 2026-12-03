@@ -2,6 +2,7 @@
 
 import csv
 import hashlib
+import io
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -647,6 +648,123 @@ def test_other_enzyme_records_against_pinned_sources(
     )
     classes = {part.strip().split(".")[0] for part in protein["EC number"].split(";")}
     assert (classes == {ec_class}) is agrees
+
+
+def test_source_backed_human_membership_is_limited_to_exact_scope() -> None:
+    """Self-check one source intersection, not production bundle admission.
+
+    The official acquisition supplies human identity and an exact family ID;
+    the supplemental family name is local and is not asserted to equal the
+    official family name. These sources do not establish a statistical sample.
+    """
+    root = Path(__file__).resolve().parents[2]
+    sources = root / "configs/reference/iuphar/2026.3.1/sources"
+    raw = (sources / "acquisition/raw/targets_and_families.csv").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    )
+    stream = io.StringIO(raw.decode("utf-8"), newline="")
+    next(stream)  # The first record is the provider's version header.
+    official = list(csv.DictReader(stream))[1855]
+    assert (
+        official["Target id"],
+        official["Family id"],
+        official["HGNC symbol"],
+        official["Human SwissProt"],
+    ) == ("3134", "1041", "PPM1D", "O15297")
+
+    target = parse_supplemental_csv(
+        (sources / "reviewed/_IUPHAR_target.csv").read_bytes(), "_IUPHAR_target.csv"
+    )
+    family = parse_supplemental_csv(
+        (sources / "reviewed/_IUPHAR_family.csv").read_bytes(), "_IUPHAR_family.csv"
+    )
+    target_row, family_row = target.records[39], family.records[792]
+    assert target_row.sha256 == (
+        "21294fb017064bf3912131b757785a3c3ecc34afc393912880608961fecd470d"
+    )
+    assert family_row.sha256 == (
+        "ef8687939a389cffef06d64f2db7a4fad22f3d801db404723445cb1aa8202f15"
+    )
+    assert (
+        target_row.fields["target_id"],
+        target_row.fields["family_id"],
+        target_row.fields["HGNC_NAME"],
+        target_row.fields["swissprot"],
+    ) == ("3134", "1041", "PPM1D", "O15297")
+    assert family_row.fields["family_id"] == "1041"
+    assert "3134" in family_row.tokens["target_id"]
+    assert target_row.fields["family_name"] == family_row.fields["family_name"]
+    assert family_row.fields["family_name"] != official["Family name"]
+
+    candidate = json.loads(
+        (sources.parents[1] / "extended-v1/snapshot.json").read_bytes()
+    )
+    memberships = [
+        row
+        for row in candidate["relations"]
+        if row["kind"] == "membership"
+        and row["target_id"] == "3134"
+        and row["family_id"] == "1041"
+    ]
+    assert len(memberships) == 2
+    assert all(row["taxon"] is None for row in memberships)
+    assert {
+        (row["provenance"]["source_sha256"], tuple(row["provenance"]["source_records"]))
+        for row in memberships
+    } == {(target.sha256, (41, 6492)), (family.sha256, (794,))}
+
+    targets = json.loads((sources.parent / "targets.json").read_bytes())
+    human = [
+        row for row in targets if row["targetId"] == "3134" and row["taxonId"] == "9606"
+    ]
+    assert len(human) == 1
+    assert human[0]["source_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert human[0]["geneSymbol"] == "PPM1D"
+    assert human[0]["uniprotIds"] == ["O15297"]
+    assert "1041" in human[0]["familyIds"]
+    assert human[0]["familyRows"][0]["sourceRecord"] == 1856
+
+    decision = "self-review-p312-test-only-3134-human"
+    target_provenance = Provenance("supplemental-target", "40", target.sha256, decision)
+    family_provenance = Provenance(
+        "supplemental-family", "793", family.sha256, decision
+    )
+    catalog = ReferenceCatalog(
+        (),
+        (Membership("3134", "1041", "9606", "target", None, target_provenance),),
+        (),
+        (),
+        (),
+        (),
+        Limits(100, 5),
+    )
+    reference = AcceptedReference(
+        "self-review-test-only",
+        catalog,
+        (
+            FamilyDefinition(
+                "1041", family_row.fields["family_name"], family_provenance
+            ),
+        ),
+    )
+    projection = resolve_reference_annotations(
+        ("3134",), reference, taxon="9606", entity="target"
+    )
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        "1041",
+        "Metal-dependent protein phosphatase family",
+    )
+    assert projection.iuphar_type_name is None
+    assert projection.iuphar_type_index is None
+    validate_reference_projection(projection, reference)
+    for change in (
+        {"taxon": "10090"},
+        {"candidate_ids": ("3133",)},
+        {"iuphar_family_name": official["Family name"]},
+    ):
+        with pytest.raises(ValueError, match="accepted reference"):
+            validate_reference_projection(replace(projection, **change), reference)
 
 
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
