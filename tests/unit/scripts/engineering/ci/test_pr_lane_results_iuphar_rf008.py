@@ -28,6 +28,14 @@ def test_rf008_qualification_selects_its_owner() -> None:
     ("path", "expected"),
     [
         (
+            "src/iuphar_target_class/extended_qualification.py",
+            "tests/unit/iuphar_target_class/test_extended_qualification.py",
+        ),
+        (
+            "src/iuphar_target_class/extended_qualification.py",
+            "tests/unit/scripts/qa/test_iuphar_target_acceptance_cli.py",
+        ),
+        (
             "src/iuphar_target_class/models.py",
             "tests/unit/iuphar_target_class/test_extended_model_contract.py",
         ),

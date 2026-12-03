@@ -14,6 +14,7 @@ from iuphar_target_class.delivery_verification import publish_acceptance_reports
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     ProfileReferenceBinding,
+    QualificationPlanBinding,
     VerifiedProfileReference,
     run_integration_acceptance,
 )
@@ -54,12 +55,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stage0-manifest", type=Path, required=True)
     parser.add_argument("--expected-labels", type=Path, required=True)
     parser.add_argument("--expected-labels-sha256", required=True)
+    parser.add_argument(
+        "--qualification-plan",
+        type=Path,
+        help="pinned V33 statistical diagnostic plan; not an admission receipt",
+    )
+    parser.add_argument("--qualification-plan-sha256")
+    parser.add_argument("--qualification-policy", type=Path)
+    parser.add_argument("--qualification-policy-sha256")
     parser.add_argument("--pipeline-proof", type=Path)
     parser.add_argument("--pipeline-report", type=Path)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--run-started-at", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+    qualification_inputs = (
+        args.qualification_plan,
+        args.qualification_plan_sha256,
+        args.qualification_policy,
+        args.qualification_policy_sha256,
+    )
+    if any(value is not None for value in qualification_inputs) and any(
+        value is None for value in qualification_inputs
+    ):
+        parser.error(
+            "qualification diagnostics require the plan and policy with both SHA-256 pins"
+        )
+    qualification_plan = (
+        QualificationPlanBinding(*qualification_inputs)
+        if all(value is not None for value in qualification_inputs)
+        else None
+    )
     extended_reference: ExactScopeReference | None
     profile_reference = None
     if args.candidate:
@@ -114,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         extended_reference=extended_reference,
         require_extended_reference=args.candidate,
         profile_reference=profile_reference,
+        qualification_plan=qualification_plan,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

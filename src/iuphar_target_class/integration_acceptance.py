@@ -8,12 +8,16 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import target_input_eligibility
+from .extended_qualification import (
+    evaluate_executed_qualification,
+    prepare_qualification,
+)
 from .identifier_roles import EXTENDED_POLICY_CAPABILITIES, EXTENDED_POLICY_VERSION
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
@@ -139,6 +143,16 @@ class ProfileReferenceBinding:
 
 
 @dataclass(frozen=True, slots=True)
+class QualificationPlanBinding:
+    """Pinned inputs for diagnostics, not an authorization to admit a profile."""
+
+    plan_path: Path
+    plan_sha256: str
+    policy_path: Path
+    policy_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
 class IntegrationAcceptanceRequest:
     """Explicit pinned inputs; no current/latest fallback is permitted."""
 
@@ -154,6 +168,7 @@ class IntegrationAcceptanceRequest:
     extended_reference: ExactScopeReference | None = None
     require_extended_reference: bool = False
     profile_reference: ProfileReferenceBinding | None = None
+    qualification_plan: QualificationPlanBinding | None = None
 
     @property
     def requires_extended_qualification(self) -> bool:
@@ -410,6 +425,23 @@ def _execute_acceptance(
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
+    prepared = None
+    if request.qualification_plan is not None:
+        if not request.requires_extended_qualification:
+            raise ValueError("qualification diagnostics require extended execution")
+        binding = request.qualification_plan
+        prepared = prepare_qualification(
+            binding.plan_path,
+            binding.plan_sha256,
+            policy_path=binding.policy_path,
+            policy_sha256=binding.policy_sha256,
+        )
+        if (
+            prepared.snapshot_id != snapshot.snapshot_id
+            or prepared.snapshot_manifest_sha256 != request.snapshot_manifest_sha256
+            or prepared.stage0_manifest_sha256 != cohort.manifest_sha256
+        ):
+            raise ValueError("qualification plan differs from the admitted execution")
     checks["stage0_admission"] = "PASS"
     receipt.update(
         stage0_manifest_sha256=cohort.manifest_sha256,
@@ -417,6 +449,23 @@ def _execute_acceptance(
     )
     _write_execution_config(request, cohort, output_dir)
     batch, elapsed = _execute_cohort(request, snapshot, cohort.rows, clock)
+    if prepared is not None:
+        diagnostic = evaluate_executed_qualification(
+            prepared,
+            batch,
+            snapshot_manifest_sha256=request.snapshot_manifest_sha256,
+            stage0_manifest_sha256=cohort.manifest_sha256,
+            provenance=request.provenance,
+            run_id=request.run_id,
+        )
+        receipt["qualification_diagnostics"] = {
+            "scope": "statistical_diagnostic_not_admission",
+            "limitations": [
+                "method and scope declarations are not verified",
+                "sampling, independence and source adjudications require review",
+            ],
+            **asdict(diagnostic),
+        }
     rendered = _verify_batch_outputs(
         request, snapshot, cohort.rows, batch, spec, checks
     )

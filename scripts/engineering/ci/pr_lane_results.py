@@ -271,6 +271,9 @@ IUPHAR_PIPELINE_V33_TEST = "tests/unit/iuphar_target_class/test_pipeline_v33.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
 )
+IUPHAR_EXTENDED_QUALIFICATION_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_qualification.py"
+)
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
@@ -1081,6 +1084,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/hierarchy.py": (IUPHAR_HIERARCHY_TEST,),
     "src/iuphar_target_class/rf008_qualification.py": (
         "tests/unit/iuphar_target_class/test_rf008_qualification.py",
+    ),
+    "src/iuphar_target_class/extended_qualification.py": (
+        IUPHAR_EXTENDED_QUALIFICATION_TEST,
+        "tests/unit/scripts/qa/test_iuphar_target_acceptance_cli.py",
     ),
     "src/iuphar_target_class/candidate_projection_validation.py": (
         "tests/unit/infrastructure/storage/test_target_classification_migration.py",

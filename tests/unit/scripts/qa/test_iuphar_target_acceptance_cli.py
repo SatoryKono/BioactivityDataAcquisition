@@ -9,13 +9,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from iuphar_target_class.integration_acceptance import run_integration_acceptance
+from iuphar_target_class.identifier_roles import EXTENDED_POLICY_CAPABILITIES
+from iuphar_target_class.integration_acceptance import (
+    QualificationPlanBinding,
+    run_integration_acceptance,
+)
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
 from scripts.engineering.qa import iuphar_target_acceptance
 from scripts.engineering.qa.iuphar_target_acceptance import main
 from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate import (
     candidate_inputs as candidate_inputs,
 )
+from tests.unit.iuphar_target_class.test_extended_qualification import _synthetic
 from tests.unit.iuphar_target_class.test_integration_acceptance import (
     acceptance_inputs as acceptance_inputs,
     production_v33_profile as production_v33_profile,
@@ -151,13 +156,31 @@ def test_candidate_qualification_pins_verified_inputs(monkeypatch, capsys):
     monkeypatch.setattr(iuphar_target_acceptance, "load_extended_candidate", load)
     monkeypatch.setattr(iuphar_target_acceptance, "run_integration_acceptance", run)
     monkeypatch.setattr(iuphar_target_acceptance, "publish_acceptance_reports", publish)
-    assert main(_candidate_args()) == 0
+    assert (
+        main(
+            [
+                *_candidate_args(),
+                "--qualification-plan",
+                "plan.json",
+                "--qualification-plan-sha256",
+                "d" * 64,
+                "--qualification-policy",
+                "policy.json",
+                "--qualification-policy-sha256",
+                "e" * 64,
+            ]
+        )
+        == 0
+    )
     request = captured["request"]
     assert request.snapshot_manifest_sha256 == candidate.snapshot_sha256
     assert request.extended_reference is reference
     assert request.require_extended_reference is True
     assert request.profile_reference is None
     assert request.species_taxon_ids == base.species_taxon_ids
+    assert request.qualification_plan == QualificationPlanBinding(
+        Path("plan.json"), "d" * 64, Path("policy.json"), "e" * 64
+    )
     assert captured["snapshot"] is snapshot
     assert captured["published"]["profile_sha256"] == candidate.profile_sha256
     provenance = request.provenance
@@ -169,6 +192,17 @@ def test_candidate_qualification_pins_verified_inputs(monkeypatch, capsys):
     ) == (iuphar_target_acceptance.EXTENDED_PROFILE_VERSIONS)
     assert provenance.snapshot_id == "extended"
     assert "not admission" in capsys.readouterr().out
+
+
+def test_qualification_cli_requires_every_pin_before_loading_profile(monkeypatch):
+    monkeypatch.setattr(
+        iuphar_target_acceptance,
+        "load_extended_candidate",
+        lambda *_: pytest.fail("partial diagnostics must fail before profile loading"),
+    )
+    with pytest.raises(SystemExit) as exited:
+        main([*_candidate_args(), "--qualification-plan", "plan.json"])
+    assert exited.value.code == 2
 
 
 def test_v33_cli_uses_real_pinned_profile_and_keeps_unexecuted_checks_blocked(
@@ -265,6 +299,19 @@ def test_v33_producer_reverifies_pinned_bytes_before_publication(
         accepted_annotation_ids=[],
         match_methods=["uniprot_xref"],
     )
+    diagnostic = _synthetic(tmp_path, support=1)
+    diagnostic.policy["methods"] = diagnostic.policy["methods"][:1]
+    diagnostic.plan["strata"] = diagnostic.plan["strata"][:1]
+    diagnostic.plan["strata"][0]["capabilities"] = sorted(EXTENDED_POLICY_CAPABILITIES)
+    diagnostic.plan["cases"] = diagnostic.plan["cases"][:1]
+    diagnostic.plan["cases"][0]["case_id"] = cohort.rows[0].input_row_id
+    diagnostic.plan["cases"][0]["expected"] = spec["cases"][0]["expected"]
+    diagnostic.plan["universe_case_ids"] = [cohort.rows[0].input_row_id]
+    diagnostic.plan["exclusions"] = []
+    diagnostic.plan["snapshot_id"] = snapshot.snapshot_id
+    diagnostic.plan["snapshot_manifest_sha256"] = request.snapshot_manifest_sha256
+    diagnostic.plan["stage0_manifest_sha256"] = cohort.manifest_sha256
+    prepared = diagnostic.prepare()
     labels = tmp_path / "v33-labels.json"
     labels.write_bytes(canonical_json_bytes(spec))
     binding = request.profile_reference
@@ -316,6 +363,12 @@ def test_v33_producer_reverifies_pinned_bytes_before_publication(
         pipeline_proof=proof,
         pipeline_report=report_path,
         profile_reference=replace(binding, verifier=verify),
+        qualification_plan=QualificationPlanBinding(
+            prepared.plan_path,
+            prepared.plan_sha256,
+            prepared.policy_path,
+            prepared.policy_sha256,
+        ),
     )
     receipt = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "v33-result"
@@ -325,6 +378,12 @@ def test_v33_producer_reverifies_pinned_bytes_before_publication(
     assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
     assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
     assert "capabilities" not in receipt
+    measured = receipt["qualification_diagnostics"]
+    assert measured["scope"] == "statistical_diagnostic_not_admission"
+    assert measured["strata"][0]["errors"] == 0
+    assert measured["strata"][0]["denominator"] == 1
+    assert measured["statistical_checks_passed"] is False
+    assert measured["production_admission"] is False
     if tamper:
         assert "digest" in receipt["reason"].lower()
         assert receipt["checks"]["pipeline_integration"] == "NOT_RUN"
