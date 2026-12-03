@@ -3032,6 +3032,16 @@ def _poll_existing_containers(
     return snapshots
 
 
+def _existing_restart_baseline(
+    initial: Mapping[str, ServiceSnapshot], restarted_services: set[str]
+) -> dict[str, int]:
+    # Explicit starts and restarts reset Docker's automatic restart counter.
+    return {
+        service: 0 if service in restarted_services else snapshot.restart_count
+        for service, snapshot in initial.items()
+    }
+
+
 def _wait_for_existing_containers(
     docker: _ExistingDocker,
     spec: StackSpec,
@@ -3041,11 +3051,7 @@ def _wait_for_existing_containers(
     poll_interval: float,
     stabilization_seconds: float,
 ) -> list[ServiceSnapshot]:
-    # Explicit starts and restarts reset Docker's automatic restart counter.
-    baseline = {
-        service: 0 if service in restarted_services else snapshot.restart_count
-        for service, snapshot in initial.items()
-    }
+    baseline = _existing_restart_baseline(initial, restarted_services)
     stable_since: float | None = None
     while True:
         snapshots = _poll_existing_containers(docker, spec, initial)
