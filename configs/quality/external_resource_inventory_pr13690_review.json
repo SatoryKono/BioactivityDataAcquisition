@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "0dce3ea461ad0572ae97fcffd1935221382ebd11",
-  "source_ref": "36ac4011e47f76f9af8bf70c7566e984fc71af9b",
+  "catalog_ref": "3703dec67206182482e7eab75f605d4066d4b4d2",
+  "source_ref": "15fb4a12b56fe62903fc5b075aacec86fe8e77a7",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/merger_post_join_persist.py": "Отклоняет пустой классифицированный merge; берет парную блокировку и передает seal в запись. Блокировка теперь берется и для неклассифицированных merge. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Извлечены collect и sealed_columns: решения восстанавливаются по target_id, включая явные null; алгоритм перенесен из stage. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
@@ -34,7 +34,7 @@
     "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "Изменены только комментарии к уже вызывавшейся validate_adapter_compatibility. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py": "Добавлен exact-scope reference bundle с проверкой snapshot, хешей источников, строк review и покрытия family-name словарем; coverage и ledger в reviewed inputs явно запрещены. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
     "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Extended acceptance требует extended_reference; extended versions допускаются только при table contract 3.3.0 и наличии reference. Полная проверка admission вне данного обзора. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
-    "src/bioetl/composition/factories/storage/merged_mixin.py": "Resolves merged targets and owns an executor worker holding advisory locks; finally signals release, shields acquired worker or consumes late completion after cancellation; forwards transaction metadata. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
+    "src/bioetl/composition/factories/storage/merged_mixin.py": "Resolves merged targets and owns an executor worker holding advisory locks; finally signals release, shields acquired worker or consumes late completion after cancellation; forwards transaction metadata. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence] [rematch after #13693: EX-010 isolate merged-lock ThreadPoolExecutor as operation-local stdlib concurrency exclusion, not an external resource; run_in_executor submits to that pool]",
     "src/bioetl/domain/ports/storage/merged_port.py": "Declares merged targets, pair-lock context and transaction metadata on writes; protocol only, acquisition delegated to implementation. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
     "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py": "Lists run attempts, verifies pins, writes immutable intents and seals; read_bytes closes internal handles and sorted consumes directory iterators; writes delegate to evidence store. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
     "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py": "Moved row publication and scans from evidence_store; checks finalized state, delegates writes and verifies finalization intents; read_bytes and glob remain synchronous owned evidence operations. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence]",
@@ -242,16 +242,6 @@
         "shutdown": "The iterator is consumed by sorted before iteration and is not retained."
       }
     ],
-    "asyncio.default-executor": [
-      {
-        "site": {
-          "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
-          "scope": "StorageBundleMergedMixin.merged_write_pair_lock",
-          "call": "loop.run_in_executor"
-        },
-        "shutdown": "The loop owns the default executor and shuts it down; the worker holds the advisory locks until release is signalled. On cancellation before acquisition the blocking worker can continue until it acquires and releases the locks; its result is consumed by a callback."
-      }
-    ],
     "storage.delta-operations.delta": [
       {
         "site": {
@@ -444,6 +434,20 @@
       "expression": "fcntl.flock(fd, fcntl.LOCK_UN)",
       "line": 61,
       "reason": "POSIX release of the advisory lock acquired by the same _file_lock context; this is cleanup, not another acquisition. The outer finally closes the descriptor even if unlock fails."
+    },
+    {
+      "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
+      "scope": "StorageBundleMergedMixin.merged_write_pair_lock",
+      "call": "ThreadPoolExecutor",
+      "expression": "ThreadPoolExecutor(max_workers=1, thread_name_prefix='merged-lock')",
+      "reason": "Operation-local stdlib ThreadPoolExecutor isolating the advisory-lock hold from the shared write/default executor; in-process concurrency primitive, not an external resource."
+    },
+    {
+      "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
+      "scope": "StorageBundleMergedMixin.merged_write_pair_lock",
+      "call": "loop.run_in_executor",
+      "expression": "loop.run_in_executor(executor, hold_lock)",
+      "reason": "Submission borrows the same-scope operation-local stdlib ThreadPoolExecutor; in-process concurrency, not a separate external acquisition."
     }
   ]
 }
