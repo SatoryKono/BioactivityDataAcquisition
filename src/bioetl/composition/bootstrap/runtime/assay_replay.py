@@ -61,6 +61,7 @@ from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.infrastructure.time import SystemClock
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
+    required_replay_tables,
     restore_field_groups,
     restore_merge_request,
 )
@@ -131,6 +132,7 @@ async def replay_assay(
             root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
         )
         request = restore_merge_request(config, envelope["request"], envelope["run_id"])
+        reader.validate_required_tables(required_replay_tables(request))
         assert request.metadata_timestamp is not None
         destination.mkdir(parents=True, exist_ok=False)
         settings = Settings.model_validate(

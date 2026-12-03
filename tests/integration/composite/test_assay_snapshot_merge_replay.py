@@ -1017,3 +1017,317 @@ async def _verify_production_http_chain(
                 path.write_bytes(original)
     finally:
         await server.stop()
+
+
+async def test_target_v33_replay_validates_real_join_and_physical_outputs(
+    tmp_path, monkeypatch
+):
+    """Replay checks consume the actual post-join inputs and persisted Silver.
+
+    All data and the acceptance receipt are synthetic; this is not a migration
+    admission, production rehearsal, or biological qualification.
+    """
+    from dataclasses import replace
+    from uuid import UUID
+
+    from deltalake import DeltaTable, write_deltalake
+
+    from bioetl.application.composite.helpers.replay_context import (
+        output_table_name,
+        required_replay_tables,
+    )
+    from bioetl.application.services.target_runtime.scope import (
+        bind_target_classification_dependency,
+        reset_target_classification_dependency,
+    )
+    from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
+    from bioetl.composition.bootstrap.runtime.composite_support_helpers import (
+        _load_field_group_registry,
+    )
+    from bioetl.composition.runtime_builders.config_access import load_pipeline_config
+    from bioetl.domain.composite.enriched_target_features import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        composite_classification_run_id,
+    )
+    from bioetl.domain.composite.result import DependencyResult, DependencyStatus
+    from bioetl.domain.entities.target_classification_boundary import (
+        TargetClassificationInput,
+    )
+    from bioetl.domain.mapping import protein_class_target_type as mapping
+    from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
+    from bioetl.domain.types import RunID, RunType
+    from bioetl.domain.value_objects.run_context import RunContext
+    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
+    from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+    from bioetl.infrastructure.storage.delta_reader import DeltaReader
+    from bioetl.infrastructure.storage.target_migration_composite_validation import (
+        validate_composite_target_v33_classifier_replay,
+        validate_composite_target_v33_silver_hashes,
+    )
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import (
+        _fixture as synthetic_v33_fixture,
+    )
+
+    config = replace(load_composite_config("target"), gold_contract_version="1.2.0")
+    profile_root, _, profile_document, _ = synthetic_v33_fixture(
+        tmp_path / "classifier"
+    )
+    profile_path = profile_root / "v33-profile.json"
+    profile_sha256 = write_fixture_json(profile_path, profile_document)
+    classifier_config = load_pipeline_config("chembl_target")
+    payload = classifier_config.model_dump(exclude_defaults=True)
+    payload["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": str(profile_path),
+        "snapshot_manifest_sha256": profile_sha256,
+    }
+    classifier_config = type(classifier_config).model_validate(payload)
+    token = bind_target_classification_dependency(
+        {"target_config": classifier_config.model_dump(mode="json")}
+    )
+    monkeypatch.setattr(
+        mapping,
+        "_mapping_data",
+        mapping.ProteinClassTargetTypeMappingData(
+            "captured-v1",
+            (mapping.ProteinClassTopLevelMappingEntry("enzyme", "enzyme", True),),
+        ),
+    )
+    timestamp = datetime(2026, 10, 3, tzinfo=UTC)
+    run_id = "22222222-2222-4222-8222-222222222222"
+    logger = NoOpLogger()
+    source = tmp_path / "source"
+    seed = {
+        "entity_id": "1" * 64,
+        "content_hash": "a" * 64,
+        "target_id": "CHEMBL1",
+        "pref_name": "known enzyme",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "taxonomy_id": "9606",
+        **dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, "stale"),
+    }
+    inputs = {
+        "silver/chembl/target": seed,
+        "silver/chembl/target_protein_classification": {
+            "target_id": "CHEMBL1",
+            "content_hash": "b" * 64,
+            "classification_status": "resolved",
+            "protein_class_id": "1",
+            "canonical_l1": "enzyme",
+            "l1_counts_for_target_type": True,
+            "l1_mapping_version": "captured-v1",
+        },
+        "silver/uniprot/idmapping": {
+            "target_id": "CHEMBL1",
+            "uniprot_accession": "P12345",
+            "mapping_status": "found",
+            "content_hash": "c" * 64,
+        },
+        "silver/uniprot/protein": {
+            "accession": "P12345",
+            "protein_ec_numbers": '["3.4.21.5"]',
+            "content_hash": "d" * 64,
+        },
+    }
+    for table, row in inputs.items():
+        write_deltalake(source / table, pa.Table.from_pylist([row]))
+    successful = {
+        "chembl_target_protein_classification",
+        "uniprot_idmapping",
+        "uniprot_protein",
+    }
+    dependencies = {
+        dep.pipeline: (
+            DependencyResult.success(dep.pipeline, 1, 1)
+            if dep.pipeline in successful
+            else DependencyResult(dep.pipeline, DependencyStatus.FAILED)
+        )
+        for dep in config.dependencies
+    }
+    merge_request = build_merge_execution_request(
+        seed_table=config.seed.silver_table,
+        seed_pipeline=config.seed.pipeline,
+        enrichers=config.enrichers,
+        enrichment_results={},
+        dependencies=config.dependencies,
+        dependency_results=dependencies,
+        run_id=run_id,
+        metadata_timestamp=timestamp,
+    )
+    required = required_replay_tables(merge_request)
+    assert required == set(inputs)
+    capture_root = tmp_path / "captured"
+    capture = CompositeInputCapture(capture_root, DeltaReader(source, logger))
+    for table in sorted(required):
+        await capture.read_table(table)
+    digest = capture.seal(required_tables=required)
+    reader = CompositeReplayInputReader(capture_root, envelope_sha256=digest)
+    reader.validate_required_tables(required)
+    settings = Settings.model_validate(
+        {"data_dir": tmp_path / "output", "report_root": tmp_path / "reports"}
+    )
+    storage = bootstrap_storage_adapter(
+        run_context=RunContext(
+            run_id=RunID(UUID(run_id)),
+            run_type=RunType.REBUILD,
+            started_at=timestamp,
+            pipeline_name=config.name,
+            provider="composite",
+            entity="target",
+        ),
+        logger=logger,
+        metrics=NoOpMetrics(),
+        tracing=NoOpTracing(),
+        settings=settings,
+    )
+    merger = build_composite_merge_service(
+        config=config,
+        storage=storage,
+        resolve_gold_schema=resolve_composite_gold_schema,
+        delta_reader=reader,
+        classification_settings=settings,
+        field_group_registry=_load_field_group_registry(config.name, logger),
+        cross_validator=None,
+        logger=logger,
+        system_columns_to_drop=CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP,
+        normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
+        clock=FixedClock(timestamp),
+    )
+    stage = merger._target_classification_stage
+    assert stage is not None
+    classifier = stage._session.classifier
+    captured_inputs = []
+    pre_classification = []
+    sealed_before_hash = []
+    apply = stage.apply
+    classify = classifier.classify_record
+    refresh = stage.refresh_content_hash
+
+    def capture_apply(frame, **kwargs):
+        pre_classification.append(frame.clone())
+        return apply(frame, **kwargs)
+
+    def capture_classify(business_data, *, input_row_id, run_id, run_started_at):
+        captured_inputs.append(
+            (
+                TargetClassificationInput(input_row_id, business_data),
+                run_id,
+                run_started_at,
+            )
+        )
+        return classify(
+            business_data,
+            input_row_id=input_row_id,
+            run_id=run_id,
+            run_started_at=run_started_at,
+        )
+
+    def capture_hash(frame):
+        sealed_before_hash.append(frame.clone())
+        return refresh(frame)
+
+    monkeypatch.setattr(stage, "apply", capture_apply)
+    monkeypatch.setattr(classifier, "classify_record", capture_classify)
+    monkeypatch.setattr(stage, "refresh_content_hash", capture_hash)
+    try:
+        result = await merger.execute_request(merge_request)
+        assert result.records_merged == 1
+        silver_path = storage.get_table_path(
+            output_table_name(config.merge.output_silver_path, "silver"), layer="silver"
+        )
+        gold_path = storage.get_table_path(
+            output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
+        )
+        silver = DeltaTable(str(silver_path)).to_pyarrow_table().to_pylist()
+        gold = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
+        assert len(silver) == len(gold) == len(captured_inputs) == 1
+        item, occurrence, started_at = captured_inputs[0]
+        assert occurrence == composite_classification_run_id(run_id)
+        assert started_at == timestamp.isoformat()
+        assert json.loads(item.business_data["target_ec_numbers"]) == ["3.4.21.5"]
+        assert any(
+            origin["feature_id"] == "ec"
+            and origin["source_pipeline"] == "uniprot_protein"
+            and origin["present"]
+            for origin in item.business_data["feature_origins"]
+        )
+        profile_config = classifier_config.target_classification
+        profile = load_profile(
+            Path(profile_config.snapshot_manifest),
+            profile_config.snapshot_manifest_sha256,
+        )
+        assert profile.classification_schema_version == "3.3.0"
+        validate_composite_target_v33_classifier_replay(
+            silver, [item], profile=profile, run_id=run_id, run_started_at=started_at
+        )
+        validate_composite_target_v33_silver_hashes(
+            pre_classification[0].to_dicts(), sealed_before_hash[0].to_dicts(), silver
+        )
+        assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
+        assert (
+            silver[0]["iuphar_family_name"]
+            == gold[0]["iuphar_family_name"]
+            == "synthetic family"
+        )
+        assert silver[0]["iuphar_type_name"] is None
+        assert silver[0]["iuphar_type_index"] is None
+        with pytest.raises(
+            ValueError, match="classifier replay differs: iuphar_family_id"
+        ):
+            validate_composite_target_v33_classifier_replay(
+                [{**silver[0], "iuphar_family_id": "forged"}],
+                [item],
+                profile=profile,
+                run_id=run_id,
+                run_started_at=started_at,
+            )
+        with pytest.raises(ValueError, match="source hash binding differs"):
+            validate_composite_target_v33_silver_hashes(
+                pre_classification[0].to_dicts(),
+                sealed_before_hash[0].to_dicts(),
+                [{**silver[0], "_target_classification_source_hash": "b" * 64}],
+            )
+        manifest = stage._session.evidence._run_root(occurrence) / "manifest.json"
+        assert json.loads(manifest.read_bytes())["status"] == "complete"
+    finally:
+        await storage.aclose()
+        reset_target_classification_dependency(token)
+
+
+@pytest.mark.parametrize("remove_table", [False, True], ids=["undeclared", "missing"])
+async def test_target_replay_rejects_request_with_unbound_successful_dependency(
+    tmp_path, monkeypatch, request, remove_table
+):
+    """An internally valid snapshot must still cover the restored merge request."""
+    from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
+    from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
+
+    with monkeypatch.context() as scoped:
+        await _replay_family(
+            tmp_path, "target", scoped, request, False, False, gold_version="1.2.0"
+        )
+    root = tmp_path / "relocated-replay"
+    inputs_path = root / "inputs" / "inputs.json"
+    inputs = json.loads(inputs_path.read_bytes())
+    table = "silver/chembl/target_protein_classification"
+    removed = next(entry for entry in inputs["inputs"] if entry["table"] == table)
+    if remove_table:
+        inputs["inputs"].remove(removed)
+    inputs["required_tables"].remove(table)
+    inputs_path.write_bytes(json.dumps(inputs).encode())
+    input_digest = digest_bytes(inputs_path.read_bytes())
+    parent_path = root / "parent.json"
+    parent = json.loads(parent_path.read_bytes())
+    parent["input_snapshot_fingerprint"] = input_digest
+    parent["objects"]["inputs/inputs.json"] = input_digest
+    if remove_table:
+        del parent["objects"]["inputs/" + removed["file"]]
+    parent_path.write_bytes(json.dumps(parent).encode())
+    destination = tmp_path / "incomplete-replay"
+    with pytest.raises(ValueError, match="composite_replay_required_tables_mismatch"):
+        await replay_assay(root, digest_bytes(parent_path.read_bytes()), destination)
+    assert not destination.exists()
