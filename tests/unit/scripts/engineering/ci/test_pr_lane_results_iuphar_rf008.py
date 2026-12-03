@@ -95,6 +95,7 @@ def test_extended_gold_paths_select_contract_checks(path: str) -> None:
         "tests/contract/test_gold_schema_snapshot_registry.py",
         "tests/contract/test_iuphar_extended_contracts.py",
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
     } <= set(report["selected"])
 
 
@@ -105,5 +106,9 @@ def test_registry_changes_select_versioned_contract_tuple_checks() -> None:
     )
     assert (
         "tests/integration/config/test_contract_registry_active_surface_coverage.py"
+        in report["selected"]
+    )
+    assert (
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
         in report["selected"]
     )
