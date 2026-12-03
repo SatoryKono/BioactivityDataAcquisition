@@ -92,7 +92,7 @@ OWNER_REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
         "curator_acceptance",
         EXECUTED,
         "test_ex002_closing_evidence.test_curator_acceptance_package_remains_fail_closed_under_p312"
-        " (п.312 self-qual: DRAFT reviewed-inputs/admission-policy;"
+        " (п.312 self-qual: DRAFT reviewed-inputs, APPROVED admission-policy;"
         " candidate acceptance=null, curator_reviewed=false;"
         " require_acceptance=True refuses production overlay)."
         " External curator signature not required by owner decision.",
