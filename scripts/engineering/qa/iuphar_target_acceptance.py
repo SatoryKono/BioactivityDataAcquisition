@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> int:
         args.pipeline_proof,
         args.pipeline_report,
         species_taxon_ids=profile.snapshot.species_taxon_ids,
+        extended_reference=profile.extended_reference,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -152,8 +154,59 @@ def build(raw):
     }
 
 
+def export_csv(data, destination):
+    """Export source candidates with provenance, without asserting review.
+
+    Writes a complete temp file first, then publishes exclusively via ``os.link``
+    so a failed or interrupted write never leaves a partial final path.
+    """
+    destination = Path(destination)
+    rows = data["labels"]
+    fields = ["source_path", "source_sha256", "source_commit", "status", *rows[0]]
+    tmp = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    try:
+        with tmp.open("x", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            for row in rows:
+                writer.writerow(
+                    {
+                        "source_path": data["source_path"],
+                        "source_sha256": data["source_sha256"],
+                        "source_commit": data["source_commit"],
+                        "status": data["status"],
+                        **row,
+                    }
+                )
+        os.link(tmp, destination)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def verified_package(path, raw):
+    """Require the supplied package to reconstruct from the pinned source."""
+    package = json.loads(path.read_text(encoding="utf-8"))
+    if json.dumps(package, sort_keys=True) != json.dumps(build(raw), sort_keys=True):
+        raise ValueError("candidate package differs from pinned source reconstruction")
+    return package
+
+
 if __name__ == "__main__":
-    data = build((ROOT / SOURCE).read_bytes())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-csv", type=Path)
+    parser.add_argument("--candidate-labels", type=Path)
+    args = parser.parse_args()
+    raw = (ROOT / SOURCE).read_bytes()
+    if args.candidate_labels is not None:
+        if args.export_csv is None:
+            parser.error("--candidate-labels requires --export-csv")
+        data = verified_package(args.candidate_labels, raw)
+    else:
+        data = build(raw)
+    if args.export_csv is not None:
+        export_csv(data, args.export_csv)
+        raise SystemExit(0)
     rows = data.pop("labels")
     header = json.dumps(data, ensure_ascii=False, indent=2)
     encoded_rows = ",\n".join(
