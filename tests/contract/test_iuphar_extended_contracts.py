@@ -621,6 +621,95 @@ def test_other_enzyme_records_against_pinned_sources(
     assert (classes == {ec_class}) is agrees
 
 
+@pytest.mark.parametrize(
+    ("target_id", "family_id", "type_name", "type_index"),
+    [
+        ("1797", "0320", "Receptor.Catalytic Receptor", "1-02"),
+        ("2435", "0104", "Enzyme.Transferase", "3-02"),
+    ],
+)
+def test_self_reviewed_target_type_remains_target_specific(
+    target_id: str, family_id: str, type_name: str, type_index: str
+) -> None:
+    """Source-backed self-review is not a species or production admission."""
+    sources = (
+        Path(__file__).resolve().parents[2]
+        / "configs/reference/iuphar/2026.3.1/sources/reviewed"
+    )
+    target = parse_supplemental_csv(
+        (sources / "_IUPHAR_target.csv").read_bytes(), "_IUPHAR_target.csv"
+    )
+    family = parse_supplemental_csv(
+        (sources / "_IUPHAR_family.csv").read_bytes(), "_IUPHAR_family.csv"
+    )
+    assert (
+        target.sha256
+        == "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440"
+    )
+    assert (
+        family.sha256
+        == "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3"
+    )
+    target_row = next(
+        row for row in target.records if row.fields["target_id"] == target_id
+    )
+    family_row = next(
+        row for row in family.records if row.fields["family_id"] == family_id
+    )
+    assert target_row.fields["family_id"] == family_id
+    assert target_row.fields["Type_name"] == type_name
+    assert target_row.fields["type_index"] == type_index
+    target_origin = Provenance(
+        "_IUPHAR_target.csv",
+        str(target_row.record_number),
+        target.sha256,
+        "self-review",
+    )
+    family_origin = Provenance(
+        "_IUPHAR_family.csv",
+        str(family_row.record_number),
+        family.sha256,
+        "self-review",
+    )
+    catalog = ReferenceCatalog(
+        (),
+        (Membership(target_id, family_id, None, "target", None, target_origin),),
+        (),
+        (
+            TypeAssertion(
+                target_id, type_name, type_index, None, "target", None, target_origin
+            ),
+        ),
+        (),
+        (),
+        Limits(100, 10),
+    )
+    reference = AcceptedReference(
+        "self-reviewed-v1",
+        catalog,
+        (FamilyDefinition(family_id, family_row.fields["family_name"], family_origin),),
+    )
+    projection = resolve_reference_annotations(
+        (target_id,), reference, taxon=None, entity="target"
+    )
+    assert (
+        projection.iuphar_family_id,
+        projection.iuphar_type_name,
+        projection.iuphar_type_index,
+    ) == (
+        family_id,
+        type_name,
+        type_index,
+    )
+    validate_reference_projection(projection, reference)
+    if target_id == "2435":
+        assert family_row.fields["Type_name"] == "Enzyme.Isomerase"
+        with pytest.raises(ValueError, match="accepted reference"):
+            validate_reference_projection(
+                replace(projection, iuphar_type_name="Enzyme.Isomerase"), reference
+            )
+
+
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
     # Synthetic relations exercise scope binding, not biological admission.
     provenance = Provenance("synthetic", "row", "hash", "test-decision")
