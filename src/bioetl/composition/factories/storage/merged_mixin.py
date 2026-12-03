@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
@@ -86,7 +87,8 @@ class StorageBundleMergedMixin:
                     loop.call_soon_threadsafe(signal_acquired)
                 release.wait()
 
-        worker = loop.run_in_executor(None, hold_lock)
+        executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="merged-lock")
+        worker = loop.run_in_executor(executor, hold_lock)
         try:
             done, _ = await asyncio.wait(
                 (acquired, worker), return_when=asyncio.FIRST_COMPLETED
@@ -97,6 +99,7 @@ class StorageBundleMergedMixin:
             yield
         finally:
             release.set()
+            executor.shutdown(wait=False)
             if acquired.done():
                 await asyncio.shield(worker)
             else:

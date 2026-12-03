@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 
 from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
 
@@ -108,6 +109,24 @@ async def test_pair_lock_contention_cancellation_and_exception(tmp_path: Path) -
             raise ValueError("failure")
     await asyncio.wait_for(contender(), timeout=2)
     assert entered.is_set()
+
+
+@pytest.mark.unit
+def test_pair_lock_does_not_starve_default_executor(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        mixin = _make_mixin()
+        mixin.silver.get_table_path.side_effect = lambda name: tmp_path / "silver" / name
+        mixin.gold.get_table_path.side_effect = lambda name: tmp_path / "gold" / name
+        async with mixin.merged_write_pair_lock("one", "two"):
+            await asyncio.wait_for(asyncio.to_thread(lambda: None), timeout=1)
+
+    loop = asyncio.new_event_loop()
+    loop.set_default_executor(ThreadPoolExecutor(max_workers=1))
+    try:
+        loop.run_until_complete(scenario())
+        loop.run_until_complete(loop.shutdown_default_executor())
+    finally:
+        loop.close()
 
 
 @pytest.mark.unit
