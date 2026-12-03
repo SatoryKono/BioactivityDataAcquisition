@@ -137,3 +137,40 @@ def test_acceptance_routes_do_not_admit_unknown_siblings(known: str) -> None:
 
     with pytest.raises(ValueError, match="unmapped paths.*unreviewed_acceptance"):
         build_shadow_compare([known, unknown], repo_root=root)
+
+
+@pytest.mark.parametrize(
+    ("path", "owners"),
+    [
+        (
+            "configs/quality/external_resource_inventory_ex002_scoped_review.json",
+            {
+                "tests/architecture/test_external_resource_inventory_catalog.py",
+                "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
+            },
+        ),
+        (
+            "reports/coverage/ex002-scoped-module-coverage.xml",
+            {
+                "tests/architecture/test_module_coverage_inventory_freshness.py",
+                "tests/unit/scripts/qa/test_report_module_coverage_inventory.py",
+            },
+        ),
+    ],
+)
+def test_ex002_inventory_evidence_selects_governing_tests(
+    path: str, owners: set[str]
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+
+    assert set(report["selected"]) == owners
+    assert report["covers_full_suite"] is False
+
+
+def test_ex002_inventory_routes_do_not_admit_unknown_evidence() -> None:
+    root = Path(__file__).resolve().parents[5]
+    with pytest.raises(ValueError, match="unmapped paths.*unreviewed-evidence"):
+        build_shadow_compare(
+            ["reports/coverage/unreviewed-evidence.xml"], repo_root=root
+        )

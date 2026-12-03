@@ -1711,6 +1711,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_ex002_scoped_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_pr13714_ex002_rematch_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
@@ -2062,6 +2066,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13690-c78413e6-missing-modules.xml",
             "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
+            "reports/coverage/ex002-scoped-module-coverage.xml",
             "reports/quality/ex007-candidate-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
