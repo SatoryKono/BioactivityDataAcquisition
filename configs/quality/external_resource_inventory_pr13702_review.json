@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f11bae083e81cfeb32a66c175f3cc4dab7cf9078",
+  "source_ref": "b00a53aea53109ea7028dc3df15937f6c2f3ca98",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Protects displaced rollback evidence from existing destination paths; existing local resource acquisition remains unchanged. [rematch after #13694: EX-015 keep rollback evidence on collision] [rematch after #13642: EX-015 keep rollback evidence]"
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
