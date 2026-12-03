@@ -3,13 +3,23 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import re
 from pathlib import Path
 from typing import Any
 
-from bioetl.composition.bootstrap.cli.metrics import bind_target_deployment
+from pydantic_settings import SettingsConfigDict
+
+from bioetl.composition.bootstrap.cli.metrics import (
+    bind_target_deployment,
+    bind_target_rehearsal,
+)
+from bioetl.composition.bootstrap.runtime.assay_replay import (
+    build_target_rehearsal_from_replay,
+)
 from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.storage.target_candidates import (
     TargetCandidateBuildRequest,
     build_target_candidates,
@@ -40,12 +50,20 @@ from scripts.ops.target_classification_contour import (
 _RESTORATION_ACTIONS = frozenset({"freeze-inputs", "prepare"})
 
 
+class _RehearsalSettings(Settings):
+    """Do not load the active dotenv into the isolated copy's settings."""
+
+    model_config = SettingsConfigDict(env_file=None)
+
+
 def _load_plan(
     parser: argparse.ArgumentParser, plan: Path, *, action: str
 ) -> tuple[Path, TargetMigrationPaths, dict[str, Any], str, str]:
     active_root = resolve_configs_root().resolve().parent
     document = json.loads(confined_io_path(plan, root=active_root).read_bytes())
-    source_profile, destination_profile = _plan_profiles(parser, document)
+    source_profile, destination_profile = _plan_profiles(
+        parser, document, isolated_rehearsal=action == "rehearsal-build-composite"
+    )
     if action == "promote" and document.get("cutover_authority") != "RF-013":
         parser.error(
             "canonical table promotion is reserved for RF-013; "
@@ -180,6 +198,9 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     active_root, paths, document, source_profile, destination_profile = _load_plan(
         parser, args.plan, action=args.action
     )
+    if args.action == "rehearsal-build-composite":
+        _build_composite_rehearsal(parser, args, active_root, paths)
+        return
     fields = tuple(document["legacy_include_fields"])
     restoration = _restoration_manifest(parser, args, active_root)
     offline_candidate = None
@@ -206,6 +227,64 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     )
 
 
+def _build_composite_rehearsal(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    active_root: Path,
+    paths: TargetMigrationPaths,
+) -> None:
+    if (
+        not all(
+            (
+                args.rehearsal_root,
+                args.rehearsal_configs,
+                args.rehearsal_data,
+                args.replay_bundle,
+                args.replay_sha256,
+                args.output,
+            )
+        )
+        or args.max_replay_rows is None
+        or args.max_replay_rows < 1
+    ):
+        parser.error(
+            "rehearsal-build-composite requires all rehearsal and replay options"
+        )
+    if re.fullmatch(r"[a-f0-9]{64}", args.replay_sha256) is None:
+        parser.error("--replay-sha256 must be a lowercase SHA-256")
+
+    def local(path: Path) -> Path:
+        candidate = path.expanduser()
+        candidate = candidate if candidate.is_absolute() else active_root / candidate
+        confined_io_path(candidate, root=active_root)
+        # Preserve the lexical path so the rehearsal binding can reject links.
+        return candidate.absolute()
+
+    occurrence = local(args.rehearsal_root)
+    configs = local(args.rehearsal_configs)
+    data = local(args.rehearsal_data)
+    bundle = local(args.replay_bundle)
+    output = local(args.output)
+    settings = _RehearsalSettings(test_mode=True, data_dir=data)
+    binding = bind_target_rehearsal(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=configs,
+        settings=settings,
+    )
+    result = asyncio.run(
+        build_target_rehearsal_from_replay(
+            bundle,
+            args.replay_sha256,
+            output,
+            paths=paths,
+            deployment=binding,
+            max_rows=args.max_replay_rows,
+        )
+    )
+    print(json.dumps(result, sort_keys=True))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -213,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         choices=(
             "freeze-inputs",
             "build-candidates",
+            "rehearsal-build-composite",
             "prepare",
             "promote",
             "rollback",
@@ -224,6 +304,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id")
     parser.add_argument("--run-started-at")
+    parser.add_argument("--rehearsal-root", type=Path)
+    parser.add_argument("--rehearsal-configs", type=Path)
+    parser.add_argument("--rehearsal-data", type=Path)
+    parser.add_argument("--replay-bundle", type=Path)
+    parser.add_argument("--replay-sha256")
+    parser.add_argument("--max-replay-rows", type=int)
     parser.add_argument(
         "--offline-candidate",
         type=Path,
@@ -266,6 +352,38 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit 1 unless promotion_decision is READY or LIVE_ACCEPTED",
     )
     args = parser.parse_args(argv)
+    rehearsal_options = (
+        args.rehearsal_root,
+        args.rehearsal_configs,
+        args.rehearsal_data,
+        args.replay_bundle,
+        args.replay_sha256,
+        args.max_replay_rows,
+    )
+    if args.action != "rehearsal-build-composite" and any(
+        value is not None for value in rehearsal_options
+    ):
+        parser.error(
+            "rehearsal and replay options apply only to rehearsal-build-composite"
+        )
+    if args.action == "rehearsal-build-composite":
+        allowed = {
+            "action",
+            "plan",
+            "output",
+            "rehearsal_root",
+            "rehearsal_configs",
+            "rehearsal_data",
+            "replay_bundle",
+            "replay_sha256",
+            "max_replay_rows",
+        }
+        if any(
+            value is not None and value is not False
+            for name, value in vars(args).items()
+            if name not in allowed
+        ):
+            parser.error("unrelated options do not apply to rehearsal-build-composite")
     if args.offline_candidate is not None or args.offline_candidate_sha256 is not None:
         if args.action != "prepare":
             parser.error(
@@ -342,7 +460,10 @@ def _contour_report(parser: argparse.ArgumentParser, args: argparse.Namespace) -
 
 
 def _plan_profiles(
-    parser: argparse.ArgumentParser, document: dict[str, object]
+    parser: argparse.ArgumentParser,
+    document: dict[str, object],
+    *,
+    isolated_rehearsal: bool = False,
 ) -> tuple[str, str]:
     """Require an explicit executable transition; do not infer 3.2.0."""
     source = document.get("source_profile")
@@ -350,9 +471,13 @@ def _plan_profiles(
     if not isinstance(source, str) or not isinstance(destination, str):
         parser.error("plan requires explicit source_profile and destination_profile")
     try:
-        resolve_target_migration_transition(source, destination)
+        transition = resolve_target_migration_transition(
+            source, destination, isolated_rehearsal=isolated_rehearsal
+        )
     except ValueError as error:
         parser.error(str(error))
+    if isolated_rehearsal and transition.destination_profile != "V33":
+        parser.error("composite rehearsal requires a V33 destination")
     return source, destination
 
 
