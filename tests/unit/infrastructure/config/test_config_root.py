@@ -79,6 +79,19 @@ def test_resolve_configs_root_honors_explicit_path() -> None:
     assert resolve_configs_root(explicit_root) == explicit_root
 
 
+def test_resolve_configs_root_honors_bioetl_configs_root_env(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bioetl.infrastructure.config.config_root import BIOETL_CONFIGS_ROOT_ENV
+
+    overlay = tmp_path / "overlay-configs"
+    overlay.mkdir()
+    monkeypatch.setenv(BIOETL_CONFIGS_ROOT_ENV, str(overlay))
+
+    assert resolve_configs_root() == overlay.resolve()
+
+
 def test_resolve_configs_root_resolves_relative_path_from_repo_root() -> None:
     repo_root = get_default_repo_root()
 

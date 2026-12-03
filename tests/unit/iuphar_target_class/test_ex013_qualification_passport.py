@@ -213,7 +213,8 @@ FULL_MATRIX_PASSPORT: Final[tuple[Disposition, ...]] = (
         "T39",
         EXECUTED,
         "tests.contract.test_iuphar_extended_contracts.test_partial_annotation_requires_a_matched_target"
-        " + test_reference_projection_accepts_reference_and_rejects_invented_pair",
+        " + tests.contract.test_iuphar_extended_contracts."
+        "test_reference_projection_accepts_reference_and_rejects_invented_pair",
     ),
     (
         "T40",
@@ -410,7 +411,8 @@ FULL_MATRIX_PASSPORT: Final[tuple[Disposition, ...]] = (
         "T78",
         EXECUTED,
         "tests.contract.test_iuphar_extended_contracts.test_partial_annotation_requires_a_matched_target"
-        " + test_reference_projection_accepts_reference_and_rejects_invented_pair",
+        " + tests.contract.test_iuphar_extended_contracts."
+        "test_reference_projection_accepts_reference_and_rejects_invented_pair",
     ),
     (
         "T79",
@@ -458,12 +460,39 @@ REMAINDER_GAP_IDS: Final[frozenset[str]] = frozenset(
 )
 
 
+def _passport_callable_refs(evidence: str) -> tuple[str, ...]:
+    """Split compound passport evidence into individually resolvable refs."""
+    parts = [part.strip() for part in evidence.split(" + ")]
+    return tuple(part for part in parts if part)
+
+
+def _resolve_passport_callable(reference: str) -> object:
+    module_name, _, attribute = reference.rpartition(".")
+    assert module_name and attribute, reference
+    if module_name.startswith("tests."):
+        module = __import__(module_name, fromlist=[attribute])
+    else:
+        package = "tests.unit.iuphar_target_class"
+        module = __import__(f"{package}.{module_name}", fromlist=[attribute])
+    target = getattr(module, attribute)
+    assert callable(target), reference
+    return target
+
+
 def test_ex013_full_matrix_passport_covers_t01_t80_all_executed() -> None:
     ids = {item[0] for item in FULL_MATRIX_PASSPORT}
     assert ids == MATRIX_IDS
     assert len(FULL_MATRIX_PASSPORT) == 80
     assert all(item[1] == EXECUTED for item in FULL_MATRIX_PASSPORT)
     assert all(item[2].strip() for item in FULL_MATRIX_PASSPORT)
+    for criterion, disposition, evidence in FULL_MATRIX_PASSPORT:
+        assert disposition == EXECUTED
+        refs = _passport_callable_refs(evidence)
+        assert refs, criterion
+        if criterion in {"T39", "T78"}:
+            assert len(refs) == 2, criterion
+        for reference in refs:
+            _resolve_passport_callable(reference)
 
 
 def test_ex013_passport_does_not_claim_biological_pass_receipt() -> None:

@@ -8,16 +8,20 @@ directory.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 __all__ = [
+    "BIOETL_CONFIGS_ROOT_ENV",
     "ConfigRootResolver",
     "get_default_repo_root",
     "resolve_config_subdir",
     "resolve_configs_root",
     "resolve_repo_relative_path",
 ]
+
+BIOETL_CONFIGS_ROOT_ENV = "BIOETL_CONFIGS_ROOT"
 
 
 def get_default_repo_root() -> Path:
@@ -62,6 +66,9 @@ class ConfigRootResolver:
             ):
                 return explicit_root
             return (self.repo_root / explicit_root).resolve()
+        env_root = os.environ.get(BIOETL_CONFIGS_ROOT_ENV, "").strip()
+        if env_root:
+            return Path(env_root).expanduser().resolve()
         if self.prefer_cwd_configs and self.repo_root == get_default_repo_root():
             cwd_configs = (Path.cwd() / "configs").resolve()
             if cwd_configs.is_dir():

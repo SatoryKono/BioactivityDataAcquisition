@@ -1,4 +1,4 @@
-"""Produce EX-013 self-qualification acceptance and sealed profile.
+"""Produce EX-013 engineering self-qualification evidence (not a final profile).
 
 Self-review (owner п.312): expected labels are fixed from source-backed GtoPdb
 seed cases before the classifier run. biological_accuracy_accepted stays false.
@@ -6,7 +6,11 @@ Live cutover / enrich activation remain EX-014/EX-015.
 
 Pipeline integration uses a real isolated ``chembl_target`` shadow occurrence
 over cached-bronze seed rows (ChEMBL live extract is not required). A
-hand-written pipeline report is not accepted for seal.
+hand-written pipeline report is not accepted.
+
+The bounded four-seed receipt is engineering evidence only. Immutable final
+``profile.json`` seal waits for executed T01–T80 qualification and method
+admission under issue #13526.
 """
 
 from __future__ import annotations
@@ -19,8 +23,10 @@ import shutil
 import subprocess
 import sys
 import uuid
-import zstandard as zstd
 from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+import zstandard as zstd
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
@@ -32,6 +38,8 @@ from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
     CohortExportRequest,
     export_canonical_cohort,
 )
+from bioetl.infrastructure.adapters.iuphar.snapshot_payload import build_snapshot_bundle
+from bioetl.infrastructure.config.config_root import BIOETL_CONFIGS_ROOT_ENV
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
@@ -55,12 +63,16 @@ SELF_REVIEW_TXT = "self-review.txt"
 COHORT_CSV = "export/cohort.csv"
 SINGLE_PROTEIN = "SINGLE PROTEIN"
 HOMO_SAPIENS = "Homo sapiens"
+MATCHING_POLICY = "hgnc-uniprot-reviewed-target-class-v1"
 BASE_PROFILE = REPO / "configs/reference/iuphar/2026.3.1" / PROFILE_JSON
 EXTENDED = REPO / "configs/reference/iuphar/extended-v1"
 PUBLISHABLE = EXTENDED / "publishable"
-ENTITY_YAML = REPO / "configs/entities/chembl/target.yaml"
+ENGINEERING = EXTENDED / "engineering-evidence"
 LOCAL_ROOT = (REPO / "reports/local").resolve()
 WORK_MARKER = ".ex013-self-qual-work"
+APOA1_CHEMBL_ID = "CHEMBL5984"
+APOA1_UNIPROT = "P02647"
+APOA1_TAXON = "9606"
 APPROVAL = (
     "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526"
     "#issuecomment-7345175295"
@@ -212,18 +224,121 @@ def _prepare_work(work: Path) -> Path:
     return resolved
 
 
+def _correct_apoa1_reviewed_inputs(document: dict[str, object]) -> int:
+    """Stop locking UniProt P02647 / CHEMBL5984 as reviewed Ion Channel."""
+    classes = document.get("local_classes")
+    if not isinstance(classes, list):
+        raise RuntimeError("reviewed-inputs local_classes missing")
+    changed = 0
+    for row in classes:
+        if not isinstance(row, dict):
+            continue
+        if (
+            row.get("target_chembl_id") != APOA1_CHEMBL_ID
+            or row.get("primary_uniprot") != APOA1_UNIPROT
+            or row.get("taxon") != APOA1_TAXON
+        ):
+            continue
+        row["effective_class"] = "Other Protein Target"
+        row["review_reference"] = (
+            "gold-class-decision-corrections.json#CHEMBL5984/P02647;"
+            "prior=gold-class-decisions.csv@sha256:"
+            "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
+            "#CHEMBL5984/cluster;"
+            "reason=UniProt P02647 is Apolipoprotein A-I, not Ion Channel"
+        )
+        changed += 1
+    return changed
+
+
+def _write_gold_class_corrections(destination: Path) -> None:
+    payload = {
+        "artifact": "bioetl_iuphar_gold_class_decision_corrections",
+        "schema_version": 1,
+        "note": (
+            "gold-class-decisions.csv is referenced by SHA but not tracked "
+            "in-tree; EX-013 corrections live here."
+        ),
+        "corrections": [
+            {
+                "target_chembl_id": APOA1_CHEMBL_ID,
+                "taxon": APOA1_TAXON,
+                "primary_uniprot": APOA1_UNIPROT,
+                "prior_effective_class": "Ion Channel",
+                "effective_class": "Other Protein Target",
+                "prior_reference": (
+                    "gold-class-decisions.csv@sha256:"
+                    "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
+                    "#CHEMBL5984/cluster"
+                ),
+                "rationale": (
+                    "UniProt P02647 describes Apolipoprotein A-I "
+                    "(apolipoprotein A1/A4/E family), not an ion channel."
+                ),
+                "applied_in": (
+                    "configs/reference/iuphar/extended-v1/publishable/"
+                    "reviewed-inputs.json"
+                ),
+            }
+        ],
+    }
+    _atomic_write(
+        destination / "gold-class-decision-corrections.json",
+        (json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode(),
+    )
+
+
 def _copy_publishable() -> str:
-    """Republish the admitted 2026.3.1 closure under extended-v1/publishable/."""
-    if PUBLISHABLE.exists():
-        shutil.rmtree(PUBLISHABLE)
+    """Republish 2026.3.1 under publishable with EX-013 reviewed-input corrections."""
     base = BASE_PROFILE.parent
+    scratch = LOCAL_ROOT / "ex013-publishable-rebuild"
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    scratch.mkdir(parents=True)
+    reviewed = json.loads((base / "reviewed-inputs.json").read_text(encoding="utf-8"))
+    if _correct_apoa1_reviewed_inputs(reviewed) != 1:
+        raise RuntimeError("expected exactly one CHEMBL5984/P02647 reviewed correction")
+    reviewed_bytes = canonical_json_bytes(reviewed)
+    reviewed_path = scratch / "reviewed-inputs.json"
+    reviewed_path.write_bytes(reviewed_bytes)
+    bundle_dir = scratch / "bundle"
+    acquisition = base / "sources/acquisition/acquisition.json"
+    coverage = base / "sources/coverage/coverage.json"
+    build_snapshot_bundle(
+        acquisition=acquisition,
+        acquisition_sha256=sha256_file(acquisition),
+        coverage=coverage,
+        coverage_sha256=sha256_file(coverage),
+        output_dir=bundle_dir,
+        matching_policy_version=MATCHING_POLICY,
+        reviewed_inputs=reviewed_path,
+        reviewed_inputs_sha256=sha256(reviewed_bytes),
+        supplemental_csv_dir=base / "sources/reviewed",
+    )
+    _write_gold_class_corrections(bundle_dir)
+    replacement = PUBLISHABLE.with_name("publishable.next")
+    if replacement.exists():
+        shutil.rmtree(replacement)
     shutil.copytree(
-        base,
-        PUBLISHABLE,
+        bundle_dir,
+        replacement,
         ignore=shutil.ignore_patterns(PROFILE_JSON, ACCEPTANCE_JSON),
     )
-    snapshot = PUBLISHABLE / "snapshot.json"
-    return sha256(snapshot.read_bytes())
+    previous = None
+    if PUBLISHABLE.exists():
+        previous = PUBLISHABLE.with_name("publishable.prev")
+        if previous.exists():
+            shutil.rmtree(previous)
+        PUBLISHABLE.rename(previous)
+    try:
+        replacement.rename(PUBLISHABLE)
+    except Exception:
+        if previous is not None and previous.exists() and not PUBLISHABLE.exists():
+            previous.rename(PUBLISHABLE)
+        raise
+    if previous is not None and previous.exists():
+        shutil.rmtree(previous)
+    return sha256_file(PUBLISHABLE / "snapshot.json")
 
 
 def _write_seed_bronze(work: Path) -> Path:
@@ -257,6 +372,43 @@ def _shadow_yaml_block(profile_sha: str) -> str:
     snapshot_manifest_sha256: "{profile_sha}\""""
 
 
+def _build_shadow_configs_root(work: Path, *, profile_sha: str) -> Path:
+    """Private configs overlay so shadow never mutates checkout-wide ENTITY_YAML."""
+    shadow_root = work / "shadow-root"
+    overlay = shadow_root / "configs"
+    if overlay.exists():
+        shutil.rmtree(overlay)
+    overlay.mkdir(parents=True)
+    repo_configs = REPO / "configs"
+    for child in repo_configs.iterdir():
+        dest = overlay / child.name
+        if child.name != "entities":
+            dest.symlink_to(child.resolve())
+            continue
+        dest.mkdir()
+        for provider in child.iterdir():
+            provider_dest = dest / provider.name
+            if provider.name != "chembl" or not provider.is_dir():
+                provider_dest.symlink_to(provider.resolve())
+                continue
+            provider_dest.mkdir()
+            for entity in provider.iterdir():
+                entity_dest = provider_dest / entity.name
+                if entity.name != "target.yaml":
+                    entity_dest.symlink_to(entity.resolve())
+                    continue
+                original = entity.read_text(encoding="utf-8")
+                if _ENRICH_BLOCK not in original:
+                    raise RuntimeError(
+                        "chembl target.yaml enrich block not found for shadow patch"
+                    )
+                entity_dest.write_text(
+                    original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile_sha), 1),
+                    encoding="utf-8",
+                )
+    return overlay
+
+
 def _run_chembl_target_shadow(
     work: Path, *, bronze_root: Path, profile_sha: str
 ) -> tuple[Path, Path, Path, str]:
@@ -265,43 +417,35 @@ def _run_chembl_target_shadow(
     report_root = work / "pipeline-reports"
     data_dir.mkdir(parents=True)
     report_root.mkdir(parents=True)
-    original = ENTITY_YAML.read_text(encoding="utf-8")
-    if _ENRICH_BLOCK not in original:
-        raise RuntimeError("chembl target.yaml enrich block not found for shadow patch")
-    ENTITY_YAML.write_text(
-        original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile_sha), 1),
-        encoding="utf-8",
-    )
+    overlay = _build_shadow_configs_root(work, profile_sha=profile_sha)
     env = os.environ.copy()
     env["BIOETL_DATA_DIR"] = str(data_dir)
     env["BIOETL_REPORT_ROOT"] = str(report_root)
-    try:
-        completed = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "bioetl",
-                "run",
-                "--pipeline",
-                "chembl_target",
-                "--use-cached-bronze",
-                "--cached-bronze-path",
-                str(bronze_root),
-                "--limit",
-                str(len(BRONZE_SEEDS)),
-                "--required-persistence-profile",
-                "degraded_observable",
-                "--no-health-server",
-                "--no-control-plane-archive",
-            ],
-            cwd=REPO,
-            env=env,
-            check=False,
-            capture_output=True,
-            text=True,
-        )
-    finally:
-        ENTITY_YAML.write_text(original, encoding="utf-8")
+    env[BIOETL_CONFIGS_ROOT_ENV] = str(overlay)
+    completed = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "bioetl",
+            "run",
+            "--pipeline",
+            "chembl_target",
+            "--use-cached-bronze",
+            "--cached-bronze-path",
+            str(bronze_root),
+            "--limit",
+            str(len(BRONZE_SEEDS)),
+            "--required-persistence-profile",
+            "degraded_observable",
+            "--no-health-server",
+            "--no-control-plane-archive",
+        ],
+        cwd=REPO,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
     (work / "shadow-run.stdout.log").write_text(completed.stdout, encoding="utf-8")
     (work / "shadow-run.stderr.log").write_text(completed.stderr, encoding="utf-8")
     if completed.returncode != 0:
@@ -533,30 +677,136 @@ def _write_labels(
     return path, sha256_file(path)
 
 
-def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
-    acceptance_sha = sha256_file(acceptance_path)
-    target_acceptance = EXTENDED / ACCEPTANCE_JSON
-    _atomic_write(target_acceptance, acceptance_path.read_bytes())
-    profile = {
-        "artifact": "bioetl_iuphar_profile",
-        "schema_version": 2,
-        "snapshot": {
-            "path": "publishable/snapshot.json",
-            "sha256": snapshot_sha256,
-        },
-        "acceptance": {
-            "path": ACCEPTANCE_JSON,
-            "sha256": acceptance_sha,
-        },
-        "normalization_version": "bioetl-iuphar-input-v1",
-        "rules_version": "local-rules-2026.11.23",
-        "classification_schema_version": "3.1.0",
-        "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+def _file_uri(path: Path) -> str:
+    return path.resolve().as_uri()
+
+
+def _path_from_file_uri(uri: str) -> Path:
+    parsed = urlparse(uri)
+    if parsed.scheme != "file":
+        raise ValueError(f"unsupported artifact URI scheme: {uri}")
+    return Path(unquote(parsed.path))
+
+
+def _safe_proof_name(kind: object, index: int, digest: str, suffix: str) -> str:
+    raw = str(kind or f"artifact-{index}")
+    safe_kind = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in raw)
+    return f"{index:04d}-{safe_kind}-{digest[:16]}{suffix}"
+
+
+def _persist_receipt_artifacts(
+    acceptance: dict[str, object],
+    *,
+    staging_proofs_dir: Path,
+    final_proofs_dir: Path,
+) -> dict[str, object]:
+    """Copy wipeable work artifacts into durable proofs and rewrite receipt URIs."""
+    staging_proofs_dir.mkdir(parents=True, exist_ok=True)
+    rewritten: list[dict[str, object]] = []
+    references = acceptance.get("artifact_references")
+    if not isinstance(references, list):
+        raise RuntimeError("acceptance missing artifact_references")
+    for index, item in enumerate(references):
+        if not isinstance(item, dict):
+            raise RuntimeError("artifact_references entry must be an object")
+        uri = item.get("immutable_uri")
+        digest = item.get("sha256")
+        kind = item.get("kind")
+        if not isinstance(uri, str) or not isinstance(digest, str):
+            raise RuntimeError("artifact_references require immutable_uri and sha256")
+        source = _path_from_file_uri(uri)
+        if not source.is_file():
+            raise RuntimeError(f"missing receipt dependency: {source}")
+        actual = sha256_file(source)
+        if actual != digest:
+            raise RuntimeError(
+                f"receipt dependency digest mismatch for {source}: {actual} != {digest}"
+            )
+        name = _safe_proof_name(kind, index, digest, source.suffix)
+        staging_destination = staging_proofs_dir / name
+        final_destination = final_proofs_dir / name
+        shutil.copy2(source, staging_destination)
+        if sha256_file(staging_destination) != digest:
+            raise RuntimeError(f"failed to persist receipt dependency: {source}")
+        rewritten.append(
+            {
+                "immutable_uri": _file_uri(final_destination),
+                "kind": kind,
+                "sha256": digest,
+            }
+        )
+    updated = dict(acceptance)
+    updated["artifact_references"] = rewritten
+    updated["final_profile_sealed"] = False
+    updated["engineering_evidence_only"] = True
+    updated["scope_note"] = (
+        "Bounded four-seed EX-013 self-qualification; not T01–T80 final profile seal"
+    )
+    return updated
+
+
+def _publish_engineering_evidence(
+    *,
+    snapshot_sha256: str,
+    acceptance_path: Path,
+    pipeline_run_id: str,
+) -> str:
+    """Atomically publish engineering evidence without sealing a final profile."""
+    acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
+    staging = ENGINEERING.with_name("engineering-evidence.next")
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    durable = _persist_receipt_artifacts(
+        acceptance,
+        staging_proofs_dir=staging / "proofs",
+        final_proofs_dir=ENGINEERING / "proofs",
+    )
+    acceptance_bytes = canonical_json_bytes(durable)
+    _atomic_write(staging / ACCEPTANCE_JSON, acceptance_bytes)
+    meta = {
+        "artifact": "bioetl_iuphar_ex013_engineering_evidence",
+        "schema_version": 1,
+        "final_profile_sealed": False,
+        "biological_accuracy_accepted": False,
+        "snapshot_sha256": snapshot_sha256,
+        "acceptance_sha256": sha256(acceptance_bytes),
+        "pipeline_run_id": pipeline_run_id,
+        "approval_reference": APPROVAL,
+        "passport_reference": PASSPORT,
+        "limitations": [
+            "Four seed rows only; T01–T80 qualification not executed for final seal",
+            "Method admission / min_support strata not claimed",
+            "Live enrich activation deferred to EX-014/EX-015",
+        ],
     }
-    payload = canonical_json_bytes(profile)
-    profile_path = EXTENDED / PROFILE_JSON
-    _atomic_write(profile_path, payload)
-    return sha256(payload)
+    _atomic_write(staging / "meta.json", canonical_json_bytes(meta))
+    readme = (
+        "# EX-013 engineering evidence\n\n"
+        "This directory holds the bounded four-seed self-qualification receipt.\n"
+        "It is **not** an immutable final `profile.json`.\n"
+        "Final profile seal requires executed T01–T80 and method admission (#13526).\n"
+    )
+    _atomic_write(staging / "README.md", readme.encode("utf-8"))
+
+    previous = None
+    if ENGINEERING.exists():
+        previous = ENGINEERING.with_name("engineering-evidence.prev")
+        if previous.exists():
+            shutil.rmtree(previous)
+        ENGINEERING.rename(previous)
+    try:
+        staging.rename(ENGINEERING)
+    except Exception:
+        if previous is not None and previous.exists() and not ENGINEERING.exists():
+            previous.rename(ENGINEERING)
+        raise
+    if previous is not None and previous.exists():
+        shutil.rmtree(previous)
+    # Ensure premature final seals from earlier tips do not remain claimed.
+    for premature in (EXTENDED / PROFILE_JSON, EXTENDED / ACCEPTANCE_JSON):
+        premature.unlink(missing_ok=True)
+    return sha256(acceptance_bytes)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -578,7 +828,7 @@ def main(argv: list[str] | None = None) -> int:
         "normalization_version": "bioetl-iuphar-input-v1",
         "rules_version": "local-rules-2026.11.23",
         "classification_schema_version": "3.1.0",
-        "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+        "matching_policy_version": MATCHING_POLICY,
     }
     shadow_path = PUBLISHABLE / PROFILE_JSON
     _atomic_write(shadow_path, canonical_json_bytes(shadow_profile))
@@ -626,19 +876,24 @@ def main(argv: list[str] | None = None) -> int:
     receipt = run_integration_acceptance(request, snapshot=snapshot, output_dir=output)
     if receipt.get("status") != "PASS":
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
+        shadow_path.unlink(missing_ok=True)
         return 2
-    profile_sha = _seal(snapshot_sha256, output / ACCEPTANCE_JSON)
+    acceptance_sha = _publish_engineering_evidence(
+        snapshot_sha256=snapshot_sha256,
+        acceptance_path=output / ACCEPTANCE_JSON,
+        pipeline_run_id=pipeline_run_id,
+    )
     shadow_path.unlink(missing_ok=True)
-    sealed = load_profile(EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True)
     print(
         "PASS",
-        f"acceptance={sha256_file(EXTENDED / ACCEPTANCE_JSON)}",
-        f"profile={profile_sha}",
+        f"engineering_acceptance={acceptance_sha}",
         f"snapshot={snapshot_sha256}",
         f"pipeline_run_id={pipeline_run_id}",
         f"biological_accuracy_accepted={False}",
+        "final_profile_sealed=False",
         "scientific_status=bounded_reference_cases_only",
-        f"loaded={sealed.snapshot.snapshot.snapshot_id}",
+        f"loaded={snapshot.snapshot_id}",
+        f"evidence_dir={ENGINEERING}",
     )
     return 0
 
