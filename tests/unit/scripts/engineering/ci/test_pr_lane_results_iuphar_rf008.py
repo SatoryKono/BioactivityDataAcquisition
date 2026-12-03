@@ -77,6 +77,21 @@ def test_reference_changes_select_extended_contract_checks(path: str) -> None:
 @pytest.mark.parametrize(
     "path",
     [
+        "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json",
+        "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+        "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+        "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
+    ],
+)
+def test_self_reviewed_fixture_inputs_select_contract_checks(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert "tests/contract/test_iuphar_extended_contracts.py" in report["selected"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
         "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
         "docs/04-reference/contracts/gold/composite_target_v1.2.json",
         "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",

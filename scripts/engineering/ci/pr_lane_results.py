@@ -1083,6 +1083,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json",
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+            "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
+        ),
+        (IUPHAR_EXTENDED_CONTRACT_TEST,),
+    ),
+    **dict.fromkeys(
+        (
             "src/iuphar_target_class/reviewed_catalog.py",
             "src/iuphar_target_class/reviewed_classes.py",
         ),
