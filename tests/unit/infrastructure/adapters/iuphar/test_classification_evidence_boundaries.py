@@ -480,6 +480,9 @@ def test_detached_publication_failure_requires_repair_before_finalize(
         patch.setattr(evidence_store, "_write_same", interrupted)
         with pytest.raises(OSError, match="injected publication failure"):
             session.commit_detached("run-a")
+    status = json.loads((root / "run-a/run-status.json").read_bytes())
+    assert status["status"] == "recovery_required"
+    assert status["stage"] == "publish"
     assert not (root / "run-a/manifest.json").exists()
     with pytest.raises(RuntimeError, match="repair before finalize"):
         session.finalize_run_id("run-a")

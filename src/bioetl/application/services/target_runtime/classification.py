@@ -246,11 +246,11 @@ class TargetClassificationRunState:
                 "classification write attempt was not sealed in this process"
             )
         attempt = self._attempts[run_id]
-        self.evidence.commit_attempt(run_id=run_id, attempt_id=attempt)
-        recovered = self.evidence.recover_run(run_id=run_id, attempt_id=attempt)
-        self._published.setdefault(run_id, set()).update(recovered)
-        pending = sorted(key for key in self._detached if key[0] == run_id)
         try:
+            self.evidence.commit_attempt(run_id=run_id, attempt_id=attempt)
+            recovered = self.evidence.recover_run(run_id=run_id, attempt_id=attempt)
+            self._published.setdefault(run_id, set()).update(recovered)
+            pending = sorted(key for key in self._detached if key[0] == run_id)
             for key in pending:
                 result = self._detached[key]
                 self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
