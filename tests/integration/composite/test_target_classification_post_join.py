@@ -46,6 +46,7 @@ from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
 from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
 )
@@ -636,14 +637,14 @@ async def test_v120_gold_projection_and_delta_write(tmp_path: Path) -> None:
                 "chembl.target.target_id": "CHEMBL1",
                 "_source_providers": '["chembl"]',
                 "_enrichment_status": "complete",
-                "local_rule_ids": '["detail"]',
+                **dict.fromkeys(TARGET_CLASSIFICATION_DETAIL_FIELDS, "detail"),
                 **classification,
             }
         ]
     )
     schema = CompositeTargetGoldSchemaV120.to_schema()
     projected = project_gold_classification_frame(frame, schema)
-    assert "local_rule_ids" not in projected.columns
+    assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & set(projected.columns)
     receipt = await GoldWriter(
         base_path=tmp_path, logger=NoOpLogger()
     ).write_gold_merged("composite/target", projected.to_dicts(), schema=schema)
@@ -654,6 +655,7 @@ async def test_v120_gold_projection_and_delta_write(tmp_path: Path) -> None:
     )
     assert len(persisted) == 1
     assert {field: persisted[0][field] for field in classification} == classification
+    assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & persisted[0].keys()
 
 
 @pytest.mark.parametrize("empty_ec", [[], "[]", '["  ", "unknown"]'])
