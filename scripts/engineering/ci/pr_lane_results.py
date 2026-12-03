@@ -1157,6 +1157,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             GOLD_SCHEMA_SNAPSHOT_TEST,
             IUPHAR_EXTENDED_CONTRACT_TEST,
             CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+            "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
         ),
     ),
     "configs/contracts/composite/target.yaml": (
@@ -1177,6 +1178,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
     ),
     "configs/field_registry/semantic_governance_authority_registry.yaml": (
         "tests/integration/config/test_semantic_governance_policy.py",
