@@ -165,6 +165,7 @@ def test_coordinator_has_classify_and_aggregate_jobs() -> None:
         "classify-changes",
         "fast-governance",
         "architecture-lane",
+        "ex012-evidence",
         "class-lane",
         "docs-lane",
         "docker-lane",
@@ -330,7 +331,20 @@ def test_classify_and_aggregate_checkout_base_ref() -> None:
     assert (
         text.count("ref: ${{ github.event.pull_request.base.sha || github.sha }}") == 2
     )
-    assert "ref: ${{ github.event.pull_request.head.sha" not in text
+    jobs = _load_yaml(COORDINATOR)["jobs"]
+    for name in ("classify-changes", "pr-gate-complete"):
+        assert jobs[name]["steps"][0]["with"]["ref"] == (
+            "${{ github.event.pull_request.base.sha || github.sha }}"
+        )
+    head_checkouts = [
+        name
+        for name, job in jobs.items()
+        for step in job.get("steps", [])
+        if step.get("with", {}).get("ref")
+        == "${{ github.event.pull_request.head.sha || github.sha }}"
+    ]
+    assert head_checkouts == ["ex012-evidence"]
+    assert jobs["ex012-evidence"]["permissions"] == {"contents": "read"}
 
 
 def test_catalog_keeps_target_context_distinct_from_ruleset_mode() -> None:

@@ -324,10 +324,11 @@ The pinned release closure `src/iuphar_target_class/gtopdb_2026_3_1.py`
 identifies its source as the 2026.3.1 public SQL dump and records archive
 SHA-256 `225dd1d3928012d8d0f2f3e79445f6e32d9d284222a212e15a09e56c60da0874`
 and SQL SHA-256
-`5a50518bd2f8ce512ef270fe7ebd4937e7af8debb9db389ce1a8f15fad8c2b0d39fb`.
-It is a target-family closure with `family_only` capability, not a complete
-independent biological reference. The table below records narrow self-review
-decisions under p.312, not decisions on all fields in each draft observation.
+`5a50518bd2f8ce512ef270fe7ebd4937e7af8debb9db389ce1a8f15fad8c2b0d`.
+The SQL dump is not included in this checkout, so its bytes were not rehashed
+here. The closure has `family_only` capability; it is not a complete independent
+biological reference. The table below records narrow self-review decisions
+under p.312, not decisions on all fields in each draft observation.
 
 | Source data record | Checked facts and bounded decision |
 | --- | --- |
@@ -341,11 +342,19 @@ decisions under p.312, not decisions on all fields in each draft observation.
 | target 1, ID `1238`, Q8TCD5 | Raw source identifies human NT5C in family `248`. UniProtKB reports reviewed human NT5C with EC `3.1.3.-`, consistent with the broad Hydrolase name. The empty supplemental subunit/species fields do not prove absence of a component or other species. |
 | target 85, ID `3128`, Q9NR19 | Raw source identifies human ACSS2 in family `1036`. UniProtKB reports reviewed human ACSS2 with EC `6.2.1.-; 6.2.1.1; 6.2.1.17`: the supplemental `Enzyme.Transferase` broad type is not supported for this accession. No replacement type/index is inferred. |
 
-For the two protein examples the UniProtKB REST response was checked on
-2026-12-03 using `accession,reviewed,id,organism_id,gene_primary,ec`; it is a
-live lookup, unlike the saved 39-accession response above. A shared `3-02`
-index is not treated as a unique enzyme-class mapping. The explicit `0139` /
-`139` and similar comparisons above are scoped to these records, not a general
+For these two protein examples the UniProtKB REST response was retrieved on
+2026-12-03 16:57 UTC using `accession,reviewed,id,organism_id,gene_primary,ec`;
+the server reported release `2026_04` and two results. The saved response is
+`configs/reference/iuphar/extended-v1/ex012-uniprot-additional-2026-04.tsv`,
+SHA-256 `8ac62c9cdc83ca33d9d2c9183bedf63558c8770607b02c3a0ac1db5da608b74d`.
+`test_other_enzyme_records_against_pinned_sources` checks the response, source
+and record digests, the raw human accession and gene, and the EC-class result
+for each row. It does not establish the entire record or the type index.
+For target 3128 the supplemental family name is `Acyl-CoA synthetase`, while
+the raw source says `Acyl-CoA synthetases`; the shared family ID does not by
+itself establish that these names are interchangeable. A shared `3-02` index
+is not treated as a unique enzyme-class mapping. The explicit `0139` / `139`
+and similar comparisons above are scoped to these records, not a general
 identifier-normalization rule. The local closure comparison can be reproduced:
 
 ```sh
@@ -588,6 +597,70 @@ all 42 enzyme parameters; the empty serial pass recorded no cases. This local
 probe verifies the JUnit content but does not establish that a PR run has
 uploaded the artifacts. An actual PR artifact must be inspected on its own
 head before claiming the corresponding CI outcomes or a full T-ID matrix.
+
+The later PR Gate run `47146462012` for PR #13723 head
+`677c061ad9630a0945a820111ff6fc418cb7c95b` did upload both artifacts. Their
+names also bind tested merge SHA `d55ce4fc57ef4c27a369c8c863cd97d8c4e8f750`
+and attempt 1. Inspection of the JUnit files found 1179 passed and one skipped
+in the Class lane, including all 83 F086 cases and all 42 enzyme parameters;
+Architecture recorded 5548 passed and two skipped. The skipped cases were a
+Windows-only diagnostic and two tests for a retired dashboard. The aggregate
+`pr-gate-complete` result was success. This is evidence for that exact head,
+not for subsequent commits or every individual T-ID oracle.
+
+### Bounded exact-head execution matrix
+
+The coordinator now selects an additional EX-012 evidence lane when selected
+contract, reference, workflow or test inputs change. It checks out the exact
+event head read-only, runs the named tests and contract-generation check, and
+uploads the JUnit and a case-level JSON matrix bound to the head and run
+attempt. The aggregate gate requires the lane to succeed when selected, and
+requires it to be skipped otherwise. Missing, failed, skipped, xfailed,
+unexpectedly passing or duplicated required cases do not become PASS.
+The lane also checks and records the owner-authorized traceability baseline's
+SHA-256 `5399328574dfe50db0aa126f937652f6325de1ce1344456868d7b4862ae10f6a`;
+changing that baseline selects the lane and requires the matrix to be reviewed
+before the pinned digest is updated. The digest identifies the grouped source,
+not an independent individual oracle.
+
+The matrix covers 16 named T-IDs and four additional bounded checks; its
+T39/T42–T50/T78 allocations remain reviewer-authored candidates. It explicitly
+marks the remaining 64 IDs unmapped and `full_ex012_qualification` as
+`NOT_ESTABLISHED`. Local rehearsal of the selected nodes yielded **122 passed**
+and three Delta pyarrow deprecation warnings. The parser accepted that local
+JUnit using **simulated** run and SHA inputs; this verifies the mechanism, not
+the identity or result of an actual CI run. A later PR-head artifact must be
+inspected before reporting its results.
+
+### Source-bound projection written to Gold 1.2
+
+`test_target_v120_persists_source_backed_projection` verifies the two source
+file digests and individual record digests of the bounded target 1 / family
+0001 fixture, resolves its reviewed family and type through the semantic
+validator, and checks that a substituted family ID is rejected. It writes the
+accepted projection through the configured Composite Gold 1.2 writer and
+reads the real Delta table back, including the string codes `0001` and `1-01`.
+The classifier stage is intentionally bypassed: this test does not execute a
+production classification run or create an admission receipt.
+
+The following local selection completed with **204 passed**, including three
+existing Delta pyarrow deprecation warnings. The test count is not a count of
+resolved ledger observations, and no CI result is claimed for this new test
+until a run on its eventual head has completed.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/contract/test_iuphar_extended_contracts.py tests/contract/test_gold_schema_snapshot_registry.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py
+```
+
+The separate selection below completed **3 passed**, with five existing Delta
+pyarrow deprecation warnings. It exercises enrich and sealed replay with
+synthetic reference receipts, plus Gold 1.2 projection and Delta writing. It
+does not combine the source-backed fixture with an admitted production profile
+and is not a biological or statistical qualification.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/integration/composite/test_assay_snapshot_merge_replay.py::test_target_v33_enrich_replay_seals_stale_values tests/integration/composite/test_assay_snapshot_merge_replay.py::test_target_enrich_replay_with_gold_v120 tests/integration/composite/test_target_classification_post_join.py::test_v120_gold_projection_and_delta_write
+```
 
 ### Production admission boundary
 
