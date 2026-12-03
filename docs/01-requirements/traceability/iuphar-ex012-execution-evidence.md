@@ -56,6 +56,40 @@ adjudication, species qualification or production admission. The accompanying
 synthetic cross-target negative control is not source-backed acceptance. This
 local execution is not a CI receipt for these nodes.
 
+### Self-review of CALM / target 2351 conflicts
+
+On 2026-12-03, the 18 `calm_2351` ledger observations were reviewed for
+one narrow claim: whether their CALM symbol is a human gene identity for
+IUPHAR **target** 2351. The self-review decision under owner authorization
+p.312 is **reject that identity claim**, not reject the CALM genes or assert
+that no interaction exists. The reviewed source records, counted as one-based
+data records, are:
+
+| Symbol | Source record numbers | Decision |
+| --- | --- | --- |
+| CALM1 | 18, 22, 3783, 3787, 10093, 10097 | Reject human target-2351 gene identity. |
+| CALM2 | 19, 23, 3784, 3788, 10094, 10098 | Reject human target-2351 gene identity. |
+| CALM3 | 20, 24, 3785, 3789, 10095, 10099 | Reject human target-2351 gene identity. |
+
+All 18 records identify target `2351`, `target_name=cathepsin l` and
+`gene_name=CTSL`. The pinned raw 2026.3.1 acquisition CSV has exactly one
+target `2351` row, naming cathepsin L, human gene CTSL / HGNC:2537 and
+Swiss-Prot P07711. Its SHA-256 is
+`9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb`.
+The independent NCBI Gene records identify human CTSL as [Gene 1514](https://www.ncbi.nlm.nih.gov/gene/1514),
+CALM1 as [Gene 801](https://www.ncbi.nlm.nih.gov/gene/801), CALM2 as
+[Gene 805](https://www.ncbi.nlm.nih.gov/gene/805), and CALM3 as
+[Gene 808](https://www.ncbi.nlm.nih.gov/gene/808). Gene 1514 links target
+object 2351. These are distinct gene identities, providing a negative control
+against treating the three CALM symbols as CTSL. NCBI pages were checked on
+2026-12-03; they are live references, not pinned release files.
+
+GtoPdb also has a separate ligand identifier 2351 for calmodulin in a search
+index, suggesting a possible namespace collision, but direct access required
+login during this review. The collision is therefore a hypothesis, not a proven
+cause. The above review does not change the draft ledger or establish the
+remaining 140 observations, full T-ID coverage or production admission.
+
 ### Bounded CI execution receipt
 
 PR #13703 head `2d34b30c7075cf1240d6bb91cee85c5886554d22` has a successful
