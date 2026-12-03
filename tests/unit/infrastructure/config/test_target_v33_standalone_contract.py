@@ -204,7 +204,9 @@ def test_v33_hash_scope_and_legacy_contracts() -> None:
     assert digest == processor.compute_content_hash({**normalized, "_index": 99})
     for name in SCALARS:
         assert digest != processor.compute_content_hash({**normalized, name: None})
-    assert target_v33_schema_hash() == target_v33_schema_hash()
+    assert target_v33_schema_hash() == (
+        "3d99dbeb624bf6cd6c5ffbb5e52952948c911add3e3948a2eb30827d0caf8ff5"
+    )
     assert target_v31_schema_hash() == (
         "1f61df01d647acb3f12913d81e8a8d529cfa3747a0731274bb2780331f1239c3"
     )
