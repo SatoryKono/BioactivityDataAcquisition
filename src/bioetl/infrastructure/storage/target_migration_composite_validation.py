@@ -26,8 +26,9 @@ def _index(
 ) -> dict[tuple[str, object], Mapping[str, object]]:
     if not rows:
         raise ValueError("empty composite target cohort")
-    versioned = any("_version" in row for row in rows)
+    versioned = any("_version" in row or "_is_current" in row for row in rows)
     indexed: dict[tuple[str, object], Mapping[str, object]] = {}
+    current_ids: set[str] = set()
     for row in rows:
         identity = row.get("entity_id")
         if not isinstance(identity, str) or not identity.strip():
@@ -35,6 +36,14 @@ def _index(
         version = row.get("_version") if versioned else None
         if versioned and (type(version) is not int or version < 1):
             raise ValueError("composite target version must be a positive integer")
+        if versioned:
+            current = row.get("_is_current")
+            if type(current) is not bool:
+                raise ValueError("composite target _is_current must be a boolean")
+            if current:
+                if identity in current_ids:
+                    raise ValueError("duplicate current composite target identity")
+                current_ids.add(identity)
         key = (identity, version)
         if key in indexed:
             raise ValueError("duplicate composite target identity/version")
