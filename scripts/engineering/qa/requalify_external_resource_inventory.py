@@ -283,7 +283,14 @@ def _apply_exclusion_moves(
         if set(move) != {"from", "to"}:
             raise ValueError("Invalid exclusion move schema")
         source = move["from"]
-        if set(source) - {"file", "line", "expression", "call", "source_segment"}:
+        if set(source) - {
+            "file",
+            "line",
+            "expression",
+            "call",
+            "source_segment",
+            "reason",
+        }:
             raise ValueError("Invalid exclusion move source selector")
         matches = [
             index
@@ -389,11 +396,18 @@ def _move_matching_references(
         binding = {
             key: value for key, value in ref.items() if key.startswith("binding_")
         }
-        caller = binding.get("binding_caller")
         module = (
             target["file"].removeprefix("src/").removesuffix(".py").replace("/", ".")
         )
-        if caller is not None and caller != module + "." + target["scope"]:
+        expected_caller = module + "." + target["scope"]
+        if "binding_caller" in target:
+            if target["binding_caller"] != expected_caller:
+                raise ValueError(
+                    "Reviewed binding_caller must match the relocated module scope"
+                )
+            binding["binding_caller"] = target["binding_caller"]
+        caller = binding.get("binding_caller")
+        if caller is not None and caller != expected_caller:
             raise ValueError(
                 "A reference move cannot silently change its binding caller"
             )
