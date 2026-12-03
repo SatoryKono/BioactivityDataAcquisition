@@ -1,6 +1,6 @@
 ---
 status: active-non-canonical
-last_verified: "2026-11-25"
+last_verified: "2026-12-03"
 freshness_window_days: 7
 owner: quality
 canonical_sources:
@@ -56,6 +56,12 @@ coverage refresh:
 2. Add security regression coverage for HTML output and recursive redaction.
 
 ## Freshness note
+
+Re-verified on 2026-12-03 at source commit
+`6897abb2d2596c92e7681daac4079d29780a273b`. The tracked tree contains **3,476
+`test_*.py` files** under `tests/`, counted with `git ls-tree -r --name-only`
+and filtered by basename. The three listed canonical configuration files exist
+at this commit. This census records the tracked inventory only.
 
 Re-verified on 2026-11-25 at source commit
 `bf83a0cf5da2858c90722eff33c5a62341b9e353`: `git ls-tree -r --name-only bf83a0cf5da2858c90722eff33c5a62341b9e353 -- tests`

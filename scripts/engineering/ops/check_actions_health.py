@@ -9,7 +9,22 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
+from itertools import batched
 from urllib.parse import urlencode
+
+_RUN_SEARCH_LIMIT = 1000
+_FAILED_SUITES_QUERY = """
+query($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    id
+    ... on CheckSuite {
+      checkRuns(first: 1, filterBy: {checkType: LATEST, conclusions: [FAILURE]}) {
+        totalCount
+      }
+    }
+  }
+}
+"""
 
 
 def api_pages(endpoint: str) -> list[dict]:
@@ -40,30 +55,77 @@ def is_failed_job(
     )
 
 
+def runs_in_window(repo: str, lower: datetime, upper: datetime) -> list[dict]:
+    created = f"{lower.isoformat()}..{upper.isoformat()}"
+    endpoint = f"repos/{repo}/actions/runs?{urlencode({'created': created})}"
+    pages = api_pages(f"{endpoint}&per_page=100")
+    if not pages:
+        return []
+    count = pages[0]["total_count"]
+    if count > _RUN_SEARCH_LIMIT:
+        half_seconds = int((upper - lower).total_seconds()) // 2
+        if not half_seconds:
+            raise ValueError(
+                "GitHub Actions run search exceeds its limit within one second"
+            )
+        middle = lower + timedelta(seconds=half_seconds)
+        return runs_in_window(repo, lower, middle) + runs_in_window(repo, middle, upper)
+
+    runs = {run["id"]: run for page in pages for run in page["workflow_runs"]}
+    if len(runs) != count:
+        raise ValueError("GitHub Actions run search returned an incomplete page set")
+    # GitHub treats both endpoints as inclusive. Use half-open intervals locally.
+    return [
+        run for run in runs.values() if lower <= parse_time(run["created_at"]) < upper
+    ]
+
+
+def suites_without_failed_checks(suite_ids: list[str]) -> set[str]:
+    healthy = set()
+    for batch in batched(suite_ids, 25):
+        payload = json.dumps(
+            {"query": _FAILED_SUITES_QUERY, "variables": {"ids": batch}}
+        )
+        result = subprocess.run(
+            ["gh", "api", "graphql", "--input", "-"],
+            input=payload,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        response = json.loads(result.stdout)
+        if response.get("errors"):
+            raise ValueError("GitHub Actions check-suite query returned errors")
+        healthy.update(
+            node["id"]
+            for node in response["data"]["nodes"]
+            if node and node.get("checkRuns", {}).get("totalCount") == 0
+        )
+    return healthy
+
+
 def failed_runs(
     repo: str, start: datetime, end: datetime, scan_start: datetime
 ) -> set[int]:
-    query = urlencode(
-        {"per_page": 100, "created": f"{scan_start.isoformat()}..{end.isoformat()}"}
+    runs = runs_in_window(repo, scan_start, end)
+    # Use job check conclusions, including failures tolerated by the workflow.
+    healthy = suites_without_failed_checks(
+        sorted({suite for run in runs if (suite := run.get("check_suite_node_id"))})
     )
-    pages = api_pages(f"repos/{repo}/actions/runs?{query}")
-    if pages and pages[0]["total_count"] > 1000:
-        raise ValueError("More than 1000 runs match; use a narrower time window")
     failed = set()
-    for page in pages:
-        for run in page["workflow_runs"]:
-            created_at = parse_time(run["created_at"])
-            if not scan_start <= created_at < end:
-                continue
-            jobs_pages = api_pages(
-                f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
-            )
-            if any(
-                is_failed_job(job, created_at, start, end)
-                for jobs_page in jobs_pages
-                for job in jobs_page["jobs"]
-            ):
-                failed.add(run["id"])
+    for run in runs:
+        if run.get("check_suite_node_id") in healthy:
+            continue
+        created_at = parse_time(run["created_at"])
+        jobs_pages = api_pages(
+            f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
+        )
+        if any(
+            is_failed_job(job, created_at, start, end)
+            for jobs_page in jobs_pages
+            for job in jobs_page["jobs"]
+        ):
+            failed.add(run["id"])
     return failed
 
 
