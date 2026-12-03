@@ -252,6 +252,19 @@ def test_rehearsal_cli_rejects_unrelated_options(v33_plan):
     assert error.value.code == 2
 
 
+def test_rehearsal_cycle_rejects_replay_arguments(v33_plan):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["rehearsal-cycle", "--plan", str(v33_plan), "--replay-bundle", "x"])
+    assert error.value.code == 2
+
+
+def test_rehearsal_cycle_rejects_non_v33_transition(plan, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["rehearsal-cycle", "--plan", str(plan)])
+    assert error.value.code == 2
+    assert "requires a V33 destination" in capsys.readouterr().err
+
+
 def test_live_promotion_still_rejects_v33(v33_plan, capsys):
     with pytest.raises(SystemExit) as error:
         cli.main(["promote", "--plan", str(v33_plan)])
