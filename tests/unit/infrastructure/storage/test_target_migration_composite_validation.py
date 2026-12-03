@@ -63,8 +63,24 @@ def test_versioned_rows_preserve_history_identity_and_metadata() -> None:
 
 
 def test_missing_version_is_rejected() -> None:
-    source = [{**row(), "_version": 1}, row("another")]
+    source = [{**row(), "_version": 1, "_is_current": True}, row("another")]
     with pytest.raises(ValueError, match="version"):
+        validate_composite_target_comparison(source, source)
+
+
+@pytest.mark.parametrize("current", [None, 0, 1, "false"])
+def test_versioned_history_requires_boolean_current_flag(current: object) -> None:
+    source = [{**row(), "_version": 1, "_is_current": current}]
+    with pytest.raises(ValueError, match="_is_current"):
+        validate_composite_target_comparison(source, source)
+
+
+def test_versioned_history_rejects_multiple_current_rows() -> None:
+    source = [
+        {**row(), "_version": 1, "_is_current": True},
+        {**row(), "_version": 2, "_is_current": True},
+    ]
+    with pytest.raises(ValueError, match="duplicate current"):
         validate_composite_target_comparison(source, source)
 
 
