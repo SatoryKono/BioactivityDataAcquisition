@@ -138,8 +138,13 @@ def _scoped_reference(
     base = candidate.reference.catalog
     memberships_by_target, ledger_by_target = _target_source_facts(candidate)
     taxa_by_record = _species_evidence(raw_catalog)
-    scoped_memberships: list[Membership] = []
-    scoped_types: list[TypeAssertion] = []
+    scoped_memberships = set(base.memberships)
+    scoped_types = set(base.type_assertions)
+    fixed_records = (
+        len(base.family_graph)
+        + len(candidate.reference.families)
+        + len(candidate.reference.family_aliases)
+    )
     for number, row in _source_rows(checked_bytes(raw_source, source_sha256)):
         target, family = row["Target id"].strip(), row["Family id"].strip()
         matched = _matching_family(family, memberships_by_target[target])
@@ -154,24 +159,32 @@ def _scoped_reference(
                 source_sha256,
                 "self-qualification:family-id-roundtrip-v1",
             )
-            scoped_memberships.append(
+            scoped_memberships.add(
                 Membership(target, family_id, taxon, "target", None, raw_origin)
             )
-            scoped_memberships.extend(
+            scoped_memberships.update(
                 Membership(target, family_id, taxon, "target", None, origin)
                 for origin in species_evidence[taxon]
             )
-            scoped_memberships.extend(replace(item, taxon=taxon) for item in candidates)
-            scoped_types.extend(
+            scoped_memberships.update(replace(item, taxon=taxon) for item in candidates)
+            scoped_types.update(
                 _scoped_type_assertions(
                     target, taxon, ledger_by_target[target], species_evidence[taxon]
                 )
             )
+            # Match resolve_reference_annotations' global fact budget, after
+            # the same deduplication ReferenceCatalog applies. Identity edges
+            # are independently bounded per search and are not counted here.
+            if (
+                fixed_records + len(scoped_memberships) + len(scoped_types)
+                > base.limits.max_records
+            ):
+                raise ValueError("extended qualification reference resource_limit")
     return replace(
         base,
         identity_edges=raw_catalog.identity_edges,
-        memberships=(*base.memberships, *scoped_memberships),
-        type_assertions=(*base.type_assertions, *scoped_types),
+        memberships=tuple(scoped_memberships),
+        type_assertions=tuple(scoped_types),
     )
 
 

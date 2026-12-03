@@ -11,9 +11,13 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.infrastructure.adapters.iuphar import _extended_candidate
+from bioetl.infrastructure.adapters.iuphar import (
+    _extended_candidate,
+    _raw_candidate_qualification,
+)
 from bioetl.infrastructure.adapters.iuphar import (
     load_isolated_candidate_bundle,
+    load_isolated_extended_qualification,
     load_profile,
     write_isolated_candidate_bundle,
 )
@@ -23,9 +27,11 @@ from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
 from bioetl.infrastructure.adapters.iuphar._extended_candidate_rebuild import (
     _rebuild_extended_candidate,
 )
-from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
-    load_isolated_extended_qualification,
+from bioetl.infrastructure.adapters.iuphar._raw_candidate_qualification import (
+    load_raw_candidate_companion,
+    render_raw_candidate,
 )
+from iuphar_target_class.reference_annotations import resolve_reference_annotations
 from iuphar_target_class.reference_catalog import Limits, Scope
 from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
 
@@ -301,6 +307,148 @@ def test_resource_limit_fails_closed(candidate):
             usage="isolated_qualification",
             limits=Limits(max_records=1, max_candidates=1),
         )
+
+
+@pytest.fixture
+def combined_candidate(candidate, tmp_path, monkeypatch):
+    path, source = candidate
+    target = source / "_IUPHAR_target.csv"
+    with target.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0]["type"] = "receptor"
+    with target.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=HEADERS[target.name])
+        writer.writeheader()
+        writer.writerows(rows)
+    family = source / "_IUPHAR_family.csv"
+    with family.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0]["parent_family_id"] = "00"
+    rows.append({"family_id": "00", "family_name": "Parent"})
+    with family.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=HEADERS[family.name])
+        writer.writeheader()
+        writer.writerows(rows)
+    snapshot, profile = build(source)
+    (path.parent / "snapshot.json").write_bytes(encoded(snapshot))
+    path.write_bytes(encoded(profile))
+
+    raw_source = tmp_path / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+    raw_source.parent.mkdir(parents=True)
+    headers = (
+        "Target id",
+        "Family id",
+        "Subunit id",
+        "Subunit name",
+        "HGNC id",
+        "HGNC symbol",
+        "Human SwissProt",
+        "Human Entrez Gene",
+        "Human Ensembl Gene",
+        "Rat SwissProt",
+        "Rat Entrez Gene",
+        "Rat Ensembl Gene",
+        "Mouse SwissProt",
+        "Mouse Entrez Gene",
+        "Mouse Ensembl Gene",
+    )
+    with raw_source.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=headers)
+        csv.writer(stream).writerow(
+            ["# GtoPdb Version: 2026.3.1 - published: 2026-10-12"]
+        )
+        writer.writeheader()
+        # Repeated target facts have distinct raw origins but share the CSV
+        # membership and type origin. The merged catalog must deduplicate them.
+        for _ in range(2):
+            writer.writerow(
+                {"Target id": "3", "Family id": "1", "Human SwissProt": "P00533"}
+            )
+    monkeypatch.setattr(
+        _raw_candidate_qualification, "RAW_SHA256", _digest(raw_source.read_bytes())
+    )
+    raw_profile, raw_snapshot = render_raw_candidate(raw_source, limits=Limits(100, 10))
+    raw_dir = tmp_path / "raw-species-v1"
+    raw_dir.mkdir()
+    (raw_dir / "snapshot.json").write_bytes(raw_snapshot)
+    raw_path = raw_dir / "candidate-profile.json"
+    raw_path.write_bytes(raw_profile)
+    return path, raw_path
+
+
+def test_qualification_combined_resource_limit_fails_closed(combined_candidate):
+    path, raw_path = combined_candidate
+    limits = Limits(12, 10)
+    usage = "isolated_qualification"
+    extended = load_isolated_extended_candidate(
+        path, _digest(path.read_bytes()), usage=usage, limits=limits
+    )
+    raw = load_raw_candidate_companion(
+        raw_path, _digest(raw_path.read_bytes()), usage=usage, limits=limits
+    )
+    assert (
+        len(extended.reference.catalog.memberships)
+        + len(extended.reference.catalog.family_graph)
+        + len(extended.reference.families)
+        == 5
+    )
+    assert len(raw.candidate.snapshot.reference_catalog.identity_edges) == 2
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_isolated_extended_qualification(
+            path,
+            _digest(path.read_bytes()),
+            usage=usage,
+            limits=limits,
+            raw_profile=raw_path,
+            raw_profile_sha256=_digest(raw_path.read_bytes()),
+        )
+
+
+def test_qualification_combined_exact_limit_preserves_projection(combined_candidate):
+    path, raw_path = combined_candidate
+
+    def qualify(max_records):
+        return load_isolated_extended_qualification(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records, 10),
+            raw_profile=raw_path,
+            raw_profile_sha256=_digest(raw_path.read_bytes()),
+        )
+
+    boundary, above = qualify(13), qualify(14)
+    catalog = boundary.reference.catalog
+    assert len(catalog.memberships) == 7
+    assert len(catalog.type_assertions) == 3
+    assert len(catalog.family_graph) == 1
+    assert len(boundary.reference.families) == 2
+    # Identity records are bounded per search, not counted as annotation facts.
+    assert len(catalog.identity_edges) == 2
+    assert (
+        catalog.search(
+            Scope("uniprot", "accession", "9606", "target"), "P00533", stable_id=True
+        ).status
+        == "matched"
+    )
+    projection = resolve_reference_annotations(
+        ("3",), boundary.reference, taxon="9606", entity="target"
+    )
+    assert projection.status == "resolved"
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        "01",
+        "Family",
+    )
+    assert (projection.iuphar_type_name, projection.iuphar_type_index) == ("Type", "x")
+    assert projection == resolve_reference_annotations(
+        ("3",), above.reference, taxon="9606", entity="target"
+    )
+    assert boundary.snapshot.snapshot_id == above.snapshot.snapshot_id
+    assert boundary.snapshot.catalog == above.snapshot.catalog
+    assert catalog.identity_edges == above.reference.catalog.identity_edges
+    assert catalog.memberships == above.reference.catalog.memberships
+    assert catalog.family_graph == above.reference.catalog.family_graph
+    assert catalog.type_assertions == above.reference.catalog.type_assertions
 
 
 def test_projection_validator_runs_and_failure_propagates(candidate, monkeypatch):
