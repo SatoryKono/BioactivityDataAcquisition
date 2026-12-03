@@ -51,6 +51,14 @@ On Linux or WSL, `start-shared.sh --dry-run` lists the daily selection without
 creating caches or starting processes. Combine it with `--all` or server names
 to preview a different selection.
 
+### Deja on hosts that restrict Docker to BioETL
+
+Disable the native Deja client that can start its own Docker backend. The
+daily Devin overlay disables Deja. A separately authorized read-only route
+can attach to a verified existing owner. To accept the host change, open an
+ordinary client and a child agent, then observe a continuous Docker event
+window for container creation.
+
 ### Verify retirement of the monitoring MCP routes
 
 Grafana and Prometheus queries use the existing services directly. Verify the

@@ -46,11 +46,23 @@ containers. Use the current report mount and the configured Grafana account
 for publication checks. A successful base health request leaves Ops HTTP
 readiness and panel query access to be confirmed separately.
 
-For an existing-container-only recovery, verify the Docker context, Compose
-identity and container ID first. `docker start <verified-container-id>` or
-`docker compose start <service>` starts a previously created container. If a
-required container is absent, stop and report that condition before any create
-operation. `docker compose up --no-recreate` can still create an absent service.
+To recover the existing monitoring containers, run from their canonical checkout:
+
+```bash
+python scripts/ops/runtime/docker/runtime_manager.py recover --stack monitoring --existing-only
+```
+
+The manager pins the Docker context and checks the Compose labels, source
+paths, image and full ID of every required service before acting. `start`
+starts stopped required services. `recover` can also restart an unhealthy
+required service. An absent service or an identity mismatch stops recovery.
+Treat the report as evidence of container readiness. Check Ops HTTP and the
+Grafana data plane separately. Image upgrades and renderer recreation require
+their own maintenance step.
+
+For a manual start, verify the same identity before using
+`docker start <verified-container-id>` or `docker compose start <service>`.
+`docker compose up --no-recreate` can still create an absent service.
 The Docker-based screenshot runner creates helper containers and renderer
 recreation is a separate maintenance operation. An existing renderer or a
 host-side capture can render from the active monitoring stack.

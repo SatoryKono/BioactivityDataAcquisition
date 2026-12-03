@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from bioetl.composition.observability_runtime import create_run_report_store
 from bioetl.domain.control_plane import RunLedgerEntry, RunManifest
 from bioetl.domain.types import RunID, RunType
 from bioetl.interfaces.http.recent_pipeline_runs import list_recent_pipeline_runs
@@ -22,7 +23,11 @@ NOW = datetime(2026, 9, 13, tzinfo=UTC)
 def healthy_report_root(monkeypatch):
     monkeypatch.setattr(
         "bioetl.interfaces.http.run_report_ops.report_root_readiness_check",
-        lambda **kw: {"layout_status": "healthy", "source_identity_state": "aligned"},
+        lambda **kw: {
+            "layout_status": "healthy",
+            "source_identity_state": "aligned",
+            "source_identity_status": "healthy",
+        },
     )
 
 
@@ -71,8 +76,9 @@ def _list(root, **kwargs):
     empty_catalog = Mock()
     empty_catalog.list_all.return_value = ()
     catalog = kwargs.get("manifest_port", empty_catalog)
-    if isinstance(catalog, Mock):
-        catalog.get_by_run_id.side_effect = lambda run_id: next(
+    lookup = getattr(catalog, "get_by_run_id", None)
+    if isinstance(lookup, Mock) and lookup.side_effect is None:
+        lookup.side_effect = lambda run_id: next(
             (item for item in catalog.list_all() if item.run_id == run_id), None
         )
     return list_recent_pipeline_runs(
@@ -405,6 +411,127 @@ def test_exact_lookup_precedes_recent_limit_and_respects_scope(tmp_path):
     assert len(_list(tmp_path, lookup_run_id=" ")["items"]) == 10
 
 
+@pytest.mark.parametrize("has_report", [True, False])
+def test_exact_lookup_reads_only_matching_manifest_and_report(tmp_path, has_report):
+    manifest = _manifest(2)
+    _report(tmp_path, manifest.pipeline_name, 1, started=NOW.isoformat(), mtime=3)
+    if has_report:
+        _report(tmp_path, manifest.pipeline_name, 2, started=NOW.isoformat(), mtime=2)
+    manifests, ledger = Mock(), Mock()
+    manifests.list_all.side_effect = AssertionError("manifest catalog scan")
+    manifests.get_by_run_id.side_effect = lambda run_id: (
+        manifest if run_id == manifest.run_id else None
+    )
+    ledger.list_entries_by_run_id.return_value = [
+        RunLedgerEntry(
+            entry_id="started",
+            manifest_id=manifest.manifest_id,
+            run_id=manifest.run_id,
+            event_type="run_started",
+            occurred_at=NOW,
+        )
+    ]
+    store = Mock(wraps=create_run_report_store())
+    store.iterdir.side_effect = AssertionError("report directory scan")
+    request = {
+        "pipeline": manifest.pipeline_name,
+        "manifest_port": manifests,
+        "ledger_port": ledger,
+        "store": store,
+    }
+
+    row = _list(tmp_path, lookup_run_id=str(manifest.run_id), **request)["items"][0]
+    assert row["run_id"] == str(manifest.run_id)
+    assert row["report_state"] == ("AVAILABLE" if has_report else "REPORT MISSING")
+    assert row["processing_status"] == ("success" if has_report else "unfinished")
+    if has_report:
+        ledger.list_entries_by_run_id.assert_not_called()
+    else:
+        ledger.list_entries_by_run_id.assert_called_once_with(manifest.run_id)
+    assert _list(tmp_path, lookup_run_id=str(UUID(int=9)), **request)["items"] == []
+    assert (
+        _list(
+            tmp_path,
+            lookup_run_id=str(manifest.run_id),
+            run_type="incremental",
+            **request,
+        )["items"]
+        == []
+    )
+    manifests.list_all.assert_not_called()
+    store.iterdir.assert_not_called()
+    assert all(
+        Path(call.args[0]).parent.name == str(manifest.run_id)
+        for call in store.read_identity_text.call_args_list
+    )
+
+
+def test_unscoped_exact_lookup_probes_only_target_in_each_pipeline(tmp_path):
+    run_id = _report(tmp_path, "chembl_assay", 1, started=NOW.isoformat(), mtime=1)
+    _report(tmp_path, "chembl_target", 1, started=NOW.isoformat(), mtime=2)
+    _report(tmp_path, "chembl_activity", 3, started=NOW.isoformat(), mtime=3)
+    manifests = Mock()
+    manifests.list_all.side_effect = AssertionError("manifest catalog scan")
+    manifests.get_by_run_id.side_effect = lambda _: None
+    store = Mock(wraps=create_run_report_store())
+
+    rows = _list(tmp_path, lookup_run_id=run_id, manifest_port=manifests, store=store)[
+        "items"
+    ]
+
+    assert [row["pipeline"] for row in rows] == ["chembl_target", "chembl_assay"]
+    assert all(row["report_state"] == "AVAILABLE" for row in rows)
+    store.iterdir.assert_called_once_with(str(tmp_path / "pipeline"))
+    assert len(store.read_identity_text.call_args_list) == 2
+    manifests.list_all.assert_not_called()
+
+
+def test_exact_lookup_preserves_non_uuid_report_directory_names(tmp_path):
+    legacy_id = "legacy_export-4"
+    pipeline = "chembl_assay"
+    path = tmp_path / "pipeline" / pipeline / legacy_id / "pipeline-run-report.json"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"schema_version": "pipeline_run_report_v1"}', encoding="utf-8")
+    _report(tmp_path, pipeline, 1, started=NOW.isoformat(), mtime=1)
+
+    rows = _list(tmp_path, lookup_run_id=legacy_id, pipeline=pipeline)["items"]
+
+    assert [row["run_id"] for row in rows] == [legacy_id]
+
+
+def test_exact_lookup_accepts_a_list_only_legacy_manifest_catalog(tmp_path):
+    (tmp_path / "pipeline").mkdir()
+    manifest = _manifest(2)
+    legacy = Mock(spec=["list_all"])
+    legacy.list_all.return_value = (_manifest(1), manifest)
+
+    rows = _list(tmp_path, lookup_run_id=str(manifest.run_id), manifest_port=legacy)[
+        "items"
+    ]
+
+    assert [row["run_id"] for row in rows] == [str(manifest.run_id)]
+    assert rows[0]["report_state"] == "REPORT MISSING"
+    legacy.list_all.assert_called_once_with()
+
+
+def test_exact_miss_preserves_report_root_diagnostics(tmp_path, monkeypatch):
+    (tmp_path / "pipeline").mkdir()
+    monkeypatch.setattr(
+        "bioetl.interfaces.http.run_report_ops.report_root_readiness_check",
+        lambda **_: {"layout_status": "unhealthy"},
+    )
+    lookup = {"lookup_run_id": str(UUID(int=9)), "pipeline": "chembl_assay"}
+
+    unhealthy = _list(tmp_path, **lookup)
+    assert unhealthy["index_state"] == "layout_unhealthy"
+    assert unhealthy["items"][0]["status"] == "LAYOUT_UNHEALTHY"
+
+    _report(tmp_path, "chembl_assay", 1, started=NOW.isoformat(), mtime=1)
+    empty = _list(tmp_path, **lookup)
+    assert empty["index_state"] == "valid_empty"
+    assert empty["items"] == []
+
+
 @pytest.mark.parametrize(
     ("seconds", "expected"),
     [
@@ -421,9 +548,9 @@ def test_exact_lookup_precedes_recent_limit_and_respects_scope(tmp_path):
     ],
 )
 def test_format_compact_duration(seconds: float, expected: str) -> None:
-    from bioetl.interfaces.http.recent_pipeline_runs import _format_compact_duration
+    from bioetl.interfaces.http._recent_run_presentation import format_compact_duration
 
-    assert _format_compact_duration(seconds) == expected
+    assert format_compact_duration(seconds) == expected
 
 
 def test_elapsed_fields_use_event_evidence_only():

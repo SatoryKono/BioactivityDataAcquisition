@@ -1,12 +1,14 @@
 """Replay evidence must be checked from original bytes on every read."""
 
 import json
+from dataclasses import replace
 from hashlib import sha256
 from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
 
+from bioetl.domain.control_plane.run_manifest import RunInputSnapshotRef, RunSourceRef
 from bioetl.domain.normalization.json import stable_json_hash
 from bioetl.infrastructure.control_plane.file_effective_config_artifact_store import (
     FileEffectiveConfigArtifactStore,
@@ -276,3 +278,193 @@ def test_replay_file_without_valid_expected_digest_stays_unknown(tmp_path):
     path.write_bytes(b"saved evidence")
     assert verify_file(path, "invalid") is None
     assert verify_file(path, None) is None
+
+
+_IUPHAR_REFERENCE = "configs/reference/iuphar/2026.3.1"
+_IUPHAR_WINDOWS_ROOT = f"file:///D:/old%20checkout/BioETL/{_IUPHAR_REFERENCE}"
+
+
+@pytest.fixture
+def iuphar_evidence(tmp_path):
+    alias = tmp_path / "data"
+    verifier, manifest, _, _ = evidence(alias)
+    configs = tmp_path / "runtime" / "configs"
+    release = configs / "reference" / "iuphar" / "2026.3.1"
+    release.mkdir(parents=True)
+    snapshot = release / "snapshot.json"
+    profile = release / "profile.json"
+    snapshot_id = "gtopdb:2026.3.1:original"
+    snapshot.write_text(
+        json.dumps({"artifact": "bioetl_iuphar_snapshot", "snapshot_id": snapshot_id}),
+        encoding="utf-8",
+    )
+    snapshot_digest = sha256(snapshot.read_bytes()).hexdigest()
+    profile.write_text(
+        json.dumps(
+            {
+                "artifact": "bioetl_iuphar_profile",
+                "snapshot": {"path": "snapshot.json", "sha256": snapshot_digest},
+            }
+        ),
+        encoding="utf-8",
+    )
+    profile_digest = sha256(profile.read_bytes()).hexdigest()
+    manifest.pipeline_name = "chembl_target"
+    manifest.resolved_config = {
+        "target_classification": {
+            "snapshot_manifest": f"{_IUPHAR_REFERENCE}/profile.json",
+            "snapshot_manifest_sha256": profile_digest,
+        }
+    }
+    source = RunSourceRef(
+        provider="iuphar",
+        entity="target_classification",
+        pipeline_name="chembl_target",
+        input_snapshots=(
+            RunInputSnapshotRef(
+                snapshot_id=snapshot_id,
+                content_hash=snapshot_digest,
+                immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/snapshot.json",
+            ),
+            RunInputSnapshotRef(
+                snapshot_id=f"profile:{profile_digest}",
+                content_hash=profile_digest,
+                immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/profile.json",
+            ),
+        ),
+    )
+    manifest.source_refs += (source,)
+    verifier = replace(verifier, trusted_base=alias, iuphar_configs_root=configs)
+    return verifier, manifest, source, profile, snapshot
+
+
+def _set_iuphar_source(manifest, source: RunSourceRef) -> None:
+    manifest.source_refs = (*manifest.source_refs[:-1], source)
+
+
+@pytest.mark.parametrize("portable", [False, True])
+def test_verifies_exact_pinned_iuphar_pair(iuphar_evidence, portable):
+    verifier, manifest, source, profile, snapshot = iuphar_evidence
+    if portable:
+        portable_refs = []
+        for ref in source.input_snapshots:
+            assert ref.immutable_uri is not None
+            portable_refs.append(
+                replace(ref, immutable_uri=ref.immutable_uri.split("/BioETL/", 1)[1])
+            )
+        _set_iuphar_source(
+            manifest, replace(source, input_snapshots=tuple(portable_refs))
+        )
+    original = (profile.read_bytes(), snapshot.read_bytes())
+    assert verifier.verify(manifest)["input_snapshot_fingerprint"] is True
+    assert (profile.read_bytes(), snapshot.read_bytes()) == original
+
+
+@pytest.mark.parametrize("damage", [None, "tampered", "substituted", "missing"])
+def test_verifies_additional_pinned_iuphar_objects(iuphar_evidence, damage):
+    verifier, manifest, source, profile, _ = iuphar_evidence
+    acceptance = profile.with_name("acceptance.json")
+    acceptance.write_bytes(b'{"artifact":"acceptance evidence"}')
+    acceptance_hash = sha256(acceptance.read_bytes()).hexdigest()
+    document = json.loads(profile.read_bytes())
+    document["acceptance"] = {"path": acceptance.name, "sha256": acceptance_hash}
+    profile.write_text(json.dumps(document), encoding="utf-8")
+    profile_hash = sha256(profile.read_bytes()).hexdigest()
+    manifest.resolved_config["target_classification"]["snapshot_manifest_sha256"] = (
+        profile_hash
+    )
+    snapshot_ref, old_profile_ref = source.input_snapshots
+    profile_ref = replace(
+        old_profile_ref,
+        snapshot_id=f"profile:{profile_hash}",
+        content_hash=profile_hash,
+    )
+    accepted_uri = f"{_IUPHAR_REFERENCE}/{acceptance.name}"
+    refs = (
+        snapshot_ref,
+        profile_ref,
+        RunInputSnapshotRef(
+            snapshot_id=f"acceptance:{acceptance_hash}",
+            content_hash=acceptance_hash,
+            immutable_uri=accepted_uri
+            if damage != "substituted"
+            else acceptance.parent.parent.as_uri(),
+        ),
+    )
+    _set_iuphar_source(manifest, replace(source, input_snapshots=refs))
+    if damage == "tampered":
+        acceptance.write_bytes(b"tampered")
+    elif damage == "missing":
+        acceptance.unlink()
+    result = verifier.verify(manifest).get("input_snapshot_fingerprint")
+    assert (
+        result
+        is {None: True, "tampered": False, "substituted": None, "missing": None}[damage]
+    )
+
+
+@pytest.mark.parametrize("role", ["profile", "snapshot"])
+@pytest.mark.parametrize("damage", ["missing", "tampered"])
+def test_rehashes_pinned_iuphar_inputs(iuphar_evidence, role, damage):
+    verifier, manifest, _, profile, snapshot = iuphar_evidence
+    changed = profile if role == "profile" else snapshot
+    if damage == "missing":
+        changed.unlink()
+        assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
+    else:
+        changed.write_bytes(b"changed bytes")
+        assert verifier.verify(manifest)["input_snapshot_fingerprint"] is False
+
+
+@pytest.mark.parametrize(
+    "substitution",
+    [
+        "file:///D:/old/%2e%2e/BioETL",
+        "file:///D:/old%2fcheckout/BioETL",
+        "file://host/D:/old/BioETL",
+        "file:///D:/old/BioETL/configs/reference/iuphar/old/..",
+    ],
+)
+def test_unproven_iuphar_uri_does_not_use_local_copy(iuphar_evidence, substitution):
+    verifier, manifest, source, _, _ = iuphar_evidence
+    ref, *other_refs = source.input_snapshots
+    uri = f"{substitution}/{_IUPHAR_REFERENCE}/snapshot.json"
+    _set_iuphar_source(
+        manifest,
+        replace(source, input_snapshots=(replace(ref, immutable_uri=uri), *other_refs)),
+    )
+    assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
+
+
+def test_wrong_source_or_missing_pin_remains_unknown(iuphar_evidence):
+    verifier, manifest, source, _, _ = iuphar_evidence
+    _set_iuphar_source(manifest, replace(source, pipeline_name="chembl_assay"))
+    assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
+    _set_iuphar_source(manifest, source)
+    manifest.resolved_config = {}
+    assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
+
+
+def test_iuphar_snapshot_must_match_profile_pin(iuphar_evidence):
+    verifier, manifest, source, _, _ = iuphar_evidence
+    ref, *other_refs = source.input_snapshots
+    _set_iuphar_source(
+        manifest,
+        replace(
+            source, input_snapshots=(replace(ref, content_hash="a" * 64), *other_refs)
+        ),
+    )
+    assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
+
+
+def test_rejects_iuphar_symlink_even_when_external_bytes_match(
+    iuphar_evidence, tmp_path
+):
+    verifier, manifest, _, _, snapshot = iuphar_evidence
+    outside = tmp_path / "outside.json"
+    snapshot.rename(outside)
+    try:
+        snapshot.symlink_to(outside)
+    except OSError as exc:
+        pytest.skip(f"symlink unavailable: {exc}")
+    assert "input_snapshot_fingerprint" not in verifier.verify(manifest)

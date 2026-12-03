@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from bioetl.interfaces.http._identity_display_rows import format_timestamp_label
-from bioetl.interfaces.http.recent_pipeline_runs import _format_compact_duration
+from bioetl.interfaces.http._recent_run_presentation import format_compact_duration
 from bioetl.interfaces.http.run_report_ops import (
     InvalidRunReportError,
     _load_workflow_payload,
@@ -43,7 +43,7 @@ def test_unreadable_workflow_report_preserves_failure_reason(tmp_path, monkeypat
 
 
 def test_compact_duration_carries_rounded_hour():
-    assert _format_compact_duration(7199) == "2 h"
+    assert format_compact_duration(7199) == "2 h"
 
 
 def test_naive_saved_timestamp_has_explicit_utc_interpretation():

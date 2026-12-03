@@ -12,6 +12,9 @@
 
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -89,3 +92,21 @@ class TestUvResolverStructure:
         content = UV_RESOLVER_SH.read_text(encoding="utf-8")
         assert "uvx" in content
         assert "return 1" in content
+
+
+def test_uv_resolver_shell_contract() -> None:
+    """Exercise resolver results with isolated POSIX executable fixtures."""
+    if os.name == "nt":
+        pytest.skip("The POSIX harness runs on the Linux CI lane")
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.fail("Bash is required for the resolver shell contract")
+    result = subprocess.run(
+        [bash, str(Path(__file__).with_suffix(".sh"))],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
