@@ -465,11 +465,11 @@ async def _replay_family(
         monkeypatch.setattr(mapping, "_mapping_data", default_mapping)
     diagnostic_capture = None
     if classify_target and mode == "enrich" and table_contract == "3.3.0":
-        from bioetl.application.composite.helpers.target_classification_stage import (
-            CompositeTargetReplayCapture,
+        from bioetl.application.composite.helpers.target_classification_replay import (
+            CompositeTargetReplayRecorder,
         )
 
-        diagnostic_capture = CompositeTargetReplayCapture(max_rows=1)
+        diagnostic_capture = CompositeTargetReplayRecorder(max_rows=1)
     if diagnostic_capture is None:
         receipt = await replay_assay(root, digest, replay_root / "offline")
     else:
@@ -507,7 +507,7 @@ async def _replay_family(
         import bioetl.composition.bootstrap.runtime.assay_replay as replay_module
 
         for error_type in (ValueError, asyncio.CancelledError):
-            failed_capture = CompositeTargetReplayCapture(max_rows=1)
+            failed_capture = CompositeTargetReplayRecorder(max_rows=1)
 
             async def reject_output(*args, capture=failed_capture, error=error_type):
                 with pytest.raises(ValueError, match="capture is incomplete"):
@@ -532,7 +532,7 @@ async def _replay_family(
                     replay_root / f"reuse-{error_type.__name__}",
                     classification_capture=failed_capture,
                 )
-        invalid_capture = CompositeTargetReplayCapture(max_rows=1)
+        invalid_capture = CompositeTargetReplayRecorder(max_rows=1)
         with pytest.raises(ValueError, match="composite_replay_digest_mismatch"):
             await replay_assay(
                 root,
@@ -544,11 +544,11 @@ async def _replay_family(
         with pytest.raises(ValueError, match="capture is incomplete"):
             invalid_capture.snapshot()
     if family == "activity" and not (relative_capture or relative_replay):
-        from bioetl.application.composite.helpers.target_classification_stage import (
-            CompositeTargetReplayCapture,
+        from bioetl.application.composite.helpers.target_classification_replay import (
+            CompositeTargetReplayRecorder,
         )
 
-        foreign_capture = CompositeTargetReplayCapture(max_rows=1)
+        foreign_capture = CompositeTargetReplayRecorder(max_rows=1)
         with pytest.raises(ValueError, match="requires composite_target"):
             await replay_assay(
                 root,
@@ -1232,8 +1232,8 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         output_table_name,
         required_replay_tables,
     )
-    from bioetl.application.composite.helpers.target_classification_stage import (
-        CompositeTargetReplayCapture,
+    from bioetl.application.composite.helpers.target_classification_replay import (
+        CompositeTargetReplayRecorder,
     )
     from bioetl.application.services.target_runtime.scope import (
         bind_target_classification_dependency,
@@ -1342,7 +1342,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         tracing=NoOpTracing(),
         settings=settings,
     )
-    capture = CompositeTargetReplayCapture(max_rows=1)
+    capture = CompositeTargetReplayRecorder(max_rows=1)
     with pytest.raises(ValueError, match="capture is incomplete"):
         capture.snapshot()
     field_groups = _load_field_group_registry(config.name, logger)
@@ -1426,7 +1426,7 @@ async def _assert_composite_rehearsal_candidates(
     import yaml
     from deltalake import DeltaTable, write_deltalake
 
-    from bioetl.composition.bootstrap.runtime.assay_replay import (
+    from bioetl.composition.bootstrap.cli.target_migration import (
         build_target_rehearsal_from_replay,
     )
     from bioetl.domain.composite.enriched_target_features import (
@@ -1462,6 +1462,8 @@ async def _assert_composite_rehearsal_candidates(
         composite_gold=root / "composite-gold",
         candidate_composite_silver=root / "candidate-composite-silver",
         candidate_composite_gold=root / "candidate-composite-gold",
+        composite_config=root / "composite.yaml",
+        candidate_composite_config=root / "candidate-composite.yaml",
     )
     config = {"pipeline": {"target_classification": {"mode": "off"}}}
     paths.config.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -1472,8 +1474,10 @@ async def _assert_composite_rehearsal_candidates(
         "snapshot_manifest_sha256": profile_sha256,
     }
     paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
-    composite_config = root / "composite.yaml"
-    composite_config.write_text("composite: synthetic\n", encoding="utf-8")
+    paths.composite_config.write_text("composite: synthetic\n", encoding="utf-8")
+    paths.candidate_composite_config.write_text(
+        "composite: candidate\n", encoding="utf-8"
+    )
     binding = TargetDeploymentBinding(
         config_path=str(paths.config),
         original_config_sha256=sha256_file(paths.config),
@@ -1487,8 +1491,9 @@ async def _assert_composite_rehearsal_candidates(
         approved_workspace=str(workspace),
         composite_silver_path=str(paths.composite_silver),
         composite_gold_path=str(paths.composite_gold),
-        composite_config_path=str(composite_config),
-        composite_config_sha256=sha256_file(composite_config),
+        composite_config_path=str(paths.composite_config),
+        composite_config_sha256=sha256_file(paths.composite_config),
+        candidate_composite_config_sha256=sha256_file(paths.candidate_composite_config),
     )
     silver = DeltaTable(str(silver_path)).to_pyarrow_table()
     gold = DeltaTable(str(gold_path)).to_pyarrow_table()

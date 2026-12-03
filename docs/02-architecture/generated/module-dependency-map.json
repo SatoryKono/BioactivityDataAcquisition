@@ -1,18 +1,18 @@
 {
   "summary": {
-    "scanned_modules": 2725,
-    "total_internal_imports": 9122,
+    "scanned_modules": 2726,
+    "total_internal_imports": 9136,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 333,
     "violations": 0,
-    "source_fingerprint": "862d327e436b49ecbebe66bf8077bf253f2ccf098bb65e430c7815f1930b68ff"
+    "source_fingerprint": "6814f02f5e85e3e30e616063d1543d97c3619e4f7b5be9a1567ba32f7cfb81b8"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1716,
+      "imports": 1719,
       "allowed": true
     },
     {
@@ -24,13 +24,13 @@
     {
       "source": "composition",
       "target": "application",
-      "imports": 264,
+      "imports": 266,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "composition",
-      "imports": 706,
+      "imports": 709,
       "allowed": true
     },
     {
@@ -42,7 +42,7 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 379,
+      "imports": 385,
       "allowed": true
     },
     {
@@ -150,14 +150,14 @@
       "imports": 50
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 46
+    },
+    {
       "source": "infrastructure.storage",
       "target": "domain.value_objects",
       "imports": 44
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.config",
-      "imports": 43
     },
     {
       "source": "composition.runtime_builders",
@@ -165,13 +165,13 @@
       "imports": 42
     },
     {
-      "source": "application.composite",
-      "target": "domain.exceptions",
-      "imports": 39
-    },
-    {
       "source": "composition.bootstrap",
       "target": "infrastructure.storage",
+      "imports": 41
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.exceptions",
       "imports": 39
     },
     {
@@ -225,14 +225,14 @@
       "imports": 29
     },
     {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 28
+    },
+    {
       "source": "composition.factories",
       "target": "infrastructure.adapters",
       "imports": 27
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 26
     },
     {
       "source": "infrastructure.adapters",

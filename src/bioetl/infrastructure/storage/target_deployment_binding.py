@@ -26,6 +26,7 @@ class TargetDeploymentBinding:
     composite_gold_path: str = ""
     composite_config_path: str = ""
     composite_config_sha256: str = ""
+    candidate_composite_config_sha256: str = ""
 
     def document(self) -> dict[str, str]:
         document = asdict(self)
@@ -34,6 +35,7 @@ class TargetDeploymentBinding:
             "composite_gold_path",
             "composite_config_path",
             "composite_config_sha256",
+            "candidate_composite_config_sha256",
         ):
             if not document[key]:
                 document.pop(key)
@@ -104,27 +106,33 @@ def validate_deployment_binding(
         "deployment_config_sha256": sha256_file(paths["candidate_config"]),
     }
     if "composite_silver" in paths:
-        if binding.role != "rehearsal" or not binding.composite_config_path:
-            raise ValueError("composite binding requires an isolated configuration")
-        config_path = Path(binding.composite_config_path)
-        _unredirected_absolute(config_path)
-        validate_rehearsal_paths(
-            {"composite_config": config_path},
-            workspace=Path(binding.approved_workspace),
-            rehearsal_root=Path(binding.rehearsal_root),
-        )
-        config_path = config_path.resolve()
-        if any(
-            config_path == path
-            or config_path.is_relative_to(path)
-            or path.is_relative_to(config_path)
-            for path in paths.values()
-        ):
-            raise ValueError("composite configuration overlaps a migration resource")
+        if binding.role != "rehearsal" or not {
+            "composite_config",
+            "candidate_composite_config",
+        }.issubset(paths):
+            raise ValueError("composite binding requires both isolated configurations")
+        for name in ("composite_config", "candidate_composite_config"):
+            config_path = paths[name]
+            _unredirected_absolute(config_path)
+            config_path = config_path.resolve()
+            if any(
+                config_path == other.resolve()
+                or config_path.is_relative_to(other.resolve())
+                or other.resolve().is_relative_to(config_path)
+                for key, other in paths.items()
+                if key != name
+            ):
+                raise ValueError(
+                    "composite configuration overlaps a migration resource"
+                )
         expected.update(
             composite_silver_path=str(paths["composite_silver"].resolve()),
             composite_gold_path=str(paths["composite_gold"].resolve()),
-            composite_config_sha256=sha256_file(config_path),
+            composite_config_path=str(paths["composite_config"].resolve()),
+            composite_config_sha256=sha256_file(paths["composite_config"]),
+            candidate_composite_config_sha256=sha256_file(
+                paths["candidate_composite_config"]
+            ),
         )
     elif any(
         (
@@ -132,6 +140,7 @@ def validate_deployment_binding(
             binding.composite_gold_path,
             binding.composite_config_path,
             binding.composite_config_sha256,
+            binding.candidate_composite_config_sha256,
         )
     ):
         raise ValueError("deployment binding contains unexpected composite paths")

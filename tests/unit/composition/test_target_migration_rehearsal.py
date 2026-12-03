@@ -69,7 +69,12 @@ def rehearsal(tmp_path, monkeypatch):
     )
     repository = Path(__file__).resolve().parents[3]
     active = workspace / "configs"
-    copytree(repository / "configs", active, ignore=ignore_patterns(".env*", "*.env"))
+    # The test pins its own synthetic profile bundle, not reference snapshots.
+    copytree(
+        repository / "configs",
+        active,
+        ignore=ignore_patterns(".env*", "*.env", "reference"),
+    )
     # This occurrence starts with a historical V30 config and physical V30 tables.
     active_target = active / "entities/chembl/target.yaml"
     document = yaml.safe_load(active_target.read_bytes())
@@ -154,26 +159,109 @@ def test_legacy_rehearsal_can_bind_a_separate_assay_copy(rehearsal):
     assert binding.role == "rehearsal"
 
 
-def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
+def _v33_case(rehearsal):
     paths, occurrence, copied, active, settings, fields, profile = rehearsal
     document = yaml.safe_load(paths.candidate_config.read_bytes())
     document["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
     paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    composite_config = copied / "composites/target.yaml"
+    composite_candidate = occurrence / "candidate-composite-config.yaml"
+    composite_document = yaml.safe_load(composite_config.read_bytes())
+    composite_document["composite"]["gold_contract_version"] = "1.2.0"
+    composite_candidate.write_text(yaml.safe_dump(composite_document), encoding="utf-8")
     paths = replace(
         paths,
         composite_silver=settings.silver_path / "composite/target",
         composite_gold=settings.gold_path / "composite/target",
         candidate_composite_silver=occurrence / "new-composite-silver",
         candidate_composite_gold=occurrence / "new-composite-gold",
+        composite_config=composite_config,
+        candidate_composite_config=composite_candidate,
     )
-    case = (paths, occurrence, copied, active, settings, fields, profile)
+    return paths, occurrence, copied, active, settings, fields, profile
+
+
+def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
+    case = _v33_case(rehearsal)
+    paths, occurrence, copied, active, settings, fields, profile = case
     binding = _bind(case)
     assert binding.composite_silver_path == str(paths.composite_silver.resolve())
     assert binding.composite_gold_path == str(paths.composite_gold.resolve())
+    assert binding.composite_config_path == str(paths.composite_config.resolve())
+    assert binding.composite_config_sha256 == sha256_file(paths.composite_config)
+    assert binding.candidate_composite_config_sha256 == sha256_file(
+        paths.candidate_composite_config
+    )
     validate_deployment_binding(paths.checked(isolated_rehearsal=True), binding)
     wrong = replace(paths, composite_gold=occurrence / "wrong-composite-gold")
     with pytest.raises(ValueError, match="different composite target destinations"):
         _bind((wrong, occurrence, copied, active, settings, fields, profile))
+
+
+@pytest.mark.parametrize("field", ["composite_config", "candidate_composite_config"])
+def test_v33_requires_both_composite_configuration_paths(rehearsal, field):
+    case = _v33_case(rehearsal)
+    with pytest.raises(ValueError, match="all four table paths and both configs"):
+        _bind((replace(case[0], **{field: None}), *case[1:]))
+
+
+@pytest.mark.parametrize("version", [None, "1.1.0", "1.3.0", 1.2])
+def test_v33_rejects_wrong_composite_candidate_version(rehearsal, version):
+    case = _v33_case(rehearsal)
+    candidate = case[0].candidate_composite_config
+    document = yaml.safe_load(candidate.read_bytes())
+    document["composite"]["gold_contract_version"] = version
+    candidate.write_text(yaml.safe_dump(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="Gold contract must be 1.2.0"):
+        _bind(case)
+
+
+@pytest.mark.parametrize("change", ["seed", "destination", "top_level", "type"])
+def test_v33_composite_candidate_cannot_change_other_yaml_values(rehearsal, change):
+    case = _v33_case(rehearsal)
+    candidate = case[0].candidate_composite_config
+    document = yaml.safe_load(candidate.read_bytes())
+    if change == "seed":
+        document["composite"]["seed"]["pipeline"] = "chembl_assay"
+    elif change == "destination":
+        document["composite"]["merge"]["output"]["gold"] = "gold/composite/other"
+    elif change == "top_level":
+        document["maintenance"]["unexpected"] = "changed"
+    else:
+        # Python equality considers True == 1; YAML value types still differ.
+        document["composite"]["execution"]["checkpoint_enabled"] = 1
+    candidate.write_text(yaml.safe_dump(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="only gold_contract_version"):
+        _bind(case)
+
+
+def test_v33_composite_source_must_be_the_active_canonical_bytes(rehearsal):
+    case = _v33_case(rehearsal)
+    source = case[0].composite_config
+    source.write_bytes(source.read_bytes() + b"\n# drift\n")
+    with pytest.raises(
+        ValueError, match="composite configuration must equal active bytes"
+    ):
+        _bind(case)
+
+
+def test_v33_composite_source_must_be_in_the_copied_tree(rehearsal):
+    case = _v33_case(rehearsal)
+    wrong = case[1] / "other-composite.yaml"
+    wrong.write_bytes(case[0].composite_config.read_bytes())
+    with pytest.raises(ValueError, match="copied composite configuration"):
+        _bind((replace(case[0], composite_config=wrong), *case[1:]))
+
+
+def test_v33_rejects_unregistered_source_composite_gold_version(rehearsal):
+    case = _v33_case(rehearsal)
+    source = case[0].composite_config
+    document = yaml.safe_load(source.read_bytes())
+    document["composite"]["gold_contract_version"] = "9.0.0"
+    source.write_text(yaml.safe_dump(document), encoding="utf-8")
+    (case[3] / "composites/target.yaml").write_bytes(source.read_bytes())
+    with pytest.raises(ValueError, match="unknown composite target Gold version"):
+        _bind(case)
 
 
 def _build_v33_rehearsal(rehearsal):
@@ -188,12 +276,8 @@ def _build_v33_rehearsal(rehearsal):
     document["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
     paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
     full = replace(
-        paths,
+        _v33_case((paths, occurrence, copied, active, settings, fields, profile))[0],
         backup=occurrence / "v33-backup",
-        composite_silver=settings.silver_path / "composite/target",
-        composite_gold=settings.gold_path / "composite/target",
-        candidate_composite_silver=occurrence / "candidate-composite-silver",
-        candidate_composite_gold=occurrence / "candidate-composite-gold",
     )
     case = (full, occurrence, copied, active, settings, fields, profile)
     binding = _bind(case)
@@ -203,6 +287,8 @@ def _build_v33_rehearsal(rehearsal):
         composite_gold=None,
         candidate_composite_silver=None,
         candidate_composite_gold=None,
+        composite_config=None,
+        candidate_composite_config=None,
     )
     standalone_binding = replace(
         binding,
@@ -210,6 +296,7 @@ def _build_v33_rehearsal(rehearsal):
         composite_gold_path="",
         composite_config_path="",
         composite_config_sha256="",
+        candidate_composite_config_sha256="",
     )
     frozen = occurrence / "v33-frozen.json"
     freeze_target_inputs(
@@ -345,6 +432,8 @@ def _build_v33_rehearsal(rehearsal):
         "interrupt",
         "midpromotion",
         "lost-midpromotion",
+        "lost-during-composite",
+        "lost-after-composite",
         "lost-afterpromotion",
     ],
 )
@@ -353,7 +442,14 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
 ):
     _, occurrence, copied, active, settings, fields, _ = rehearsal
     full, binding, prior_tables, prior_snapshots = _build_v33_rehearsal(rehearsal)
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = (
+        "silver",
+        "gold",
+        "composite_silver",
+        "composite_gold",
+        "composite_config",
+        "config",
+    )
     originals = {name: _tree_hashes(getattr(full, name)) for name in names}
     from dataclasses import asdict
 
@@ -451,7 +547,7 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
             source_profile="V31",
             destination_profile="V33",
         )
-        if fault == "lost-midpromotion":
+        if fault in {"lost-midpromotion", "lost-after-composite"}:
             from bioetl.infrastructure.storage import (
                 target_classification_migration as migration,
             )
@@ -460,16 +556,38 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
 
             def stop_after_first_table(backup, state):
                 save(backup, state)
-                if state["phase"] == "promoting" and state["activated"]:
+                activated = state["activated"]
+                if (
+                    state["phase"] == "promoting"
+                    and activated
+                    and (
+                        fault == "lost-midpromotion"
+                        or activated[-1] == "composite_config"
+                    )
+                ):
                     raise KeyboardInterrupt("simulated process loss")
 
             with monkeypatch.context() as patch:
                 patch.setattr(migration, "_save", stop_after_first_table)
                 with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
                     promote_target_migration(full, deployment=binding)
+        elif fault == "lost-during-composite":
+            rename = Path.rename
+
+            def stop_after_original_move(path, target):
+                result = rename(path, target)
+                if path == full.composite_config:
+                    raise KeyboardInterrupt("simulated process loss")
+                return result
+
+            with monkeypatch.context() as patch:
+                patch.setattr(Path, "rename", stop_after_original_move)
+                with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
+                    promote_target_migration(full, deployment=binding)
         else:
             promote_target_migration(full, deployment=binding)
             assert not full.candidate_config.exists()
+            assert not full.candidate_composite_config.exists()
 
         recovery = ["rehearsal-recover", *arguments[1:]]
         journal_path = full.backup / "journal.json"
@@ -484,6 +602,17 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         journal_path.write_text(json.dumps(forged))
         with pytest.raises(ValueError, match="recovery binding differs"):
             cli.main(recovery)
+        for section, name in (
+            ("original_hashes", "config"),
+            ("candidate_hashes", "config"),
+            ("original_hashes", "composite_config"),
+            ("candidate_hashes", "composite_config"),
+        ):
+            forged = json.loads(journal_bytes)
+            forged[section][name]["."] = "0" * 64
+            journal_path.write_text(json.dumps(forged))
+            with pytest.raises(ValueError, match="recovery binding differs"):
+                cli.main(recovery)
         journal_path.write_bytes(journal_bytes)
         wrong_data = recovery.copy()
         wrong_data[wrong_data.index("--rehearsal-data") + 1] = str(
@@ -491,11 +620,79 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         )
         with pytest.raises(ValueError, match="recovery binding differs"):
             cli.main(wrong_data)
+        for relative in ("entities/chembl/target.yaml", "composites/target.yaml"):
+            active_config = active / relative
+            before = active_config.read_bytes()
+            active_config.write_bytes(before + b"\n# active drift\n")
+            with pytest.raises(ValueError, match="original configurations differ"):
+                cli.main(recovery)
+            active_config.write_bytes(before)
+        shared_policy = copied / "composites/field_groups/shared_policy.yaml"
+        before = shared_policy.read_bytes()
+        shared_policy.write_text("[invalid]", encoding="utf-8")
+        with pytest.raises(ValueError, match="shared policy must be a mapping"):
+            cli.main(recovery)
+        shared_policy.write_bytes(before)
+        for name in ("config", "composite_config"):
+            original = full.backup / ("original-" + name)
+            if not original.exists():
+                original = getattr(full, name)
+            candidate = getattr(full, "candidate_" + name)
+            if not candidate.exists():
+                candidate = getattr(full, name)
+            for config_file in (original, candidate):
+                before = config_file.read_bytes()
+                config_file.write_bytes(before + b"\n# tampered\n")
+                with pytest.raises(ValueError, match="configuration bytes differ"):
+                    cli.main(recovery)
+                config_file.write_bytes(before)
+        if fault == "lost-afterpromotion":
+            # Updating both the journal and its binding must not bypass YAML
+            # restrictions even though the corresponding hash now matches.
+            for name, binding_field, mutate, error in (
+                (
+                    "config",
+                    "deployment_config_sha256",
+                    "pipeline",
+                    "only target_classification",
+                ),
+                (
+                    "composite_config",
+                    "candidate_composite_config_sha256",
+                    "composite",
+                    "only gold_contract_version",
+                ),
+                (
+                    "composite_config",
+                    "candidate_composite_config_sha256",
+                    "version",
+                    "Gold contract must be 1.2.0",
+                ),
+            ):
+                config_file = getattr(full, name)
+                before = config_file.read_bytes()
+                document = yaml.safe_load(before)
+                if mutate == "pipeline":
+                    document["pipeline"]["batch_size"] += 1
+                elif mutate == "composite":
+                    document["composite"]["execution"]["max_concurrency"] += 1
+                else:
+                    document["composite"]["gold_contract_version"] = "1.1.0"
+                config_file.write_text(yaml.safe_dump(document), encoding="utf-8")
+                forged = json.loads(journal_bytes)
+                digest = sha256_file(config_file)
+                forged["candidate_hashes"][name] = {".": digest}
+                forged["deployment_binding"][binding_field] = digest
+                journal_path.write_text(json.dumps(forged))
+                with pytest.raises(ValueError, match=error):
+                    cli.main(recovery)
+                config_file.write_bytes(before)
+                journal_path.write_bytes(journal_bytes)
         assert journal_path.read_bytes() == journal_bytes
         assert cli.main(recovery) == 0
         result = json.loads(capsys.readouterr().out)
         assert result["status"] == "rolled_back"
-        assert set(result["restored"]) == set(names) - {"config"}
+        assert set(result["restored"]) == set(names) - {"config", "composite_config"}
     elif fault == "none":
         assert cli.main(arguments) == 0
         assert json.loads(capsys.readouterr().out)["status"] == "rolled_back"
@@ -725,14 +922,7 @@ def test_recovery_rejects_nonisolated_resources(
 ):
     from bioetl.composition.bootstrap.cli import metrics
 
-    paths, occurrence, copied, active, settings, _, _ = rehearsal
-    paths = replace(
-        paths,
-        composite_silver=settings.silver_path / "composite/target",
-        composite_gold=settings.gold_path / "composite/target",
-        candidate_composite_silver=occurrence / "new-composite-silver",
-        candidate_composite_gold=occurrence / "new-composite-gold",
-    )
+    paths, occurrence, copied, active, settings, _, _ = _v33_case(rehearsal)
     if scenario == "non_test_mode":
         settings = settings.model_copy(update={"test_mode": False})
     elif scenario == "outside_data":
@@ -1170,4 +1360,8 @@ def test_rehearsal_protects_active_destinations_from_overlap(rehearsal):
     with pytest.raises(ValueError, match="overlap active canonical"):
         metrics._protect_active_resources(
             {"config": active / "entities/chembl/target.yaml"}, active
+        )
+    with pytest.raises(ValueError, match="overlap active canonical"):
+        metrics._protect_active_resources(
+            {"candidate_composite_config": active / "composites/target.yaml"}, active
         )

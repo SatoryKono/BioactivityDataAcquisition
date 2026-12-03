@@ -27,6 +27,8 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 
 pytestmark = pytest.mark.unit
 _PROFILE = "1" * 64
+_TABLES = ("silver", "gold", "composite_silver", "composite_gold")
+_BUNDLE = (*_TABLES, "composite_config", "config")
 
 
 @pytest.fixture
@@ -47,6 +49,8 @@ def bundle(tmp_path, monkeypatch):
         composite_gold=root / "composite-gold",
         candidate_composite_silver=root / "candidate-composite-silver",
         candidate_composite_gold=root / "candidate-composite-gold",
+        composite_config=root / "composite.yaml",
+        candidate_composite_config=root / "candidate-composite.yaml",
     )
     for name, contract in (
         ("silver", "3.1.0"),
@@ -97,8 +101,8 @@ def bundle(tmp_path, monkeypatch):
             }
         )
     )
-    composite_config = root / "composite.yaml"
-    composite_config.write_text("composite: synthetic\n", encoding="utf-8")
+    paths.composite_config.write_text("composite: old\n", encoding="utf-8")
+    paths.candidate_composite_config.write_text("composite: new\n", encoding="utf-8")
     binding = TargetDeploymentBinding(
         config_path=str(paths.config),
         original_config_sha256=migration.sha256_file(paths.config),
@@ -107,8 +111,11 @@ def bundle(tmp_path, monkeypatch):
         gold_path=str(paths.gold),
         composite_silver_path=str(paths.composite_silver),
         composite_gold_path=str(paths.composite_gold),
-        composite_config_path=str(composite_config),
-        composite_config_sha256=migration.sha256_file(composite_config),
+        composite_config_path=str(paths.composite_config),
+        composite_config_sha256=migration.sha256_file(paths.composite_config),
+        candidate_composite_config_sha256=migration.sha256_file(
+            paths.candidate_composite_config
+        ),
         profile_sha256=_PROFILE,
         settings_sha256="synthetic",
         role="rehearsal",
@@ -160,14 +167,14 @@ def test_four_real_delta_tables_promote_and_restore_exact_bytes(bundle, source_p
                 mode="overwrite",
                 schema_mode="overwrite",
             )
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     versions = {
         name: (
             DeltaTable(str(getattr(paths, name))).metadata().id,
             DeltaTable(str(getattr(paths, name))).version(),
         )
-        for name in names[:-1]
+        for name in _TABLES
     }
     prepared = _prepare(paths, binding, source_profile)
     assert len(prepared["rehearsal_table_pins"]) == 8
@@ -198,12 +205,12 @@ def test_four_real_delta_tables_promote_and_restore_exact_bytes(bundle, source_p
         assert (table.metadata().id, table.version()) == identity
 
 
-@pytest.mark.parametrize("rename_number", range(1, 11))
+@pytest.mark.parametrize("rename_number", range(1, 13))
 def test_failure_at_each_bundle_rename_restores_originals(
     bundle, monkeypatch, rename_number
 ):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
     rename = Path.rename
@@ -223,10 +230,10 @@ def test_failure_at_each_bundle_rename_restores_originals(
         assert migration._tree_hashes(getattr(paths, name)) == originals[name]
 
 
-@pytest.mark.parametrize("save_number", range(2, 12))
+@pytest.mark.parametrize("save_number", range(2, 14))
 def test_journal_write_failure_recovers_all_originals(bundle, monkeypatch, save_number):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
     save = migration._save
@@ -246,20 +253,23 @@ def test_journal_write_failure_recovers_all_originals(bundle, monkeypatch, save_
         assert migration._tree_hashes(getattr(paths, name)) == originals[name]
 
 
-def test_interrupted_rename_is_recoverable_from_persisted_journal(bundle, monkeypatch):
+@pytest.mark.parametrize("error", [KeyboardInterrupt, RuntimeError])
+def test_interrupted_rename_is_recoverable_from_persisted_journal(
+    bundle, monkeypatch, error
+):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
     rename = Path.rename
 
     def interrupt(path, target):
         if path == paths.candidate_composite_gold:
-            raise KeyboardInterrupt("simulated process interruption")
+            raise error("simulated process interruption")
         return rename(path, target)
 
     monkeypatch.setattr(Path, "rename", interrupt)
-    with pytest.raises(KeyboardInterrupt, match="simulated process interruption"):
+    with pytest.raises(error, match="simulated process interruption"):
         migration.promote_target_migration(paths, deployment=binding)
     monkeypatch.setattr(Path, "rename", rename)
     assert (
@@ -310,10 +320,18 @@ getattr(migration, sys.argv[4] + "_target_migration")(paths, deployment=binding)
     assert result.returncode == 73, result.stderr
 
 
-@pytest.mark.parametrize("source", ["candidate_composite_gold", "candidate_config"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "candidate_composite_gold",
+        "composite_config",
+        "candidate_composite_config",
+        "candidate_config",
+    ],
+)
 def test_process_exit_after_rename_recovers_four_tables(bundle, source):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
     _exit_after_rename(paths, binding, getattr(paths, source), "promote")
@@ -331,7 +349,7 @@ def test_process_exit_after_rename_recovers_four_tables(bundle, source):
 @pytest.mark.parametrize("after_displacement", [True, False])
 def test_interrupted_rollback_can_be_retried(bundle, after_displacement):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
     migration.promote_target_migration(paths, deployment=binding)
@@ -407,10 +425,12 @@ def test_rehearsal_rejects_changed_composite_version_before_promotion(bundle):
     assert paths.candidate_silver.exists()
 
 
-def test_rehearsal_rejects_changed_composite_configuration(bundle):
+@pytest.mark.parametrize("candidate", [False, True])
+def test_rehearsal_rejects_changed_composite_configuration(bundle, candidate):
     paths, binding = bundle
     _prepare(paths, binding)
-    Path(binding.composite_config_path).write_text("changed\n", encoding="utf-8")
+    config = paths.candidate_composite_config if candidate else paths.composite_config
+    config.write_text("changed\n", encoding="utf-8")
     with pytest.raises(ValueError, match="deployment binding differs"):
         migration.promote_target_migration(paths, deployment=binding)
     assert paths.candidate_silver.exists()
@@ -500,6 +520,8 @@ def test_composite_path_checks_precede_workspace_resolution(bundle):
         composite_gold=None,
         candidate_composite_silver=None,
         candidate_composite_gold=None,
+        composite_config=None,
+        candidate_composite_config=None,
     )
     with pytest.raises(ValueError, match="isolated V33 rehearsal requires all four"):
         absent.checked(isolated_rehearsal=True)
@@ -511,7 +533,7 @@ def test_production_v33_promotion_remains_fail_closed(bundle):
     production = replace(
         binding, role="deployment", rehearsal_root="", approved_workspace=""
     )
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     original = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     journal = (paths.backup / "journal.json").read_bytes()
 
@@ -531,7 +553,7 @@ def test_production_v33_promotion_remains_fail_closed(bundle):
 
 def test_promotion_records_each_move_before_both_renames(bundle, monkeypatch):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
     _prepare(paths, binding)
     sources = {
         getattr(paths, prefix + name): (name, prefix or "original")
@@ -560,18 +582,62 @@ def test_promotion_records_each_move_before_both_renames(bundle, monkeypatch):
     ]
 
 
-def test_rollback_checks_original_bytes_before_restoring_any_pair(bundle):
+def test_rollback_checks_original_bytes_before_restoring_any_pair(bundle, monkeypatch):
     paths, binding = bundle
-    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    names = _BUNDLE
+    dependency = paths.config.parent / "rehearsal-dependency.json"
+    dependency.write_text("{}", encoding="utf-8")
+    collect = migration.collect_target_dependencies
+
+    def dependencies(*args, **kwargs):
+        return {
+            **collect(*args, **kwargs),
+            dependency.relative_to(paths.workspace).as_posix(): migration.sha256_file(
+                dependency
+            ),
+        }
+
+    monkeypatch.setattr(migration, "collect_target_dependencies", dependencies)
     _prepare(paths, binding)
     migration.promote_target_migration(paths, deployment=binding)
     live = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     corrupt = paths.backup / "original-composite_gold" / "unexpected-file"
     corrupt.write_bytes(b"tampered")
+    dependency.unlink()
 
     with pytest.raises(ValueError, match="original rollback bytes changed"):
         migration.rollback_target_migration(paths, deployment=binding)
 
+    assert not dependency.exists()
     for name in names:
         assert migration._tree_hashes(getattr(paths, name)) == live[name]
         assert (paths.backup / ("original-" + name)).exists()
+
+
+def test_interrupted_rollback_refuses_drift_in_an_unmoved_config(bundle, monkeypatch):
+    paths, binding = bundle
+    prepared = _prepare(paths, binding)
+    rename = Path.rename
+
+    def interrupt(path, target):
+        if path == paths.gold:
+            raise KeyboardInterrupt("interrupted before gold rename")
+        return rename(path, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", interrupt)
+        with pytest.raises(KeyboardInterrupt, match="interrupted before gold"):
+            migration.promote_target_migration(paths, deployment=binding)
+    paths.composite_config.write_text("changed after interruption\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="original rollback bytes changed"):
+        migration.rollback_target_migration(paths, deployment=binding)
+
+    assert (
+        migration._tree_hashes(paths.silver) == prepared["candidate_hashes"]["silver"]
+    )
+    assert (paths.backup / "original-silver").exists()
+    assert (
+        orjson.loads((paths.backup / "journal.json").read_bytes())["phase"]
+        == "promoting"
+    )

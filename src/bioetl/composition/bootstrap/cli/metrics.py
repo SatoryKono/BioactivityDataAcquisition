@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -138,7 +139,9 @@ def bind_target_deployment(
         paths,
         settings=settings,
         configs_root=configs_root,
-        load_profile=load_target_runtime_profile,
+        load_profile=partial(
+            load_target_runtime_profile, dependency_root=paths.workspace
+        ),
         load_settings=get_settings,
         resolve_table_paths=resolve_target_table_paths,
     )
@@ -171,7 +174,9 @@ def bind_target_rehearsal(
         configs_root=configs_root,
         settings=settings,
         active_configs_root=active_configs_root,
-        load_profile=load_target_runtime_profile,
+        load_profile=partial(
+            load_target_runtime_profile, dependency_root=paths.workspace
+        ),
         resolve_table_paths=resolve_target_table_paths,
         protect_active_resources=_protect_active_resources,
     )

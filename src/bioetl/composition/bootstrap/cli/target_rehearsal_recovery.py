@@ -8,13 +8,26 @@ from typing import TYPE_CHECKING
 
 import orjson
 
+from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
 from bioetl.composition.bootstrap.cli.target_migration import _CANONICAL_TARGET_ENTITY
-from bioetl.composition.bootstrap.cli.target_rehearsal import _rehearsal_settings_digest
+from bioetl.composition.bootstrap.cli.target_rehearsal import (
+    _CANONICAL_TARGET_COMPOSITE,
+    _rehearsal_future,
+    _rehearsal_settings_digest,
+    _validate_rehearsal_composite,
+)
+from bioetl.composition.factories.dq.composite_validation import (
+    resolve_target_table_paths,
+)
 from bioetl.composition.runtime_builders.config_access import resolve_configs_root
+from bioetl.infrastructure.config.pipeline_config_api import (
+    load_pipeline_config_uncached,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
 )
+from iuphar_target_class.stage0.io import sha256_file
 
 if TYPE_CHECKING:
     from bioetl.composition.bootstrap.cli.target_migration import (
@@ -24,6 +37,29 @@ if TYPE_CHECKING:
     from bioetl.infrastructure.storage.target_classification_migration import (
         TargetMigrationPaths,
     )
+
+
+def _recovery_config_files(
+    checked: dict[str, Path], name: str, original_digest: str, candidate_digest: str
+) -> tuple[Path, Path]:
+    """Find both pinned files before, during, or after their rename."""
+    live = checked[name]
+    original_backup = checked["backup"] / ("original-" + name)
+    candidate = checked["candidate_" + name]
+    displaced = checked["backup"] / ("failed-" + name)
+    original = (
+        original_backup
+        if original_backup.exists() or original_backup.is_symlink()
+        else live
+    )
+    if not candidate.exists() and not candidate.is_symlink():
+        candidate = displaced if displaced.exists() or displaced.is_symlink() else live
+    for path, digest in ((original, original_digest), (candidate, candidate_digest)):
+        if path.is_symlink() or not path.is_file() or sha256_file(path) != digest:
+            raise ValueError(
+                "recovery configuration bytes differ from the prepared occurrence"
+            )
+    return original, candidate
 
 
 def _bind_target_rehearsal_recovery(
@@ -52,6 +88,7 @@ def _bind_target_rehearsal_recovery(
     if (
         not copied.is_relative_to(root)
         or checked["config"] != copied / _CANONICAL_TARGET_ENTITY
+        or checked["composite_config"] != copied / _CANONICAL_TARGET_COMPOSITE
         or not settings.test_mode
         or not settings.data_dir.resolve().is_relative_to(root)
     ):
@@ -90,7 +127,7 @@ def _bind_target_rehearsal_recovery(
     ):
         raise ValueError("recovery journal has an invalid rehearsal binding")
     binding = TargetDeploymentBinding(**record)
-    composite_config = copied / "composites/target.yaml"
+    composite_config = checked["composite_config"]
     original_hashes = state.get("original_hashes", {})
     candidate_hashes = state.get("candidate_hashes", {})
     validation = state.get("validation", {})
@@ -111,6 +148,10 @@ def _bind_target_rehearsal_recovery(
         or binding.composite_config_path != str(composite_config)
         or original_hashes.get("config") != {".": binding.original_config_sha256}
         or candidate_hashes.get("config") != {".": binding.deployment_config_sha256}
+        or original_hashes.get("composite_config")
+        != {".": binding.composite_config_sha256}
+        or candidate_hashes.get("composite_config")
+        != {".": binding.candidate_composite_config_sha256}
         or validation.get("profile_sha256") != binding.profile_sha256
         or dependencies.get(composite_config.relative_to(workspace).as_posix())
         != binding.composite_config_sha256
@@ -124,4 +165,46 @@ def _bind_target_rehearsal_recovery(
         )
     ):
         raise ValueError("recovery binding differs from the prepared occurrence")
+
+    original, candidate = _recovery_config_files(
+        checked,
+        "config",
+        binding.original_config_sha256,
+        binding.deployment_config_sha256,
+    )
+    composite_original, composite_candidate = _recovery_config_files(
+        checked,
+        "composite_config",
+        binding.composite_config_sha256,
+        binding.candidate_composite_config_sha256,
+    )
+    if (
+        sha256_file(active / _CANONICAL_TARGET_ENTITY) != binding.original_config_sha256
+        or sha256_file(active / _CANONICAL_TARGET_COMPOSITE)
+        != binding.composite_config_sha256
+    ):
+        raise ValueError("recovery original configurations differ from active bytes")
+    future = _rehearsal_future(
+        {**checked, "config": original, "candidate_config": candidate}, active
+    )
+    profile = load_target_runtime_profile(future, dependency_root=workspace)
+    assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
+    if (
+        profile is None
+        or profile.profile_sha256 != binding.profile_sha256
+        or tuple(
+            path.resolve() for path in resolve_target_table_paths(settings, future)
+        )
+        != (checked["silver"], checked["gold"])
+        or resolve_target_table_paths(settings, assay)[1].resolve() != checked["assay"]
+        or _validate_rehearsal_composite(
+            composite_original,
+            composite_candidate,
+            configs_root=copied,
+            settings=settings,
+            loader_root=active,
+        )
+        != (checked["composite_silver"], checked["composite_gold"])
+    ):
+        raise ValueError("recovery configurations differ from the prepared occurrence")
     return binding

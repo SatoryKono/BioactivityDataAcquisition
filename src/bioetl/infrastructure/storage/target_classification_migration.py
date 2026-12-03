@@ -355,7 +355,10 @@ def _promote_bundle(
         for name in names:
             if _tree_hashes(checked[name]) != state["candidate_hashes"][name]:
                 raise ValueError("activated target bundle differs from validated bytes")
-    except Exception:
+    except (OSError, ValueError):
+        # Expected filesystem or validation failures can be rolled back here.
+        # Unexpected failures leave the saved journal for explicit recovery.
+        _assert_rollback_originals(checked, state)
         _restore_pairs(checked, state)
         raise
     state["phase"] = "promoted"
@@ -417,6 +420,7 @@ def rollback_target_migration(
             raise ValueError("rollback binding differs from the prepared bundle")
         _assert_rollback_journal(state, _bundle_names(isolated_rehearsal))
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
+        _assert_rollback_originals(checked, state)
         _restore_dependencies(
             paths,
             state,
@@ -424,6 +428,5 @@ def rollback_target_migration(
             if isolated_rehearsal and deployment is not None
             else None,
         )
-        _assert_rollback_originals(checked, state)
         _restore_pairs(checked, state)
         return state

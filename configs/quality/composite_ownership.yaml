@@ -111,6 +111,7 @@ areas:
       - src/bioetl/application/composite/helpers/target_classification_bundle.py
       - src/bioetl/application/composite/helpers/target_classification_decisions.py
       - src/bioetl/application/composite/helpers/target_classification_features.py
+      - src/bioetl/application/composite/helpers/target_classification_replay.py
       - src/bioetl/application/composite/helpers/target_classification_stage.py
       - src/bioetl/application/composite/helpers/target_classification_values.py
       - src/bioetl/application/composite/helpers/target_gene_origins.py

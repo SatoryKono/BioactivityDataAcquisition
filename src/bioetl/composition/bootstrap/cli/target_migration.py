@@ -8,6 +8,9 @@ from typing import TYPE_CHECKING, cast
 
 import yaml
 
+from bioetl.application.composite.helpers.join_planner_identity import (
+    table_path_to_name,
+)
 from bioetl.composition.runtime_builders.config_access import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
@@ -18,6 +21,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
+from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_path
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -29,8 +33,9 @@ from iuphar_target_class.stage0.io import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import Protocol
 
+    from bioetl.domain.composite import CompositeConfig
+    from bioetl.domain.ports import LoggerPort
     from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -38,11 +43,7 @@ if TYPE_CHECKING:
         TargetMigrationPaths,
     )
 
-    class ProfileLoader(Protocol):
-        def __call__(
-            self, config: PipelineYamlConfig, *, dependency_root: Path | None = None
-        ) -> LoadedIupharProfile | None: ...
-
+    type ProfileLoader = Callable[[PipelineYamlConfig], LoadedIupharProfile | None]
     type TablePathResolver = Callable[[Settings, PipelineYamlConfig], tuple[Path, Path]]
     type SettingsLoader = Callable[[], Settings]
     type ActiveResourceProtector = Callable[[dict[str, Path], Path], None]
@@ -80,6 +81,23 @@ def _require_enrich_v31(pipeline: EntityDocument) -> TargetClassificationYamlCon
     return classification
 
 
+def _composite_paths(settings: Settings, config: CompositeConfig) -> tuple[Path, Path]:
+    paths = tuple(
+        Path(
+            resolve_delta_table_path(
+                base_path=str(base),
+                table_name=table_path_to_name(output),
+                flat_structure=False,
+            )
+        ).resolve()
+        for base, output in (
+            (settings.silver_path, config.merge.output_silver_path),
+            (settings.gold_path, config.merge.output_gold_path),
+        )
+    )
+    return paths[0], paths[1]
+
+
 def _bind_target_deployment(
     paths: TargetMigrationPaths,
     *,
@@ -104,7 +122,7 @@ def _bind_target_deployment(
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=root)
     future = baseline.model_copy(update={"target_classification": classification})
     future = resolve_target_classification_profile(future).resolved_yaml_config
-    profile = load_profile(future, dependency_root=paths.workspace)
+    profile = load_profile(future)
     if profile is None:
         raise ValueError("deployment has no admitted profile")
     active_settings = settings or load_settings()
@@ -135,3 +153,97 @@ def _bind_target_deployment(
         profile.profile_sha256,
         settings_digest,
     )
+
+
+async def build_target_rehearsal_from_replay(
+    root: Path,
+    envelope_hash: str,
+    destination: Path,
+    *,
+    paths: TargetMigrationPaths,
+    deployment: TargetDeploymentBinding,
+    max_rows: int,
+    logger: LoggerPort | None = None,
+) -> dict[str, object]:
+    """Replay and build Composite candidates within an isolated rehearsal.
+
+    The envelope's caller-supplied digest is an integrity pin, not independent
+    proof of the source cohort or authority for a production cutover.
+    """
+    from bioetl.application.composite.helpers.target_classification_replay import (
+        CompositeTargetReplayRecorder,
+    )
+    from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
+    from bioetl.infrastructure.storage.composite_replay_bundle import (
+        confined_path,
+        digest_bytes,
+        verify_bundle,
+    )
+    from bioetl.infrastructure.storage.composite_replay_inputs import table_from_bytes
+    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+        _check_path,
+    )
+    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
+        CompositeTargetRehearsalReplay,
+        build_composite_target_rehearsal_candidates,
+    )
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        validate_deployment_binding,
+        validate_rehearsal_paths,
+    )
+
+    if deployment.role != "rehearsal":
+        raise ValueError("candidate replay is restricted to rehearsal")
+    if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
+        raise ValueError("candidate replay workspace differs from its binding")
+    checked = paths.checked(isolated_rehearsal=True)
+    validate_deployment_binding(checked, deployment)
+    destination = destination.absolute()
+    _check_path(destination, paths.workspace.resolve(strict=True))
+    validate_rehearsal_paths(
+        {"replay": destination},
+        workspace=paths.workspace,
+        rehearsal_root=Path(deployment.rehearsal_root),
+    )
+    destination = destination.resolve()
+    protected = (*checked.values(), root.resolve())
+    if any(
+        destination == path
+        or destination.is_relative_to(path)
+        or path.is_relative_to(destination)
+        for path in protected
+    ):
+        raise ValueError("candidate replay overlaps a migration resource or input")
+    capture = CompositeTargetReplayRecorder(max_rows=max_rows)
+    receipt = await replay_assay(
+        root,
+        envelope_hash,
+        destination,
+        logger=logger,
+        classification_capture=capture,
+    )
+    envelope = verify_bundle(root, envelope_hash)
+    if envelope["pipeline"] != "composite_target":
+        raise ValueError("candidate replay requires composite_target")
+    tables = {}
+    for layer in ("silver", "gold"):
+        name = f"expected/{layer}.arrow"
+        data = confined_path(root, name).read_bytes()
+        if digest_bytes(data) != envelope["objects"][name]:
+            raise ValueError("candidate replay output digest mismatch")
+        tables[layer] = table_from_bytes(data).to_pylist()
+    snapshot = capture.snapshot()
+    candidate = build_composite_target_rehearsal_candidates(
+        paths,
+        deployment,
+        CompositeTargetRehearsalReplay(
+            silver=tables["silver"],
+            gold=tables["gold"],
+            classifier_inputs=snapshot.classifier_inputs,
+            pre_classification=snapshot.pre_classification.to_dicts(),
+            sealed_before_hash=snapshot.sealed_before_hash.to_dicts(),
+            run_id=snapshot.run_id,
+            run_started_at=snapshot.started_at,
+        ),
+    )
+    return {"replay": receipt, "candidate": candidate}
