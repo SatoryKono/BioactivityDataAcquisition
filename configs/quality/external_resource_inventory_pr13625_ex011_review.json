@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "3703dec67206182482e7eab75f605d4066d4b4d2",
-  "source_ref": "f5596e77bccc07e5f944a1eb768b105864977f1e",
+  "catalog_ref": "3e4c06ee7b1378995ed113dc9ec8cda7db9b8059",
+  "source_ref": "5c89a27576f81bcb8eac1cdf37e17ec65b184449",
   "source_reviews": {
-    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle. [rematch after #13694: EX-011 keep post-join classification seal] [rematch after #13642: EX-011 keep post-join seal] [rematch after #13702: EX-011 keep post-join seal] [rematch after #13693: EX-011 keep post-join seal]"
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle. [rematch after #13694: EX-011 keep post-join classification seal] [rematch after #13642: EX-011 keep post-join seal] [rematch after #13702: EX-011 keep post-join seal] [rematch after #13693: EX-011 keep post-join seal] [rematch after #13714: EX-011 seal target classification after join]"
   },
   "expression_updates": {},
   "segment_updates": {},
