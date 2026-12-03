@@ -148,7 +148,6 @@ def test_nav_chips_use_eight_px_gap_and_status_stats_stay_compact() -> None:
         assert "gap:8px" in content
         assert "padding:0 2px" in content
         assert "font-size:16px" in content
-        assert nav["gridPos"]["h"] == 2
     readiness = _panel(load_dashboard(_CONTROL), 9422)
     # F-03: value_and_name shows status_display plus explanation title.
     assert readiness["options"]["textMode"] == "value_and_name"

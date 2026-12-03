@@ -64,7 +64,7 @@ def build_manifest_source_refs(
         required_persistence_profile=required_persistence_profile,
     )
     if ctx.pipeline_name == "chembl_target":
-        refs += target_classification_source_refs(inputs.yaml_config)
+        refs += target_classification_source_refs(inputs.yaml_config, portable=True)
     return refs
 
 

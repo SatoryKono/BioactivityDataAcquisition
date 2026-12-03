@@ -1426,3 +1426,14 @@ Standard XLSX export splits long text across the original data column and additi
 Assay to target closure reports the missing target ids. A placeholder or a row without `source_sha256` is refused. `contract_mismatch` stays a blocker until `contract_decision` is `resolved`. The 37 missing Gold targets are not invented.
 
 Offline candidate construction and validation support table contract `3.2.0`. The live target migration driver currently rejects `3.2.0` promotion. The audit evidence for promotion requires successful rehearsal rollback, FK closure, explicit biological acceptance and live-promotion authorization. Shadow is available. Enrich stays on an isolated catalog. A missing CI SHA is `NOT_RUN`. Class-match counts, including the diagnostic 633 and 374 figures, are not biological accuracy. No IUPHAR API key is required for the offline classifier.
+
+## Check the saved ledger source evidence
+
+Use the read-only check before citing the source-evidence report:
+
+```bash
+python -m scripts.engineering.qa.iuphar_ledger_report --check
+```
+
+The check ties the saved report to the reviewed CSV records. It does not
+adjudicate biological classification or qualify the extended release.

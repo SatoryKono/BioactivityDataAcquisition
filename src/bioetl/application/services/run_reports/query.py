@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 from bioetl.application.services.run_reports._report_diff_support import (
     diff_pipeline_reports as diff_pipeline_reports,
@@ -130,7 +132,9 @@ def list_pipeline_reports(
     root: Path | None = None,
     store: RunReportStorePort,
     include_markdown: bool = True,
+    lookup_run_id: str | None = None,
 ) -> list[ReportIndexEntry]:
+    """List pipeline report identities, optionally probing only one run ID."""
     return _list_reports(
         kind="pipeline",
         owner=pipeline_name,
@@ -138,7 +142,21 @@ def list_pipeline_reports(
         root=root,
         store=store,
         include_markdown=include_markdown,
+        lookup_run_id=lookup_run_id,
     )
+
+
+def has_pipeline_reports(
+    *, pipeline_name: str | None, root: Path, store: RunReportStorePort
+) -> bool:
+    """Check whether the report scope has any artifact without reading its body."""
+    base = root / "pipeline"
+    if not store.is_dir(str(base)):
+        return False
+    candidates = _iter_report_candidates(
+        base=base, kind="pipeline", owner=pipeline_name, store=store
+    )
+    return next(candidates, None) is not None
 
 
 def list_workflow_reports(
@@ -161,13 +179,14 @@ def _list_reports(
     root: Path | None,
     store: RunReportStorePort,
     include_markdown: bool = True,
+    lookup_run_id: str | None = None,
 ) -> list[ReportIndexEntry]:
-    """List newest reports by mtime first; hydrate meta only for top ``limit``."""
+    """List newest reports by mtime first; hydrate meta only for top limit."""
     base = _root(root) / kind
     if not store.is_dir(str(base)):
         return []
     candidates = _collect_report_candidates(
-        base=base, kind=kind, owner=owner, store=store
+        base=base, kind=kind, owner=owner, store=store, lookup_run_id=lookup_run_id
     )
     candidates.sort(key=lambda item: item[0], reverse=True)
     return [
@@ -198,26 +217,75 @@ def _limit_report_candidates(
 
 
 def _collect_report_candidates(
-    *, base: Path, kind: str, owner: str | None, store: RunReportStorePort
+    *,
+    base: Path,
+    kind: str,
+    owner: str | None,
+    store: RunReportStorePort,
+    lookup_run_id: str | None = None,
 ) -> list[tuple[float, str, Path, Path]]:
-    """Collect sortable report paths without hydrating report payloads."""
+    return list(
+        _iter_report_candidates(
+            base=base, kind=kind, owner=owner, store=store, lookup_run_id=lookup_run_id
+        )
+    )
+
+
+def _iter_report_candidates(
+    *,
+    base: Path,
+    kind: str,
+    owner: str | None,
+    store: RunReportStorePort,
+    lookup_run_id: str | None = None,
+) -> Iterator[tuple[float, str, Path, Path]]:
+    """Yield sortable report paths without hydrating report payloads."""
     report_name = f"{kind}-run-report.json"
-    candidates: list[tuple[float, str, Path, Path]] = []
+    direct_run_id = _canonical_report_run_id(lookup_run_id)
     for owner_dir in _owner_directories(base, owner, store=store):
         if not store.is_dir(str(owner_dir)):
             continue
-        for run_dir in (Path(location) for location in store.iterdir(str(owner_dir))):
-            if not store.is_dir(str(run_dir)) or run_dir.name.startswith("."):
-                continue
-            json_path = run_dir / report_name
-            if not store.is_file(str(json_path)):
-                continue
-            try:
-                mtime = store.mtime(str(json_path))
-            except OSError:
-                continue
-            candidates.append((mtime, owner_dir.name, run_dir, json_path))
-    return candidates
+        run_dirs = (
+            (owner_dir / direct_run_id,)
+            if direct_run_id is not None
+            else (Path(location) for location in store.iterdir(str(owner_dir)))
+        )
+        for run_dir in run_dirs:
+            result = _mtime_report_candidate(run_dir, report_name, lookup_run_id, store)
+            if result is not None:
+                mtime, json_path = result
+                yield mtime, owner_dir.name, run_dir, json_path
+
+
+def _mtime_report_candidate(
+    run_dir: Path,
+    report_name: str,
+    lookup_run_id: str | None,
+    store: RunReportStorePort,
+) -> tuple[float, Path] | None:
+    """Check a single directory and obtain its report ordering key."""
+    if run_dir.name.startswith(".") or (
+        lookup_run_id is not None and run_dir.name != lookup_run_id
+    ):
+        return None
+    json_path = run_dir / report_name
+    if not store.is_dir(str(run_dir)) or not store.is_file(str(json_path)):
+        return None
+    try:
+        return store.mtime(str(json_path)), json_path
+    except OSError:
+        return None
+
+
+def _canonical_report_run_id(run_id: str | None) -> str | None:
+    """Use direct paths only for IDs written by the current run ID contract."""
+    if run_id is None:
+        return None
+    try:
+        canonical = str(UUID(run_id))
+    except ValueError:
+        return None
+    return canonical if canonical == run_id else None
 
 
 def _build_report_index_entry(

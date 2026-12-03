@@ -71,13 +71,23 @@ def build_local_servers(
         if not isinstance(name, str) or not isinstance(entry_raw, dict):
             continue
         entry = cast(JsonObject, entry_raw)
-        is_daily = entry.get("daily", True) is not False
         rendered = servers.get(name, {})
         if not isinstance(rendered.get("command"), str):
             rendered = _http_entry(_endpoint(entry))
-        if not include_optional and not is_daily:
-            rendered["disabled"] = True
         servers[name] = rendered
+
+    if not include_optional:
+        daily = {
+            name
+            for name, entry in catalog_servers.items()
+            if isinstance(entry, dict) and entry.get("daily", True) is not False
+        }
+        # Ref is the daily remote route; Deja has an explicit opt-in.
+        daily.add("ref")
+        daily.discard("deja")
+        for name, entry in servers.items():
+            if name not in daily:
+                entry["disabled"] = True
 
     return servers
 
@@ -87,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--include-optional",
         action="store_true",
-        help="Include catalog servers with daily=false (e.g. deja).",
+        help="Include optional routes, including Deja and DeepWiki.",
     )
     parser.add_argument(
         "--root",

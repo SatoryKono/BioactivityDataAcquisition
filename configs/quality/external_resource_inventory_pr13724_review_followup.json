@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "95d2483d305b57e43c7fb01ce1b657e99ad5fb18",
+  "source_ref": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
+  "source_reviews": {},
+  "reference_moves": [
+    {
+      "identity": "control.file_workflow_manifest_store.file",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore._read_catalog.executor",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "infrastructure.control_plane.file_workflow_manifest_store.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "infrastructure.storage.bronze.cleanup_core.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "infrastructure.storage.bronze.cleanup_group_records.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "infrastructure.storage.bronze.cleanup_posix.directory-enumeration",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "storage.bronze.directory",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    },
+    {
+      "identity": "storage.bronze.file",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "line": 151,
+        "source_segment": "ledger_port=FileRunLedgerStore("
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+        "scope": "_create_control_plane_ports",
+        "segment": "workflow_manifest_port=FileWorkflowManifestStore("
+      }
+    }
+  ],
+  "shutdown_site_moves": [
+    {
+      "identity": "control.replay_object_verifier.file",
+      "old_line": 150,
+      "target": {
+        "file": "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
+        "scope": "ReplayObjectVerifier.archive_lock",
+        "call": "atomic_write_bytes",
+        "line": 438
+      }
+    }
+  ]
+}
