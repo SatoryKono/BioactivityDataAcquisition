@@ -288,6 +288,9 @@ IUPHAR_EX002_CLOSING_EVIDENCE_TEST = (
 IUPHAR_EX002_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex002_closing_passport.py"
 )
+IUPHAR_EX011_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex011_closing_passport.py"
+)
 IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
     "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
 )
@@ -1042,6 +1045,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "tests/unit/iuphar_target_class/test_ex002_closing_passport.py": (
         IUPHAR_EX002_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex011_closing_passport.py": (
+        IUPHAR_EX011_CLOSING_PASSPORT_TEST,
     ),
     **dict.fromkeys(
         (
