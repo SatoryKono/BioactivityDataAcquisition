@@ -135,18 +135,23 @@ def test_unrecognized_target_version_rejected_before_merge_write(version: str) -
     storage.write_gold_merged.assert_not_called()
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_target_v120_persists_source_backed_projection(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Exercise a reviewed projection and physical Gold, not production admission."""
-    root = Path(__file__).resolve().parents[3]
-    fixture = json.loads(
-        (
-            root / "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json"
-        ).read_bytes()
+def _membership_fixture_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _load_membership_fixture() -> dict[str, object]:
+    path = (
+        _membership_fixture_root()
+        / "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json"
     )
+    return json.loads(path.read_bytes())
+
+
+def _source_bound_membership_projection(
+    fixture: dict[str, object],
+) -> tuple[object, object, object]:
+    """Return classified row, projection and fixture target record digests."""
+    root = _membership_fixture_root()
     source_root = root / "configs/reference/iuphar/2026.3.1/sources/reviewed"
     targets = parse_supplemental_csv(
         (source_root / "_IUPHAR_target.csv").read_bytes(), "_IUPHAR_target.csv"
@@ -156,8 +161,8 @@ async def test_target_v120_persists_source_backed_projection(
     )
     assert targets.sha256 == fixture["target_source_sha256"]
     assert families.sha256 == fixture["family_source_sha256"]
-    target = targets.records[fixture["target_record"] - 1]
-    family = families.records[fixture["family_record"] - 1]
+    target = targets.records[int(fixture["target_record"]) - 1]
+    family = families.records[int(fixture["family_record"]) - 1]
     assert target.sha256 == fixture["target_record_sha256"]
     assert family.sha256 == fixture["family_record_sha256"]
     assert target.fields["target_id"] == fixture["target_id"]
@@ -172,13 +177,13 @@ async def test_target_v120_persists_source_backed_projection(
         "_IUPHAR_target.csv",
         str(target.record_number),
         target.sha256,
-        fixture["decision"],
+        str(fixture["decision"]),
     )
     family_provenance = Provenance(
         "_IUPHAR_family.csv",
         str(family.record_number),
         family.sha256,
-        fixture["decision"],
+        str(fixture["decision"]),
     )
     reference = AcceptedReference(
         "self-reviewed-v1",
@@ -186,8 +191,8 @@ async def test_target_v120_persists_source_backed_projection(
             (),
             (
                 Membership(
-                    fixture["target_id"],
-                    fixture["family_id"],
+                    str(fixture["target_id"]),
+                    str(fixture["family_id"]),
                     None,
                     "target",
                     None,
@@ -197,9 +202,9 @@ async def test_target_v120_persists_source_backed_projection(
             (),
             (
                 TypeAssertion(
-                    fixture["target_id"],
-                    fixture["type_name"],
-                    fixture["type_index"],
+                    str(fixture["target_id"]),
+                    str(fixture["type_name"]),
+                    str(fixture["type_index"]),
                     None,
                     "target",
                     None,
@@ -212,7 +217,9 @@ async def test_target_v120_persists_source_backed_projection(
         ),
         (
             FamilyDefinition(
-                fixture["family_id"], fixture["family_name"], family_provenance
+                str(fixture["family_id"]),
+                str(fixture["family_name"]),
+                family_provenance,
             ),
         ),
     )
@@ -222,7 +229,7 @@ async def test_target_v120_persists_source_backed_projection(
         complete=True,
         catalog=(
             CatalogTarget(
-                fixture["target_id"],
+                str(fixture["target_id"]),
                 (target.fields["swissprot"],),
                 None,
                 None,
@@ -283,7 +290,23 @@ async def test_target_v120_persists_source_backed_projection(
         validate_reference_projection(
             replace(projection, iuphar_family_id="0002"), reference
         )
+    return classified, projection, reference
 
+
+@pytest.mark.integration
+def test_target_v120_source_backed_classifier_projection() -> None:
+    """Classifier resolves the reviewed membership fixture before any Gold write."""
+    _source_bound_membership_projection(_load_membership_fixture())
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_target_v120_persists_source_backed_projection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Persist a reviewed projection to Gold 1.2; not production admission."""
+    fixture = _load_membership_fixture()
+    classified, projection, _reference = _source_bound_membership_projection(fixture)
     config = replace(load_composite_config("target"), gold_contract_version="1.2.0")
     monkeypatch.setattr(
         "bioetl.composition.bootstrap.runtime.composite_merge_service_builder.build_composite_target_classification_stage",
