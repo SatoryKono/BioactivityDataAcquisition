@@ -47,6 +47,15 @@ an explicit row limit. A failed build leaves its partial occurrence for
 inspection; do not reuse it. The caller must independently establish the input
 cohort, source, profile and implementation provenance. This does not restore
 versions whose files were already removed or authenticate the source.
+The same development-only candidate build can be invoked with
+`python -m scripts.ops.target_classification_migration rehearsal-build-composite`
+and explicit `--plan`, `--rehearsal-root`, `--rehearsal-configs`,
+`--rehearsal-data`, `--replay-bundle`, `--replay-sha256`, `--max-replay-rows`
+and `--output`. The plan must specify an isolated V31/V32 → V33 transition and
+the four table paths; the configs and data paths must be copied resources under
+the occurrence. This command builds Composite candidates only; it does not
+prepare, promote, roll back or activate the bundle. The digest pins bytes but
+does not authenticate their origin.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage. Its preparation and promotion steps do not authenticate
 or revalidate the builder's replay and hashes, the full descriptor and evidence
@@ -70,7 +79,7 @@ Keep the occurrence quiescent: filesystem checks do not prevent a concurrent
 process from replacing paths after validation. External dependencies are
 read-only during four-table rollback; a missing dependency stops recovery rather
 than being rewritten. This rehearsal is not an activation receipt, an operator
-CLI procedure, or permission to promote canonical tables.
+cutover procedure, or permission to promote canonical tables.
 
 The intended release closure is accepted source and admission policy → snapshot
 → candidate profile (without an acceptance receipt) → independent qualification

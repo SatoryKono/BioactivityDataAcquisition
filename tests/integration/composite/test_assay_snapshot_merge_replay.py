@@ -1407,6 +1407,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
             silver_path,
             gold_path,
             replay_root,
+            monkeypatch,
         )
     finally:
         await storage.aclose()
@@ -1414,9 +1415,19 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
 
 
 async def _assert_composite_rehearsal_candidates(
-    workspace, profile_path, profile_sha256, trace, silver_path, gold_path, replay_root
+    workspace,
+    profile_path,
+    profile_sha256,
+    trace,
+    silver_path,
+    gold_path,
+    replay_root,
+    monkeypatch,
 ):
     """Materialize captured V33 rows without losing earlier Delta versions."""
+    import asyncio
+    from dataclasses import asdict
+
     import yaml
     from deltalake import DeltaTable, write_deltalake
 
@@ -1575,17 +1586,50 @@ async def _assert_composite_rehearsal_candidates(
             max_rows=1,
         )
     assert not paths.candidate_composite_silver.exists()
-    result = await build_target_rehearsal_from_replay(
-        replay_root,
-        digest,
-        root / "verified-replay",
-        paths=paths,
-        deployment=binding,
-        max_rows=1,
+    # Exercise the CLI through the real replay and Delta builder. This fixture
+    # supplies a synthetic binding; real binding admission is tested separately.
+    from scripts.ops import target_classification_migration as cli
+
+    plan = root / "plan.json"
+    plan.write_text(
+        json.dumps(
+            {
+                "paths": {name: str(value) for name, value in asdict(paths).items()},
+                "source_profile": "V31",
+                "destination_profile": "V33",
+            }
+        )
     )
-    assert result["replay"]["silver_equal"] is True
-    assert result["replay"]["gold_equal"] is True
-    assert result["candidate"]["status"] == "isolated_candidate_built"
+    monkeypatch.setattr(cli, "resolve_configs_root", lambda: workspace / "configs")
+    monkeypatch.setattr(cli, "bind_target_rehearsal", lambda *args, **kwargs: binding)
+    assert (
+        await asyncio.to_thread(
+            cli.main,
+            [
+                "rehearsal-build-composite",
+                "--plan",
+                str(plan),
+                "--rehearsal-root",
+                str(root),
+                "--rehearsal-configs",
+                str(root / "configs"),
+                "--rehearsal-data",
+                str(root / "data"),
+                "--replay-bundle",
+                str(replay_root),
+                "--replay-sha256",
+                digest,
+                "--max-replay-rows",
+                "1",
+                "--output",
+                str(root / "verified-replay"),
+            ],
+        )
+        == 0
+    )
+    receipt = json.loads((root / "verified-replay/verification.json").read_text())
+    assert receipt["silver_equal"] is True
+    assert receipt["gold_equal"] is True
     with pytest.raises(ValueError, match="destination already exists"):
         build_composite_target_rehearsal_candidates(paths, binding, replay)
     for name in ("composite_silver", "composite_gold"):
