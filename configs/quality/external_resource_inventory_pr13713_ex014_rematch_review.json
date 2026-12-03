@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "3703dec67206182482e7eab75f605d4066d4b4d2",
-  "source_ref": "4a2f9c3e01d9806d11b54a746acddded4f91bc48",
+  "catalog_ref": "3e4c06ee7b1378995ed113dc9ec8cda7db9b8059",
+  "source_ref": "0061fa77a1b5bc60af8f84e805c9e7b16a790582",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13713 rematch after #13693: refuse live promotion on mismatched destination/table contracts; no new acquisition.",
-    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014 #13713 rematch after #13693: candidate output pathlib iterdir over run-owned paths; no new external acquisition."
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13713 rematch after #13693: refuse live promotion on mismatched destination/table contracts; no new acquisition. [rematch after #13714: EX-014 destination contract promotion gates]",
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014 #13713 rematch after #13693: candidate output pathlib iterdir over run-owned paths; no new external acquisition. [rematch after #13714: EX-014 destination contract promotion gates]"
   },
   "expression_updates": {},
   "segment_updates": {},
