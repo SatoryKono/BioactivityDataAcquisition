@@ -89,6 +89,19 @@ def test_self_reviewed_fixture_inputs_select_contract_checks(path: str) -> None:
     assert "tests/contract/test_iuphar_extended_contracts.py" in report["selected"]
 
 
+def test_execution_evidence_selects_contract_checks() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md"],
+        repo_root=root,
+    )
+    assert {
+        "tests/contract/test_iuphar_extended_contracts.py",
+        "tests/contract/test_gold_schema_snapshot_registry.py",
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+    } <= set(report["selected"])
+
+
 @pytest.mark.parametrize(
     "path",
     [
