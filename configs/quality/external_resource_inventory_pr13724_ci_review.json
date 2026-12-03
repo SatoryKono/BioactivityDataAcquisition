@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "36222bb382acc5f22687cc3490851bd2318a9e86",
+  "source_ref": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
+  "source_reviews": {
+    "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py": "Owns portable IUPHAR path validation extracted unchanged; no new reads, writes, or acquisition lifetimes.",
+    "src/bioetl/infrastructure/control_plane/replay_object_verifier.py": "Retains configured trusted base, digest checks, exact artifact verification outcomes and existing file I/O; separates document checks and delegates path normalization.",
+    "src/bioetl/interfaces/http/_recent_run_presentation.py": "Owns deterministic row presentation and timing operations moved from recent pipeline runs; no new external resources.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Retains report and catalog lookups with the same filtering and ordering; delegates pure timing formatting only."
+  }
+}
