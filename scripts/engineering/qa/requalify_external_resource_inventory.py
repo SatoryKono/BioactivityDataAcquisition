@@ -264,6 +264,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "additional_bindings",
         "additional_sites",
         "refresh_shutdown_coordinates",
+        "shutdown_site_moves",
         "new_resources",
         "new_exclusions",
     }
@@ -302,6 +303,7 @@ def _apply_operation_alias_moves(
 ) -> None:
     """Relocate an unchanged delegated call to an explicitly reviewed scope."""
     records = {row["identity"]: row for row in payload["resources"]}
+    updates: list[tuple[dict[str, Any], dict[str, Any]]] = []
     for move in review.get("operation_alias_moves", []):
         if set(move) != {"identity", "file", "line", "target"}:
             raise ValueError("Invalid reviewed operation alias move")
@@ -314,9 +316,10 @@ def _apply_operation_alias_moves(
             _matching_operation_alias(collection, move, located)
             for collection in (payload["operation_aliases"], owner["operation_aliases"])
         ]
-        for ref in linked_refs:
-            for key in ("line", "source_commit", "source_blob", "content_sha256"):
-                ref[key] = located[key]
+        updates.extend((ref, located) for ref in linked_refs)
+    for ref, located in updates:
+        for key in ("line", "source_commit", "source_blob", "content_sha256"):
+            ref[key] = located[key]
 
 
 def _matching_operation_alias(
@@ -497,8 +500,36 @@ def _rewrite_cleanup_relation_label(
     updated = f"{label}:{source['line']}"
     source["cleanup_relation"] = updated
     for owner in owners:
-        if owner["closer"] == old:
-            owner["closer"] = updated
+        owner["closer"] = "; ".join(
+            updated if label == old else label for label in owner["closer"].split("; ")
+        )
+
+
+def _apply_reviewed_shutdown_moves(
+    records: dict[str, dict[str, Any]], review: dict[str, Any], new: Snapshot
+) -> None:
+    """Move individually reviewed shutdown rows without changing their contracts."""
+    for move in review.get("shutdown_site_moves", []):
+        if set(move) != {"identity", "old_line", "target"}:
+            raise ValueError("Invalid reviewed shutdown move schema")
+        record = records[move["identity"]]
+        target = _locate(new, move["target"])
+        key = ("file", "line", "expression")
+        if not any(
+            all(site[k] == target[k] for k in key) for site in record["creation_sites"]
+        ):
+            raise ValueError("Shutdown move target must be a verified creation site")
+        rows = [
+            row
+            for row in record["shutdown_by_site"]
+            if row["file"] == target["file"] and row["line"] == move["old_line"]
+        ]
+        if len(rows) != 1:
+            raise ValueError("Shutdown move must match one existing row")
+        rows[0]["line"] = target["line"]
+        owners = [record, *record["shutdown_by_site"]]
+        for source in record["cleanup_sources"]:
+            _rewrite_cleanup_relation_label(source, owners)
 
 
 def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
@@ -578,6 +609,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
     _apply_resource_reviews(payload, review, new)
     _relocate_shutdown_sites(original, payload)
     records = {row["identity"]: row for row in payload["resources"]}
+    _apply_reviewed_shutdown_moves(records, review, new)
     for identity in review.get("refresh_shutdown_coordinates", []):
         _refresh_shutdown_coordinates(records[identity])
     _add_reviewed_creation_sites(payload, review, new)

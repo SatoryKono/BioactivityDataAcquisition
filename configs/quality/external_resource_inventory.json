@@ -11636,10 +11636,10 @@
     }
   ],
   "source_requalification": {
-    "catalog_ref": "36222bb382acc5f22687cc3490851bd2318a9e86",
+    "catalog_ref": "95d2483d305b57e43c7fb01ce1b657e99ad5fb18",
     "source_ref": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
     "baseline_source_ref": "9a49630d9fa6fcfcd69a66f6372a85c636754880",
-    "review_sha256": "e9322dbafceeb9a819a9b6a649b4d6e2c00cbcbe3d6f5836151932bcd6887f13",
+    "review_sha256": "6e2f08a88304d90d867c3c788629ccd862d464d252e04352eb6cbb72178efa2d",
     "production_file_count": 2717,
     "definition_count": 242,
     "creation_site_count": 641,
@@ -12085,12 +12085,12 @@
     },
     {
       "file": "configs/quality/external_resource_inventory/part-02.json",
-      "sha256": "943d910aeeea0c474325a5114d54ba827ece4023da525319b07fac5a258e3592",
+      "sha256": "56e08d09608992a03846902d2a7fc109fa906130e4ce9ba062f24269ab181315",
       "resource_count": 50
     },
     {
       "file": "configs/quality/external_resource_inventory/part-03.json",
-      "sha256": "c332e2b3ffdfb9d16a56ecbe5f17fbdfb1dc8cdf35705af6cde5ce3e4a9bcafc",
+      "sha256": "6f256eed2aac0557742621aa7271e71bb8e0fb3a649e6ba066b425e5854c70d9",
       "resource_count": 30
     },
     {
@@ -12100,7 +12100,7 @@
     },
     {
       "file": "configs/quality/external_resource_inventory/part-05.json",
-      "sha256": "4c04628786e4e6b418c2f0efdebc26ed7ab9e635d9ab248d97aa9191fdf1d995",
+      "sha256": "fdbd3786c16d0eae44dc711625ee2d7e2ae2d11f556a72ee6559a38640721eb3",
       "resource_count": 34
     },
     {

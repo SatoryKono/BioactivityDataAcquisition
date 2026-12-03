@@ -8,6 +8,7 @@ from uuid import UUID
 
 import pytest
 
+from bioetl.domain.control_plane.run_manifest import RunInputSnapshotRef, RunSourceRef
 from bioetl.domain.normalization.json import stable_json_hash
 from bioetl.infrastructure.control_plane.file_effective_config_artifact_store import (
     FileEffectiveConfigArtifactStore,
@@ -315,17 +316,17 @@ def iuphar_evidence(tmp_path):
             "snapshot_manifest_sha256": profile_digest,
         }
     }
-    source = SimpleNamespace(
+    source = RunSourceRef(
         provider="iuphar",
         entity="target_classification",
         pipeline_name="chembl_target",
         input_snapshots=(
-            SimpleNamespace(
+            RunInputSnapshotRef(
                 snapshot_id=snapshot_id,
                 content_hash=snapshot_digest,
                 immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/snapshot.json",
             ),
-            SimpleNamespace(
+            RunInputSnapshotRef(
                 snapshot_id=f"profile:{profile_digest}",
                 content_hash=profile_digest,
                 immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/profile.json",
@@ -337,12 +338,23 @@ def iuphar_evidence(tmp_path):
     return verifier, manifest, source, profile, snapshot
 
 
+def _set_iuphar_source(manifest, source: RunSourceRef) -> None:
+    manifest.source_refs = (*manifest.source_refs[:-1], source)
+
+
 @pytest.mark.parametrize("portable", [False, True])
 def test_verifies_exact_pinned_iuphar_pair(iuphar_evidence, portable):
     verifier, manifest, source, profile, snapshot = iuphar_evidence
     if portable:
+        portable_refs = []
         for ref in source.input_snapshots:
-            ref.immutable_uri = ref.immutable_uri.split("/BioETL/", 1)[1]
+            assert ref.immutable_uri is not None
+            portable_refs.append(
+                replace(ref, immutable_uri=ref.immutable_uri.split("/BioETL/", 1)[1])
+            )
+        _set_iuphar_source(
+            manifest, replace(source, input_snapshots=tuple(portable_refs))
+        )
     original = (profile.read_bytes(), snapshot.read_bytes())
     assert verifier.verify(manifest)["input_snapshot_fingerprint"] is True
     assert (profile.read_bytes(), snapshot.read_bytes()) == original
@@ -361,11 +373,17 @@ def test_verifies_additional_pinned_iuphar_objects(iuphar_evidence, damage):
     manifest.resolved_config["target_classification"]["snapshot_manifest_sha256"] = (
         profile_hash
     )
-    source.input_snapshots[1].snapshot_id = f"profile:{profile_hash}"
-    source.input_snapshots[1].content_hash = profile_hash
+    snapshot_ref, old_profile_ref = source.input_snapshots
+    profile_ref = replace(
+        old_profile_ref,
+        snapshot_id=f"profile:{profile_hash}",
+        content_hash=profile_hash,
+    )
     accepted_uri = f"{_IUPHAR_REFERENCE}/{acceptance.name}"
-    source.input_snapshots += (
-        SimpleNamespace(
+    refs = (
+        snapshot_ref,
+        profile_ref,
+        RunInputSnapshotRef(
             snapshot_id=f"acceptance:{acceptance_hash}",
             content_hash=acceptance_hash,
             immutable_uri=accepted_uri
@@ -373,6 +391,7 @@ def test_verifies_additional_pinned_iuphar_objects(iuphar_evidence, damage):
             else acceptance.parent.parent.as_uri(),
         ),
     )
+    _set_iuphar_source(manifest, replace(source, input_snapshots=refs))
     if damage == "tampered":
         acceptance.write_bytes(b"tampered")
     elif damage == "missing":
@@ -408,24 +427,33 @@ def test_rehashes_pinned_iuphar_inputs(iuphar_evidence, role, damage):
 )
 def test_unproven_iuphar_uri_does_not_use_local_copy(iuphar_evidence, substitution):
     verifier, manifest, source, _, _ = iuphar_evidence
-    source.input_snapshots[
-        0
-    ].immutable_uri = f"{substitution}/{_IUPHAR_REFERENCE}/snapshot.json"
+    ref, *other_refs = source.input_snapshots
+    uri = f"{substitution}/{_IUPHAR_REFERENCE}/snapshot.json"
+    _set_iuphar_source(
+        manifest,
+        replace(source, input_snapshots=(replace(ref, immutable_uri=uri), *other_refs)),
+    )
     assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
 
 
 def test_wrong_source_or_missing_pin_remains_unknown(iuphar_evidence):
     verifier, manifest, source, _, _ = iuphar_evidence
-    source.pipeline_name = "chembl_assay"
+    _set_iuphar_source(manifest, replace(source, pipeline_name="chembl_assay"))
     assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
-    source.pipeline_name = "chembl_target"
+    _set_iuphar_source(manifest, source)
     manifest.resolved_config = {}
     assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
 
 
 def test_iuphar_snapshot_must_match_profile_pin(iuphar_evidence):
     verifier, manifest, source, _, _ = iuphar_evidence
-    source.input_snapshots[0].content_hash = "a" * 64
+    ref, *other_refs = source.input_snapshots
+    _set_iuphar_source(
+        manifest,
+        replace(
+            source, input_snapshots=(replace(ref, content_hash="a" * 64), *other_refs)
+        ),
+    )
     assert "input_snapshot_fingerprint" not in verifier.verify(manifest)
 
 

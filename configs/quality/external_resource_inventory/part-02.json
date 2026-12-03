@@ -5338,15 +5338,15 @@
           "binding_relation": "implementation method owned by bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore"
         },
         {
-          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
+          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
+          "binding_relation": "FileWorkflowManifestStore",
           "source_commit": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
           "source_blob": "51b4bdb82d6e5948e544d6babad747d84b6f0b47",
           "content_sha256": "6cc5db52064636abf5ab09462766bcb7cf8843673c26c76cd59e2f8f1ac075bc",
-          "line": 151,
-          "source_segment": "ledger_port=FileRunLedgerStore(",
-          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
-          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
-          "binding_relation": "FileWorkflowManifestStore"
+          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "line": 155,
+          "source_segment": "workflow_manifest_port=FileWorkflowManifestStore("
         },
         {
           "file": "src/bioetl/infrastructure/control_plane/file_workflow_manifest_store.py",
@@ -5737,7 +5737,7 @@
         "verify_file"
       ],
       "owner": "ReplayObjectVerifier.archive_lock; verify_file owning operation (see exact source sites)",
-      "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:29; pathlib.Path.read_bytes internal file context exit; delegated atomic_write_bytes descriptor/stream finally boundary",
+      "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:250; pathlib.Path.read_bytes internal file context exit; delegated atomic_write_bytes descriptor/stream finally boundary",
       "shutdown_contract": "The lexical context owns this acquisition after successful __enter__; its exit closes the acquired handle. Failed __enter__/descriptor-to-stream transfer is a separate error barrier. Synchronous pathlib operation owns its temporary file stream; inspect opening/closing and errors inside this library boundary, not a persistent store connection. Calling store delegates the transient handle to its concrete atomic/append helper; helper ownership is not a second store connection. Observe helper enter/transfer/exit.",
       "production_entrypoint": "run/workflow/maintenance/report/health -> control-plane store builders",
       "production_binding": [
@@ -5894,7 +5894,7 @@
           "source_blob": "3997efa88599c40918a0940ff47ae3423ae04adc",
           "content_sha256": "1fd6157fd7f017a9f6e39b15b7f7a388eed83b73b19e00fc361e8b73c193bf65",
           "line": 250,
-          "cleanup_relation": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:29",
+          "cleanup_relation": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:250",
           "source_segment": "with path.open(\"rb\") as handle:"
         },
         {
@@ -5921,7 +5921,7 @@
         {
           "file": "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
           "line": 250,
-          "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:29",
+          "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:250",
           "contract": "The lexical context owns this acquisition after successful __enter__; its exit closes the acquired handle. Failed __enter__/descriptor-to-stream transfer is a separate error barrier."
         },
         {
@@ -5932,14 +5932,14 @@
         },
         {
           "file": "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
-          "line": 150,
+          "line": 438,
           "closer": "delegated atomic_write_bytes descriptor/stream finally boundary",
           "contract": "Calling store delegates the transient handle to its concrete atomic/append helper; helper ownership is not a second store connection. Observe helper enter/transfer/exit."
         },
         {
           "file": "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
           "line": 78,
-          "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:29; pathlib.Path.read_bytes internal file context exit; delegated atomic_write_bytes descriptor/stream finally boundary",
+          "closer": "verify_file context __exit__/__aexit__ at src/bioetl/infrastructure/control_plane/replay_object_verifier.py:250; pathlib.Path.read_bytes internal file context exit; delegated atomic_write_bytes descriptor/stream finally boundary",
           "contract": "Path.read_bytes uses an internal context manager that closes the binary stream on return or exception."
         }
       ]

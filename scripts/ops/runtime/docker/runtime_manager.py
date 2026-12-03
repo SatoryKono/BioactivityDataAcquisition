@@ -3037,11 +3037,14 @@ def _wait_for_existing_containers(
     spec: StackSpec,
     initial: Mapping[str, ServiceSnapshot],
     *,
+    restarted_services: set[str],
     poll_interval: float,
     stabilization_seconds: float,
 ) -> list[ServiceSnapshot]:
+    # Explicit starts and restarts reset Docker's automatic restart counter.
     baseline = {
-        service: snapshot.restart_count for service, snapshot in initial.items()
+        service: 0 if service in restarted_services else snapshot.restart_count
+        for service, snapshot in initial.items()
     }
     stable_since: float | None = None
     while True:
@@ -3118,6 +3121,7 @@ def _existing_only_action(
             docker,
             spec,
             initial,
+            restarted_services={snapshot.service for _, snapshot in actions},
             poll_interval=max(0.1, args.poll_interval),
             stabilization_seconds=max(0.0, args.stabilization_seconds),
         )

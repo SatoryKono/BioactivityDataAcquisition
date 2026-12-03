@@ -34,6 +34,7 @@ class DockerStub:
             _RENDERER_ID: self.container(_RENDERER_ID, "renderer", "exited"),
         }
         self.fail_start = False
+        self.restart_count_after_action = 0
         self.change_identity_after_start = False
 
     def container(
@@ -87,6 +88,7 @@ class DockerStub:
             "Status": "running",
             "Health": {"Status": "healthy"},
         }
+        self.containers[container_id]["restart_count"] = self.restart_count_after_action
         if self.change_identity_after_start:
             self.containers[container_id]["id"] = "f" * 64
         return runtime_manager.CommandResult(command, 0)
@@ -179,6 +181,33 @@ def test_recover_restarts_only_unhealthy_running_service(
     assert result == 0
     assert report["ok"]
     assert docker.mutations == [["restart", _GRAFANA_ID]]
+
+
+@pytest.mark.parametrize("automatic_restarts", [0, 1])
+def test_existing_start_checks_only_new_automatic_restarts(
+    automatic_restarts: int,
+    tmp_path: Path,
+    docker: DockerStub,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    docker.containers[_GRAFANA_ID]["restart_count"] = 3
+    docker.containers[_PROMETHEUS_ID]["restart_count"] = 2
+    docker.restart_count_after_action = automatic_restarts
+    now = [0.0]
+
+    def sleep(seconds: float) -> None:
+        now[0] += seconds
+
+    monkeypatch.setattr(runtime_manager.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(runtime_manager.time, "sleep", sleep)
+    result, report = _run("start", tmp_path, docker)
+    assert docker.mutations == [["start", _GRAFANA_ID]]
+    if automatic_restarts:
+        assert result == 1
+        assert report["ok"] is False
+    else:
+        assert result == 0
+        assert report["ok"]
 
 
 @pytest.mark.parametrize(

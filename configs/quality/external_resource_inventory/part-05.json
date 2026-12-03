@@ -355,15 +355,15 @@
           "binding_relation": "implementation method owned by bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore"
         },
         {
-          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
+          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
+          "binding_relation": "FileWorkflowManifestStore",
           "source_commit": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
           "source_blob": "51b4bdb82d6e5948e544d6babad747d84b6f0b47",
           "content_sha256": "6cc5db52064636abf5ab09462766bcb7cf8843673c26c76cd59e2f8f1ac075bc",
-          "line": 151,
-          "source_segment": "ledger_port=FileRunLedgerStore(",
-          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
-          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
-          "binding_relation": "FileWorkflowManifestStore"
+          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "line": 155,
+          "source_segment": "workflow_manifest_port=FileWorkflowManifestStore("
         },
         {
           "file": "src/bioetl/infrastructure/storage/bronze/cleanup_group_records.py",
@@ -1134,15 +1134,15 @@
           "binding_relation": "implementation method owned by bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore"
         },
         {
-          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
+          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
+          "binding_relation": "FileWorkflowManifestStore",
           "source_commit": "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
           "source_blob": "51b4bdb82d6e5948e544d6babad747d84b6f0b47",
           "content_sha256": "6cc5db52064636abf5ab09462766bcb7cf8843673c26c76cd59e2f8f1ac075bc",
-          "line": 151,
-          "source_segment": "ledger_port=FileRunLedgerStore(",
-          "binding_symbol": "bioetl.infrastructure.control_plane.file_workflow_manifest_store.FileWorkflowManifestStore",
-          "binding_caller": "bioetl.composition.bootstrap.assembly.health_server._create_control_plane_ports",
-          "binding_relation": "FileWorkflowManifestStore"
+          "file": "src/bioetl/composition/bootstrap/assembly/health_server.py",
+          "line": 155,
+          "source_segment": "workflow_manifest_port=FileWorkflowManifestStore("
         },
         {
           "file": "src/bioetl/infrastructure/storage/bronze/cleanup_group_records.py",
