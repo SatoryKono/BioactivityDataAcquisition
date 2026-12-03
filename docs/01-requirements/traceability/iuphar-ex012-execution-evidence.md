@@ -148,6 +148,117 @@ named human protein only. Links are UniProtKB entry text endpoints of the form
 | P37268 | 1225, 10038, 21881 | 2.5.1.21 | Transferase | Agrees |
 | Q14534 | 1896, 10343, 18734 | 1.14.14.17 | Oxidoreductase | Agrees |
 
+#### Species-specific EC comparison for all 126 mismatch target rows
+
+On 2026-12-03 the comparison was extended to the rat and mouse accessions,
+and the previously reported human results were rechecked. The exact UniProtKB
+REST response is retained as
+`configs/reference/iuphar/extended-v1/ex012-uniprot-2026-04.tsv`, SHA-256
+`9c6e8a19e31761488caee8e73e008b2dfdbea7975c1c9b52b8c099a66520c9a0`.
+It was retrieved from `https://rest.uniprot.org/uniprotkb/search` at
+13:44:45 UTC with an OR query for the 39 distinct accessions, fields
+`accession,reviewed,id,organism_id,gene_primary,ec`, format `tsv`, size 500.
+The response reported UniProt release `2026_04` and 39 results. The comparison
+uses this saved response, not a later potentially changed live annotation.
+
+For each ledger entry, the supplemental source file and record hashes were
+checked; the accession was located in the matching species-specific column of
+the pinned GtoPdb raw target and family 104, and the raw species-specific gene
+symbol was compared with UniProt. The table groups the one-based supplemental
+record numbers by human, mouse and rat, in the same order as the accessions.
+`Agrees`/`differs` means only that the first EC digit for the named protein
+does/does not agree with the supplemental `Enzyme.Transferase` (2) or
+`Enzyme.Oxidoreductase` (1) assertion. The full EC values and review status are
+in the saved response; a dash or multiple EC values is not treated as a precise
+enzyme-reaction acceptance.
+
+| Target | Supplemental type | Human, mouse, rat accessions | Corresponding ledger record numbers | EC comparison |
+| --- | --- | --- | --- | --- |
+| 638 | Oxidoreductase | Q01581, Q8JZK9, P17425 | 2445, 16317, 20544; 2446, 16318, 20545; 2444, 16316, 20543 | Differs |
+| 639 | Oxidoreductase | P04035, Q01237, P51639 | 2456, 10146, 20411; 2458, 10148, 20413; 2457, 10147, 20412 | Agrees |
+| 639 | Transferase | P04035, Q01237, P51639 | 2459, 10149, 20414; 2461, 10151, 20416; 2460, 10150, 20415 | Differs |
+| 640 | Transferase | Q03426, Q9R008, P17256 | 2299, 14458, 23370; 2300, 14459, 23371; 2298, 14457, 23369 | Agrees |
+| 641 | Transferase | Q15126, Q9D1G2, Q5RK24* | 5666, 11849, 21684; 5668, 11851, 21686; 5667, 11850, 21685 | Agrees |
+| 642 | Oxidoreductase | P53602, Q99JF5, Q62967 | 6150, 9035, 19690; 6152, 9037, 19692; 6151, 9036, 19691 | Differs |
+| 643 | Transferase | O95749, Q9WTN0, Q6F596 | 5110, 10047, 20620; 5112, 10049, 20622; 5111, 10048, 20621 | Agrees |
+| 644 | Transferase | P14324, Q920E5, P05369 | 5520, 15686, 23122; 5521, 15687, 23123; 5519, 15685, 23121 | Agrees |
+| 645 | Transferase | P37268, P53798, Q02769 | 1225, 10038, 21881; 1226, 10039, 21882; 1227, 10040, 21883 | Agrees |
+| 2432 | Oxidoreductase | P54868, P54869, P22791 | 3706, 11822, 21258; 3707, 11823, 21259; 3705, 11821, 21257 | Differs |
+| 2433 | Oxidoreductase | Q14534, P52019, P52020 | 1896, 10343, 18734; 1894, 10341, 18732; 1895, 10342, 18733 | Agrees |
+| 2434 | Transferase | P48449, Q8BLN5, P48450 | 5479, 13284, 23648; 5481, 13286, 23650; 5480, 13285, 23649 | Differs |
+| 2435 | Transferase | P24752, Q8QZT1, P17764 | 1121, 13016, 18291; 1122, 13017, 18292; 1120, 13015, 18290 | Agrees |
+| 2436 | Transferase | Q9BWD1, Q8CAY6, Q5XI22 | 2932, 10629, 21280; 2931, 10628, 21279; 2930, 10627, 21278 | Agrees |
+
+This gives 78 agreeing and 45 differing records backed by reviewed UniProtKB
+entries, plus three agreeing records for Q5RK24, which is **unreviewed** in
+UniProt. As a separate check, NCBI Gene 310645 identifies rat Pmvk, links
+Q5RK24 to provisional RefSeq NP_001008353.1 and lists EC 2.7.4.2; its
+functional evidence includes inferred annotations. This corroborates the
+bounded class comparison, not experimental validation of every assertion.
+See `https://www.ncbi.nlm.nih.gov/gene/310645` (checked 2026-12-03).
+
+For target 639 the nine Transferase rows also carry `HGNC_NAME=KNG1` while
+their `gene_name` and raw target say HMGCR. The apparent type and identity
+conflicts are separate decisions. The supplemental rows repeat human HGNC
+fields alongside rat/mouse accessions; agreement of the raw species-specific
+symbol with UniProt does not establish that those mixed supplemental fields
+form an admissible species-scoped identity. Nor does agreement of a broad EC
+class independently prove the membership, reaction, or correctness of an
+entire row. The 126 rows include repeated records and are not 126 independent
+adjudications for statistical support. No ledger decisions, policy status,
+production admission, or T-ID PASS follows from this comparison.
+
+The following offline check reproduces the row/source join and EC counts from
+the pinned inputs; it does not independently establish the truth of their
+annotations:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python - <<'PY'
+import csv, hashlib, json
+from collections import Counter
+from pathlib import Path
+from bioetl.infrastructure.adapters.iuphar.supplemental_csv import parse_supplemental_csv
+
+base = Path('configs/reference/iuphar')
+ext = base / 'extended-v1'
+raw = base / '2026.3.1/sources/acquisition/raw/targets_and_families.csv'
+uniprot = ext / 'ex012-uniprot-2026-04.tsv'
+assert hashlib.sha256(raw.read_bytes()).hexdigest() == '9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb'
+assert hashlib.sha256(uniprot.read_bytes()).hexdigest() == '9c6e8a19e31761488caee8e73e008b2dfdbea7975c1c9b52b8c099a66520c9a0'
+with raw.open(encoding='utf-8-sig', newline='') as handle:
+    next(handle)
+    raw_rows = list(csv.DictReader(handle))
+with uniprot.open(encoding='utf-8', newline='') as handle:
+    proteins = {row['Entry']: row for row in csv.DictReader(handle, delimiter='\t')}
+name = '_IUPHAR_target.csv'
+source = parse_supplemental_csv((base / '2026.3.1/sources/reviewed' / name).read_bytes(), name)
+ledger = json.loads((ext / 'reviewed-inputs.json').read_bytes())['ledger']
+evidence = {(row['source'], row['source_row']): row for row in json.loads((ext / 'ledger-source-evidence.json').read_bytes())['entries']}
+selected = [row for row in ledger if row['source'] == name and 'target_family_type_mismatch' in row['rules']]
+counts, groups = Counter(), set()
+for item in selected:
+    row = source.records[item['source_row'] - 1]
+    saved = evidence[(name, item['source_row'])]
+    assert row.sha256 == item['record_sha256'] == saved['record_sha256']
+    assert source.sha256 == item['source_sha256'] == saved['source_sha256']
+    assert dict(row.fields) == saved['source_fields']
+    fields, protein = row.fields, proteins[row.fields['swissprot']]
+    species = {'9606': 'Human', '10090': 'Mouse', '10116': 'Rat'}[protein['Organism (ID)']]
+    symbol = {'Human': 'HGNC symbol', 'Mouse': 'MGI symbol', 'Rat': 'RGD symbol'}[species]
+    matches = [r for r in raw_rows if r['Target id'] == fields['target_id'] and r['Family id'] == '104' and fields['swissprot'] in r[species + ' SwissProt'].split('|')]
+    assert matches and protein['Gene Names (primary)'] in {r[symbol] for r in matches}
+    classes = {value.strip().split('.')[0] for value in protein['EC number'].split(';') if value.strip()}
+    expected = {'Enzyme.Transferase': '2', 'Enzyme.Oxidoreductase': '1'}[fields['type']]
+    assert len(classes) == 1
+    result = 'agrees' if classes == {expected} else 'differs'
+    counts[(protein['Reviewed'], result)] += 1
+    groups.add((fields['target_id'], fields['type'], species))
+assert len(selected) == 126 and len(proteins) == 39 and len(groups) == 42
+assert counts == {('reviewed', 'agrees'): 78, ('reviewed', 'differs'): 45, ('unreviewed', 'agrees'): 3}
+print('126 records; 42 target/type/species groups; 39 accessions:', dict(counts))
+PY
+```
+
 At branch head `cc6b70b732acfd73ebcde394bb8787e8c04e4d11`, rerunning the
 five-module command in the local execution section above completed with exit
 code 0: 159 tests passed, including three Delta-engine deprecation warnings.
@@ -169,3 +280,17 @@ The later documentation PR #13709 head
 `47054065945`, but its Class lane and Architecture tests were skipped. Its
 green aggregate is therefore not a receipt for executing the EX-012 contract
 or bootstrap tests. Neither run supplies the full T-ID/oracle execution matrix.
+
+### Production admission boundary
+
+On main `312c14bb2da71d81bf8df8bd44775d1e376a9d48`, the candidate profile's
+`acceptance` is null and `curator_reviewed` is false. Independently of the
+policy decision in issue #13518 and the owner-authorized self-review, the
+runtime `optional_exact_scope_overlay` rejects any non-null extended reference
+when `require_acceptance=True` with `ValueError: exact-scope overlay has no
+production acceptance contract`. The explicit negative controls
+`test_production_admission_fail_closed_for_draft_extended_v1` and
+`test_load_profile_rejects_exact_scope_overlay_for_production_enrich` passed
+locally. This is the current fail-closed implementation, not a successful
+production qualification; inactive Gold exports can still be tested without
+activating this overlay.
