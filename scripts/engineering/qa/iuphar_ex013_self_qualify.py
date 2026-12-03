@@ -758,57 +758,97 @@ def _copy_verified_bytes(source: Path, destination: Path, digest: str) -> None:
         raise RuntimeError(f"failed to persist receipt dependency: {source}")
 
 
-def _materialize_relative_closure(
-    source: Path, staging_dir: Path, kind: object
+_BUNDLE_KINDS = frozenset({"pipeline_proof", "stage0_manifest", "expected_labels"})
+_HASH_CLOSURE_KINDS = frozenset({"pipeline_proof", "stage0_manifest"})
+
+
+def _copy_hashed_relative(
+    *,
+    root: Path,
+    staging_dir: Path,
+    relative: object,
+    digest: object,
+    source: Path,
+    kind_text: str,
 ) -> None:
-    """Keep manifest/proof/label relative names resolvable beside the durable copy."""
-    document = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(relative, str) or not isinstance(digest, str):
+        raise RuntimeError(f"invalid {kind_text} artifact_sha256 entry")
+    src = root / relative
+    if not src.is_file():
+        raise RuntimeError(
+            f"missing {kind_text} relative artifact {relative} beside {source}"
+        )
+    _copy_verified_bytes(src, staging_dir / relative, digest)
+
+
+def _materialize_pipeline_report_ref(
+    root: Path, staging_dir: Path, document: dict[str, object]
+) -> None:
+    report = document.get("pipeline_report")
+    if not isinstance(report, dict):
+        return
+    relative = report.get("path")
+    digest = report.get("sha256")
+    if not isinstance(relative, str) or not isinstance(digest, str):
+        return
+    src = root / relative
+    if not src.is_file():
+        raise RuntimeError(f"missing pipeline_report relative artifact {relative}")
+    _copy_verified_bytes(src, staging_dir / relative, digest)
+
+
+def _materialize_artifact_sha256_closure(
+    source: Path,
+    staging_dir: Path,
+    document: dict[str, object],
+    *,
+    kind_text: str,
+) -> None:
+    hashes = document.get("artifact_sha256")
+    if not isinstance(hashes, dict) or not hashes:
+        raise RuntimeError(f"{kind_text} missing artifact_sha256 closure")
     root = source.parent
-    kind_text = str(kind or "")
-    if kind_text in {"pipeline_proof", "stage0_manifest"}:
-        hashes = document.get("artifact_sha256")
-        if not isinstance(hashes, dict) or not hashes:
-            raise RuntimeError(f"{kind_text} missing artifact_sha256 closure")
-        for relative, digest in hashes.items():
-            if not isinstance(relative, str) or not isinstance(digest, str):
-                raise RuntimeError(f"invalid {kind_text} artifact_sha256 entry")
-            src = root / relative
-            if not src.is_file():
-                raise RuntimeError(
-                    f"missing {kind_text} relative artifact {relative} beside {source}"
-                )
-            _copy_verified_bytes(src, staging_dir / relative, digest)
-        report = document.get("pipeline_report")
-        if isinstance(report, dict):
-            relative = report.get("path")
-            digest = report.get("sha256")
-            if isinstance(relative, str) and isinstance(digest, str):
-                src = root / relative
-                if not src.is_file():
-                    raise RuntimeError(
-                        f"missing pipeline_report relative artifact {relative}"
-                    )
-                _copy_verified_bytes(src, staging_dir / relative, digest)
-        return
-    if kind_text != "expected_labels":
-        return
+    for relative, digest in hashes.items():
+        _copy_hashed_relative(
+            root=root,
+            staging_dir=staging_dir,
+            relative=relative,
+            digest=digest,
+            source=source,
+            kind_text=kind_text,
+        )
+    _materialize_pipeline_report_ref(root, staging_dir, document)
+
+
+def _dict_source_references(values: object) -> list[dict[str, object]]:
+    if not isinstance(values, list):
+        return []
+    return [item for item in values if isinstance(item, dict)]
+
+
+def _collect_expected_label_refs(
+    document: dict[str, object],
+) -> list[dict[str, object]]:
     refs: list[dict[str, object]] = []
     cases = document.get("cases")
     if isinstance(cases, list):
         for case in cases:
             if isinstance(case, dict):
-                values = case.get("source_references")
-                if isinstance(values, list):
-                    refs.extend(item for item in values if isinstance(item, dict))
+                refs.extend(_dict_source_references(case.get("source_references")))
     matrix = document.get("reference_matrix")
     if isinstance(matrix, dict):
         for category in matrix.values():
             if isinstance(category, dict):
-                values = category.get("source_references")
-                if isinstance(values, list):
-                    refs.extend(item for item in values if isinstance(item, dict))
+                refs.extend(_dict_source_references(category.get("source_references")))
+    return refs
+
+
+def _materialize_expected_label_refs(
+    source: Path, staging_dir: Path, document: dict[str, object]
+) -> None:
+    root = source.parent
     seen: set[str] = set()
-    for ref in refs:
+    for ref in _collect_expected_label_refs(document):
         relative = ref.get("path")
         digest = ref.get("sha256")
         if not isinstance(relative, str) or not isinstance(digest, str):
@@ -824,6 +864,66 @@ def _materialize_relative_closure(
         _copy_verified_bytes(src, staging_dir / relative, digest)
 
 
+def _materialize_relative_closure(
+    source: Path, staging_dir: Path, kind: object
+) -> None:
+    """Keep manifest/proof/label relative names resolvable beside the durable copy."""
+    document = json.loads(source.read_text(encoding="utf-8"))
+    kind_text = str(kind or "")
+    if kind_text in _HASH_CLOSURE_KINDS:
+        _materialize_artifact_sha256_closure(
+            source, staging_dir, document, kind_text=kind_text
+        )
+        return
+    if kind_text == "expected_labels":
+        _materialize_expected_label_refs(source, staging_dir, document)
+
+
+def _validated_receipt_reference(item: object) -> tuple[Path, str, object]:
+    if not isinstance(item, dict):
+        raise RuntimeError("artifact_references entry must be an object")
+    uri = item.get("immutable_uri")
+    digest = item.get("sha256")
+    kind = item.get("kind")
+    if not isinstance(uri, str) or not isinstance(digest, str):
+        raise RuntimeError("artifact_references require immutable_uri and sha256")
+    source = _artifact_source_path(uri)
+    if not source.is_file():
+        raise RuntimeError(f"missing receipt dependency: {source}")
+    actual = sha256_file(source)
+    if actual != digest:
+        raise RuntimeError(
+            f"receipt dependency digest mismatch for {source}: {actual} != {digest}"
+        )
+    return source, digest, kind
+
+
+def _stage_receipt_reference(
+    *,
+    index: int,
+    source: Path,
+    digest: str,
+    kind: object,
+    staging_proofs_dir: Path,
+    final_proofs_dir: Path,
+) -> Path:
+    """Stage one receipt artifact; return the final durable destination path."""
+    safe = _safe_kind(kind)
+    if str(kind or "") in _BUNDLE_KINDS:
+        bundle = f"{index:04d}-{safe}"
+        staging_dir = staging_proofs_dir / bundle
+        final_dir = final_proofs_dir / bundle
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+        staging_dir.mkdir(parents=True)
+        _copy_verified_bytes(source, staging_dir / source.name, digest)
+        _materialize_relative_closure(source, staging_dir, kind)
+        return final_dir / source.name
+    name = f"{index:04d}-{safe}-{digest[:16]}{source.suffix}"
+    _copy_verified_bytes(source, staging_proofs_dir / name, digest)
+    return final_proofs_dir / name
+
+
 def _persist_receipt_artifacts(
     acceptance: dict[str, object],
     *,
@@ -837,40 +937,16 @@ def _persist_receipt_artifacts(
     references = acceptance.get("artifact_references")
     if not isinstance(references, list):
         raise RuntimeError("acceptance missing artifact_references")
-    bundle_kinds = {"pipeline_proof", "stage0_manifest", "expected_labels"}
     for index, item in enumerate(references):
-        if not isinstance(item, dict):
-            raise RuntimeError("artifact_references entry must be an object")
-        uri = item.get("immutable_uri")
-        digest = item.get("sha256")
-        kind = item.get("kind")
-        if not isinstance(uri, str) or not isinstance(digest, str):
-            raise RuntimeError("artifact_references require immutable_uri and sha256")
-        source = _artifact_source_path(uri)
-        if not source.is_file():
-            raise RuntimeError(f"missing receipt dependency: {source}")
-        actual = sha256_file(source)
-        if actual != digest:
-            raise RuntimeError(
-                f"receipt dependency digest mismatch for {source}: {actual} != {digest}"
-            )
-        safe = _safe_kind(kind)
-        if str(kind or "") in bundle_kinds:
-            bundle = f"{index:04d}-{safe}"
-            staging_dir = staging_proofs_dir / bundle
-            final_dir = final_proofs_dir / bundle
-            if staging_dir.exists():
-                shutil.rmtree(staging_dir)
-            staging_dir.mkdir(parents=True)
-            staging_destination = staging_dir / source.name
-            _copy_verified_bytes(source, staging_destination, digest)
-            _materialize_relative_closure(source, staging_dir, kind)
-            final_destination = final_dir / source.name
-        else:
-            name = f"{index:04d}-{safe}-{digest[:16]}{source.suffix}"
-            staging_destination = staging_proofs_dir / name
-            final_destination = final_proofs_dir / name
-            _copy_verified_bytes(source, staging_destination, digest)
+        source, digest, kind = _validated_receipt_reference(item)
+        final_destination = _stage_receipt_reference(
+            index=index,
+            source=source,
+            digest=digest,
+            kind=kind,
+            staging_proofs_dir=staging_proofs_dir,
+            final_proofs_dir=final_proofs_dir,
+        )
         rewritten.append(
             {
                 "immutable_uri": _receipt_relative_uri(
@@ -910,56 +986,41 @@ def _profile_payload(snapshot_sha256: str, acceptance_sha: str) -> dict[str, obj
     }
 
 
-def _publish_and_seal(
-    *,
-    snapshot_sha256: str,
-    acceptance_path: Path,
-    pipeline_run_id: str,
-) -> tuple[str, str]:
-    """Publish proofs + sealed acceptance/profile as one generation (no mixed state)."""
-    acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
-    staging = ENGINEERING.with_name("engineering-evidence.next")
-    if staging.exists():
-        shutil.rmtree(staging)
-    staging.mkdir(parents=True)
-
-    seal_acceptance = _persist_receipt_artifacts(
-        acceptance,
-        staging_proofs_dir=staging / "proofs",
-        final_proofs_dir=ENGINEERING / "proofs",
-        uri_relative_to=EXTENDED,
-    )
-    eng_acceptance = dict(seal_acceptance)
+def _engineering_uri_refs(
+    seal_acceptance: dict[str, object],
+) -> list[dict[str, object]]:
+    """Rewrite sealed ``file:engineering-evidence/…`` URIs for the evidence copy."""
     eng_refs: list[dict[str, object]] = []
-    for item in seal_acceptance["artifact_references"]:  # type: ignore[index]
+    references = seal_acceptance["artifact_references"]
+    if not isinstance(references, list):
+        raise RuntimeError("artifact_references must be a list")
+    prefix = "file:engineering-evidence/"
+    for item in references:
         if not isinstance(item, dict):
             raise RuntimeError("artifact_references entry must be an object")
         uri = item.get("immutable_uri")
         if not isinstance(uri, str):
             raise RuntimeError("artifact_references require immutable_uri")
-        # Sealed acceptance uses paths under engineering-evidence/; the evidence
-        # copy of the receipt resolves the same files from its own directory.
-        prefix = "file:engineering-evidence/"
         if not uri.startswith(prefix):
             raise RuntimeError(f"sealed receipt URI missing evidence prefix: {uri}")
         eng_refs.append({**item, "immutable_uri": f"file:{uri[len(prefix) :]}"})
-    eng_acceptance["artifact_references"] = eng_refs
-    eng_bytes = canonical_json_bytes(eng_acceptance)
-    seal_bytes = canonical_json_bytes(seal_acceptance)
-    seal_acceptance_sha = sha256(seal_bytes)
-    profile_bytes = canonical_json_bytes(
-        _profile_payload(snapshot_sha256, seal_acceptance_sha)
-    )
-    profile_sha = sha256(profile_bytes)
+    return eng_refs
 
-    _atomic_write(staging / ACCEPTANCE_JSON, eng_bytes)
-    meta = {
+
+def _engineering_meta_payload(
+    *,
+    snapshot_sha256: str,
+    acceptance_sha: str,
+    profile_sha: str,
+    pipeline_run_id: str,
+) -> dict[str, object]:
+    return {
         "artifact": "bioetl_iuphar_ex013_engineering_evidence",
         "schema_version": 1,
         "final_profile_sealed": True,
         "biological_accuracy_accepted": False,
         "snapshot_sha256": snapshot_sha256,
-        "acceptance_sha256": seal_acceptance_sha,
+        "acceptance_sha256": acceptance_sha,
         "profile_sha256": profile_sha,
         "pipeline_run_id": pipeline_run_id,
         "approval_reference": APPROVAL,
@@ -972,19 +1033,20 @@ def _publish_and_seal(
             "Live enrich activation deferred to EX-014/EX-015",
         ],
     }
-    _atomic_write(staging / "meta.json", canonical_json_bytes(meta))
-    readme = (
-        "# EX-013 engineering evidence\n\n"
-        "Durable proofs for the sealed EX-013 self-qualification receipt.\n"
-        "Final `extended-v1/profile.json` + `acceptance.json` are sealed under "
-        "owner approval п.312 with `biological_accuracy_accepted=false`.\n"
-        "Receipt ``immutable_uri`` values are relative to the receipt directory.\n"
-    )
-    _atomic_write(staging / "README.md", readme.encode("utf-8"))
 
-    previous_eng = None
-    previous_acceptance = None
-    previous_profile = None
+
+def _prepare_seal_staging() -> Path:
+    staging = ENGINEERING.with_name("engineering-evidence.next")
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    return staging
+
+
+def _snapshot_previous_seal_targets() -> tuple[bytes | None, bytes | None, Path | None]:
+    previous_acceptance: bytes | None = None
+    previous_profile: bytes | None = None
+    previous_eng: Path | None = None
     target_acceptance = EXTENDED / ACCEPTANCE_JSON
     target_profile = EXTENDED / PROFILE_JSON
     if target_acceptance.exists():
@@ -996,26 +1058,104 @@ def _publish_and_seal(
         if previous_eng.exists():
             shutil.rmtree(previous_eng)
         ENGINEERING.rename(previous_eng)
+    return previous_acceptance, previous_profile, previous_eng
+
+
+def _restore_one_seal_target(path: Path, previous: bytes | None) -> None:
+    if path.exists() and previous is not None:
+        _atomic_write(path, previous)
+        return
+    if previous is None:
+        path.unlink(missing_ok=True)
+
+
+def _restore_seal_targets(
+    *,
+    previous_acceptance: bytes | None,
+    previous_profile: bytes | None,
+    previous_eng: Path | None,
+) -> None:
+    _restore_one_seal_target(EXTENDED / ACCEPTANCE_JSON, previous_acceptance)
+    _restore_one_seal_target(EXTENDED / PROFILE_JSON, previous_profile)
+    if ENGINEERING.exists():
+        shutil.rmtree(ENGINEERING)
+    if previous_eng is not None and previous_eng.exists():
+        previous_eng.rename(ENGINEERING)
+
+
+def _commit_seal_publish(
+    *,
+    staging: Path,
+    seal_bytes: bytes,
+    profile_bytes: bytes,
+) -> None:
+    previous_acceptance, previous_profile, previous_eng = (
+        _snapshot_previous_seal_targets()
+    )
     try:
         staging.rename(ENGINEERING)
-        _atomic_write(target_acceptance, seal_bytes)
-        _atomic_write(target_profile, profile_bytes)
+        _atomic_write(EXTENDED / ACCEPTANCE_JSON, seal_bytes)
+        _atomic_write(EXTENDED / PROFILE_JSON, profile_bytes)
     except Exception:
-        if target_acceptance.exists() and previous_acceptance is not None:
-            _atomic_write(target_acceptance, previous_acceptance)
-        elif previous_acceptance is None:
-            target_acceptance.unlink(missing_ok=True)
-        if target_profile.exists() and previous_profile is not None:
-            _atomic_write(target_profile, previous_profile)
-        elif previous_profile is None:
-            target_profile.unlink(missing_ok=True)
-        if ENGINEERING.exists():
-            shutil.rmtree(ENGINEERING)
-        if previous_eng is not None and previous_eng.exists():
-            previous_eng.rename(ENGINEERING)
+        _restore_seal_targets(
+            previous_acceptance=previous_acceptance,
+            previous_profile=previous_profile,
+            previous_eng=previous_eng,
+        )
         raise
     if previous_eng is not None and previous_eng.exists():
         shutil.rmtree(previous_eng)
+
+
+def _publish_and_seal(
+    *,
+    snapshot_sha256: str,
+    acceptance_path: Path,
+    pipeline_run_id: str,
+) -> tuple[str, str]:
+    """Publish proofs + sealed acceptance/profile as one generation (no mixed state)."""
+    acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
+    staging = _prepare_seal_staging()
+
+    seal_acceptance = _persist_receipt_artifacts(
+        acceptance,
+        staging_proofs_dir=staging / "proofs",
+        final_proofs_dir=ENGINEERING / "proofs",
+        uri_relative_to=EXTENDED,
+    )
+    eng_acceptance = dict(seal_acceptance)
+    eng_acceptance["artifact_references"] = _engineering_uri_refs(seal_acceptance)
+    eng_bytes = canonical_json_bytes(eng_acceptance)
+    seal_bytes = canonical_json_bytes(seal_acceptance)
+    seal_acceptance_sha = sha256(seal_bytes)
+    profile_bytes = canonical_json_bytes(
+        _profile_payload(snapshot_sha256, seal_acceptance_sha)
+    )
+    profile_sha = sha256(profile_bytes)
+
+    _atomic_write(staging / ACCEPTANCE_JSON, eng_bytes)
+    _atomic_write(
+        staging / "meta.json",
+        canonical_json_bytes(
+            _engineering_meta_payload(
+                snapshot_sha256=snapshot_sha256,
+                acceptance_sha=seal_acceptance_sha,
+                profile_sha=profile_sha,
+                pipeline_run_id=pipeline_run_id,
+            )
+        ),
+    )
+    readme = (
+        "# EX-013 engineering evidence\n\n"
+        "Durable proofs for the sealed EX-013 self-qualification receipt.\n"
+        "Final `extended-v1/profile.json` + `acceptance.json` are sealed under "
+        "owner approval п.312 with `biological_accuracy_accepted=false`.\n"
+        "Receipt ``immutable_uri`` values are relative to the receipt directory.\n"
+    )
+    _atomic_write(staging / "README.md", readme.encode("utf-8"))
+    _commit_seal_publish(
+        staging=staging, seal_bytes=seal_bytes, profile_bytes=profile_bytes
+    )
     return seal_acceptance_sha, profile_sha
 
 
