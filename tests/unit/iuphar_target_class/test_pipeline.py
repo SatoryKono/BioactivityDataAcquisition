@@ -716,6 +716,79 @@ def test_reviewed_ec_subclass_ignores_unverified_prediction():
     assert result.result.effective_class == "Enzyme.Hydrolase"
 
 
+def test_extended_policy_uses_only_exact_reviewed_class_identity():
+    from iuphar_target_class.reference_annotations import ExactScopeReference
+    from iuphar_target_class.reviewed_classes import ReviewedClass
+
+    decision = ReviewedClass(
+        "CHEMBL999", "9606", "P99999", "Enzyme.Isomerase", "manual_review", "fixture"
+    )
+    known_decision = replace(decision, primary_uniprot="P12345")
+    catalog = ReferenceCatalog((), (), (), (), (), (), Limits(100, 10))
+    snapshot = replace(
+        _snapshot(),
+        reference_catalog=catalog,
+        reviewed_classes={item.key: item for item in (decision, known_decision)},
+    )
+    reference = ExactScopeReference(snapshot.snapshot_id, "fixture", catalog, ())
+    rows = (
+        RawTargetRow(
+            "reviewed",
+            {"target_chembl_id": "CHEMBL999", "organism": "9606", "uniprot": "P99999"},
+            "protein",
+        ),
+        RawTargetRow(
+            "wrong-accession",
+            {"target_chembl_id": "CHEMBL999", "organism": "9606", "uniprot": "P88888"},
+            "protein",
+        ),
+        RawTargetRow(
+            "wrong-taxon",
+            {"target_chembl_id": "CHEMBL999", "organism": "10090", "uniprot": "P99999"},
+            "protein",
+        ),
+        RawTargetRow(
+            "direct",
+            {
+                "target_chembl_id": "CHEMBL999",
+                "target_id": "1",
+                "organism": "Human",
+                "uniprot": "P12345",
+            },
+            "protein",
+        ),
+        RawTargetRow(
+            "conflicting-identities",
+            {
+                "target_chembl_id": "CHEMBL999",
+                "target_id": "2",
+                "organism": "Human",
+                "uniprot": "P12345",
+            },
+            "protein",
+        ),
+    )
+    result = pipeline.classify_batch(
+        rows,
+        snapshot=snapshot,
+        provenance=replace(
+            _provenance(),
+            schema_version="3.3.0",
+            matching_policy_version=EXTENDED_POLICY_VERSION,
+        ),
+        run_id="fixed",
+        extended_reference=reference,
+    )
+    classified = {row.result.input_row_id: row.result for row in result.rows}
+    assert classified["reviewed"].effective_class == "Enzyme.Isomerase"
+    assert classified["wrong-accession"].effective_class is None
+    assert classified["wrong-taxon"].effective_class is None
+    assert classified["direct"].iuphar_class == "Receptor"
+    assert classified["direct"].effective_class == "Receptor"
+    assert classified["conflicting-identities"].match_status == "identity_conflict"
+    assert classified["conflicting-identities"].effective_class != "Enzyme.Isomerase"
+
+
 def test_auxiliary_same_species_hit_stays_off_the_identity_channel():
     batch = _run(
         RawTargetRow(

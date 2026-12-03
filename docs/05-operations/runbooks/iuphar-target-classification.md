@@ -37,6 +37,15 @@ replace missing approvals, corpus strata, thresholds or executed evidence with
 test results or fabricated values. The four-table migration engine, its CLI
 contract and the final profile must exist and pass their gates before use.
 
+An exact-scope reference bundle v2 can bind a reviewed candidate to the same
+base snapshot used by a V33 profile. Its loader verifies the candidate closure
+and the cited source rows. Identity edges currently support only human
+target-level Ensembl genes from the official acquisition, including all
+alternative targets in that source. Supplemental identity edges are rejected
+until their taxon scope and collisions can be verified; coverage and ledger
+claims also require separate proof. Loading this bundle without an acceptance
+receipt is qualification or shadow work, not production admission.
+
 During an authorized maintenance window, stop **all** affected writers and
 readers of standalone and composite Silver and Gold. Back up and read back the
 four physical tables, configurations and complete typed dependency closure.

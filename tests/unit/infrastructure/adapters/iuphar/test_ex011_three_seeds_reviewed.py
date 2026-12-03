@@ -9,6 +9,9 @@ import pytest
 
 from bioetl.infrastructure.adapters.iuphar import load_extended_candidate, load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import load_source_evidence
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+    EXTENDED_PROFILE_VERSIONS,
+)
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     compile_extended_snapshot_bundle,
     publish_extended_snapshot_bundle,
@@ -27,7 +30,7 @@ from iuphar_target_class.reference_annotations import (
     resolve_reference_projection,
 )
 from iuphar_target_class.reference_catalog import Scope
-from iuphar_target_class.stage0.io import canonical_json_bytes
+from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[5]
@@ -136,7 +139,16 @@ def test_three_seed_ensembl_identities_against_pinned_human_source():
         parse_extended_reviewed_inputs(raw, sources=corrupted)
 
 
-def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path):
+@pytest.mark.parametrize(
+    "forgery",
+    [
+        "wrong-value",
+        "missing-alternative",
+        "both-alternatives",
+        "supplemental-collision",
+    ],
+)
+def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forgery):
     release = ROOT / "configs/reference/iuphar/2026.3.1"
     base = json.loads((release / "snapshot.json").read_bytes())
     acquisition = base["acquisition"]
@@ -168,6 +180,141 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path):
     reference = candidate.to_exact_scope_reference()
     with pytest.raises(ValueError):
         load_profile(output / "profile.json", bundle.profile_sha256)
+    reference_doc = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 2,
+        "snapshot_id": candidate.base.snapshot.snapshot_id,
+        "snapshot_manifest_sha256": candidate.base.snapshot_manifest_sha256,
+        "candidate": {"path": "profile.json", "sha256": bundle.profile_sha256},
+    }
+    reference_bytes = canonical_json_bytes(reference_doc)
+    (output / "reference.json").write_bytes(reference_bytes)
+    keys = (
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+    )
+    profile_doc = {
+        "artifact": "bioetl_iuphar_profile",
+        "schema_version": 3,
+        "snapshot": {
+            "path": "base-snapshot.json",
+            "sha256": candidate.base.snapshot_manifest_sha256,
+        },
+        "reference_bundle": {
+            "path": "reference.json",
+            "sha256": sha256_bytes(reference_bytes),
+        },
+        "acceptance": None,
+        **dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)),
+    }
+    profile_bytes = canonical_json_bytes(profile_doc)
+    (output / "v33-profile.json").write_bytes(profile_bytes)
+    profile = load_profile(
+        output / "v33-profile.json",
+        sha256_bytes(profile_bytes),
+        require_acceptance=False,
+    )
+    assert profile.extended_reference == reference
+    assert profile.snapshot.snapshot.reference_catalog == candidate.reference_catalog
+    with pytest.raises(ValueError, match="requires executed"):
+        load_profile(output / "v33-profile.json", sha256_bytes(profile_bytes))
+
+    # Valid hashes cannot conceal a false assertion or an alternative source target.
+    forged = json.loads(INPUT.read_bytes())
+    edge = forged["identity_edges"][0]
+    if forgery == "wrong-value":
+        edge["value"] = "ENSG99999999999"
+    elif forgery == "supplemental-collision":
+        # The supplemental source has Entrez 5133 under targets 504 and 2760;
+        # one cited row is not proof that the candidate is unique or human.
+        edge.update(
+            target_id="504",
+            scope={
+                "namespace": "entrez",
+                "field": "gene_id",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+            value="5133",
+        )
+        edge["provenance"].update(
+            source="_IUPHAR_target.csv",
+            source_row="2863",
+            source_hash=sha256_bytes(sources["_IUPHAR_target.csv"]),
+        )
+    else:
+        # The same human gene occurs under both target 3130 and target 3129.
+        edge.update(target_id="3130", value="ENSG00000171109")
+        edge["provenance"]["source_row"] = "1866"
+        if forgery == "both-alternatives":
+            forged["identity_edges"].append(
+                {
+                    **edge,
+                    "target_id": "3129",
+                    "provenance": {**edge["provenance"], "source_row": "3248"},
+                }
+            )
+    forged_bundle = compile_extended_snapshot_bundle(
+        evidence,
+        reviewed_inputs=canonical_json_bytes(forged),
+        admission_policy=canonical_json_bytes(policy),
+        supplemental_csvs={
+            name: sources[name] for name in ("_IUPHAR_family.csv", "_IUPHAR_target.csv")
+        },
+    )
+    forged_output = tmp_path / "forged-candidate"
+    publish_extended_snapshot_bundle(forged_bundle, forged_output)
+    forged_candidate = load_extended_candidate(
+        forged_output / "profile.json", forged_bundle.profile_sha256
+    )
+    forged_reference = {
+        **reference_doc,
+        "candidate": {"path": "profile.json", "sha256": forged_bundle.profile_sha256},
+    }
+    assert (
+        forged_candidate.base.snapshot_manifest_sha256
+        == candidate.base.snapshot_manifest_sha256
+    )
+    forged_bytes = canonical_json_bytes(forged_reference)
+    (forged_output / "reference.json").write_bytes(forged_bytes)
+    forged_profile = {
+        **profile_doc,
+        "reference_bundle": {
+            "path": "reference.json",
+            "sha256": sha256_bytes(forged_bytes),
+        },
+    }
+    forged_profile_bytes = canonical_json_bytes(forged_profile)
+    (forged_output / "v33-profile.json").write_bytes(forged_profile_bytes)
+    if forgery == "both-alternatives":
+        ambiguous = load_profile(
+            forged_output / "v33-profile.json",
+            sha256_bytes(forged_profile_bytes),
+            require_acceptance=False,
+        )
+        assert ambiguous.extended_reference is not None
+        search = ambiguous.extended_reference.catalog.search(
+            Scope("ensembl", "gene_id", "9606", "target"),
+            "ENSG00000171109",
+            stable_id=True,
+        )
+        assert search.status == "ambiguous"
+        assert set(search.candidates) == {"3129", "3130"}
+    else:
+        error = (
+            "supplemental identities need separate scope and collision proof"
+            if forgery == "supplemental-collision"
+            else "identity edge differs from its pinned official row"
+        )
+        with pytest.raises(ValueError, match=error):
+            load_profile(
+                forged_output / "v33-profile.json",
+                sha256_bytes(forged_profile_bytes),
+                require_acceptance=False,
+            )
     snapshot = candidate.snapshot
     provenance = RunProvenance(
         snapshot.snapshot_id,
@@ -207,6 +354,15 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path):
         extended_reference=reference,
         require_extended_reference=True,
     )
+    profile_batch = classify_batch(
+        rows,
+        snapshot=profile.snapshot.snapshot,
+        provenance=provenance,
+        run_id="ex011-source-bound-seeds",
+        extended_reference=profile.extended_reference,
+        require_extended_reference=True,
+    )
+    assert profile_batch == batch
     for row in batch.rows:
         if row.result.input_row_id in {"wrong_taxon", "unknown_id"}:
             assert row.result.match_status == "source_unavailable"

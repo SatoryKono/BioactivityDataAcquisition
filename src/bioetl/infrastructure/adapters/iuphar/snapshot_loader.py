@@ -14,8 +14,10 @@ from ._manifest import (
     referenced_path,
     text,
 )
+from ._official_targets_csv import _read_export
 from ._snapshot_family_names import _load_family_names
 from ._snapshot_payloads import parse_target_payloads as parse_target_payloads
+from .snapshot_candidate import verify_extended_snapshot_bundle
 from .snapshot_candidate_base_loader import (
     attach_official_hgnc as attach_official_hgnc,
 )
@@ -28,6 +30,8 @@ from .snapshot_candidate_loader import (
 from .snapshot_candidate_loader import (
     load_extended_candidate as load_extended_candidate,
 )
+from .snapshot_candidate_review import ACQUISITION_TARGETS_SOURCE
+from .snapshot_evidence import load_source_evidence
 from .snapshot_models import (
     OUTPUT_NAMES as OUTPUT_NAMES,
 )
@@ -151,18 +155,184 @@ def _validate_reviewed_rows(raw: bytes, parsed: dict[str, SupplementalCsv]) -> N
                 )
 
 
+def _validate_candidate_reference_rows(
+    candidate_path: Path, candidate_hash: str, snapshot: LoadedIupharSnapshot
+) -> None:
+    """Check candidate decisions against records before using them as a reference."""
+    root = candidate_path.parent
+    bundle = verify_extended_snapshot_bundle(root, candidate_hash)
+    review = object_document(bundle.files["reviewed-inputs.json"])
+    if review["coverage"] or review["ledger"]:
+        raise ValueError("candidate coverage and ledger need separately verified proof")
+    parsed = {
+        name: parse_supplemental_csv(bundle.files[f"sources/reviewed/{name}"], name)
+        for name in (_TARGET_CSV, _FAMILY_CSV)
+    }
+    acquisition, acquisition_hash = referenced_path(
+        root, snapshot.manifest["acquisition"]
+    )
+    coverage, coverage_hash = referenced_path(root, snapshot.manifest["coverage"])
+    evidence = load_source_evidence(
+        acquisition, acquisition_hash, coverage, coverage_hash
+    )
+    raw = evidence.raw_artifacts.get("targets_csv")
+    if raw is None:
+        raise ValueError("candidate acquisition targets are missing")
+    official = _read_export(raw, evidence.provider_release)
+    for kind in ("identity_edges", "memberships", "family_graph", "type_assertions"):
+        assertions = review[kind]
+        if not isinstance(assertions, list):
+            raise ValueError("reviewed relations must be a list")
+        for assertion in assertions:
+            if not isinstance(assertion, dict):
+                raise ValueError("reviewed relation must be an object")
+            provenance = assertion.get("provenance")
+            if not isinstance(provenance, dict):
+                raise ValueError("reviewed provenance must be an object")
+            if provenance.get("source") == ACQUISITION_TARGETS_SOURCE:
+                if kind != "identity_edges" or not _official_identity_valid(
+                    assertion, official, assertions
+                ):
+                    raise ValueError(
+                        "identity edge differs from its pinned official row"
+                    )
+            else:
+                if kind == "identity_edges":
+                    raise ValueError(
+                        "supplemental identities need separate scope and collision proof"
+                    )
+                source, record = _reviewed_record(assertion, parsed)
+                if not _reviewed_row_valid(kind, assertion, source, record):
+                    raise ValueError(f"{kind} differs from its pinned source row")
+    hashes = {name: source.sha256 for name, source in parsed.items()}
+    names = review["family_definitions"]
+    limits = review["limits"]
+    if (
+        not isinstance(names, list)
+        or not isinstance(limits, dict)
+        or type(limits.get("max_records")) is not int
+        or len(names) > limits["max_records"]
+    ):
+        raise ValueError("invalid candidate family name dictionary")
+    _load_family_names(names, hashes, parsed)
+    pairs = review["type_pairs"]
+    if not isinstance(pairs, list):
+        raise ValueError("candidate type pairs must be a list")
+    for pair in pairs:
+        if not isinstance(pair, dict):
+            raise ValueError("candidate type pair must be an object")
+        _, record = _reviewed_record(pair, parsed)
+        if (record.fields["Type_name"], record.fields["type_index"]) != (
+            pair["type_name"],
+            pair["type_index"],
+        ):
+            raise ValueError("type pair differs from its pinned source row")
+
+
+def _official_identity_valid(
+    assertion: dict[str, object],
+    rows: list[dict[str, str]],
+    assertions: list[dict[str, object]],
+) -> bool:
+    """Support only a human target-level Ensembl edge from the official export."""
+    provenance = assertion["provenance"]
+    if not isinstance(provenance, dict):
+        return False
+    number = provenance.get("source_row")
+    if (
+        not isinstance(number, str)
+        or not number.isascii()
+        or not number.isdecimal()
+        or str(int(number)) != number
+        or not 1 <= int(number) <= len(rows)
+    ):
+        return False
+    row = rows[int(number) - 1]
+    value = assertion.get("value")
+    if not isinstance(value, str) or not value:
+        return False
+    occurrences = [
+        item for item in rows if value in item.get("Human Ensembl Gene", "").split("|")
+    ]
+    declared = {
+        item.get("target_id")
+        for item in assertions
+        if isinstance(item, dict)
+        and item.get("scope") == assertion.get("scope")
+        and item.get("value") == value
+        and isinstance(item_provenance := item.get("provenance"), dict)
+        and item_provenance.get("source") == ACQUISITION_TARGETS_SOURCE
+    }
+    return bool(
+        assertion.get("scope")
+        == {
+            "namespace": "ensembl",
+            "field": "gene_id",
+            "taxon": "9606",
+            "entity": "target",
+            "component": None,
+        }
+        and row.get("Target id") == assertion.get("target_id")
+        and not row.get("Subunit id")
+        and not row.get("Subunit name")
+        and value in row.get("Human Ensembl Gene", "").split("|")
+        and all(
+            item.get("Target id") in declared
+            and not item.get("Subunit id")
+            and not item.get("Subunit name")
+            for item in occurrences
+        )
+    )
+
+
+def _load_candidate_reference(
+    doc: dict[str, object], root: Path, snapshot: LoadedIupharSnapshot
+) -> ExactScopeReference:
+    if set(doc) != {
+        "artifact",
+        "schema_version",
+        "snapshot_id",
+        "snapshot_manifest_sha256",
+        "candidate",
+    }:
+        raise ValueError("invalid candidate reference bundle fields")
+    if (
+        text(doc, "snapshot_id") != snapshot.snapshot.snapshot_id
+        or doc.get("snapshot_manifest_sha256") != snapshot.snapshot_manifest_sha256
+    ):
+        raise ValueError("reference bundle belongs to a different snapshot")
+    candidate_path, candidate_hash = referenced_path(root, doc["candidate"])
+    candidate = load_extended_candidate(candidate_path, candidate_hash)
+    if (
+        candidate.base.snapshot_manifest_sha256 != snapshot.snapshot_manifest_sha256
+        or candidate.base.snapshot.snapshot_id != snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError("candidate reference belongs to a different snapshot")
+    if candidate.admission_policy.status != "APPROVED":
+        raise ValueError("candidate reference requires an approved policy")
+    reference = candidate.to_exact_scope_reference()
+    _validate_candidate_reference_rows(candidate_path, candidate_hash, candidate.base)
+    if {item.family_id for item in reference.catalog.memberships} - {
+        item.family_id for item in reference.family_names
+    }:
+        raise ValueError("accepted family name dictionary is incomplete")
+    return reference
+
+
 def load_reference_bundle(
     path: Path, expected_sha256: str, *, snapshot: LoadedIupharSnapshot
 ) -> ExactScopeReference:
     """Load a pinned exact-scope bundle; verified source bytes are not approval.
 
-    Bundle v1 pins the base snapshot hash and ID, a v2 reviewed-input document,
-    both supplemental source files, and source-row-bound family-name decisions.
+    Bundle v1 pins reviewed inputs directly; v2 pins a verified candidate and
+    rechecks its reviewed facts against the source records before projection.
     The profile and its acceptance receipt independently bind this bundle hash.
     """
     path = path.resolve()
     doc = checked_document(path, expected_sha256)
-    header(doc, "bioetl_iuphar_exact_scope_reference", versions=(1,))
+    header(doc, "bioetl_iuphar_exact_scope_reference", versions=(1, 2))
+    if doc["schema_version"] == 2:
+        return _load_candidate_reference(doc, path.parent, snapshot)
     if set(doc) != {
         "artifact",
         "schema_version",
