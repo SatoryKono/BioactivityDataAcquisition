@@ -627,6 +627,36 @@ def test_t55_source_permutation_keeps_decision_but_not_exact_replay_identity() -
     )
     assert left_row["row_sha256"] != right_row["row_sha256"]
 
+    rows = (
+        RawTargetRow(
+            "row:a",
+            {"uniprot": "P00533", "organism": "9606", "name": "EGFR"},
+            "protein",
+        ),
+        RawTargetRow(
+            "row:b",
+            {"uniprot": "P99999", "organism": "9606", "name": "Unrelated"},
+            "protein",
+        ),
+    )
+
+    def classifications(
+        inputs: tuple[RawTargetRow, ...],
+    ) -> dict[str, dict[str, object]]:
+        batch = classify_batch(
+            inputs,
+            snapshot=_snapshot(),
+            provenance=_provenance(),
+            run_id=_PINNED["run_id"],
+        )
+        results = json.loads(render_batch(batch)["classification.json"])
+        return {row["input_row_id"]: row for row in results}
+
+    observed = classifications(rows)
+    assert observed["row:a"]["match_status"] == "matched"
+    assert observed["row:b"]["match_status"] == "not_found"
+    assert observed == classifications(tuple(reversed(rows)))
+
 
 def test_round_trip_unicode_null_vs_empty_and_string_family_ids() -> None:
     ref = _reference()
