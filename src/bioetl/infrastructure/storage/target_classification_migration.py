@@ -46,6 +46,7 @@ from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _dependency_schema_versions,
     _fk_restoration,
     _public_pins,
+    _rehearsal_table_pins,
     _source_pins,
     _target_ids,
 )
@@ -60,6 +61,7 @@ from bioetl.infrastructure.storage.target_classification_migration_state import 
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_deployment_binding,
+    validate_rehearsal_paths,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     backup_target_dependencies,
@@ -143,8 +145,7 @@ def _build_prepared_state(
         "paths": {k: str(v) for k, v in checked.items()},
         "original_hashes": before,
         "candidate_hashes": {
-            name: _tree_hashes(checked["candidate_" + name])
-            for name in ("silver", "gold", "config")
+            name: _tree_hashes(checked["candidate_" + name]) for name in before
         },
         "validation": validation,
         "moved": [],
@@ -204,15 +205,30 @@ def prepare_target_migration(
 
     The candidate is preservation-only; it does not grant runtime acceptance.
     """
-    transition = resolve_target_migration_transition(
-        source_profile, destination_profile
+    isolated_rehearsal = (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and destination_profile == "V33"
     )
-    checked = paths.checked()
+    transition = resolve_target_migration_transition(
+        source_profile, destination_profile, isolated_rehearsal=isolated_rehearsal
+    )
+    checked = paths.checked(isolated_rehearsal=isolated_rehearsal)
     validate_deployment_binding(checked, deployment)
+    if isolated_rehearsal:
+        _assert_rehearsal_workspace(paths, checked, deployment)
     with _lock(paths.workspace):
+        rehearsal_pins = _rehearsal_table_pins(checked) if isolated_rehearsal else {}
+        rehearsal_hashes = {
+            name: _tree_hashes(checked[name]) for name in rehearsal_pins
+        }
         pins = _source_pins(checked)
+        if isolated_rehearsal and pins is None:
+            raise ValueError("rehearsal source and assay Delta tables must be readable")
         _assert_source_profiles(pins, transition)
         candidate_profiles = _candidate_profiles(checked, transition)
+        if isolated_rehearsal and set(candidate_profiles) != {"silver", "gold"}:
+            raise ValueError("rehearsal candidate profiles must be readable")
         validation = validate_target_candidate(
             checked,
             legacy_include_fields,
@@ -220,6 +236,8 @@ def prepare_target_migration(
             restoration_manifest=restoration_manifest,
             source_profile=transition.source_profile,
         )
+        if isolated_rehearsal:
+            _validate_rehearsal_bindings(checked, deployment, validation)
         fk_restoration = _fk_restoration(
             pins,
             restored_gold=checked["candidate_gold"] if restoration_manifest else None,
@@ -232,6 +250,22 @@ def prepare_target_migration(
         dependencies = _add_offline_candidate_dependencies(
             paths.workspace, dependencies, offline_candidate
         )
+        if isolated_rehearsal and deployment is not None:
+            composite_config = Path(deployment.composite_config_path)
+            composite_relative = composite_config.relative_to(
+                paths.workspace.resolve()
+            ).as_posix()
+            if (
+                composite_relative in dependencies
+                and dependencies[composite_relative]
+                != deployment.composite_config_sha256
+            ):
+                raise ValueError("composite configuration dependency changed")
+            dependencies[composite_relative] = deployment.composite_config_sha256
+            verify_target_dependencies(
+                paths.workspace,
+                {composite_relative: deployment.composite_config_sha256},
+            )
         qualification = add_candidate_qualification(
             paths.workspace, dependencies, candidate_qualification
         )
@@ -241,9 +275,8 @@ def prepare_target_migration(
             dependencies=dependencies,
             destination=checked["backup"] / "dependencies",
         )
-        before = {
-            name: _tree_hashes(checked[name]) for name in ("silver", "gold", "config")
-        }
+        names = _bundle_names(isolated_rehearsal)
+        before = {name: _tree_hashes(checked[name]) for name in names}
         for name in before:
             source = checked[name]
             target = checked["backup"] / ("copy-" + name)
@@ -257,6 +290,15 @@ def prepare_target_migration(
             _tree_hashes(checked[name]) != hashes for name, hashes in before.items()
         ):
             raise ValueError("canonical target changed during backup; refuse promotion")
+        if isolated_rehearsal and (
+            _rehearsal_table_pins(checked) != rehearsal_pins
+            or any(
+                _tree_hashes(checked[name]) != hashes
+                for name, hashes in rehearsal_hashes.items()
+            )
+        ):
+            raise ValueError("rehearsal tables changed during validation or backup")
+        validate_deployment_binding(checked, deployment)
         state = _build_prepared_state(
             paths,
             checked,
@@ -271,8 +313,17 @@ def prepare_target_migration(
             transition,
             pins,
         )
+        if isolated_rehearsal and any(
+            state["original_hashes"][name] != rehearsal_hashes[name]
+            or state["candidate_hashes"][name] != rehearsal_hashes["candidate_" + name]
+            for name in names
+            if name != "config"
+        ):
+            raise ValueError("rehearsal tables changed after candidate validation")
         if qualification is not None:
             state["candidate_qualification"] = qualification
+        if isolated_rehearsal:
+            state["rehearsal_table_pins"] = rehearsal_pins
         if restoration_manifest is not None:
             relative = restoration_manifest.resolve().relative_to(
                 paths.workspace.resolve()
@@ -294,8 +345,15 @@ def promote_target_migration(
 ) -> TargetMigrationJournal:
     """Cut over a validated complete bundle, retaining originals for rollback."""
     _assert_canonical_cutover(deployment, cutover_authority)
-    checked = paths.checked()
+    isolated_rehearsal = (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and paths.composite_silver is not None
+    )
+    checked = paths.checked(isolated_rehearsal=isolated_rehearsal)
     validate_deployment_binding(checked, deployment)
+    if isolated_rehearsal:
+        _assert_rehearsal_workspace(paths, checked, deployment)
     with _lock(paths.workspace):
         state = cast(
             "TargetMigrationJournal",
@@ -306,7 +364,10 @@ def promote_target_migration(
         transition = resolve_target_migration_transition(
             str(state.get("source_profile", "V30")),
             str(state.get("destination_profile", "V31")),
+            isolated_rehearsal=isolated_rehearsal,
         )
+        if isolated_rehearsal and transition.destination_profile != "V33":
+            raise ValueError("four-table rehearsal requires a V33 destination")
         restoration_manifest = _recorded_restoration(paths.workspace, state)
         _assert_recorded_versions(
             checked, state, restoration_manifest=restoration_manifest
@@ -322,16 +383,23 @@ def promote_target_migration(
             )
             if replayed != qualification:
                 raise ValueError("candidate qualification journal changed")
-        _verify_prepared_bytes(checked, state)
+        _verify_prepared_bytes(checked, state, isolated_rehearsal=isolated_rehearsal)
+        if isolated_rehearsal and (
+            not state.get("rehearsal_table_pins")
+            or _rehearsal_table_pins(checked) != state["rehearsal_table_pins"]
+        ):
+            raise ValueError("rehearsal table identities or versions changed")
         if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
             raise ValueError("assay reference cohort changed since preparation")
-        validate_target_candidate(
+        validation = validate_target_candidate(
             checked,
             tuple(state["legacy_include_fields"]),
             workspace=paths.workspace,
             restoration_manifest=restoration_manifest,
             source_profile=transition.source_profile,
         )
+        if isolated_rehearsal:
+            _validate_rehearsal_bindings(checked, deployment, validation)
         from bioetl.infrastructure.storage.target_contract_transition import (
             assert_live_promotion_allowed,
         )
@@ -341,23 +409,40 @@ def promote_target_migration(
 
         plan = dict(state)
         plan["table_contract"] = _candidate_table_contract(checked)
-        assert_live_promotion_allowed(plan)
+        if isolated_rehearsal:
+            if plan["table_contract"] != "3.3.0":
+                raise ValueError("V33 rehearsal requires contract 3.3.0")
+        else:
+            assert_live_promotion_allowed(plan)
+        _verify_prepared_bytes(checked, state, isolated_rehearsal=isolated_rehearsal)
+        if isolated_rehearsal and _rehearsal_table_pins(checked) != state.get(
+            "rehearsal_table_pins"
+        ):
+            raise ValueError("rehearsal table identities or versions changed")
+        if isolated_rehearsal:
+            backup_device = checked["backup"].stat().st_dev
+            if any(
+                checked[name].stat().st_dev != backup_device
+                or checked["candidate_" + name].stat().st_dev != backup_device
+                for name in _bundle_names(True)
+            ):
+                raise ValueError("rehearsal bundle must use one filesystem")
         state["phase"] = "promoting"
         _save(checked["backup"], state)
         try:
-            for name in ("silver", "gold", "config"):
+            for name in _bundle_names(isolated_rehearsal):
                 state["moved"].append(name)
                 _save(checked["backup"], state)
                 checked[name].rename(checked["backup"] / ("original-" + name))
                 checked["candidate_" + name].rename(checked[name])
                 state["activated"].append(name)
                 _save(checked["backup"], state)
-            for name in ("silver", "gold", "config"):
+            for name in _bundle_names(isolated_rehearsal):
                 if _tree_hashes(checked[name]) != state["candidate_hashes"][name]:
                     raise ValueError(
                         "activated target bundle differs from validated bytes"
                     )
-        except (OSError, ValueError):
+        except Exception:
             _restore_pairs(checked, state)
             raise
         state["phase"] = "promoted"
@@ -381,9 +466,17 @@ def _assert_prepared_identity(
 
 
 def _verify_prepared_bytes(
-    checked: dict[str, Path], state: TargetMigrationJournal
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    *,
+    isolated_rehearsal: bool = False,
 ) -> None:
-    for name in ("silver", "gold", "config"):
+    names = _bundle_names(isolated_rehearsal)
+    if set(state["original_hashes"]) != set(names) or set(
+        state["candidate_hashes"]
+    ) != set(names):
+        raise ValueError("migration journal has an incomplete bundle")
+    for name in names:
         if _tree_hashes(checked[name]) != state["original_hashes"][name]:
             raise ValueError("canonical bytes changed since preparation")
         if (
@@ -396,11 +489,19 @@ def _verify_prepared_bytes(
 def rollback_target_migration(
     paths: TargetMigrationPaths,
     *,
+    deployment: TargetDeploymentBinding | None = None,
     source_profile: str | None = None,
     destination_profile: str | None = None,
 ) -> TargetMigrationJournal:
     """Restore paired physical tables plus original configuration, never clear."""
-    checked = paths.checked()
+    isolated_rehearsal = (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and paths.composite_silver is not None
+    )
+    checked = paths.checked(isolated_rehearsal=isolated_rehearsal)
+    if isolated_rehearsal:
+        _assert_rehearsal_workspace(paths, checked, deployment)
     with _lock(paths.workspace):
         state = cast(
             "TargetMigrationJournal",
@@ -411,6 +512,13 @@ def rollback_target_migration(
             raise ValueError("migration has no activated bundle to restore")
         if state["paths"] != {k: str(v) for k, v in checked.items()}:
             raise ValueError("rollback paths differ from the prepared bundle")
+        if isolated_rehearsal and (
+            deployment is None
+            or state.get("deployment_binding") != deployment.document()
+        ):
+            raise ValueError("rollback binding differs from the prepared bundle")
+        if set(state["moved"]) - set(_bundle_names(isolated_rehearsal)):
+            raise ValueError("rollback journal contains unknown bundle paths")
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
         _restore_dependencies(paths, state)
         for name in state["moved"]:
@@ -427,3 +535,53 @@ def rollback_target_migration(
                 raise ValueError("original rollback bytes changed")
         _restore_pairs(checked, state)
         return state
+
+
+def _bundle_names(isolated_rehearsal: bool) -> tuple[str, ...]:
+    if isolated_rehearsal:
+        return ("silver", "gold", "composite_silver", "composite_gold", "config")
+    return ("silver", "gold", "config")
+
+
+def _validate_rehearsal_bindings(
+    checked: dict[str, Path],
+    deployment: TargetDeploymentBinding | None,
+    validation: dict[str, object],
+) -> None:
+    from bioetl.infrastructure.storage.target_migration_composite_validation import (
+        validate_composite_target_v33_bindings,
+    )
+    from bioetl.infrastructure.storage.target_migration_row_ops import read_delta
+
+    if (
+        deployment is None
+        or validation.get("profile_sha256") != deployment.profile_sha256
+    ):
+        raise ValueError("rehearsal candidate profile differs from its binding")
+    validate_composite_target_v33_bindings(
+        read_delta(checked["candidate_composite_silver"]),
+        read_delta(checked["candidate_composite_gold"]),
+        read_delta(checked["candidate_silver"]),
+        profile_sha256=deployment.profile_sha256,
+    )
+    validation["composite_binding"] = {
+        "scope": "current profile and Silver/Gold linkage; replay and hashes not verified"
+    }
+
+
+def _assert_rehearsal_workspace(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    deployment: TargetDeploymentBinding | None,
+) -> None:
+    if (
+        deployment is None
+        or deployment.role != "rehearsal"
+        or Path(deployment.approved_workspace).resolve() != paths.workspace.resolve()
+    ):
+        raise ValueError("four-table rehearsal requires its approved workspace")
+    validate_rehearsal_paths(
+        checked,
+        workspace=paths.workspace,
+        rehearsal_root=Path(deployment.rehearsal_root),
+    )

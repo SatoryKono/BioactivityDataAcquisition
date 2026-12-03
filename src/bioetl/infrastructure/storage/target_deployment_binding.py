@@ -22,9 +22,21 @@ class TargetDeploymentBinding:
     role: str = "deployment"
     rehearsal_root: str = ""
     approved_workspace: str = ""
+    composite_silver_path: str = ""
+    composite_gold_path: str = ""
+    composite_config_path: str = ""
+    composite_config_sha256: str = ""
 
     def document(self) -> dict[str, str]:
         document = asdict(self)
+        for key in (
+            "composite_silver_path",
+            "composite_gold_path",
+            "composite_config_path",
+            "composite_config_sha256",
+        ):
+            if not document[key]:
+                document.pop(key)
         if self.role == "deployment" and not (
             self.rehearsal_root or self.approved_workspace
         ):
@@ -91,6 +103,38 @@ def validate_deployment_binding(
         "original_config_sha256": sha256_file(paths["config"]),
         "deployment_config_sha256": sha256_file(paths["candidate_config"]),
     }
+    if "composite_silver" in paths:
+        if binding.role != "rehearsal" or not binding.composite_config_path:
+            raise ValueError("composite binding requires an isolated configuration")
+        config_path = Path(binding.composite_config_path)
+        _unredirected_absolute(config_path)
+        validate_rehearsal_paths(
+            {"composite_config": config_path},
+            workspace=Path(binding.approved_workspace),
+            rehearsal_root=Path(binding.rehearsal_root),
+        )
+        config_path = config_path.resolve()
+        if any(
+            config_path == path
+            or config_path.is_relative_to(path)
+            or path.is_relative_to(config_path)
+            for path in paths.values()
+        ):
+            raise ValueError("composite configuration overlaps a migration resource")
+        expected.update(
+            composite_silver_path=str(paths["composite_silver"].resolve()),
+            composite_gold_path=str(paths["composite_gold"].resolve()),
+            composite_config_sha256=sha256_file(config_path),
+        )
+    elif any(
+        (
+            binding.composite_silver_path,
+            binding.composite_gold_path,
+            binding.composite_config_path,
+            binding.composite_config_sha256,
+        )
+    ):
+        raise ValueError("deployment binding contains unexpected composite paths")
     if any(getattr(binding, key) != value for key, value in expected.items()):
         raise ValueError(
             "deployment binding differs from the actual migration paths/bytes"

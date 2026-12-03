@@ -17,6 +17,9 @@ from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
     bind_target_rehearsal,
 )
+from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+)
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from bioetl.infrastructure.storage.delta.schema_ops import coerce_null_types_for_delta
@@ -36,6 +39,10 @@ from bioetl.infrastructure.storage.target_classification_migration import (
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_deployment_binding,
 )
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    classification_fields,
+)
+from bioetl.infrastructure.storage.target_migration_row_ops import read_delta
 from bioetl.infrastructure.storage import target_migration_validation
 from iuphar_target_class.stage0.io import sha256_file
 from tests.unit.infrastructure.storage.test_target_migration_admission import (
@@ -136,6 +143,132 @@ def _build_rehearsal_candidates(paths, fields, binding, source_profile="V30"):
             binding,
             source_profile=source_profile,
         )
+    )
+
+
+def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
+    paths, occurrence, copied, active, settings, fields, profile = rehearsal
+    document = yaml.safe_load(paths.candidate_config.read_bytes())
+    document["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    paths = replace(
+        paths,
+        composite_silver=settings.silver_path / "composite/target",
+        composite_gold=settings.gold_path / "composite/target",
+        candidate_composite_silver=occurrence / "new-composite-silver",
+        candidate_composite_gold=occurrence / "new-composite-gold",
+    )
+    case = (paths, occurrence, copied, active, settings, fields, profile)
+    binding = _bind(case)
+    assert binding.composite_silver_path == str(paths.composite_silver.resolve())
+    assert binding.composite_gold_path == str(paths.composite_gold.resolve())
+    validate_deployment_binding(paths.checked(isolated_rehearsal=True), binding)
+    wrong = replace(paths, composite_gold=occurrence / "wrong-composite-gold")
+    with pytest.raises(ValueError, match="different composite target destinations"):
+        _bind((wrong, occurrence, copied, active, settings, fields, profile))
+
+
+def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
+    rehearsal,
+):
+    paths, occurrence, copied, active, settings, fields, profile = rehearsal
+    initial = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, initial)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial)
+    promote_target_migration(paths, deployment=initial)
+    active_target = active / "entities/chembl/target.yaml"
+    active_target.write_bytes(paths.config.read_bytes())
+    document = yaml.safe_load(paths.config.read_bytes())
+    document["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    full = replace(
+        paths,
+        backup=occurrence / "v33-backup",
+        composite_silver=settings.silver_path / "composite/target",
+        composite_gold=settings.gold_path / "composite/target",
+        candidate_composite_silver=occurrence / "candidate-composite-silver",
+        candidate_composite_gold=occurrence / "candidate-composite-gold",
+    )
+    case = (full, occurrence, copied, active, settings, fields, profile)
+    binding = _bind(case)
+    standalone = replace(
+        full,
+        composite_silver=None,
+        composite_gold=None,
+        candidate_composite_silver=None,
+        candidate_composite_gold=None,
+    )
+    standalone_binding = replace(
+        binding,
+        composite_silver_path="",
+        composite_gold_path="",
+        composite_config_path="",
+        composite_config_sha256="",
+    )
+    frozen = occurrence / "v33-frozen.json"
+    freeze_target_inputs(
+        standalone, legacy_include_fields=fields, output=frozen, source_profile="V31"
+    )
+    built = build_target_candidates(
+        TargetCandidateBuildRequest(
+            standalone,
+            frozen,
+            sha256_file(frozen),
+            occurrence / "v33-build",
+            fields,
+            "synthetic-v33-rehearsal",
+            "2026-11-16T00:00:00Z",
+            standalone_binding,
+            source_profile="V31",
+        )
+    )
+    assert built["status"] == "complete"
+    target = next(
+        row
+        for row in read_delta(full.candidate_silver)
+        if row["target_id"] == "CHEMBL1"
+    )
+    candidate = {
+        "entity_id": target["entity_id"],
+        "target_id": target["target_id"],
+        "content_hash": target["content_hash"],
+        "target_classification_owner": COMPOSITE_CLASSIFICATION_OWNER,
+        **{name: target[name] for name in classification_fields("3.3.0")},
+    }
+    old = {
+        name: value
+        for name, value in candidate.items()
+        if name
+        not in set(classification_fields("3.3.0")) - set(classification_fields("3.2.0"))
+    }
+    for destination, row in (
+        (full.composite_silver, old),
+        (full.composite_gold, old),
+        (full.candidate_composite_silver, candidate),
+        (full.candidate_composite_gold, candidate),
+    ):
+        write_deltalake(
+            destination, coerce_null_types_for_delta(pa.Table.from_pylist([row]))
+        )
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    originals = {name: _tree_hashes(getattr(full, name)) for name in names}
+    prepared = prepare_target_migration(
+        full,
+        legacy_include_fields=fields,
+        deployment=binding,
+        source_profile="V31",
+        destination_profile="V33",
+    )
+    assert prepared["validation"]["fk_closure"] == "PASS"
+    assert (
+        "replay and hashes not verified"
+        in prepared["validation"]["composite_binding"]["scope"]
+    )
+    assert promote_target_migration(full, deployment=binding)["phase"] == "promoted"
+    assert rollback_target_migration(full, deployment=binding)["phase"] == "rolled_back"
+    assert all(
+        _tree_hashes(getattr(full, name)) == hashes
+        for name, hashes in originals.items()
     )
 
 

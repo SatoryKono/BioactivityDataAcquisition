@@ -26,6 +26,17 @@ not by themselves activate a classifier, migrate physical tables, or admit a
 profile. The current migration CLI and the V31 commands below must not be used
 as evidence that a four-table V33 transition is supported.
 
+For development only, the Python migration API can rehearse a V31 or V32 to
+V33 bundle in a dedicated `reports/local/<occurrence>` tree. It requires
+caller-supplied standalone and Composite candidates, binds the copied
+configuration and table paths, pins their Delta identities and versions, and
+journals the four table replacements with the target configuration last. It
+can restore the original bytes after promotion or an interrupted replacement.
+The rehearsal checks current Composite profile and Silver/Gold linkage, but
+does not yet establish post-join classifier replay, Composite hashes, the full
+descriptor and evidence closure, or live admission. It is not an activation
+receipt, an operator CLI procedure, or permission to promote canonical tables.
+
 The intended release closure is accepted source and admission policy → snapshot
 → candidate profile (without an acceptance receipt) → independent qualification
 receipt → immutable final profile → external activation receipt. Keep the last
