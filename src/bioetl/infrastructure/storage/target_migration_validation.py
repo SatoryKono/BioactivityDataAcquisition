@@ -286,7 +286,6 @@ def validate_target_candidate(
             paths,
             profile.profile_sha256,
             legacy_include_fields,
-            include_fields,
             contract,
             additions[name],
             refresh_v31=refresh_v31,
@@ -295,6 +294,16 @@ def validate_target_candidate(
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
+    hash_profile = {
+        "3.1.0": target_v31_normalization_profile,
+        "3.2.0": target_v32_normalization_profile,
+        "3.3.0": target_v33_normalization_profile,
+    }[contract]()
+    for name in ("silver", "gold"):
+        rows = layers[name]
+        if migrate_v33 and name == "gold":
+            rows = [row for row in rows if row.get("_is_current") is not False]
+        _verify_candidate_hashes(rows, include_fields, hash_profile)
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256
@@ -362,7 +371,6 @@ def _validate_candidate_layer(
     paths: dict[str, Path],
     profile_sha256: str,
     legacy_include_fields: tuple[str, ...],
-    include_fields: tuple[str, ...],
     contract: str,
     additions: Mapping[tuple[str, int | None], Mapping[str, object]],
     *,
@@ -403,18 +411,6 @@ def _validate_candidate_layer(
         profile_sha256,
         preserve_closed=refresh_v31 or (source_profile is not None and name == "gold"),
     )
-    if contract == "3.3.0":
-        hash_profile = target_v33_normalization_profile()
-    elif contract == "3.2.0":
-        hash_profile = target_v32_normalization_profile()
-    else:
-        hash_profile = target_v31_normalization_profile()
-    hash_rows = (
-        [row for row in new if row.get("_is_current") is not False]
-        if source_profile is not None and name == "gold"
-        else new
-    )
-    _verify_candidate_hashes(hash_rows, include_fields, hash_profile)
     return result, new
 
 
