@@ -26,6 +26,7 @@ _PROFILE_REFERENCE = re.compile(
     r"configs/reference/iuphar/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?/profile\.json"
 )
 _LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
+_IUPHAR_SNAPSHOT_NAME = "snapshot.json"
 _IUPHAR_ADDITIONAL_PINS = ("acceptance", "reference_bundle", "reference_receipt")
 _INVALID_WINDOWS_SEGMENT = re.compile(r'[/\\:<>"|?*\x00-\x1f]')
 
@@ -46,10 +47,12 @@ def portable_iuphar_references(
         return original
     reference = PurePosixPath(configured_profile)
     local_profile = configs_root.joinpath(*reference.parts[1:])
-    local_snapshot = local_profile.with_name("snapshot.json")
+    local_snapshot = local_profile.with_name(_IUPHAR_SNAPSHOT_NAME)
     loaded_release_pair = local_profile.as_uri(), local_snapshot.as_uri()
     if original == loaded_release_pair:
-        return reference.as_posix(), reference.with_name("snapshot.json").as_posix()
+        return reference.as_posix(), reference.with_name(
+            _IUPHAR_SNAPSHOT_NAME
+        ).as_posix()
     return original
 
 
@@ -231,7 +234,7 @@ def verify_iuphar_source(
     if profile_ref.content_hash != profile_digest:
         return None
 
-    snapshot_reference = profile_reference.with_name("snapshot.json")
+    snapshot_reference = profile_reference.with_name(_IUPHAR_SNAPSHOT_NAME)
     profile_path = configs_root.joinpath(*profile_reference.parts[1:])
     snapshot_path = configs_root.joinpath(*snapshot_reference.parts[1:])
     try:
@@ -256,7 +259,7 @@ def verify_iuphar_source(
         return verdict
     if profile.get("artifact") != "bioetl_iuphar_profile" or profile.get(
         "snapshot"
-    ) != {"path": "snapshot.json", "sha256": snapshot_ref.content_hash}:
+    ) != {"path": _IUPHAR_SNAPSHOT_NAME, "sha256": snapshot_ref.content_hash}:
         return None
     verdict, snapshot = _checked_document(snapshot_path, snapshot_ref.content_hash)
     if snapshot is None:
