@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2715,
-    "total_internal_imports": 9084,
+    "scanned_modules": 2733,
+    "total_internal_imports": 9224,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "66441c6a9570ca7bae74835a40fb54e192840f652a61bf9ec7b53a7292e4792e"
+    "source_fingerprint": "5e645a53cdbf23c42c7c15590bc8095a4ecb02354b6621c65adbef1771913b76"
   },
   "layer_edges": [
     {
@@ -18,49 +18,49 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1179,
+      "imports": 1180,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "application",
-      "imports": 262,
+      "imports": 265,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "composition",
-      "imports": 696,
+      "imports": 702,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "domain",
-      "imports": 338,
+      "imports": 341,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 376,
+      "imports": 390,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1343,
+      "imports": 1346,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 855,
+      "imports": 861,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1555,
+      "imports": 1659,
       "allowed": true
     },
     {
@@ -102,7 +102,7 @@
     {
       "source": "application.composite",
       "target": "domain.composite",
-      "imports": 122
+      "imports": 125
     },
     {
       "source": "application.core",
@@ -110,12 +110,12 @@
       "imports": 107
     },
     {
-      "source": "application.services",
+      "source": "infrastructure.storage",
       "target": "domain.types",
-      "imports": 90
+      "imports": 93
     },
     {
-      "source": "infrastructure.storage",
+      "source": "application.services",
       "target": "domain.types",
       "imports": 90
     },
@@ -127,7 +127,7 @@
     {
       "source": "composition.bootstrap",
       "target": "application.services",
-      "imports": 63
+      "imports": 64
     },
     {
       "source": "application.services",
@@ -150,14 +150,19 @@
       "imports": 50
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 48
+    },
+    {
       "source": "infrastructure.storage",
       "target": "domain.value_objects",
       "imports": 44
     },
     {
       "source": "composition.bootstrap",
-      "target": "infrastructure.config",
-      "imports": 43
+      "target": "infrastructure.storage",
+      "imports": 42
     },
     {
       "source": "composition.runtime_builders",
@@ -195,11 +200,6 @@
       "imports": 35
     },
     {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 34
-    },
-    {
       "source": "interfaces.cli",
       "target": "application.services",
       "imports": 33
@@ -230,6 +230,11 @@
       "imports": 27
     },
     {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 26
+    },
+    {
       "source": "infrastructure.adapters",
       "target": "domain.ports",
       "imports": 26
@@ -253,11 +258,6 @@
       "source": "interfaces.http",
       "target": "application.services",
       "imports": 25
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 24
     },
     {
       "source": "infrastructure.adapters",
@@ -360,7 +360,7 @@
       "imports": 17
     },
     {
-      "source": "application.composite",
+      "source": "infrastructure.control_plane",
       "target": "domain.types",
       "imports": 16
     }
