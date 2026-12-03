@@ -113,7 +113,8 @@ HONEST_LIMITATIONS: Final[tuple[str, ...]] = (
     " 43 660 DRAFT label candidates.",
     "Live enrich activation / production cutover of extended-v1 remains"
     " EX-014 (#13527) then EX-015 (#13528); seal does not flip DRAFT"
-    " reviewed-inputs or admission-policy bytes.",
+    " reviewed-inputs; admission-policy APPROVED by EX-005 owner review"
+    " does not imply biological method admission across strata.",
     "T01–T80 EXECUTED means named pytest nodes ran with expected engineering"
     " oracles under п.312 self-qualification; it is not biological method"
     " admission across all strata.",

@@ -139,9 +139,16 @@ def test_final_acceptance_does_not_claim_biological_pass() -> None:
 
 
 def test_admission_policy_thresholds_remain_predeclared() -> None:
+    """EX-005 owner-approved policy bytes; thresholds stay predeclared.
+
+    APPROVED status is not biological method admission across strata.
+    """
     policy = json.loads((EXTENDED_V1 / "admission-policy.json").read_text())
-    assert policy["status"] == "DRAFT"
-    assert policy.get("reviewer") in (None, "")
+    assert policy["status"] == "APPROVED"
+    assert policy["reviewer"] == (
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518"
+        "#issuecomment-7345174774"
+    )
     methods = policy["methods"]
     assert isinstance(methods, list) and methods
     method = methods[0]
@@ -149,6 +156,8 @@ def test_admission_policy_thresholds_remain_predeclared() -> None:
     assert float(method["max_error"]) == 0.01
     assert float(method["confidence"]) == 0.95
     assert int(method["min_support"]) == 300
+    # Placeholder scope name still marks method strata as unmeasured.
+    assert "DRAFT" in method["scopes"][0]
 
 
 def test_acceptance_artifact_references_are_closed() -> None:
