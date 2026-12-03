@@ -1,0 +1,15 @@
+{
+  "artifact": "bioetl_target_cohort",
+  "cohort_id": "ex013-self-qual-seed",
+  "schema_version": 1,
+  "sources": [
+    {
+      "conversion_ledger_source": "export/conversion-ledger.json",
+      "format_version": "bioetl_target_kernel_csv_v1",
+      "role": "cohort",
+      "source_path": "export/cohort.csv",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "target_kind": "protein"
+    }
+  ]
+}

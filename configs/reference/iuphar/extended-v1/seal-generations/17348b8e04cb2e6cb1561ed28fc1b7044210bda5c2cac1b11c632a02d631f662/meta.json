@@ -1,0 +1,7 @@
+{
+  "acceptance_sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc",
+  "artifact": "bioetl_iuphar_ex013_seal_generation",
+  "note": "Archived sealed generation retained so prior path+SHA pairs remain verifiable after the active extended-v1 seal switches.",
+  "profile_sha256": "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662",
+  "schema_version": 1
+}

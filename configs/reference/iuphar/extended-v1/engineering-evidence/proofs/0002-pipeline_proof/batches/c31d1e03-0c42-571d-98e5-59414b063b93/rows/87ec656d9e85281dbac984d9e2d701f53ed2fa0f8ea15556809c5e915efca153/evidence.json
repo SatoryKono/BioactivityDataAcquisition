@@ -1,0 +1,42 @@
+[
+  {
+    "content": "exact_synonym",
+    "evidence_id": "chembl.target:CHEMBL203/match/1797/0001",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL203",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "1797"
+  },
+  {
+    "content": "uniprot_xref",
+    "evidence_id": "chembl.target:CHEMBL203/match/1797/0002",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL203",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "1797"
+  },
+  {
+    "content": "P00533",
+    "evidence_id": "chembl.target:CHEMBL203/match/primary_uniprot/0003",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL203",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "primary_uniprot"
+  },
+  {
+    "content": "{\n  \"annotationCapability\": \"family_only\",\n  \"familyIds\": [\n    \"320\"\n  ],\n  \"familyRows\": [\n    {\n      \"familyId\": \"320\",\n      \"familyName\": \"Type I RTKs: ErbB (epidermal growth factor) receptor family\",\n      \"familyType\": \"catalytic_receptor\",\n      \"sourceRecord\": 1019\n    }\n  ],\n  \"geneId\": \"1956\",\n  \"geneSymbol\": \"EGFR\",\n  \"name\": \"epidermal growth factor receptor\",\n  \"names\": [\n    \"epidermal growth factor receptor\",\n    \"EGFR\"\n  ],\n  \"source_sha256\": \"9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb\",\n  \"synonyms\": [\n    \"HER1\",\n    \"avian erythroblastic leukemia viral (v-erbB) oncogene homolog\",\n    \"Wa5\",\n    \"ERBB1\"\n  ],\n  \"targetId\": \"1797\",\n  \"taxonId\": \"9606\",\n  \"uniprotIds\": [\n    \"P00533\"\n  ]\n}\n",
+    "evidence_id": "chembl.target:CHEMBL203/iuphar_raw/1797/0004",
+    "evidence_type": "iuphar_raw",
+    "input_row_id": "chembl.target:CHEMBL203",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "1797"
+  },
+  {
+    "content": "2026.3.1:iuphar_family:Receptor:отображение семейства",
+    "evidence_id": "chembl.target:CHEMBL203/iuphar_mapping/1797/0005",
+    "evidence_type": "iuphar_mapping",
+    "input_row_id": "chembl.target:CHEMBL203",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "1797"
+  }
+]

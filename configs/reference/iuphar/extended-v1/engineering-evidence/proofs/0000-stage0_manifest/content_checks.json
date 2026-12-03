@@ -1,0 +1,46 @@
+[
+  {
+    "byte_count": 4732,
+    "conversion_ledger_source": "export/conversion-ledger.json",
+    "copy_path": "copies/0000-144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53.bin",
+    "format_version": "bioetl_target_kernel_csv_v1",
+    "role": "cohort",
+    "sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+    "source_path": "export/cohort.csv",
+    "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+    "target_kind": "protein"
+  },
+  {
+    "byte_count": 1879,
+    "conversion_ledger_source": null,
+    "copy_path": "copies/0001-1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a.bin",
+    "format_version": "bioetl_target_cohort_conversion_v1",
+    "role": "evidence",
+    "sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a",
+    "source_path": "export/conversion-ledger.json",
+    "source_sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a",
+    "target_kind": null
+  },
+  {
+    "byte_count": 1990,
+    "conversion_ledger_source": null,
+    "copy_path": "copies/0002-990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb.bin",
+    "format_version": "chembl_target_silver_csv_v1",
+    "role": "evidence",
+    "sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb",
+    "source_path": "export/raw-source.bin",
+    "source_sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb",
+    "target_kind": null
+  },
+  {
+    "byte_count": 444,
+    "conversion_ledger_source": null,
+    "copy_path": "copies/0003-33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2.bin",
+    "format_version": "text/plain",
+    "role": "evidence",
+    "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2",
+    "source_path": "self-review.txt",
+    "source_sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2",
+    "target_kind": null
+  }
+]

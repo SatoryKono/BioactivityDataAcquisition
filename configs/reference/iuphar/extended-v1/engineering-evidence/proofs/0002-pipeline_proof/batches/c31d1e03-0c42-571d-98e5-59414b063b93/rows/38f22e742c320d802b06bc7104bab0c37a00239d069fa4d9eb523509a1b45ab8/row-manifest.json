@@ -1,0 +1,13 @@
+{
+  "artifact_sha256": {
+    "candidates.json": "20e73e0dbfb649e6fba69779acdc25d201bf606c8afc79c2ecc2ccbcc46ffc07",
+    "classification.json": "62954d3cc188ecc5490d9ed2a25184b59887be5e3d3018f1ff21168c61bf937d",
+    "components.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "diagnostics.json": "992b39340ad7b88a4221ff096040bf8cfc225b41bd19c4ed1515b9d3e804197f",
+    "evidence.json": "e0b1861f8391103a6f6ee6aa640654adee5cc7f6e741df3614179ecd523514fb",
+    "metrics.json": "fb97e3cdae562b819a69f069f9443aa6e90e59b191e48fd489857effed421e50"
+  },
+  "input_row_id": "chembl.target:CHEMBL4155",
+  "profile_sha256": "75c04d9749d92aa7bdfaf82166a8f234732fd0bb911f3ec2d5ebbb62f5c8b9f4",
+  "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db"
+}
