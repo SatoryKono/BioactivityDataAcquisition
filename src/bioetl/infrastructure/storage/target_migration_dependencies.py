@@ -245,7 +245,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
                 self.add(target, digest)
 
     def expected_labels(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_reference_cases", (1, 2))
+        _header(document, "bioetl_iuphar_reference_cases", (1, 2, 3))
         cases = document.get("cases")
         if not isinstance(cases, list) or not cases:
             raise ValueError("expected labels need typed reviewed case proofs")
