@@ -12,10 +12,11 @@ from bioetl.domain.entities.target_classification_boundary import (
 from bioetl.infrastructure.config.target_classification_profile import (
     target_classification_fields_for_version,
 )
-from iuphar_target_class.bioetl_input import InputContractVersion
+from iuphar_target_class.bioetl_input import (
+    input_contract_for_policy as _input_contract,
+)
 from iuphar_target_class.bioetl_input import project_target_fields as _raw_fields
 from iuphar_target_class.bioetl_input import target_input_eligibility as _eligibility
-from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import classify_batch
 
@@ -23,21 +24,10 @@ from .detail_projection import project_rows as _project_rows
 from .detail_projection import row_result as _row_result
 from .detail_projection import unclassified_result
 from .snapshot_loader import LoadedIupharProfile
-from .snapshot_models import validate_adapter_compatibility
-
-
-def _request_identities(
-    inputs: tuple[TargetClassificationInput, ...], run_id: str, run_started_at: str
-) -> tuple[str, ...]:
-    if not run_id.strip() or not run_started_at.strip():
-        raise ValueError("classification requires fixed run identity and start time")
-    identities = tuple(row.input_row_id for row in inputs)
-    if len(identities) != len(set(identities)):
-        raise ValueError("duplicate classification input row identities")
-    for identity in identities:
-        if not identity or any(mark in identity for mark in ("/", "\n", "\r")):
-            raise ValueError("invalid classification input row identity")
-    return identities
+from .snapshot_models import (
+    request_classification_identities,
+    validate_adapter_compatibility,
+)
 
 
 def _adapt_inputs(
@@ -64,13 +54,10 @@ def _adapt_inputs(
                 include_extended=include_extended,
             )
         else:
-            contract: InputContractVersion = (
-                "chembl_target_kernel_extended_v1"
-                if profile.matching_policy_version == EXTENDED_POLICY_VERSION
-                else "chembl_target_kernel_v1"
-            )
             fields = _raw_fields(
-                row.business_data, taxon, input_contract_version=contract
+                row.business_data,
+                taxon,
+                input_contract_version=_input_contract(profile.matching_policy_version),
             )
             eligible.append(RawTargetRow(row.input_row_id, fields, "protein"))
     return eligible, results
@@ -122,7 +109,7 @@ class IupharTargetClassificationAdapter:
         run_id: str,
         run_started_at: str,
     ) -> TargetClassificationBatch:
-        identities = _request_identities(inputs, run_id, run_started_at)
+        identities = request_classification_identities(inputs, run_id, run_started_at)
         profile = self._profile
         eligible, results = _adapt_inputs(
             inputs,

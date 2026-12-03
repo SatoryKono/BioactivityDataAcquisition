@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_CAPABILITIES,
@@ -198,3 +201,18 @@ def validate_adapter_compatibility(
         acceptance_contract(1, versions)
     except ValueError as exc:
         raise ValueError("unsupported IUPHAR computational profile tuple") from exc
+
+
+def request_classification_identities(
+    inputs: Sequence[TargetClassificationInput], run_id: str, run_started_at: str
+) -> tuple[str, ...]:
+    """Validate run identity fields and return stable input row ids."""
+    if not run_id.strip() or not run_started_at.strip():
+        raise ValueError("classification requires fixed run identity and start time")
+    identities = tuple(row.input_row_id for row in inputs)
+    if len(identities) != len(set(identities)):
+        raise ValueError("duplicate classification input row identities")
+    for identity in identities:
+        if not identity or any(mark in identity for mark in ("/", "\n", "\r")):
+            raise ValueError("invalid classification input row identity")
+    return identities

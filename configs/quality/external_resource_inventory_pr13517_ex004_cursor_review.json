@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "beb03641e01564428c32fa71382e82705f45b702",
+  "source_ref": "9d637f9e357422dee374c9be286484182f063123",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 selects extended input contract via input_contract_for_policy; request identities live in snapshot_models. No external resource changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "Project extended input fields into existing canonical v2 columns without changing external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Allow the existing extended input contract with canonical v2; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "Record the selected extended input contract in the existing conversion ledger; no external resource acquisition changes.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "Host request_classification_identities for adapter LOC budget; no external resource acquisition or lifecycle ownership changes.",
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Main #13635 derived-input leakage guard for classification contracts; no external resource acquisition or lifecycle ownership changes."
+  }
+}
