@@ -1,6 +1,8 @@
 """Contract checks for the inactive extended IUPHAR Gold projections."""
 
+import json
 from dataclasses import replace
+from pathlib import Path
 
 import pandera.pandas as pa
 import pytest
@@ -15,6 +17,9 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
 )
 from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
+from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
+    parse_supplemental_csv,
+)
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
@@ -166,6 +171,90 @@ def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> N
     ):
         with pytest.raises(ValueError, match="accepted reference"):
             validate_reference_projection(replace(projection, **change), reference)
+
+
+def test_source_backed_self_reviewed_membership_projection() -> None:
+    root = Path(__file__).resolve().parents[2]
+    fixture = json.loads(
+        (
+            root / "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json"
+        ).read_text(encoding="utf-8")
+    )
+    sources = root / "configs/reference/iuphar/2026.3.1/sources/reviewed"
+    target = parse_supplemental_csv(
+        (sources / "_IUPHAR_target.csv").read_bytes(), "_IUPHAR_target.csv"
+    )
+    family = parse_supplemental_csv(
+        (sources / "_IUPHAR_family.csv").read_bytes(), "_IUPHAR_family.csv"
+    )
+    assert target.sha256 == fixture["target_source_sha256"]
+    assert family.sha256 == fixture["family_source_sha256"]
+    target_row = target.records[fixture["target_record"] - 1]
+    family_row = family.records[fixture["family_record"] - 1]
+    assert target_row.sha256 == fixture["target_record_sha256"]
+    assert family_row.sha256 == fixture["family_record_sha256"]
+    for row in (target_row, family_row):
+        assert row.fields["family_id"] == fixture["family_id"]
+        assert row.fields["family_name"] == fixture["family_name"]
+        assert row.fields["Type_name"] == fixture["type_name"]
+        assert row.fields["type_index"] == fixture["type_index"]
+    assert target_row.fields["target_id"] == fixture["target_id"]
+    assert fixture["target_id"] in family_row.tokens["target_id"]
+    provenance = Provenance(
+        "bounded-source",
+        str(target_row.record_number),
+        target_row.sha256,
+        fixture["decision"],
+    )
+    catalog = ReferenceCatalog(
+        (),
+        (
+            Membership(
+                fixture["target_id"],
+                fixture["family_id"],
+                None,
+                "target",
+                None,
+                provenance,
+            ),
+        ),
+        (),
+        (
+            TypeAssertion(
+                fixture["target_id"],
+                fixture["type_name"],
+                fixture["type_index"],
+                None,
+                "target",
+                None,
+                provenance,
+            ),
+        ),
+        (),
+        (),
+        Limits(100, 10),
+    )
+    reference = AcceptedReference(
+        "self-reviewed-v1",
+        catalog,
+        (FamilyDefinition(fixture["family_id"], fixture["family_name"], provenance),),
+    )
+    projection = resolve_reference_annotations(
+        (fixture["target_id"],), reference, taxon=None, entity="target"
+    )
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        fixture["family_id"],
+        fixture["family_name"],
+    )
+    assert (projection.iuphar_type_name, projection.iuphar_type_index) == (
+        fixture["type_name"],
+        fixture["type_index"],
+    )
+    validate_reference_projection(projection, reference)
+    with pytest.raises(ValueError, match="accepted reference"):
+        validate_reference_projection(
+            replace(projection, iuphar_family_id="0002"), reference
+        )
 
 
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
