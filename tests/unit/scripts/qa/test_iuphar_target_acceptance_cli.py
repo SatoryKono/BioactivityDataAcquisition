@@ -22,6 +22,7 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     matching_policy = "rf002-uniprot-roles-2026-11-23"
+    extended_reference = object()
     profile = SimpleNamespace(
         snapshot=SimpleNamespace(
             snapshot=SimpleNamespace(snapshot_id="test-snapshot"),
@@ -34,6 +35,7 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
         rules_version="local-rules-2026.11.23",
         classification_schema_version="3.1.0",
         matching_policy_version=matching_policy,
+        extended_reference=extended_reference,
     )
     requests = []
 
@@ -75,3 +77,4 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert result == 0
     assert len(requests) == 1
     assert requests[0].provenance.matching_policy_version == matching_policy
+    assert requests[0].extended_reference is extended_reference
