@@ -352,6 +352,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-marker "not slow and not benchmark and not memory and not serial" --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --serial-marker "serial and not slow and not benchmark and not memory" --serial-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --fallback-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py"
 
+      - name: Upload architecture pytest evidence
+        if: always() && !cancelled() && steps.arch-pytest.outcome != 'skipped' && steps.arch-pytest.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-architecture-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/junit_parallel.xml
+            reports/quality/junit_serial.xml
+            reports/quality/junit_fallback.xml
+          if-no-files-found: error
+          retention-days: 3
+
   class-lane:
     name: Class lane
     runs-on: ubuntu-latest
@@ -517,6 +529,21 @@ jobs:
             done < reports/quality/affected-fixed-ignores.txt
           fi
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target "${targets[@]}" --reports-dir reports/quality --receipt-run-id affected --receipt-attempt 1 --parallel-timeout-seconds "$parallel_timeout" --parallel-marker "not serial" --parallel-addopts "$parallel_addopts" --serial-marker "serial" --serial-addopts "$serial_addopts" --no-fallback --prove-artifact-deferral
+
+      - name: Upload affected pytest evidence
+        if: always() && !cancelled() && steps.affected-pytest.outcome != 'skipped' && steps.affected-pytest.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-affected-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/junit_parallel.xml
+            reports/quality/junit_serial.xml
+            reports/quality/affected-tests.txt
+            reports/quality/affected-nodes-deduplicated.txt
+            reports/quality/affected-fixed-ignores.txt
+            reports/quality/artifact-selection-*.json
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Shadow compare impact selection
         id: impact-shadow-compare
