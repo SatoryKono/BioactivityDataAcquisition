@@ -454,10 +454,32 @@ def test_production_overlay_requires_matching_receipt_and_bytes(tmp_path):
             "sha256": overlay["sha256"],
         }
     )
+    document["acceptance"] = _write(root, "missing-shadow-acceptance.json", receipt)
+    pin = _write(root, "missing-shadow-profile.json", document)
+    with pytest.raises(ValueError, match="SHA-256 digest"):
+        load_profile(root / pin["path"], pin["sha256"])
+    shadow = _write(root, "shadow-profile.json", {"extended_reference": overlay})
+    receipt["shadow_profile_sha256"] = shadow["sha256"]
+    receipt["artifact_references"].insert(
+        -1,
+        {
+            "kind": "shadow_profile",
+            "immutable_uri": (root / shadow["path"]).as_uri(),
+            "sha256": shadow["sha256"],
+        },
+    )
     document["acceptance"] = _write(root, "bound-acceptance.json", receipt)
     pin = _write(root, "bound-profile.json", document)
     loaded = load_profile(root / pin["path"], pin["sha256"])
     assert loaded.extended_reference is not None
+
+    shadow_ref = receipt["artifact_references"][-2]
+    shadow_ref["sha256"] = "0" * 64
+    document["acceptance"] = _write(root, "bad-shadow-acceptance.json", receipt)
+    bad_pin = _write(root, "bad-shadow-profile.json", document)
+    with pytest.raises(ValueError, match="artifact does not match"):
+        load_profile(root / bad_pin["path"], bad_pin["sha256"])
+    shadow_ref["sha256"] = shadow["sha256"]
 
     receipt["artifact_references"][-1]["sha256"] = "0" * 64
     document["acceptance"] = _write(root, "bad-bound-acceptance.json", receipt)

@@ -395,52 +395,84 @@ def test_full_v2_producer_binds_actual_replay_dependencies(
         assert sha256_file(actual) == reference["sha256"]
 
 
+@pytest.mark.parametrize(
+    ("include_family", "include_type"), [(True, False), (True, True), (False, True)]
+)
 def test_full_v3_producer_binds_overlay_bytes(
-    tmp_path, acceptance_inputs, reference_inputs
+    tmp_path, acceptance_inputs, reference_inputs, include_family, include_type
 ):
     from iuphar_target_class.integration_acceptance import run_integration_acceptance
 
     old_request, snapshot = acceptance_inputs
     cohort, _, spec = reference_inputs
-    overlay = canonical_json_bytes(
-        {
-            "artifact": "bioetl_iuphar_exact_scope_reference",
-            "schema_version": 1,
-            "snapshot_id": snapshot.snapshot_id,
-            "dictionary_version": "fixture",
-            "memberships": [
-                {
-                    "target_id": "1",
-                    "family_id": "320",
-                    "taxon": "9606",
-                    "entity": "protein",
-                    "provenance": {
-                        "origin_group": "fixture",
-                        "source_row": "1",
-                        "source_hash": "fixture",
-                        "decision_ref": "fixture",
-                    },
-                }
-            ],
-            "type_assertions": [],
-            "family_names": [
-                {
-                    "family_id": "320",
-                    "name": "Fixture family",
-                    "provenance": {
-                        "origin_group": "fixture",
-                        "source_row": "1",
-                        "source_hash": "fixture",
-                        "decision_ref": "fixture",
-                    },
-                }
-            ],
-            "limits": {"max_records": 20, "max_candidates": 20},
-        }
-    )
+    source_digest = spec["cases"][0]["source_references"][0]["sha256"]
+    overlay_document = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot.snapshot_id,
+        "dictionary_version": "fixture",
+        "memberships": [
+            {
+                "target_id": "1",
+                "family_id": "320",
+                "taxon": "9606",
+                "entity": "protein",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "1",
+                    "source_hash": source_digest,
+                    "decision_ref": "fixture",
+                },
+            }
+        ],
+        "type_assertions": [],
+        "family_names": [
+            {
+                "family_id": "320",
+                "name": "Fixture family",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "1",
+                    "source_hash": source_digest,
+                    "decision_ref": "fixture",
+                },
+            }
+        ],
+        "limits": {"max_records": 20, "max_candidates": 20},
+    }
+    if not include_family:
+        overlay_document["memberships"] = []
+    if include_type:
+        overlay_document["type_assertions"].append(
+            {
+                "target_id": "1",
+                "type_name": "Receptor",
+                "type_index": "1-02",
+                "taxon": "9606",
+                "entity": "protein",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "1",
+                    "source_hash": source_digest,
+                    "decision_ref": "fixture",
+                },
+            }
+        )
+    overlay = canonical_json_bytes(overlay_document)
     spec["schema_version"] = 3
     spec["snapshot_manifest_sha256"] = old_request.snapshot_manifest_sha256
-    spec["cases"][0]["expected"]["iuphar_family_id"] = "320"
+    if include_family:
+        spec["cases"][0]["expected"].update(
+            iuphar_family_id="320",
+            iuphar_family_name="Fixture family",
+            family_scope="9606:protein",
+        )
+    if include_type:
+        spec["cases"][0]["expected"].update(
+            iuphar_type_name="Receptor",
+            iuphar_type_index="1-02",
+            type_scope="9606:protein",
+        )
     labels = tmp_path / "labels-v3.json"
     labels.write_bytes(canonical_json_bytes(spec))
     shadow_profile = canonical_json_bytes(
@@ -516,8 +548,311 @@ def test_full_v3_producer_binds_overlay_bytes(
     assert receipt["extended_reference_sha256"] == sha256_bytes(overlay)
     assert receipt["reference_cases_schema_version"] == 3
     assert (tmp_path / "v3-output/extended-reference.json").read_bytes() == overlay
+    assert receipt["shadow_profile_sha256"] == sha256_bytes(shadow_profile)
+    assert (tmp_path / "v3-output/shadow-profile.json").read_bytes() == shadow_profile
+    shadow_refs = [
+        item
+        for item in receipt["artifact_references"]
+        if item["kind"] == "shadow_profile"
+    ]
+    assert len(shadow_refs) == 1
+    assert shadow_refs[0]["sha256"] == sha256_bytes(shadow_profile)
     from bioetl.infrastructure.adapters.iuphar import validate_acceptance_receipt
 
     validate_acceptance_receipt(
         receipt, snapshot_manifest_sha256=request.snapshot_manifest_sha256
     )
+
+    no_scope_spec = copy.deepcopy(spec)
+    scope_field = "family_scope" if include_family else "type_scope"
+    del no_scope_spec["cases"][0]["expected"][scope_field]
+    no_scope_labels = tmp_path / "labels-v3-without-scope.json"
+    no_scope_labels.write_bytes(canonical_json_bytes(no_scope_spec))
+    rejected = run_integration_acceptance(
+        replace(
+            request,
+            expected_labels=no_scope_labels,
+            expected_labels_sha256=sha256_file(no_scope_labels),
+        ),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-unreviewed-scope",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "unreviewed exact-scope" in rejected["reason"]
+
+    # Correct values do not qualify provenance absent from the reviewed case.
+    wrong_provenance = json.loads(overlay)
+    fact_kind = (
+        "family_names"
+        if include_family and include_type
+        else "memberships"
+        if include_family
+        else "type_assertions"
+    )
+    wrong_provenance[fact_kind][0]["provenance"]["source_hash"] = "0" * 64
+    wrong_bytes = canonical_json_bytes(wrong_provenance)
+    wrong_profile = canonical_json_bytes(
+        {
+            "extended_reference": {
+                "path": "overlay.json",
+                "sha256": sha256_bytes(wrong_bytes),
+            }
+        }
+    )
+    wrong_request = replace(
+        request,
+        extended_reference_bytes=wrong_bytes,
+        shadow_profile_bytes=wrong_profile,
+    )
+    wrong_proof = _stored_proof(
+        tmp_path / "v3-unreviewed-provenance-proof",
+        snapshot,
+        request.provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+        extended_reference=wrong_request.extended_reference,
+        profile_sha256=sha256_bytes(wrong_profile),
+    )
+    wrong_report = json.loads(report_path.read_bytes())
+    wrong_report["observations"]["Target Classification"]["facts"].update(
+        evidence_manifest_uri=wrong_proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(wrong_proof),
+        profile_sha256=sha256_bytes(wrong_profile),
+    )
+    wrong_report_path = tmp_path / "v3-unreviewed-provenance-report.json"
+    wrong_report_path.write_bytes(canonical_json_bytes(wrong_report))
+    rejected = run_integration_acceptance(
+        replace(
+            wrong_request, pipeline_proof=wrong_proof, pipeline_report=wrong_report_path
+        ),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-unreviewed-provenance",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "unreviewed exact-scope" in rejected["reason"]
+
+    # A single reviewed outcome must not admit unrelated facts in the same
+    # overlay, even when those facts do not affect the reviewed row.
+    for field, extra in (
+        (
+            "memberships",
+            {
+                "target_id": "2",
+                "family_id": "320",
+                "taxon": "9606",
+                "entity": "protein",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "2",
+                    "source_hash": "fixture",
+                    "decision_ref": "fixture",
+                },
+            },
+        ),
+        (
+            "type_assertions",
+            {
+                "target_id": "2",
+                "type_name": "Receptor",
+                "type_index": "1-02",
+                "taxon": "9606",
+                "entity": "protein",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "2",
+                    "source_hash": "fixture",
+                    "decision_ref": "fixture",
+                },
+            },
+        ),
+    ):
+        broader = json.loads(overlay)
+        broader[field].append(extra)
+        broader_bytes = canonical_json_bytes(broader)
+        broader_profile = canonical_json_bytes(
+            {
+                "extended_reference": {
+                    "path": "overlay.json",
+                    "sha256": sha256_bytes(broader_bytes),
+                }
+            }
+        )
+        broader_request = replace(
+            request,
+            extended_reference_bytes=broader_bytes,
+            shadow_profile_bytes=broader_profile,
+        )
+        broader_proof = _stored_proof(
+            tmp_path / f"v3-unreviewed-proof-{field}",
+            snapshot,
+            request.provenance,
+            row_id=cohort.rows[0].input_row_id,
+            rows=cohort.rows,
+            extended_reference=broader_request.extended_reference,
+            profile_sha256=sha256_bytes(broader_profile),
+        )
+        broader_report = json.loads(report_path.read_bytes())
+        broader_report["observations"]["Target Classification"]["facts"].update(
+            evidence_manifest_uri=broader_proof.as_uri(),
+            evidence_manifest_sha256=sha256_file(broader_proof),
+            profile_sha256=sha256_bytes(broader_profile),
+        )
+        broader_report_path = tmp_path / f"v3-unreviewed-report-{field}.json"
+        broader_report_path.write_bytes(canonical_json_bytes(broader_report))
+        rejected = run_integration_acceptance(
+            replace(
+                broader_request,
+                pipeline_proof=broader_proof,
+                pipeline_report=broader_report_path,
+            ),
+            snapshot=snapshot,
+            output_dir=tmp_path / f"v3-unreviewed-{field}",
+        )
+        assert rejected["status"] == "BLOCKED_INPUT"
+        assert "unreviewed exact-scope" in rejected["reason"]
+
+
+def test_produced_exact_scope_receipt_admits_v33_profile(
+    tmp_path: Path, acceptance_inputs, reference_inputs
+):
+    """Exercise receipt production through the actual V33 loader and adapter.
+
+    Every source, review and pipeline proof in this test is synthetic; this is
+    not an acceptance of a biological dataset.
+    """
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        load_profile,
+        load_snapshot_manifest,
+    )
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+    from tests.helpers.iuphar_snapshot import (
+        synthetic_export_row,
+        synthetic_snapshot_bundle,
+    )
+
+    old_request, _ = acceptance_inputs
+    cohort, _, spec = reference_inputs
+    root, bundle = synthetic_snapshot_bundle(
+        tmp_path / "provider", rows=[synthetic_export_row(family_id="320")]
+    )
+    loaded_snapshot = load_snapshot_manifest(
+        root / "snapshot.json", bundle.snapshot_sha256
+    )
+    snapshot = loaded_snapshot.snapshot
+    provenance = replace(old_request.provenance, snapshot_id=snapshot.snapshot_id)
+    source = {
+        "origin_group": "synthetic",
+        "source_row": "1",
+        "source_hash": spec["cases"][0]["source_references"][0]["sha256"],
+        "decision_ref": "synthetic-review-only",
+    }
+    overlay = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot.snapshot_id,
+        "dictionary_version": "synthetic-only",
+        "memberships": [
+            {
+                "target_id": "1",
+                "family_id": "320",
+                "taxon": "9606",
+                "entity": "protein",
+                "provenance": source,
+            }
+        ],
+        "type_assertions": [],
+        "family_names": [
+            {"family_id": "320", "name": "synthetic family", "provenance": source}
+        ],
+        "limits": {"max_records": 20, "max_candidates": 20},
+    }
+    overlay_bytes = canonical_json_bytes(overlay)
+    (root / "overlay.json").write_bytes(overlay_bytes)
+    profile = json.loads((root / "profile.json").read_bytes())
+    profile["extended_reference"] = {
+        "path": "overlay.json",
+        "sha256": sha256_bytes(overlay_bytes),
+    }
+    shadow_bytes = canonical_json_bytes(profile)
+    spec["schema_version"] = 3
+    spec["snapshot_manifest_sha256"] = bundle.snapshot_sha256
+    matrix = spec["reference_matrix"]
+    matrix["direct_family"], matrix["direct_type"] = (
+        matrix["direct_type"],
+        matrix["direct_family"],
+    )
+    spec["cases"][0]["categories"] = ["direct_family"]
+    spec["cases"][0]["expected"].update(
+        iuphar_annotation_status="partial",
+        iuphar_family_id="320",
+        iuphar_family_name="synthetic family",
+        family_scope="9606:protein",
+    )
+    labels = tmp_path / "producer-consumer-labels.json"
+    labels.write_bytes(canonical_json_bytes(spec))
+    request = replace(
+        old_request,
+        stage0_manifest=tmp_path / "stage0/manifest.json",
+        expected_labels=labels,
+        expected_labels_sha256=sha256_file(labels),
+        snapshot_manifest_sha256=bundle.snapshot_sha256,
+        provenance=provenance,
+        extended_reference_bytes=overlay_bytes,
+        shadow_profile_bytes=shadow_bytes,
+    )
+    proof = _stored_proof(
+        tmp_path / "producer-consumer-proof",
+        snapshot,
+        provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+        extended_reference=request.extended_reference,
+        profile_sha256=sha256_bytes(shadow_bytes),
+        snapshot_manifest_sha256=bundle.snapshot_sha256,
+    )
+    report = json.loads(old_request.pipeline_report.read_bytes())
+    report["observations"]["Target Classification"]["facts"].update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+        snapshot_manifest_sha256=bundle.snapshot_sha256,
+        profile_sha256=sha256_bytes(shadow_bytes),
+    )
+    report_path = tmp_path / "producer-consumer-report.json"
+    report_path.write_bytes(canonical_json_bytes(report))
+    receipt = run_integration_acceptance(
+        replace(request, pipeline_proof=proof, pipeline_report=report_path),
+        snapshot=snapshot,
+        output_dir=tmp_path / "producer-consumer-output",
+    )
+    assert receipt["status"] == "PASS", receipt
+    receipt_bytes = canonical_json_bytes(receipt)
+    (root / "acceptance.json").write_bytes(receipt_bytes)
+    profile["acceptance"] = {
+        "path": "acceptance.json",
+        "sha256": sha256_bytes(receipt_bytes),
+    }
+    final_profile = canonical_json_bytes(profile)
+    (root / "enrich-profile.json").write_bytes(final_profile)
+    admitted = load_profile(root / "enrich-profile.json", sha256_bytes(final_profile))
+    adapter = IupharTargetClassificationAdapter(admitted, table_contract="3.3.0")
+    result = adapter.classify_record(
+        {
+            "target_id": "CHEMBL1",
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+            "organism": "Homo sapiens",
+            "component_accessions": '["P12345"]',
+        },
+        input_row_id="synthetic",
+        run_id="synthetic",
+        run_started_at="2026-11-16T00:00:00Z",
+    )
+    assert result.projection["iuphar_family_id"] == "320"
+    assert result.projection["iuphar_family_name"] == "synthetic family"
+    assert result.projection["iuphar_type_name"] is None
+    assert result.projection["iuphar_type_index"] is None
+    overlay["memberships"][0]["family_id"] = "321"
+    (root / "overlay.json").write_bytes(canonical_json_bytes(overlay))
+    with pytest.raises(ValueError, match="digest"):
+        load_profile(root / "enrich-profile.json", sha256_bytes(final_profile))

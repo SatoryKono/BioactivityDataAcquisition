@@ -74,6 +74,7 @@ class _ReferenceCase(TypedDict):
     input_row_id: str
     source_references: list[_SourceReference]
     expected: dict[str, object]
+    reference_status: NotRequired[str]
 
 
 class _SourceImportSpec(TypedDict):
@@ -371,22 +372,21 @@ def _execute_acceptance(
         reference = request.extended_reference
         if reference is None or reference.snapshot_id != snapshot.snapshot_id:
             raise ValueError("exact-scope reference belongs to a different snapshot")
-        if not any(
-            case.get("reference_status") == "real_reference"
-            and bool(
-                set(case.get("expected", {}))
-                & (EXTENDED_REFERENCE_FIELDS - SUPPORTED_REFERENCE_FIELDS)
-            )
-            for case in spec.get("cases", [])
-        ):
+        if not _has_reviewed_overlay_outcome(spec.get("cases", [])):
             raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
         receipt["extended_reference_sha256"] = sha256_bytes(
             request.extended_reference_bytes
         )
+        receipt["shadow_profile_sha256"] = sha256_bytes(request.shadow_profile_bytes)
         receipt["reference_cases_schema_version"] = 3
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
+    if request.extended_reference_bytes is not None:
+        reference = request.extended_reference
+        if reference is None:
+            raise ValueError("exact-scope reference is missing")
+        _require_reviewed_overlay_coverage(reference, spec)
     checks["stage0_admission"] = "PASS"
     receipt.update(
         stage0_manifest_sha256=cohort.manifest_sha256,
@@ -413,6 +413,114 @@ def _execute_acceptance(
         validate_reference_coverage_receipt(receipt)
     checks["pipeline_integration"] = "PASS"
     receipt["status"] = "PASS"
+
+
+def _has_reviewed_overlay_outcome(cases: object) -> bool:
+    """Require a real case to check a complete nonempty overlay annotation."""
+    if not isinstance(cases, list):
+        return False
+    for case in cases:
+        if (
+            not isinstance(case, dict)
+            or case.get("reference_status") != "real_reference"
+        ):
+            continue
+        expected: object = case.get("expected", {})
+        if not isinstance(expected, dict):
+            continue
+        for fields in (
+            ("iuphar_family_id", "iuphar_family_name"),
+            ("iuphar_type_name", "iuphar_type_index"),
+        ):
+            values = (expected.get(fields[0]), expected.get(fields[1]))
+            if all(isinstance(value, str) and value.strip() for value in values):
+                return True
+    return False
+
+
+def _require_reviewed_overlay_coverage(
+    reference: ExactScopeReference, spec: _ReferenceSpecification
+) -> None:
+    """Do not admit facts beyond the exact outcomes reviewed in this receipt."""
+    scope = spec.get("scope_declaration", {})
+    reviewed = scope.get("reviewed_row_ids", [])
+    if not isinstance(reviewed, list):
+        raise ValueError("exact-scope acceptance needs reviewed row identities")
+    family_outcomes: dict[tuple[object, ...], list[frozenset[str]]] = {}
+    type_outcomes: dict[tuple[object, ...], list[frozenset[str]]] = {}
+    for case in spec.get("cases", []):
+        if (
+            case.get("reference_status") != "real_reference"
+            or case.get("input_row_id") not in reviewed
+        ):
+            continue
+        expected = case.get("expected", {})
+        if not isinstance(expected, dict) or expected.get("match_status") != "matched":
+            continue
+        source_hashes = frozenset(
+            item["sha256"] for item in case.get("source_references", [])
+        )
+        for fields, outcomes in (
+            (
+                (
+                    "matched_target_id",
+                    "iuphar_family_id",
+                    "iuphar_family_name",
+                    "family_scope",
+                ),
+                family_outcomes,
+            ),
+            (
+                (
+                    "matched_target_id",
+                    "iuphar_type_name",
+                    "iuphar_type_index",
+                    "type_scope",
+                ),
+                type_outcomes,
+            ),
+        ):
+            values = tuple(expected.get(field) for field in fields)
+            if all(isinstance(value, str) and value.strip() for value in values):
+                outcomes.setdefault(values, []).append(source_hashes)
+    for membership in reference.catalog.memberships:
+        item_scope = f"{membership.taxon}:{membership.entity}"
+        if (
+            not membership.taxon
+            or membership.component is not None
+            or not any(
+                membership.provenance.source_hash in hashes
+                and name.provenance.source_hash in hashes
+                for name in reference.family_names
+                if name.family_id == membership.family_id
+                for hashes in family_outcomes.get(
+                    (membership.target_id, membership.family_id, name.name, item_scope),
+                    (),
+                )
+            )
+        ):
+            raise ValueError("unreviewed exact-scope family membership in overlay")
+    for assertion in reference.catalog.type_assertions:
+        item_scope = f"{assertion.taxon}:{assertion.entity}"
+        if (
+            not assertion.taxon
+            or assertion.component is not None
+            or not any(
+                assertion.provenance.source_hash in hashes
+                for hashes in type_outcomes.get(
+                    (
+                        assertion.target_id,
+                        assertion.type_name,
+                        assertion.type_index,
+                        item_scope,
+                    ),
+                    (),
+                )
+            )
+        ):
+            raise ValueError("unreviewed exact-scope type assertion in overlay")
+    if not reference.catalog.memberships and not reference.catalog.type_assertions:
+        raise ValueError("exact-scope acceptance needs reviewed overlay facts")
 
 
 def _require_canonical_imports(spec: _ReferenceSpecification) -> None:
@@ -491,12 +599,16 @@ def _write_execution_config(
         ),
     }
     if request.extended_reference_bytes is not None:
+        if not isinstance(request.shadow_profile_bytes, bytes):
+            raise ValueError("exact-scope acceptance requires shadow profile bytes")
         config["extended_reference_sha256"] = sha256_bytes(
             request.extended_reference_bytes
         )
+        config["shadow_profile_sha256"] = sha256_bytes(request.shadow_profile_bytes)
         (output_dir / "extended-reference.json").write_bytes(
             request.extended_reference_bytes
         )
+        (output_dir / "shadow-profile.json").write_bytes(request.shadow_profile_bytes)
     (output_dir / "execution-config.json").write_bytes(canonical_json_bytes(config))
 
 
@@ -675,11 +787,20 @@ def _publication_references(
         ),
     ]
     if request.extended_reference_bytes is not None:
+        if not isinstance(request.shadow_profile_bytes, bytes):
+            raise ValueError("exact-scope acceptance requires shadow profile bytes")
         references.append(
             _artifact_reference(
                 "extended_reference",
                 output_dir / "extended-reference.json",
                 sha256_bytes(request.extended_reference_bytes),
+            )
+        )
+        references.append(
+            _artifact_reference(
+                "shadow_profile",
+                output_dir / "shadow-profile.json",
+                sha256_bytes(request.shadow_profile_bytes),
             )
         )
     for kind, path in (

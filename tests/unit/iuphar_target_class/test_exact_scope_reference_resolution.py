@@ -5,8 +5,10 @@ EX-010 exact-scope projection (#13587), kept alongside consensus annotation test
 
 from __future__ import annotations
 
+import csv
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -87,6 +89,163 @@ def batch(ref=None, *, required=False):
         extended_reference=ref,
         require_extended_reference=required,
     )
+
+
+def test_pinned_top1_family_projection_requires_exact_species_and_membership():
+    """Project only the single GtoPdb 2636/851 relation represented by this fixture."""
+    root = Path(__file__).resolve().parents[3] / "configs/reference/iuphar/2026.3.1"
+    # Protein scope comes from the pinned selection declaration below; this
+    # fixture does not pin or independently revalidate the live ChEMBL records.
+    cases = (
+        ("9606", "P11387", "Human", "NP_003277", "CHEMBL1781"),
+        ("10116", "Q9WUL0", "Rat", "NP_072137", "CHEMBL1075164"),
+        ("10090", "Q04750", "Mouse", "NP_033434", "CHEMBL2814"),
+    )
+    with (root / "sources/acquisition/raw/targets_and_families.csv").open(
+        encoding="utf-8-sig", newline=""
+    ) as stream:
+        next(stream)  # Version header precedes the CSV column names.
+        raw = next(
+            row
+            for number, row in enumerate(csv.DictReader(stream), 1)
+            if number == 1430
+        )
+    assert (raw["Target id"], raw["Family id"], raw["Family name"]) == (
+        "2636",
+        "851",
+        "DNA topoisomerases",
+    )
+    for _, accession, species, refseq, _ in cases:
+        assert (raw[f"{species} SwissProt"], raw[f"{species} protein RefSeq"]) == (
+            accession,
+            refseq,
+        )
+
+    targets = json.loads((root / "targets.json").read_text(encoding="utf-8"))
+    variants = [item for item in targets if item["targetId"] == "2636"]
+    assert len(variants) == len(cases)
+    assert {item["taxonId"]: item["uniprotIds"] for item in variants} == {
+        taxon: [accession] for taxon, accession, _, _, _ in cases
+    }
+    assert all(
+        item["annotationCapability"] == "family_only"
+        and item["familyIds"] == ["851"]
+        and item["familyRows"]
+        == [
+            {
+                "familyId": "851",
+                "familyName": "DNA topoisomerases",
+                "familyType": "enzyme",
+                "sourceRecord": 1430,
+            }
+        ]
+        for item in variants
+    )
+
+    coverage = json.loads(
+        (root / "sources/coverage/coverage.json").read_text(encoding="utf-8")
+    )["scope"]
+    assert coverage["selection_basis"] == "reviewed_single_protein_targets"
+    assert "2636" in coverage["included_target_ids"]
+    evidence = json.loads(
+        (root / "sources/coverage/independent-evidence.json").read_text(
+            encoding="utf-8"
+        )
+    )["direct_reference_result"]["cases"]
+    assert {
+        (item["taxon"], item["primary_uniprot"], item["target_chembl_id"])
+        for item in evidence
+        if item["expected_iuphar_target_id"] == "2636"
+    } == {(taxon, accession, chembl_id) for taxon, accession, _, _, chembl_id in cases}
+
+    ref = reference(
+        memberships=tuple(
+            Membership("2636", "851", taxon, "protein", None, P)
+            for taxon, _, _, _, _ in cases
+        ),
+        names=(FamilyName("851", "DNA topoisomerases", P),),
+        types=(),  # The raw family type does not establish a V33 type pair.
+    )
+    snap = IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=False,
+        catalog=tuple(
+            CatalogTarget("2636", (accession,), None, None, taxon, (), ())
+            for taxon, accession, _, _, _ in cases
+        ),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    classified = classify_batch(
+        (
+            *tuple(
+                RawTargetRow(
+                    chembl_id, {"uniprot": accession, "organism": taxon}, "protein"
+                )
+                for taxon, accession, _, _, chembl_id in cases
+            ),
+            RawTargetRow(
+                "wrong-species", {"uniprot": "P11387", "organism": "9913"}, "protein"
+            ),
+        ),
+        snapshot=snap,
+        provenance=RunProvenance("fixture", "v1", "v1", "v1", "t", "t"),
+        run_id="test",
+        extended_reference=ref,
+        require_extended_reference=True,
+    )
+    rendered = json.loads(
+        render_batch(classified, output_version="3.3.0", extended_reference=ref)[
+            "classification.json"
+        ]
+    )
+    results = {row.result.input_row_id: row.result for row in classified.rows}
+    published = {row["input_row_id"]: row for row in rendered}
+    assert len(results) == len(published) == len(cases) + 1
+    assert results["wrong-species"].iuphar_family_id is None
+    assert results["wrong-species"].iuphar_family_name is None
+    assert results["wrong-species"].family_scope is None
+    assert published["wrong-species"]["iuphar_family_id"] is None
+    assert published["wrong-species"]["family_scope"] is None
+    for taxon, _, _, _, chembl_id in cases:
+        result = results[chembl_id]
+        assert (result.match_status, result.matched_target_id) == ("matched", "2636")
+        assert (result.iuphar_family_id, result.iuphar_family_name) == (
+            "851",
+            "DNA topoisomerases",
+        )
+        assert result.family_scope == f"{taxon}:protein"
+        assert (
+            result.iuphar_type_name,
+            result.iuphar_type_index,
+            result.type_scope,
+        ) == (
+            None,
+            None,
+            None,
+        )
+        assert published[chembl_id]["iuphar_family_id"] == "851"
+        assert published[chembl_id]["family_scope"] == f"{taxon}:protein"
+        assert published[chembl_id]["iuphar_type_name"] is None
+        assert published[chembl_id]["iuphar_type_index"] is None
+        validate_exact_scope_projection(result, ref, taxon=taxon, entity="protein")
+        # 2637 is a real target, but its membership is outside this fixture.
+        for forged in (
+            replace(result, iuphar_family_id="0851"),
+            replace(result, matched_target_id="2637"),
+        ):
+            with pytest.raises(ValueError, match="not accepted"):
+                validate_exact_scope_projection(
+                    forged, ref, taxon=taxon, entity="protein"
+                )
+        for wrong_scope in (("9913", "protein"), (taxon, "complex")):
+            with pytest.raises(ValueError, match="not accepted"):
+                validate_exact_scope_projection(
+                    result, ref, taxon=wrong_scope[0], entity=wrong_scope[1]
+                )
 
 
 def test_explicit_reference_projection_and_legacy_bytes():

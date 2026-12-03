@@ -34,10 +34,12 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
 )
 from bioetl.domain.schemas.chembl.target import TargetSchemaV32, TargetSchemaV33
 from bioetl.domain.types import RunType
+from bioetl.infrastructure.config.target_classification_profile import _target_schemas
 from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V32,
     CHEMBL_TARGET_SCHEMA_V33,
 )
+from tests.contract._gold_schema_snapshot_registry import versioned_gold_schema
 from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 
 pytestmark = pytest.mark.unit
@@ -97,6 +99,17 @@ def test_v33_adds_four_nullable_scalar_strings_to_all_layers() -> None:
             assert column.dtype == schema.to_schema().columns["iuphar_target_id"].dtype
     assert set(CLASSIFICATION) <= set(TargetSchemaV33.to_schema().columns)
     assert set(CLASSIFICATION) <= set(ChEMBLTargetGoldSchemaV33.to_schema().columns)
+
+
+@pytest.mark.parametrize("schema", [TargetSchemaV33, ChEMBLTargetGoldSchemaV33])
+@pytest.mark.parametrize("missing", CLASSIFICATION)
+def test_t63_standalone_requires_each_classification_column(
+    schema: type, missing: str
+) -> None:
+    frame = _row(schema)
+    schema.validate(frame)
+    with pytest.raises(ERRORS, match=missing):
+        schema.validate(frame.drop(columns=[missing]))
 
 
 def test_entity_constructor_and_silver_projection_keep_all_classification_fields() -> (
@@ -216,6 +229,15 @@ def test_v33_hash_scope_and_legacy_contracts() -> None:
     assert target_v33_schema_hash() != target_v32_schema_hash()
     assert set(SCALARS).isdisjoint(TargetSchemaV32.to_schema().columns)
     assert set(SCALARS).isdisjoint(target_v32_normalization_profile().field_rules)
+
+
+@pytest.mark.parametrize("version", ["3.1.0", "3.2.0", "3.3.0"])
+def test_t76_versioned_golden_registry_uses_runtime_standalone_model(
+    version: str,
+) -> None:
+    # Field snapshots alone do not establish that runtime dataframe checks run.
+    registered_schema, _ = versioned_gold_schema("chembl_target", version)
+    assert registered_schema is _target_schemas(version)[3]
 
 
 @pytest.mark.parametrize("meta_field", sorted(META_FIELDS))

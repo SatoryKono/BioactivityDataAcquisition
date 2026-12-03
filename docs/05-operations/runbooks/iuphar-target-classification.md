@@ -364,6 +364,19 @@ directory. None of the three copies another file's status:
 Exit 0 still means the acceptance receipt status is `PASS`. It does not mean
 CI ran, and it does not mean biological accuracy was accepted.
 
+For an exact-scope overlay, acceptance also preserves `extended-reference.json`
+and `shadow-profile.json` in the output directory. The receipt binds both files'
+SHA-256 digests; the shadow profile must pin the same overlay and its digest
+must match the profile in the verified pipeline proof. Each overlay membership
+and type assertion needs a reviewed case for the same target, pair and exact
+taxon/entity scope. Its provenance source hashes must appear among that case's
+verified source references; the hash check alone does not establish that a
+particular source row supports the fact. A case is checked against the executed
+classification, not just listed in the receipt. Unreviewed extra facts,
+missing taxon and component scopes are rejected. An enrich profile may use the
+overlay only with that matching acceptance receipt. This is a bounded reference
+check, not a claim of broad biological accuracy.
+
 ## Preconditions
 
 - Work from the repository root using the native Windows interpreter

@@ -34,9 +34,7 @@ from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
 from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
     export_canonical_cohort,
 )
-from bioetl.infrastructure.adapters.iuphar.snapshot_reviewed_inputs import (
-    optional_exact_scope_overlay,
-)
+from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
@@ -47,6 +45,7 @@ from iuphar_target_class.identity_channels import (
     channels_from_json,
 )
 from iuphar_target_class.stage0.io import sha256_bytes
+from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle, write_fixture_json
 
 pytestmark = pytest.mark.unit
 
@@ -290,8 +289,8 @@ def test_offline_catalog_bindings_carry_provenance_for_present_channels() -> Non
     assert channels["entrez_gene"].status == "absent"
 
 
-def test_production_admission_fail_closed_for_draft_extended_v1() -> None:
-    """п.312 self-check: DRAFT extended-v1 has no production acceptance contract."""
+def test_production_admission_fail_closed_for_draft_extended_v1(tmp_path: Path) -> None:
+    """п.312 self-check: DRAFT extended-v1 is not an accepted overlay."""
     draft = (EXTENDED_V1 / "DRAFT.md").read_text(encoding="utf-8")
     assert "DRAFT" in draft
     assert "unapproved" in draft.lower() or "unreviewed" in draft.lower()
@@ -302,25 +301,19 @@ def test_production_admission_fail_closed_for_draft_extended_v1() -> None:
     candidate = json.loads(CANDIDATE_PROFILE.read_text(encoding="utf-8"))
     assert candidate.get("acceptance") in (None, {})
 
-    with pytest.raises(ValueError, match="no production acceptance contract"):
-        optional_exact_scope_overlay(
-            {
-                "extended_reference": {
-                    "path": "configs/reference/iuphar/extended-v1/candidate-profile.json",
-                    "sha256": sha256_bytes(CANDIDATE_PROFILE.read_bytes()),
-                }
-            },
-            root=REPO_ROOT,
-            snapshot_id="ex004-closing",
-            require_acceptance=True,
-        )
-    # Engineering-only overlay load remains available when acceptance is not required.
-    assert (
-        optional_exact_scope_overlay(
-            {"extended_reference": None},
-            root=REPO_ROOT,
-            snapshot_id="ex004-closing",
-            require_acceptance=True,
-        )
-        is None
-    )
+    root, _ = synthetic_snapshot_bundle(tmp_path)
+    candidate_bytes = CANDIDATE_PROFILE.read_bytes()
+    (root / "candidate.json").write_bytes(candidate_bytes)
+    profile = json.loads((root / "profile.json").read_bytes())
+    profile["extended_reference"] = {
+        "path": "candidate.json",
+        "sha256": sha256_bytes(candidate_bytes),
+    }
+    digest = write_fixture_json(root / "draft-profile.json", profile)
+    with pytest.raises(
+        ValueError, match="requires executed IUPHAR reference acceptance"
+    ):
+        load_profile(root / "draft-profile.json", digest, require_acceptance=True)
+    # Even shadow loading cannot treat the candidate profile as an overlay artifact.
+    with pytest.raises(ValueError, match="unsupported IUPHAR artifact schema"):
+        load_profile(root / "draft-profile.json", digest, require_acceptance=False)

@@ -393,6 +393,7 @@ def _stored_proof(
     rows=None,
     extended_reference=None,
     profile_sha256="b" * 64,
+    snapshot_manifest_sha256="a" * 64,
 ):
     """Use actual kernel outputs and the actual persistence/finalization path."""
     from bioetl.domain.entities.target_classification_boundary import (
@@ -422,7 +423,7 @@ def _stored_proof(
     store = LocalTargetClassificationEvidenceStore(
         tmp_path / "actual-store",
         mode="shadow",
-        snapshot_manifest_sha256="a" * 64,
+        snapshot_manifest_sha256=snapshot_manifest_sha256,
         profile_sha256=profile_sha256,
         normalization_version=provenance.normalization_version,
         rules_version=provenance.rules_version,
@@ -596,6 +597,7 @@ def test_schema3_binds_exact_overlay_bytes_before_admission(
     labels["schema_version"] = 3
     labels["cases"][0]["reference_status"] = "real_reference"
     labels["cases"][0]["expected"]["iuphar_family_id"] = "123"
+    labels["cases"][0]["expected"]["iuphar_family_name"] = "family"
     overlay = canonical_json_bytes(
         {
             "artifact": "bioetl_iuphar_exact_scope_reference",
@@ -616,6 +618,48 @@ def test_schema3_binds_exact_overlay_bytes_before_admission(
         ),
         expected_labels_sha256=_write(request.expected_labels, labels),
     )
+    for number, unchecked in enumerate(
+        [
+            {"match_methods": ["uniprot"]},
+            {"iuphar_family_id": None, "iuphar_family_name": None},
+            {"iuphar_family_id": "123"},
+        ]
+    ):
+        negative = json.loads(json.dumps(labels))
+        expected = negative["cases"][0]["expected"]
+        del expected["iuphar_family_id"]
+        del expected["iuphar_family_name"]
+        expected.update(unchecked)
+        negative_labels = tmp_path / f"unchecked-labels-{number}.json"
+        rejected = run_integration_acceptance(
+            replace(
+                request,
+                expected_labels=negative_labels,
+                expected_labels_sha256=_write(negative_labels, negative),
+            ),
+            snapshot=snapshot,
+            output_dir=tmp_path / f"unchecked-{number}",
+        )
+        assert rejected["status"] == "BLOCKED_INPUT"
+        assert "reviewed extended outcome" in rejected["reason"]
+        assert "extended_reference_sha256" not in rejected
+    type_case = json.loads(json.dumps(labels))
+    expected = type_case["cases"][0]["expected"]
+    del expected["iuphar_family_id"]
+    del expected["iuphar_family_name"]
+    expected.update({"iuphar_type_name": "Receptor", "iuphar_type_index": "1-02"})
+    type_labels = tmp_path / "type-labels.json"
+    type_report = run_integration_acceptance(
+        replace(
+            request,
+            expected_labels=type_labels,
+            expected_labels_sha256=_write(type_labels, type_case),
+        ),
+        snapshot=snapshot,
+        output_dir=tmp_path / "type-outcome",
+    )
+    assert type_report["status"] == "BLOCKED_INPUT"  # V1 stage fixture.
+    assert type_report["extended_reference_sha256"] == sha256_bytes(overlay)
     report = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "overlay"
     )

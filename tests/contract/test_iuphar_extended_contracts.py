@@ -183,7 +183,19 @@ def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> N
             validate_reference_projection(replace(projection, **change), reference)
 
 
-def test_source_backed_self_reviewed_membership_projection() -> None:
+@pytest.mark.parametrize(
+    "schema_cls",
+    [
+        pytest.param(SCHEMAS[0], id="T78-standalone-gold"),
+        pytest.param(SCHEMAS[1], id="T78-composite-gold"),
+    ],
+)
+def test_source_backed_self_reviewed_membership_projection(schema_cls) -> None:
+    """Connect the self-reviewed source pair to each physical Gold contract.
+
+    The fixture establishes no species or matched-identity admission. The
+    matched status below is a synthetic schema input, not a source assertion.
+    """
     root = Path(__file__).resolve().parents[2]
     fixture = json.loads(
         (
@@ -272,6 +284,22 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
     )
     assert set(projection.provenance) == {target_provenance, family_provenance}
     validate_reference_projection(projection, reference)
+
+    frame = _frame(schema_cls)
+    frame["iuphar_match_status"] = "matched"
+    frame["iuphar_target_id"] = fixture["target_id"]
+    frame["iuphar_annotation_status"] = "partial"
+    for name in TARGET_CLASSIFICATION_V33_FIELDS:
+        frame[name] = getattr(projection, name)
+    validated = schema_cls.validate(frame)
+    for name in TARGET_CLASSIFICATION_V33_FIELDS:
+        assert validated.loc[0, name] == getattr(projection, name)
+    assert validated.loc[0, "iuphar_target_id"] == fixture["target_id"]
+
+    # A well-formed pair alone cannot prove reference acceptance. The physical
+    # schema accepts it; the reference validator must reject the substitution.
+    frame["iuphar_family_id"] = "0002"
+    assert schema_cls.validate(frame).loc[0, "iuphar_family_id"] == "0002"
     for change in (
         {"iuphar_family_id": "0002"},
         {"iuphar_family_name": "unreviewed family"},
@@ -686,6 +714,14 @@ def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
     validated = schema_cls.validate(frame)
     assert validated.loc[0, "iuphar_annotation_status"] == "partial"
     assert validated.loc[0, "iuphar_target_id"] == "synthetic-0104"
+
+
+@pytest.mark.parametrize("missing", COMPOSITE)
+def test_t63_composite_requires_each_classification_column(missing: str) -> None:
+    frame = _frame(CompositeTargetGoldSchemaV120)
+    CompositeTargetGoldSchemaV120.validate(frame)
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors), match=missing):
+        CompositeTargetGoldSchemaV120.validate(frame.drop(columns=[missing]))
 
 
 @pytest.mark.parametrize("name", TARGET_CLASSIFICATION_DETAIL_FIELDS)
