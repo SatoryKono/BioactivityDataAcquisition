@@ -204,9 +204,18 @@ Additional named evidence is in `test_extended_identity_inputs.py` (T11,
 T27/T34/T35, T64/T66, T73/T80) and
 `test_ex008_serialization_remainders.py` (T55, T64, T65, T70), both under
 `tests/unit/iuphar_target_class/`. These names do not establish the complete
-original criterion. In particular, T36–T51, T53–T54, T56–T60, T62–T63,
-T67–T69, T71–T72 and T76–T79 have no direct named mapping established in
-this increment; other tests may exist.
+original criterion.
+
+The EX-012 execution evidence also associates T39/T78 with two nodes in
+`tests/contract/test_iuphar_extended_contracts.py`:
+`test_partial_annotation_requires_a_matched_target` checks that a partial
+annotation requires a target ID, and
+`test_reference_projection_accepts_reference_and_rejects_invented_pair`
+checks reference projection and rejects an invented pair. Both use synthetic
+fixtures. Running those two nodes on main `a871c29795a2` produced three passing
+cases; this is bounded engineering evidence, not a source-backed acceptance
+or proof of either complete original criterion. Other T-ID mappings and
+execution evidence remain incomplete.
 
 For **every** T-ID, the original matrix oracle, independent biological
 acceptance and final profile qualification remain NOT_PROVEN. Test names,
