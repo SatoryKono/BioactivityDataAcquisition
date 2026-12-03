@@ -13,8 +13,10 @@ from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
     verify_pipeline_proof,
+    _check_cases,
     _check_evidence,
     _check_reference_case,
+    _require_canonical_imports,
     _verified_labels,
 )
 from iuphar_target_class.matching import CatalogTarget
@@ -26,6 +28,8 @@ from iuphar_target_class.pipeline_io import (
 )
 from iuphar_target_class.pipeline_proof import (
     PipelineExecutionBinding,
+    _bind_executed_cohort,
+    _bind_semantics,
     _classification_input_projection,
     execution_semantics,
 )
@@ -143,6 +147,50 @@ def test_classification_input_projection_equates_null_and_absent_business_fields
     assert "protein_classifications" not in json.loads(
         projected["source_business_data"]
     )
+
+
+def test_extended_pipeline_proof_rejects_wrong_match_method(acceptance_inputs):
+    from iuphar_target_class.integration_acceptance import (
+        _admit_acceptance_cohort,
+        _execution_bindings,
+    )
+
+    request, snapshot = acceptance_inputs
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="fixture",
+    )
+    semantic = _execution_bindings(cohort, batch, extended=True)[0].semantic
+    stored = dict(semantic)
+    _bind_semantics(stored, semantic)
+    stored["match_method"] = ["wrong_method"]
+    with pytest.raises(ValueError, match="pipeline proof result differs"):
+        _bind_semantics(stored, semantic)
+
+
+def test_extended_pipeline_proof_accepts_not_applicable_without_extended_fields(
+    acceptance_inputs,
+):
+    raw = {"target_type": "unsupported"}
+    row = {"status": "not_applicable", "reason": "unsupported", "raw_fields": raw}
+    request, snapshot = acceptance_inputs
+    batch = classify_batch(
+        (RawTargetRow("r1", {"uniprot": "P12345", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="fixture",
+    )
+    semantic = dict.fromkeys(execution_semantics(batch.rows[0].result, extended=True))
+    semantic.update(status="not_applicable", reason="unsupported")
+    found = {"r1": {"classification.json": canonical_json_bytes([row])}}
+    _bind_executed_cohort(found, (PipelineExecutionBinding("r1", raw, semantic),))
+    row["reason"] = "wrong"
+    found["r1"]["classification.json"] = canonical_json_bytes([row])
+    with pytest.raises(ValueError, match="eligibility differs"):
+        _bind_executed_cohort(found, (PipelineExecutionBinding("r1", raw, semantic),))
 
 
 def test_stale_pipeline_proof_rejects_changed_cohort_semantics(acceptance_inputs):
@@ -441,6 +489,150 @@ def test_unversioned_species_names_cannot_enter_reference_acceptance(
     )
     assert report["status"] == "BLOCKED_INPUT"
     assert "canonical TaxID" in report["reason"]
+
+
+def test_extended_canonical_import_requires_versioned_reference_spec(acceptance_inputs):
+    request, _ = acceptance_inputs
+    spec = _verified_labels(request)
+    spec["source_imports"][0]["format_version"] = "bioetl_target_kernel_csv_v2"
+    with pytest.raises(ValueError, match="canonical TaxID"):
+        _require_canonical_imports(spec)
+    spec["schema_version"] = 2
+    _require_canonical_imports(spec)
+    spec["source_imports"][0]["target_kind"] = "complex"
+    with pytest.raises(ValueError, match="canonical TaxID"):
+        _require_canonical_imports(spec)
+
+
+def test_extended_reference_checks_result_fields_and_row_methods(
+    tmp_path, acceptance_inputs
+):
+    request, snapshot = acceptance_inputs
+    batch = classify_batch(
+        (RawTargetRow("r1", {"uniprot": "P12345", "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id="reference-fixture",
+    )
+    source = tmp_path / "source.json"
+    source.write_bytes(b"independent synthetic source")
+    row = batch.rows[0]
+    result = replace(
+        row.result,
+        iuphar_family_id="320",
+        iuphar_family_name="family",
+        iuphar_type_name="type",
+        iuphar_type_index="1-02",
+        family_scope="target",
+        type_scope="target",
+    )
+    batch = replace(
+        batch, rows=(replace(row, result=result, match_methods=("ensembl_gene",)),)
+    )
+    spec = _verified_labels(request)
+    spec["schema_version"] = 3
+    spec["cases"] = [
+        {
+            "input_row_id": "r1",
+            "source_references": [{"path": source.name, "sha256": sha256_file(source)}],
+            "expected": {
+                "iuphar_family_id": "320",
+                "iuphar_family_name": "family",
+                "iuphar_type_name": "type",
+                "iuphar_type_index": "1-02",
+                "family_scope": "target",
+                "type_scope": "target",
+                "match_methods": ["ensembl_gene"],
+            },
+        }
+    ]
+    _check_cases(batch, spec, tmp_path)
+    for field in spec["cases"][0]["expected"]:
+        expected = spec["cases"][0]["expected"]
+        original = expected[field]
+        expected[field] = ["wrong"] if field == "match_methods" else "wrong"
+        with pytest.raises(AssertionError, match=field):
+            _check_cases(batch, spec, tmp_path)
+        expected[field] = original
+    spec["schema_version"] = 2
+    with pytest.raises(ValueError, match="reviewed source proof"):
+        _check_cases(batch, spec, tmp_path)
+
+
+def test_schema3_public_path_requires_extended_reference(tmp_path, acceptance_inputs):
+    request, snapshot = acceptance_inputs
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels["schema_version"] = 3
+    request = replace(
+        request, expected_labels_sha256=_write(request.expected_labels, labels)
+    )
+    report = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "schema3-missing-ref"
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "extended reference" in str(report.get("reason", "")).lower()
+
+
+def test_execute_cohort_applies_extended_reference(acceptance_inputs):
+    from time import perf_counter
+
+    from iuphar_target_class.integration_acceptance import (
+        _admit_acceptance_cohort,
+        _execute_cohort,
+        _record_pipeline_acceptance,
+        _verify_batch_outputs,
+    )
+    from iuphar_target_class.reference_annotations import (
+        ExactScopeReference,
+        FamilyName,
+    )
+    from iuphar_target_class.reference_catalog import (
+        Limits,
+        Membership,
+        Provenance,
+        ReferenceCatalog,
+        TypeAssertion,
+    )
+
+    request, snapshot = acceptance_inputs
+    provenance = Provenance("fixture", "row", "hash", "decision")
+    extended = ExactScopeReference(
+        "synthetic-fixture",
+        "test-dictionary-v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "0320", "9606", "protein", None, provenance),),
+            (),
+            (
+                TypeAssertion(
+                    "1", "Receptor", "1-02", "9606", "protein", None, provenance
+                ),
+            ),
+            (),
+            (),
+            Limits(20, 20),
+        ),
+        (FamilyName("0320", "Family", provenance),),
+    )
+    request = replace(
+        request,
+        extended_reference=extended,
+        require_extended_reference=True,
+    )
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch, _elapsed = _execute_cohort(
+        request, snapshot, cohort.rows, clock=perf_counter
+    )
+    result = batch.rows[0].result
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("0320", "Family")
+    assert (result.iuphar_type_name, result.iuphar_type_index) == ("Receptor", "1-02")
+    assert result.family_scope == "9606:protein"
+    outputs = _verify_batch_outputs(
+        request, snapshot, cohort.rows, batch, _verified_labels(request), {}
+    )
+    assert json.loads(outputs["classification.json"])[0]["iuphar_family_id"] == "0320"
+    with pytest.raises(ValueError, match="pipeline proof result differs"):
+        _record_pipeline_acceptance(request, {}, cohort, batch)
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):
@@ -748,4 +940,30 @@ def test_reference_specification_must_be_a_json_object(tmp_path):
         run_id="blocked",
     )
     with pytest.raises(ValueError, match="JSON object"):
+        _verified_labels(request)
+
+
+@pytest.mark.parametrize("version", [True, 3.0, "3"])
+def test_reference_specification_requires_integer_schema_version(tmp_path, version):
+    labels = tmp_path / "labels.json"
+    raw = json.dumps(
+        {
+            "artifact": "bioetl_iuphar_reference_cases",
+            "schema_version": version,
+            "reviewer_reference": "reviewer",
+            "approval_reference": "approval",
+            "environment": "test",
+            "snapshot_manifest_sha256": "a" * 64,
+        }
+    ).encode()
+    labels.write_bytes(raw)
+    request = IntegrationAcceptanceRequest(
+        stage0_manifest=labels,
+        expected_labels=labels,
+        expected_labels_sha256=sha256_bytes(raw),
+        snapshot_manifest_sha256="a" * 64,
+        provenance=RunProvenance("snapshot", None, None, None, "t", "t"),
+        run_id="blocked",
+    )
+    with pytest.raises(ValueError, match="missing reviewed, versioned"):
         _verified_labels(request)
