@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from bioetl.infrastructure.adapters.iuphar import (
     load_isolated_extended_qualification,
@@ -70,6 +70,8 @@ class CandidateQualificationRecord(TypedDict):
     run_id: str
     target_kind: str
     snapshot_sha256: str
+    raw_profile: NotRequired[str]
+    raw_profile_sha256: NotRequired[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +88,8 @@ class CandidateQualificationInput:
     provenance: RunProvenance
     run_id: str
     target_kind: str
+    raw_profile: Path | None = None
+    raw_profile_sha256: str | None = None
 
 
 def add_candidate_qualification(
@@ -248,8 +252,17 @@ def verify_candidate_qualification(
     profile = _local_path(root, str(request.profile), base=root)
     cohort = _local_path(root, str(request.cohort), base=root)
     output = _local_path(root, str(request.output), base=root)
+    raw_profile = (
+        _local_path(root, str(request.raw_profile), base=root)
+        if request.raw_profile is not None
+        else None
+    )
     dependencies = collect_target_candidate_dependencies(
-        workspace=root, profile=profile, profile_sha256=request.profile_sha256
+        workspace=root,
+        profile=profile,
+        profile_sha256=request.profile_sha256,
+        raw_profile=raw_profile,
+        raw_profile_sha256=request.raw_profile_sha256,
     )
     cohort_bytes = _read_pinned(cohort, request.cohort_sha256)
     output_bytes = _read_pinned(output, request.output_sha256)
@@ -266,6 +279,8 @@ def verify_candidate_qualification(
         request.profile_sha256,
         usage="isolated_qualification",
         limits=request.limits,
+        raw_profile=raw_profile,
+        raw_profile_sha256=request.raw_profile_sha256,
     )
     rows = read_bioetl_target_kernel_csv_v2(
         cohort_bytes,
@@ -285,6 +300,7 @@ def verify_candidate_qualification(
         source_snapshot=candidate.candidate.snapshot_bytes,
         provenance=request.provenance,
         run_id=request.run_id,
+        raw_source_snapshot=candidate.raw_snapshot_bytes,
     )
     if output_bytes != expected:
         raise ValueError(
@@ -315,6 +331,9 @@ def verify_candidate_qualification(
         "target_kind": request.target_kind,
         "snapshot_sha256": candidate.candidate.snapshot_sha256,
     }
+    if raw_profile is not None and request.raw_profile_sha256 is not None:
+        record["raw_profile"] = raw_profile.relative_to(root).as_posix()
+        record["raw_profile_sha256"] = request.raw_profile_sha256
     return record, dict(sorted(dependencies.items()))
 
 
@@ -333,4 +352,6 @@ def qualification_from_record(
         provenance=RunProvenance(**record["provenance"]),
         run_id=record["run_id"],
         target_kind=record["target_kind"],
+        raw_profile=Path(record["raw_profile"]) if "raw_profile" in record else None,
+        raw_profile_sha256=record.get("raw_profile_sha256"),
     )

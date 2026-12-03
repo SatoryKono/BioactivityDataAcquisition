@@ -14,10 +14,13 @@ from iuphar_target_class.reference_catalog import Limits
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--version", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     output = args.output.resolve()
     source = output.parent / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
-    profile, snapshot = render_raw_candidate(source, limits=Limits(100000, 10000))
+    profile, snapshot = render_raw_candidate(
+        source, limits=Limits(1000000, 10000), version=args.version
+    )
     output.mkdir(parents=True, exist_ok=True)
     # Never overwrite an existing candidate, even if only one file exists.
     paths = (output / "candidate-profile.json", output / "snapshot.json")

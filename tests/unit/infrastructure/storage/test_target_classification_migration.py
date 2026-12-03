@@ -17,8 +17,12 @@ from deltalake import write_deltalake
 
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
 from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.infrastructure.adapters.iuphar import _raw_candidate_qualification
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
+)
+from bioetl.infrastructure.adapters.iuphar._raw_candidate_qualification import (
+    render_raw_candidate,
 )
 from bioetl.infrastructure.adapters.iuphar.canonical_target_rows import (
     render_canonical_target_rows,
@@ -202,7 +206,10 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
         migration.promote_target_migration(paths)
 
 
-def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
+@pytest.mark.parametrize("include_raw", [0, 1, 2])
+def test_migration_replays_saved_candidate_qualification(
+    paths, monkeypatch, include_raw
+):
     binding_calls = []
     verify_binding = migration.verify_qualification_silver_binding
 
@@ -219,7 +226,7 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
         "taxonomy_id": 9606,
         "pref_name": "Target",
         "organism": "Homo sapiens",
-        "component_accessions": ["P12345"],
+        "component_accessions": ["P00533" if include_raw else "P12345"],
         "target_gene_synonyms": ["GENE1"],
     }
     silver_row = {
@@ -241,14 +248,25 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
             writer.writeheader()
             writer.writerow(
                 {
-                    "family_id": "01",
+                    "family_id": "0320" if include_raw else "01",
                     "family_name": "Family",
-                    "target_id": "3",
+                    "target_id": "1797" if include_raw else "3",
                     "type": "literal type",
                     "Type_name": "distinct name",
                     "type_index": "3-02",
                 }
             )
+            if include_raw and name == "_IUPHAR_target.csv":
+                writer.writerow(
+                    {
+                        "family_id": "0320",
+                        "family_name": "Family",
+                        "target_id": "999999",
+                        "type": "literal type",
+                        "Type_name": "distinct name",
+                        "type_index": "3-02",
+                    }
+                )
     snapshot, profile = build(source)
     candidate_dir = root / "extended-v1"
     candidate_dir.mkdir()
@@ -257,8 +275,44 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
     profile_path.write_bytes(encoded(profile))
     limits = Limits(100, 10)
     pin = migration.sha256_file(profile_path)
+    raw_profile = None
+    raw_pin = None
+    if include_raw:
+        raw_source = root / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+        raw_source.parent.mkdir(parents=True)
+        original = (
+            Path(__file__).resolve().parents[4]
+            / "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+        )
+        with original.open(encoding="utf-8", newline="") as stream:
+            reader = csv.reader(stream)
+            version, headers = next(reader), next(reader)
+            target_index = headers.index("Target id")
+            egfr = next(row for row in reader if row[target_index] == "1797")
+        with raw_source.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerows((version, headers, egfr))
+        monkeypatch.setattr(
+            _raw_candidate_qualification,
+            "RAW_SHA256",
+            migration.sha256_file(raw_source),
+        )
+        raw_directory = root / f"raw-species-v{include_raw}"
+        raw_directory.mkdir()
+        raw_bytes, raw_snapshot = render_raw_candidate(
+            raw_source, limits=limits, version=include_raw
+        )
+        raw_profile = raw_directory / "candidate-profile.json"
+        raw_profile.write_bytes(raw_bytes)
+        (raw_directory / "snapshot.json").write_bytes(raw_snapshot)
+        raw_pin = migration.sha256_file(raw_profile)
     qualification = load_isolated_extended_qualification(
-        profile_path, pin, usage="isolated_qualification", limits=limits
+        profile_path,
+        pin,
+        usage="isolated_qualification",
+        limits=limits,
+        raw_profile=raw_profile,
+        raw_profile_sha256=raw_pin,
     )
     provenance = RunProvenance(
         qualification.snapshot.snapshot_id,
@@ -293,15 +347,28 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
         source_snapshot=qualification.candidate.snapshot_bytes,
         provenance=provenance,
         run_id="run",
+        raw_source_snapshot=qualification.raw_snapshot_bytes,
     )
     ledger = json.loads(output.read_bytes())["reference_companion"]["source_snapshot"][
         "type_ledger"
     ]
-    assert len(ledger) == 2
+    assert len(ledger) == (3 if include_raw else 2)
     assert all(item["type"] == "literal type" for item in ledger)
     assert all(item["Type_name"] == "distinct name" for item in ledger)
     assert all(item["status"] == "unresolved" for item in ledger)
     assert all(item["provenance"]["source_sha256"] for item in ledger)
+    if include_raw:
+        saved = json.loads(output.read_bytes())
+        companion = saved["reference_companion"]
+        assert (
+            companion["identity_edges"]
+            == companion["raw_source_snapshot"]["identity_edges"]
+        )
+        assert saved["classification"][0]["matched_target_id"] == "1797"
+        assert saved["classification"][0]["iuphar_family_id"] == "0320"
+        assert saved["classification"][0]["iuphar_type_name"] == "distinct name"
+        assert saved["classification"][0]["iuphar_type_index"] == "3-02"
+        assert qualification.snapshot.lookup[("id", "999999")]
     assert output_hash == migration.sha256_file(output)
     with pytest.raises(FileExistsError):
         write_isolated_candidate_qualification(
@@ -312,6 +379,7 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
             source_snapshot=qualification.candidate.snapshot_bytes,
             provenance=provenance,
             run_id="run",
+            raw_source_snapshot=qualification.raw_snapshot_bytes,
         )
     request = CandidateQualificationInput(
         profile_path,
@@ -324,6 +392,8 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
         provenance,
         "run",
         "protein",
+        raw_profile=raw_profile,
+        raw_profile_sha256=raw_pin,
     )
     original = output.read_bytes()
     altered_projection = json.loads(original)
@@ -370,6 +440,7 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
         source_snapshot=qualification.candidate.snapshot_bytes,
         provenance=provenance,
         run_id="run",
+        raw_source_snapshot=qualification.raw_snapshot_bytes,
     )
     with pytest.raises(ValueError, match="differs from physical Silver"):
         migration.prepare_target_migration(
@@ -388,6 +459,19 @@ def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
         paths, legacy_include_fields=("target_id",), candidate_qualification=request
     )
     assert state["candidate_qualification"]["output_sha256"] == request.output_sha256
+    if raw_profile is not None:
+        assert state["candidate_qualification"]["raw_profile_sha256"] == raw_pin
+        for path in (raw_profile, raw_profile.parent / "snapshot.json", raw_source):
+            relative = path.relative_to(paths.workspace).as_posix()
+            assert state["dependencies"][relative] == migration.sha256_file(path)
+            assert (
+                paths.backup / "dependencies" / relative
+            ).read_bytes() == path.read_bytes()
+        raw_bytes = raw_source.read_bytes()
+        raw_source.write_bytes(raw_bytes + b"\n")
+        with pytest.raises(ValueError, match="digest mismatch"):
+            migration.promote_target_migration(paths)
+        raw_source.write_bytes(raw_bytes)
     output.write_bytes(encoded(altered))
     with pytest.raises(ValueError, match="digest mismatch"):
         migration.promote_target_migration(paths)

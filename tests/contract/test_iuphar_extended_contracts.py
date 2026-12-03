@@ -19,6 +19,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
 )
 from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
+from bioetl.infrastructure.adapters.iuphar import load_isolated_extended_qualification
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     SupplementalCsv,
     SupplementalRecord,
@@ -708,6 +709,61 @@ def test_self_reviewed_target_type_remains_target_specific(
             validate_reference_projection(
                 replace(projection, iuphar_type_name="Enzyme.Isomerase"), reference
             )
+
+
+def test_source_scoped_candidate_preserves_target_specific_types() -> None:
+    """The stored candidate joins only agreeing source rows, never admitting them."""
+    root = Path(__file__).resolve().parents[2] / "configs/reference/iuphar"
+    profile = root / "extended-v3/candidate-profile.json"
+    raw = root / "raw-species-v2/candidate-profile.json"
+
+    def digest(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    qualification = load_isolated_extended_qualification(
+        profile,
+        digest(profile),
+        raw_profile=raw,
+        raw_profile_sha256=digest(raw),
+        usage="isolated_qualification",
+        limits=Limits(1_000_000, 10_000),
+    )
+    reference = qualification.reference
+    for target, family, name, index in (
+        ("1797", "0320", "Receptor.Catalytic Receptor", "1-02"),
+        ("2435", "0104", "Enzyme.Transferase", "3-02"),
+    ):
+        result = resolve_reference_annotations(
+            (target,), reference, taxon="9606", entity="target"
+        )
+        assert (
+            result.iuphar_family_id,
+            result.iuphar_type_name,
+            result.iuphar_type_index,
+        ) == (
+            family,
+            name,
+            index,
+        )
+        assert any("#Family id" in item.origin_group for item in result.provenance)
+        assert any("#Human " in item.origin_group for item in result.provenance)
+        assert any(
+            item.origin_group.endswith("/_IUPHAR_target.csv")
+            for item in result.provenance
+        )
+        validate_reference_projection(result, reference)
+    conflict = resolve_reference_annotations(
+        ("2754",), reference, taxon="9606", entity="target"
+    )
+    assert conflict.iuphar_type_name is None
+    assert conflict.iuphar_type_index is None
+    outside_species = resolve_reference_annotations(
+        ("1797",), reference, taxon="999999", entity="target"
+    )
+    assert outside_species.iuphar_family_id is None
+    assert outside_species.iuphar_type_name is None
+    assert qualification.snapshot.complete is False
+    assert qualification.snapshot.admission_complete is False
 
 
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:

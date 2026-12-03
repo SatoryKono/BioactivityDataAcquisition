@@ -161,6 +161,17 @@ def test_binding_rejects_unknown_cohort_identity(binding_cohort):
         _check_cohort(root, silver, _cohort_bytes(columns, rows))
 
 
+def test_binding_rejects_duplicate_cohort_in_place_of_another_target(binding_cohort):
+    root, silver, _, columns, rows, _ = binding_cohort
+    duplicate = dict(rows[0])
+    channels = json.loads(duplicate["identity_channels"])
+    for channel in channels:
+        channel["source_record"] = "2"
+    duplicate["identity_channels"] = json.dumps(channels)
+    with pytest.raises(ValueError, match="duplicate target identity"):
+        _check_cohort(root, silver, _cohort_bytes(columns, [rows[0], duplicate]))
+
+
 @pytest.mark.parametrize(
     "case",
     [

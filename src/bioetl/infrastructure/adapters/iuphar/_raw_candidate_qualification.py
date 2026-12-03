@@ -15,10 +15,13 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from iuphar_target_class.identifier_normalization import (
+    decode_token_escapes,
+    normalize_text,
     parse_approved_symbol,
     parse_ensembl_gene,
     parse_entrez_gene,
     parse_uniprot_isoform,
+    split_tokens,
 )
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
@@ -49,6 +52,7 @@ class RawCandidateQualification:
     snapshot: IndexedSnapshot
     excluded_cells: int
     excluded_subunit_rows: int
+    version: int = 1
 
 
 def _source_rows(raw: bytes) -> list[tuple[int, dict[str, str]]]:
@@ -57,7 +61,14 @@ def _source_rows(raw: bytes) -> list[tuple[int, dict[str, str]]]:
     if version != ["# GtoPdb Version: 2026.3.1 - published: 2026-10-12"]:
         raise ValueError("unexpected raw source version")
     headers = next(reader, None)
-    required = {"Target id", "Subunit id", "Subunit name", "HGNC id", "HGNC symbol"}
+    required = {
+        "Target id",
+        "Family id",
+        "Subunit id",
+        "Subunit name",
+        "HGNC id",
+        "HGNC symbol",
+    }
     required.update(column for columns in _COLUMNS.values() for column in columns)
     if (
         headers is None
@@ -153,7 +164,63 @@ def _raw_edges(
     return edges, excluded, subunits
 
 
-def _raw_snapshot(edges: list[IdentityEdge], limits: Limits) -> IndexedSnapshot:
+def _raw_text_edges(
+    rows: list[tuple[int, dict[str, str]]],
+    scoped_edges: list[IdentityEdge],
+    limits: Limits,
+) -> list[IdentityEdge]:
+    """Retain text only in species supported by an identifier on the same row."""
+    gene_columns = {"9606": "HGNC name", "10116": "RGD name", "10090": "MGI name"}
+    required = {*gene_columns.values(), "Target name", "synonyms"}
+    if any(not required <= row.keys() for _, row in rows):
+        raise ValueError("unexpected raw source text headers")
+    witnesses: dict[tuple[str, str, str], set[str]] = {}
+    for edge in scoped_edges:
+        assert edge.scope.taxon is not None
+        key = (edge.provenance.source_row, edge.target_id, edge.scope.taxon)
+        witnesses.setdefault(key, set()).add(
+            edge.provenance.origin_group.rsplit("#", 1)[1]
+        )
+    result: list[IdentityEdge] = []
+    for number, row in rows:
+        target = row["Target id"].strip()
+        for taxon, gene_column in gene_columns.items():
+            columns = witnesses.get((str(number), target, taxon))
+            if not columns:
+                continue
+            scope_witness = min(columns)
+            for column, namespace, field in (
+                (gene_column, "gene", "gene_name"),
+                ("Target name", "text", "full_name"),
+                ("synonyms", "text", "synonym"),
+            ):
+                raw = row[column].strip()
+                tokens = split_tokens(raw) if column == "synonyms" else (raw,)
+                origin = Provenance(
+                    _SOURCE + "#" + column,
+                    str(number),
+                    RAW_SHA256,
+                    "unreviewed:raw-species-v2:scope=" + scope_witness,
+                )
+                for token in tokens:
+                    value = normalize_text(decode_token_escapes(token))
+                    if value:
+                        result.append(
+                            IdentityEdge(
+                                target,
+                                Scope(namespace, field, taxon, "target"),
+                                value,
+                                origin,
+                            )
+                        )
+                        if len(scoped_edges) + len(result) > limits.max_records:
+                            raise ValueError("raw candidate resource_limit")
+    return result
+
+
+def _raw_snapshot(
+    edges: list[IdentityEdge], limits: Limits, *, version: int
+) -> IndexedSnapshot:
     catalog = ReferenceCatalog(tuple(edges), (), (), (), (), (), limits)
     groups: dict[tuple[str, str], dict[str, set[str]]] = {}
     names = {
@@ -162,6 +229,9 @@ def _raw_snapshot(edges: list[IdentityEdge], limits: Limits) -> IndexedSnapshot:
         ("ensembl", "gene_id"): "ensembl_gene_ids",
         ("hgnc", "id"): "hgnc_ids",
         ("hgnc", "name"): "hgnc_names",
+        ("gene", "gene_name"): "gene_names",
+        ("text", "full_name"): "full_names",
+        ("text", "synonym"): "synonyms",
     }
     for edge in catalog.identity_edges:
         edge_taxon = edge.scope.taxon
@@ -178,17 +248,19 @@ def _raw_snapshot(edges: list[IdentityEdge], limits: Limits) -> IndexedSnapshot:
             None,
             taxon,
             (),
-            (),
+            tuple(sorted(values.get("synonyms", ()))),
             hgnc_ids=tuple(sorted(values.get("hgnc_ids", ()))),
+            full_names=tuple(sorted(values.get("full_names", ()))),
             ensembl_gene_ids=tuple(sorted(values.get("ensembl_gene_ids", ()))),
             entrez_gene_ids=tuple(sorted(values.get("entrez_gene_ids", ()))),
             hgnc_names=tuple(sorted(values.get("hgnc_names", ()))),
+            gene_names=tuple(sorted(values.get("gene_names", ()))),
         )
         for (target, taxon), values in sorted(groups.items())
     )
     snapshot = IndexedSnapshot.build(
-        snapshot_id="isolated-raw:" + RAW_SHA256,
-        mapping_version="raw-species-v1",
+        snapshot_id="isolated-raw:" + RAW_SHA256 + (":v2" if version == 2 else ""),
+        mapping_version=f"raw-species-v{version}",
         complete=False,
         admission_complete=False,
         catalog=targets,
@@ -201,15 +273,19 @@ def _raw_snapshot(edges: list[IdentityEdge], limits: Limits) -> IndexedSnapshot:
 
 
 def load_raw_candidate_qualification(
-    path: Path, *, usage: str, limits: Limits
+    path: Path, *, usage: str, limits: Limits, version: int = 1
 ) -> RawCandidateQualification:
     """Rebuild a candidate from the pinned raw source bytes."""
     if usage != "isolated_qualification":
         raise ValueError("raw candidate requires isolated_qualification usage")
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("unsupported raw candidate version")
     rows = _source_rows(checked_bytes(path, RAW_SHA256))
     edges, excluded, subunits = _raw_edges(rows, limits)
-    snapshot = _raw_snapshot(edges, limits)
-    return RawCandidateQualification(RAW_SHA256, snapshot, excluded, subunits)
+    if version == 2:
+        edges.extend(_raw_text_edges(rows, edges, limits))
+    snapshot = _raw_snapshot(edges, limits, version=version)
+    return RawCandidateQualification(RAW_SHA256, snapshot, excluded, subunits, version)
 
 
 def _encoded(document: object) -> bytes:
@@ -223,8 +299,8 @@ def _snapshot_document(candidate: RawCandidateQualification) -> dict[str, object
     assert catalog is not None
     return {
         "artifact": "bioetl_iuphar_raw_species_candidate_snapshot",
-        "schema_version": 1,
-        "rule_version": "raw-species-v1",
+        "schema_version": candidate.version,
+        "rule_version": f"raw-species-v{candidate.version}",
         "acceptance": None,
         "curator_reviewed": False,
         "complete": False,
@@ -235,11 +311,11 @@ def _snapshot_document(candidate: RawCandidateQualification) -> dict[str, object
     }
 
 
-def _profile_document(snapshot_bytes: bytes) -> dict[str, object]:
+def _profile_document(snapshot_bytes: bytes, version: int) -> dict[str, object]:
     return {
         "artifact": "bioetl_iuphar_raw_species_candidate_profile",
-        "schema_version": 1,
-        "rule_version": "raw-species-v1",
+        "schema_version": version,
+        "rule_version": f"raw-species-v{version}",
         "acceptance": None,
         "curator_reviewed": False,
         "complete": False,
@@ -251,13 +327,15 @@ def _profile_document(snapshot_bytes: bytes) -> dict[str, object]:
     }
 
 
-def render_raw_candidate(source: Path, *, limits: Limits) -> tuple[bytes, bytes]:
+def render_raw_candidate(
+    source: Path, *, limits: Limits, version: int = 1
+) -> tuple[bytes, bytes]:
     """Render deterministic profile and snapshot from the pinned raw export."""
     candidate = load_raw_candidate_qualification(
-        source, usage="isolated_qualification", limits=limits
+        source, usage="isolated_qualification", limits=limits, version=version
     )
     snapshot = _encoded(_snapshot_document(candidate))
-    return _encoded(_profile_document(snapshot)), snapshot
+    return _encoded(_profile_document(snapshot, version)), snapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -278,6 +356,9 @@ def load_raw_candidate_companion(
     profile_path = profile_path.resolve()
     profile_bytes = checked_bytes(profile_path, expected_sha256)
     profile = object_document(profile_bytes)
+    version = profile.get("schema_version")
+    if type(version) is not int or version not in (1, 2):
+        raise ValueError("unsupported raw candidate version")
     reference = profile.get("snapshot")
     if (
         not isinstance(reference, dict)
@@ -288,10 +369,12 @@ def load_raw_candidate_companion(
     snapshot_bytes = checked_bytes(
         profile_path.parent / "snapshot.json", require_sha256(reference.get("sha256"))
     )
-    if profile_bytes != _encoded(_profile_document(snapshot_bytes)):
+    if profile_bytes != _encoded(_profile_document(snapshot_bytes, version)):
         raise ValueError("invalid raw candidate profile")
     source = profile_path.parent.parent / _SOURCE
-    candidate = load_raw_candidate_qualification(source, usage=usage, limits=limits)
+    candidate = load_raw_candidate_qualification(
+        source, usage=usage, limits=limits, version=version
+    )
     if snapshot_bytes != _encoded(_snapshot_document(candidate)):
         raise ValueError("raw candidate differs from deterministic source rebuild")
     return RawCandidateCompanion(profile_bytes, snapshot_bytes, candidate)
