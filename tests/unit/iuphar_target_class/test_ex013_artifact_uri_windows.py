@@ -15,6 +15,4 @@ pytestmark = pytest.mark.unit
 
 def test_artifact_source_path_matches_url2pathname_for_windows_drive() -> None:
     uri = "file:///D:/github/BioactivityDataAcquisition/work/manifest.json"
-    assert _artifact_source_path(uri) == Path(
-        url2pathname(unquote(urlparse(uri).path))
-    )
+    assert _artifact_source_path(uri) == Path(url2pathname(unquote(urlparse(uri).path)))
