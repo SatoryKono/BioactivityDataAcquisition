@@ -715,7 +715,7 @@
       "type": "table",
       "title": "Review Selected Run Status",
       "gridPos": {
-        "h": 5,
+        "h": 6,
         "w": 24,
         "x": 0,
         "y": 7
@@ -887,6 +887,10 @@
                   "type": "auto",
                   "wrapText": true
                 }
+              },
+              {
+                "id": "custom.inspect",
+                "value": true
               },
               {
                 "id": "links",
@@ -1078,9 +1082,9 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 13,
         "w": 24,
-        "h": 6
+        "h": 5
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",

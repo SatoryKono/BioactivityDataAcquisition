@@ -16,7 +16,15 @@ LOCAL_STATUS_VALUES = frozenset(
     {"candidate_only", "conflicting", "not_supported", "supported"}
 )
 _SCALAR_FIELDS = frozenset(
-    {"iuphar_type_raw", "iuphar_source_completeness", "local_status"}
+    {
+        "iuphar_type_raw",
+        "iuphar_source_completeness",
+        "local_status",
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+    }
 )
 _SET_FIELDS = frozenset(
     {

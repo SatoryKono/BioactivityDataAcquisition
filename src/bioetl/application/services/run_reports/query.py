@@ -251,20 +251,30 @@ def _iter_report_candidates(
             else (Path(location) for location in store.iterdir(str(owner_dir)))
         )
         for run_dir in run_dirs:
-            if run_dir.name.startswith(".") or (
-                lookup_run_id is not None and run_dir.name != lookup_run_id
-            ):
-                continue
-            if not store.is_dir(str(run_dir)):
-                continue
-            json_path = run_dir / report_name
-            if not store.is_file(str(json_path)):
-                continue
-            try:
-                mtime = store.mtime(str(json_path))
-            except OSError:
-                continue
-            yield mtime, owner_dir.name, run_dir, json_path
+            result = _mtime_report_candidate(run_dir, report_name, lookup_run_id, store)
+            if result is not None:
+                mtime, json_path = result
+                yield mtime, owner_dir.name, run_dir, json_path
+
+
+def _mtime_report_candidate(
+    run_dir: Path,
+    report_name: str,
+    lookup_run_id: str | None,
+    store: RunReportStorePort,
+) -> tuple[float, Path] | None:
+    """Check a single directory and obtain its report ordering key."""
+    if run_dir.name.startswith(".") or (
+        lookup_run_id is not None and run_dir.name != lookup_run_id
+    ):
+        return None
+    json_path = run_dir / report_name
+    if not store.is_dir(str(run_dir)) or not store.is_file(str(json_path)):
+        return None
+    try:
+        return store.mtime(str(json_path)), json_path
+    except OSError:
+        return None
 
 
 def _canonical_report_run_id(run_id: str | None) -> str | None:

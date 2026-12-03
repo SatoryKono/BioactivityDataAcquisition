@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 from bioetl.application.composite.runtime_models import CompositeRuntimeConfig
+from bioetl.application.services.target_runtime.scope import (
+    TARGET_CLASSIFICATION_DEPENDENCY_KEY,
+    get_target_classification_dependency,
+)
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.types import RunType
 
@@ -171,7 +175,7 @@ def build_composite_launch_context_snapshot(
     run_ledger_enabled: bool = True,
 ) -> dict[str, object]:
     """Capture launch-time options that materially affect composite execution."""
-    return {
+    snapshot: dict[str, object] = {
         "pipeline_name": config.name,
         "run_type": RunType.INCREMENTAL.value,
         "resume": runtime.resume,
@@ -197,3 +201,7 @@ def build_composite_launch_context_snapshot(
         "required_persistence_profile": required_persistence_profile,
         "run_ledger_enabled": run_ledger_enabled,
     }
+    dependency = get_target_classification_dependency()
+    if config.name == "composite_target" and dependency is not None:
+        snapshot[TARGET_CLASSIFICATION_DEPENDENCY_KEY] = dependency
+    return snapshot

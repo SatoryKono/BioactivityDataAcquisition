@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 from unittest.mock import patch
 
@@ -236,6 +237,76 @@ class TestFinalizePostJoinContext:
 @pytest.mark.unit
 class TestPersistAndBuildResult:
     """Test persist_and_build_result writes and builds result."""
+
+    @pytest.mark.asyncio
+    async def test_seal_identity_reaches_output_before_commit(
+        self, tmp_path: Path
+    ) -> None:
+        from bioetl.application.composite.helpers.target_classification_stage import (
+            CompositeTargetClassification,
+        )
+
+        host = _make_host()
+        host._config.output_silver_path = "silver/target"
+        host._config.output_gold_path = "gold/target"
+        host._storage.get_table_path.side_effect = lambda table, layer: (
+            tmp_path / layer / table
+        )
+        session = MagicMock()
+        identity = MagicMock()
+        session.seal_detached.return_value = identity
+        host._target_classification_stage = CompositeTargetClassification(session)
+
+        async def write(*args, **kwargs):
+            assert kwargs["seal_identity"] is identity
+            session.commit_detached.assert_not_called()
+
+        host._write_outputs.side_effect = write
+        await persist_and_build_result(
+            host,
+            merged_df=pl.DataFrame({"doi": ["10.1/a"]}),
+            enrichers=[],
+            records_merged=1,
+            records_from_seed=1,
+            records_enriched=0,
+            sources_used=["seed"],
+            cv_stats=None,
+            quarantine_payloads=[],
+            metadata_timestamp=None,
+            run_id="run-1",
+            started_at=datetime(2026, 1, 1, tzinfo=UTC),
+            started_monotonic=10.0,
+        )
+        session.seal_detached.assert_called_once()
+        session.commit_detached.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_classified_empty_output_cannot_commit_evidence(self) -> None:
+        from bioetl.application.composite.helpers.target_classification_stage import (
+            CompositeTargetClassification,
+        )
+
+        host = _make_host()
+        session = MagicMock()
+        host._target_classification_stage = CompositeTargetClassification(session)
+        with pytest.raises(ValueError, match="classified merge cannot commit"):
+            await persist_and_build_result(
+                host,
+                merged_df=pl.DataFrame({"doi": []}, schema={"doi": pl.String}),
+                enrichers=[],
+                records_merged=0,
+                records_from_seed=0,
+                records_enriched=0,
+                sources_used=[],
+                cv_stats=None,
+                quarantine_payloads=[],
+                metadata_timestamp=None,
+                run_id="run-1",
+                started_at=datetime(2026, 1, 1, tzinfo=UTC),
+                started_monotonic=10.0,
+            )
+        host._write_outputs.assert_not_awaited()
+        session.commit_detached.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_writes_outputs_and_returns_result(self) -> None:

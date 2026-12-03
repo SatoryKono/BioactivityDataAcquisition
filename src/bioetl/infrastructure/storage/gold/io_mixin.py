@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 
 from bioetl.domain.medallion import GoldWriteMode
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -69,6 +70,7 @@ class _GoldWriterMergedDispatchMixin(_GoldWriterExecutorArrowMixin):
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> GoldWriteReceipt:
         """Write merged records to Gold layer with mandatory strict validation."""
         if not records:
@@ -101,6 +103,7 @@ class _GoldWriterMergedDispatchMixin(_GoldWriterExecutorArrowMixin):
             run_id=run_id,
             sources_used=sources_used,
             preserve_column_order=preserve_column_order,
+            transaction_metadata=transaction_metadata,
         )
         return await _execute_gold_merged_write(self, request)
 

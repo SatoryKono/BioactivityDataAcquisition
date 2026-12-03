@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
@@ -27,6 +28,8 @@ from bioetl.composition.runtime_builders.config_access import (
     load_pipeline_config,
 )
 from bioetl.domain.ports import ContractPolicyProtocol
+from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
@@ -37,10 +40,43 @@ from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
 )
 
+STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
+COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
+COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
     "isolated_v30_target_fk_repair", default=None
 )
+
+
+@dataclass(frozen=True, slots=True)
+class TargetClassificationVersionTuple:
+    """Explicit standalone / computational / composite versions for one run."""
+
+    standalone_physical: str
+    computational_schema: str
+    composite_physical: str
+
+
+def select_target_classification_versions(
+    config: PipelineYamlConfig,
+    profile: LoadedIupharProfile | None,
+) -> TargetClassificationVersionTuple:
+    """Bind physical and computational versions without guessing defaults."""
+    standalone = config.target_classification.to_domain().contract_version
+    if standalone not in STANDALONE_PHYSICAL_VERSIONS:
+        raise ValueError(f"unsupported standalone physical contract: {standalone}")
+    if profile is None:
+        computational = "3.1.0"
+    else:
+        computational = profile.classification_schema_version
+        if computational not in COMPUTATIONAL_SCHEMA_VERSIONS:
+            raise ValueError(
+                f"unsupported IUPHAR computational profile tuple: {computational}"
+            )
+        validate_adapter_compatibility(profile, table_contract=standalone)
+    composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
+    return TargetClassificationVersionTuple(standalone, computational, composite)
 
 
 @contextmanager
@@ -74,6 +110,35 @@ def resolve_target_runtime_config(
     return resolve_target_classification_profile(config).resolved_yaml_config
 
 
+def resolve_composite_target_binding(name: str) -> dict[str, object] | None:
+    """Reuse workflow admission, or capture the standalone target configuration."""
+    if name != "composite_target":
+        return None
+    binding = get_target_classification_dependency()
+    if binding is not None:
+        return binding
+    config = resolve_target_runtime_config(load_pipeline_config("chembl_target"))
+    profile = load_target_runtime_profile(config)
+    binding = {"target_config": config.model_dump(mode="json")}
+    if profile is not None:
+        binding.update(
+            {
+                "profile_sha256": profile.profile_sha256,
+                "profile_uri": profile.profile_uri,
+                "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+                "snapshot_uri": profile.snapshot.immutable_uri,
+                "snapshot_id": profile.snapshot.snapshot.snapshot_id,
+                "acceptance_sha256": profile.acceptance_sha256,
+                "acceptance_uri": profile.acceptance_uri,
+                "reference_pins": dict(sorted(profile.reference_pins.items())),
+                "reference_uris": dict(sorted(profile.reference_uris.items())),
+                "classification_schema_version": profile.classification_schema_version,
+                "table_contract": config.target_classification.to_domain().contract_version,
+            }
+        )
+    return binding
+
+
 def validate_target_runtime_dependency(
     config: object, *, exact_replay: bool = False
 ) -> None:
@@ -90,10 +155,18 @@ def validate_target_runtime_dependency(
     stored = None if historical else get_target_classification_dependency()
     if stored is None or profile is None:
         return
+    pins_mismatch = False
+    if "reference_pins" in stored:
+        raw_pins = stored.get("reference_pins")
+        stored_pins = dict(raw_pins) if isinstance(raw_pins, Mapping) else {}
+        pins_mismatch = stored_pins != dict(profile.reference_pins)
     if (
         stored.get("profile_sha256") != profile.profile_sha256
         or stored.get("snapshot_manifest_sha256")
         != profile.snapshot.snapshot_manifest_sha256
+        or pins_mismatch
+        or stored.get("classification_schema_version")
+        not in (None, profile.classification_schema_version)
     ):
         raise ValueError("workflow target classification dependency identity changed")
 
@@ -125,13 +198,18 @@ def select_target_transformer(
         if isinstance(contract_policy, PipelineContractPolicy)
         else None,
     )
+    # Physical projector selection is config-owned; computational pins are
+    # rechecked when the session loads the immutable profile.
+    versions = select_target_classification_versions(
+        target_profile.resolved_yaml_config, None
+    )
     selected = transformer_class
-    if (
-        target_profile.contract_version == "3.2.0"
-        or target_profile.config.mode == "enrich"
+    if target_profile.config.enabled and (
+        target_profile.config.mode == "enrich"
+        or versions.standalone_physical in {"3.2.0", "3.3.0"}
     ):
         selected = TargetClassifiedTransformer.for_physical_contract(
-            target_profile.contract_version
+            versions.standalone_physical
         )
     return (
         selected,
@@ -168,6 +246,7 @@ def build_composite_target_classification_stage(
     if historical and yaml_config.target_classification.mode == "off":
         return None
     yaml_config.target_classification.to_domain().require_active()
+    versions = select_target_classification_versions(yaml_config, None)
     session = build_target_classification_session(
         yaml_config, settings or get_settings()
     )
@@ -175,7 +254,7 @@ def build_composite_target_classification_stage(
         raise ValueError("composite_target requires a target classification session")
     return CompositeTargetClassification(
         session,
-        table_contract=yaml_config.target_classification.to_domain().contract_version,
+        table_contract=versions.composite_physical,
     )
 
 

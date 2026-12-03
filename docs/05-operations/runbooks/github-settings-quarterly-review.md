@@ -55,11 +55,19 @@ state.
    automation_mutated_github: false.
 1. <!-- policy-anchor:deployment-provider --> Compare the read-only GET with catalog `deployment.provider=github_actions`. Do not treat `.circleci/config.yml` as current merge protection.
    <!-- policy-anchor:ruleset-enforcement-mode --> Ruleset `13643213` is `enforcement: active` (GET 2026-11-06); rulesets `15730586` and `24517966` were deleted on 2026-11-02 (settings-audit phase 0).
-   <!-- policy-anchor:stored-ruleset-contexts --> The active rule requires `pr-gate-complete` (GET 2026-11-06); the rule binds this context to GitHub Actions App 15368 (integration_id=15368).
+   <!-- policy-anchor:stored-ruleset-contexts --> The active rule requires `pr-gate-complete` and `bioetl/no-partial-tree` (GET 2026-12-01). Both contexts use GitHub Actions App 15368 (integration_id=15368) and strict up-to-date enforcement.
    <!-- policy-anchor:target-gha-context --> Catalog target `pr-gate-complete` is the context stored on ruleset `13643213` since 2026-11-02.
    <!-- policy-anchor:enforcement-verified-date --> Catalog `enforcement_verified_date` `2026-10-09` is not proof of active merge protection.
    <!-- policy-anchor:merge-block --> A successful `pr-gate-complete` does not by itself block merge; the active server rule requires it. An offline catalog match does not confirm live server rulesets. Positive/negative merge acceptance was not run in this audit.
    Do not change settings from this runbook. The 2026-10-05 receipt remains historical evidence only.
+1. Verify that `GH-RULESET-001` uses the effective rules for the discovered
+   default branch. `GH-RULESET-002` compares the effective required-status
+   rule from ruleset `13643213` with both expected contexts, the integration
+   IDs and strict mode. If the effective rules endpoint is unavailable,
+   record the reason and repeat the GET with read access as described below.
+   Separately verify both outcomes on the current head SHA of a representative
+   PR. The settings report records the configured rules. The PR records the
+   observed check run and commit status.
 1. Review every control: rulesets, merge settings, Actions SHA policy,
    protected environments, agent-runtime environment `copilot` (`GH-ENV-003`),
    unused `staging` (`GH-ENV-002`), Dependabot, CodeQL, secret scanning, workflow

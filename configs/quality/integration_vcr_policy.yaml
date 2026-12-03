@@ -197,6 +197,7 @@ tracked_suite_inventory:
     - tests/integration/test_dux4_scope_title_helpers.py
     - tests/integration/test_dux5_residual_contracts.py
     - tests/integration/test_dux6_residual_contracts.py
+    - tests/integration/test_ex013_labels.py
     - tests/integration/test_github_project_transport.py
     - tests/integration/test_grafana_control_plane_variables.py
     - tests/integration/test_health_replay_production_bootstrap.py
@@ -214,6 +215,7 @@ tracked_suite_inventory:
     - tests/integration/test_selected_snapshot_contracts.py
     - tests/integration/test_trust_telemetry_coverage.py
     - tests/integration/test_uniprot_idmapping_pipeline.py
+    - tests/integration/test_version_pinned_export.py
     - tests/integration/workflow/test_issue_12306_partial_repair.py
     - tests/integration/workflow/test_selected_snapshot_reconciliation.py
     - tests/integration/workflow/test_workflow_foreign_key_reconciliation.py
@@ -294,6 +296,7 @@ tracked_suite_inventory:
     - tests/integration/composite/test_composite_cross_validation.py
     - tests/integration/composite/test_molecule_pipeline.py
     - tests/integration/composite/test_target_classification_post_join.py
+    - tests/integration/composite/test_target_versioned_gold_bootstrap.py
     config_and_storage_surfaces:
     - tests/integration/application/core/test_cf_medallion_strict_wiring.py
     - tests/integration/config/test_activity_raw_compound_units.py
@@ -363,6 +366,7 @@ tracked_suite_inventory:
     - tests/integration/infrastructure/storage/test_issue_12474_parity_control.py
     - tests/integration/infrastructure/storage/test_issue_12475_physical_parity.py
     - tests/integration/infrastructure/storage/test_medallion_write_modes.py
+    - tests/integration/infrastructure/storage/test_merged_commit_verification.py
     - tests/integration/infrastructure/storage/test_metadata_integration.py
     - tests/integration/infrastructure/storage/test_metadata_writer_filesystem.py
     - tests/integration/infrastructure/storage/test_retention_dedup.py

@@ -31,25 +31,19 @@ test_failed() {
   return 0
 }
 
-# Mock availability checks for uv and uvx without running either tool.
-UVX_FIXTURE_PATH="/usr/bin/uvx"
-UVX_FIXTURE_ON_PATH=1
-
-command() {
-  if [[ $# -eq 2 && $1 == "-v" ]]; then
-    case "$2" in
-      uvx)
-        if [[ "$UVX_FIXTURE_ON_PATH" == "1" ]]; then
-          printf '%s\n' "$UVX_FIXTURE_PATH"
-          return 0
-        fi
-        return 1
-        ;;
-      uv) return 1 ;;
-    esac
-  fi
-  builtin command "$@"
+# Isolate PATH rather than overriding Bash's command builtin.
+FIXTURE_ROOT="$(mktemp -d)"
+FIXTURE_BIN="${FIXTURE_ROOT}/bin"
+FIXTURE_EMPTY="${FIXTURE_ROOT}/empty"
+UVX_FIXTURE_PATH="${FIXTURE_BIN}/uvx"
+mkdir -- "${FIXTURE_BIN}" "${FIXTURE_EMPTY}"
+printf '%s\n' '#!/bin/sh' 'exit 97' > "${UVX_FIXTURE_PATH}"
+chmod +x "${UVX_FIXTURE_PATH}"
+cleanup_fixture() {
+  rm -f -- "${UVX_FIXTURE_PATH}"
+  rmdir -- "${FIXTURE_BIN}" "${FIXTURE_EMPTY}" "${FIXTURE_ROOT}"
 }
+trap cleanup_fixture EXIT
 
 # Test: bioetl_enable_uvx_network_bypass is opt-in
 test_network_bypass_opt_in() {
@@ -82,7 +76,7 @@ test_network_bypass_with_opt_in() {
 # Test: bioetl_resolve_uvx_bin returns uvx when on PATH
 test_resolve_uvx_on_path() {
   local result
-  result=$(bioetl_resolve_uvx_bin)
+  result=$(PATH="$FIXTURE_BIN" bioetl_resolve_uvx_bin)
   if [[ "$result" == "$UVX_FIXTURE_PATH" ]]; then
     test_passed "resolve_uvx_on_path: returns uvx when on PATH"
   else
@@ -95,7 +89,7 @@ test_resolve_uvx_unset_home() {
   local result resolver_status=0
   result=$(
     unset HOME LOCALAPPDATA
-    UVX_FIXTURE_ON_PATH=0 bioetl_resolve_uvx_bin
+    PATH="$FIXTURE_EMPTY" bioetl_resolve_uvx_bin
   ) || resolver_status=$?
   if [[ "$resolver_status" -eq 1 && "$result" == "uvx" ]]; then
     test_passed "resolve_uvx_unset_home: handles unset HOME gracefully"
@@ -107,7 +101,7 @@ test_resolve_uvx_unset_home() {
 # Test: bioetl_resolve_uvx_bin uses HOME:- for safety
 test_resolve_uvx_home_default() {
   local result resolver_status=0
-  result=$(UVX_FIXTURE_ON_PATH=0 bioetl_resolve_uvx_bin) || resolver_status=$?
+  result=$(PATH="$FIXTURE_EMPTY" bioetl_resolve_uvx_bin) || resolver_status=$?
   if [[ "$resolver_status" -eq 0 && -x "$result" ]] ||
      [[ "$resolver_status" -eq 1 && "$result" == "uvx" ]]; then
     test_passed "resolve_uvx_home_default: uses HOME:- safely"

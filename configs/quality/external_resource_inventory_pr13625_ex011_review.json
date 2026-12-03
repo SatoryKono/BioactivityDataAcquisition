@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "772500e2ed036eaa82b3b595a55b966bb0076946",
+  "source_ref": "2165dbd61f6880a66a2f8e4aeb042938e8a8605d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-011 #13625 rematch: prepare Composite Target Gold 1.2 / classification inputs; no new external resource acquisition or independently owned lifecycle. [rematch after #13694: EX-011 keep post-join classification seal] [rematch after #13642: EX-011 keep post-join seal] [rematch after #13702: EX-011 keep post-join seal] [rematch after #13693: EX-011 keep post-join seal] [rematch after #13714: EX-011 seal target classification after join] [rematch after #13713: EX-011 seal target classification after join]"
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/config/composite_config_api.py": {
+      "70": 84,
+      "71": 85,
+      "80": 94,
+      "89": 103,
+      "90": 104
+    },
+    "src/bioetl/infrastructure/config/contract_registry_loader.py": {
+      "62": 63,
+      "64": 65,
+      "71": 72,
+      "76": 77,
+      "77": 78,
+      "123": 125,
+      "154": 156
+    },
+    "src/bioetl/infrastructure/config/dq_contract_config_loader.py": {
+      "144": 145,
+      "145": 146,
+      "151": 152,
+      "312": 352,
+      "326": 367
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [],
+  "refresh_shutdown_coordinates": [
+    "config.composite_config_api.file",
+    "config.contract_registry_loader.file",
+    "config.dq_contract_config_loader.file"
+  ]
+}

@@ -208,9 +208,85 @@ def test_unverified_target_rows_and_live_v32_promotion_are_refused() -> None:
     assert plan["main_tables"] == "unchanged"
     with pytest.raises(ValueError, match="unsupported"):
         plan_target_contract_transition("3.2.0", "9.9.9")
-    with pytest.raises(ValueError, match="live 3.2.0"):
+    with pytest.raises(ValueError, match=r"live 3\.2\.0"):
         assert_live_promotion_allowed({"table_contract": "3.2.0"})
     assert_live_promotion_allowed({})
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_plans_do_not_authorize_live_promotion(source: str) -> None:
+    plan = plan_target_contract_transition(source, "3.3.0")
+    assert plan == {
+        "source_contract": source,
+        "destination_contract": "3.3.0",
+        "main_tables": "unchanged",
+    }
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed(plan)
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": "3.3.0"})
+    with pytest.raises(ValueError, match="unsupported"):
+        plan_target_contract_transition("3.0.0", "3.3.0")
+
+
+@pytest.mark.parametrize("contract", ["3.3.0", "9.9.9", None])
+def test_live_promotion_refuses_unqualified_contracts(contract: object) -> None:
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": contract})
+
+
+@pytest.mark.parametrize(
+    "key", ["destination_contract", "destination_contract_version"]
+)
+@pytest.mark.parametrize("contract", ["3.3.0", "9.9.9", None])
+def test_live_promotion_refuses_unqualified_destinations(key, contract) -> None:
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({key: contract})
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({key: contract, "table_contract": "3.1.0"})
+
+
+def test_v32_destination_cannot_bypass_promotion_gates() -> None:
+    plan = plan_target_contract_transition("3.1.0", "3.2.0")
+    with pytest.raises(ValueError, match=r"live 3\.2\.0"):
+        assert_live_promotion_allowed(plan)
+    with pytest.raises(ValueError, match="mismatched contracts"):
+        assert_live_promotion_allowed({**plan, "table_contract": "3.1.0"})
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_transition_plan_does_not_authorize_live_promotion(source: str) -> None:
+    plan = plan_target_contract_transition(source, "3.3.0")
+    assert plan["main_tables"] == "unchanged"
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": plan["destination_contract"]})
+
+
+def test_v33_ownership_preserves_v32_semantics_and_negative_controls() -> None:
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        TARGET_CLASSIFICATION_FIELDS,
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        target_classification_fields_for_version,
+    )
+    from bioetl.infrastructure.config.target_classification_profile import (
+        _target_schemas,
+    )
+
+    fields_v32 = target_classification_fields_for_version("3.2.0")
+    fields_v33 = target_classification_fields_for_version("3.3.0")
+    assert fields_v32 == (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    )
+    assert fields_v33 == (*fields_v32, *TARGET_CLASSIFICATION_V33_FIELDS)
+    assert len(fields_v33) == 24
+    assert set(TARGET_CLASSIFICATION_DETAIL_FIELDS).issubset(fields_v33)
+    assert set(TARGET_CLASSIFICATION_V33_FIELDS).isdisjoint(fields_v32)
+    with pytest.raises(ValueError, match="unknown target table contract"):
+        _target_schemas("3.4.0")
+    with pytest.raises(ValueError, match="live target promotion is refused"):
+        assert_live_promotion_allowed({"table_contract": "3.3.0"})
 
 
 def test_missing_path_is_not_invented_as_unchanged() -> None:

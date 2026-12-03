@@ -41,6 +41,13 @@ from .hierarchy import (
     normalize_provider_class,
     validate_family_graph,
 )
+from .identifier_normalization import (
+    approved_symbol_key,
+    decode_token_escapes,
+    normalize_text,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+)
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
@@ -50,11 +57,14 @@ from .identifier_roles import (
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
+from .identity_channels import channels_from_json, synonym_allowed_for_ec_state
 from .iuphar_mapping import approved_class_mappings, approved_subclass_mappings
 from .local_layer import apply_local, predictions_from_row
 from .matching import (
     ENSEMBL_GENE,
     ENTREZ_GENE,
+    EXACT_NAME,
+    EXACT_SYNONYM,
     GENE_NAME,
     HGNC,
     HGNC_NAME,
@@ -472,10 +482,13 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
         *(("hgnc", value) for value in row.hgnc_ids),
-        *(("hgnc_name", value) for value in _target_hgnc_name_values(row)),
+        *(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _target_hgnc_name_values(row)
+        ),
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
-        *(("gene_name", value) for value in row.gene_names),
+        *(("gene_name", normalize_text(value)) for value in row.gene_names),
         *(
             ("text", value)
             for value in (*row.names, *row.synonyms, *(row.full_names or ()))
@@ -487,7 +500,10 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
     hgnc_name_keys = (
-        tuple(("hgnc_name", value) for value in _extended_hgnc_name_values(query))
+        tuple(
+            ("hgnc_name", approved_symbol_key(value))
+            for value in _extended_hgnc_name_values(query)
+        )
         if query.extended_policy
         else ()
     )
@@ -509,7 +525,11 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
             for value in query.entrez_gene_ids
             if query.extended_policy
         ),
-        *(("gene_name", value) for value in query.gene_names if query.extended_policy),
+        *(
+            ("gene_name", normalize_text(value))
+            for value in query.gene_names
+            if query.extended_policy
+        ),
         *(("text", value) for value in query.synonyms),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
@@ -766,14 +786,7 @@ def classify_target(
         row = replace(row, taxon=annotation.taxon)
     reference_projection = None
     if snapshot.accepted_reference is not None:
-        # The legacy matcher does not establish an exhaustive alternative set.
-        # In particular, ambiguous/conflicting identities cannot safely produce
-        # a consensus from its preliminary candidate list.
-        candidates = (
-            (match.matched_target_id,)
-            if match.match_status == "matched" and match.matched_target_id
-            else ()
-        )
+        candidates = _reference_candidates(query, match)
         reference_projection = resolve_reference_annotations(
             candidates,
             snapshot.accepted_reference,
@@ -848,6 +861,46 @@ def classify_target(
     )
 
 
+def _reference_candidates(query: MatchQuery, match: MatchResult) -> tuple[str, ...]:
+    """Project ambiguous identities only when every alternative is covered."""
+    if match.match_status == "matched" and match.matched_target_id:
+        return (match.matched_target_id,)
+    if (
+        match.match_status != "ambiguous"
+        or not query.extended_policy
+        or not query.reference_results
+        or any(
+            (
+                query.target_id,
+                query.uniprot_ids,
+                query.hgnc_ids,
+                query.gene_id,
+                query.gene_symbol,
+                query.name,
+                query.synonyms,
+            )
+        )
+    ):
+        return ()
+    results = tuple(result for _, _, result in query.reference_results)
+    if any(
+        not result.coverage_complete
+        or result.status not in {"matched", "ambiguous", "no_hit", "incompatible"}
+        or any(entry.decision == "unresolved" for entry in result.ledger)
+        or any(
+            entry.decision == "rejected_with_proof"
+            and entry.target_id in result.candidates
+            for entry in result.ledger
+        )
+        for result in results
+    ):
+        return ()
+    alternatives = {target for result in results for target in result.candidates}
+    if not alternatives or alternatives != set(match.candidate_target_ids):
+        return ()
+    return tuple(sorted(alternatives))
+
+
 def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     extended = row.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
     prioritize_anchors = (
@@ -858,11 +911,14 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         and row.target_kind == "protein"
     )
     business = _source_business(row) if prioritize_anchors else {}
-    hgnc_names, ensembl_ids, entrez_ids, gene_names = _extended_query_fields(
-        row, extended
+    hgnc_names, ensembl_ids, entrez_ids, approved, gene_names = _query_identity_fields(
+        row, extended=extended
     )
-    # Non-extended: pass typed EX-006 fields so they fail closed until
-    # extended_policy resolves them (EX-010 / #13587).
+    ec_state: Literal["absent", "present", "unknown"] = (
+        "unknown" if row.ec_input_state == "unavailable" else "absent"
+    )
+    if any(number.valid for number in row.ec_numbers):
+        ec_state = "present"
     query = MatchQuery(
         row.target_id,
         row.uniprot_accessions,
@@ -879,18 +935,26 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         prioritize_anchors=prioritize_anchors,
         ranked_text=ranked or extended,
-        use_synonyms=not (ranked or extended)
-        or not any(number.valid for number in row.ec_numbers),
+        use_synonyms=synonym_allowed_for_ec_state(
+            row.ec_input_state,
+            has_valid_ec=any(number.valid for number in row.ec_numbers),
+            ranked_or_extended=ranked or extended,
+        ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
         require_known_species=(
             row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
         ),
         extended_policy=extended,
         hgnc_names=hgnc_names,
-        ensembl_gene_ids=ensembl_ids if extended else row.ensembl_gene_ids,
-        entrez_gene_ids=entrez_ids if extended else row.entrez_gene_ids,
-        approved_hgnc_symbols=() if extended else row.approved_hgnc_symbols,
-        gene_names=gene_names if extended else row.gene_names,
+        ensembl_gene_ids=ensembl_ids,
+        entrez_gene_ids=entrez_ids,
+        approved_hgnc_symbols=approved,
+        gene_names=gene_names,
+        identity_channels=(
+            channels_from_json(row.identity_channels_json) if extended else ()
+        ),
+        evidence_origins=_evidence_origins(row) if extended else (),
+        ec_state=ec_state,
     )
     if extended:
         query = replace(
@@ -899,16 +963,87 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
     return query
 
 
+_NAMESPACE_TO_MATCH_METHOD = {
+    "hgnc_name": HGNC_NAME,
+    "gene_name": GENE_NAME,
+    "ensembl_gene": ENSEMBL_GENE,
+    "entrez_gene": ENTREZ_GENE,
+}
+
+
+def _scoped_origin_value(method: str, raw_token: str) -> str:
+    """Store namespace-normalized lookup values beside raw scoped tokens."""
+    if method == GENE_NAME:
+        # Match parse_channel_tokens: decode escapes before normalize_text.
+        return normalize_text(decode_token_escapes(raw_token))
+    if method == HGNC_NAME:
+        return approved_symbol_key(raw_token)
+    if method == ENSEMBL_GENE:
+        return parse_ensembl_gene(raw_token).value or raw_token
+    if method == ENTREZ_GENE:
+        return parse_entrez_gene(raw_token).value or raw_token
+    return raw_token
+
+
+def _evidence_origins(row: ValidatedInput) -> tuple[tuple[str, str, str], ...]:
+    """Map each scoped value to every origin; keep repeated values across groups."""
+    triples: list[tuple[str, str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for item in row.scoped_identifiers:
+        method = _NAMESPACE_TO_MATCH_METHOD.get(item.namespace)
+        if method is None:
+            continue
+        value = _scoped_origin_value(method, item.raw_token)
+        key = (method, value, item.origin_group)
+        if key in seen:
+            continue
+        seen.add(key)
+        triples.append(key)
+    return tuple(sorted(triples))
+
+
+def _query_identity_fields(
+    row: ValidatedInput, *, extended: bool
+) -> tuple[
+    tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]
+]:
+    if extended:
+        hgnc, ensembl, entrez, gene_names = _extended_query_fields(row, True)
+        return hgnc, ensembl, entrez, (), gene_names
+    legacy_input = (
+        row.provenance.matching_policy_version is None
+        and row.provenance.schema_version in {"3.0.0", "3.1.0"}
+        and not row.raw_fields.get("input_contract_version")
+        and row.identity_channels_json is None
+    )
+    if legacy_input:
+        return (), (), (), (), ()
+    return (
+        (),
+        row.ensembl_gene_ids,
+        row.entrez_gene_ids,
+        row.approved_hgnc_symbols,
+        row.gene_names,
+    )
+
+
 def _extended_query_fields(
     row: ValidatedInput, extended: bool
 ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     if not extended:
         return (), (), (), ()
+    if row.identity_channels_json is not None:
+        return (
+            row.approved_hgnc_symbols,
+            row.ensembl_gene_ids,
+            row.entrez_gene_ids,
+            row.gene_names,
+        )
     return (
-        row.approved_hgnc_symbols or _extended_tokens(row, "hgnc_name"),
+        row.approved_hgnc_symbols,
         row.ensembl_gene_ids or _extended_tokens(row, "ensembl_gene_id"),
         row.entrez_gene_ids or _extended_tokens(row, "entrez_gene_id"),
-        row.gene_names or _extended_tokens(row, "gene_name"),
+        row.gene_names,
     )
 
 
@@ -933,11 +1068,23 @@ def _extended_reference_results(
     if snapshot.reference_catalog is None or query.organism is None:
         return ()
     hgnc_names = tuple(dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols)))
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        names = (query.name,) if query.name else ()
+        synonyms = tuple(dict.fromkeys((*query.synonyms, *names)))
     channels = (
         (ENSEMBL_GENE, "ensembl", "gene_id", query.ensembl_gene_ids, True),
         (ENTREZ_GENE, "entrez", "gene_id", query.entrez_gene_ids, True),
         (HGNC_NAME, "hgnc", "name", hgnc_names, False),
         (GENE_NAME, "gene", "gene_name", query.gene_names, False),
+        (EXACT_NAME, "text", "full_name", (query.name,) if query.name else (), False),
+        (
+            EXACT_SYNONYM,
+            "text",
+            "synonym",
+            synonyms,
+            False,
+        ),
     )
     return tuple(
         (
@@ -1028,8 +1175,12 @@ def _publication_hits(
         hgnc_names=query.hgnc_names,
         ensembl_gene_ids=query.ensembl_gene_ids,
         entrez_gene_ids=query.entrez_gene_ids,
+        approved_hgnc_symbols=query.approved_hgnc_symbols,
         gene_names=query.gene_names,
         reference_results=query.reference_results,
+        evidence_origins=query.evidence_origins,
+        identity_channels=query.identity_channels,
+        ec_state=query.ec_state,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
     conflict = {
@@ -1173,7 +1324,9 @@ def _resolution_input(
         candidate_target_ids=candidate_ids,
         # Keep a strong match, but surface independent-symbol conflicts for review.
         match_conflict_codes=tuple(
-            item.code for item in match.diagnostics if item.code == "symbol_conflict"
+            item.code
+            for item in match.diagnostics
+            if item.code in {"symbol_conflict", "text_conflict"}
         ),
     )
 

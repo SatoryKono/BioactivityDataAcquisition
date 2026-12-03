@@ -50,6 +50,7 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 from iuphar_target_class.pipeline_io import (
+    parity_rows_from_batch,
     publish_batch,
     read_legacy_batch,
     read_chembl_target_csv_v1,
@@ -630,6 +631,16 @@ def test_reference_projection_validation_failure_stops_pipeline(monkeypatch):
         )
 
 
+def test_parity_distinguishes_historical_absence_from_extended_null():
+    batch = _run(RawTargetRow("row", {"uniprot": "P12345"}, "protein"))
+    old = parity_rows_from_batch(batch)[0]
+    extended = parity_rows_from_batch(batch, output_version="3.3.0")[0]
+    assert "iuphar_family_id" not in old
+    assert extended["iuphar_family_id"] == "null"
+    assert json.loads(extended["accepted_annotation_ids"]) == []
+    assert json.loads(extended["match_method"])
+
+
 def test_reviewed_ec_subclass_ignores_unverified_prediction():
     row = RawTargetRow(
         "weak-prediction",
@@ -733,6 +744,51 @@ def test_ambiguous_and_source_unavailable_are_not_absence():
     assert result.rows[0].result.candidate_target_ids == ("2", "3")
     assert result.rows[1].result.match_status == "source_unavailable"
     assert _run(absent).rows[0].result.match_status == "not_found"
+
+
+@pytest.mark.parametrize(
+    ("fields", "expected_status", "expected_ids"),
+    [
+        ({"target_id": "1"}, "matched", ("1",)),
+        ({"uniprot": "Q12345"}, "ambiguous", ("1", "2")),
+        ({"name": "shared receptor"}, "ambiguous", ("1", "2")),
+        ({"synonyms": "shared alias"}, "ambiguous", ("1", "2")),
+        ({"uniprot": "P99999"}, "not_found", ()),
+    ],
+)
+def test_indexed_matching_unknown_taxon_matches_full_catalog(
+    fields, expected_status, expected_ids, monkeypatch
+):
+    catalog = (
+        CatalogTarget(
+            "1", ("Q12345",), None, None, None, ("shared receptor",), ("shared alias",)
+        ),
+        CatalogTarget(
+            "2", ("Q12345",), None, None, None, ("shared receptor",), ("shared alias",)
+        ),
+        CatalogTarget("3", ("P12345",), None, None, None, ("other",), ()),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    row = RawTargetRow("row", fields, "protein")
+    indexed = _run(row, snapshot=snapshot).rows[0]
+    # Exercise the same public batch API with the optimization disabled.
+    monkeypatch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+    exhaustive = _run(row, snapshot=snapshot).rows[0]
+    assert indexed.result.match_status == exhaustive.result.match_status
+    assert indexed.result.match_status == expected_status
+    assert indexed.result.candidate_target_ids == exhaustive.result.candidate_target_ids
+    assert indexed.result.candidate_target_ids == expected_ids
+    assert indexed.result.matched_target_id == exhaustive.result.matched_target_id
+    assert indexed.match_methods == exhaustive.match_methods
 
 
 def test_family_subclass_vocabulary_allows_resolution_without_type_map():

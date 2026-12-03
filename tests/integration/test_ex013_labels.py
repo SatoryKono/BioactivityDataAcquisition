@@ -1,0 +1,128 @@
+"""Integrity checks for the EX-013 draft source-only corpus, not qualification."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import importlib.util
+import json
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DIRECTORY = ROOT / "configs/reference/iuphar/extended-v1"
+spec = importlib.util.spec_from_file_location(
+    "ex013_labels_build", ROOT / "tests/integration/iuphar_ex013_labels_builder.py"
+)
+builder = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(builder)
+
+
+def test_exact_reconstruction_and_provenance():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    artifact = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )
+    assert artifact == builder.build(raw)
+    assert artifact["status"] == "DRAFT_UNREVIEWED"
+    assert artifact["labels"]
+    assert {
+        row["species"]
+        for row in artifact["labels"]
+        if row["method_candidate"] == "gene_symbol"
+    } == set(builder.SPECIES)
+    lines = raw.splitlines(keepends=True)
+    for row in artifact["labels"]:
+        assert (
+            hashlib.sha256(
+                b"".join(lines[row["line_start"] - 1 : row["line_end"]])
+            ).hexdigest()
+            == row["record_sha256"]
+        )
+
+
+def test_rejects_altered_source():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    with pytest.raises(ValueError, match="unexpected raw source bytes"):
+        builder.build(raw + b" ")
+
+
+def test_csv_export_preserves_source_and_record_provenance(tmp_path):
+    artifact = builder.build((ROOT / builder.SOURCE).read_bytes())
+    destination = tmp_path / "candidates.csv"
+    builder.export_csv(artifact, destination)
+    with destination.open(encoding="utf-8", newline="") as stream:
+        exported = list(csv.DictReader(stream))
+    assert len(exported) == len(artifact["labels"])
+    for actual, expected in zip(exported, artifact["labels"], strict=True):
+        assert actual == {
+            "source_path": artifact["source_path"],
+            "source_sha256": artifact["source_sha256"],
+            "source_commit": artifact["source_commit"],
+            "status": "DRAFT_UNREVIEWED",
+            **{key: str(value) for key, value in expected.items()},
+        }
+    with pytest.raises(FileExistsError):
+        builder.export_csv(artifact, destination)
+
+
+@pytest.mark.parametrize("field", ["target_id", "record"])
+def test_package_verification_rejects_modified_expectations(tmp_path, field):
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    path = DIRECTORY / "ex013-labels-candidates.json"
+    artifact = builder.verified_package(path, raw)
+    row = artifact["labels"][0]
+    row[field] = "changed" if field == "target_id" else float(row[field])
+    altered = tmp_path / "altered.json"
+    altered.write_text(json.dumps(artifact), encoding="utf-8")
+    with pytest.raises(ValueError, match="differs from pinned source"):
+        builder.verified_package(altered, raw)
+
+
+def test_composite_identifiers_associated_with_multiple_targets_are_excluded():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    rows = builder.build(raw)["labels"]
+    ambiguous = {"ENSRNOG00000019728", "ENSRNOG00000061499"}
+    assert not ambiguous.intersection(row["input_value"] for row in rows)
+
+
+def test_no_cross_species_fields_or_duplicate_channel_inputs():
+    artifact = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )
+    seen = set()
+    for row in artifact["labels"]:
+        taxon, gene, prefix = builder.SPECIES[row["species"]]
+        assert row["taxon_id"] == taxon
+        assert row["input_field"] in {
+            gene + " id",
+            gene + " symbol",
+            prefix + " Ensembl Gene",
+            prefix + " Entrez Gene",
+            prefix + " SwissProt",
+        }
+        key = row["species"], row["method_candidate"], row["input_value"]
+        assert key not in seen
+        seen.add(key)
+
+
+def test_report_counts_match_candidates():
+    rows = json.loads(
+        (DIRECTORY / "ex013-labels-candidates.json").read_text(encoding="utf-8")
+    )["labels"]
+    counts = json.loads(
+        (DIRECTORY / "ex013-labels-counts.json").read_text(encoding="utf-8")
+    )
+    assert counts["total"] == len(rows)
+    assert counts["distinct_target_ids"] == len({row["target_id"] for row in rows})
+    for name, field in [
+        ("by_method", "method_candidate"),
+        ("by_species", "species"),
+        ("by_raw_type", "source_type"),
+    ]:
+        assert counts[name] == dict(Counter(row[field] for row in rows))
+    assert {
+        (x["family_id"], x["family_name"]): x["count"] for x in counts["by_family"]
+    } == Counter((row["family_id"], row["family_name"]) for row in rows)

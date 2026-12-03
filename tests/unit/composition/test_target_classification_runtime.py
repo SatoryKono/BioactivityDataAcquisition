@@ -771,6 +771,20 @@ def test_workflow_dependency_pins_profile_and_rechecks_bytes(
         assert pinned.target_classification.mode == "shadow"
         validate_target_runtime_dependency(pinned)
         assert preflight_workflow_target_dependencies(workflow, launch) == launch
+        new_fields = {
+            "acceptance_sha256",
+            "acceptance_uri",
+            "reference_pins",
+            "reference_uris",
+            "classification_schema_version",
+            "table_contract",
+        }
+        legacy = {key: value for key, value in binding.items() if key not in new_fields}
+        legacy_launch = {TARGET_CLASSIFICATION_DEPENDENCY_KEY: legacy}
+        assert (
+            preflight_workflow_target_dependencies(workflow, legacy_launch)
+            == legacy_launch
+        )
         (tmp_path / "targets.json").write_text("[]")
         with pytest.raises(ValueError, match="hash|SHA|digest"):
             validate_target_runtime_dependency(pinned)
@@ -797,6 +811,7 @@ def test_canonical_target_replay_references_are_portable():
     assert [item.immutable_uri for item in source.input_snapshots] == [
         relative.removesuffix("profile.json") + "snapshot.json",
         relative,
+        relative.removesuffix("profile.json") + "acceptance.json",
     ]
     assert all(
         ref.source_path.startswith("file:///")
@@ -1470,3 +1485,80 @@ def test_workflow_preflight_rejects_malformed_pinned_configuration(
         preflight_workflow_target_dependencies(
             workflow, {TARGET_CLASSIFICATION_DEPENDENCY_KEY: binding}
         )
+
+
+def test_v33_selector_restores_physical_projector_not_current_default(shadow_config):
+    """Exact replay / V33 selection keeps the pinned physical transformer."""
+    from bioetl.application.pipelines.chembl.target_classified_transformer import (
+        TargetClassifiedV33Transformer,
+    )
+    from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+        select_target_classification_versions,
+        select_target_transformer,
+    )
+    from bioetl.composition.bootstrap.assembly.storage import (
+        load_target_runtime_profile,
+    )
+
+    config = shadow_config.model_copy(
+        update={
+            "target_classification": shadow_config.target_classification.model_copy(
+                update={"mode": "enrich", "table_contract": "3.3.0"}
+            )
+        }
+    )
+    selected, resolved, *_rest = select_target_transformer(
+        "chembl_target",
+        TargetTransformer,
+        config,
+        None,
+        None,
+    )
+    assert selected is TargetClassifiedV33Transformer
+    versions = select_target_classification_versions(resolved, None)
+    assert versions.standalone_physical == "3.3.0"
+    assert versions.composite_physical == "3.3.0"
+    profile = load_target_runtime_profile(resolved, require_new_admission=False)
+    assert profile is not None
+    assert (
+        select_target_classification_versions(resolved, profile).computational_schema
+        == "3.1.0"
+    )
+
+
+def test_stale_reference_pin_rejected_before_writes(shadow_config):
+    """T55/T69: changed reference pins are detected before a target run writes."""
+    from bioetl.composition.bootstrap.assembly.storage import (
+        load_target_runtime_profile,
+    )
+
+    profile = load_target_runtime_profile(shadow_config)
+    assert profile is not None
+    binding = {
+        "target_config": shadow_config.model_dump(mode="json"),
+        "profile_sha256": profile.profile_sha256,
+        "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+        "reference_pins": dict(profile.reference_pins),
+        "classification_schema_version": profile.classification_schema_version,
+    }
+    valid_token = bind_target_classification_dependency(binding)
+    try:
+        validate_target_runtime_dependency(shadow_config)
+    finally:
+        reset_target_classification_dependency(valid_token)
+
+    legacy = {key: value for key, value in binding.items() if key != "reference_pins"}
+    legacy_token = bind_target_classification_dependency(legacy)
+    try:
+        validate_target_runtime_dependency(shadow_config)
+    finally:
+        reset_target_classification_dependency(legacy_token)
+
+    token = bind_target_classification_dependency(
+        {**binding, "reference_pins": {"reference_bundle": "0" * 64}}
+    )
+    try:
+        with pytest.raises(ValueError, match="dependency identity changed"):
+            validate_target_runtime_dependency(shadow_config)
+    finally:
+        reset_target_classification_dependency(token)

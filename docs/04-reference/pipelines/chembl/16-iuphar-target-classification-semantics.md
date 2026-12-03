@@ -84,11 +84,16 @@ contract from `table_contract`. The extended policy is not selected by this
 active configuration. Preserve the historical profile and its snapshot, acceptance and raw
 dependencies byte-for-byte for replay and rollback; a future release is separate.
 
-`matching.py` contains extended identifier and gene-name channels, while
-`pipeline.py` still fails closed for scoped extended-ID resolution. The legacy
-ranked text path requires gene-ID or gene-symbol corroboration for a synonym;
-this is not the R3 fallback. Channel definitions do not establish end-to-end
-provider bindings or full R1–R6 qualification.
+`matching.py` implements extended direct/text resolution under
+`EXTENDED_POLICY_VERSION` (R1–R3 on EX-003 reference interfaces): stable-ID AND/OR,
+gene-only without a second ID, and synonym-only when the EC gate allows it and no
+other option remains. `evidence_origins` are value-scoped
+`(match_method, value, origin_group)` triples: same origin is OR'd as one evidence
+unit, distinct origins stay independent (AND), and same-origin text must not
+AND-narrow a strong multi-set. Legacy policy still fails closed for isolated
+extended inputs. The legacy ranked text path still requires gene-ID or gene-symbol
+corroboration for a synonym and is not the R3 fallback. Channel definitions do
+not establish end-to-end provider bindings or full R1–R6 qualification.
 
 ### Planned R1–R6
 
@@ -183,6 +188,46 @@ Audit control counts from epic #13308 are observations only.
 3. Unmapped/unknown must not become false Other.
 4. `Table.Distinct`-style selection must not hide ambiguity.
 5. Matched counts ≠ `biological_accuracy_accepted`.
+
+## Incremental T01–T80 engineering evidence (#13518)
+
+The EX-006 passport in
+`tests/unit/iuphar_target_class/test_ex006_remainder_passport.py` maps named
+pytest nodes to its engineering criteria. In
+`tests/unit/iuphar_target_class/test_extended_text_matching.py`, the named
+tests `test_t01_*` through `test_t35_*`, plus `test_t52_*`, `test_t61_*`,
+`test_t74_*`, `test_t75_*` and `test_t80_*`, provide direct fixture-level
+evidence for their named behaviors. Each name resolves to a distinct node;
+the full node IDs can be listed with `pytest --collect-only` for that file.
+
+Additional named evidence is in `test_extended_identity_inputs.py` (T11,
+T27/T34/T35, T64/T66, T73/T80) and
+`test_ex008_serialization_remainders.py` (T55, T64, T65, T70), both under
+`tests/unit/iuphar_target_class/`. These names do not establish the complete
+original criterion.
+
+The EX-012 execution evidence also associates T39/T78 with two nodes in
+`tests/contract/test_iuphar_extended_contracts.py`:
+`test_partial_annotation_requires_a_matched_target` checks that a partial
+annotation requires a target ID, and
+`test_reference_projection_accepts_reference_and_rejects_invented_pair`
+checks reference projection and rejects an invented pair. Both use synthetic
+fixtures. Running those two nodes on main `a871c29795a2` produced three passing
+cases; this is bounded engineering evidence, not a source-backed acceptance
+or proof of either complete original criterion. Other T-ID mappings and
+execution evidence remain incomplete.
+
+For **every** T-ID, the original matrix oracle, independent biological
+acceptance and final profile qualification remain NOT_PROVEN. Test names,
+historical passport labels and passing synthetic fixtures cannot establish
+those claims. The repository now contains an owner-authored T01–T80 baseline
+at `docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv`
+(SHA-256 `5399328574dfe50db0aa126f937652f6325de1ce1344456868d7b4862ae10f6a`).
+It records grouped scenario descriptions, not an individual oracle for each
+T-ID, and does not match the previously specified original SHA-256
+`74c950bbba97eeb29b5e3ec8aa360c2e5a39c5bdc445e7f5c1b83f91d7dee43d`.
+Its presence does not establish the original file's contents or absence
+elsewhere, nor does it constitute qualification or acceptance.
 
 ## Related
 

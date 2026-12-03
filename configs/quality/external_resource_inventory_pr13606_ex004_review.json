@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "9adda184d7eb139e63476ce8ca24a3a8a195f82e",
+  "source_ref": "9adda184d7eb139e63476ce8ca24a3a8a195f82e",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": "EX-004 extended classifier-owned field isolation and ledger annotation; import TARGET_CLASSIFICATION_* via infrastructure.storage guard. No new external resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": "Admit KERNEL_EXTENDED_V1 column contract and versioned columns helper; pure contract change without acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py": "TYPE_CHECKING / import layout for architecture edge compliance; existing local raw/ledger read-write sites retain ownership with line shifts only."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

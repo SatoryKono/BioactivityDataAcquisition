@@ -20,11 +20,29 @@ from .csv_io import read_csv_records
 from .delivery import _create_new, _path_inside_root, result_names
 from .models import EXTENDED_RESULT_FIELDS, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, RowResult, classify_batch
+from .reference_annotations import (
+    AcceptedReference,
+    ExactScopeReference,
+    validate_exact_scope_projection,
+    validate_reference_projection,
+)
 from .stage0.io import canonical_json_bytes
 
 BIOETL_TARGET_KERNEL_CSV_V1 = "bioetl_target_kernel_csv_v1"
+BIOETL_TARGET_KERNEL_CSV_V2 = "bioetl_target_kernel_csv_v2"
+HISTORICAL_OUTPUT_VERSIONS = frozenset({"3.0.0", "3.1.0"})
+SUPPORTED_OUTPUT_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.3.0"})
+_CLASSIFICATION_JSON = "classification.json"
+OUTPUT_ARTIFACT_NAMES = (
+    _CLASSIFICATION_JSON,
+    "evidence.json",
+    "candidates.json",
+    "components.json",
+    "diagnostics.json",
+    "metrics.json",
+)
 _INVALID_CSV_ROW_WIDTH = "invalid CSV row width"
-_BIOETL_KERNEL_COLUMNS = frozenset(
+_BIOETL_KERNEL_COLUMNS_V1 = frozenset(
     {
         "input_row_id",
         "target_kind",
@@ -34,6 +52,15 @@ _BIOETL_KERNEL_COLUMNS = frozenset(
         "organism",
         "name",
     }
+)
+_BIOETL_KERNEL_EXTENDED_COLUMNS = (
+    "ensembl_gene_id",
+    "entrez_gene_id",
+    "hgnc_name",
+    "gene_name",
+)
+_BIOETL_KERNEL_COLUMNS_V2 = _BIOETL_KERNEL_COLUMNS_V1 | frozenset(
+    _BIOETL_KERNEL_EXTENDED_COLUMNS
 )
 _IMPORT_PROVENANCE_COLUMNS = frozenset(
     {"import_profile", "source_path", "source_sha256", "source_record"}
@@ -49,15 +76,69 @@ def read_bioetl_target_kernel_csv_v1(
     padded TaxIDs and unknown sentinels must be converted by a source-owned
     producer before this boundary; blank taxonomy remains explicitly missing.
     """
+    return _read_bioetl_target_kernel_csv(
+        content,
+        source_path=source_path,
+        target_kind=target_kind,
+        format_version=BIOETL_TARGET_KERNEL_CSV_V1,
+        required_columns=_BIOETL_KERNEL_COLUMNS_V1,
+        forbidden_columns=_BIOETL_KERNEL_EXTENDED_COLUMNS,
+    )
+
+
+def read_bioetl_target_kernel_csv_v2(
+    content: bytes, *, source_path: str, target_kind: str
+) -> tuple[RawTargetRow, ...]:
+    """Read the extended kernel CSV; version is explicit, never inferred by header."""
+    return _read_bioetl_target_kernel_csv(
+        content,
+        source_path=source_path,
+        target_kind=target_kind,
+        format_version=BIOETL_TARGET_KERNEL_CSV_V2,
+        required_columns=_BIOETL_KERNEL_COLUMNS_V2,
+        forbidden_columns=(),
+    )
+
+
+def _read_bioetl_target_kernel_csv(
+    content: bytes,
+    *,
+    source_path: str,
+    target_kind: str,
+    format_version: str,
+    required_columns: frozenset[str],
+    forbidden_columns: tuple[str, ...] | frozenset[str],
+) -> tuple[RawTargetRow, ...]:
     if not source_path.strip() or target_kind not in {"protein", "complex"}:
         raise ValueError(
             "canonical CSV import requires a source and explicit target kind"
         )
     headers, source_rows = read_csv_records(content)
-    _require_bioetl_kernel_header(headers)
+    _require_bioetl_kernel_header(
+        headers,
+        format_version=format_version,
+        required_columns=required_columns,
+        forbidden_columns=frozenset(forbidden_columns),
+    )
+    if (
+        format_version == BIOETL_TARGET_KERNEL_CSV_V1
+        and {"hgnc_name", "gene_name"}.intersection(headers)
+        and any(
+            row.get("input_contract_version") != "chembl_target_kernel_extended_v1"
+            for row in source_rows
+        )
+    ):
+        raise ValueError("invalid extended v1 input contract")
     digest = hashlib.sha256(content).hexdigest()
     rows = tuple(
-        _bioetl_kernel_row(raw, record, source_path, target_kind, digest)
+        _bioetl_kernel_row(
+            raw,
+            record,
+            source_path,
+            target_kind,
+            digest,
+            format_version=format_version,
+        )
         for record, raw in enumerate(source_rows, 1)
     )
     if len({row.input_row_id for row in rows}) != len(rows):
@@ -65,14 +146,28 @@ def read_bioetl_target_kernel_csv_v1(
     return rows
 
 
-def _require_bioetl_kernel_header(headers: Sequence[str]) -> None:
+def _require_bioetl_kernel_header(
+    headers: Sequence[str],
+    *,
+    format_version: str,
+    required_columns: frozenset[str],
+    forbidden_columns: frozenset[str],
+) -> None:
     if (
         len(headers) != len(set(headers))
-        or not _BIOETL_KERNEL_COLUMNS.issubset(headers)
+        or not required_columns.issubset(headers)
         or bool(_IMPORT_PROVENANCE_COLUMNS.intersection(headers))
+        or bool(
+            forbidden_columns.intersection(headers)
+            - (
+                {"hgnc_name", "gene_name"}
+                if "input_contract_version" in headers
+                else set()
+            )
+        )
         or any(not header.strip() for header in headers)
     ):
-        raise ValueError("invalid bioetl_target_kernel_csv_v1 header")
+        raise ValueError(f"invalid {format_version} header")
 
 
 def _bioetl_kernel_identity(raw: dict[str, str], target_kind: str) -> str:
@@ -100,6 +195,8 @@ def _bioetl_kernel_row(
     source_path: str,
     target_kind: str,
     digest: str,
+    *,
+    format_version: str,
 ) -> RawTargetRow:
     identity = _bioetl_kernel_identity(raw, target_kind)
     _require_canonical_taxon(raw["organism"])
@@ -109,7 +206,7 @@ def _bioetl_kernel_row(
         if key not in {"input_row_id", "target_kind"}
     }
     fields.update(
-        import_profile=BIOETL_TARGET_KERNEL_CSV_V1,
+        import_profile=format_version,
         source_path=source_path,
         source_sha256=digest,
         source_record=str(record),
@@ -227,22 +324,44 @@ def _classification_context_fields(
     }
 
 
+def _extended_fields_asserted(entry: Mapping[str, object]) -> bool:
+    return any(
+        entry.get(field) is not None and entry.get(field) != ()
+        for field in EXTENDED_RESULT_FIELDS
+    )
+
+
+def _require_validated_extended_projection(
+    output: RowResult,
+    entry: Mapping[str, object],
+    extended_reference: ExactScopeReference | None,
+) -> None:
+    """Serialize non-empty extended assertions only after exact-scope validation."""
+    if not _extended_fields_asserted(entry):
+        return
+    if extended_reference is None:
+        raise ValueError("extended reference projection is not validated")
+    validate_exact_scope_projection(
+        output.result,
+        extended_reference,
+        taxon=output.validated.taxon,
+        entity=output.validated.target_kind,
+    )
+
+
 def _classification_row(
-    output: RowResult, *, output_version: str = "3.1.0"
+    output: RowResult,
+    *,
+    output_version: str = "3.1.0",
+    extended_reference: ExactScopeReference | None = None,
 ) -> dict[str, object]:
     """Keep the computed row projection separate from child-table rendering."""
     entry = asdict(output.result)
-    if output_version in {"3.0.0", "3.1.0"}:
+    if output_version in HISTORICAL_OUTPUT_VERSIONS | {"candidate-v1"}:
         for field in EXTENDED_RESULT_FIELDS:
             del entry[field]
     elif output_version == "3.3.0":
-        # No accepted-reference semantic validator exists yet. Never serialize
-        # an unverified reference assertion as an admitted extended result.
-        if any(
-            entry[field] is not None and entry[field] != ()
-            for field in EXTENDED_RESULT_FIELDS
-        ):
-            raise ValueError("extended reference projection is not validated")
+        _require_validated_extended_projection(output, entry, extended_reference)
     else:
         raise ValueError("unsupported classification output version")
     raw = output.validated.raw_fields
@@ -264,7 +383,21 @@ def _classification_row(
         isoform_id=output.validated.isoform_id,
         isoform_suffix=output.validated.isoform_suffix,
         raw_fields=dict(raw),
-        normalized_fields=dict(output.validated.normalized_fields),
+        normalized_fields={
+            key: value
+            for key, value in output.validated.normalized_fields.items()
+            if output_version not in HISTORICAL_OUTPUT_VERSIONS
+            or key
+            not in {
+                "ensembl_gene",
+                "entrez_gene",
+                "hgnc_name",
+                "gene_name",
+                "identity_channels",
+                "input_contract_version",
+                "independent_family_assertion",
+            }
+        },
         match_method=output.match_methods,
         provider_release=output.provider_release,
         payload_sha256=output.annotation.payload_sha256 if output.annotation else None,
@@ -280,49 +413,202 @@ def _classification_row(
         else [],
         **_classification_context_fields(output, is_valid),
     )
+    if (
+        output_version in HISTORICAL_OUTPUT_VERSIONS
+        and EXTENDED_RESULT_FIELDS.intersection(entry)
+    ):
+        raise ValueError("historical classification projection leaked extended fields")
     return entry
 
 
 def render_batch(
-    result: BatchResult, *, output_version: str = "3.1.0"
+    result: BatchResult,
+    *,
+    output_version: str = "3.1.0",
+    extended_reference: ExactScopeReference | None = None,
 ) -> Mapping[str, bytes]:
     """Return deterministic output/evidence/candidates/diagnostics/QC bytes."""
-    if output_version not in {"3.0.0", "3.1.0", "3.3.0"}:
+    if output_version not in SUPPORTED_OUTPUT_VERSIONS:
         raise ValueError("unsupported classification output version")
     rows = [
-        _classification_row(output, output_version=output_version)
+        _classification_row(
+            output,
+            output_version=output_version,
+            extended_reference=extended_reference,
+        )
         for output in result.rows
     ]
-    return MappingProxyType(
+    artifacts = {
+        _CLASSIFICATION_JSON: canonical_json_bytes(rows),
+        "evidence.json": canonical_json_bytes(
+            [asdict(item) for output in result.rows for item in output.evidence.records]
+        ),
+        "candidates.json": canonical_json_bytes(
+            [asdict(item) for output in result.rows for item in output.candidates]
+        ),
+        "components.json": canonical_json_bytes(
+            [asdict(item) for item in result.components]
+        ),
+        "diagnostics.json": canonical_json_bytes(
+            [
+                {"input_row_id": row, **asdict(diagnostic)}
+                for row, diagnostic in result.diagnostics
+            ]
+        ),
+        "metrics.json": canonical_json_bytes(
+            {
+                "status": result.status,
+                **result.metrics,
+            }
+        ),
+    }
+    if tuple(artifacts) != OUTPUT_ARTIFACT_NAMES:
+        raise ValueError("classification output package must keep the six named files")
+    return MappingProxyType(artifacts)
+
+
+def render_candidate_reference_companion(
+    result: BatchResult, *, reference: AcceptedReference
+) -> bytes:
+    """Serialize the isolated candidate's projections and their full source facts.
+
+    This is a qualification companion, not an admission or a V33 output.
+    Each row remains singular even where multiple memberships or alternatives
+    contributed to its projection.
+    """
+    rows: list[dict[str, object]] = []
+    for output in result.rows:
+        projection = output.reference_projection
+        if projection is None:
+            if output.result.input_validation_status == "invalid_input":
+                rows.append(
+                    {"input_row_id": output.result.input_row_id, "projection": None}
+                )
+                continue
+            raise ValueError("candidate reference projection is missing")
+        validate_reference_projection(projection, reference)
+        rows.append(
+            {
+                "input_row_id": output.result.input_row_id,
+                "projection": asdict(projection),
+            }
+        )
+    catalog = reference.catalog
+    return canonical_json_bytes(
         {
-            "classification.json": canonical_json_bytes(rows),
-            "evidence.json": canonical_json_bytes(
-                [
-                    asdict(item)
-                    for output in result.rows
-                    for item in output.evidence.records
-                ]
-            ),
-            "candidates.json": canonical_json_bytes(
-                [asdict(item) for output in result.rows for item in output.candidates]
-            ),
-            "components.json": canonical_json_bytes(
-                [asdict(item) for item in result.components]
-            ),
-            "diagnostics.json": canonical_json_bytes(
-                [
-                    {"input_row_id": row, **asdict(diagnostic)}
-                    for row, diagnostic in result.diagnostics
-                ]
-            ),
-            "metrics.json": canonical_json_bytes(
-                {
-                    "status": result.status,
-                    **result.metrics,
-                }
-            ),
+            "artifact": "bioetl_iuphar_candidate_reference_companion",
+            "schema_version": 1,
+            "acceptance": None,
+            "dictionary_version": reference.version,
+            "families": [asdict(item) for item in reference.families],
+            "family_aliases": [asdict(item) for item in reference.family_aliases],
+            "identity_edges": [asdict(item) for item in catalog.identity_edges],
+            "memberships": [asdict(item) for item in catalog.memberships],
+            "family_graph": [asdict(item) for item in catalog.family_graph],
+            "type_assertions": [asdict(item) for item in catalog.type_assertions],
+            "coverage": [asdict(item) for item in catalog.coverage],
+            "ledger": [asdict(item) for item in catalog.ledger],
+            "limits": asdict(catalog.limits),
+            "rows": rows,
         }
     )
+
+
+def render_isolated_candidate_qualification(
+    rows: tuple[RawTargetRow, ...],
+    *,
+    snapshot: IndexedSnapshot,
+    source_snapshot: bytes,
+    provenance: RunProvenance,
+    run_id: str,
+) -> bytes:
+    """Recompute isolated candidate output from input rows and a verified snapshot.
+
+    The caller must load the snapshot from verified candidate dependencies.
+    This artifact is qualification evidence, not an admission or V33 output.
+    """
+    reference = snapshot.accepted_reference
+    if (
+        reference is None
+        or snapshot.reference_catalog != reference.catalog
+        or snapshot.complete
+        or snapshot.admission_complete is not False
+        or snapshot.snapshot_id
+        != "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
+    ):
+        raise ValueError(
+            "isolated candidate qualification requires an incomplete reference snapshot"
+        )
+    source_document = json.loads(source_snapshot)
+    if (
+        not isinstance(source_document, dict)
+        or source_document.get("artifact")
+        != "bioetl_iuphar_extended_candidate_snapshot"
+        or source_document.get("schema_version") != 2
+        or not isinstance(source_document.get("type_ledger"), list)
+    ):
+        raise ValueError("invalid isolated candidate source snapshot")
+    result = classify_batch(
+        rows, snapshot=snapshot, provenance=provenance, run_id=run_id
+    )
+    output = [
+        _classification_row(classified, output_version="candidate-v1")
+        for classified in result.rows
+    ]
+    for row, classified in zip(output, result.rows, strict=True):
+        projection = classified.reference_projection
+        for field in (
+            "iuphar_family_name",
+            "iuphar_family_id",
+            "iuphar_type_name",
+            "iuphar_type_index",
+            "family_scope",
+            "type_scope",
+        ):
+            row[field] = getattr(projection, field) if projection is not None else None
+    companion = json.loads(
+        render_candidate_reference_companion(result, reference=reference)
+    )
+    # Unresolved type facts are not accepted assertions, but must remain visible
+    # alongside the derived dictionary, including their original provenance.
+    companion["source_snapshot"] = source_document
+    dictionary = {key: value for key, value in companion.items() if key != "rows"}
+    return canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_isolated_candidate_qualification",
+            "schema_version": 1,
+            "acceptance": None,
+            "snapshot_id": snapshot.snapshot_id,
+            "reference_sha256": hashlib.sha256(
+                canonical_json_bytes(dictionary)
+            ).hexdigest(),
+            "classification": output,
+            "reference_companion": companion,
+        }
+    )
+
+
+def write_isolated_candidate_qualification(
+    destination: Path,
+    *,
+    root: Path,
+    rows: tuple[RawTargetRow, ...],
+    snapshot: IndexedSnapshot,
+    source_snapshot: bytes,
+    provenance: RunProvenance,
+    run_id: str,
+) -> str:
+    """Publish an immutable isolated qualification and return its SHA-256."""
+    payload = render_isolated_candidate_qualification(
+        rows,
+        snapshot=snapshot,
+        source_snapshot=source_snapshot,
+        provenance=provenance,
+        run_id=run_id,
+    )
+    if not _create_new(destination, payload, root=root):
+        raise FileExistsError("candidate qualification destination already exists")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _source_confidence(raw: Mapping[str, str | None]) -> dict[str, str | None] | None:
@@ -392,9 +678,23 @@ def publish_m_parity(
     return write_m_parity_report(report, _path_inside_root(directory, root))
 
 
-def parity_rows_from_batch(result: BatchResult) -> tuple[dict[str, str], ...]:
+def parity_rows_from_batch(
+    result: BatchResult,
+    *,
+    output_version: str = "3.1.0",
+    extended_reference: ExactScopeReference | None = None,
+) -> tuple[dict[str, str], ...]:
     """Project classified rows onto the string fields the parity report compares."""
-    return tuple(_parity_row(_classification_row(output)) for output in result.rows)
+    return tuple(
+        _parity_row(
+            _classification_row(
+                output,
+                output_version=output_version,
+                extended_reference=extended_reference,
+            )
+        )
+        for output in result.rows
+    )
 
 
 _PARITY_SCALAR_FIELDS = (
@@ -410,6 +710,12 @@ _PARITY_SCALAR_FIELDS = (
     "isoform_suffix",
     "iuphar_annotation_status",
     "iuphar_class",
+    "iuphar_family_name",
+    "iuphar_family_id",
+    "iuphar_type_name",
+    "iuphar_type_index",
+    "family_scope",
+    "type_scope",
     "iuphar_mapping_rule_id",
     "iuphar_mapping_version",
     "iuphar_subclass",
@@ -421,6 +727,8 @@ _PARITY_SCALAR_FIELDS = (
     "matched_target_id",
     "normalization_version",
     "organism",
+    "payload_sha256",
+    "provider_release",
     "rules_version",
     "schema_version",
     "snapshot_id",
@@ -429,6 +737,7 @@ _PARITY_SCALAR_FIELDS = (
     "uniprot",
 )
 _PARITY_SEQUENCE_FIELDS = (
+    "accepted_annotation_ids",
     "candidate_target_ids",
     "conflict_codes",
     "effective_subclasses",
@@ -440,6 +749,7 @@ _PARITY_SEQUENCE_FIELDS = (
     "local_candidates",
     "local_rule_ids",
     "local_subclasses",
+    "match_method",
 )
 _PARITY_IDENTITY_FROM_RAW = (
     "gene_id",
@@ -462,6 +772,8 @@ def _parity_row(entry: Mapping[str, object]) -> dict[str, str]:
         text = _parity_scalar(flat.get(field))
         if text is not None:
             row[field] = text
+        elif field in EXTENDED_RESULT_FIELDS and field in flat and flat[field] is None:
+            row[field] = "null"
     for field in _PARITY_SEQUENCE_FIELDS:
         text = _parity_sequence(flat.get(field))
         if text is not None:

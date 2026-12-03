@@ -3,7 +3,18 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
+from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
+
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
+)
+from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 
 from datetime import datetime
 from pathlib import Path
@@ -40,6 +51,61 @@ class StorageBundleMergedMixin:
     silver: SilverWriter = cast(Any, None)  # Any: host attr default (PD5)
     gold: GoldWriter = cast(Any, None)  # Any: host attr default (PD5)
     _COMPOSITE_GOLD_SCHEMAS: ClassVar[dict[str, CompositeSchemaProvider]] = {}
+
+    def merged_transaction_targets(
+        self, silver_table: str, gold_table: str
+    ) -> MergedTransactionTargets:
+        """Resolve the actual output identities before sealing evidence."""
+        return MergedTransactionTargets(
+            silver_uri=str(self.get_table_path(silver_table, "silver").resolve()),
+            gold_uri=str(self.get_table_path(gold_table, "gold").resolve()),
+            silver_table=silver_table,
+            gold_table=gold_table,
+        )
+
+    @asynccontextmanager
+    async def merged_write_pair_lock(
+        self, silver_table: str, gold_table: str
+    ) -> AsyncIterator[None]:
+        """Fence cooperating local writers for the physical output table pair.
+
+        This advisory lock does not fence writers that do not participate.
+        """
+        silver_path = self.get_table_path(silver_table, "silver")
+        gold_path = self.get_table_path(gold_table, "gold")
+        loop = asyncio.get_running_loop()
+        acquired = loop.create_future()
+        release = threading.Event()
+
+        def signal_acquired() -> None:
+            if not acquired.done():
+                acquired.set_result(None)
+
+        def hold_lock() -> None:
+            try:
+                with merged_write_lock(silver_path, gold_path, stop=release):
+                    if not release.is_set():
+                        loop.call_soon_threadsafe(signal_acquired)
+                    release.wait()
+            except InterruptedError:
+                if not release.is_set():
+                    raise
+
+        with ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="merged-lock"
+        ) as executor:
+            worker = loop.run_in_executor(executor, hold_lock)
+            try:
+                done, _ = await asyncio.wait(
+                    (acquired, worker), return_when=asyncio.FIRST_COMPLETED
+                )
+                if worker in done:
+                    await worker
+                    raise RuntimeError("merged write lock exited before acquisition")
+                yield
+            finally:
+                release.set()
+                await asyncio.shield(worker)
 
     def get_table_path(
         self,
@@ -95,6 +161,7 @@ class StorageBundleMergedMixin:
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         """Write merged records to Silver layer with mandatory core-schema validation.
 
@@ -130,6 +197,11 @@ class StorageBundleMergedMixin:
             run_id=run_id,
             sources_used=sources_used,
             preserve_column_order=preserve_column_order,
+            **(
+                {"transaction_metadata": transaction_metadata}
+                if transaction_metadata
+                else {}
+            ),
         )
 
     async def write_gold_merged(
@@ -145,6 +217,7 @@ class StorageBundleMergedMixin:
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
         schema: DataFrameSchema | None = None,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> GoldWriteReceipt:
         """Write merged records to Gold layer with a required composite schema.
 
@@ -181,4 +254,9 @@ class StorageBundleMergedMixin:
             run_id=run_id,
             sources_used=sources_used,
             preserve_column_order=preserve_column_order,
+            **(
+                {"transaction_metadata": transaction_metadata}
+                if transaction_metadata
+                else {}
+            ),
         )

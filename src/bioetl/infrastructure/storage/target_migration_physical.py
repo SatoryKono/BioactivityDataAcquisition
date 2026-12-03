@@ -38,29 +38,62 @@ def _physical_policy_id(contract: str, *, legacy: bool) -> str:
     """Name the physical shape without nesting the contract choice."""
     if legacy:
         return _LEGACY_PHYSICAL_POLICY
+    if contract == "3.3.0":
+        return "target_v33_runtime_shape"
     if contract == "3.2.0":
         return "target_v32_runtime_shape"
     return "target_v31_runtime_shape"
 
 
-def validate_physical_projection(
-    layer: str,
-    model: type[DataFrameModel],
-    old: Sequence[Mapping[str, object]],
-    new: Sequence[Mapping[str, object]],
-    contract: str = "3.1.0",
-    *,
-    refresh_v31: bool = False,
-) -> dict[str, object]:
-    """Validate a frozen physical projection without changing runtime schemas.
+def _validate_v33_shape(
+    previous: set[str], current: set[str], source_contract: str, added: set[str]
+) -> None:
+    source_fields = set(classification_fields(source_contract))
+    if previous.intersection(added) != source_fields:
+        raise ValueError("source physical columns do not match source contract")
+    if current != previous.union(added - source_fields):
+        raise ValueError("candidate physical columns do not match destination contract")
 
-    Only declared historical technical omissions are permitted. Gold's absent
-    nullable description is represented as unknown in the validation view,
-    never materialized into the preserved rows or used as invented provenance.
-    """
-    previous, current = _physical_columns(old), _physical_columns(new)
-    added = set(classification_fields(contract))
+
+def _validate_v33_projection(
+    previous: set[str], current: set[str], added: set[str], *, refresh_v31: bool
+) -> None:
     if refresh_v31:
+        raise ValueError("V31 refresh cannot use the V33 physical contract")
+    v31 = set(classification_fields("3.1.0"))
+    v32 = set(classification_fields("3.2.0"))
+    present = previous.intersection(added)
+    if present and (not v31.issubset(previous) or previous.intersection(added - v32)):
+        raise ValueError("V33 migration requires a complete V31 or V32 cohort")
+    detail = previous.intersection(v32 - v31)
+    if detail and detail != v32 - v31:
+        raise ValueError("V33 migration requires a complete V31 or V32 cohort")
+    if current != previous.union(added):
+        raise ValueError(
+            "candidate physical columns must equal source columns plus the V33 delta"
+        )
+
+
+def _validate_projection_columns(
+    previous: set[str],
+    current: set[str],
+    contract: str,
+    source_contract: str | None,
+    *,
+    refresh_v31: bool,
+) -> None:
+    added = set(classification_fields(contract))
+    if source_contract is not None:
+        if (
+            refresh_v31
+            or contract != "3.3.0"
+            or source_contract not in {"3.1.0", "3.2.0"}
+        ):
+            raise ValueError("unsupported explicit physical transition")
+        _validate_v33_shape(previous, current, source_contract, added)
+    elif contract == "3.3.0":
+        _validate_v33_projection(previous, current, added, refresh_v31=refresh_v31)
+    elif refresh_v31:
         if not added.issubset(previous) or current != previous:
             raise ValueError("V31 refresh must preserve the complete physical schema")
     elif previous.intersection(added):
@@ -72,6 +105,28 @@ def validate_physical_projection(
             else "candidate physical columns must equal old columns plus nine classification fields"
         )
         raise ValueError(message)
+
+
+def validate_physical_projection(
+    layer: str,
+    model: type[DataFrameModel],
+    old: Sequence[Mapping[str, object]],
+    new: Sequence[Mapping[str, object]],
+    contract: str = "3.1.0",
+    *,
+    refresh_v31: bool = False,
+    source_contract: str | None = None,
+) -> dict[str, object]:
+    """Validate a frozen physical projection without changing runtime schemas.
+
+    Only declared historical technical omissions are permitted. Gold's absent
+    nullable description is represented as unknown in the validation view,
+    never materialized into the preserved rows or used as invented provenance.
+    """
+    previous, current = _physical_columns(old), _physical_columns(new)
+    _validate_projection_columns(
+        previous, current, contract, source_contract, refresh_v31=refresh_v31
+    )
     schema = model.to_schema()
     omissions = sorted(
         _OMITTABLE_RUNTIME_COLUMNS[layer].intersection(schema.columns) - previous
@@ -84,13 +139,15 @@ def validate_physical_projection(
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
+    policy_id = _physical_policy_id(
+        contract, legacy=any((omissions, storage, nullable_absences))
+    )
+    if refresh_v31:
+        policy_id = V31_REFRESH_PHYSICAL_POLICY
+    if source_contract is not None:
+        policy_id = f"target_v3{source_contract[2]}_to_v33_physical_v1"
     return {
-        "policy_id": V31_REFRESH_PHYSICAL_POLICY
-        if refresh_v31
-        else _physical_policy_id(
-            contract,
-            legacy=any((omissions, storage, nullable_absences)),
-        ),
+        "policy_id": policy_id,
         "omitted_runtime_columns": omissions,
         "logical_nullable_absences": nullable_absences,
         "storage_envelope_columns": storage,

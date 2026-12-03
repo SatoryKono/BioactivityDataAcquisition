@@ -38,13 +38,48 @@ class CandidateDependencyHandlers:
         raise NotImplementedError
 
     def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_extended_candidate_profile", (1,))
+        _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2))
+        if document["schema_version"] == 2:
+            self.literal_candidate_profile(path, document)
+            return
         if (
             set(document) != {"artifact", "schema_version", "snapshot", "acceptance"}
             or document["acceptance"] is not None
         ):
             raise ValueError("unsupported extended candidate profile")
         self.reference(path.parent, document["snapshot"], "candidate_snapshot")
+
+    def literal_candidate_profile(
+        self, path: Path, document: Mapping[str, object]
+    ) -> None:
+        """Preserve the fixed, source-bound EX-007 qualification closure."""
+        from bioetl.infrastructure.adapters.iuphar import (
+            validate_isolated_candidate_profile,
+        )
+
+        validate_isolated_candidate_profile(document)
+        snapshot = _mapping(document.get("snapshot"))
+        if (
+            set(snapshot) != {"path", "sha256"}
+            or snapshot.get("path") != "snapshot.json"
+        ):
+            raise ValueError("invalid extended candidate snapshot reference")
+        self.reference(path.parent, snapshot)
+        sources = _mapping(document.get("sources"))
+        names = {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}
+        if set(sources) != names:
+            raise ValueError("invalid extended candidate source set")
+        for name in sorted(names):
+            source = _mapping(sources[name])
+            relative = f"2026.3.1/sources/reviewed/{name}"
+            if (
+                set(source) != {"path", "sha256"}
+                or source.get("path") != f"../{relative}"
+            ):
+                raise ValueError("invalid extended candidate source path")
+            self.reference(
+                path.parent.parent, {"path": relative, "sha256": source["sha256"]}
+            )
 
     def candidate_snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_extended_snapshot_candidate", (1,))

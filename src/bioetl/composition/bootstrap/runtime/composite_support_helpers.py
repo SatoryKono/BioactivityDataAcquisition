@@ -49,6 +49,9 @@ if TYPE_CHECKING:
     from bioetl.composition.factories.services.composite_support_services_factory import (
         CompositeSupportServices,
     )
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        CompositeGoldSchemaResolver,
+    )
     from bioetl.domain.composite import CompositeConfig
     from bioetl.domain.composite.field_groups import FieldGroupRegistry
     from bioetl.domain.ports import LoggerPort, MetricsPort
@@ -134,7 +137,7 @@ def build_support_services_facade(
     runtime: CompositeRuntimeConfig,
     infra_context: CompositeInfrastructureContext,
     build_support_services_impl: Callable[..., CompositeSupportServices],
-    resolve_gold_schema_fn: Callable[..., object],
+    resolve_gold_schema_fn: CompositeGoldSchemaResolver,
     load_field_group_registry_fn: Callable[..., object],
 ) -> CompositeSupportServices:
     """Build composite support service bundle consumed by runner facade."""

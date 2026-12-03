@@ -8,6 +8,7 @@ from iuphar_target_class.reference_annotations import (
     FamilyIdentifierAlias,
     resolve_reference_annotations,
     validate_reference_projection,
+    validate_saved_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
     FamilyEdge,
@@ -28,6 +29,39 @@ def reference(memberships=(), graph=(), types=(), families=()):
 
 def resolve(ref, *ids):
     return resolve_reference_annotations(ids, ref, taxon="human", entity="target")
+
+
+def test_saved_projection_requires_independent_snapshot_scope_and_reference():
+    ref = reference(
+        (Membership("a", "1", "human", "target", None, P),),
+        families=(FamilyDefinition("1", "family", P),),
+    )
+    saved = resolve(ref, "a")
+    context = {
+        "snapshot_id": "snapshot-1",
+        "expected_snapshot_id": "snapshot-1",
+        "candidate_ids": ("a",),
+        "taxon": "human",
+        "entity": "target",
+        "component": None,
+    }
+    validate_saved_reference_projection(saved, ref, **context)
+    for changed in (
+        {"snapshot_id": "other"},
+        {"snapshot_id": "", "expected_snapshot_id": ""},
+        {"candidate_ids": ("other",)},
+        {"taxon": "mouse"},
+        {"entity": "component"},
+        {"component": "x"},
+    ):
+        with pytest.raises(ValueError):
+            validate_saved_reference_projection(saved, ref, **(context | changed))
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(
+            replace(saved, iuphar_family_name="forged"), ref, **context
+        )
+    with pytest.raises(ValueError):
+        validate_saved_reference_projection(saved, reference(), **context)
 
 
 def test_chain_consensus_and_validator():
@@ -150,6 +184,47 @@ def test_type_pair_is_target_specific_even_if_index_is_shared():
     validate_reference_projection(result, ref)
 
 
+def test_family_membership_does_not_replace_target_specific_type():
+    ref = reference(
+        memberships=(
+            Membership("1797", "0320", "human", "target", None, P),
+            Membership("2435", "0104", "human", "target", None, P),
+        ),
+        types=(
+            TypeAssertion(
+                "1797",
+                "Receptor.Catalytic Receptor",
+                "1-02",
+                "human",
+                "target",
+                None,
+                P,
+            ),
+            TypeAssertion(
+                "2435", "Enzyme.Transferase", "3-02", "human", "target", None, P
+            ),
+        ),
+        families=(
+            FamilyDefinition("0320", "EGFR family", P),
+            FamilyDefinition("0104", "Isomerase family", P),
+        ),
+    )
+    egfr = resolve(ref, "1797")
+    assert (egfr.iuphar_family_id, egfr.iuphar_type_name, egfr.iuphar_type_index) == (
+        "0320",
+        "Receptor.Catalytic Receptor",
+        "1-02",
+    )
+    kinase = resolve(ref, "2435")
+    assert (
+        kinase.iuphar_family_id,
+        kinase.iuphar_type_name,
+        kinase.iuphar_type_index,
+    ) == ("0104", "Enzyme.Transferase", "3-02")
+    validate_reference_projection(egfr, ref)
+    validate_reference_projection(kinase, ref)
+
+
 @pytest.mark.parametrize("name", ["", "  "])
 def test_blank_family_name_invalidates_dictionary(name):
     ref = reference(
@@ -220,3 +295,55 @@ def test_shared_graph_ancestors_and_cycle_detection():
         ),
     )
     assert resolve(cyclic, "a").status == "invalid_graph"
+
+
+def test_transitive_memberships_choose_child_but_parent_alone_does_not():
+    families = tuple(FamilyDefinition(i, i, P) for i in ("1", "2", "3"))
+    graph = (FamilyEdge("3", "2", P), FamilyEdge("2", "1", P))
+    memberships = tuple(
+        Membership("a", i, "human", "target", None, P) for i in ("1", "3")
+    )
+    result = resolve(reference(memberships, graph, families=families), "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("3", "3")
+    parent_only = resolve(reference(memberships[:1], graph, families=families), "a")
+    assert (parent_only.iuphar_family_id, parent_only.iuphar_family_name) == ("1", "1")
+
+
+def test_same_family_name_does_not_resolve_distinct_memberships():
+    ref = reference(
+        tuple(Membership("a", i, "human", "target", None, P) for i in ("1", "2")),
+        families=(
+            FamilyDefinition("1", "Kinases", P),
+            FamilyDefinition("2", "Kinases", P),
+        ),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+
+
+def test_shared_ancestor_does_not_resolve_incomparable_families():
+    ref = reference(
+        tuple(Membership("a", i, "human", "target", None, P) for i in ("2", "3")),
+        (FamilyEdge("2", "1", P), FamilyEdge("3", "1", P)),
+        families=tuple(FamilyDefinition(i, i, P) for i in ("1", "2", "3")),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+
+
+def test_ambiguous_candidates_require_exact_family_and_type_consensus():
+    ref = reference(
+        (
+            Membership("a", "1", "human", "target", None, P),
+            Membership("b", "2", "human", "target", None, P),
+        ),
+        (FamilyEdge("2", "1", P),),
+        (
+            TypeAssertion("a", "first", "3-02", "human", "target", None, P),
+            TypeAssertion("b", "second", "3-02", "human", "target", None, P),
+        ),
+        (FamilyDefinition("1", "parent", P), FamilyDefinition("2", "child", P)),
+    )
+    result = resolve(ref, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (None, None)

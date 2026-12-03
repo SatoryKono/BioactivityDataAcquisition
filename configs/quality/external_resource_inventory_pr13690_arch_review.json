@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "a7b0157d7a087b10030b95c75c6c98bf72adec64",
+  "source_ref": "5879f9ca3c376c8754698498650c39a12b356d6d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-010 #13690 architecture: catch BaseException on ambiguous classification write outcomes so programming errors stay visible while cancellation still records recovery; no new acquisition.",
+    "src/bioetl/application/services/target_runtime/classification.py": "EX-010 #13690 architecture: slim TargetClassificationService under the class-span ratchet by delegating repair/finalize helpers; no new acquisition.",
+    "src/bioetl/application/services/target_runtime/classification_repair.py": "EX-010 #13690 architecture: host commit_detached and finalize_run_id extracted from classification.py; resource-free application helpers over existing evidence ports.",
+    "src/bioetl/application/services/target_runtime/classification_support.py": "EX-010 #13690 architecture: shared protocol/helpers for extracted repair finalize path; resource-free.",
+    "src/bioetl/domain/types/merged_transaction.py": "EX-010 #13690 architecture: split path-text and target-uri validators to clear domain CC; still lexical validation only, no filesystem acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py": "EX-010 #13690 architecture: load_intents moved from _evidence_attempts to clear adapter LOC; retains the same pathlib glob and read_bytes ownership for run-owned intent files.",
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py": "EX-010 #13690 architecture: keep begin/seal ownership claims and re-export load_intents as _intents; intent loading relocated to sibling module.",
+    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690: _latest_commit_matches owns synchronous DeltaTable inspection; unreadable history includes the narrowly identified delta-rs 0.25 raw JSON error, while program errors propagate.",
+    "src/bioetl/infrastructure/storage/delta/merged_write_lock.py": "EX-010 #13690 Sonar S1192: shared _CANCELLED_MESSAGE for InterruptedError paths; lock acquisition/release ownership unchanged."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+        "line": 161,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py",
+        "scope": "load_intents",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.directory-enumeration",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
+        "line": 157,
+        "expression": "(root / 'attempts' / _segment(attempt_id) / 'intents').glob(_INTENT_GLOB)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py",
+        "scope": "load_intents",
+        "call": "(root / 'attempts' / segment(attempt_id) / 'intents').glob",
+        "expression": "(root / 'attempts' / segment(attempt_id) / 'intents').glob(_INTENT_GLOB)"
+      }
+    },
+    {
+      "identity": "storage.delta-operations.delta",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/delta/merged_transaction.py",
+        "line": 54,
+        "expression": "DeltaTable(uri)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/delta/merged_transaction.py",
+        "scope": "_latest_commit_matches",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(uri)"
+      }
+    }
+  ],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

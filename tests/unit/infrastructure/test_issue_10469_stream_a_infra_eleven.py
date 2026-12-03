@@ -129,6 +129,7 @@ class TestGoldWriterSeamLeftovers:
             partition_by: object,
             mode: object,
             schema_mode: object,
+            commit_properties: object,
         ) -> None:
             calls.append(
                 {
@@ -137,6 +138,7 @@ class TestGoldWriterSeamLeftovers:
                     "partition_by": partition_by,
                     "mode": mode,
                     "schema_mode": schema_mode,
+                    "commit_properties": commit_properties,
                 }
             )
 
@@ -158,6 +160,11 @@ class TestGoldWriterSeamLeftovers:
         assert calls[0]["mode"] == "overwrite"
         assert calls[0]["schema_mode"] == "overwrite"
         assert calls[0]["partition_by"] == ["pipeline"]
+        assert (
+            calls[0]["table_or_uri"] == (tmp_path / "gold-table").resolve().as_posix()
+        )
+        assert calls[0]["data"] is table
+        assert calls[0]["commit_properties"] is None
 
 
 class TestGoldRuntimeLeftovers:

@@ -33,8 +33,27 @@ class TargetMigrationPaths:
     candidate_gold: Path
     candidate_config: Path
     backup: Path
+    composite_silver: Path | None = None
+    composite_gold: Path | None = None
+    candidate_composite_silver: Path | None = None
+    candidate_composite_gold: Path | None = None
 
     def checked(self) -> dict[str, Path]:
+        composite = (
+            self.composite_silver,
+            self.composite_gold,
+            self.candidate_composite_silver,
+            self.candidate_composite_gold,
+        )
+        if any(path is not None for path in composite):
+            if any(path is None for path in composite):
+                raise ValueError(
+                    "composite migration requires all four composite paths"
+                )
+            raise ValueError(
+                "four-table promotion is disabled: composite Delta version, history, "
+                "binding and maintenance authority validation are not integrated"
+            )
         root = self.workspace.resolve(strict=True)
         paths = {
             name: getattr(self, name).absolute()
@@ -97,6 +116,12 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
     temporary.replace(backup / _JOURNAL_JSON)
 
 
+def _preserve_displaced(live: Path, displaced: Path) -> None:
+    if displaced.exists() or displaced.is_symlink():
+        raise ValueError("rollback candidate preservation path already exists")
+    live.rename(displaced)
+
+
 def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
     """Move original directories back; preserve every displaced candidate."""
     backup = paths["backup"]
@@ -114,7 +139,7 @@ def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> Non
                 raise ValueError("cannot identify original tables during recovery")
         else:
             if live.exists():
-                live.rename(backup / ("failed-" + name))
+                _preserve_displaced(live, backup / ("failed-" + name))
             original.rename(live)
         restored.append(name)
         _save(backup, state)

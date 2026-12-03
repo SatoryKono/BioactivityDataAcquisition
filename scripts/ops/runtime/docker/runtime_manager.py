@@ -2913,6 +2913,28 @@ def _compose_origin_matches(labels: Mapping[str, Any], spec: StackSpec) -> bool:
     ] == [normalize(path) for path in expected_files]
 
 
+def _existing_compose_service(
+    labels: object, spec: StackSpec, container_id: str
+) -> str | None:
+    """Check Compose labels before selecting a service for any operation."""
+    if (
+        not isinstance(labels, dict)
+        or labels.get(f"{_COMPOSE_LABEL}project") != spec.project
+    ):
+        raise _ExistingOnlyBlocked(f"Compose project mismatch for {container_id}")
+    service = labels.get(f"{_COMPOSE_LABEL}service")
+    one_off = str(labels.get(f"{_COMPOSE_LABEL}oneoff") or "").lower()
+    if (
+        not isinstance(service, str)
+        or service not in spec.required_services
+        or one_off == "true"
+    ):
+        return None
+    if one_off != "false" or not _compose_origin_matches(labels, spec):
+        raise _ExistingOnlyBlocked(f"Compose origin mismatch for {service}")
+    return service
+
+
 def _inspect_existing_container(
     docker: _ExistingDocker, spec: StackSpec, container_id: str
 ) -> ServiceSnapshot | None:
@@ -2927,18 +2949,9 @@ def _inspect_existing_container(
         raise _ExistingOnlyBlocked(f"Invalid inspection for {container_id}") from exc
     if not isinstance(item, dict) or item.get("id") != container_id:
         raise _ExistingOnlyBlocked(f"Container ID mismatch for {container_id}")
-    labels = item.get("labels")
-    if (
-        not isinstance(labels, dict)
-        or labels.get(f"{_COMPOSE_LABEL}project") != spec.project
-    ):
-        raise _ExistingOnlyBlocked(f"Compose project mismatch for {container_id}")
-    service = labels.get(f"{_COMPOSE_LABEL}service")
-    one_off = str(labels.get(f"{_COMPOSE_LABEL}oneoff") or "").lower()
-    if service not in spec.required_services or one_off == "true":
+    service = _existing_compose_service(item.get("labels"), spec, container_id)
+    if service is None:
         return None
-    if one_off != "false" or not _compose_origin_matches(labels, spec):
-        raise _ExistingOnlyBlocked(f"Compose origin mismatch for {service}")
     state = item.get("state")
     restart_count = item.get("restart_count")
     image = item.get("image")
@@ -3006,6 +3019,19 @@ def _existing_container_actions(
     return actions
 
 
+def _poll_existing_containers(
+    docker: _ExistingDocker, spec: StackSpec, initial: Mapping[str, ServiceSnapshot]
+) -> list[ServiceSnapshot]:
+    """Read readiness only from the originally verified container identities."""
+    snapshots = []
+    for service, previous in initial.items():
+        snapshot = _inspect_existing_container(docker, spec, previous.container_id)
+        if snapshot is None or snapshot.service != service:
+            raise _ExistingOnlyBlocked(f"Container identity changed for {service}")
+        snapshots.append(snapshot)
+    return snapshots
+
+
 def _wait_for_existing_containers(
     docker: _ExistingDocker,
     spec: StackSpec,
@@ -3019,12 +3045,7 @@ def _wait_for_existing_containers(
     }
     stable_since: float | None = None
     while True:
-        snapshots = []
-        for service, previous in initial.items():
-            snapshot = _inspect_existing_container(docker, spec, previous.container_id)
-            if snapshot is None or snapshot.service != service:
-                raise _ExistingOnlyBlocked(f"Container identity changed for {service}")
-            snapshots.append(snapshot)
+        snapshots = _poll_existing_containers(docker, spec, initial)
         findings = readiness_findings(spec, snapshots, baseline)
         now = docker.clock()
         if findings:

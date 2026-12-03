@@ -291,6 +291,332 @@ def test_unvalidated_extended_reference_never_published(
         )
 
 
+def _exact_scope_reference(snapshot_id: str, *, family_id: str = "471"):
+    from iuphar_target_class.reference_annotations import (
+        ExactScopeReference,
+        FamilyName,
+    )
+    from iuphar_target_class.reference_catalog import (
+        Limits,
+        Membership,
+        Provenance,
+        ReferenceCatalog,
+        TypeAssertion,
+    )
+
+    provenance = Provenance("fixture", "row", "a" * 64, "decision")
+    return ExactScopeReference(
+        snapshot_id,
+        "test-dictionary-v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", family_id, "9606", "protein", None, provenance),),
+            (),
+            (
+                TypeAssertion(
+                    "1", "Enzyme", "1-01", "9606", "protein", None, provenance
+                ),
+            ),
+            (),
+            (),
+            Limits(20, 20),
+        ),
+        (FamilyName(family_id, "Kinases", provenance),),
+    )
+
+
+def _exact_scope_document(snapshot_id: str) -> dict[str, object]:
+    provenance = {
+        "origin_group": "fixture",
+        "source_row": "row",
+        "source_hash": "a" * 64,
+        "decision_ref": "decision",
+    }
+    return {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot_id,
+        "dictionary_version": "test-dictionary-v1",
+        "memberships": [
+            {
+                "target_id": "1",
+                "family_id": "471",
+                "taxon": "9606",
+                "entity": "protein",
+                "component": None,
+                "provenance": provenance,
+            }
+        ],
+        "type_assertions": [
+            {
+                "target_id": "1",
+                "type_name": "Enzyme",
+                "type_index": "1-01",
+                "taxon": "9606",
+                "entity": "protein",
+                "component": None,
+                "provenance": provenance,
+            }
+        ],
+        "family_names": [
+            {"family_id": "471", "name": "Kinases", "provenance": provenance}
+        ],
+        "limits": {"max_records": 20, "max_candidates": 20},
+    }
+
+
+def test_adapter_projects_validated_exact_scope_reference(tmp_path):
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+
+    profile = replace(
+        _profile(tmp_path),
+        extended_reference=_exact_scope_reference("synthetic-snapshot"),
+    )
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+    )
+    assert result.projection["iuphar_family_id"] == "471"
+    assert result.projection["iuphar_family_name"] == "Kinases"
+    assert result.projection["iuphar_type_name"] == "Enzyme"
+    assert result.projection["iuphar_type_index"] == "1-01"
+    assert all(field in result.projection for field in TARGET_CLASSIFICATION_V33_FIELDS)
+    payload = json.loads(
+        next(a.payload for a in result.artifacts if a.name == "classification.json")
+    )[0]
+    assert payload["iuphar_family_id"] == "471"
+    assert payload["family_scope"] == "9606:protein"
+    assert payload["accepted_annotation_ids"]
+
+
+def test_exact_scope_reference_requires_v33_contract(tmp_path):
+    profile = replace(
+        _profile(tmp_path),
+        extended_reference=_exact_scope_reference("synthetic-snapshot"),
+    )
+    with pytest.raises(ValueError, match="requires the V33"):
+        IupharTargetClassificationAdapter(profile, table_contract="3.2.0")
+
+
+def test_load_profile_binds_verified_exact_scope_reference(tmp_path):
+    profile = _profile(tmp_path)
+    root = _profile_path(profile).parent
+    reference = _write(
+        root, "exact-scope.json", _exact_scope_document("synthetic-snapshot")
+    )
+    document = json.loads(_profile_path(profile).read_bytes())
+    document["extended_reference"] = reference
+    pin = _write(root, "profile-with-reference.json", document)
+    loaded = load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
+    assert loaded.extended_reference is not None
+    assert loaded.extended_reference.dictionary_version == "test-dictionary-v1"
+    result = _classify(
+        IupharTargetClassificationAdapter(loaded, table_contract="3.3.0")
+    )
+    assert result.projection["iuphar_family_id"] == "471"
+
+
+def test_load_profile_rejects_exact_scope_overlay_for_production_enrich(tmp_path):
+    profile = _profile(tmp_path, accepted=True)
+    root = _profile_path(profile).parent
+    reference = _write(
+        root,
+        "exact-scope.json",
+        _exact_scope_document(profile.snapshot.snapshot.snapshot_id),
+    )
+    document = json.loads(_profile_path(profile).read_bytes())
+    document["extended_reference"] = reference
+    pin = _write(root, "profile-with-reference.json", document)
+    with pytest.raises(ValueError, match="no production acceptance contract"):
+        load_profile(root / pin["path"], pin["sha256"], require_acceptance=True)
+    loaded = load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
+    assert loaded.extended_reference is not None
+
+
+def test_load_profile_rejects_mismatched_exact_scope_snapshot(tmp_path):
+    profile = _profile(tmp_path)
+    root = _profile_path(profile).parent
+    reference = _write(
+        root, "exact-scope.json", _exact_scope_document("other-snapshot")
+    )
+    document = json.loads(_profile_path(profile).read_bytes())
+    document["extended_reference"] = reference
+    pin = _write(root, "profile-with-bad-reference.json", document)
+    with pytest.raises(ValueError, match="different IUPHAR snapshot"):
+        load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
+
+
+def test_partial_consensus_projects_null_family_without_invented_annotation(tmp_path):
+    from iuphar_target_class.reference_annotations import FamilyName
+    from iuphar_target_class.reference_catalog import Membership, Provenance
+
+    provenance = Provenance("fixture", "row", "a" * 64, "decision")
+    reference = _exact_scope_reference("synthetic-snapshot")
+    reference = replace(
+        reference,
+        catalog=replace(
+            reference.catalog,
+            memberships=(
+                Membership("1", "471", "9606", "protein", None, provenance),
+                Membership("1", "0853", "9606", "protein", None, provenance),
+            ),
+        ),
+        family_names=(
+            FamilyName("471", "Kinases", provenance),
+            FamilyName("0853", "Other", provenance),
+        ),
+    )
+    profile = replace(_profile(tmp_path), extended_reference=reference)
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+    )
+    assert result.projection["iuphar_family_id"] is None
+    assert result.projection["iuphar_family_name"] is None
+    assert result.projection["iuphar_type_name"] == "Enzyme"
+    assert result.projection["iuphar_type_index"] == "1-01"
+
+
+def test_validated_reference_reaches_v33_hash_and_entity(tmp_path):
+    from types import SimpleNamespace
+
+    from bioetl.application.pipelines.chembl.target_classified_transformer import (
+        TargetClassifiedTransformer,
+        TargetClassifiedV33Transformer,
+    )
+    from bioetl.domain.config.target_classification import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        target_classification_fields_for_version,
+    )
+    from bioetl.domain.entities.chembl_target_classification import TargetV33
+    from bioetl.infrastructure.config.pipeline_config_api import (
+        load_pipeline_config_from_root,
+    )
+    from bioetl.infrastructure.config.target_classification_profile import (
+        resolve_target_classification_profile,
+    )
+    from bioetl.infrastructure.schemas.target_classification_config import (
+        TargetClassificationYamlConfig,
+    )
+
+    profile = replace(
+        _profile(tmp_path),
+        extended_reference=_exact_scope_reference("synthetic-snapshot"),
+    )
+    classification = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+    )
+    business = {**_business(), **classification.projection}
+    assert set(TARGET_CLASSIFICATION_V33_FIELDS) <= set(business)
+    assert all(
+        business[field] is not None for field in TARGET_CLASSIFICATION_V33_FIELDS
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    yaml_config = load_pipeline_config_from_root(
+        "chembl_target", configs_root=root / "configs"
+    ).model_copy(
+        update={
+            "target_classification": TargetClassificationYamlConfig.model_validate(
+                {
+                    "mode": "enrich",
+                    "table_contract": "3.3.0",
+                    "snapshot_manifest": "snapshot.json",
+                    "snapshot_manifest_sha256": "a" * 64,
+                }
+            )
+        }
+    )
+    schema_profile = resolve_target_classification_profile(yaml_config)
+    assert set(target_classification_fields_for_version("3.3.0")) <= set(
+        schema_profile.content_hash_include_fields
+    )
+    assert (
+        TargetClassifiedTransformer.for_physical_contract("3.3.0")
+        is TargetClassifiedV33Transformer
+    )
+    assert TargetClassifiedV33Transformer.entity_class is TargetV33
+    transformer = object.__new__(TargetClassifiedV33Transformer)
+    transformer.provider = "chembl"
+    transformer.entity_type = "target"
+    transformer._contract_policy = SimpleNamespace(
+        active_version="3.3.0",
+        hash_include=schema_profile.content_hash_include_fields,
+        hash_exclude=schema_profile.content_hash_exclude_fields,
+    )
+    normalizer = transformer._build_record_normalizer()
+    digest = normalizer.compute_content_hash(business)
+    assert digest == normalizer.compute_content_hash(business)
+    assert digest != normalizer.compute_content_hash(
+        {**business, "iuphar_family_id": None}
+    )
+
+
+def test_not_applicable_keeps_null_v33_fields_with_profile_hash(tmp_path):
+    profile = replace(
+        _profile(tmp_path),
+        extended_reference=_exact_scope_reference("synthetic-snapshot"),
+    )
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0"),
+        target_type="PROTEIN COMPLEX",
+    )
+    assert result.projection["iuphar_family_id"] is None
+    assert result.projection["iuphar_family_name"] is None
+    assert result.projection["iuphar_type_name"] is None
+    assert result.projection["iuphar_type_index"] is None
+    assert result.projection["target_class_profile_sha256"] == profile.profile_sha256
+    assert result.diagnostic_codes == ("unsupported_target_type",)
+
+
+def test_malformed_exact_scope_reference_document_is_rejected(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.exact_scope_reference import (
+        parse_exact_scope_reference,
+    )
+
+    document = _exact_scope_document("synthetic-snapshot")
+    document.pop("family_names")
+    with pytest.raises(ValueError, match="family_names"):
+        parse_exact_scope_reference(document)
+    document = _exact_scope_document("synthetic-snapshot")
+    document["artifact"] = "bioetl_iuphar_profile"
+    with pytest.raises(ValueError, match="unsupported IUPHAR artifact"):
+        parse_exact_scope_reference(document)
+
+
+def test_adapter_output_satisfies_v33_gold_nullable_contract(tmp_path):
+    import pandas as pd
+
+    from bioetl.domain.contracts.gold.chembl_target_classification import (
+        ChEMBLTargetGoldSchemaV33,
+    )
+
+    profile = replace(
+        _profile(tmp_path),
+        extended_reference=_exact_scope_reference("synthetic-snapshot"),
+    )
+    result = _classify(
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+    )
+    schema = ChEMBLTargetGoldSchemaV33.to_schema()
+    row = dict.fromkeys(schema.columns)
+    row.update(
+        {
+            "entity_id": "chembl:CHEMBL1",
+            "target_id": "CHEMBL1",
+            "content_hash": "a" * 64,
+            "species_group_flag": False,
+            "_dq_warn": False,
+            "_dq_error": False,
+            "_index": 0,
+            **result.projection,
+        }
+    )
+    validated = schema.validate(pd.DataFrame([row]), lazy=True)
+    assert validated.loc[0, "iuphar_family_id"] == "471"
+    assert validated.loc[0, "iuphar_type_index"] == "1-01"
+
+
 def test_direct_class_uses_payload_and_preserves_input(tmp_path):
     profile = _profile(tmp_path)
     adapter = IupharTargetClassificationAdapter(profile)
@@ -360,6 +686,43 @@ def test_receipt_from_another_execution_version_cannot_admit_enrich(field):
     receipt[field] = "unreviewed-version"
     with pytest.raises(ValueError, match="acceptance versions"):
         validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+
+
+def test_extended_receipt_requires_policy_specific_checks_and_capabilities(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+        EXTENDED_PROFILE_VERSIONS,
+        acceptance_contract,
+    )
+
+    receipt = synthetic_reference_receipt("a" * 64, root=tmp_path / "receipt")
+    for key, value in zip(
+        (
+            "normalization_version",
+            "rules_version",
+            "classification_schema_version",
+            "matching_policy_version",
+        ),
+        EXTENDED_PROFILE_VERSIONS,
+        strict=True,
+    ):
+        receipt[key] = value
+    contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
+    receipt["capabilities"] = sorted(contract.capabilities)
+    receipt["reference_bundle_sha256"] = "b" * 64
+    pins = {"reference_bundle": "b" * 64}
+    with pytest.raises(ValueError, match="missing executed"):
+        validate_acceptance_receipt(
+            receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+        )
+    receipt["checks"] = dict.fromkeys(contract.required_checks, "PASS")
+    validate_acceptance_receipt(
+        receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+    )
+    receipt["capabilities"] = []
+    with pytest.raises(ValueError, match="capabilities"):
+        validate_acceptance_receipt(
+            receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+        )
 
 
 def test_receipt_cannot_admit_a_different_profile_version(tmp_path):
@@ -1153,6 +1516,29 @@ def test_ambiguous_channel_anchor_blocks_every_ec_fallback(tmp_path, policy):
     assert result.projection["effective_class"] is None
 
 
+def test_extended_runtime_projection_is_policy_selected(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
+    from iuphar_target_class.bioetl_input import KERNEL_EXTENDED_V1
+
+    profile = replace(
+        _profile(tmp_path), matching_policy_version=EXTENDED_POLICY_VERSION
+    )
+    business = _business(hgnc_name="TP53", ensembl_gene_id="ENSG00000141510.1")
+    inputs, rejected = _adapt_inputs(
+        (TargetClassificationInput("target:1", business),),
+        profile,
+        include_detail=False,
+    )
+    assert not rejected
+    assert inputs[0].fields == project_target_fields(
+        business, "9606", input_contract_version=KERNEL_EXTENDED_V1
+    )
+    assert inputs[0].fields["input_contract_version"] == KERNEL_EXTENDED_V1
+    # Selection does not grant production admission to the unqualified policy.
+    with pytest.raises(ValueError, match="computational profile tuple"):
+        IupharTargetClassificationAdapter(profile)
+
+
 def test_hgnc_anchor_runtime_and_canonical_fields_match(tmp_path):
     from bioetl.infrastructure.adapters.iuphar.adapter import _adapt_inputs
     from iuphar_target_class.bioetl_input import project_target_fields
@@ -1371,3 +1757,45 @@ def test_keyword_fallback_does_not_classify_a_functional_partner(
     assert result.projection["iuphar_target_id"] is None
     assert result.projection["effective_class"] is None
     assert result.projection["effective_source"] != "keyword_rule"
+
+
+def test_v33_adapter_passes_same_reference_to_kernel_and_projection(
+    tmp_path, monkeypatch
+):
+    from bioetl.infrastructure.adapters.iuphar import adapter as adapter_module
+    from tests.unit.iuphar_target_class.test_exact_scope_reference_resolution import (
+        reference,
+    )
+
+    profile = _profile(tmp_path)
+    ref = replace(reference(), snapshot_id=profile.snapshot.snapshot.snapshot_id)
+    profile = replace(
+        profile, classification_schema_version="3.3.0", extended_reference=ref
+    )
+    with pytest.raises(
+        ValueError, match="unsupported IUPHAR computational profile tuple"
+    ):
+        IupharTargetClassificationAdapter(profile, table_contract="3.3.0")
+
+    # Exercise the wiring only; this does not grant the synthetic tuple admission.
+    monkeypatch.setattr(
+        adapter_module, "validate_adapter_compatibility", lambda *a, **k: None
+    )
+    real_batch = adapter_module.classify_batch
+    real_project = adapter_module._row_result
+    observed = []
+
+    def classify(*args, **kwargs):
+        observed.append(("kernel", kwargs["extended_reference"]))
+        assert kwargs["require_extended_reference"] is True
+        return real_batch(*args, **kwargs)
+
+    def project(*args, **kwargs):
+        observed.append(("projection", kwargs["extended_reference"]))
+        return real_project(*args, **kwargs)
+
+    monkeypatch.setattr(adapter_module, "classify_batch", classify)
+    monkeypatch.setattr(adapter_module, "_row_result", project)
+    _classify(IupharTargetClassificationAdapter(profile, table_contract="3.3.0"))
+    assert observed == [("kernel", ref), ("projection", ref)]
+    assert all(value is ref for _, value in observed)

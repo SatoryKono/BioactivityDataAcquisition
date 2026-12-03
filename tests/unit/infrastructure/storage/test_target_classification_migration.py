@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import csv
+import json
 from pathlib import Path
 from dataclasses import replace
+import shutil
 import subprocess
 import sys
 
@@ -11,12 +14,70 @@ import pytest
 import yaml
 
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
+from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
+    load_isolated_extended_qualification,
+)
 from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage.target_candidate_qualification import (
+    CandidateQualificationInput,
+)
 from bioetl.infrastructure.storage.target_migration_validation import (
     compare_target_rows,
 )
+from iuphar_target_class.models import RunProvenance
+from iuphar_target_class.pipeline_io import (
+    read_bioetl_target_kernel_csv_v2,
+    write_isolated_candidate_qualification,
+)
+from iuphar_target_class.reference_catalog import Limits
+from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
+from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle, write_fixture_json
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def offline_candidate(paths):
+    output, _ = synthetic_snapshot_bundle(paths.workspace / "offline")
+
+    def reference(path):
+        return {"path": path.name, "sha256": migration.sha256_file(path)}
+
+    files = []
+    for name in (
+        "reviewed.json",
+        "policy.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ):
+        file = output / name
+        file.write_bytes(name.encode())
+        files.append(file)
+    snapshot = output / "extended.json"
+    write_fixture_json(
+        snapshot,
+        {
+            "artifact": "bioetl_iuphar_extended_snapshot_candidate",
+            "schema_version": 1,
+            "format": "gtopdb_extended_candidate_v1",
+            "base_snapshot": reference(output / "snapshot.json"),
+            "reviewed_inputs": reference(files[0]),
+            "admission_policy": reference(files[1]),
+            "supplemental_csvs": {file.name: reference(file) for file in files[2:]},
+            "normalization_sha256": "0" * 64,
+        },
+    )
+    profile = output / "extended-profile.json"
+    write_fixture_json(
+        profile,
+        {
+            "artifact": "bioetl_iuphar_extended_candidate_profile",
+            "schema_version": 1,
+            "snapshot": reference(snapshot),
+            "acceptance": None,
+        },
+    )
+    return profile, migration.sha256_file(profile), files[1]
 
 
 @pytest.fixture
@@ -63,7 +124,7 @@ def test_live_v32_promotion_is_refused_before_the_tables_move(paths):
     document["pipeline"]["target_classification"]["table_contract"] = "3.2.0"
     paths.candidate_config.write_text(yaml.safe_dump(document))
     migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
-    with pytest.raises(ValueError, match="live 3.2.0 target promotion is refused"):
+    with pytest.raises(ValueError, match="live target promotion is refused"):
         migration.promote_target_migration(paths)
     assert (paths.silver / "part.parquet").read_bytes() == b"silver"
 
@@ -79,6 +140,235 @@ def test_promote_and_rollback_restore_physical_logs_data_and_config(paths):
     assert (paths.gold / "_delta_log/000.json").read_text() == "gold"
     assert yaml.safe_load(paths.config.read_bytes())["fixture"] == "config"
     assert (paths.backup / "failed-silver/part.parquet").exists()
+
+
+def test_offline_candidate_closure_is_backed_up_and_restored(paths, offline_candidate):
+    profile, digest, policy = offline_candidate
+    state = migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), offline_candidate=(profile, digest)
+    )
+    relative = policy.relative_to(paths.workspace).as_posix()
+    original = policy.read_bytes()
+    assert state["dependencies"][relative] == migration.sha256_file(policy)
+    assert (paths.backup / "dependencies" / relative).read_bytes() == original
+    assert json.loads(profile.read_bytes())["acceptance"] is None
+    migration.promote_target_migration(paths)
+    policy.unlink()
+    migration.rollback_target_migration(paths)
+    assert policy.read_bytes() == original
+
+
+def test_literal_candidate_sources_are_pinned_and_preserved(paths):
+    source_root = Path(__file__).resolve().parents[4] / "configs/reference/iuphar"
+    relative_files = (
+        "extended-v1/candidate-profile.json",
+        "extended-v1/snapshot.json",
+        "2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+        "2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+    )
+    root = paths.workspace / "iuphar"
+    for name in relative_files:
+        destination = root / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source_root / name, destination)
+    profile = root / relative_files[0]
+    state = migration.prepare_target_migration(
+        paths,
+        legacy_include_fields=("target_id",),
+        offline_candidate=(profile, migration.sha256_file(profile)),
+    )
+    for name in relative_files:
+        file = root / name
+        relative = file.relative_to(paths.workspace).as_posix()
+        assert state["dependencies"][relative] == migration.sha256_file(file)
+        assert (
+            paths.backup / "dependencies" / relative
+        ).read_bytes() == file.read_bytes()
+    (root / relative_files[-1]).write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        migration.promote_target_migration(paths)
+
+
+def test_migration_replays_saved_candidate_qualification(paths):
+    root = paths.workspace / "iuphar"
+    source = root / "2026.3.1/sources/reviewed"
+    source.mkdir(parents=True)
+    for name, headers in HEADERS.items():
+        with (source / name).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=headers)
+            writer.writeheader()
+            writer.writerow(
+                {
+                    "family_id": "01",
+                    "family_name": "Family",
+                    "target_id": "3",
+                    "type": "literal type",
+                    "Type_name": "distinct name",
+                    "type_index": "3-02",
+                }
+            )
+    snapshot, profile = build(source)
+    candidate_dir = root / "extended-v1"
+    candidate_dir.mkdir()
+    (candidate_dir / "snapshot.json").write_bytes(encoded(snapshot))
+    profile_path = candidate_dir / "candidate-profile.json"
+    profile_path.write_bytes(encoded(profile))
+    limits = Limits(100, 10)
+    pin = migration.sha256_file(profile_path)
+    qualification = load_isolated_extended_qualification(
+        profile_path, pin, usage="isolated_qualification", limits=limits
+    )
+    provenance = RunProvenance(
+        qualification.snapshot.snapshot_id,
+        "normalization",
+        "rules",
+        "3.1.0",
+        "2026-01-01",
+        "2026-01-01",
+    )
+    cohort = root / "cohort.csv"
+    cohort.write_text(
+        "input_row_id,target_kind,target_chembl_id,target_id,uniprot,organism,name,"
+        "ensembl_gene_id,entrez_gene_id,hgnc_name,gene_name\n"
+        "r1,protein,,3,,,Target,,,,\n"
+    )
+    rows = read_bioetl_target_kernel_csv_v2(
+        cohort.read_bytes(), source_path="iuphar/cohort.csv", target_kind="protein"
+    )
+    output = root / "qualification.json"
+    output_hash = write_isolated_candidate_qualification(
+        output,
+        root=paths.workspace,
+        rows=rows,
+        snapshot=qualification.snapshot,
+        source_snapshot=qualification.candidate.snapshot_bytes,
+        provenance=provenance,
+        run_id="run",
+    )
+    assert (
+        json.loads(output.read_bytes())["classification"][0]["iuphar_family_id"] == "01"
+    )
+    ledger = json.loads(output.read_bytes())["reference_companion"]["source_snapshot"][
+        "type_ledger"
+    ]
+    assert len(ledger) == 2
+    assert all(item["type"] == "literal type" for item in ledger)
+    assert all(item["Type_name"] == "distinct name" for item in ledger)
+    assert all(item["status"] == "unresolved" for item in ledger)
+    assert all(item["provenance"]["source_sha256"] for item in ledger)
+    assert output_hash == migration.sha256_file(output)
+    with pytest.raises(FileExistsError):
+        write_isolated_candidate_qualification(
+            output,
+            root=paths.workspace,
+            rows=rows,
+            snapshot=qualification.snapshot,
+            source_snapshot=qualification.candidate.snapshot_bytes,
+            provenance=provenance,
+            run_id="run",
+        )
+    request = CandidateQualificationInput(
+        profile_path,
+        pin,
+        cohort,
+        migration.sha256_file(cohort),
+        output,
+        migration.sha256_file(output),
+        limits,
+        provenance,
+        "run",
+        "protein",
+    )
+    original = output.read_bytes()
+    altered_projection = json.loads(original)
+    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = "9606"
+    output.write_bytes(encoded(altered_projection))
+    with pytest.raises(ValueError, match="projection scope mismatch"):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            candidate_qualification=replace(
+                request, output_sha256=migration.sha256_file(output)
+            ),
+        )
+    assert not paths.backup.exists()
+    output.write_bytes(original)
+    altered = json.loads(original)
+    altered["classification"][0]["iuphar_family_id"] = "fabricated"
+    output.write_bytes(encoded(altered))
+    with pytest.raises(ValueError, match="independent replay"):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            candidate_qualification=replace(
+                request, output_sha256=migration.sha256_file(output)
+            ),
+        )
+    assert not paths.backup.exists()
+    output.write_bytes(original)
+    state = migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), candidate_qualification=request
+    )
+    assert state["candidate_qualification"]["output_sha256"] == request.output_sha256
+    output.write_bytes(encoded(altered))
+    with pytest.raises(ValueError, match="digest mismatch"):
+        migration.promote_target_migration(paths)
+    assert (paths.silver / "part.parquet").read_bytes() == b"silver"
+    output.write_bytes(original)
+    state = migration.promote_target_migration(paths)
+    assert state["phase"] == "promoted"
+
+
+@pytest.mark.parametrize("mode", ["shadow", "enrich"])
+def test_offline_candidate_cannot_be_activated(paths, offline_candidate, mode):
+    profile, digest, _ = offline_candidate
+    paths.candidate_config.write_text(
+        yaml.safe_dump(
+            {
+                "pipeline": {
+                    "target_classification": {
+                        "mode": mode,
+                        "snapshot_manifest": str(profile),
+                        "snapshot_manifest_sha256": digest,
+                    }
+                }
+            }
+        )
+    )
+    with pytest.raises(ValueError):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            offline_candidate=(profile, digest),
+        )
+    assert not paths.backup.exists()
+
+
+@pytest.mark.parametrize("tamper", ["pin", "source", "backup"])
+def test_offline_candidate_tampering_blocks_migration(paths, offline_candidate, tamper):
+    profile, digest, policy = offline_candidate
+    if tamper == "pin":
+        digest = "0" * 64
+    if tamper == "source":
+        policy.write_bytes(b"tampered")
+    if tamper != "backup":
+        with pytest.raises(ValueError, match="digest mismatch"):
+            migration.prepare_target_migration(
+                paths,
+                legacy_include_fields=("target_id",),
+                offline_candidate=(profile, digest),
+            )
+        assert not paths.backup.exists()
+        return
+    migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), offline_candidate=(profile, digest)
+    )
+    (paths.backup / "dependencies" / policy.relative_to(paths.workspace)).write_bytes(
+        b"tampered"
+    )
+    with pytest.raises(ValueError, match="digest mismatch"):
+        migration.promote_target_migration(paths)
+    assert (paths.silver / "part.parquet").read_bytes() == b"silver"
 
 
 def test_candidate_change_after_validation_refuses_mutation(paths):
@@ -262,6 +552,52 @@ def test_interrupted_rollback_can_resume_after_other_pairs_were_restored(
     assert (
         paths.backup / "failed-silver/part.parquet"
     ).read_bytes() == b"candidate_silver"
+
+
+def test_rollback_preserves_existing_displaced_config(paths):
+    migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
+    migration.promote_target_migration(paths)
+    displaced = paths.backup / "failed-config"
+    displaced.write_bytes(b"previous recovery evidence")
+    candidate = paths.config.read_bytes()
+
+    with pytest.raises(ValueError, match="preservation path already exists"):
+        migration.rollback_target_migration(paths)
+
+    assert displaced.read_bytes() == b"previous recovery evidence"
+    assert paths.config.read_bytes() == candidate
+    assert (paths.backup / "original-config").exists()
+
+
+@pytest.mark.parametrize("name", ["silver", "gold", "config"])
+@pytest.mark.parametrize("candidate_move", [False, True])
+def test_promotion_rename_failure_restores_original_bundle(
+    paths, monkeypatch, name, candidate_move
+):
+    original = {
+        key: migration._tree_hashes(getattr(paths, key))
+        for key in ("silver", "gold", "config")
+    }
+    migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
+    rename = Path.rename
+    failed_source = getattr(paths, ("candidate_" if candidate_move else "") + name)
+
+    def interrupted(source, destination):
+        if source == failed_source:
+            raise PermissionError("simulated promotion failure")
+        return rename(source, destination)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", interrupted)
+        with pytest.raises(PermissionError, match="simulated promotion failure"):
+            migration.promote_target_migration(paths)
+
+    for key, hashes in original.items():
+        assert migration._tree_hashes(getattr(paths, key)) == hashes
+    assert (
+        json.loads((paths.backup / "journal.json").read_bytes())["phase"]
+        == "rolled_back"
+    )
 
 
 def test_full_cohort_required_and_new_class_does_not_change_legacy_hash():

@@ -4,11 +4,18 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
+from pathlib import Path
 
 import pytest
 
-from bioetl.infrastructure.adapters.iuphar import load_profile
+from bioetl.infrastructure.adapters.iuphar import _extended_candidate
+from bioetl.infrastructure.adapters.iuphar import (
+    load_isolated_candidate_bundle,
+    load_profile,
+    write_isolated_candidate_bundle,
+)
 from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
     load_isolated_extended_candidate,
 )
@@ -21,6 +28,52 @@ from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encod
 
 def _digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def test_checked_in_memberships_trace_to_every_pinned_csv_record():
+    """Literal source trace is evidence, not curator acceptance of the candidate."""
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    profile = json.loads((root / "candidate-profile.json").read_bytes())
+    snapshot_bytes = (root / profile["snapshot"]["path"]).read_bytes()
+    assert _digest(snapshot_bytes) == profile["snapshot"]["sha256"]
+    snapshot = json.loads(snapshot_bytes)
+    source_rows = {}
+    expected = set()
+    for source in profile["sources"].values():
+        raw = (root / source["path"]).read_bytes()
+        assert _digest(raw) == source["sha256"]
+        rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
+        source_rows[source["path"]] = (source["sha256"], rows)
+        for number, row in enumerate(rows, 2):
+            targets = [value.strip() for value in row["target_id"].split("|")]
+            families = [value.strip() for value in row["family_id"].split("|")]
+            if len(targets) == 1 or len(families) == 1:
+                expected.update(
+                    (source["path"], number, target, family)
+                    for target in targets
+                    for family in families
+                    if target and family
+                )
+    actual = set()
+    for relation in snapshot["relations"]:
+        if relation["kind"] != "membership":
+            continue
+        provenance = relation["provenance"]
+        digest, rows = source_rows[provenance["source"]]
+        assert provenance["source_sha256"] == digest
+        assert provenance["source_records"]
+        for number in provenance["source_records"]:
+            assert 2 <= number < len(rows) + 2
+            actual.add(
+                (
+                    provenance["source"],
+                    number,
+                    relation["target_id"],
+                    relation["family_id"],
+                )
+            )
+    assert actual == expected
+    assert actual
 
 
 @pytest.fixture
@@ -36,6 +89,7 @@ def candidate(tmp_path):
             writer.writerow(
                 {
                     "family_id": "01",
+                    "family_name": "Family",
                     "target_id": "3",
                     "Type_name": "Type",
                     "type_index": "x",
@@ -50,7 +104,10 @@ def candidate(tmp_path):
 
 def _load(path, usage="isolated_qualification"):
     return load_isolated_extended_candidate(
-        path, _digest(path.read_bytes()), usage=usage
+        path,
+        _digest(path.read_bytes()),
+        usage=usage,
+        limits=Limits(max_records=100, max_candidates=10),
     )
 
 
@@ -78,7 +135,8 @@ def test_qualification_preserves_unreviewed_scope_and_provenance(candidate):
     assert result.snapshot.complete is False
     assert result.snapshot.admission_complete is False
     assert result.snapshot.official_species == frozenset()
-    assert result.snapshot.catalog == ()
+    assert tuple(row.target_id for row in result.snapshot.catalog) == ("3",)
+    assert result.snapshot.catalog[0].species is None
     assert catalog.type_assertions == catalog.identity_edges == catalog.coverage == ()
     assert catalog.memberships and all(row.taxon is None for row in catalog.memberships)
     assert all(
@@ -105,6 +163,87 @@ def test_qualification_requires_explicit_isolation(candidate):
             usage="production",
             limits=Limits(max_records=100, max_candidates=10),
         )
+
+
+def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path):
+    path, _ = candidate
+    limits = Limits(100, 10)
+    destination = tmp_path / "candidate.bundle.json"
+    bundle_hash = write_isolated_candidate_bundle(
+        path, _digest(path.read_bytes()), destination, limits=limits
+    )
+    result = load_isolated_candidate_bundle(
+        destination, bundle_hash, usage="isolated_qualification", limits=limits
+    )
+    assert result.snapshot_bytes == (path.parent / "snapshot.json").read_bytes()
+    with pytest.raises(ValueError, match="isolated_qualification"):
+        load_isolated_candidate_bundle(
+            destination, bundle_hash, usage="production", limits=limits
+        )
+    original = json.loads(destination.read_bytes())
+    for field in ("profile_sha256", "snapshot_sha256", "reference_sha256"):
+        tampered = dict(original)
+        tampered[field] = "0" * 64
+        destination.write_bytes(encoded(tampered))
+        with pytest.raises(ValueError, match="digest mismatch"):
+            load_isolated_candidate_bundle(
+                destination,
+                _digest(destination.read_bytes()),
+                usage="isolated_qualification",
+                limits=limits,
+            )
+    original["sources"][next(iter(original["sources"]))] = "dGFtcGVyZWQ="
+    destination.write_bytes(encoded(original))
+    with pytest.raises(ValueError, match="source digest mismatch"):
+        load_isolated_candidate_bundle(
+            destination,
+            _digest(destination.read_bytes()),
+            usage="isolated_qualification",
+            limits=limits,
+        )
+
+
+@pytest.mark.parametrize("parent", ["01", "missing"])
+def test_invalid_source_graph_rejected_after_rebuild(candidate, parent):
+    path, source = candidate
+    family_path = source / "_IUPHAR_family.csv"
+    with family_path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0]["parent_family_id"] = parent
+    with family_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=HEADERS[family_path.name])
+        writer.writeheader()
+        writer.writerows(rows)
+    snapshot, profile = build(source)
+    (path.parent / "snapshot.json").write_bytes(encoded(snapshot))
+    path.write_bytes(encoded(profile))
+    with pytest.raises(ValueError, match="invalid_graph"):
+        _load(path)
+
+
+def test_resource_limit_fails_closed(candidate):
+    path, _ = candidate
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=1, max_candidates=1),
+        )
+
+
+def test_projection_validator_runs_and_failure_propagates(candidate, monkeypatch):
+    path, _ = candidate
+
+    def reject(projection, reference):
+        assert projection.candidate_ids == ("3",)
+        assert projection.taxon is None and projection.entity == "target"
+        assert projection.iuphar_type_name is None
+        raise ValueError("projection rejected")
+
+    monkeypatch.setattr(_extended_candidate, "validate_reference_projection", reject)
+    with pytest.raises(ValueError, match="projection rejected"):
+        _load(path)
 
 
 def test_source_tampering_rejected(candidate):

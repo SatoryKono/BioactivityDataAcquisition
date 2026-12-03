@@ -5,11 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from bioetl.application.services.target_runtime.scope import (
+    bind_target_classification_dependency,
+    reset_target_classification_dependency,
+)
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+    resolve_composite_target_binding,
+)
 from bioetl.composition.bootstrap.composite_infrastructure_context import (
     CompositeInfrastructureContext,
 )
 from bioetl.composition.bootstrap.runtime._composite_plan_runtime_support import (
     build_bootstrap_runtime_resources,
+    build_bootstrap_runner_factories,
     build_bootstrap_support_services,
     create_composite_runner_from_plan_impl,
     load_runtime_composite_config_impl,
@@ -50,6 +58,9 @@ if TYPE_CHECKING:
         BronzeRunOptions,
         RunnerFactoryBuilder,
     )
+    from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
+        CompositeGoldSchemaResolver,
+    )
     from bioetl.domain.composite import CompositeConfig
     from bioetl.domain.composite.field_groups import FieldGroupRegistry
     from bioetl.domain.ports import (
@@ -84,17 +95,7 @@ class CompositeBootstrapPlan:
     dependencies_runner_factory: DataFrameRunnerFactory
     enricher_runner_factory: DataFrameRunnerFactory
     support_services: CompositeSupportServices
-
-
-def build_bootstrap_runner_factories(
-    *,
-    build_runner_factories_fn: Callable[..., RunnerFactoryBundle],
-    config: CompositeConfig,
-    runtime: CompositeRuntimeConfig,
-    logger: LoggerPort,
-) -> RunnerFactoryBundle:
-    """Resolve the canonical runner-factory bundle."""
-    return build_runner_factories_fn(config=config, runtime=runtime, logger=logger)
+    target_classification_dependency: dict[str, object] | None = None
 
 
 def load_composite_config_impl(
@@ -169,7 +170,7 @@ def build_support_services_impl(
     infra_context: CompositeInfrastructureContext,
     build_support_services_builder_fn: Callable[..., CompositeSupportServices],
     support_services_factory_cls: type[CompositeSupportServicesFactory],
-    resolve_gold_schema_fn: Callable[[str], type | None],
+    resolve_gold_schema_fn: CompositeGoldSchemaResolver,
     load_field_group_registry_fn: Callable[
         [str, LoggerPort], FieldGroupRegistry | None
     ],
@@ -206,23 +207,31 @@ def build_composite_bootstrap_plan_impl(
         config=config,
         run_id=run_id,
     )
-    seed_runner_factory, dependencies_runner_factory, enricher_runner_factory = (
-        build_bootstrap_runner_factories(
-            build_runner_factories_fn=build_runner_factories_fn,
-            config=config,
-            runtime=runtime,
-            logger=runtime_resources.logger,
+    binding = resolve_composite_target_binding(config.name)
+    token = (
+        bind_target_classification_dependency(binding) if binding is not None else None
+    )
+    try:
+        seed_runner_factory, dependencies_runner_factory, enricher_runner_factory = (
+            build_bootstrap_runner_factories(
+                build_runner_factories_fn=build_runner_factories_fn,
+                config=config,
+                runtime=runtime,
+                logger=runtime_resources.logger,
+            )
         )
-    )
-    support_services = cast(
-        "CompositeSupportServices",
-        build_bootstrap_support_services(
-            build_support_services_fn=build_support_services_fn,
-            config=config,
-            runtime=runtime,
-            resources=runtime_resources,
-        ),
-    )
+        support_services = cast(
+            "CompositeSupportServices",
+            build_bootstrap_support_services(
+                build_support_services_fn=build_support_services_fn,
+                config=config,
+                runtime=runtime,
+                resources=runtime_resources,
+            ),
+        )
+    finally:
+        if token is not None:
+            reset_target_classification_dependency(token)
     return CompositeBootstrapPlan(
         run_id=runtime_resources.run_id,
         logger=runtime_resources.logger,
@@ -233,4 +242,5 @@ def build_composite_bootstrap_plan_impl(
         dependencies_runner_factory=dependencies_runner_factory,
         enricher_runner_factory=enricher_runner_factory,
         support_services=support_services,
+        target_classification_dependency=binding,
     )

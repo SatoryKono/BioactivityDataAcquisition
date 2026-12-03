@@ -271,7 +271,8 @@ FIRST_WINDOW_PANEL_BOTTOM = 17
 _MINIMUM_FIRST_WINDOW_HEIGHTS: dict[str, dict[int, int]] = {
     "bioetl-run-explorer-v1": {1: 3, 3010: 12},
     "bioetl-incident-v1": {2005: 4, 2010: 4},
-    "bioetl-dq-v2": {9406: 5},
+    # GD-27: wrapping Reason on full-width DQ status needs h>=6.
+    "bioetl-dq-v2": {9406: 6},
     "bioetl-control-plane-v1": {},
 }
 # Donors used when the provenance text rail is already at h=3. Values are the
@@ -375,7 +376,8 @@ _OVERVIEW_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
 }
 _DQ_FIRST_WINDOW_GEOMETRY: dict[int, tuple[int, int, int, int]] = {
     9400: (0, 2, 24, 3),
-    9406: (0, 5, 24, 5),
+    # GD-27: h=6 for wrapping Reason; later packers place 9403 under this.
+    9406: (0, 5, 24, 6),
     9402: (0, 10, 12, 7),
     9403: (12, 10, 12, 7),
 }

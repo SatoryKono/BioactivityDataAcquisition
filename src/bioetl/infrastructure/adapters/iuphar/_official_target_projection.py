@@ -7,8 +7,8 @@ from typing import cast
 
 from iuphar_target_class.iuphar_mapping import approved_class_mappings
 from iuphar_target_class.stage0.io import canonical_json_bytes
+from iuphar_target_class.stage0.io import sha256_bytes as sha256
 
-from ._manifest import sha256
 from ._official_targets_csv import (
     _FAMILY_ID,
     _FAMILY_NAME,

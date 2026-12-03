@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ae573e8e1cefda7d6d7dd429a091384594e4a051",
+  "source_ref": "e316d197f698afbb9152d2f03a866fa10f1a82b2",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "Reject a row directory without its row manifest during finalization. The additional local directory scan inspects the existing run-owned evidence tree; it creates no external resource or new ownership."
+  },
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py",
+      "scope": "LocalTargetClassificationEvidenceStore._collect_rows",
+      "call": "run_root.glob",
+      "expression": "run_root.glob('batches/*/rows/*')",
+      "reason": "Additional synchronous scan of the same run-owned evidence tree as the existing row-manifest glob; no independently owned resource or lifecycle."
+    }
+  ]
+}

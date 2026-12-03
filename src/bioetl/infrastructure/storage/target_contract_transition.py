@@ -12,12 +12,14 @@ SUPPORTED_TRANSITIONS = frozenset(
         ("3.2.0", "3.0.0"),
         ("3.1.0", "3.2.0"),
         ("3.2.0", "3.1.0"),
+        ("3.1.0", "3.3.0"),
+        ("3.2.0", "3.3.0"),
     }
 )
 
 
 def plan_target_contract_transition(source: str, destination: str) -> dict[str, str]:
-    """Record a supported pair. This planner does not switch live tables."""
+    """Record a planning pair without authorizing execution or live promotion."""
     if (source, destination) not in SUPPORTED_TRANSITIONS:
         raise ValueError("unsupported target contract transition")
     return {
@@ -28,13 +30,27 @@ def plan_target_contract_transition(source: str, destination: str) -> dict[str, 
 
 
 def assert_live_promotion_allowed(plan: Mapping[str, object]) -> None:
-    """Keep 3.2.0 off the live contour until every gate is explicit.
+    """Require all gates for V32 and refuse V33 live promotion.
 
-    Plans without ``table_contract`` keep the existing V31 promotion path.
+    An explicit destination cannot bypass admission when ``table_contract``
+    is absent or disagrees. Plans without either retain the legacy V31 path.
     Biological acceptance is never inferred from a class-match count.
     """
-    if plan.get("table_contract") != "3.2.0":
+    contract = plan.get(
+        "table_contract",
+        plan.get(
+            "destination_contract", plan.get("destination_contract_version", "3.1.0")
+        ),
+    )
+    if any(
+        key in plan and plan[key] != contract
+        for key in ("destination_contract", "destination_contract_version")
+    ):
+        raise ValueError("live target promotion is refused for mismatched contracts")
+    if contract in ("3.0.0", "3.1.0"):
         return
+    if contract != "3.2.0":
+        raise ValueError(f"live target promotion is refused for contract {contract!r}")
     required = (
         "rehearsal_rollback_passed",
         "fk_closure",

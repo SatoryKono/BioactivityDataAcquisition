@@ -260,3 +260,12 @@ fe3308006e3265859d849a5e61fbf4a9dd1f7c83:configs/quality/external_resource_inven
 1f08131d2125478cee393b89ff42c8be9a938b21:configs/quality/external_resource_inventory.json:generic-api-key:4072
 ddc7bbbf4d0d9c9c13c12687cb19df86eb1653e4:configs/quality/external_resource_inventory.json:generic-api-key:4072
 2c0aa2cf5d8638a317f330c165aec96a258f9e88:configs/quality/external_resource_inventory.json:generic-api-key:4072
+
+# PR #13625: verified Git blob OID of src/bioetl/infrastructure/config/composite_config_api.py.
+87a4ea271bfb050adbd586a5c6356a16ca3105a0:configs/quality/external_resource_inventory.json:generic-api-key:4153
+# Same source blob OID after the PR #13626 inventory requalification.
+dd92345b467fa06fb2931f958c453d158da951a7:configs/quality/external_resource_inventory.json:generic-api-key:4153
+
+# PR #13625: verified public Git blob IDs in the source inventory.
+4eb21da9c1f8c166514a394080736dfcdf8dc075:configs/quality/external_resource_inventory.json:generic-api-key:4155
+c7a15512b4b1dddef9ba3494f34f5b0caca664d2:configs/quality/external_resource_inventory.json:generic-api-key:4155

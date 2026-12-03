@@ -6,11 +6,12 @@ from __future__ import annotations
 from typing import cast
 
 import pandera.pandas as pa
-from pandera.typing import Series
 
 from bioetl.domain.contracts.gold._composite_gold_common_schema import (
     CompositeLookupLineageSchema,
 )
+
+Series = pa.typing.Series
 
 COMPOSITE_TARGET_GOLD_VERSION = "1.1.0"
 

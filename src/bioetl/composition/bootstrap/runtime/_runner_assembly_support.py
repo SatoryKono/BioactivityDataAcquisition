@@ -7,6 +7,13 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from bioetl.application.composite.runner_pkg import CompositePipelineRunner
+from bioetl.application.services.target_runtime.scope import (
+    get_target_classification_dependency,
+)
+from bioetl.composition.bootstrap.runtime._composite_plan_runtime_support import (
+    TargetBoundCompositeRunner as _TargetBoundCompositeRunner,
+    requires_explicit_control_plane_run_id as _requires_explicit_control_plane_run_id,
+)
 from bioetl.application.composite.runtime_wiring_api import (
     CompositeCheckpointService,
     CompositeLifecycleObserverService,
@@ -91,12 +98,6 @@ CompositeRunnerFactory = Callable[
 
 def resolve_effective_run_id(run_id: str | None) -> str:
     return run_id or create_runtime_occurrence_id("composite_runner")
-
-
-def _requires_explicit_control_plane_run_id(
-    inputs: CompositeRunnerServiceInputs,
-) -> bool:
-    return inputs.manifest_id is not None or inputs.run_ledger_service is not None
 
 
 def build_composite_runner_dependencies(
@@ -217,7 +218,13 @@ def create_composite_runner_service_from_inputs(
         normalized_inputs.run_id
     )
     deps = build_composite_runner_dependencies(normalized_inputs)
-    return CompositePipelineRunner(
+    binding = get_target_classification_dependency()
+    runner_type = (
+        _TargetBoundCompositeRunner
+        if normalized_inputs.config.name == "composite_target" and binding is not None
+        else CompositePipelineRunner
+    )
+    runner = runner_type(
         config=normalized_inputs.config,
         runtime=normalized_inputs.runtime,
         deps=deps,
@@ -236,3 +243,6 @@ def create_composite_runner_service_from_inputs(
         if normalized_inputs.manifest_id
         else None,
     )
+    if isinstance(runner, _TargetBoundCompositeRunner):
+        runner._target_dependency = binding
+    return runner

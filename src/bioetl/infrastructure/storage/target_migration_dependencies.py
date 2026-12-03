@@ -129,6 +129,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
         handlers = {
             "profile": self.profile,
             "snapshot": self.snapshot,
+            "reference_bundle": self.reference_bundle,
             "candidate_profile": self.candidate_profile,
             "candidate_snapshot": self.candidate_snapshot,
             "acquisition": self.acquisition,
@@ -156,10 +157,30 @@ class _DependencyCollector(CandidateDependencyHandlers):
             self.document(path, kind, digest)
 
     def profile(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_profile", (1, 2))
+        _header(document, "bioetl_iuphar_profile", (1, 2, 3))
         self.reference(path.parent, document.get("snapshot"), "snapshot")
+        if document["schema_version"] == 3:
+            self.reference(
+                path.parent, document.get("reference_bundle"), "reference_bundle"
+            )
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
+        if document.get("reference_receipt") is not None:
+            self.reference(path.parent, document["reference_receipt"])
+        if document.get("extended_reference") is not None:
+            # Exact-scope dictionary bytes must travel with replay archives.
+            self.reference(path.parent, document["extended_reference"])
+
+    def reference_bundle(self, path: Path, document: Mapping[str, object]) -> None:
+        _header(document, "bioetl_iuphar_exact_scope_reference", (1,))
+        self.reference(path.parent, document.get("reviewed_inputs"))
+        sources = _mapping(document.get("sources"))
+        if set(sources) != {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}:
+            raise ValueError(
+                "target reference bundle requires both supplemental sources"
+            )
+        for reference in sources.values():
+            self.reference(path.parent, reference)
 
     def snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_snapshot", (1, 2))
@@ -224,7 +245,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
                 self.add(target, digest)
 
     def expected_labels(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_reference_cases", (1, 2))
+        _header(document, "bioetl_iuphar_reference_cases", (1, 2, 3))
         cases = document.get("cases")
         if not isinstance(cases, list) or not cases:
             raise ValueError("expected labels need typed reviewed case proofs")

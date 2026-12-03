@@ -13,6 +13,7 @@ from bioetl.application.composite.column_service import ColumnOrderService
 from bioetl.application.composite.conflict_resolver import ConflictResolverService
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
+    SealIdentity,
     apply_joined_classification,
 )
 from bioetl.domain.composite import EnricherConfig
@@ -78,6 +79,7 @@ class MergePostJoinWorkflowContext(Protocol):
         metadata_timestamp: datetime | None,
         run_id: str,
         sources_used: list[str],
+        seal_identity: SealIdentity | None = None,
     ) -> None: ...
 
     def _build_merge_result(

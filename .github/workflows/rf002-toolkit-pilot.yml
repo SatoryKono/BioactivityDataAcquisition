@@ -6,9 +6,13 @@ on:
       - ".github/tooling/rf002/**"
       - "src/bioetl_engineering/**"
       - "src/memory/fs_confine.py"
+      - "src/memory/proof.py"
+      - "tests/unit/scripts/engineering/qa/test_proof_or_stop.py"
       - "scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/common/**"
       - "tests/unit/scripts/engineering/test_external_toolkit_context.py"
+      - "tests/unit/scripts/engineering/test_toolchain_identity.py"
+      - "configs/quality/engineering_release_set.json"
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -30,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: SatoryKono/engineering
-          ref: 2d5fcbe477a6621b83039cc5b9d3f91232ea6379
+          ref: 26eff27fe159f5fdbeba387f50fef007c032992b
           path: rf002-source
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -41,6 +45,7 @@ jobs:
         shell: python
         run: |
           import hashlib
+          import json
           import os
           from pathlib import Path
           import subprocess
@@ -62,6 +67,32 @@ jobs:
           venv.create(envdir, with_pip=True)
           python = envdir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
           install(python, "--no-index", "--no-deps", str(wheel))
+          release = json.loads(
+              (repo / "configs/quality/engineering_release_set.json").read_text(encoding="utf-8")
+          )
+          built_revision = subprocess.check_output(
+              ["git", "-C", str(source), "rev-parse", "--verify", "HEAD^{commit}"],
+              text=True,
+          ).strip()
+          if built_revision != release["revision"]:
+              raise SystemExit(f"toolkit checkout {built_revision} differs from release manifest")
+          def stamp_install_revision(python_path):
+              # Prefer METADATA.locate() so direct_url.json lands in *.dist-info
+              # (PathDistribution.locate_file('METADATA') can resolve under site-packages).
+              stamp = (
+                  "import json, pathlib, importlib.metadata as md;"
+                  "dist=md.distribution('toolkit');"
+                  "meta=next(p for p in (dist.files or ()) if p.name=='METADATA');"
+                  "path=pathlib.Path(meta.locate()).with_name('direct_url.json');"
+                  "path.write_text(json.dumps({"
+                  "'url':'https://github.com/SatoryKono/engineering.git',"
+                  "'vcs_info':{'vcs':'git','commit_id':%r}"
+                  "}), encoding='utf-8');"
+                  "assert dist.read_text('direct_url.json') and "
+                  "'commit_id' in dist.read_text('direct_url.json')"
+              ) % (built_revision,)
+              subprocess.run([str(python_path), "-I", "-c", stamp], check=True)
+          stamp_install_revision(python)
           subprocess.run([str(python), "-I", "-c", "from research_devkit import ProjectContext"], cwd=work, check=True)
           install(python, "--require-hashes", "-r", str(requirements / "test.txt"))
           config = work / "pytest.ini"
@@ -72,3 +103,11 @@ jobs:
           subprocess.run([str(python), "-m", "pytest", "-q", "-ra", "--noconftest", "-c", str(config),
                           str(tests / "test_external_toolkit_context.py"), str(tests / "common")],
                          cwd=work, env=env, check=True)
+          install(python, "--require-hashes", "-r", str(requirements / "evidence.txt"))
+          install(python, "--no-index", f"{wheel}[evidence]")
+          stamp_install_revision(python)
+          for mode in ("0", "1"):
+              subprocess.run([str(python), "-m", "pytest", "-q", "--noconftest", "-c", str(config),
+                              str(tests / "qa/test_proof_or_stop.py"),
+                              str(tests / "test_toolchain_identity.py")], cwd=work, check=True,
+                             env={**env, "BIOETL_RF003_EVIDENCE": mode})

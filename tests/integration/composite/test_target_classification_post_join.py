@@ -46,6 +46,7 @@ from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
 from bioetl.domain.config.target_classification import (
+    TARGET_CLASSIFICATION_DETAIL_FIELDS,
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
 )
@@ -61,6 +62,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 
 from bioetl.domain.types.gold_contracts import GoldWriteCategory
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 
@@ -108,6 +110,38 @@ class _Evidence:
     def __init__(self) -> None:
         self.events: list[tuple[object, ...]] = []
 
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def prepare_result(
+        self,
+        result: TargetClassificationResult,
+        *,
+        run_id: str,
+        batch_id: str,
+        attempt_id: str,
+    ) -> None:
+        pass
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: MergedTransactionTargets,
+    ) -> str:
+        return "d" * 64
+
+    def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def abandon_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
+        return ()
+
     def publish_result(
         self,
         result: TargetClassificationResult,
@@ -140,6 +174,7 @@ def _stage(
         rules_version="plan-v1-r8",
         classification_schema_version="3.1.0",
         matching_policy_version=MATCHING_POLICY_VERSION,
+        occurrence_id_factory=lambda: "test-attempt",
     )
     return (
         CompositeTargetClassification(session, table_contract=table_contract),
@@ -165,6 +200,11 @@ def _resolver() -> ConflictResolverService:
 def _host(stage: CompositeTargetClassification) -> MagicMock:
     host = MagicMock()
     resolver = _resolver()
+    host._config.output_silver_path = "silver/target"
+    host._config.output_gold_path = "gold/target"
+    host._storage.get_table_path.side_effect = lambda table, layer: (
+        Path.cwd() / layer / table
+    )
     host._target_classification_stage = stage
     host.target_post_join_classifier.side_effect = AssertionError(
         "duplicate classification"
@@ -444,6 +484,42 @@ def test_null_classification_fields_are_not_restored_from_seed() -> None:
     assert row["target_classification_owner"] == COMPOSITE_CLASSIFICATION_OWNER
 
 
+def test_cross_validation_null_is_seen_before_classification() -> None:
+    stage, classifier, _evidence = _stage()
+    host = _host(stage)
+    host._run_cross_validation.side_effect = lambda **kwargs: (
+        kwargs["merged_df"].with_columns(
+            pl.lit(None, dtype=pl.String).alias("uniprot.protein.protein_ec_numbers")
+        ),
+        None,
+        [],
+    )
+    dependencies = {
+        "uniprot_protein": pl.DataFrame(
+            {
+                "uniprot_accession": ["P00734"],
+                "content_hash": [_SOURCE_HASH],
+                "protein_ec_numbers": ['["3.4.21.5"]'],
+            }
+        )
+    }
+    ctx = finalize_post_join_context(
+        host,
+        merged_df=_joined_frame(),
+        enrichers=(),
+        enrichment_results={},
+        effective_seed_pipeline="chembl_target",
+        run_id="run-nullified",
+        metadata_timestamp=_STARTED,
+        sources_used=["seed"],
+        dependency_results=None,
+        enricher_dfs={},
+        dependency_dfs=dependencies,
+    )
+    assert "target_ec_numbers" not in classifier.seen[0]
+    assert ctx.merged_df["effective_class"][0] is None
+
+
 def test_historical_replay_binding_skips_live_profile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -536,6 +612,50 @@ async def test_composite_gold_persists_target_and_nullable_classification(
     assert {field: persisted[0][field] for field in TARGET_CLASSIFICATION_FIELDS} == {
         field: classification.get(field) for field in TARGET_CLASSIFICATION_FIELDS
     }
+
+
+@pytest.mark.asyncio
+async def test_v120_gold_projection_and_delta_write(tmp_path: Path) -> None:
+    from bioetl.domain.composite.enriched_target_features import (
+        COMPOSITE_CLASSIFICATION_V12_FIELDS,
+    )
+    from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+
+    classification = dict.fromkeys(COMPOSITE_CLASSIFICATION_V12_FIELDS)
+    classification.update(
+        iuphar_target_id="1",
+        iuphar_match_status="matched",
+        iuphar_family_name="Family",
+        iuphar_family_id="0320",
+        iuphar_type_name="Type",
+        iuphar_type_index="1-02",
+    )
+    frame = pl.DataFrame(
+        [
+            {
+                "entity_id": "chembl:CHEMBL1",
+                "chembl.target.target_id": "CHEMBL1",
+                "_source_providers": '["chembl"]',
+                "_enrichment_status": "complete",
+                **dict.fromkeys(TARGET_CLASSIFICATION_DETAIL_FIELDS, "detail"),
+                **classification,
+            }
+        ]
+    )
+    schema = CompositeTargetGoldSchemaV120.to_schema()
+    projected = project_gold_classification_frame(frame, schema)
+    assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & set(projected.columns)
+    receipt = await GoldWriter(
+        base_path=tmp_path, logger=NoOpLogger()
+    ).write_gold_merged("composite/target", projected.to_dicts(), schema=schema)
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    assert receipt.contract_version == "1.2.0"
+    persisted = (
+        DeltaTable(str(tmp_path / "composite/target")).to_pyarrow_table().to_pylist()
+    )
+    assert len(persisted) == 1
+    assert {field: persisted[0][field] for field in classification} == classification
+    assert not set(TARGET_CLASSIFICATION_DETAIL_FIELDS) & persisted[0].keys()
 
 
 @pytest.mark.parametrize("empty_ec", [[], "[]", '["  ", "unknown"]'])
@@ -714,12 +834,134 @@ def test_enrich_v33_seals_new_fields_and_legacy_gold_hides_them() -> None:
     assert not set(TARGET_CLASSIFICATION_V33_FIELDS).intersection(projected.columns)
 
 
+def test_v33_seals_scalars_and_hashes_deterministically() -> None:
+    stage, _classifier, _evidence = _stage(table_contract="3.3.0")
+    frame = stage.apply(_joined_frame(), run_id="run-v33", started_at=_STARTED)
+    frame = frame.with_columns(
+        pl.lit("stale").alias("iuphar_family_name"),
+        pl.lit("stale").alias("iuphar_family_id"),
+        pl.lit("original").alias("content_hash"),
+    )
+    sealed = stage.seal_decision(frame)
+    assert sealed["iuphar_family_name"][0] is None
+    assert sealed["iuphar_family_id"][0] is None
+    once = stage.refresh_content_hash(sealed)
+    twice = stage.refresh_content_hash(sealed)
+    assert once["content_hash"].to_list() == twice["content_hash"].to_list()
+
+
+def test_classified_hash_survives_physical_replay_and_tracks_business_values(
+    tmp_path,
+) -> None:
+    stage, _classifier, _evidence = _stage(table_contract="3.3.0")
+    source = _joined_frame().with_columns(pl.lit("a" * 64).alias("content_hash"))
+    frame = stage.apply(source, run_id="run-v33", started_at=_STARTED)
+    frame = stage.refresh_content_hash(stage.seal_decision(frame))
+    path = tmp_path / "classified.parquet"
+    frame.write_parquet(path)
+    replay = pl.read_parquet(path)
+    digest = frame["content_hash"][0]
+    assert stage.refresh_content_hash(replay)["content_hash"][0] == digest
+    projected = project_gold_classification_frame(replay, CompositeTargetGoldSchema)
+    assert "_target_classification_source_hash" not in projected.columns
+    with pytest.raises(ValueError, match="lacks source hash provenance"):
+        stage.refresh_content_hash(replay.drop("_target_classification_source_hash"))
+    other_stage, _, _ = _stage(table_contract="3.3.0")
+    other_source = source.with_columns(pl.lit("b" * 64).alias("content_hash"))
+    other = other_stage.apply(other_source, run_id="run-v33", started_at=_STARTED)
+    other = other_stage.refresh_content_hash(other_stage.seal_decision(other))
+    assert other["content_hash"][0] != digest
+    for column, value in (
+        ("chembl.target.pref_name", "Changed"),
+        ("effective_class", "Changed"),
+    ):
+        changed = replay.with_columns(pl.lit(value).alias(column))
+        assert stage.refresh_content_hash(changed)["content_hash"][0] != digest
+    legacy = replay.with_columns(
+        pl.lit("legacy").alias("target_classification_owner"),
+        pl.lit("legacy-hash").alias("content_hash"),
+    )
+    assert stage.refresh_content_hash(legacy)["content_hash"][0] == "legacy-hash"
+
+
 @pytest.mark.asyncio
-async def test_evidence_publication_failure_keeps_failed_and_pending_rows() -> None:
+async def test_captured_seed_digest_is_preserved_through_delta_and_gold_projection(
+    tmp_path: Path,
+) -> None:
+    from deltalake import write_deltalake
+
+    from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+    from bioetl.infrastructure.storage.composite_replay_inputs import (
+        CompositeInputCapture,
+        CompositeReplayInputReader,
+    )
+
+    table_name = "silver/chembl/target"
+    digests = []
+    for source_hash in ("a" * 64, "b" * 64):
+        seed = _joined_frame().with_columns(pl.lit(source_hash).alias("content_hash"))
+        live = AsyncMock()
+        live.read_table.return_value = seed.to_arrow()
+        root = tmp_path / source_hash[0]
+        capture = CompositeInputCapture(root / "captured", live)
+        await capture.read_table(table_name)
+        envelope = capture.seal(required_tables=frozenset({table_name}))
+        replay = CompositeReplayInputReader(root / "captured", envelope_sha256=envelope)
+        replayed_seed = pl.from_arrow(await replay.read_table(table_name))
+        stage, _, _ = _stage(table_contract="3.3.0")
+        classified = stage.apply(replayed_seed, run_id="run-v33", started_at=_STARTED)
+        classified = stage.refresh_content_hash(stage.seal_decision(classified))
+        write_deltalake(root / "classified", classified.to_arrow())
+        restored = pl.from_arrow(DeltaTable(root / "classified").to_pyarrow_table())
+        digest = restored["content_hash"][0]
+        assert stage.refresh_content_hash(restored)["content_hash"][0] == digest
+        replay_stage, _, _ = _stage(table_contract="3.3.0")
+        rerun = replay_stage.apply(replayed_seed, run_id="run-v33", started_at=_STARTED)
+        rerun = replay_stage.refresh_content_hash(replay_stage.seal_decision(rerun))
+        assert rerun["content_hash"][0] == digest
+        for schema in (CompositeTargetGoldSchema, CompositeTargetGoldSchemaV120):
+            projected = project_gold_classification_frame(restored, schema)
+            assert projected["content_hash"][0] == digest
+            assert "_target_classification_source_hash" not in projected.columns
+        digests.append(digest)
+    assert digests[0] != digests[1]
+
+
+def test_scoped_gene_input_is_versioned_for_legacy_replay() -> None:
+    frame = _joined_frame().with_columns(
+        pl.lit("GENE1").alias("uniprot.protein.gene_primary"),
+        pl.lit(9606).alias("uniprot.protein.taxonomy_id"),
+    )
+    legacy, legacy_classifier, _ = _stage()
+    legacy.apply(frame, run_id="legacy", started_at=_STARTED)
+    assert "scoped_identifiers" not in legacy_classifier.seen[0]
+    extended, extended_classifier, _ = _stage(table_contract="3.3.0")
+    extended._session.classification_schema_version = "3.3.0"
+    extended.apply(frame, run_id="extended", started_at=_STARTED)
+    assert extended_classifier.seen[0]["scoped_identifiers"][0]["raw_token"] == "GENE1"
+
+
+def test_unknown_classification_contract_fails_before_classification() -> None:
+    stage, _classifier, _evidence = _stage()
+    with pytest.raises(ValueError, match="unknown target classification contract"):
+        CompositeTargetClassification(stage._session, table_contract="9.9.9")
+
+
+@pytest.mark.asyncio
+async def test_evidence_publication_failure_keeps_failed_and_pending_rows(
+    tmp_path: Path,
+) -> None:
     stage, _classifier, evidence = _stage()
     frame = pl.DataFrame({"target_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"]})
     stage.apply(frame, run_id="partial", started_at=_STARTED)
     original = evidence.publish_result
+    output = tmp_path / "written.parquet"
+    writes = 0
+
+    async def write() -> None:
+        nonlocal writes
+        writes += 1
+        frame.write_parquet(output)
 
     def fail_second(result: TargetClassificationResult, **kwargs: str):
         if result.input_row_id == "composite.target:CHEMBL2":
@@ -727,17 +969,90 @@ async def test_evidence_publication_failure_keeps_failed_and_pending_rows() -> N
         return original(result, **kwargs)
 
     evidence.publish_result = fail_second
-    write = AsyncMock()
     with pytest.raises(OSError, match="evidence write error"):
-        await commit_joined_classification(stage, "partial", write)
+        await commit_joined_classification(
+            stage,
+            "partial",
+            write,
+            targets=MergedTransactionTargets(
+                str(tmp_path / "silver"), str(tmp_path / "gold"), "silver", "gold"
+            ),
+        )
+    assert pl.read_parquet(output).equals(frame)
+    assert not any(event[0] == "finalize" for event in evidence.events)
     evidence.publish_result = original
     stage.commit("partial")
-    write.assert_awaited_once()
+    assert writes == 1
+    assert pl.read_parquet(output).equals(frame)
     assert [event[3] for event in evidence.events if event[0] == "publish"] == [
         "composite.target:CHEMBL1",
         "composite.target:CHEMBL2",
         "composite.target:CHEMBL3",
     ]
+    events_before_retry = list(evidence.events)
+    stage.commit("partial")
+    assert [event for event in evidence.events if event[0] == "publish"] == [
+        event for event in events_before_retry if event[0] == "publish"
+    ]
+    assert evidence.events[-1] == events_before_retry[-1]
+    assert writes == 1
+
+
+@pytest.mark.asyncio
+async def test_gold_write_survives_evidence_failure_and_repair(tmp_path: Path) -> None:
+    from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+
+    stage, _classifier, evidence = _stage(table_contract="3.3.0")
+    host = _host(stage)
+    frame = pl.DataFrame(
+        {
+            "target_id": ["CHEMBL1"],
+            "chembl.target.target_id": ["CHEMBL1"],
+            "entity_id": ["chembl:CHEMBL1"],
+            "_source_providers": ['["chembl"]'],
+            "_enrichment_status": ["complete"],
+        }
+    )
+    frame = stage.apply(frame, run_id="repair", started_at=_STARTED)
+    schema = CompositeTargetGoldSchemaV120.to_schema()
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+
+    async def write_outputs(merged_df, **kwargs):
+        del kwargs
+        projected = project_gold_classification_frame(merged_df, schema)
+        await writer.write_gold_merged(
+            "composite/target", projected.to_dicts(), schema=schema
+        )
+
+    host._write_outputs.side_effect = write_outputs
+    original = evidence.publish_result
+    evidence.publish_result = MagicMock(side_effect=OSError("evidence unavailable"))
+    with pytest.raises(OSError, match="evidence unavailable"):
+        await persist_and_build_result(
+            host,
+            merged_df=frame,
+            enrichers=(),
+            records_merged=1,
+            records_from_seed=1,
+            records_enriched=1,
+            sources_used=["seed"],
+            cv_stats=None,
+            quarantine_payloads=[],
+            metadata_timestamp=_STARTED,
+            run_id="repair",
+            started_at=_STARTED,
+            started_monotonic=1.0,
+        )
+    table = DeltaTable(str(tmp_path / "composite/target"))
+    version = table.version()
+    assert table.to_pyarrow_table().to_pylist()[0]["target_id"] == "CHEMBL1"
+    assert not any(event[0] == "finalize" for event in evidence.events)
+    evidence.publish_result = original
+    stage.commit("repair")
+    stage.commit("repair")
+    assert [event[0] for event in evidence.events].count("publish") == 1
+    assert DeltaTable(str(tmp_path / "composite/target")).version() == version
+    host._write_outputs.assert_awaited_once()
 
 
 def test_finalization_failure_discards_detached_evidence() -> None:
@@ -757,7 +1072,8 @@ def test_finalization_failure_discards_detached_evidence() -> None:
             dependency_results={},
             enricher_dfs={},
         )
-    stage.commit("pre-write")
+    with pytest.raises(RuntimeError, match="not sealed"):
+        stage.commit("pre-write")
     assert [event for event in evidence.events if event[0] == "publish"] == []
 
 

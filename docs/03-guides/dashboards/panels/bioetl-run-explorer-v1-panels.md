@@ -27,7 +27,7 @@ compact view keeps its existing single-run summary, controls and full details.
 | --- | --- | --- |
 | Workflow | Workflow name; — when absent | Workflow passport |
 | Pipeline | Pipeline name | Pipeline passport |
-| Provider | Recorded provider; N/A when absent | Provider Health |
+| Provider | Recorded provider; N/A when absent | Overview Provider Evidence (`9480`) / Incident |
 | Run ID | Short UUID; Select this run writes `$run_id`; full UUID in report link title | Same dashboard Selected Run, then persisted Report |
 | Started | YY-MM-DD:HH:mm; N/A when absent | None; descending sort |
 | Duration | Compact elapsed duration, e.g. 2m 32s; N/A when unavailable | None |
@@ -38,8 +38,9 @@ compact view keeps its existing single-run summary, controls and full details.
 
 Dashboard UIDs and existing URL slugs remain stable. Display names are
 Replay Readiness, Run Overview and Data Quality. Row links use the full Run ID,
-pipeline, workflow and run type from that row. Provider Health additionally
-receives the recorded provider. Passport links target generated documentation.
+pipeline, workflow and run type from that row. Provider Evidence on Run Overview
+(`viewPanel=9480`) receives the recorded provider when the row link carries it;
+there is no active Provider Health board. Passport links target generated documentation.
 The Pipeline passport template fixes the canonical repository URL prefix. The
 hidden `pipeline_passport_path` is extracted from the bounded Ops API passport
 URL, whose pipeline filename is encoded by the server. Recombining the prefix

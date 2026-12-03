@@ -58,9 +58,30 @@ def test_pr13166_inventory_review_snapshots_keep_bounded_owners(path: str) -> No
     "path",
     [
         "configs/quality/external_resource_inventory_issue13518_review.json",
+        "configs/quality/external_resource_inventory_pr13649_final_boundary_review.json",
         "configs/quality/external_resource_inventory_issue13520_review.json",
+        "configs/quality/external_resource_inventory_pr13608_ex008_review.json",
+        "configs/quality/external_resource_inventory_pr13608_ex008_mypy_review.json",
+        "configs/quality/external_resource_inventory_pr13609_ex014_review.json",
+        "configs/quality/external_resource_inventory_pr13625_ex011_review.json",
+        "configs/quality/external_resource_inventory_pr13629_review.json",
+        "configs/quality/external_resource_inventory_pr13634_review.json",
+        "configs/quality/external_resource_inventory_pr13693_review.json",
+        "configs/quality/external_resource_inventory_pr13714_ex002_rematch_review.json",
+        "configs/quality/external_resource_inventory_pr13656_review.json",
+        "configs/quality/external_resource_inventory_pr13624_review.json",
         "configs/quality/external_resource_inventory_pr13591_coderabbit_review.json",
         "configs/quality/external_resource_inventory_pr13591_ex010_rematch_review.json",
+        "configs/quality/external_resource_inventory_pr13606_ex004_review.json",
+        "configs/quality/external_resource_inventory_pr13517_ex004_cursor_review.json",
+        "configs/quality/external_resource_inventory_pr13642_ex004_rematch_review.json",
+        "configs/quality/external_resource_inventory_pr13713_ex014_rematch_review.json",
+        "configs/quality/external_resource_inventory_pr13517_remainder_review.json",
+        "configs/quality/external_resource_inventory_pr13687_review.json",
+        "configs/quality/external_resource_inventory_pr13702_review.json",
+        "configs/quality/external_resource_inventory_pr13606_ex008_merge_review.json",
+        "configs/quality/external_resource_inventory_pr13615_ex002_review.json",
+        "configs/quality/external_resource_inventory_pr13659_ex002_review.json",
         "configs/quality/external_resource_inventory_pr13571_review.json",
         "configs/quality/external_resource_inventory_pr13587_review.json",
         "configs/quality/external_resource_inventory_pr13506_review.json",
@@ -107,4 +128,22 @@ def test_effective_class_policy_keeps_classifier_and_pipeline_owners() -> None:
         "tests/unit/iuphar_target_class/test_pipeline.py",
     }
     assert owners.issubset(affected_pytest_targets([path], repo_root=ROOT))
+    assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    ("path", "owner"),
+    [
+        (
+            "src/iuphar_target_class/candidate_projection_validation.py",
+            "tests/unit/infrastructure/storage/test_target_classification_migration.py",
+        ),
+        (
+            "reports/quality/ex007-candidate-coverage.xml",
+            "tests/architecture/test_module_coverage_inventory_freshness.py",
+        ),
+    ],
+)
+def test_ex007_files_route_to_their_validation(path: str, owner: str) -> None:
+    assert owner in affected_pytest_targets([path], repo_root=ROOT)
     assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False

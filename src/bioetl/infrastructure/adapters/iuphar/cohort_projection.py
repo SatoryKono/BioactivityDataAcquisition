@@ -2,21 +2,42 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
-from iuphar_target_class.pipeline_io import BIOETL_TARGET_KERNEL_CSV_V1
+import pyarrow as pa
+
+from iuphar_target_class.csv_io import read_csv_records
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
-from .canonical_target_rows import _source_rows, render_canonical_target_rows
+from .canonical_target_rows import render_canonical_target_rows
 from .cohort_contract import (
+    _CANONICAL_PRODUCERS,
     ARROW_SOURCE_FORMAT,
+    CANONICAL_FORMAT_V1,
+    CANONICAL_FORMAT_V2,
+    COHORT_PRODUCER_V1,
+    COHORT_PRODUCER_V2,
     CSV_SOURCE_FORMAT,
+    KERNEL_EXTENDED_V1,
     NORMALIZED_TARGET_SCHEMA,
     CanonicalCohortExport,
     CohortConversionError,
     CohortExportRequest,
     _validate_request,
 )
+
+
+def _source_rows(raw: bytes, source_format: str) -> tuple[Mapping[str, object], ...]:
+    if source_format == ARROW_SOURCE_FORMAT:
+        with pa.ipc.open_stream(pa.BufferReader(raw)) as reader:
+            return tuple(reader.read_all().to_pylist())
+    headers, rows = read_csv_records(raw)
+    if len(headers) != len(set(headers)) or not headers:
+        raise ValueError("normalized source needs distinct nonempty CSV headers")
+    if any(None in row or any(value is None for value in row.values()) for row in rows):
+        raise ValueError("invalid normalized source CSV row width")
+    return rows
 
 
 def export_canonical_cohort(
@@ -35,25 +56,42 @@ def export_canonical_cohort(
     except CohortConversionError as error:
         _publish_rejection(request, output_dir, raw, error)
         raise
+    producer = _CANONICAL_PRODUCERS[request.canonical_format_version]
+    if (
+        request.canonical_format_version != CANONICAL_FORMAT_V1
+        and producer == COHORT_PRODUCER_V1
+    ):
+        raise ValueError("extended cohort export cannot use producer v1")
     ledger = canonical_json_bytes(
         {
             "artifact": "bioetl_target_cohort_conversion",
-            "schema_version": 1,
-            "producer_version": "bioetl-target-cohort-export-v1",
+            "schema_version": 2
+            if request.canonical_format_version != CANONICAL_FORMAT_V1
+            or request.input_contract_version == KERNEL_EXTENDED_V1
+            else 1,
+            "producer_version": producer,
             "source_schema_version": request.source_schema_version,
             "source_format": request.source_format,
             "technical_mapping_reference": request.approval_reference,
             "environment": request.environment,
             "target_kind": request.target_kind,
             "direct_iuphar_id_column": request.direct_iuphar_id_column,
+            **(
+                {"input_contract_version": request.input_contract_version}
+                if request.canonical_format_version == CANONICAL_FORMAT_V1
+                or request.input_contract_version == KERNEL_EXTENDED_V1
+                else {}
+            ),
             "biological_accuracy_accepted": False,
             "eligibility_approval_granted": False,
+            "final_profile_identity": None,
             "raw_source": {"sha256": sha256_bytes(raw), "byte_count": len(raw)},
             "canonical": {
                 "sha256": sha256_bytes(canonical),
                 "byte_count": len(canonical),
                 "row_count": len(row_ids),
-                "format_version": BIOETL_TARGET_KERNEL_CSV_V1,
+                "format_version": request.canonical_format_version,
+                "row_ids": list(row_ids),
             },
             "records": records,
         }
@@ -121,6 +159,10 @@ def _publish_bundle(
 
 __all__ = [
     "ARROW_SOURCE_FORMAT",
+    "CANONICAL_FORMAT_V1",
+    "CANONICAL_FORMAT_V2",
+    "COHORT_PRODUCER_V1",
+    "COHORT_PRODUCER_V2",
     "CSV_SOURCE_FORMAT",
     "NORMALIZED_TARGET_SCHEMA",
     "CanonicalCohortExport",

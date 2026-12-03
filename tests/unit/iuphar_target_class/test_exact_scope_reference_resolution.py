@@ -5,10 +5,12 @@ EX-010 exact-scope projection (#13587), kept alongside consensus annotation test
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 
 import pytest
 
+from bioetl.infrastructure.adapters.iuphar.detail_projection import row_result
 from iuphar_target_class.hierarchy import FamilyNode
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
@@ -107,6 +109,71 @@ def test_explicit_reference_projection_and_legacy_bytes():
     assert render_batch(legacy) == render_batch(extended)
     with pytest.raises(ValueError, match="not validated"):
         render_batch(extended, output_version="3.3.0")
+    rendered = render_batch(
+        extended, output_version="3.3.0", extended_reference=reference()
+    )
+    row = json.loads(rendered["classification.json"])[0]
+    assert row["iuphar_family_id"] == "0320"
+    assert row["iuphar_type_index"] == "1-02"
+    assert row["family_scope"] == "Human:protein"
+
+
+def test_bioetl_row_projection_requires_matching_reference():
+    ref = reference()
+    classified = batch(ref, required=True)
+    with pytest.raises(ValueError, match="validation unavailable"):
+        row_result(classified, "profile", include_detail=False, include_extended=True)
+    with pytest.raises(ValueError, match="requires the V33"):
+        row_result(classified, "profile", include_detail=False, extended_reference=ref)
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            classified,
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=reference(names=(FamilyName("0320", "other", P),)),
+        )
+    projected = row_result(
+        classified,
+        "profile",
+        include_detail=False,
+        include_extended=True,
+        extended_reference=ref,
+    )
+    assert projected.projection["iuphar_family_id"] == "0320"
+    assert projected.projection["iuphar_type_index"] == "1-02"
+    artifacts = {artifact.name: artifact.payload for artifact in projected.artifacts}
+    assert (
+        json.loads(artifacts["classification.json"])[0]["family_scope"]
+        == "Human:protein"
+    )
+    forged = replace(
+        classified,
+        rows=(
+            replace(
+                classified.rows[0],
+                result=replace(
+                    classified.rows[0].result, iuphar_family_name="invented"
+                ),
+            ),
+        ),
+    )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            forged,
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=ref,
+        )
+    with pytest.raises(ValueError, match="not accepted"):
+        row_result(
+            batch(),
+            "profile",
+            include_detail=False,
+            include_extended=True,
+            extended_reference=ref,
+        )
 
 
 def test_missing_reference_and_dictionary_fail_closed():

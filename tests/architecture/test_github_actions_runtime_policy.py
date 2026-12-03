@@ -294,17 +294,14 @@ def test_pr_gate_coordinator_materializes_on_every_pr_without_duplicate_owners()
         "classify-changes",
         "fast-governance",
         "architecture-lane",
+        "ex012-evidence",
         "class-lane",
         "docs-lane",
         "docker-lane",
     }
     assert coordinator["jobs"]["docker-lane"]["permissions"] == {
-        "actions": "read",
         "contents": "read",
         "security-events": "write",
-        "packages": "write",
-        "id-token": "write",
-        "attestations": "write",
     }
     assert gate_ids
     assert {"commit-governance", "docs-governance"} <= gate_ids
@@ -1042,6 +1039,29 @@ def test_zizmor_workflow_is_path_filtered_and_sha_pinned() -> None:
     # dangerous-triggers ignore was removed; the policy must carry no ignores.
     zizmor_policy = _load_yaml(ROOT / ".github/zizmor.yml")
     assert not zizmor_policy.get("rules")
+
+
+def test_labeler_pilot_is_manual_additive_and_read_only_by_default() -> None:
+    workflow = _load_yaml(ROOT / ".github/workflows/labeler.yml")
+    triggers = cast(dict[str, Any], workflow.get("on", workflow.get(True)))
+    jobs = workflow["jobs"]
+    assert set(triggers) == {"workflow_dispatch"}
+    assert triggers["workflow_dispatch"]["inputs"]["apply"]["default"] is False
+    assert workflow["permissions"] == {}
+    assert jobs["preview"]["permissions"] == {"pull-requests": "read"}
+    assert jobs["apply"]["permissions"] == {"pull-requests": "write"}
+    assert jobs["apply"]["needs"] == "preview"
+    assert "inputs.apply" in jobs["apply"]["if"]
+    assert all("refs/heads/main" in jobs[job]["if"] for job in ("preview", "apply"))
+    preview = jobs["preview"]["steps"][0]["run"]
+    label_config = _load_yaml(ROOT / ".github/labeler.yml")
+    for label in ("ci/cd", "documentation", "config"):
+        path = label_config[label][0]["changed-files"][0]["any-glob-to-any-file"]
+        assert path.endswith("**")
+        assert f'"{label}": "{path.removesuffix("**")}"' in preview
+    apply = jobs["apply"]["steps"][0]["run"]
+    assert '"$current" != "$EXPECTED_HEAD"' in apply
+    assert "--method POST" in apply and "--method PUT" not in apply
 
 
 def test_osv_high_critical_gate_ignores_medium_and_fails_high() -> None:

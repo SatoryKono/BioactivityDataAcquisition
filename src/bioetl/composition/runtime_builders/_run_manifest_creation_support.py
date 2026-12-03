@@ -6,14 +6,19 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from bioetl.application.services.control_plane.manifest import RunManifestCreateSpec
+from bioetl.composition.bootstrap.assembly.target_classification_identity import (
+    target_classification_source_refs,
+)
 from bioetl.composition.runtime_builders._run_manifest_creation_support_helpers import (
     RunManifestCreateRequestInputs,
     assemble_manifest_create_spec as _assemble_manifest_create_spec,
-    build_manifest_source_refs as _build_manifest_source_refs,
     create_ledger_service as _create_ledger_service,
+    defer_empty_cached_bronze_snapshot_require as _defer_empty_cached_bronze_snapshot_require,
+    launch_context_value as _launch_context_value,
     read_attr as _read_attr,
     resolve_replay_lag_seconds as _resolve_replay_lag_seconds_value,
 )
+from bioetl.composition.runtime_builders._run_manifest_refs import build_run_source_refs
 from bioetl.composition.runtime_builders._run_manifest_builder_policy import (
     resolve_code_revision_for_manifest,
     validate_required_runtime_persistence_profile,
@@ -39,6 +44,28 @@ if TYPE_CHECKING:
     )
     from bioetl.composition.runtime_builders.runner_inputs import RunnerInputs
     from bioetl.domain.context import PipelineRunContext as Context
+    from bioetl.domain.control_plane import RunSourceRef
+
+
+def build_manifest_source_refs(
+    *,
+    ctx: Context,
+    inputs: RunnerInputs,
+    provider: str,
+    entity: str,
+    required_persistence_profile: str,
+) -> tuple[RunSourceRef, ...]:
+    refs = build_run_source_refs(
+        ctx=ctx,
+        cached_bronze=inputs.cached_bronze,
+        settings=inputs.settings,
+        provider=provider,
+        entity=entity,
+        required_persistence_profile=required_persistence_profile,
+    )
+    if ctx.pipeline_name == "chembl_target":
+        refs += target_classification_source_refs(inputs.yaml_config, portable=True)
+    return refs
 
 
 def build_manifest_create_request(
@@ -51,7 +78,7 @@ def build_manifest_create_request(
     _validate_exact_replay_boundary(ctx, reproducibility_context)
     source_refs = getattr(inputs, "preflight_source_refs", None)
     if source_refs is None:
-        source_refs = _build_manifest_source_refs(
+        source_refs = build_manifest_source_refs(
             ctx=ctx,
             inputs=inputs,
             provider=request_inputs.provider,
@@ -109,27 +136,6 @@ def build_manifest_create_request(
             ),
         )
     return request
-
-
-def _defer_empty_cached_bronze_snapshot_require(
-    inputs: object,
-    source_refs: tuple[object, ...],
-) -> bool:
-    """Skip pre-persist snapshot gates when cached Bronze batches are missing."""
-    cached_bronze = _read_attr(inputs, "cached_bronze", None)
-    if cached_bronze is None or not bool(_read_attr(cached_bronze, "enabled", False)):
-        return False
-    return not any(
-        getattr(source_ref, "input_snapshots", ()) for source_ref in source_refs
-    )
-
-
-def _launch_context_value(
-    launch_context: object, key: str, default: object = None
-) -> object:
-    if isinstance(launch_context, Mapping):
-        return launch_context.get(key, default)
-    return _read_attr(launch_context, key, default)
 
 
 def _resolve_replay_reconstructability_status(

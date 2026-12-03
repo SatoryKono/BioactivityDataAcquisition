@@ -12,12 +12,16 @@ from bioetl.application.services.run_reports.observations import observe_gold_wr
 from bioetl.domain.exceptions import DataQualityError
 from bioetl.domain.exceptions.gold_write import GoldWriteFailure
 from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
 if TYPE_CHECKING:
     from datetime import datetime
 
     import polars as pl
 
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        SealIdentity,
+    )
     from bioetl.domain.composite import MergeConfig
     from bioetl.domain.composite.field_groups import FieldGroupRegistry
     from bioetl.domain.ports import LoggerPort, MergedStoragePort
@@ -65,6 +69,7 @@ class MergeOutputWriterMixin:
         completed_at: datetime | None = None,
         run_id: str | None = None,
         sources_used: list[str] | None = None,
+        seal_identity: SealIdentity | None = None,
     ) -> None:
         """Write merged data to Silver layer via MergedStoragePort.
 
@@ -88,6 +93,17 @@ class MergeOutputWriterMixin:
             run_id=run_id,
             sources_used=sources_used,
             preserve_column_order=True,
+            transaction_metadata=(
+                MergedTransactionMetadata(
+                    run_id=seal_identity.run_id,
+                    attempt_id=seal_identity.attempt_id,
+                    seal_digest=seal_identity.seal_digest,
+                    layer="silver",
+                    table=table_name,
+                )
+                if seal_identity is not None and records
+                else None
+            ),
         )
 
     async def _write_merged_gold(
@@ -96,6 +112,7 @@ class MergeOutputWriterMixin:
         completed_at: datetime | None = None,
         run_id: str | None = None,
         sources_used: list[str] | None = None,
+        seal_identity: SealIdentity | None = None,
     ) -> None:
         """Write merged data to Gold layer via MergedStoragePort.
 
@@ -137,6 +154,17 @@ class MergeOutputWriterMixin:
                 sources_used=sources_used,
                 preserve_column_order=True,
                 schema=host._gold_schema,
+                transaction_metadata=(
+                    MergedTransactionMetadata(
+                        run_id=seal_identity.run_id,
+                        attempt_id=seal_identity.attempt_id,
+                        seal_digest=seal_identity.seal_digest,
+                        layer="gold",
+                        table=table_name,
+                    )
+                    if seal_identity is not None
+                    else None
+                ),
             ),
             len(records),
         )

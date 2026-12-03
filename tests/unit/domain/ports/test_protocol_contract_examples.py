@@ -35,7 +35,8 @@ signal beyond generic runtime-checkable and stub coverage.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -56,6 +57,11 @@ from bioetl.domain.ports.storage.silver_port import (
     coerce_silver_write_request,
 )
 from bioetl.domain.types import BatchID, RunID
+from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
+)
 from bioetl.domain.value_objects.bronze_result import BronzeWriteResult
 from bioetl.domain.value_objects.silver_result import SilverWriteResult
 
@@ -136,15 +142,34 @@ class _ValidStorage:
         await _yield_once()
         return []
 
+    def merged_transaction_targets(
+        self, silver_table: str, gold_table: str
+    ) -> MergedTransactionTargets:
+        return MergedTransactionTargets(
+            silver_uri=str((Path("silver") / silver_table).resolve()),
+            gold_uri=str((Path("gold") / gold_table).resolve()),
+            silver_table=silver_table,
+            gold_table=gold_table,
+        )
+
+    @asynccontextmanager
+    async def merged_write_pair_lock(
+        self, silver_table: str, gold_table: str
+    ) -> AsyncIterator[None]:
+        yield
+
     async def write_silver_merged(
         self,
         table_name: str,
         records: list[dict[str, Any]],
         primary_keys: list[str] | None = None,
         *,
+        schema: object | None = None,
+        completed_at: datetime | None = None,
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         await _yield_once()
 
@@ -159,10 +184,12 @@ class _ValidStorage:
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
-    ) -> None:
+        transaction_metadata: MergedTransactionMetadata | None = None,
+    ) -> GoldWriteReceipt:
         await _yield_once()
         del completed_at
         del schema
+        return GoldWriteReceipt(table_name, "test", GoldWriteCategory.COMPLETE)
 
     async def aclose(self) -> None:
         await _yield_once()

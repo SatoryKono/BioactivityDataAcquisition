@@ -5,9 +5,27 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from scripts.engineering.ci.pr_lane_results import build_shadow_compare
+from scripts.engineering.ci.pr_lane_results import (
+    affected_pytest_targets,
+    build_shadow_compare,
+)
 
 pytestmark = pytest.mark.unit
+
+
+def test_dashboard_query_duplicate_allowlist_routes_to_promql_gates() -> None:
+    root = Path(__file__).resolve().parents[5]
+    changed = "configs/quality/dashboard_query_duplicate_allowlist.yaml"
+    owners = {
+        "tests/unit/scripts/qa/test_report_dashboard_query_duplicates.py",
+        "tests/integration/test_dashboard_qa_check_gates.py",
+        "tests/integration/test_grafana_dashboard_promql_reuse.py",
+        "tests/integration/test_grafana_dashboard_query_governance.py",
+    }
+    assert owners <= set(affected_pytest_targets([changed], repo_root=root))
+    report = build_shadow_compare([changed], repo_root=root)
+    assert owners <= set(report["selected"])
+    assert report["covers_full_suite"] is False
 
 
 def test_pipeline_failure_runbook_routes_to_alert_contract() -> None:

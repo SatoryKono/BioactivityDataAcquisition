@@ -1,0 +1,2 @@
+ensembl_gene,entrez_gene,Type_name,type_index,type,target_name,target_id,synonyms,swissprot,subunit_id,name,HGNC_NAME,HGNC_ID,gene_name,family_name,family_id
+"","",Enzyme.Hydrolase,3-02,Enzyme.Hydrolase,prothrombin,2362,f2|prothrombin|coagulation factor ii,P00734,"",prothrombin,F2,3535,F2,S1: Chymotrypsin,0751

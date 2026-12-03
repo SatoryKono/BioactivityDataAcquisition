@@ -22,14 +22,20 @@ from .pipeline_acceptance import (
     VolumePlan,
     load_admitted_cohort,
 )
-from .pipeline_io import render_batch
+from .pipeline_io import (
+    BIOETL_TARGET_KERNEL_CSV_V1,
+    BIOETL_TARGET_KERNEL_CSV_V2,
+    render_batch,
+)
 from .pipeline_proof import (
     PipelineExecutionBinding,
     execution_semantics,
     verify_stored_pipeline_proof,
 )
 from .policy import VOLUME_TEST_SECONDS
+from .reference_annotations import ExactScopeReference
 from .reference_coverage import (
+    EXTENDED_REFERENCE_FIELDS,
     SUPPORTED_REFERENCE_FIELDS,
     validate_executed_reference_coverage,
     validate_reference_coverage_receipt,
@@ -112,6 +118,8 @@ class IntegrationAcceptanceRequest:
     pipeline_proof: Path | None = None
     pipeline_report: Path | None = None
     species_taxon_ids: frozenset[str] | None = None
+    extended_reference: ExactScopeReference | None = None
+    require_extended_reference: bool = False
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -122,9 +130,11 @@ def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecifi
     if not isinstance(loaded, dict):
         raise ValueError("reference specification must be a JSON object")
     spec = cast("_ReferenceSpecification", loaded)
+    version = spec.get("schema_version")
     if (
         spec.get("artifact") != "bioetl_iuphar_reference_cases"
-        or spec.get("schema_version") not in {1, 2}
+        or type(version) is not int
+        or version not in {1, 2, 3}
         or not spec.get("reviewer_reference")
         or not spec.get("approval_reference")
         or not spec.get("environment")
@@ -149,18 +159,24 @@ def _volume_plan(spec: _ReferenceSpecification) -> VolumePlan:
 
 
 def _check_cases(batch: BatchResult, spec: _ReferenceSpecification, root: Path) -> None:
-    results = {row.result.input_row_id: row.result for row in batch.rows}
+    results = {row.result.input_row_id: row for row in batch.rows}
     cases = spec.get("cases", [])
     identities = [case["input_row_id"] for case in cases]
     if not cases or len(set(identities)) != len(identities):
         raise ValueError("reference cases must have distinct row identities")
     for case in cases:
-        allowed = (
-            SUPPORTED_REFERENCE_FIELDS
-            if spec["schema_version"] == 2
-            else _EXPECTED_FIELDS
+        version = spec["schema_version"]
+        allowed = _EXPECTED_FIELDS if version == 1 else SUPPORTED_REFERENCE_FIELDS
+        if version == 3:
+            allowed = EXTENDED_REFERENCE_FIELDS
+        row = results.get(case["input_row_id"])
+        _check_reference_case(
+            case,
+            row.result if row else None,
+            root,
+            allowed,
+            match_methods=row.match_methods if row else None,
         )
-        _check_reference_case(case, results.get(case["input_row_id"]), root, allowed)
 
 
 def _check_reference_sources(references: list[_SourceReference], root: Path) -> None:
@@ -178,6 +194,8 @@ def _check_reference_case(
     actual: ClassificationResult | None,
     root: Path,
     allowed_fields: frozenset[str] = _EXPECTED_FIELDS,
+    *,
+    match_methods: tuple[str, ...] | None = None,
 ) -> None:
     """Compare one source-backed expectation with the executed row result."""
     references = case.get("source_references", [])
@@ -188,15 +206,22 @@ def _check_reference_case(
     if actual is None:
         raise ValueError("reference case is outside the admitted cohort")
     for field, value in expected.items():
-        if canonical_json_bytes(getattr(actual, field)) != canonical_json_bytes(value):
+        observed = match_methods if field == "match_methods" else getattr(actual, field)
+        if field == "match_methods" and match_methods is None:
+            raise ValueError("reference case requires match methods")
+        if canonical_json_bytes(observed) != canonical_json_bytes(value):
             raise AssertionError(
                 f"reference mismatch: {case['input_row_id']} / {field}"
             )
 
 
-def _check_evidence(batch: BatchResult) -> None:
+def _check_evidence(batch: BatchResult, run_id: str) -> None:
     for row in batch.rows:
+        if row.evidence.run_id != run_id:
+            raise AssertionError("evidence table belongs to another run")
         ids = {item.evidence_id for item in row.evidence.records}
+        if len(ids) != len(row.evidence.records):
+            raise AssertionError("duplicate evidence references")
         wanted = {*row.result.match_evidence_ids, *row.result.local_evidence_ids}
         if not wanted.issubset(ids):
             raise AssertionError("classification has dangling evidence references")
@@ -207,6 +232,8 @@ def _check_evidence(batch: BatchResult) -> None:
             for item in row.evidence.records
         ):
             raise AssertionError("evidence belongs to another input row")
+        if any(item.run_id != row.evidence.run_id for item in row.evidence.records):
+            raise AssertionError("evidence belongs to another run")
 
 
 def verify_pipeline_proof(
@@ -284,8 +311,12 @@ def _execute_acceptance(
     checks: dict[str, str],
 ) -> None:
     spec = _verified_labels(request)
+    if spec["schema_version"] == 3 and request.extended_reference is None:
+        raise ValueError(
+            "schema 3 acceptance requires an extended reference for the snapshot"
+        )
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
-    if spec["schema_version"] == 2:
+    if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
     checks["stage0_admission"] = "PASS"
     receipt.update(
@@ -306,7 +337,7 @@ def _execute_acceptance(
     for name, raw in rendered.items():
         (output_dir / name).write_bytes(raw)
     _record_pipeline_acceptance(request, receipt, cohort, batch)
-    if spec["schema_version"] == 2:
+    if spec["schema_version"] in {2, 3}:
         receipt["artifact_references"] = _publication_references(
             request, cohort, output_dir, rendered
         )
@@ -318,11 +349,13 @@ def _execute_acceptance(
 def _require_canonical_imports(spec: _ReferenceSpecification) -> None:
     """Allow only the explicit TaxID-preserving integration input profile."""
     imports = spec.get("source_imports", [])
+    allowed = {BIOETL_TARGET_KERNEL_CSV_V1}
+    if spec["schema_version"] in {2, 3}:
+        allowed.add(BIOETL_TARGET_KERNEL_CSV_V2)
     if {item["source_path"] for item in imports} != set(
         spec["selected_source_paths"]
     ) or any(
-        item["format_version"] != "bioetl_target_kernel_csv_v1"
-        or item["target_kind"] != "protein"
+        item["format_version"] not in allowed or item["target_kind"] != "protein"
         for item in imports
     ):
         raise ValueError(
@@ -404,6 +437,9 @@ def _execute_cohort(
         snapshot=snapshot,
         provenance=request.provenance,
         run_id=request.run_id,
+        extended_reference=request.extended_reference,
+        require_extended_reference=request.require_extended_reference
+        or request.extended_reference is not None,
     )
     elapsed = clock() - start
     if batch.status != "processed" or not 0 <= elapsed <= VOLUME_TEST_SECONDS:
@@ -422,64 +458,90 @@ def _verify_batch_outputs(
     """Verify reviewed outcomes, evidence and frozen permutation determinism."""
     try:
         _check_cases(batch, spec, request.expected_labels.parent)
-        if spec["schema_version"] == 2:
+        if spec["schema_version"] in {2, 3}:
             validate_executed_reference_coverage(batch, spec)
     except AssertionError:
         checks["reference_cases"] = "FAIL"
         raise
     checks["reference_cases"] = "PASS"
     try:
-        _check_evidence(batch)
+        _check_evidence(batch, request.run_id)
     except AssertionError:
         checks["evidence_integrity"] = "FAIL"
         raise
     checks["evidence_integrity"] = "PASS"
-    rendered = render_batch(batch)
+    output_version = "3.3.0" if request.extended_reference is not None else "3.1.0"
+    rendered = render_batch(
+        batch,
+        output_version=output_version,
+        extended_reference=request.extended_reference,
+    )
     repeated = classify_batch(
         tuple(reversed(rows)),
         snapshot=snapshot,
         provenance=request.provenance,
         run_id=request.run_id,
+        extended_reference=request.extended_reference,
+        require_extended_reference=request.require_extended_reference
+        or request.extended_reference is not None,
     )
-    if rendered != render_batch(repeated):
+    if rendered != render_batch(
+        repeated,
+        output_version=output_version,
+        extended_reference=request.extended_reference,
+    ):
         checks["semantic_determinism"] = "FAIL"
         raise AssertionError("frozen-provenance permutation determinism failed")
     checks["semantic_determinism"] = "PASS"
     return rendered
 
 
+def _binding_eligibility(
+    row: RawTargetRow,
+    result: ClassificationResult,
+    semantic: dict[str, object],
+    species_taxon_ids: frozenset[str] | None,
+) -> tuple[Mapping[str, object], dict[str, object]]:
+    raw_fields: Mapping[str, object] = dict(row.fields)
+    business_json = row.fields.get("source_business_data")
+    if not business_json:
+        return raw_fields, semantic
+    if species_taxon_ids is None:
+        raise ValueError("canonical pipeline proof requires the profile species scope")
+    business = json.loads(business_json)
+    if not isinstance(business, dict):
+        raise ValueError("canonical source business data must be an object")
+    _, reason = target_input_eligibility(
+        business, species_taxon_ids, policy=result.provenance.matching_policy_version
+    )
+    if reason is None:
+        return raw_fields, semantic
+    excluded = dict.fromkeys(semantic)
+    excluded.update(status="not_applicable", reason=reason)
+    return business, excluded
+
+
 def _execution_bindings(
     cohort: AdmittedCohort,
     batch: BatchResult,
     species_taxon_ids: frozenset[str] | None = None,
+    *,
+    extended: bool = False,
 ) -> tuple[PipelineExecutionBinding, ...]:
     """Bind each admitted input to the semantic result of this execution."""
-    by_row = {row.result.input_row_id: row.result for row in batch.rows}
+    by_row = {row.result.input_row_id: row for row in batch.rows}
     bindings: list[PipelineExecutionBinding] = []
     for row in cohort.rows:
-        result = by_row.get(row.input_row_id)
-        if result is None:
+        matched_row = by_row.get(row.input_row_id)
+        if matched_row is None:
             raise ValueError("pipeline proof belongs to another admitted cohort")
-        raw_fields: Mapping[str, object] = dict(row.fields)
-        semantic = execution_semantics(result)
-        business_json = row.fields.get("source_business_data")
-        if business_json:
-            if species_taxon_ids is None:
-                raise ValueError(
-                    "canonical pipeline proof requires the profile species scope"
-                )
-            business = json.loads(business_json)
-            if not isinstance(business, dict):
-                raise ValueError("canonical source business data must be an object")
-            _, reason = target_input_eligibility(
-                business,
-                species_taxon_ids,
-                policy=result.provenance.matching_policy_version,
-            )
-            if reason is not None:
-                raw_fields = business
-                semantic = dict.fromkeys(semantic)
-                semantic.update(status="not_applicable", reason=reason)
+        result = matched_row.result
+        semantic = execution_semantics(result, extended=extended) | (
+            {"match_method": list(matched_row.match_methods)} if extended else {}
+        )
+        raw_fields, semantic = _binding_eligibility(
+            row, result, semantic, species_taxon_ids
+        )
         bindings.append(
             PipelineExecutionBinding(
                 row.input_row_id,
@@ -506,7 +568,10 @@ def _record_pipeline_acceptance(
         provenance=request.provenance,
         expected_row_ids=tuple(row.input_row_id for row in cohort.rows),
         expected_execution=_execution_bindings(
-            cohort, batch, request.species_taxon_ids
+            cohort,
+            batch,
+            request.species_taxon_ids,
+            extended=request.extended_reference is not None,
         ),
     )
     if request.pipeline_report is not None:

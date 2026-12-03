@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote
 
-from bioetl.domain.control_plane import RunManifest, RunSourceRef
+from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.run_evidence_location import (
     EvidenceLocationInvalidError,
 )
@@ -26,6 +26,7 @@ _PROFILE_REFERENCE = re.compile(
     r"configs/reference/iuphar/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?/profile\.json"
 )
 _LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
+_IUPHAR_ADDITIONAL_PINS = ("acceptance", "reference_bundle", "reference_receipt")
 _INVALID_WINDOWS_SEGMENT = re.compile(r'[/\\:<>"|?*\x00-\x1f]')
 
 
@@ -45,12 +46,45 @@ def portable_iuphar_references(
         return original
     reference = PurePosixPath(configured_profile)
     local_profile = configs_root.joinpath(*reference.parts[1:])
-    if original != (
-        local_profile.as_uri(),
-        local_profile.with_name("snapshot.json").as_uri(),
+    local_snapshot = local_profile.with_name("snapshot.json")
+    loaded_release_pair = local_profile.as_uri(), local_snapshot.as_uri()
+    if original == loaded_release_pair:
+        return reference.as_posix(), reference.with_name("snapshot.json").as_posix()
+    return original
+
+
+def portable_iuphar_dependency_uri(
+    uri: str | None, profile_reference: str, *, configs_root: Path
+) -> str | None:
+    """Relativize loaded release dependencies only within the release directory."""
+    if uri is None or _PROFILE_REFERENCE.fullmatch(profile_reference) is None:
+        return uri
+    release_reference = PurePosixPath(profile_reference).parent
+    release = configs_root.joinpath(*release_reference.parts[1:])
+    prefix = release.as_uri() + "/"
+    if not uri.startswith(prefix):
+        return uri
+    try:
+        relative = _safe_release_relative(uri.removeprefix(prefix), encoded=True)
+        if relative is not None and release.joinpath(*relative.parts).as_uri() == uri:
+            return release_reference.joinpath(relative).as_posix()
+    except (UnicodeError, ValueError):
+        pass
+    return uri
+
+
+def _safe_release_relative(
+    value: str, *, encoded: bool = False
+) -> PurePosixPath | None:
+    parts = value.split("/")
+    if encoded:
+        parts = [unquote(part, errors="strict") for part in parts]
+    if any(
+        part in {"", ".", ".."} or _INVALID_WINDOWS_SEGMENT.search(part)
+        for part in parts
     ):
-        return original
-    return reference.as_posix(), reference.with_name("snapshot.json").as_posix()
+        return None
+    return PurePosixPath(*parts)
 
 
 def iuphar_profile_pin(manifest: RunManifest) -> tuple[PurePosixPath, str] | None:
@@ -111,24 +145,90 @@ def _checked_document(
     return (True, document) if isinstance(document, dict) else (None, None)
 
 
+def _iuphar_dependency_checks(
+    refs: tuple[RunInputSnapshotRef, ...],
+    profile: dict[str, object],
+    reference: PurePosixPath,
+    path: Path,
+) -> bool | None:
+    # Historical manifests emitted the profile and snapshot only.
+    if not refs:
+        return True
+    expected = {
+        role: value
+        for role in _IUPHAR_ADDITIONAL_PINS
+        if (value := profile.get(role)) is not None
+    }
+    by_id = {ref.snapshot_id: ref for ref in refs}
+    if len(refs) != len(expected) or len(by_id) != len(refs):
+        return None
+    for role, spec in expected.items():
+        result = _verify_iuphar_dependency(role, spec, by_id, reference, path)
+        if result is not True:
+            return result
+    return True
+
+
+def _verify_iuphar_dependency(
+    role: str,
+    spec: object,
+    refs: dict[str, RunInputSnapshotRef],
+    reference: PurePosixPath,
+    path: Path,
+) -> bool | None:
+    if not isinstance(spec, dict):
+        return None
+    filename = spec.get("path")
+    digest = spec.get("sha256")
+    if (
+        not isinstance(filename, str)
+        or not isinstance(digest, str)
+        or _digest(digest) != digest
+    ):
+        return None
+    relative = _safe_release_relative(filename)
+    snapshot_id = (
+        f"acceptance:{digest}" if role == "acceptance" else f"reference:{role}:{digest}"
+    )
+    ref = refs.get(snapshot_id)
+    if relative is None or ref is None or ref.content_hash != digest:
+        return None
+    try:
+        pinned_path = assert_path_within_trusted_base(
+            path.parent.joinpath(*relative.parts),
+            trusted_base=path.parent,
+            field_name=f"IUPHAR {role}",
+        )
+    except EvidenceLocationInvalidError:
+        return None
+    if not _matches_reference(
+        ref.immutable_uri, reference.parent / relative, pinned_path
+    ):
+        return None
+    return verify_file(pinned_path, digest)
+
+
 def verify_iuphar_source(
     source: RunSourceRef,
     pin: tuple[PurePosixPath, str],
     *,
     configs_root: Path,
 ) -> bool | None:
-    """Verify only the profile and snapshot pair emitted by the IUPHAR producer."""
-    if len(source.input_snapshots) != 2:
-        return None
-    profile_ref, snapshot_ref = sorted(
-        source.input_snapshots,
-        key=lambda ref: not ref.snapshot_id.startswith("profile:"),
-    )
+    """Verify the saved IUPHAR release pair and any additional recorded pins."""
     profile_reference, profile_digest = pin
-    if (
-        profile_ref.snapshot_id != f"profile:{profile_digest}"
-        or profile_ref.content_hash != profile_digest
-    ):
+    profile_id = f"profile:{profile_digest}"
+    profile_refs = [
+        ref for ref in source.input_snapshots if ref.snapshot_id == profile_id
+    ]
+    snapshot_refs = [
+        ref
+        for ref in source.input_snapshots
+        if not ref.snapshot_id.startswith(("profile:", "acceptance:", "reference:"))
+    ]
+    if len(profile_refs) != 1 or len(snapshot_refs) != 1:
+        return None
+    profile_ref, snapshot_ref = profile_refs[0], snapshot_refs[0]
+    if profile_ref.content_hash != profile_digest:
         return None
 
     snapshot_reference = profile_reference.with_name("snapshot.json")
@@ -161,9 +261,18 @@ def verify_iuphar_source(
     verdict, snapshot = _checked_document(snapshot_path, snapshot_ref.content_hash)
     if snapshot is None:
         return verdict
-    return (
-        snapshot.get("artifact") == "bioetl_iuphar_snapshot"
-        and snapshot.get("snapshot_id") == snapshot_ref.snapshot_id
+    if (
+        snapshot.get("artifact") != "bioetl_iuphar_snapshot"
+        or snapshot.get("snapshot_id") != snapshot_ref.snapshot_id
+    ):
+        return False
+    extra_refs = tuple(
+        ref
+        for ref in source.input_snapshots
+        if ref is not profile_ref and ref is not snapshot_ref
+    )
+    return _iuphar_dependency_checks(
+        extra_refs, profile, profile_reference, profile_path
     )
 
 

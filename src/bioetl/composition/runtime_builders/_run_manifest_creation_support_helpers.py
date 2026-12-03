@@ -2,11 +2,7 @@
 
 from __future__ import annotations
 
-from bioetl.composition.bootstrap.assembly.target_classification_identity import (
-    target_classification_source_refs,
-)
-
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -18,9 +14,6 @@ from bioetl.application.services.control_plane.manifest.service import (
 )
 from bioetl.composition.runtime_builders.run_manifest_support import (
     build_planned_artifacts,
-)
-from bioetl.composition.runtime_builders._run_manifest_refs import (
-    build_run_source_refs,
 )
 from bioetl.composition.occurrence_identity import create_runtime_occurrence_id
 from bioetl.composition.services.versioning import (
@@ -82,25 +75,24 @@ def current_silver_filter_compatibility_mode() -> str:
     return resolve_silver_filter_compatibility_mode()
 
 
-def build_manifest_source_refs(
-    *,
-    ctx: PipelineRunContext,
-    inputs: RunnerInputs,
-    provider: str,
-    entity: str,
-    required_persistence_profile: str,
-) -> tuple[RunSourceRef, ...]:
-    refs = build_run_source_refs(
-        ctx=ctx,
-        cached_bronze=inputs.cached_bronze,
-        settings=inputs.settings,
-        provider=provider,
-        entity=entity,
-        required_persistence_profile=required_persistence_profile,
+def defer_empty_cached_bronze_snapshot_require(
+    inputs: object, source_refs: tuple[object, ...]
+) -> bool:
+    """Skip pre-persist snapshot gates when cached Bronze batches are missing."""
+    cached_bronze = read_attr(inputs, "cached_bronze", None)
+    if cached_bronze is None or not bool(read_attr(cached_bronze, "enabled", False)):
+        return False
+    return not any(
+        getattr(source_ref, "input_snapshots", ()) for source_ref in source_refs
     )
-    if ctx.pipeline_name == "chembl_target":
-        refs += target_classification_source_refs(inputs.yaml_config, portable=True)
-    return refs
+
+
+def launch_context_value(
+    launch_context: object, key: str, default: object = None
+) -> object:
+    if isinstance(launch_context, Mapping):
+        return launch_context.get(key, default)
+    return read_attr(launch_context, key, default)
 
 
 def assemble_manifest_create_spec(

@@ -40,11 +40,11 @@ from bioetl.infrastructure.storage.composite_replay_inputs import (
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.config.config_root import resolve_repo_relative_path
-from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-    resolve_target_runtime_config,
+from bioetl.application.services.target_runtime.scope import (
+    get_target_classification_dependency,
 )
+from bioetl.composition.bootstrap.assembly.storage import hydrate_target_runtime_config
 from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
-from bioetl.composition.runtime_builders.config_access import load_pipeline_config
 from bioetl.application.composite.helpers.replay_context import (
     freeze_field_groups,
     freeze_merge_request,
@@ -59,7 +59,13 @@ MergeHook = Callable[[MergeExecutionRequest, MergeExecutor], Awaitable[MergeResu
 
 
 def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
-    config = resolve_target_runtime_config(load_pipeline_config("chembl_target"))
+    binding = get_target_classification_dependency()
+    if binding is None:
+        raise ValueError("composite_replay_target_dependency_missing")
+    target_config = binding.get("target_config")
+    if not isinstance(target_config, dict):
+        raise ValueError("composite_replay_target_dependency_missing")
+    config = hydrate_target_runtime_config(target_config)
     payload = config.model_dump(mode="json")
     classification = config.target_classification.to_domain()
     if classification.enabled:
@@ -71,6 +77,9 @@ def _capture_target_classification(root: Path, objects: dict[str, str]) -> None:
         payload["target_classification"]["snapshot_manifest"] = relative
     objects[TARGET_CLASSIFICATION_CONFIG] = publish_json(
         root, TARGET_CLASSIFICATION_CONFIG, payload
+    )
+    objects["target-dependency.json"] = publish_json(
+        root, "target-dependency.json", binding
     )
 
 
@@ -85,6 +94,16 @@ class RequestReader(DeltaReaderPort):
         limit: int | None = None,
     ) -> object:
         return await self._captures["active"].read_table(table_path, columns, limit)
+
+    async def read_table_at_version(
+        self,
+        table_path: str,
+        version: int,
+        columns: list[str] | None = None,
+        limit: int | None = None,
+    ) -> object:
+        """Reject version reads not represented in the replay capture contract."""
+        raise NotImplementedError("replay capture does not support Delta versions")
 
     async def get_schema(self, table_path: str) -> object:
         return await self._captures["active"].get_schema(table_path)
@@ -124,6 +143,9 @@ def prepare_assay_replay(
         run_id = str(UUID(request.run_id))
         root = report_root / "pipeline" / config.name / run_id / "replay"
         root.mkdir(parents=True, exist_ok=False)
+        objects: dict[str, str] = {}
+        if config.name == "composite_target":
+            _capture_target_classification(root, objects)
         capture = CompositeInputCapture(root / "inputs", reader)
         captures["active"] = capture
         resolved = replace(
@@ -132,10 +154,12 @@ def prepare_assay_replay(
         )
         result = await merge(resolved)
         input_hash = capture.seal(required_tables=required_replay_tables(resolved))
-        objects = {
-            path.relative_to(root).as_posix(): digest_bytes(path.read_bytes())
-            for path in (root / "inputs").iterdir()
-        }
+        objects.update(
+            {
+                path.relative_to(root).as_posix(): digest_bytes(path.read_bytes())
+                for path in (root / "inputs").iterdir()
+            }
+        )
         objects["config.json"] = publish_json(root, "config.json", config.to_dict())
         objects[_DEPENDENCY_LOCK_FILE] = publish_bytes(
             root, _DEPENDENCY_LOCK_FILE, Path(_DEPENDENCY_LOCK_FILE).read_bytes()
@@ -154,7 +178,6 @@ def prepare_assay_replay(
                     current_protein_class_target_type_mapping()
                 ),
             )
-            _capture_target_classification(root, objects)
         output_reader = DeltaReader(Path(settings.data_dir) / "output", logger)
         for layer in ("silver", "gold"):
             table_name = output_table_name(

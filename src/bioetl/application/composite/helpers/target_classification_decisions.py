@@ -1,0 +1,70 @@
+"""Collect and restore row-level post-join classification decisions."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+import polars as pl
+
+from bioetl.application.composite.helpers.target_classification_features import (
+    METADATA_FIELDS,
+    project_row,
+)
+from bioetl.application.composite.helpers.target_classification_values import text_value
+from bioetl.application.services.target_runtime.classification import (
+    TargetClassificationRunState,
+)
+
+
+def collect(
+    df: pl.DataFrame,
+    *,
+    session: TargetClassificationRunState,
+    occurrence: str,
+    started_at: str,
+    hashes: Mapping[tuple[str, str], str],
+    classification_fields: tuple[str, ...],
+) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
+    """Project joined rows and retain decisions by target identifier."""
+    write_fields = (*classification_fields, *METADATA_FIELDS)
+    updates: dict[str, list[str | None]] = {name: [] for name in write_fields}
+    decisions: dict[str, dict[str, str | None]] = {}
+    seen: set[str] = set()
+    for row in df.iter_rows(named=True):
+        projected = project_row(
+            row,
+            source_hashes_index=hashes,
+            session=session,
+            classification_fields=classification_fields,
+            occurrence=occurrence,
+            started_at=started_at,
+            seen=seen,
+        )
+        target_id = text_value(row.get("target_id")) or text_value(
+            row.get("chembl.target.target_id")
+        )
+        if target_id is not None:
+            decisions[target_id] = projected
+        for name in write_fields:
+            updates[name].append(projected.get(name))
+    return updates, decisions
+
+
+def sealed_columns(
+    df: pl.DataFrame,
+    decisions: Mapping[str, dict[str, str | None]],
+    fields: tuple[str, ...],
+) -> dict[str, list[str | None]]:
+    """Restore decisions after coalescing, preserving explicit null values."""
+    updates: dict[str, list[str | None]] = {name: [] for name in fields}
+    for row in df.iter_rows(named=True):
+        target_id = text_value(row.get("target_id")) or text_value(
+            row.get("chembl.target.target_id")
+        )
+        decision = decisions.get(target_id or "")
+        for name in fields:
+            if decision is None:
+                updates[name].append(text_value(row.get(name)))
+            else:
+                updates[name].append(decision.get(name))
+    return updates

@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Literal
 
+from .identifier_normalization import (
+    approved_symbol_key,
+    decode_token_escapes,
+    normalize_text,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+    parse_uniprot_isoform,
+)
+from .identity_channels import IdentityChannel, parse_channel_tokens
 from .models import Diagnostic, MatchResult
 from .reference_catalog import SearchResult
 
@@ -87,6 +97,12 @@ class MatchQuery:
     gene_names: tuple[str, ...] = ()
     # A result for every supplied typed value, including no-hit and unknown.
     reference_results: tuple[tuple[str, str, SearchResult], ...] = ()
+    identity_channels: tuple[IdentityChannel, ...] = ()
+    # Optional (match_method, value, origin_group). Same origin is one evidence
+    # unit (OR across values/methods); distinct origins stay independent (AND).
+    # Missing entries default to the method name as the origin.
+    evidence_origins: tuple[tuple[str, str, str], ...] = ()
+    ec_state: Literal["absent", "present", "unknown"] = "unknown"
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,6 +206,11 @@ def _target_hgnc_name_values(target: CatalogTarget) -> tuple[str, ...]:
     return _ids((*target.hgnc_names, *target.approved_hgnc_symbols))
 
 
+def _hgnc_name_keys(values: tuple[str, ...]) -> tuple[str, ...]:
+    """Search keys for HGNC_NAME: same uppercasing contract as parse_approved_symbol."""
+    return tuple(dict.fromkeys(approved_symbol_key(value) for value in values if value))
+
+
 def _gene_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -201,7 +222,7 @@ def _gene_candidates(
     # EX-006: approved_hgnc_symbols alone (fail-closed until extended_policy).
     # Extended: hgnc_names and approved_hgnc_symbols are one HGNC_NAME channel.
     if query.extended_policy and human:
-        hgnc_name_query = _extended_hgnc_name_values(query)
+        hgnc_name_query = _hgnc_name_keys(_extended_hgnc_name_values(query))
     elif human:
         hgnc_name_query = query.approved_hgnc_symbols
     else:
@@ -213,12 +234,20 @@ def _gene_candidates(
             for method, supplied, recorded in (
                 (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
                 (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
-                (GENE_NAME, query.gene_names, target.gene_names),
+                (
+                    GENE_NAME,
+                    tuple(map(normalize_text, query.gene_names))
+                    if query.extended_policy
+                    else query.gene_names,
+                    tuple(map(normalize_text, target.gene_names))
+                    if query.extended_policy
+                    else target.gene_names,
+                ),
                 (
                     HGNC_NAME,
                     hgnc_name_query,
                     (
-                        _target_hgnc_name_values(target)
+                        _hgnc_name_keys(_target_hgnc_name_values(target))
                         if query.extended_policy
                         else target.approved_hgnc_symbols
                     ),
@@ -247,11 +276,26 @@ def _gene_candidates(
             for method, wanted, recorded in (
                 (ENSEMBL_GENE, query.ensembl_gene_ids, target.ensembl_gene_ids),
                 (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
-                (GENE_NAME, query.gene_names, target.gene_names),
+                (
+                    GENE_NAME,
+                    tuple(map(normalize_text, query.gene_names)),
+                    tuple(map(normalize_text, target.gene_names)),
+                ),
             )
             if query.extended_policy and set(wanted).intersection(recorded)
         ),
     )
+
+
+def _full_names(query: MatchQuery, target: CatalogTarget) -> tuple[str, ...]:
+    if query.ranked_text or query.extended_policy:
+        # Explicit empty tuple means "no full names"; None means unset fixture.
+        if target.full_names is not None:
+            return target.full_names
+        return () if query.extended_policy else target.names
+    if target.full_names is None:
+        return target.names
+    return target.full_names
 
 
 def _name_candidates(
@@ -263,19 +307,25 @@ def _name_candidates(
         wanted.add(query.name)
     for target in _species_targets(query, catalog):
         names = set(target.names)
-        full_names = target.names if target.full_names is None else target.full_names
+        full_names = _full_names(query, target)
         exact_name = (
-            query.name in full_names if query.ranked_text else bool(names & wanted)
+            query.name in full_names
+            if query.ranked_text or query.extended_policy
+            else bool(names & wanted)
         )
         if exact_name:
             found.append(Candidate(target.target_id, EXACT_NAME))
-        if query.use_synonyms and (
-            set(target.synonyms) & wanted
-            or (
-                query.ranked_text
-                and (
-                    names.intersection(query.synonyms)
-                    or (query.name in names and not exact_name)
+        if (
+            query.use_synonyms
+            and (not query.extended_policy or query.ec_state == "absent")
+            and (
+                set(target.synonyms) & wanted
+                or (
+                    query.ranked_text
+                    and (
+                        names.intersection(query.synonyms)
+                        or (query.name in names and not exact_name)
+                    )
                 )
             )
         ):
@@ -363,9 +413,9 @@ def resolve_match(
     Returns
     -------
     MatchResult
-        Complete candidates and their identity decision. Multiple compatible
-        candidates remain ambiguous; shared identifiers are not silently
-        narrowed into a confirmed match.
+        Complete candidates and their identity decision. Legacy policy keeps
+        multi-candidate exact agreement ambiguous. Extended policy may narrow a
+        strong multi-set with independent text, never by first-hit or majority.
     """
     return validate_identity(
         query,
@@ -480,16 +530,14 @@ def _extended_hgnc_name_values(query: MatchQuery) -> tuple[str, ...]:
     return _ids((*query.hgnc_names, *query.approved_hgnc_symbols))
 
 
-def _extended_decide(
+def _extended_decide_preflight(
     query: MatchQuery,
     catalog: tuple[CatalogTarget, ...],
-    candidates: tuple[Candidate, ...],
-    snapshot_complete: bool,
-) -> MatchResult:
-    """Decide only from scoped, non-truncated facts; never infer coverage."""
-    everyone = _ids(candidate.target_id for candidate in candidates)
-    methods = _methods(candidates, set(everyone))
-    hgnc_names = _extended_hgnc_name_values(query)
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    hgnc_names: tuple[str, ...],
+) -> MatchResult | None:
+    """Fail closed on organism/species/reference gaps before identity resolution."""
     if query.organism is None or (hgnc_names and query.organism != "9606"):
         return _result(
             "insufficient_input", None, everyone, methods, ("insufficient_input",)
@@ -502,10 +550,110 @@ def _extended_decide(
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
-    variant_conflict = _variant_species_conflict(query, catalog)
-    if variant_conflict is not None:
-        return variant_conflict
+    return _variant_species_conflict(query, catalog)
 
+
+def _scoped_text_references_block(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+) -> bool:
+    """True when attached exact_name/synonym searches are incomplete or inconsistent."""
+    if not any(
+        method in {EXACT_NAME, EXACT_SYNONYM}
+        for method, _, _ in query.reference_results
+    ):
+        return False
+    return not _extended_references_available(
+        query, catalog, _extended_text_supplied(query)
+    )
+
+
+def _extended_apply_strong(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    *,
+    snapshot_complete: bool,
+) -> MatchResult | None:
+    """Resolve strong IDs; text may only narrow an ambiguous strong multi-set."""
+    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
+    if strong_result is None:
+        return None
+    if strong_result.match_status != "ambiguous":
+        return strong_result
+    # Snapshot completeness does not waive scoped text search limits.
+    if _scoped_text_references_block(query, catalog):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    narrowed = _extended_text_decision(
+        query,
+        candidates,
+        everyone,
+        methods,
+        pool=set(strong_result.candidate_target_ids),
+        strong_origins=_strong_evidence_origins(query, candidates, catalog),
+        snapshot_complete=snapshot_complete,
+        catalog=catalog,
+    )
+    return narrowed if narrowed is not None else strong_result
+
+
+def _extended_text_or_absence(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    *,
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Apply text evidence, then terminal absence / unavailability outcomes."""
+    if _scoped_text_references_block(query, catalog):
+        return _result(
+            "source_unavailable", None, everyone, methods, ("source_unavailable",)
+        )
+    text_result = _extended_text_decision(
+        query,
+        candidates,
+        everyone,
+        methods,
+        pool=None,
+        strong_origins=frozenset(),
+        snapshot_complete=snapshot_complete,
+        catalog=catalog,
+    )
+    if text_result is not None:
+        return text_result
+    if _extended_references_exclude_matches(query):
+        return _result("not_found", None, (), (), ())
+    if not snapshot_complete:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    # Synonym fallback (including name-as-synonym) needs confirmed EC absence.
+    if query.ec_state != "absent" and query.synonyms:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    if query.ec_state == "unknown" and query.name:
+        return _result("source_unavailable", None, (), (), ("source_unavailable",))
+    return _result("not_found", None, (), (), ())
+
+
+def _extended_decide(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    snapshot_complete: bool,
+) -> MatchResult:
+    """Decide only from scoped, non-truncated facts; never infer coverage."""
+    everyone = _ids(candidate.target_id for candidate in candidates)
+    methods = _methods(candidates, set(everyone))
+    hgnc_names = _extended_hgnc_name_values(query)
+    preflight = _extended_decide_preflight(
+        query, catalog, everyone, methods, hgnc_names
+    )
+    if preflight is not None:
+        return preflight
     supplied = (
         (ENSEMBL_GENE, query.ensembl_gene_ids),
         (ENTREZ_GENE, query.entrez_gene_ids),
@@ -516,28 +664,506 @@ def _extended_decide(
         return _result(
             "source_unavailable", None, everyone, methods, ("source_unavailable",)
         )
+    required = _decide_required_groups(query, catalog, candidates, methods)
+    if required is not None:
+        return required
+    strong = _extended_apply_strong(
+        query,
+        catalog,
+        candidates,
+        everyone,
+        methods,
+        snapshot_complete=snapshot_complete,
+    )
+    if strong is not None:
+        return strong
+    return _extended_text_or_absence(
+        query,
+        catalog,
+        candidates,
+        everyone,
+        methods,
+        snapshot_complete=snapshot_complete,
+    )
 
-    strong_result = _extended_strong_decision(query, catalog, candidates, methods)
-    if strong_result is not None:
-        return strong_result
-    text_result = _extended_text_decision(candidates, everyone, methods)
-    if text_result is not None:
-        return text_result
-    if not snapshot_complete:
-        return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    if not any(values for _, values in supplied) or any(
-        (
-            query.target_id,
-            query.uniprot_ids,
-            query.hgnc_ids,
-            query.gene_id,
-            query.gene_symbol,
-            query.name,
-            query.synonyms,
+
+def _decide_required_groups(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+) -> MatchResult | None:
+    required = [
+        c for c in query.identity_channels if c.multiplicity_role == "required_group"
+    ]
+    if not required:
+        return None
+    if _unattributed_group_values(query):
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    groups = _required_group_candidates(query, required)
+    if groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    shared = set.intersection(*groups.values())
+    anchor_error = _constrain_group_anchors(query, catalog, candidates, methods, shared)
+    if anchor_error is not None:
+        return anchor_error
+    if not shared and all(groups.values()):
+        return _result(
+            "identity_conflict",
+            None,
+            _ids(set.union(*groups.values())),
+            methods,
+            ("identity_conflict",),
         )
+    if len(shared) > 1:
+        _narrow_to_stable_alternatives(query, set(groups), shared)
+    stable = _has_stable_group_or_anchor(query, catalog, candidates, methods, shared)
+    optional_result = _constrain_optional_groups(query, groups, shared, methods, stable)
+    if optional_result is not None:
+        return optional_result
+    # Optional stable anchors may have narrowed shared; recompute before text.
+    stable = _has_stable_group_or_anchor(query, catalog, candidates, methods, shared)
+    text_error = _check_required_group_text(
+        query, catalog, candidates, methods, shared, stable
+    )
+    if text_error is not None:
+        return text_error
+    ids = _ids(shared)
+    if len(ids) == 1:
+        return _required_group_matched_result(
+            query, catalog, candidates, methods, shared, groups, ids[0], stable
+        )
+    if ids:
+        return _result("ambiguous", None, ids, methods, ("ambiguous_match",))
+    return _result("not_found", None, (), methods, ())
+
+
+def _required_group_matched_result(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+    groups: dict[str, set[str]],
+    matched_id: str,
+    stable: bool,
+) -> MatchResult:
+    """Build matched / optional conflict result for a singleton required set."""
+    optional = _check_optional_groups(query, matched_id, methods, stable)
+    if optional is not None:
+        return optional
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    codes = _independent_symbol_conflict_codes(non_group, matched_id)
+    optional_codes = _optional_text_conflict_codes(query, set(groups), matched_id)
+    field_codes = _independent_text_conflict_codes(
+        query, candidates, matched_id, catalog
+    )
+    if stable:
+        codes = tuple(dict.fromkeys((*codes, *optional_codes, *field_codes)))
+    else:
+        # R3 may keep a required-group match that synonym cannot overturn;
+        # still surface independent text diagnostics.
+        codes = tuple(dict.fromkeys((*codes, *field_codes)))
+    return _result(
+        "matched", matched_id, (matched_id,), _methods(candidates, shared), codes
+    )
+
+
+def _has_stable_group_or_anchor(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+) -> bool:
+    if _has_stable_identity_group(query, shared):
+        return True
+    if len(shared) != 1:
+        return False
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    anchor = _extended_strong_decision(query, catalog, non_group, methods)
+    return (
+        anchor is not None
+        and anchor.match_status == "matched"
+        and anchor.matched_target_id in shared
+    )
+
+
+def _narrow_to_stable_alternatives(
+    query: MatchQuery, required_origins: set[str], shared: set[str]
+) -> None:
+    """Apply independently sourced stable constraints before optional text."""
+    stable_channels = {"ensembl_gene", "entrez_gene"}
+    optional = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
+    ]
+    mixed_origins = {
+        channel.origin_group
+        for channel in optional
+        if channel.channel not in stable_channels
+    }
+    anchors = _required_group_candidates(
+        query,
+        [channel for channel in optional if channel.origin_group not in mixed_origins],
+    )
+    if anchors:
+        narrowed = shared.intersection(*(ids for ids in anchors.values() if ids))
+        if narrowed:
+            shared.intersection_update(narrowed)
+
+
+def _has_stable_identity_group(query: MatchQuery, shared: set[str]) -> bool:
+    if len(shared) != 1:
+        return False
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.channel in {"ensembl_gene", "entrez_gene"}
+        and channel.multiplicity_role in {"required_group", "alternative"}
+        and channel.status == "present"
+        and channel.values
+    ]
+    groups = _required_group_candidates(query, channels)
+    if groups is None:
+        return False
+    nonempty = [ids for ids in groups.values() if ids]
+    if not nonempty:
+        return False
+    # Independently sourced stable groups AND together; a single singleton is
+    # sufficient, and several multi-valued groups may jointly pin one target.
+    return set.intersection(*nonempty) == shared
+
+
+def _optional_text_conflict_codes(
+    query: MatchQuery, required_origins: set[str], target: str
+) -> tuple[str, ...]:
+    channels = [
+        channel
+        for channel in query.identity_channels
+        if channel.multiplicity_role == "alternative"
+        and channel.status == "present"
+        and channel.values
+        and channel.origin_group not in required_origins
+    ]
+    groups = _required_group_candidates(query, channels)
+    if groups is None:
+        return ()
+    code_by_channel = {"HGNC_NAME": "symbol_conflict", "gene_name": "text_conflict"}
+    codes: set[str] = set()
+    for origin, ids in groups.items():
+        if not ids or target in ids:
+            continue
+        names = {
+            channel.channel for channel in channels if channel.origin_group == origin
+        }
+        if names <= code_by_channel.keys():
+            codes.update(code_by_channel[name] for name in names)
+    return tuple(sorted(codes))
+
+
+def _check_required_group_text(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+    stable: bool,
+) -> MatchResult | None:
+    if stable:
+        # Confirmed stable identity keeps the match; name/synonym conflicts are
+        # surfaced as diagnostics on the matched path instead of overturning it.
+        return None
+    if query.use_synonyms and query.synonyms and query.ec_state == "unknown":
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    if not _extended_references_available(
+        query, catalog, _extended_text_supplied(query)
     ):
-        return _result("source_unavailable", None, (), (), ("source_unavailable",))
-    return _result("not_found", None, (), (), ())
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for method in (EXACT_NAME, EXACT_SYNONYM):
+        text_ids = set(_ids_of(candidates, method))
+        if not shared or not text_ids:
+            continue
+        if method == EXACT_SYNONYM and not _synonym_allowed_as_text_evidence(
+            query, candidates, pool=set(shared)
+        ):
+            # R3: uncorroborated synonym may not overturn a required-group match.
+            continue
+        if shared.isdisjoint(text_ids):
+            return _result(
+                "ambiguous",
+                None,
+                _ids(shared | text_ids),
+                methods,
+                ("ambiguous_match",),
+            )
+        # Compatible independent text may refine an ambiguous required group.
+        shared.intersection_update(text_ids)
+    return None
+
+
+def _constrain_optional_groups(
+    query: MatchQuery,
+    groups: dict[str, set[str]],
+    shared: set[str],
+    methods: tuple[str, ...],
+    stable: bool,
+) -> MatchResult | None:
+    optional = [
+        c
+        for c in query.identity_channels
+        if c.multiplicity_role == "alternative" and c.status == "present" and c.values
+    ]
+    optional_groups = _required_group_candidates(query, optional)
+    if optional_groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for origin, group in optional_groups.items():
+        if origin in groups:
+            continue
+        if stable and all(
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
+        ):
+            continue
+        if shared and group:
+            if shared.isdisjoint(group):
+                return _result(
+                    "ambiguous",
+                    None,
+                    _ids(shared | group),
+                    methods,
+                    ("ambiguous_match",),
+                )
+            shared.intersection_update(group)
+    return None
+
+
+def _constrain_group_anchors(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+    methods: tuple[str, ...],
+    shared: set[str],
+) -> MatchResult | None:
+    non_group = tuple(
+        c for c in candidates if c.match_method not in _GROUP_METHODS.values()
+    )
+    if _required_anchor_gap(query, catalog, non_group):
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    strong = _extended_strong_decision(query, catalog, non_group, methods)
+    if strong is not None:
+        if strong.match_status not in {"matched", "ambiguous"}:
+            return strong
+        anchor_ids = set(strong.candidate_target_ids)
+        if shared and anchor_ids.isdisjoint(shared):
+            return _result(
+                "identity_conflict",
+                None,
+                _ids(shared | anchor_ids),
+                methods,
+                ("identity_conflict",),
+            )
+        shared.intersection_update(anchor_ids)
+    elif query.target_id or query.uniprot_ids or query.hgnc_ids or query.gene_id:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    return None
+
+
+def _required_anchor_gap(
+    query: MatchQuery,
+    catalog: tuple[CatalogTarget, ...],
+    candidates: tuple[Candidate, ...],
+) -> bool:
+    for supplied, method in (
+        (query.target_id, EXPLICIT),
+        (query.hgnc_ids, HGNC),
+        (query.gene_id, GENE_ID),
+    ):
+        if supplied and not _ids_of(candidates, method):
+            return True
+    targets = _species_targets(query, catalog)
+    return any(
+        not any(value in row.uniprot_ids for row in targets)
+        for value in query.uniprot_ids
+    )
+
+
+_GROUP_METHODS = {
+    "HGNC_NAME": HGNC_NAME,
+    "ensembl_gene": ENSEMBL_GENE,
+    "entrez_gene": ENTREZ_GENE,
+    "gene_name": GENE_NAME,
+}
+
+
+def _unattributed_group_values(query: MatchQuery) -> bool:
+    declared: dict[str, set[str]] = {
+        method: set() for method in _GROUP_METHODS.values()
+    }
+    for channel in query.identity_channels:
+        if channel.status == "present":
+            declared[_GROUP_METHODS[channel.channel]].update(channel.values)
+    return any(
+        not set(values).issubset(declared[method])
+        for method, values in (
+            (ENSEMBL_GENE, query.ensembl_gene_ids),
+            (ENTREZ_GENE, query.entrez_gene_ids),
+            (HGNC_NAME, (*query.hgnc_names, *query.approved_hgnc_symbols)),
+            (GENE_NAME, query.gene_names),
+        )
+    )
+
+
+def _extended_text_supplied(
+    query: MatchQuery,
+) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    names = (query.name,) if query.name else ()
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        synonyms = _ids((*query.synonyms, *names))
+    return (
+        (EXACT_NAME, names),
+        (EXACT_SYNONYM, synonyms),
+    )
+
+
+def _extended_references_exclude_matches(query: MatchQuery) -> bool:
+    return bool(
+        query.reference_results
+        and not any(
+            (
+                query.target_id,
+                query.uniprot_ids,
+                query.hgnc_ids,
+                query.gene_id,
+                query.gene_symbol,
+            )
+        )
+        and not (query.ec_state == "unknown" and (query.name or query.synonyms))
+        and all(
+            result.coverage_complete and result.status in {"no_hit", "incompatible"}
+            for _, _, result in query.reference_results
+        )
+    )
+
+
+def _independent_symbol_conflict_codes(
+    candidates: tuple[Candidate, ...], target: str
+) -> tuple[str, ...]:
+    """Return a conflict when an independent symbol channel excludes target."""
+    for method in (HGNC_NAME, GENE_SYMBOL):
+        ids = set(_ids_of(candidates, method))
+        if ids and target not in ids:
+            return ("symbol_conflict",)
+    return ()
+
+
+def _required_group_candidates(
+    query: MatchQuery, required: list[IdentityChannel]
+) -> dict[str, set[str]] | None:
+    results = {
+        (method, value): result for method, value, result in query.reference_results
+    }
+    groups: dict[str, set[str]] = {}
+    for channel in required:
+        parsed = {
+            item.value
+            for raw in channel.raw_tokens
+            for item in parse_channel_tokens(channel.channel, raw)
+            if item.value is not None
+        }
+        if (
+            channel.status != "present"
+            or not channel.values
+            or not channel.source_field
+            or not channel.source_record
+            or not channel.source_hash
+            or set(channel.values) != parsed
+            or channel.taxon not in (None, query.organism)
+            or channel.entity_scope not in (None, "target")
+            or channel.component_scope not in (None, "single_protein", "unspecified")
+        ):
+            return None
+        group = groups.setdefault(channel.origin_group, set())
+        method = _GROUP_METHODS[channel.channel]
+        for value in channel.values:
+            result = results.get((method, value))
+            if result is None or not _reference_result_available(method, result):
+                return None
+            group.update(result.candidates)
+    return groups
+
+
+def _check_optional_groups(
+    query: MatchQuery, target: str, methods: tuple[str, ...], stable: bool
+) -> MatchResult | None:
+    optional = [
+        c
+        for c in query.identity_channels
+        if c.multiplicity_role == "alternative" and c.status == "present" and c.values
+    ]
+    groups = _required_group_candidates(query, optional)
+    if groups is None:
+        return _result("source_unavailable", None, (), methods, ("source_unavailable",))
+    for origin, group in groups.items():
+        if stable and all(
+            c.channel in {"HGNC_NAME", "gene_name"}
+            for c in optional
+            if c.origin_group == origin
+        ):
+            continue
+        if group and target not in group:
+            return _result(
+                "ambiguous", None, _ids({target, *group}), methods, ("ambiguous_match",)
+            )
+    return None
+
+
+def _accumulate_strong_origin_ids(
+    groups: dict[str, set[str]],
+    origin_methods: dict[str, set[str]],
+    query: MatchQuery,
+    method: str,
+    value: str,
+    ids: set[str],
+) -> None:
+    if not ids:
+        return
+    for origin in _origins_for(query, method, value):
+        groups.setdefault(origin, set()).update(ids)
+        origin_methods.setdefault(origin, set()).add(method)
+
+
+def _strong_method_origin_groups(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """OR same-origin strong method hits before AND across origins."""
+    groups: dict[str, set[str]] = {}
+    origin_methods: dict[str, set[str]] = {}
+    for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE):
+        for value, ids in _strong_value_hits(query, candidates, method):
+            _accumulate_strong_origin_ids(
+                groups, origin_methods, query, method, value, ids
+            )
+    return groups, origin_methods
+
+
+def _origin_conflict_methods(
+    origin_methods: dict[str, set[str]], origins: set[str]
+) -> tuple[str, ...]:
+    """Keep channel methods (METHOD_ORDER), never origin-group keys."""
+    found = {method for origin in origins for method in origin_methods.get(origin, ())}
+    return tuple(method for method in METHOD_ORDER if method in found)
 
 
 def _extended_strong_decision(
@@ -547,39 +1173,45 @@ def _extended_strong_decision(
     methods: tuple[str, ...],
 ) -> MatchResult | None:
     """Resolve strong identifier channels before considering text matches."""
-    strong: list[tuple[str, tuple[str, ...]]] = [
-        (method, _ids_of(candidates, method))
-        for method in (EXPLICIT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE)
-    ]
-    unfiltered = list(strong)
-    # Each primary UniProt accession is its own exact channel; merging them
-    # would let an explicit target mask a contradictory accession.
+    groups, origin_methods = _strong_method_origin_groups(query, candidates)
+    unfiltered = {origin: set(ids) for origin, ids in groups.items()}
+    # Each primary UniProt accession is its own exact channel unless origins say OR.
     targets = _species_targets(query, catalog)
     for accession in query.uniprot_ids:
-        unfiltered.append(
-            (UNIPROT, _ids(t.target_id for t in catalog if accession in t.uniprot_ids))
-        )
-        strong.append(
-            (
-                UNIPROT,
-                _ids(
-                    target.target_id
-                    for target in targets
-                    if accession in target.uniprot_ids
-                ),
+        for origin in _origins_for(query, UNIPROT, accession):
+            origin_methods.setdefault(origin, set()).add(UNIPROT)
+            unfiltered.setdefault(origin, set()).update(
+                t.target_id for t in catalog if accession in t.uniprot_ids
             )
+            groups.setdefault(origin, set()).update(
+                target.target_id
+                for target in targets
+                if accession in target.uniprot_ids
+            )
+    groups = {origin: ids for origin, ids in groups.items() if ids}
+    unfiltered = {origin: ids for origin, ids in unfiltered.items() if ids}
+    if len(unfiltered) >= 2 and not set.intersection(*unfiltered.values()):
+        conflict_ids = _ids(tid for ids in unfiltered.values() for tid in ids)
+        return _result(
+            "identity_conflict",
+            None,
+            conflict_ids,
+            _origin_conflict_methods(origin_methods, set(unfiltered)),
+            ("identity_conflict",),
         )
-    strong = [(method, ids) for method, ids in strong if ids]
-    conflict = _identity_conflict([(method, ids) for method, ids in unfiltered if ids])
-    if conflict is not None:
-        return conflict
-    if strong:
-        shared = set.intersection(*(set(ids) for _, ids in strong))
+    if groups:
+        shared = set.intersection(*groups.values())
+        if not shared:
+            return _result(
+                "identity_conflict",
+                None,
+                _ids(tid for ids in groups.values() for tid in ids),
+                _origin_conflict_methods(origin_methods, set(groups)) or methods,
+                ("identity_conflict",),
+            )
         if len(shared) == 1:
             target = next(iter(shared))
-            # Independent symbol channels must each allow the strong target;
-            # agreement in one channel must not hide a conflict in another.
-            codes = _independent_symbol_conflict_codes(candidates, target)
+            codes = _independent_text_conflict_codes(query, candidates, target, catalog)
             return _result(
                 "matched", target, _ids(shared), _methods(candidates, shared), codes
             )
@@ -587,15 +1219,255 @@ def _extended_strong_decision(
     return None
 
 
-def _independent_symbol_conflict_codes(
-    candidates: tuple[Candidate, ...], target: str
+_SYMBOL_TEXT_METHODS = frozenset({HGNC_NAME, GENE_SYMBOL})
+_WEAK_TEXT_METHODS = frozenset({EXACT_NAME, GENE_NAME, EXACT_SYNONYM})
+_SNAPSHOT_GATED_TEXT = frozenset({EXACT_NAME, EXACT_SYNONYM, GENE_SYMBOL})
+_STRONG_METHODS = frozenset(
+    {EXPLICIT, UNIPROT, HGNC, GENE_ID, ENSEMBL_GENE, ENTREZ_GENE}
+)
+_SYNONYM_CORROBORATORS = frozenset(
+    {
+        EXPLICIT,
+        UNIPROT,
+        HGNC,
+        GENE_ID,
+        ENSEMBL_GENE,
+        ENTREZ_GENE,
+        GENE_SYMBOL,
+        HGNC_NAME,
+    }
+)
+
+
+def _evidence_value_key(method: str, value: str) -> str:
+    if method == GENE_NAME:
+        return normalize_text(decode_token_escapes(value))
+    if method == HGNC_NAME:
+        return approved_symbol_key(value)
+    if method == ENSEMBL_GENE:
+        return parse_ensembl_gene(value).value or value
+    if method == ENTREZ_GENE:
+        return parse_entrez_gene(value).value or value
+    if method == UNIPROT:
+        return parse_uniprot_isoform(value).value or value
+    return value
+
+
+def _origins_for(query: MatchQuery, method: str, value: str) -> tuple[str, ...]:
+    """All origin groups recorded for ``(method, value)``; never keep only the first."""
+    key = _evidence_value_key(method, value)
+    found: list[str] = []
+    seen: set[str] = set()
+    for recorded_method, recorded_value, origin in query.evidence_origins:
+        if recorded_method != method:
+            continue
+        if _evidence_value_key(recorded_method, recorded_value) != key:
+            continue
+        if origin in seen:
+            continue
+        seen.add(origin)
+        found.append(origin)
+    if found:
+        return tuple(found)
+    # UniProt accessions stay independent unless an explicit origin was recorded.
+    if method == UNIPROT:
+        return (f"{UNIPROT}:{key}",)
+    return (method,)
+
+
+def _uniprot_value_hits(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None,
+) -> list[tuple[str, set[str]]]:
+    """Per-accession UniProt hits only; never copy the method union onto a no_hit."""
+    collected = set(_ids_of(candidates, UNIPROT))
+    if not collected:
+        return []
+    hits: list[tuple[str, set[str]]] = []
+    for recorded_method, value, result in query.reference_results:
+        if recorded_method != UNIPROT:
+            continue
+        ids = set(result.candidates) & collected
+        if ids:
+            hits.append((value, ids))
+    if hits:
+        return hits
+    if catalog is not None:
+        for accession in query.uniprot_ids:
+            ids = {
+                target.target_id
+                for target in catalog
+                if accession in target.uniprot_ids
+            } & collected
+            if ids:
+                hits.append((accession, ids))
+        return hits
+    values = query.uniprot_ids
+    if len(values) == 1:
+        return [(values[0], collected)]
+    return [(UNIPROT, collected)]
+
+
+def _strong_value_hits(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    method: str,
+    catalog: tuple[CatalogTarget, ...] | None = None,
+) -> list[tuple[str, set[str]]]:
+    """Map each strong query value to the target IDs it contributes."""
+    if method == UNIPROT:
+        return _uniprot_value_hits(query, candidates, catalog)
+    collected = set(_ids_of(candidates, method))
+    if not collected:
+        return []
+    if method in {ENSEMBL_GENE, ENTREZ_GENE, HGNC, GENE_ID, EXPLICIT}:
+        hits: list[tuple[str, set[str]]] = []
+        for recorded_method, value, result in query.reference_results:
+            if recorded_method != method:
+                continue
+            ids = set(result.candidates) & collected
+            if ids:
+                hits.append((value, ids))
+        if hits:
+            return hits
+    values = _query_values(query, method)
+    if not values:
+        return [(method, collected)]
+    if len(values) == 1:
+        return [(values[0], collected)]
+    return [(method, collected)]
+
+
+def _optional_singleton(value: str | None) -> tuple[str, ...]:
+    return () if value is None else (value,)
+
+
+def _query_values(query: MatchQuery, method: str) -> tuple[str, ...]:
+    extractors = {
+        EXPLICIT: lambda q: _optional_singleton(q.target_id),
+        UNIPROT: lambda q: q.uniprot_ids,
+        HGNC: lambda q: q.hgnc_ids,
+        GENE_ID: lambda q: _optional_singleton(q.gene_id),
+        ENSEMBL_GENE: lambda q: q.ensembl_gene_ids,
+        ENTREZ_GENE: lambda q: q.entrez_gene_ids,
+        HGNC_NAME: _extended_hgnc_name_values,
+        GENE_NAME: lambda q: q.gene_names,
+        GENE_SYMBOL: lambda q: _optional_singleton(q.gene_symbol),
+        EXACT_NAME: lambda q: _optional_singleton(q.name),
+        EXACT_SYNONYM: lambda q: q.synonyms,
+    }
+    extractor = extractors.get(method)
+    return () if extractor is None else extractor(query)
+
+
+def _text_value_hits(
+    query: MatchQuery, candidates: tuple[Candidate, ...], method: str
+) -> list[tuple[str, set[str]]]:
+    """Map each query value to the target IDs it contributes on ``method``."""
+    collected = set(_ids_of(candidates, method))
+    if not collected:
+        return []
+    if method in {
+        HGNC_NAME,
+        GENE_NAME,
+        ENSEMBL_GENE,
+        ENTREZ_GENE,
+        EXACT_NAME,
+        EXACT_SYNONYM,
+    }:
+        hits: list[tuple[str, set[str]]] = []
+        for recorded_method, value, result in query.reference_results:
+            if recorded_method != method:
+                continue
+            ids = set(result.candidates) & collected
+            if ids:
+                hits.append((value, ids))
+        if hits:
+            return hits
+    values = _query_values(query, method)
+    if not values:
+        return [(method, collected)]
+    if len(values) == 1:
+        return [(values[0], collected)]
+    # Without per-value hits we cannot split by origin safely; keep one method unit.
+    return [(method, collected)]
+
+
+def _strong_evidence_origins(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None = None,
+) -> frozenset[str]:
+    """Origins of strong values with nonempty hits only (never no_hit siblings)."""
+    origins: set[str] = set()
+    for method in _STRONG_METHODS:
+        for value, ids in _strong_value_hits(query, candidates, method, catalog):
+            if not ids:
+                continue
+            origins.update(_origins_for(query, method, value))
+    return frozenset(origins)
+
+
+def _merge_origin_hit_group(
+    groups: dict[str, tuple[set[str], set[str]]],
+    query: MatchQuery,
+    method: str,
+    value: str,
+    ids: set[str],
+) -> None:
+    for origin in _origins_for(query, method, value):
+        methods_so_far, ids_so_far = groups.get(origin, (set(), set()))
+        groups[origin] = (methods_so_far | {method}, ids_so_far | ids)
+
+
+def _origin_conflict_evidence_groups(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    catalog: tuple[CatalogTarget, ...] | None = None,
+) -> dict[str, tuple[set[str], set[str]]]:
+    """OR strong and text hits inside each origin before conflict diagnosis."""
+    groups: dict[str, tuple[set[str], set[str]]] = {}
+    for method in _STRONG_METHODS:
+        for value, ids in _strong_value_hits(query, candidates, method, catalog):
+            _merge_origin_hit_group(groups, query, method, value, ids)
+    for method in (*_SYMBOL_TEXT_METHODS, *_WEAK_TEXT_METHODS):
+        for value, ids in _text_value_hits(query, candidates, method):
+            _merge_origin_hit_group(groups, query, method, value, ids)
+    return groups
+
+
+def _codes_for_independent_text_conflicts(
+    groups: dict[str, tuple[set[str], set[str]]], target: str
 ) -> tuple[str, ...]:
-    """Return symbol_conflict when any nonempty independent channel excludes target."""
-    for method in (HGNC_NAME, GENE_SYMBOL):
-        ids = set(_ids_of(candidates, method))
-        if ids and target not in ids:
-            return ("symbol_conflict",)
-    return ()
+    codes: list[str] = []
+    text_methods_all = _SYMBOL_TEXT_METHODS | _WEAK_TEXT_METHODS
+    for methods_in_group, ids in groups.values():
+        if target in ids:
+            continue
+        text_methods = methods_in_group & text_methods_all
+        if not text_methods:
+            continue
+        code = (
+            "symbol_conflict"
+            if text_methods & _SYMBOL_TEXT_METHODS
+            else "text_conflict"
+        )
+        if code not in codes:
+            codes.append(code)
+    return tuple(codes)
+
+
+def _independent_text_conflict_codes(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    target: str,
+    catalog: tuple[CatalogTarget, ...] | None = None,
+) -> tuple[str, ...]:
+    """Surface conflicts on origin groups, not on alternative values of one origin."""
+    return _codes_for_independent_text_conflicts(
+        _origin_conflict_evidence_groups(query, candidates, catalog), target
+    )
 
 
 def _extended_references_available(
@@ -616,23 +1488,40 @@ def _extended_references_available(
             actual = _ids(
                 t.target_id
                 for t in _species_targets(query, catalog)
-                if _extended_catalog_holds(method, t, value)
+                if _extended_catalog_holds(method, t, value, query)
             )
             if set(actual) != set(result.candidates):
                 return False
     return True
 
 
-def _extended_catalog_holds(method: str, target: CatalogTarget, value: str) -> bool:
+def _extended_catalog_holds(
+    method: str, target: CatalogTarget, value: str, query: MatchQuery
+) -> bool:
     """Whether the typed catalog records ``value`` for the extended channel."""
     if method == ENSEMBL_GENE:
         return value in target.ensembl_gene_ids
     if method == ENTREZ_GENE:
         return value in target.entrez_gene_ids
     if method == GENE_NAME:
-        return value in target.gene_names
+        return normalize_text(value) in map(normalize_text, target.gene_names)
     if method == HGNC_NAME:
-        return value in _target_hgnc_name_values(target)
+        return approved_symbol_key(value) in _hgnc_name_keys(
+            _target_hgnc_name_values(target)
+        )
+    if method == EXACT_NAME:
+        return value in (target.full_names or ())
+    if method == EXACT_SYNONYM:
+        return value in target.synonyms or (
+            value in target.names
+            and (
+                value in query.synonyms
+                or (
+                    value == query.name
+                    and not _extended_catalog_holds(EXACT_NAME, target, value, query)
+                )
+            )
+        )
     return False
 
 
@@ -649,37 +1538,164 @@ def _reference_result_available(method: str, result: SearchResult) -> bool:
             result.status == "ambiguous"
             and any(entry.decision == "accepted" for entry in result.ledger)
         )
-        or (method in {HGNC_NAME, GENE_NAME} and not result.coverage_complete)
+        or (
+            method in {HGNC_NAME, GENE_NAME, EXACT_NAME, EXACT_SYNONYM}
+            and not result.coverage_complete
+        )
     )
 
 
-def _extended_text_decision(
+def _synonym_allowed_as_text_evidence(
+    query: MatchQuery,
     candidates: tuple[Candidate, ...],
-    everyone: tuple[str, ...],
-    methods: tuple[str, ...],
-) -> MatchResult | None:
-    # Text may only establish identity when each independently observed text
-    # channel agrees and the applicable search is known complete.
-    text = [
-        (method, set(_ids_of(candidates, method)))
-        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL, EXACT_SYNONYM)
+    *,
+    pool: set[str] | None,
+) -> bool:
+    """R3: uncorroborated synonym only when no other matching options remain."""
+    if (
+        not query.use_synonyms
+        or query.ec_state != "absent"
+        or not _ids_of(candidates, EXACT_SYNONYM)
+    ):
+        return False
+    other_text = any(
+        _ids_of(candidates, method)
+        for method in (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL)
+    )
+    if other_text or pool is not None:
+        synonym_ids = set(_ids_of(candidates, EXACT_SYNONYM))
+        return any(
+            synonym_ids & set(_ids_of(candidates, method))
+            for method in _SYNONYM_CORROBORATORS
+        )
+    return True
+
+
+def _text_methods(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+) -> tuple[str, ...]:
+    """Text channels under R2/R3. Synonym needs corroboration when options remain."""
+    methods = (HGNC_NAME, EXACT_NAME, GENE_NAME, GENE_SYMBOL)
+    if _synonym_allowed_as_text_evidence(query, candidates, pool=pool):
+        return (*methods, EXACT_SYNONYM)
+    return methods
+
+
+def _text_evidence_groups(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+    exclude_origins: frozenset[str] = frozenset(),
+) -> list[tuple[str, set[str]]]:
+    """Collapse same-origin text values (OR) before AND across origins."""
+    groups: dict[str, set[str]] = {}
+    for method in _text_methods(query, candidates, pool=pool):
+        for value, ids in _text_value_hits(query, candidates, method):
+            for origin in _origins_for(query, method, value):
+                if origin in exclude_origins:
+                    continue
+                groups.setdefault(origin, set()).update(ids)
+    return list(groups.items())
+
+
+def _text_needs_snapshot_complete(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    *,
+    pool: set[str] | None,
+) -> bool:
+    """Name/synonym/symbol uniqueness needs a complete catalog search."""
+    gated = [
+        method
+        for method in _text_methods(query, candidates, pool=pool)
+        if method in _SNAPSHOT_GATED_TEXT and _ids_of(candidates, method)
     ]
-    nonempty = [(method, ids) for method, ids in text if ids]
-    if nonempty:
-        all_ids = set.union(*(ids for _, ids in nonempty))
-        if len(all_ids) != 1:
-            return _result(
-                "ambiguous", None, _ids(all_ids), methods, ("ambiguous_match",)
-            )
-        if any(
-            method in {EXACT_NAME, GENE_SYMBOL, EXACT_SYNONYM} for method, _ in nonempty
-        ):
-            return _result(
-                "source_unavailable", None, everyone, methods, ("source_unavailable",)
-            )
-        target = next(iter(all_ids))
-        return _result("matched", target, (target,), _methods(candidates, {target}), ())
-    return None
+    if not gated:
+        return False
+    # Scoped reference coverage can replace whole-catalog completeness.
+    covered = {
+        method
+        for method, _value, result in query.reference_results
+        if method in gated and result.coverage_complete
+    }
+    return any(method not in covered for method in gated)
+
+
+def _narrow_text_groups_to_pool(
+    groups: list[tuple[str, set[str]]],
+    pool: set[str],
+    methods: tuple[str, ...],
+) -> MatchResult | list[tuple[str, set[str]]] | None:
+    """Keep only in-pool text; outside independent groups block uniqueness."""
+    narrowed: list[tuple[str, set[str]]] = []
+    outside: set[str] = set()
+    for origin, ids in groups:
+        inside = ids & pool
+        if inside:
+            narrowed.append((origin, inside))
+        elif ids:
+            outside |= ids
+    if outside:
+        return _result(
+            "ambiguous",
+            None,
+            _ids(pool | outside),
+            methods,
+            ("text_conflict", "ambiguous_match"),
+        )
+    return narrowed or None
+
+
+def _extended_text_decision(
+    query: MatchQuery,
+    candidates: tuple[Candidate, ...],
+    _everyone: tuple[str, ...],
+    methods: tuple[str, ...],
+    *,
+    pool: set[str] | None,
+    strong_origins: frozenset[str],
+    snapshot_complete: bool,
+    catalog: tuple[CatalogTarget, ...] | None = None,
+) -> MatchResult | None:
+    """Apply R2/R3 text after stable IDs. Channel order never picks A over B."""
+    # Same-origin text must not AND-narrow a strong multi-set (Codex P2).
+    exclude = strong_origins if pool is not None else frozenset()
+    groups = _text_evidence_groups(
+        query, candidates, pool=pool, exclude_origins=exclude
+    )
+    if not groups:
+        return None
+    if pool is not None:
+        narrowed = _narrow_text_groups_to_pool(groups, pool, methods)
+        if not isinstance(narrowed, list):
+            return narrowed
+        groups = narrowed
+    shared = set.intersection(*(ids for _, ids in groups))
+    union = set.union(*(ids for _, ids in groups))
+    if not shared:
+        return _result(
+            "ambiguous",
+            None,
+            _ids(union),
+            methods,
+            ("text_conflict", "ambiguous_match"),
+        )
+    if len(shared) != 1:
+        return _result("ambiguous", None, _ids(shared), methods, ("ambiguous_match",))
+    if (
+        _text_needs_snapshot_complete(query, candidates, pool=pool)
+        and not snapshot_complete
+    ):
+        return _result(
+            "source_unavailable", None, _ids(shared), methods, ("source_unavailable",)
+        )
+    target = next(iter(shared))
+    codes = _independent_text_conflict_codes(query, candidates, target, catalog)
+    return _result("matched", target, (target,), _methods(candidates, {target}), codes)
 
 
 def _anchor_identity(

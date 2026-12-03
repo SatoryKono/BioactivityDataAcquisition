@@ -9,6 +9,36 @@ from scripts.engineering.ci.pr_lane_results import build_shadow_compare
 pytestmark = pytest.mark.unit
 
 
+def test_iuphar_batch_pipeline_keeps_bounded_owners(tmp_path: Path) -> None:
+    owners = [
+        "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+        "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/unit/iuphar_target_class/test_extended_input_isolation.py",
+    ]
+    matching_owners = [
+        "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
+        "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
+    ]
+    for name in (*owners, *matching_owners):
+        owner = tmp_path / name
+        owner.parent.mkdir(parents=True, exist_ok=True)
+        owner.write_text("def test_owner():\n    assert True\n", encoding="utf-8")
+    for path in (
+        "src/iuphar_target_class/effective_policy.py",
+        "src/iuphar_target_class/pipeline.py",
+        "src/iuphar_target_class/pipeline_io.py",
+        "src/iuphar_target_class/pipeline_acceptance.py",
+    ):
+        report = build_shadow_compare([path], repo_root=tmp_path)
+        expected = (
+            owners
+            if path.endswith("effective_policy.py")
+            else [*owners, *matching_owners]
+        )
+        assert set(report["selected"]) == set(expected)
+        assert report["covers_full_suite"] is False
+
+
 def test_reference_annotations_selects_its_resolution_tests():
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
@@ -19,6 +49,7 @@ def test_reference_annotations_selects_its_resolution_tests():
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/contract/test_iuphar_extended_contracts.py",
     ]
     assert report["covers_full_suite"] is False
 
@@ -32,6 +63,7 @@ def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
     assert set(report["selected"]) == {
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
         "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
         "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
     }
@@ -40,3 +72,17 @@ def test_projection_move_selects_real_consumers_without_a_kernel_catch_all():
         build_shadow_compare(
             ["src/iuphar_target_class/unreviewed_projection.py"], repo_root=root
         )
+
+
+def test_identifier_normalizer_selects_its_contract_tests():
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(
+        ["src/iuphar_target_class/identifier_normalization.py"], repo_root=root
+    )
+    assert set(report["selected"]) == {
+        "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        "tests/unit/iuphar_target_class/test_gene_name_casefold.py",
+        "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
+    }
+    assert report["covers_full_suite"] is False

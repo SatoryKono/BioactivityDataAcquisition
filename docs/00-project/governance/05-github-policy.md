@@ -186,7 +186,8 @@ check, and do **not** dismiss #1294 as a false green.
 | GHSA-5p4m-2wfm-xmqj | `js-yaml` | mermaid-cli lockfile | Pinned **4.3.2** (patched; `< 4.3.1` was affected) | CI diagrams |
 | GHSA-2p49 / GHSA-xpqw | `svgo` | mermaid lockfile | Override **3.3.5** | CI diagrams |
 | GHSA-8cj5 / pq67 / vj76 | `tar-fs` | mermaid puppeteer | Override **2.1.5** | CI diagrams |
-| GHSA-3h5v / 58qx / 96hv | `ws` | mermaid puppeteer | Override **8.21.3** | CI diagrams |
+| GHSA-3h5v / 58qx / 96hv / 37g9 | `ws` | Mermaid Puppeteer and Grafana plugins | Override **8.23.1** | CI diagrams and optional monitoring |
+| GHSA-9g4r / c4gv / v36f | `websocket-driver` | Grafana plugin lockfiles | Override **0.8.2** | Optional monitoring |
 | PYSEC-2026-3721 / CVE-2026-3219 | `pip==26.2.1` | `uv.lock` | Remediated 2026-08-31; `pip-audit --strict` is clean without `--ignore-vuln` | CI/dev extra; not runtime image |
 | GHSA-2v37, 337j, wrjc, jjmj, 5c6j, qj8w, w5hq | Grafana npm | `grafana/plugins/*` | Plugin locks use Router 7.18.7 bridge, uuid 11.1.1 in scenes, nested glob 14.0.6 and cross-spawn 7.1.0; host acceptance remains unqualified | Optional monitoring (ADR-010); not BioETL runtime |
 | GHSA-fc5q-39xc-vjpf | `picomatch` | `grafana/plugins/*`, `.github/tooling/jscpd` | Remediated via local backport `4.0.8-bioetl.17` (`.github/tooling/picomatch-backport`: #194 + fail-closed ASCII-word repeated-extglob + compile-time nest bound + outer quantifier guard); **no** OSV-gate allowlist (#13180/#13181) | CI tooling / optional monitoring; not BioETL runtime |
@@ -209,6 +210,12 @@ stays undismissed.
 `overrides` so lockfiles leave the vulnerable `<=4.0.7` range. Gate stays
 fail-closed for any remaining HIGH/CRITICAL. Do **not** add `osv-scanner.toml`
 and do **not** grow tech-debt exemptions.
+
+`ws` `GHSA-37g9-w4hg-h9qr`, `minimatch` `GHSA-cf2h-pxjq-68xw`, and
+`websocket-driver` `GHSA-9g4r-f5gq-qjrr` / `GHSA-c4gv-fww2-jp3r` /
+`GHSA-v36f-rjg3-3v46` (published 2026-12-01) are likewise remediated without an
+OSV-gate allowlist: npm `overrides` pin `ws@8.23.1`, `minimatch@11.0.10`, and
+`websocket-driver@0.8.2` in Grafana plugin lockfiles and setup-mermaid.
 
 ### 2.3.3 GitHub supply-chain settings (#10264)
 

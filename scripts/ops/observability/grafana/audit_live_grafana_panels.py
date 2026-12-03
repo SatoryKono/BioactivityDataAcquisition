@@ -232,6 +232,29 @@ def _semantic_outcome_for_result(
     }
 
 
+# Optional empty Prometheus frames on a fresh TSDB may auto-pass the release
+# gate. NaN / unknown-denominator / annotated mixes stay review_required.
+_AUTO_PASS_REVIEW_CLASSIFICATIONS = frozenset({"empty_result"})
+
+
+def _review_outcomes_are_expected_empties(
+    outcomes: list[dict[str, Any]],
+) -> bool:
+    """True when every review row is an optional expected-empty residual.
+
+    Requires at least one review row with an explicit ``required is False``.
+    An empty review list or a missing ``required`` field must not auto-pass.
+    """
+    reviews = [item for item in outcomes if item.get("decision") == "review"]
+    if not reviews:
+        return False
+    return all(
+        item.get("required") is False
+        and item.get("canonical_classification") in _AUTO_PASS_REVIEW_CLASSIFICATIONS
+        for item in reviews
+    )
+
+
 def semantic_gate_evidence(results: list[AuditResult]) -> dict[str, Any]:
     """Build panel-attributable semantic gate evidence from live results."""
     required_by_panel = {
@@ -1457,6 +1480,11 @@ def _classify_http_table_payload(
     return ("nonempty_table", "HTTP table payload returned rows")
 
 
+_INCOMPLETE_REPLAY_VERDICTS = frozenset({"INSUFFICIENT", "UNKNOWN", "INCOMPLETE"})
+_TERMINAL_REPLAY_VERDICTS = frozenset({"READY", "BLOCKED", "UNSUPPORTED"})
+_REPLAY_VERDICT_UNRECOGNIZED = "Replay readiness row lacks a recognized verdict"
+
+
 def _replay_checks_problem(payload: dict[str, object]) -> tuple[str, str] | None:
     checks = payload.get("replay_checks")
     if not isinstance(checks, list) or not checks:
@@ -1473,22 +1501,60 @@ def _replay_checks_problem(payload: dict[str, object]) -> tuple[str, str] | None
     return None
 
 
-def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]:
-    if not isinstance(payload, dict):
-        return ("invalid_shape", "Replay evidence must be a JSON object")
-    readiness = payload.get("replay_readiness")
-    if not isinstance(readiness, list) or len(readiness) != 1:
-        return ("invalid_shape", "Replay readiness must contain one verdict row")
-    row = readiness[0]
-    verdict = row.get("verdict") if isinstance(row, dict) else None
-    if verdict in ("SELECT RUN", "NO RUNS"):
+def _selected_replay_run_id(row: object) -> str:
+    if not isinstance(row, dict):
+        return ""
+    return str(row.get("run_id") or "").strip()
+
+
+def _replay_checks_shape_error(
+    payload: dict[str, object],
+) -> tuple[str, str] | None:
+    """Return only malformed replay_checks shape errors (panel 9423).
+
+    Missing ``replay_checks`` stays allowable for incomplete verdicts (empty /
+    all-unknown lists remain non-blocking). A present non-list value is
+    ``invalid_shape``.
+    """
+    if "replay_checks" in payload and not isinstance(
+        payload.get("replay_checks"), list
+    ):
+        return ("invalid_shape", "Replay checks must be a list")
+    problem = _replay_checks_problem(payload)
+    if problem is not None and problem[0] == "invalid_shape":
+        return problem
+    return None
+
+
+def _classify_incomplete_replay(
+    payload: dict[str, object],
+    *,
+    row: object,
+    verdict: str,
+    panel_id: int,
+) -> tuple[str, str]:
+    """Map typed incomplete verdicts for an exact selected run (RF-005).
+
+    INSUFFICIENT / UNKNOWN / INCOMPLETE are valid operator evidence (same pass
+    path as BLOCKED / UNSUPPORTED via replay_not_ready). Fleet / no selection
+    (run_id "-") stays no_data — operator must pick a UUID. Panel 9423 still
+    rejects malformed replay_checks rows; empty / all-unknown checks are OK.
+    """
+    if _selected_replay_run_id(row) in {"", "-"}:
         return ("no_data", f"{verdict}: no selected replay evidence")
-    if verdict == "QUERY ERROR":
-        return ("endpoint_execution_error", "Replay readiness reports a query error")
-    if verdict in ("INSUFFICIENT", "UNKNOWN", "INCOMPLETE"):
-        return ("no_data", f"{verdict}: replay evidence is incomplete")
-    if verdict not in ("READY", "BLOCKED", "UNSUPPORTED"):
-        return ("invalid_shape", "Replay readiness row lacks a recognized verdict")
+    if panel_id == 9423:
+        shape_error = _replay_checks_shape_error(payload)
+        if shape_error is not None:
+            return shape_error
+    return ("replay_not_ready", f"{verdict}: replay evidence is incomplete")
+
+
+def _classify_terminal_replay(
+    payload: dict[str, object],
+    *,
+    verdict: str,
+    panel_id: int,
+) -> tuple[str, str]:
     if panel_id == 9423:
         problem = _replay_checks_problem(payload)
         if problem is not None:
@@ -1496,6 +1562,34 @@ def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]
     if verdict != "READY":
         return ("replay_not_ready", f"Replay verdict: {verdict}")
     return ("nonempty_table", "Replay evidence frame returned rows")
+
+
+def _classify_replay_table(payload: object, *, panel_id: int) -> tuple[str, str]:
+    if not isinstance(payload, dict):
+        return ("invalid_shape", "Replay evidence must be a JSON object")
+    readiness = payload.get("replay_readiness")
+    if not isinstance(readiness, list) or len(readiness) != 1:
+        return ("invalid_shape", "Replay readiness must contain one verdict row")
+    row = readiness[0]
+    if not isinstance(row, dict):
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
+    verdict = row.get("verdict")
+    if not isinstance(verdict, str):
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
+    if verdict in ("SELECT RUN", "NO RUNS"):
+        return ("no_data", f"{verdict}: no selected replay evidence")
+    if verdict == "QUERY ERROR":
+        return ("endpoint_execution_error", "Replay readiness reports a query error")
+    if verdict in _INCOMPLETE_REPLAY_VERDICTS:
+        return _classify_incomplete_replay(
+            payload,
+            row=row,
+            verdict=verdict,
+            panel_id=panel_id,
+        )
+    if verdict not in _TERMINAL_REPLAY_VERDICTS:
+        return ("invalid_shape", _REPLAY_VERDICT_UNRECOGNIZED)
+    return _classify_terminal_replay(payload, verdict=verdict, panel_id=panel_id)
 
 
 def _classify_http_endpoint_payload(payload: object) -> tuple[str, str]:
@@ -1996,11 +2090,30 @@ def _audit_http_panel(
             target_ref_id=spec.target_ref_id,
         )
     rendered_url = _substitute_dashboard_tokens(url_template, config)
-    payload = _fetch_json_with_optional_auth(
-        f"{app_base_url}{rendered_url}",
-        config=config,
-        timeout_seconds=config.request_timeout_seconds,
-    )
+    request_url = f"{app_base_url}{rendered_url}"
+    try:
+        payload = _fetch_json_with_optional_auth(
+            request_url,
+            config=config,
+            timeout_seconds=config.request_timeout_seconds,
+        )
+    except HTTPError as exc:
+        # Keep forensic/HTTP errors as audit failures — Infinity panels still
+        # surface 404 to operators; do not greenwash as expected_empty.
+        failure = _panel_audit_exception_result(spec, exc)
+        return AuditResult(
+            dashboard_uid=failure.dashboard_uid,
+            panel_id=failure.panel_id,
+            title=failure.title,
+            source_kind=failure.source_kind,
+            semantic_kind=failure.semantic_kind,
+            status=failure.status,
+            classification=failure.classification,
+            detail=failure.detail,
+            query_preview=rendered_url,
+            target_ref_id=failure.target_ref_id,
+            request_url=_redact_url(request_url),
+        )
     status, classification, detail = _classify_http_panel_payload(spec, payload)
     return AuditResult(
         dashboard_uid=spec.dashboard_uid,
@@ -2013,7 +2126,7 @@ def _audit_http_panel(
         detail=f"{detail}; app_base_url={_redact_url(app_base_url)}",
         query_preview=rendered_url,
         target_ref_id=spec.target_ref_id,
-        request_url=_redact_url(f"{app_base_url}{rendered_url}"),
+        request_url=_redact_url(request_url),
         response=payload,
     )
 
@@ -2552,7 +2665,16 @@ def main(argv: list[str] | None = None) -> int:
             f"{result.dashboard_uid}#{result.panel_id} {result.title}: "
             f"{result.status}/{result.classification}"
         )
-    return 0 if semantic_gate_evidence(results)["status"] == "pass" else 1
+    evidence = semantic_gate_evidence(results)
+    gate_status = evidence["status"]
+    if gate_status == "pass":
+        return 0
+    # Only optional empty_result reviews auto-pass; NaN / unknown denominator stay 1.
+    if gate_status == "review_required" and _review_outcomes_are_expected_empties(
+        evidence["panel_outcomes"]
+    ):
+        return 0
+    return 1
 
 
 if __name__ == "__main__":

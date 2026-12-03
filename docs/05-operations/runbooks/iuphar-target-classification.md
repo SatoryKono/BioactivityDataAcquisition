@@ -55,10 +55,19 @@ published table versions, evidence and rollback location. Run the supported
 CSV and XLSX export against those pinned Delta versions; read back the data and
 manifest, verifying `source_columns` and version pins, all four new fields,
 string IDs and type indices including leading zeroes, long text reassembly,
-and null semantics. The current `bioetl export` CLI exposes no Delta-version
-selector; do not claim it pins a version. Version-pinned export and its
-evidence are release prerequisites. Only reopen readers after all post-checks
-pass.
+and null semantics. Use `--table-version` to select a specific Delta version;
+the provenance sidecar records the version actually read and exported columns
+after redaction. Supply an explicit timestamp for deterministic manifests:
+
+```bash
+python -m bioetl export chembl.target --layer silver --format xlsx \
+  --table-version 0 --manifest-generated-at 2026-01-01T00:00:00Z \
+  --output PATH_TO_EXPORT_DIRECTORY
+```
+
+Replace the example version and timestamp with the recorded table version and
+run timestamp. Repeat for both formats, layers and tables, without a row limit.
+Only reopen readers after all post-checks pass.
 
 If data commits but evidence finalization fails, the release is incomplete and
 requires recovery (`recovery_required`), not a successful publication or an
@@ -1000,6 +1009,12 @@ Before the real `prepare`, stop and quiesce every canonical writer and hold the 
 window through backup, promotion, verification, or rollback. A stable freeze
 does not itself prevent a later writer. Do not start preparation while a
 pipeline or reconciliation transform can still mutate these resources.
+
+To preserve an offline EX-005 candidate alongside the migration backup, pass
+`--offline-candidate PATH --offline-candidate-sha256 SHA256` to `prepare`.
+The pair pins and backs up its typed dependency closure; it does not activate
+the candidate or grant admission to live enrich. Both arguments are required
+together, and the candidate must remain inside the approved workspace.
 
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops target-classification-migration prepare `

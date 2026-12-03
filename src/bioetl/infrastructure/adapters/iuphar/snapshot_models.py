@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
+    EXTENDED_POLICY_CAPABILITIES,
+    EXTENDED_POLICY_VERSION,
     MATCHING_POLICY_VERSION,
 )
 from iuphar_target_class.pipeline import IndexedSnapshot
@@ -16,7 +21,10 @@ from iuphar_target_class.policy import (
     LOCAL_RULE_CATALOG_VERSION,
     PLAN_VERSION,
 )
+from iuphar_target_class.reference_annotations import ExactScopeReference
 from iuphar_target_class.snapshot import Completeness
+
+_EMPTY_REFERENCE_PINS: Mapping[str, str] = MappingProxyType({})
 
 REQUIRED_ACCEPTANCE_CHECKS = frozenset(
     {
@@ -47,9 +55,27 @@ class AcceptanceContract:
 
     required_checks: frozenset[str]
     output_names: frozenset[str]
+    capabilities: frozenset[str] = frozenset()
 
 
 _HISTORICAL_CONTRACT = AcceptanceContract(REQUIRED_ACCEPTANCE_CHECKS, OUTPUT_NAMES)
+_EXTENDED_CONTRACT = AcceptanceContract(
+    REQUIRED_ACCEPTANCE_CHECKS
+    | {
+        "coverage_exclusions",
+        "method_specific_scope",
+        "reference_semantic_schema",
+        "extended_reference",
+    },
+    OUTPUT_NAMES,
+    EXTENDED_POLICY_CAPABILITIES,
+)
+EXTENDED_PROFILE_VERSIONS = (
+    NORMALIZATION_VERSION,
+    LOCAL_CATALOG_VERSION,
+    "3.3.0",
+    EXTENDED_POLICY_VERSION,
+)
 _PROFILE_VERSIONS = frozenset(
     {
         (
@@ -83,9 +109,12 @@ _PROFILE_VERSIONS = frozenset(
 )
 ACCEPTANCE_CONTRACTS = MappingProxyType(
     {
-        (receipt, *versions): _HISTORICAL_CONTRACT
-        for receipt in (1, 2)
-        for versions in _PROFILE_VERSIONS
+        **{
+            (receipt, *versions): _HISTORICAL_CONTRACT
+            for receipt in (1, 2)
+            for versions in _PROFILE_VERSIONS
+        },
+        (2, *EXTENDED_PROFILE_VERSIONS): _EXTENDED_CONTRACT,
     }
 )
 
@@ -123,6 +152,18 @@ class LoadedIupharProfile:
     rules_version: str
     classification_schema_version: str
     matching_policy_version: str
+    reference_pins: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
+    reference_uris: Mapping[str, str] = field(default=_EMPTY_REFERENCE_PINS)
+    acceptance_uri: str | None = None
+    extended_reference: ExactScopeReference | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "reference_pins", MappingProxyType(dict(self.reference_pins))
+        )
+        object.__setattr__(
+            self, "reference_uris", MappingProxyType(dict(self.reference_uris))
+        )
 
 
 def validate_adapter_compatibility(
@@ -132,20 +173,46 @@ def validate_adapter_compatibility(
 
     Historical profiles remain usable for shadow, qualification and replay,
     including profiles loaded without admission. Live admission is separately
-    enforced by the profile loader and composition. Extended tuples are not
-    yet implemented and cannot be activated merely by supplying a receipt hash.
+    enforced by the profile loader and composition. Extended matching-policy
+    tuples require a verified reference; live admission additionally requires
+    the bound acceptance receipt. Historical profiles may use a shadow overlay.
     """
-    # Physical 3.3.0 projects explicit nulls for V33 reference fields; extended
-    # computational tuples remain fail-closed via acceptance_contract below.
     if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
         raise ValueError("unknown or unsupported target table contract")
+    if profile.extended_reference is not None and table_contract != "3.3.0":
+        raise ValueError("extended reference requires the V33 table contract")
+    if (
+        profile.extended_reference is not None
+        and profile.extended_reference.snapshot_id
+        != profile.snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError("exact-scope reference belongs to a different IUPHAR snapshot")
     versions = (
         profile.normalization_version,
         profile.rules_version,
         profile.classification_schema_version,
         profile.matching_policy_version,
     )
+    if versions == EXTENDED_PROFILE_VERSIONS:
+        if table_contract != "3.3.0" or profile.extended_reference is None:
+            raise ValueError("unsupported IUPHAR computational profile tuple")
+        return
     try:
         acceptance_contract(1, versions)
     except ValueError as exc:
         raise ValueError("unsupported IUPHAR computational profile tuple") from exc
+
+
+def request_classification_identities(
+    inputs: Sequence[TargetClassificationInput], run_id: str, run_started_at: str
+) -> tuple[str, ...]:
+    """Validate run identity fields and return stable input row ids."""
+    if not run_id.strip() or not run_started_at.strip():
+        raise ValueError("classification requires fixed run identity and start time")
+    identities = tuple(row.input_row_id for row in inputs)
+    if len(identities) != len(set(identities)):
+        raise ValueError("duplicate classification input row identities")
+    for identity in identities:
+        if not identity or any(mark in identity for mark in ("/", "\n", "\r")):
+            raise ValueError("invalid classification input row identity")
+    return identities

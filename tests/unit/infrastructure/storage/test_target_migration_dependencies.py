@@ -13,8 +13,10 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     _DependencyCollector,
     backup_target_dependencies,
     collect_target_dependencies,
+    collect_target_profile_runtime_files,
     verify_target_dependencies,
 )
+from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import _fixture
 from tests.helpers.iuphar_snapshot import (
     synthetic_reference_receipt,
     synthetic_snapshot_bundle,
@@ -22,6 +24,57 @@ from tests.helpers.iuphar_snapshot import (
 )
 
 pytestmark = pytest.mark.unit
+
+
+def test_schema3_closure_backup_and_runtime_replay(tmp_path):
+    root, _, profile, _ = _fixture(tmp_path / "inputs")
+    profile["acceptance"] = None
+    receipt = root / "reference-receipt.json"
+    receipt_hash = write_fixture_json(receipt, {"synthetic": True})
+    profile["reference_receipt"] = {"path": receipt.name, "sha256": receipt_hash}
+    profile_path = root / "v33-profile.json"
+    write_fixture_json(profile_path, profile)
+    config = _config(tmp_path / "config.yaml", profile_path, "shadow")
+    dependencies = collect_target_dependencies(workspace=tmp_path, configs=(config,))
+    runtime = collect_target_profile_runtime_files(profile_path, _sha(profile_path))
+    for name in (
+        "reference.json",
+        "reference-receipt.json",
+        "extended-review.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ):
+        path = root / name
+        assert dependencies[path.relative_to(tmp_path).as_posix()] == _sha(path)
+        assert runtime[name] == _sha(path)
+    backup = tmp_path / "backup"
+    backup_target_dependencies(
+        workspace=tmp_path, dependencies=dependencies, destination=backup
+    )
+    replay_profile = backup / profile_path.relative_to(tmp_path)
+    assert (
+        collect_target_profile_runtime_files(replay_profile, _sha(replay_profile))
+        == runtime
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "reference.json",
+        "extended-review.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ],
+)
+def test_schema3_tampered_bundle_dependencies_fail_collection(tmp_path, name):
+    root, _, profile, _ = _fixture(tmp_path / "inputs")
+    profile_path = root / "v33-profile.json"
+    write_fixture_json(profile_path, profile)
+    config = _config(tmp_path / "config.yaml", profile_path, "shadow")
+    (root / name).write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_dependencies(workspace=tmp_path, configs=(config,))
 
 
 def _sha(path):
@@ -171,7 +224,10 @@ def test_collects_complete_typed_closure_and_preserves_raw_bytes(deployment):
     )
 
 
-def test_independent_expected_case_proofs_enter_backup_closure(tmp_path):
+@pytest.mark.parametrize("schema_version", [2, 3])
+def test_independent_expected_case_proofs_enter_backup_closure(
+    tmp_path, schema_version
+):
     proof = tmp_path / "independent-review.txt"
     proof.write_bytes(b"Synthetic frozen expected-case evidence")
     labels = tmp_path / "expected.json"
@@ -179,7 +235,7 @@ def test_independent_expected_case_proofs_enter_backup_closure(tmp_path):
         labels,
         {
             "artifact": "bioetl_iuphar_reference_cases",
-            "schema_version": 2,
+            "schema_version": schema_version,
             "cases": [
                 {"source_references": [{"path": proof.name, "sha256": _sha(proof)}]}
             ],
@@ -223,6 +279,36 @@ def test_collects_both_old_shadow_and_new_enrich_profiles(deployment):
     assert (output / "enrich-profile.json").relative_to(
         workspace
     ).as_posix() in dependencies
+
+
+def test_profile_dependency_closure_includes_exact_scope_reference(tmp_path):
+    root, bundle = synthetic_snapshot_bundle(tmp_path / "inputs")
+    snapshot = json.loads((root / "snapshot.json").read_bytes())
+    reference = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot["snapshot_id"],
+        "dictionary_version": "test-dictionary-v1",
+        "memberships": [],
+        "type_assertions": [],
+        "family_names": [],
+        "limits": {"max_records": 20, "max_candidates": 20},
+    }
+    reference_path = root / "exact-scope.json"
+    digest = write_fixture_json(reference_path, reference)
+    profile_path = root / "profile.json"
+    profile = json.loads(profile_path.read_bytes())
+    profile["extended_reference"] = {
+        "path": reference_path.name,
+        "sha256": digest,
+    }
+    write_fixture_json(profile_path, profile)
+    collector = _DependencyCollector(tmp_path)
+    collector.document(profile_path, "profile")
+    assert (
+        collector.dependencies[reference_path.relative_to(tmp_path).as_posix()]
+        == digest
+    )
 
 
 @pytest.mark.parametrize("mode", ["shadow", "enrich"])

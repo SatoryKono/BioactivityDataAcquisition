@@ -348,6 +348,42 @@ def test_verifies_exact_pinned_iuphar_pair(iuphar_evidence, portable):
     assert (profile.read_bytes(), snapshot.read_bytes()) == original
 
 
+@pytest.mark.parametrize("damage", [None, "tampered", "substituted", "missing"])
+def test_verifies_additional_pinned_iuphar_objects(iuphar_evidence, damage):
+    verifier, manifest, source, profile, _ = iuphar_evidence
+    acceptance = profile.with_name("acceptance.json")
+    acceptance.write_bytes(b'{"artifact":"acceptance evidence"}')
+    acceptance_hash = sha256(acceptance.read_bytes()).hexdigest()
+    document = json.loads(profile.read_bytes())
+    document["acceptance"] = {"path": acceptance.name, "sha256": acceptance_hash}
+    profile.write_text(json.dumps(document), encoding="utf-8")
+    profile_hash = sha256(profile.read_bytes()).hexdigest()
+    manifest.resolved_config["target_classification"]["snapshot_manifest_sha256"] = (
+        profile_hash
+    )
+    source.input_snapshots[1].snapshot_id = f"profile:{profile_hash}"
+    source.input_snapshots[1].content_hash = profile_hash
+    accepted_uri = f"{_IUPHAR_REFERENCE}/{acceptance.name}"
+    source.input_snapshots += (
+        SimpleNamespace(
+            snapshot_id=f"acceptance:{acceptance_hash}",
+            content_hash=acceptance_hash,
+            immutable_uri=accepted_uri
+            if damage != "substituted"
+            else acceptance.parent.parent.as_uri(),
+        ),
+    )
+    if damage == "tampered":
+        acceptance.write_bytes(b"tampered")
+    elif damage == "missing":
+        acceptance.unlink()
+    result = verifier.verify(manifest).get("input_snapshot_fingerprint")
+    assert (
+        result
+        is {None: True, "tampered": False, "substituted": None, "missing": None}[damage]
+    )
+
+
 @pytest.mark.parametrize("role", ["profile", "snapshot"])
 @pytest.mark.parametrize("damage", ["missing", "tampered"])
 def test_rehashes_pinned_iuphar_inputs(iuphar_evidence, role, damage):

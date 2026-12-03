@@ -59,6 +59,9 @@ DASHBOARD_VARIABLE_DEPENDENCIES_TEST = (
 GRAFANA_DASHBOARD_PROVISIONING_TEST = (
     "tests/integration/test_grafana_dashboard_provisioning.py"
 )
+GRAFANA_DATASOURCE_PROVISIONING_TEST = (
+    "tests/integration/test_grafana_datasource_provisioning.py"
+)
 CONFTEST_FILENAME = "conftest.py"
 GENERATED_ARTIFACT_TESTS = Path("configs/quality/generated_artifact_tests.json")
 GENERATED_ARTIFACT_ROUTING = Path("configs/quality/generated_artifact_routing.yaml")
@@ -140,6 +143,7 @@ ISSUE_12475_PHYSICAL_PARITY_TESTS = (
 EXTERNAL_TOOLKIT_CONTEXT_TEST = (
     "tests/unit/scripts/engineering/test_external_toolkit_context.py"
 )
+TOOLCHAIN_IDENTITY_TEST = "tests/unit/scripts/engineering/test_toolchain_identity.py"
 TYPE_CHECKING_WORKFLOW = ".github/workflows/type-checking.yml"
 TYPE_CHECKING_COLD_WORKFLOW = ".github/workflows/type-checking-cold.yml"
 
@@ -155,6 +159,20 @@ GRAFANA_CONTEXT_LINKS_TEST = (
 )
 
 GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
+GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
+IUPHAR_EXTENDED_CONTRACT_TEST = "tests/contract/test_iuphar_extended_contracts.py"
+IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py"
+)
+IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST = (
+    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
+)
+COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST = (
+    "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
+)
+CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST = (
+    "tests/integration/config/test_contract_registry_active_surface_coverage.py"
+)
 DOC_CROSSREF_INTEGRITY_TEST = "tests/architecture/test_doc_crossref_integrity.py"
 DOCUMENTATION_CLEANUP_INVENTORY_TESTS: tuple[str, ...] = (
     DOCUMENTATION_CLEANUP_INVENTORY_TEST,
@@ -205,6 +223,9 @@ MCP_WRAPPER_CONTRACTS_TEST = (
 AMP_ORB_SETUP_TEST = "tests/unit/repo_backed/scripts/ai/mcp/test_amp_orb_setup.py"
 PUBLIC_FETCH_TEST = "tests/unit/repo_backed/scripts/ai/mcp/test_public_fetch.py"
 CURSOR_SKILL_SYNC_TEST = "tests/architecture/test_cursor_skill_sync_safety.py"
+GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST = (
+    "tests/architecture/test_gitignore_secret_and_agents_policy.py"
+)
 SYNC_CURSOR_RULES_TEST = "tests/unit/scripts/test_sync_cursor_rules.py"
 ROOT_HYGIENE_REVIEW_REGISTRY_TEST = (
     "tests/architecture/test_root_hygiene_review_registry.py"
@@ -246,9 +267,31 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
+    "tests/unit/iuphar_target_class/test_integration_acceptance.py"
+)
 IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
     "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
 )
+IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_identity_inputs.py"
+)
+IUPHAR_EX004_CLOSING_EVIDENCE_TEST = (
+    "tests/unit/iuphar_target_class/test_ex004_closing_evidence.py"
+)
+IUPHAR_EX004_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex004_closing_passport.py"
+)
+IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
+)
+IUPHAR_GENE_NAME_CASEFOLD_TEST = (
+    "tests/unit/iuphar_target_class/test_gene_name_casefold.py"
+)
+IUPHAR_HGNC_NAME_CASEFOLD_TEST = (
+    "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py"
+)
+IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST = "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py"
 IUPHAR_HIERARCHY_TEST = "tests/unit/iuphar_target_class/test_hierarchy.py"
 AI_MEMORY_PROGRAM_TEST = "tests/architecture/test_ai_memory_program_contracts.py"
 CODEX_TASK_ROUTING_TEST = "tests/architecture/test_codex_task_routing.py"
@@ -576,6 +619,19 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
 
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
+    **dict.fromkeys(
+        (
+            ".agents/skills/source-command-post-change/SKILL.md",
+            ".agents/skills/source-command-pre-commit/SKILL.md",
+            ".agents/skills/source-command-qodo-sync/SKILL.md",
+            ".agents/skills/source-command-review/SKILL.md",
+        ),
+        (
+            CURSOR_SKILL_SYNC_TEST,
+            GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
+            TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+        ),
+    ),
     ".amp/settings.json": (
         AMP_ORB_SETUP_TEST,
         PUBLIC_FETCH_TEST,
@@ -617,6 +673,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/01-requirements/traceability/requirements-traceability-crosswalk.csv": (
         "tests/architecture/test_requirements_traceability_catalog.py",
         "tests/architecture/test_documentation_audit_remediation.py",
+    ),
+    "docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md": (
+        "tests/contract/test_iuphar_extended_contracts.py",
+        "tests/contract/test_gold_schema_snapshot_registry.py",
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+        "tests/architecture/test_gold_strict_validation_policy.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
+        IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
     ),
     "docs/03-guides/dq-configuration.md": (
         "tests/architecture/test_documentation_residual_keyword_guards.py",
@@ -773,6 +838,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             ".github/workflows/rf002-toolkit-pilot.yml",
             ".github/tooling/rf002/build.txt",
             ".github/tooling/rf002/test.txt",
+            ".github/tooling/rf002/evidence.txt",
         ),
         (
             EXTERNAL_TOOLKIT_CONTEXT_TEST,
@@ -784,12 +850,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
         "tests/unit/scripts/engineering/common/test_repo_paths.py",
     ),
+    "src/bioetl_engineering/toolchain_identity.py": (TOOLCHAIN_IDENTITY_TEST,),
+    "configs/quality/engineering_release_set.json": (TOOLCHAIN_IDENTITY_TEST,),
     "src/memory/fs_confine.py": (
         "tests/security/test_memory_path_confinement.py",
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
     ),
     "src/memory/proof.py": (
         PROOF_OR_STOP_TEST,
+        TOOLCHAIN_IDENTITY_TEST,
         "tests/unit/scripts/repo/test_closeout_git_safety.py",
         "tests/unit/scripts/repo/test_closeout_runtime.py",
     ),
@@ -845,6 +914,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         IUPHAR_POLICY_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     **dict.fromkeys(
         (
@@ -910,7 +980,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             RUNTIME_AGENT_DOCS_DRIFT_TEST,
             CODEX_NATIVE_RUNTIME_TEST,
             JUNIE_RUNTIME_CI_TEST,
-            "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+            GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
             TECH_DEBT_ISSUE_6038_GOVERNANCE_TAXONOMY_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
@@ -931,9 +1001,40 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/models.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        "tests/unit/iuphar_target_class/test_extended_model_contract.py",
     ),
     "src/iuphar_target_class/normalization.py": (
         "tests/unit/iuphar_target_class/test_normalization.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+    ),
+    "src/iuphar_target_class/identifier_normalization.py": (
+        "tests/unit/iuphar_target_class/test_extended_identifier_normalization.py",
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+    ),
+    "src/iuphar_target_class/identity_channels.py": (
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+        IUPHAR_EX004_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex004_closing_evidence.py": (
+        IUPHAR_EX004_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex004_closing_passport.py": (
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "tests/fixtures/iuphar/ex004/chembl204_p00734_normalized_silver.json",
+            "tests/fixtures/iuphar/ex004/iuphar_target_2362_p00734.csv",
+        ),
+        (IUPHAR_EX004_CLOSING_EVIDENCE_TEST, IUPHAR_EX004_CLOSING_PASSPORT_TEST),
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
@@ -943,6 +1044,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/matching.py": (
         "tests/unit/iuphar_target_class/test_matching.py",
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+        "tests/unit/iuphar_target_class/test_identifier_roles_extended.py",
     ),
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
@@ -950,6 +1055,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/effective_policy.py": (
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/resolution.py": (
         "tests/unit/iuphar_target_class/test_resolution.py",
@@ -974,6 +1080,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/rf008_qualification.py": (
         "tests/unit/iuphar_target_class/test_rf008_qualification.py",
     ),
+    "src/iuphar_target_class/candidate_projection_validation.py": (
+        "tests/unit/infrastructure/storage/test_target_classification_migration.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/enablement.py",
@@ -990,20 +1100,48 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             IUPHAR_PIPELINE_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+            IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
+            IUPHAR_GENE_NAME_CASEFOLD_TEST,
+            IUPHAR_HGNC_NAME_CASEFOLD_TEST,
         ),
     ),
     "src/iuphar_target_class/reference_annotations.py": (
-        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_EXTENDED_CONTRACT_TEST,
     ),
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",
     ),
     "src/iuphar_target_class/reference_catalog.py": (
-        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
         "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py",
+        IUPHAR_GENE_NAME_CASEFOLD_TEST,
+        IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+        IUPHAR_EXTENDED_CONTRACT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json",
+            "tests/fixtures/golden/gold/iuphar_self_reviewed_lanosterol_v1.json",
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+            "configs/reference/iuphar/extended-v1/ex012-uniprot-2026-04.tsv",
+        ),
+        (IUPHAR_EXTENDED_CONTRACT_TEST,),
+    ),
+    **dict.fromkeys(
+        (
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+            "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+            "configs/reference/iuphar/extended-v1/reviewed-inputs.json",
+            "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
+        ),
+        (
+            IUPHAR_EXTENDED_CONTRACT_TEST,
+            IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
+        ),
     ),
     **dict.fromkeys(
         (
@@ -1017,9 +1155,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/bioetl_input.py": (
         "tests/unit/iuphar_target_class/test_stage0_v2.py",
-        "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
-        "tests/unit/infrastructure/adapters/iuphar/test_classification_evidence_boundaries.py",
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/cohort_contract.py": (
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
+    ),
+    "src/bioetl/infrastructure/adapters/iuphar/canonical_target_rows.py": (
+        IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
     ),
     **dict.fromkeys(
         (
@@ -1027,7 +1174,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "src/iuphar_target_class/pipeline_proof.py",
             "src/iuphar_target_class/integration_acceptance.py",
         ),
-        ("tests/unit/iuphar_target_class/test_integration_acceptance.py",),
+        (IUPHAR_INTEGRATION_ACCEPTANCE_TEST,),
     ),
     "src/iuphar_target_class/reference_coverage.py": (
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
@@ -1059,24 +1206,45 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docs/04-reference/contracts/gold/chembl_target_v3.2.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
     ),
-    "configs/contracts/composite/target.yaml": (
-        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
-        "tests/integration/composite/test_target_classification_post_join.py",
+    **dict.fromkeys(
+        (
+            "docs/04-reference/contracts/gold/chembl_target_v3.3.json",
+            "docs/04-reference/contracts/gold/composite_target_v1.2.json",
+            "tests/fixtures/golden/gold/iuphar_extended_contracts_v1.json",
+            "tests/contract/_gold_schema_snapshot_registry.py",
+            "src/bioetl/domain/contracts/gold/composite_bioassay.py",
+            "src/bioetl/domain/contracts/gold/composite_target_v120.py",
+            "src/bioetl/domain/contracts/gold/_chembl_target_lookup_schemas.py",
+            "src/bioetl/domain/contracts/gold/chembl_target_classification.py",
+            "src/bioetl/domain/config/target_classification.py",
+        ),
+        (
+            GOLD_SCHEMA_SNAPSHOT_TEST,
+            IUPHAR_EXTENDED_CONTRACT_TEST,
+            CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+            COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
+        ),
     ),
+    "configs/contracts/composite/target.yaml": (
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        "tests/integration/composite/test_target_classification_post_join.py",
+        "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
+    ),
+    "configs/composites/target.yaml": (COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
-        "tests/contract/test_gold_schema_snapshot_registry.py",
+        GOLD_SCHEMA_SNAPSHOT_TEST,
     ),
     "docs/04-reference/pipelines/composite/03-target-spec.md": (
         DOC_CROSSREF_INTEGRITY_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
-    "tests/fixtures/golden/gold/schema_registry.v1.json": (
-        "tests/contract/test_gold_schema_snapshot_registry.py",
-    ),
+    "tests/fixtures/golden/gold/schema_registry.v1.json": (GOLD_SCHEMA_SNAPSHOT_TEST,),
     "configs/base/contract_registry.yaml": (
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
+        CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
+        COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
     ),
     "configs/field_registry/semantic_governance_authority_registry.yaml": (
         "tests/integration/config/test_semantic_governance_policy.py",
@@ -1180,6 +1348,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "tests/architecture/test_observability_metric_governance.py",
             INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
         ),
+    ),
+    # Exact/near PromQL duplicate inventory allowlist (RF-008 retain rationale).
+    "configs/quality/dashboard_query_duplicate_allowlist.yaml": (
+        "tests/unit/scripts/qa/test_report_dashboard_query_duplicates.py",
+        "tests/integration/test_dashboard_qa_check_gates.py",
+        "tests/integration/test_grafana_dashboard_promql_reuse.py",
+        "tests/integration/test_grafana_dashboard_query_governance.py",
     ),
     "configs/quality/test_matrix.yaml": (
         "tests/architecture/test_ci_test_strategy.py",
@@ -1473,7 +1648,131 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_pr13649_final_boundary_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_issue13520_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13608_ex008_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13608_ex008_mypy_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13609_ex014_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13625_ex011_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13629_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13690_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13690_arch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13690_baseexception_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13690_loccap_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13634_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13693_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13714_ex002_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13656_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13624_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_arch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync2_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync3_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mypy_status_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync4_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync5_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_recovery_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_status_isort_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_private_import_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync6_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_mainsync7_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_fingerprint_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_codex_p2_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13644_ex010_codex_p2_rows_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -1482,6 +1781,47 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_pr13591_ex010_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13606_ex004_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    # EX-004 (#13517) cursor inventory receipt; keep owners identical to sibling reviews.
+    "configs/quality/external_resource_inventory_pr13517_ex004_cursor_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13642_ex004_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13713_ex014_rematch_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13517_remainder_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13687_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13702_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13606_ex008_merge_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13615_ex002_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13659_ex002_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -1701,8 +2041,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "reports/coverage/pr12323-missing-modules-coverage.xml",
+            "reports/coverage/pr13625-ex011-missing-modules.xml",
+            "reports/coverage/pr13624-reviewed-candidate-modules.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
+            "reports/coverage/pr13690-c78413e6-missing-modules.xml",
+            "reports/coverage/pr13690-5879f9ca-architecture-module-coverage.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
+            "reports/quality/ex007-candidate-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
     ),
@@ -2030,6 +2375,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13133_accepted_main_review.json",
             "configs/quality/external_resource_inventory_pr13168_review.json",
             "configs/quality/external_resource_inventory_ci_complexity_baseline_20261118_review.json",
+            "configs/quality/external-resource-requalification-pr13626.json",
+            "configs/quality/external-resource-requalification-pr13643.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
@@ -2360,12 +2707,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docker-compose.monitoring.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
-        "tests/integration/test_grafana_datasource_provisioning.py",
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
         DASHBOARD_OPERATOR_READABILITY_TEST,
     ),
-    "grafana/scripts/bootstrap-datasources.sh": (
-        "tests/integration/test_grafana_datasource_provisioning.py",
+    "docker-compose.monitoring.render-hairpin.yml": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
     ),
+    "grafana/scripts/bootstrap-datasources.sh": (GRAFANA_DATASOURCE_PROVISIONING_TEST,),
     "docs/00-project/ai/skills/README.md": (AI_RUNTIME_GOVERNANCE_LINKS_TEST,),
     "docs/00-project/ai/skills/COMBINED-CATALOG.md": (
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
@@ -2580,7 +2929,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     ".gitignore": (
-        "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+        GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
         *BENCHMARK_EVIDENCE_TESTS,
     ),
     "docs/reports/ci/stage0_closure.json": (STAGE0_EVIDENCE_TEST,),
@@ -2624,7 +2973,22 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_github_billing.py",
     ),
     "reports/security/blocker-CVE-out-of-scope.md": (DOCKER_RUNTIME_CONTRACT_TEST,),
+    **dict.fromkeys(
+        (
+            ".github/actions/setup-mermaid/package.json",
+            ".github/actions/setup-mermaid/package-lock.json",
+        ),
+        (GITHUB_ACTIONS_RUNTIME_POLICY_TEST, RESIDUAL_OSV_TEST),
+    ),
+    ".github/workflows/labeler.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ".github/workflows/pr-required.yml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
+    "configs/quality/github_governance_policy.json": (
+        "tests/architecture/test_github_governance_review.py",
+    ),
+    "docs/00-project/governance/github-label-taxonomy.md": (
+        DOCUMENTATION_SYNC_TEST,
+        "tests/architecture/test_github_governance_review.py",
+    ),
     "configs/quality/reusable_action_pins.yaml": (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     "scripts/engineering/repo/check_github_actions_runtime_policy.py": (
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
@@ -2652,6 +3016,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     ".github/root-allowlist.txt": (
         ROOT_HYGIENE_REVIEW_REGISTRY_TEST,
+        TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+    ),
+    "docs/00-project/governance/root-local-clutter-cleanup.md": (
+        TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "reports/quality/tech-debt-issues-5847-5852-closeout.json": (
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
     ),
     ".vulture_whitelist.py": (
@@ -2694,6 +3065,12 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/composition/test_target_classification_admission.py",
         "tests/unit/composition/test_target_classification_runtime.py",
     ),
+    "configs/reference/iuphar/extended-v1/": (
+        IUPHAR_PIPELINE_TEST,
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
+        "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+        "tests/integration/composite/test_target_classification_post_join.py",
+    ),
     "configs/ide/zed/": (
         "tests/integration/ide/test_zed_portability.py",
         ZED_WORKSPACE_CONFIG_TEST,
@@ -2715,6 +3092,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
     "data/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
+    "tests/unit/iuphar_target_class/baselines/": (
+        "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
+    ),
     "data/iuphar_target_class/acceptance/": (
         "tests/unit/iuphar_target_class/test_acceptance.py",
     ),
@@ -3226,6 +3606,18 @@ def _generated_artifact_targets(path: str, root: Path) -> list[str]:
 def _mapped_targets(path: str, root: Path) -> list[str]:
     """Return catalog-mapped tests for one changed path."""
     targets = list(AFFECTED_TESTS_BY_PATH.get(path, ()))
+    if (
+        path.startswith(".agents/skills/")
+        and path.endswith("/SKILL.md")
+        and path.count("/") == 3
+    ):
+        targets.extend(
+            (
+                CURSOR_SKILL_SYNC_TEST,
+                "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+                TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+            )
+        )
     for prefix, values in AFFECTED_TESTS_BY_PREFIX.items():
         if path.startswith(prefix):
             targets.extend(values)

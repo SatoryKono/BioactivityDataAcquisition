@@ -17,8 +17,10 @@ name: PR Gate Complete
 # SHA of trusted main (#11232). docker-lane and docs-lane are the job-level
 # reusable workflow calls, and their SHAs are in the pin registry.
 # class-lane and architecture-lane check out github.sha on both events.
-# head_sha stays a diff argument. A job output is not a checkout ref, so it
-# cannot select the tree that writes the default-branch cache.
+# For the standard lanes head_sha stays a diff argument. A job output is not
+# a checkout ref and cannot select the tree that writes the default cache.
+# The EX-012 evidence lane separately tests the exact event head with read-only
+# permissions when its contract inputs change. Classifier and aggregator use base.
 # fast-governance checks out the pull request tree for content gates.
 # The pin checker is copied from a checkout of the default branch, and that
 # copy is the file that runs. The pull request tree does not supply it.
@@ -82,6 +84,7 @@ jobs:
       commit-governance-reason: ${{ steps.decide.outputs['commit-governance-reason'] }}
       docs-governance: ${{ steps.decide.outputs['docs-governance'] }}
       docs-governance-reason: ${{ steps.decide.outputs['docs-governance-reason'] }}
+      ex012-impact: ${{ steps.ex012-impact.outputs.decision }}
     steps:
       - name: Checkout base ref for gate code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -128,6 +131,57 @@ jobs:
           fi
           uv run --no-sync --frozen --no-build python -m scripts.engineering.ci pr-gate classify "${classify_args[@]}"
           echo "base_sha=${base_sha}" >> "$GITHUB_OUTPUT"
+
+      - name: Classify EX-012 evidence inputs
+        id: ex012-impact
+        env:
+          BASE_SHA: ${{ steps.decide.outputs.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet "${BASE_SHA}...${HEAD_SHA}" -- \
+              .github/workflows/pr-required.yml \
+              configs/base/contract_registry.yaml \
+              configs/composites/target.yaml \
+              configs/contracts/composite \
+              configs/quality/composite_gold_strictness_waivers.yaml \
+              configs/reference/iuphar \
+              docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv \
+              docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md \
+              docs/04-reference/contracts/gold \
+              pyproject.toml \
+              scripts/engineering/ci/ex012_evidence.py \
+              src/bioetl/application/composite \
+              src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py \
+              src/iuphar_target_class \
+              src/bioetl/domain/composite \
+              src/bioetl/domain/config/target_classification.py \
+              src/bioetl/domain/contracts/gold \
+              src/bioetl/infrastructure/adapters/iuphar \
+              src/bioetl/infrastructure/config/composite_config_api.py \
+              src/bioetl/infrastructure/storage/gold_writer.py \
+              tests/architecture/test_ex012_ci_evidence.py \
+              tests/architecture/test_gold_strict_validation_policy.py \
+              tests/conftest.py \
+              tests/contract \
+              tests/fixtures/golden/gold \
+              tests/helpers \
+              tests/integration/conftest.py \
+              tests/integration/composite/test_assay_snapshot_merge_replay.py \
+              tests/integration/composite/test_target_classification_post_join.py \
+              tests/integration/composite/test_target_versioned_gold_bootstrap.py \
+              tests/integration/config/test_contract_registry_active_surface_coverage.py \
+              tests/unit/conftest.py \
+              tests/unit/infrastructure/adapters/iuphar \
+              tests/unit/iuphar_target_class \
+              tests/unit/scripts/engineering/ci/test_ex012_evidence.py \
+              uv.lock; then
+            echo "decision=not_applicable" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" -ne 1 ]]; then exit "$status"; fi
+            echo "decision=required" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Publish decision matrix summary
         if: always()
@@ -352,6 +406,110 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-marker "not slow and not benchmark and not memory and not serial" --parallel-addopts "-n auto --dist loadscope --max-worker-restart=0 -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --serial-marker "serial and not slow and not benchmark and not memory" --serial-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py" --fallback-addopts "-p no:xdist -q --tb=line --ignore-glob=tests/architecture/test_diagram*.py --ignore=tests/architecture/test_check_diagram_visual_smoke.py --ignore=tests/architecture/test_run_diagram_checks_script.py --ignore=tests/architecture/test_validate_mermaid_syntax_script.py"
 
+      - name: Upload architecture pytest evidence
+        if: always() && !cancelled() && steps.arch-pytest.outcome != 'skipped' && steps.arch-pytest.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-architecture-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/junit_parallel.xml
+            reports/quality/junit_serial.xml
+            reports/quality/junit_fallback.xml
+          if-no-files-found: error
+          retention-days: 3
+
+  ex012-evidence:
+    name: EX-012 exact-head execution
+    # The general classifier does not promise these nodes for unrelated changes.
+    if: needs.classify-changes.outputs['ex012-impact'] == 'required'
+    needs: classify-changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout exact PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Python + uv
+        uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425
+        with:
+          python-version: "3.12"
+          uv-extras: "dev"
+
+      - name: Bind test checkout to classified PR head
+        id: bind-head
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CLASSIFIED_HEAD: ${{ needs.classify-changes.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          tested="$(git rev-parse HEAD)"
+          test "$tested" = "$PR_HEAD"
+          test "$tested" = "$CLASSIFIED_HEAD"
+          git diff --quiet
+          git diff --cached --quiet
+          echo "tested_sha=$tested" >> "$GITHUB_OUTPUT"
+
+      - name: Execute bounded EX-012 cases
+        id: ex012-pytest
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          UPDATE_SNAPSHOTS: "0"
+          PYTEST_ADDOPTS: ""
+        run: |
+          set -euo pipefail
+          mkdir -p reports/quality
+          uv run --no-sync --frozen --no-build python -m scripts.engineering.ci.ex012_evidence targets > reports/quality/ex012-targets.txt
+          mapfile -t targets < reports/quality/ex012-targets.txt
+          test "${#targets[@]}" -gt 0
+          uv run --no-sync --frozen --no-build pytest -o addopts='' -o xfail_strict=true -p scripts.engineering.ci.ex012_evidence --junitxml=reports/quality/ex012-junit.xml -q "${targets[@]}"
+
+      - name: Check reproducible Gold contracts
+        id: ex012-generation
+        if: always() && !cancelled() && steps.ex012-pytest.outcome != 'skipped' && steps.ex012-pytest.outcome != ''
+        run: uv run --no-sync --frozen --no-build python -m scripts.schema generate-contracts --check
+
+      - name: Require unchanged tested checkout
+        id: ex012-checkout
+        if: always() && !cancelled() && steps.bind-head.outcome == 'success'
+        run: git diff --quiet && git diff --cached --quiet && test "$(git rev-parse HEAD)" = "${{ steps.bind-head.outputs.tested_sha }}"
+
+      - name: Verify EX-012 JUnit matrix
+        id: ex012-matrix
+        if: always() && !cancelled() && steps.ex012-pytest.outcome != 'skipped' && steps.ex012-pytest.outcome != ''
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTED_SHA: ${{ steps.bind-head.outputs.tested_sha }}
+          PYTEST_OUTCOME: ${{ steps.ex012-pytest.outcome }}
+          GENERATION_OUTCOME: ${{ steps.ex012-generation.outcome }}
+          CHECKOUT_OUTCOME: ${{ steps.ex012-checkout.outcome }}
+        run: |
+          set -euo pipefail
+          uv run --no-sync --frozen --no-build python -m scripts.engineering.ci.ex012_evidence verify \
+            --junit reports/quality/ex012-junit.xml \
+            --output reports/quality/ex012-execution-matrix.json \
+            --head-sha "$PR_HEAD" --tested-sha "$TESTED_SHA" \
+            --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" \
+            --pytest-outcome "$PYTEST_OUTCOME" --generation-outcome "$GENERATION_OUTCOME" \
+            --checkout-outcome "$CHECKOUT_OUTCOME"
+
+      - name: Upload EX-012 execution evidence
+        if: always() && !cancelled() && steps.ex012-pytest.outcome != 'skipped' && steps.ex012-pytest.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ex012-execution-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/ex012-targets.txt
+            reports/quality/ex012-junit.xml
+            reports/quality/ex012-execution-matrix.json
+          if-no-files-found: error
+          retention-days: 3
+
   class-lane:
     name: Class lane
     runs-on: ubuntu-latest
@@ -517,6 +675,21 @@ jobs:
             done < reports/quality/affected-fixed-ignores.txt
           fi
           uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target "${targets[@]}" --reports-dir reports/quality --receipt-run-id affected --receipt-attempt 1 --parallel-timeout-seconds "$parallel_timeout" --parallel-marker "not serial" --parallel-addopts "$parallel_addopts" --serial-marker "serial" --serial-addopts "$serial_addopts" --no-fallback --prove-artifact-deferral
+
+      - name: Upload affected pytest evidence
+        if: always() && !cancelled() && steps.affected-pytest.outcome != 'skipped' && steps.affected-pytest.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-affected-pytest-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            reports/quality/junit_parallel.xml
+            reports/quality/junit_serial.xml
+            reports/quality/affected-tests.txt
+            reports/quality/affected-nodes-deduplicated.txt
+            reports/quality/affected-fixed-ignores.txt
+            reports/quality/artifact-selection-*.json
+          if-no-files-found: error
+          retention-days: 3
 
       - name: Shadow compare impact selection
         id: impact-shadow-compare
@@ -697,6 +870,8 @@ jobs:
           # Residual OSV #9853/#9859/#13605 (expiry 2026-12-15): Mermaid/Grafana qualification.
           # picomatch GHSA-fc5q-39xc-vjpf is remediated via
           # .github/tooling/picomatch-backport (4.0.8-bioetl.17); no gate allowlist.
+          # ws/minimatch/websocket-driver (2026-12-01 GHSAs) remediated via npm
+          # overrides in Grafana plugins + setup-mermaid; no gate allowlist.
           # pip PYSEC-2026-3721 / CVE-2026-3219 is remediated at pip==26.2.1.
           # Do not restore --ignore-vuln for that advisory.
           # Do not add osv-scanner.toml and do not dismiss Scorecard
@@ -873,17 +1048,11 @@ jobs:
     name: Docker lane
     needs: classify-changes
     if: needs['classify-changes'].outputs['docker'] == 'required'
-    # GitHub validates nested job permissions at startup. docker-build asks for
-    # security-events, and docker-push asks for packages, id-token,
-    # attestations, and actions:read, even when the publish job is skipped on
-    # pull requests.
+    # The pinned reusable workflow validates the image and uploads scan
+    # results. Publication runs separately from main.
     permissions:
       contents: read
-      actions: read
       security-events: write
-      packages: write
-      id-token: write
-      attestations: write
     uses: SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml@cfc518a21c94eba702157209946b38cd21a9ce7a
 
   pr-gate-complete:
@@ -897,6 +1066,7 @@ jobs:
       - classify-changes
       - fast-governance
       - architecture-lane
+      - ex012-evidence
       - class-lane
       - docs-lane
       - docker-lane
@@ -974,6 +1144,23 @@ jobs:
             --run-url "${RUN_URL}"
           printf 'aggregate_results=%s\n' "$AGGREGATE_RESULTS" >> "$GITHUB_OUTPUT"
 
+      - name: Require scoped EX-012 evidence
+        id: require-ex012
+        shell: python
+        env:
+          EX012_DECISION: ${{ needs.classify-changes.outputs['ex012-impact'] }}
+          EX012_RESULT: ${{ needs.ex012-evidence.result }}
+        run: |
+          import os
+
+          decision = os.environ["EX012_DECISION"]
+          result = os.environ["EX012_RESULT"]
+          if (decision, result) not in {("required", "success"), ("not_applicable", "skipped")}:
+              raise SystemExit(
+                  "::error::Unexpected EX-012 evidence result "
+                  f"(decision={decision!r}, job={result!r})"
+              )
+
   pr-gate-evidence:
     name: PR gate evidence (advisory)
     # always()/!cancelled(): skipped ancestors (e.g. docs-only docker-lane) must
@@ -981,20 +1168,47 @@ jobs:
     if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && needs.pr-gate-complete.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [classify-changes, pr-gate-complete]
+    needs: [classify-changes, architecture-lane, pr-gate-complete]
     permissions: {}
     steps:
       - name: Write successful PR gate evidence
+        shell: python
         env:
           DECISION_MATRIX: ${{ needs.classify-changes.outputs.decision_matrix }}
           AGGREGATE_RESULTS: ${{ needs.pr-gate-complete.outputs.aggregate_results }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ARCHITECTURE_RESULT: ${{ needs.architecture-lane.result }}
         run: |
-          set -euo pipefail
-          test -n "$DECISION_MATRIX"
-          test -n "$AGGREGATE_RESULTS"
-          mkdir -p reports/quality
-          printf '%s\n' "$DECISION_MATRIX" > reports/quality/pr-gate-decisions.json
-          printf '%s\n' "$AGGREGATE_RESULTS" > reports/quality/pr-gate-aggregate-results.json
+          import json
+          import os
+          from pathlib import Path
+
+          head = os.environ["PR_HEAD_SHA"]
+          matrix = os.environ["DECISION_MATRIX"]
+          results = os.environ["AGGREGATE_RESULTS"]
+          if json.loads(matrix)["head_sha"] != head or not results:
+              raise SystemExit("PR gate evidence does not match the current head SHA")
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          attempt = os.environ["GITHUB_RUN_ATTEMPT"]
+          run_url = f"{os.environ['GITHUB_SERVER_URL']}/{repo}/actions/runs/{run_id}/attempts/{attempt}"
+          status_url = f"{os.environ['GITHUB_API_URL']}/repos/{repo}/commits/{head}/status"
+          architecture = os.environ["ARCHITECTURE_RESULT"]
+          review = (
+              f"### PR gate evidence for {head}\n\n"
+              f"- [CI run and jobs, attempt {attempt}]({run_url})\n"
+              f"- Architecture tests: {architecture}\n"
+              f"- [Verify bioetl/no-partial-tree on this exact SHA]({status_url})\n"
+          )
+
+          output = Path("reports/quality")
+          output.mkdir(parents=True, exist_ok=True)
+          (output / "pr-gate-decisions.json").write_text(matrix + "\n", encoding="utf-8")
+          (output / "pr-gate-aggregate-results.json").write_text(results + "\n", encoding="utf-8")
+          (output / "pr-gate-review.md").write_text(review, encoding="utf-8")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write(review)
 
       - name: Upload successful PR gate evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1003,5 +1217,6 @@ jobs:
           path: |
             reports/quality/pr-gate-decisions.json
             reports/quality/pr-gate-aggregate-results.json
+            reports/quality/pr-gate-review.md
           if-no-files-found: error
           retention-days: 3
