@@ -302,14 +302,30 @@ def _name_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
     found: list[Candidate] = []
-    wanted = set(query.synonyms)
-    if query.name is not None:
-        wanted.add(query.name)
+    name = (
+        normalize_text(query.name)
+        if query.extended_policy and query.name is not None
+        else query.name
+    )
+    synonyms = (
+        set(map(normalize_text, query.synonyms))
+        if query.extended_policy
+        else set(query.synonyms)
+    )
+    wanted = synonyms | ({name} if name is not None else set())
     for target in _species_targets(query, catalog):
-        names = set(target.names)
+        names = (
+            set(map(normalize_text, target.names))
+            if query.extended_policy
+            else set(target.names)
+        )
         full_names = _full_names(query, target)
+        recorded_synonyms = target.synonyms
+        if query.extended_policy:
+            full_names = tuple(map(normalize_text, full_names))
+            recorded_synonyms = tuple(map(normalize_text, recorded_synonyms))
         exact_name = (
-            query.name in full_names
+            name in full_names
             if query.ranked_text or query.extended_policy
             else bool(names & wanted)
         )
@@ -319,12 +335,12 @@ def _name_candidates(
             query.use_synonyms
             and (not query.extended_policy or query.ec_state == "absent")
             and (
-                set(target.synonyms) & wanted
+                set(recorded_synonyms) & wanted
                 or (
                     query.ranked_text
                     and (
-                        names.intersection(query.synonyms)
-                        or (query.name in names and not exact_name)
+                        names.intersection(synonyms)
+                        or (name in names and not exact_name)
                     )
                 )
             )
@@ -1242,6 +1258,8 @@ _SYNONYM_CORROBORATORS = frozenset(
 def _evidence_value_key(method: str, value: str) -> str:
     if method == GENE_NAME:
         return normalize_text(decode_token_escapes(value))
+    if method in {EXACT_NAME, EXACT_SYNONYM}:
+        return normalize_text(value)
     if method == HGNC_NAME:
         return approved_symbol_key(value)
     if method == ENSEMBL_GENE:
@@ -1510,14 +1528,16 @@ def _extended_catalog_holds(
             _target_hgnc_name_values(target)
         )
     if method == EXACT_NAME:
-        return value in (target.full_names or ())
+        return normalize_text(value) in map(normalize_text, target.full_names or ())
     if method == EXACT_SYNONYM:
-        return value in target.synonyms or (
-            value in target.names
+        normalized = normalize_text(value)
+        return normalized in map(normalize_text, target.synonyms) or (
+            normalized in map(normalize_text, target.names)
             and (
-                value in query.synonyms
+                normalized in map(normalize_text, query.synonyms)
                 or (
-                    value == query.name
+                    query.name is not None
+                    and normalized == normalize_text(query.name)
                     and not _extended_catalog_holds(EXACT_NAME, target, value, query)
                 )
             )

@@ -671,6 +671,21 @@ def test_v2_every_reference_and_matcher_index_bucket(qualified_v2):
     }
 
 
+def test_v2_normalized_text_shortlists_cover_all_catalog_values(qualified_v2):
+    snapshot = qualified_v2.candidate.snapshot
+    expected = defaultdict(set)
+    for index, target in enumerate(snapshot.catalog):
+        for value in (*target.names, *target.synonyms, *(target.full_names or ())):
+            expected[normalize_text(value)].add(index)
+
+    assert expected
+    for value, indices in expected.items():
+        actual = set(snapshot.lookup.get(("text", value), ())) | set(
+            snapshot.lookup.get(("text_normalized", value), ())
+        )
+        assert actual == indices, value
+
+
 def test_v2_text_edges_have_complete_source_and_species_witnesses(qualified_v2):
     catalog = qualified_v2.candidate.snapshot.reference_catalog
     assert catalog is not None
@@ -872,7 +887,7 @@ def test_combined_candidate_row_queries_match_independent_source_shards():
             else (*value.synonyms, *((value.name,) if value.name else ()))
         )
         return {(channel, item) for channel, items in fields for item in items} | {
-            ("text", item) for item in text
+            ("text", normalize_text(item)) for item in text
         }
 
     # Coarse CRC shards are derived from source fields, not snapshot.lookup;

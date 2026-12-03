@@ -478,6 +478,9 @@ class BatchResult:
 
 
 def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
+    text_values = (*row.names, *row.synonyms, *(row.full_names or ()))
+    # Keep legacy raw keys separate; extended searches use both raw canonical
+    # values and this auxiliary bucket for values needing normalization.
     return (
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
@@ -489,9 +492,11 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
         *(("gene_name", normalize_text(value)) for value in row.gene_names),
+        *(("text", value) for value in text_values),
         *(
-            ("text", value)
-            for value in (*row.names, *row.synonyms, *(row.full_names or ()))
+            ("text_normalized", normalized)
+            for value in text_values
+            if (normalized := normalize_text(value)) != value
         ),
         *(("gene_id", row.gene_id) for _ in (0,) if row.gene_id),
         *(("gene_symbol", row.gene_symbol) for _ in (0,) if row.gene_symbol),
@@ -507,11 +512,21 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
         if query.extended_policy
         else ()
     )
+    text_values = (*query.synonyms, *((query.name,) if query.name is not None else ()))
+    text_keys = (
+        tuple(
+            (kind, normalize_text(value))
+            for value in text_values
+            for kind in ("text", "text_normalized")
+        )
+        if query.extended_policy
+        else tuple(("text", value) for value in text_values)
+    )
     keys = (
         ("id", query.target_id),
         ("gene_id", query.gene_id),
         ("gene_symbol", query.gene_symbol),
-        ("text", query.name),
+        *text_keys,
         *(("uniprot", value) for value in query.uniprot_ids),
         *(("hgnc", value) for value in query.hgnc_ids),
         *hgnc_name_keys,
@@ -530,7 +545,6 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
             for value in query.gene_names
             if query.extended_policy
         ),
-        *(("text", value) for value in query.synonyms),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
     return tuple(ctx.catalog[i] for i in sorted(indexes))
