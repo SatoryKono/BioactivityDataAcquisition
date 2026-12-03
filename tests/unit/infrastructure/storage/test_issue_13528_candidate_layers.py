@@ -51,9 +51,28 @@ def test_v33_adds_only_new_columns_and_preserves_closed_history(
         refresh_v31=True,
     )
     original, destination = tmp_path / "old", tmp_path / "candidate"
-    write_deltalake(str(original), pa.Table.from_pylist([previous, current]))
+    write_deltalake(
+        str(original),
+        pa.Table.from_pylist([{**previous, "content_hash": "earliest"}, current]),
+    )
+    earliest_snapshot = DeltaTable(str(original)).to_pyarrow_table()
+    write_deltalake(
+        str(original), pa.Table.from_pylist([previous, current]), mode="overwrite"
+    )
+    source_table = DeltaTable(str(original))
+    snapshot = source_table.to_pyarrow_table()
     _write_layer(destination, original, gold, columns, source_profile=source)
-    actual = DeltaTable(str(destination)).to_pyarrow_table().to_pylist()
+    candidate_table = DeltaTable(str(destination))
+    assert candidate_table.metadata().id == source_table.metadata().id
+    assert candidate_table.version() == source_table.version() + 1
+    assert (
+        DeltaTable(str(destination), version=0)
+        .to_pyarrow_table()
+        .equals(earliest_snapshot)
+    )
+    historical = DeltaTable(str(destination), version=source_table.version())
+    assert historical.to_pyarrow_table().equals(snapshot)
+    actual = candidate_table.to_pyarrow_table().to_pylist()
     assert all(actual[0][key] == value for key, value in previous.items())
     assert all(actual[0][key] is None for key in set(columns) - set(old_columns))
     assert all(actual[1][key] == "new" for key in columns)
