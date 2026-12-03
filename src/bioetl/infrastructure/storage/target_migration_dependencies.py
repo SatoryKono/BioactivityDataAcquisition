@@ -229,9 +229,8 @@ class _DependencyCollector(CandidateDependencyHandlers):
 
     def acceptance(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_acceptance", (1, 2))
-        # Historical shadow receipts bind hashes without a typed file closure.
-        # Preserve their pinned bytes; load_profile still validates the receipt
-        # and requires schema 2 whenever the configuration activates enrich.
+        # Legacy shadow receipts bind hashes only; load_profile validates them
+        # and requires schema 2 when the configuration activates enrich.
         if document["schema_version"] == 1 or not self.include_acceptance_proofs:
             return
         references = document.get("artifact_references")
@@ -426,7 +425,9 @@ def _copy_verified(
         raise ValueError("target dependency changed before backup")
     if destination.exists():
         if _sha256(destination.read_bytes()) != expected:
-            raise ValueError("target dependency backup contains different bytes")
+            raise ValueError(
+                "target dependency backup already contains different bytes"
+            )
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     _safe_path(workspace, destination)
