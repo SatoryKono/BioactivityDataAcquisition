@@ -23,5 +23,25 @@
       "response_date": "2026-12-03T17:39:06Z",
       "release": "2026_04"
     }
+  },
+  "candidate_population": {
+    "scope": "Unqualified source overlap, not executed V33 cases, biological negative controls, or independent statistical observations.",
+    "endpoint": "https://rest.uniprot.org/uniprotkb/stream",
+    "query": {
+      "query": "(reviewed:true) AND (organism_id:9606)",
+      "fields": "accession,gene_primary,organism_id,xref_hgnc,xref_geneid",
+      "format": "tsv"
+    },
+    "fixture": "uniprot-human-reviewed.tsv.gz",
+    "response_sha256": "11963fe1c9e24bbadb8c3cc6d79a743d246252a319899afd8b67402b26a440dd",
+    "response_date": "2026-12-03T19:27:49Z",
+    "release": "2026_04",
+    "release_date": "2026-11-04",
+    "limitations": [
+      "The source intersection is purpose-selected, not a random sample or proof of independence between databases.",
+      "Reviewed status is a server-side query filter; the TSV does not carry a per-row reviewed field.",
+      "UniProt primary gene names are not by themselves independently adjudicated HGNC symbols.",
+      "The data do not establish complete target coverage, negative outcomes, method/scope strata, or classifier accuracy."
+    ]
   }
 }
