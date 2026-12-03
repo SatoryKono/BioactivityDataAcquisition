@@ -1240,13 +1240,19 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "configs/reference/iuphar/extended-v1/ex011-eight-seeds-reviewed.json",
-            "tests/fixtures/iuphar/ex011/source-metadata.json",
             "tests/fixtures/iuphar/ex011/chembl-targets.json.gz",
             "tests/fixtures/iuphar/ex011/uniprot-reviewed.json.gz",
         ),
         (
             "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
         ),
+    ),
+    "tests/fixtures/iuphar/ex011/source-metadata.json": (
+        "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        "tests/unit/infrastructure/adapters/iuphar/test_ex011_source_pool.py",
+    ),
+    "tests/fixtures/iuphar/ex011/uniprot-human-reviewed.tsv.gz": (
+        "tests/unit/infrastructure/adapters/iuphar/test_ex011_source_pool.py",
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
