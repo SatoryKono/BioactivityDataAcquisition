@@ -32,13 +32,21 @@ def plan_target_contract_transition(source: str, destination: str) -> dict[str, 
 def assert_live_promotion_allowed(plan: Mapping[str, object]) -> None:
     """Require all gates for V32 and refuse V33 live promotion.
 
-    V33 transition plans are refused even without ``table_contract``.
-    Other plans without ``table_contract`` keep the existing V31 path.
+    An explicit destination cannot bypass admission when ``table_contract``
+    is absent or disagrees. Plans without either retain the legacy V31 path.
     Biological acceptance is never inferred from a class-match count.
     """
-    if plan.get("destination_contract") == "3.3.0":
-        raise ValueError("live target promotion is refused for V33 transition plans")
-    contract = plan.get("table_contract", "3.1.0")
+    contract = plan.get(
+        "table_contract",
+        plan.get(
+            "destination_contract", plan.get("destination_contract_version", "3.1.0")
+        ),
+    )
+    if any(
+        key in plan and plan[key] != contract
+        for key in ("destination_contract", "destination_contract_version")
+    ):
+        raise ValueError("live target promotion is refused for mismatched contracts")
     if contract in ("3.0.0", "3.1.0"):
         return
     if contract != "3.2.0":
