@@ -26,9 +26,12 @@ import re
 from pathlib import Path
 from typing import Any, TypedDict
 
-from bioetl.composition.bootstrap.cli import target_synthetic_rehearsal_binding
+from bioetl.composition.bootstrap.assembly.target_classification_identity import (
+    build_composite_runtime_policy,
+)
+from bioetl.composition.bootstrap.cli import config as target_synthetic_rehearsal_binding
 from bioetl.composition.bootstrap.cli.metrics import bind_target_deployment
-from bioetl.composition.bootstrap.cli.target_rehearsal_protection import (
+from bioetl.composition.bootstrap.cli.metrics import (
     _protect_active_resources,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
@@ -339,6 +342,7 @@ def _synthetic_migrate(
     binding, evidence = _synthetic_inputs(
         parser, args.plan, workspace, paths, document, action=args.action
     )
+    runtime_policy = build_composite_runtime_policy()
     if args.action == "prepare":
         state = prepare_target_migration(
             paths,
@@ -347,6 +351,7 @@ def _synthetic_migrate(
             rehearsal_evidence=evidence,
             source_profile=source_profile,
             destination_profile=destination_profile,
+            runtime_policy=runtime_policy,
         )
     elif args.action == "promote":
         state = promote_target_migration(
@@ -355,6 +360,7 @@ def _synthetic_migrate(
             rehearsal_evidence=evidence,
             source_profile=source_profile,
             destination_profile=destination_profile,
+            runtime_policy=runtime_policy,
         )
     else:
         state = rollback_target_migration(

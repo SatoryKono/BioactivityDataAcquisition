@@ -8,39 +8,24 @@ from typing import TYPE_CHECKING, cast
 
 import yaml
 
-from bioetl.application.observability.control_plane_integrity_metrics import (
-    ControlPlaneIntegrityMetricsService,
-)
-from bioetl.application.services.ops.metrics_service import MetricsService
-from bioetl.composition.observability_resolution import resolve_tracing_port
-from bioetl.infrastructure.observability.metrics_publisher_adapter import (
-    MetricsPublisherAdapter,
-)
-from bioetl.infrastructure.observability.metrics_server_adapter import (
-    MetricsServerAdapter,
-)
-from bioetl.infrastructure.observability.noop_logger import NoOpLogger
-from bioetl.infrastructure.time import SystemClock
-from bioetl.composition.runtime_builders import control_plane_root
-from bioetl.composition.bootstrap.assembly.storage import (
-    load_target_runtime_profile,
-)
-from bioetl.composition.bootstrap.cli.target_rehearsal_protection import (
-    _protect_active_resources,
-)
+from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
 from bioetl.composition.factories.dq.composite_validation import (
     resolve_target_table_paths,
+)
+from bioetl.composition.factories.storage.factory import (
+    get_layer_configs,
+    resolve_storage_paths,
+)
+from bioetl.composition.bootstrap.cli.service_builders import (
+    bootstrap_metrics_service,
+    create_metrics_service,
+    refresh_control_plane_integrity_metrics,
 )
 from bioetl.composition.runtime_builders.config_access import (
     get_settings,
     resolve_configs_root,
 )
-from bioetl.domain.exceptions import BioETLError
-from bioetl.infrastructure.control_plane import (
-    FileRunLedgerStore,
-    FileRunManifestStore,
-)
-from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
@@ -65,79 +50,20 @@ from iuphar_target_class.stage0.io import (
 )
 
 if TYPE_CHECKING:
-    from bioetl.domain.ports import LoggerPort, TracingPort
     from bioetl.infrastructure.config.settings_api import Settings
 
 __all__ = [
     "bind_target_deployment",
     "bind_target_rehearsal",
+    "bind_target_synthetic_v33_recovery",
+    "bind_target_synthetic_v33_rehearsal",
     "bootstrap_metrics_service",
     "create_metrics_service",
+    "read_synthetic_v33_old_profile",
+    "refresh_control_plane_integrity_metrics",
 ]
 
-
-def create_metrics_service(
-    *,
-    logger: LoggerPort | None = None,
-    tracer: TracingPort | None = None,
-) -> MetricsService:
-    """Build a metrics service with a composition-owned server adapter."""
-    resolved_logger = logger if logger is not None else NoOpLogger()
-    return MetricsService(
-        logger=resolved_logger,
-        clock=SystemClock(),
-        tracer=tracer,
-        _server=MetricsServerAdapter(logger=resolved_logger),
-        _publisher=MetricsPublisherAdapter(logger=resolved_logger),
-    )
-
-
-def refresh_control_plane_integrity_metrics(
-    settings: Settings, *, logger: LoggerPort | None = None
-) -> None:
-    """Measure persisted manifest/ledger integrity before a terminal snapshot."""
-    try:
-        if not settings.observability.metrics_enabled:
-            return
-        ControlPlaneIntegrityMetricsService(
-            manifest_port=FileRunManifestStore(
-                base_path=control_plane_root(settings, "run_manifest")
-            ),
-            ledger_port=FileRunLedgerStore(
-                base_path=control_plane_root(settings, "run_ledger")
-            ),
-            metrics=PrometheusMetrics(),
-        ).refresh()
-    except (
-        BioETLError,
-        OSError,
-        RuntimeError,
-        TypeError,
-        ValueError,
-        AttributeError,
-    ) as exc:
-        if logger is not None:
-            logger.warning(
-                "integrity_metrics_refresh_failed", error_type=type(exc).__name__
-            )
-
-
-def bootstrap_metrics_service(
-    *,
-    logger: LoggerPort | None = None,
-) -> MetricsService:
-    """Bootstrap the metrics service for CLI and administrative operations."""
-    settings = get_settings()
-    tracer = resolve_tracing_port(
-        tracer=None,
-        settings=settings,
-        service_name="bioetl.metrics_admin",
-    )
-    return create_metrics_service(logger=logger, tracer=tracer)
-
-
 EntityDocument = dict[str, object]
-
 _CANONICAL_TARGET_ENTITY = "entities/chembl/target.yaml"
 
 
@@ -150,8 +76,7 @@ def _entity_document(path: Path) -> EntityDocument:
 
 def _without_classification(document: EntityDocument) -> EntityDocument:
     value = deepcopy(document)
-    pipeline = cast(EntityDocument, value["pipeline"])
-    pipeline.pop("target_classification", None)
+    cast(EntityDocument, value["pipeline"]).pop("target_classification", None)
     return value
 
 
@@ -167,6 +92,43 @@ def _require_enrich_v31(pipeline: EntityDocument) -> TargetClassificationYamlCon
             "3.2.0 requires a later migration"
         )
     return classification
+
+
+def _protect_active_resources(
+    checked: dict[str, Path], active_configs_root: Path
+) -> None:
+    settings = get_settings()
+    target = load_pipeline_config_uncached(
+        "chembl_target", configs_root=active_configs_root
+    )
+    assay = load_pipeline_config_uncached(
+        "chembl_assay", configs_root=active_configs_root
+    )
+    composite = load_composite_config("target", configs_root=active_configs_root)
+    bronze, silver, gold = get_layer_configs(target)
+    _, _, silver_root, gold_root = resolve_storage_paths(settings, bronze, silver, gold)
+    workspace = active_configs_root.parent
+    protected = tuple(
+        path.resolve()
+        for path in (
+            active_configs_root / "entities/chembl/target.yaml",
+            settings.data_dir,
+            silver_root,
+            gold_root,
+            *resolve_target_table_paths(settings, target),
+            resolve_target_table_paths(settings, assay)[1],
+            workspace / composite.merge.output_silver_path,
+            workspace / composite.merge.output_gold_path,
+        )
+    )
+    for path in checked.values():
+        if any(
+            path == item or path.is_relative_to(item) or item.is_relative_to(path)
+            for item in protected
+        ):
+            raise ValueError(
+                "rehearsal resources overlap active canonical data/configuration"
+            )
 
 
 def bind_target_deployment(
@@ -188,8 +150,9 @@ def bind_target_deployment(
     pipeline = cast(EntityDocument, deployment["pipeline"])
     classification = _require_enrich_v31(pipeline)
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=root)
-    future = baseline.model_copy(update={"target_classification": classification})
-    future = resolve_target_classification_profile(future).resolved_yaml_config
+    future = resolve_target_classification_profile(
+        baseline.model_copy(update={"target_classification": classification})
+    ).resolved_yaml_config
     profile = load_target_runtime_profile(future, dependency_root=paths.workspace)
     if profile is None:
         raise ValueError("deployment has no admitted profile")
@@ -267,8 +230,9 @@ def _rehearsal_future(
     deployment = _entity_document(checked["candidate_config"])
     if _without_classification(original) != _without_classification(deployment):
         raise ValueError("deployment YAML may change only target_classification")
-    pipeline = cast(EntityDocument, deployment["pipeline"])
-    classification = _require_enrich_v31(pipeline)
+    classification = _require_enrich_v31(
+        cast(EntityDocument, deployment["pipeline"])
+    )
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=configs_root)
     future = baseline.model_copy(update={"target_classification": classification})
     return resolve_target_classification_profile(future).resolved_yaml_config
@@ -319,3 +283,17 @@ def bind_target_rehearsal(
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(paths.workspace.resolve()),
     )
+
+
+def __getattr__(name: str) -> object:
+    if name in {
+        "bind_target_synthetic_v33_rehearsal",
+        "bind_target_synthetic_v33_recovery",
+        "read_synthetic_v33_old_profile",
+    }:
+        import importlib
+
+        return getattr(
+            importlib.import_module("bioetl.composition.bootstrap.cli.config"), name
+        )
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -19,18 +19,35 @@ from bioetl.application.services.quality.config_dq_service import (
     DQConfigLoaderProtocol,
     PipelineYamlConfigGetterProtocol,
 )
+from bioetl.application.observability.control_plane_integrity_metrics import (
+    ControlPlaneIntegrityMetricsService,
+)
 from bioetl.application.services.ops.config_service import ConfigService
+from bioetl.application.services.ops.metrics_service import MetricsService
 from bioetl.application.services.workflow.observability_workflow_service import (
     ObservabilityWorkflowService,
 )
 from bioetl.application.services.quality.quarantine_service import QuarantineService
 from bioetl.composition.contracts.structural import ModelDumpProvider
+from bioetl.composition.observability_resolution import resolve_tracing_port
+from bioetl.composition.runtime_builders import control_plane_root
+from bioetl.composition.runtime_builders.config_access import get_settings
 from bioetl.composition.runtime_builders.effective_config_artifact_builder import (
     build_effective_config_source_refs,
 )
+from bioetl.domain.exceptions import BioETLError
 from bioetl.domain.ports import DomainConfigMapperPort, SettingsLoaderPort
 from bioetl.domain.types import JsonDict, RunID
 from bioetl.infrastructure.checkpoint.local_checkpoint import LocalCheckpointAdapter
+from bioetl.infrastructure.control_plane import FileRunLedgerStore, FileRunManifestStore
+from bioetl.infrastructure.observability.metrics_publisher_adapter import (
+    MetricsPublisherAdapter,
+)
+from bioetl.infrastructure.observability.metrics_server_adapter import (
+    MetricsServerAdapter,
+)
+from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 from bioetl.infrastructure.time import SystemClock
 
 from bioetl.application.core.lifecycle import CheckpointRuntimeParams
@@ -60,6 +77,9 @@ if TYPE_CHECKING:
     from bioetl.infrastructure.config.settings_api import Settings
 
 __all__ = [
+    "bootstrap_metrics_service",
+    "create_metrics_service",
+    "refresh_control_plane_integrity_metrics",
     "build_cli_audit_inspection_service",
     "build_cli_checkpoint_runtime_service",
     "build_cli_checkpoint_service",
@@ -264,3 +284,42 @@ def get_pipeline_yaml_for_dq(
     if isinstance(config, Mapping):
         return dict(config)
     raise TypeError("Pipeline YAML config must provide model_dump() or be a mapping")
+
+
+def create_metrics_service(*, logger=None, tracer=None):
+    resolved = logger if logger is not None else NoOpLogger()
+    return MetricsService(
+        logger=resolved,
+        clock=SystemClock(),
+        tracer=tracer,
+        _server=MetricsServerAdapter(logger=resolved),
+        _publisher=MetricsPublisherAdapter(logger=resolved),
+    )
+
+
+def refresh_control_plane_integrity_metrics(settings, *, logger=None) -> None:
+    try:
+        if not settings.observability.metrics_enabled:
+            return
+        ControlPlaneIntegrityMetricsService(
+            manifest_port=FileRunManifestStore(
+                base_path=control_plane_root(settings, "run_manifest")
+            ),
+            ledger_port=FileRunLedgerStore(
+                base_path=control_plane_root(settings, "run_ledger")
+            ),
+            metrics=PrometheusMetrics(),
+        ).refresh()
+    except (BioETLError, OSError, RuntimeError, TypeError, ValueError, AttributeError) as exc:
+        if logger is not None:
+            logger.warning("integrity_metrics_refresh_failed", error_type=type(exc).__name__)
+
+
+def bootstrap_metrics_service(*, logger=None):
+    settings = get_settings()
+    return create_metrics_service(
+        logger=logger,
+        tracer=resolve_tracing_port(
+            tracer=None, settings=settings, service_name="bioetl.metrics_admin"
+        ),
+    )

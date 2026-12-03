@@ -991,7 +991,7 @@ an interrupted or byte-inconsistent bundle until recovery completes. Do not move
 remove, or replace the shared `reports/local` lock root during the rehearsal.
 To load the old classification profile after rollback without depending on its
 original location, use `read_synthetic_v33_old_profile(paths, deployment=binding)`
-from `bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding` and
+from `bioetl.composition.bootstrap.cli.config` and
 perform the read inside that context. It remaps the original profile reference
 in memory to the checked, restored closure and leaves the old YAML unchanged.
 It refuses the promoted configuration; it does not by itself replay the rest of

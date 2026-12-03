@@ -44,6 +44,9 @@ from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage import target_migration_composite
 from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
+from bioetl.composition.bootstrap.assembly.target_classification_identity import (
+    build_composite_runtime_policy,
+)
 from bioetl.infrastructure.storage.target_migration_composite import (
     CompositeRuntimePolicy,
     validate_composite_target_candidate,
@@ -52,7 +55,7 @@ from bioetl.infrastructure.storage.target_migration_composite import (
 OLD_PIN = "1" * 64
 NEW_PIN = "2" * 64
 FIELDS = target_classification_fields_for_version("3.3.0")
-RUNTIME_POLICY = CompositeRuntimePolicy(SOURCE_HASH_FIELD, TARGET_ID_COLUMNS, _row_hash)
+RUNTIME_POLICY = build_composite_runtime_policy()
 SOURCE_ANCHORS = {f"entity:{i}": str(i) * 64 for i in (1, 2, 3)}
 Rows = list[dict[str, object]]
 Mutation = Callable[[Rows, Rows], None]
@@ -291,8 +294,10 @@ def test_checkpoint_readers_close_on_success_and_validation_error(
         opened.append(reader)
         return reader
 
+    from bioetl.infrastructure.storage import target_migration_composite_checks
+
     monkeypatch.setattr(
-        target_migration_composite,
+        target_migration_composite_checks,
         "pq",
         SimpleNamespace(ParquetFile=track_reader, read_schema=pq.read_schema),
     )

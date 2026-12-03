@@ -11,7 +11,10 @@ from urllib.parse import urlsplit
 import pytest
 import yaml
 
-from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
+from bioetl.composition.bootstrap.assembly.target_classification_identity import (
+    build_composite_runtime_policy,
+)
+from bioetl.composition.bootstrap.cli.config import (
     bind_target_synthetic_v33_rehearsal,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
@@ -259,11 +262,9 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
     from bioetl.composition.bootstrap.assembly.storage import (
         load_target_runtime_profile,
     )
-    from bioetl.composition.bootstrap.cli import (
-        target_rehearsal_protection,
-        target_synthetic_rehearsal_binding,
-    )
-    from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
+    from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
+    from bioetl.composition.bootstrap.cli import config as target_synthetic_rehearsal_binding
+    from bioetl.composition.bootstrap.cli.config import (
         read_synthetic_v33_old_profile,
     )
     from bioetl.infrastructure.adapters.iuphar.adapter import (
@@ -333,6 +334,7 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
         source_profile="V31",
         destination_profile="V33",
         rehearsal_evidence=evidence,
+        runtime_policy=build_composite_runtime_policy(),
     )
     assert not active_bytes.keys() & prepared["dependencies"].keys()
     assert all(
@@ -341,7 +343,7 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
     )
     assert (
         promote_target_migration(
-            paths, deployment=binding, rehearsal_evidence=evidence
+            paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
         )["phase"]
         == "promoted"
     )

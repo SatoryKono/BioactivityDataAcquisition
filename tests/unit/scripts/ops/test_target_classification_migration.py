@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from bioetl.composition.bootstrap.cli import target_rehearsal_protection as protection
+from bioetl.composition.bootstrap.cli import metrics as protection
 from bioetl.infrastructure.config.settings_api import Settings
 from scripts.ops import target_classification_migration as cli
 

@@ -14,6 +14,31 @@ from bioetl.application.core.wiring.registry import (
 from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
+    commit_joined_classification,
+)
+from bioetl.application.composite.helpers.target_classification_features import (
+    project_gold_classification_frame,
+)
+from bioetl.application.composite.helpers.target_classification_values import (
+    source_hashes,
+)
+from bioetl.application.services.target_runtime.classification import (
+    TargetClassificationRunState,
+)
+from bioetl.domain.composite.enriched_target_features import (
+    composite_classification_run_id,
+)
+from bioetl.infrastructure.adapters.iuphar import (
+    IupharTargetClassificationAdapter,
+    LocalTargetClassificationEvidenceStore,
+)
+from bioetl.infrastructure.config.composite_config_api import (
+    resolve_composite_gold_schema,
+)
+from bioetl.infrastructure.storage import target_composite_candidates as _composite_candidates
+from bioetl.infrastructure.storage.target_composite_candidates import (
+    CompositeCandidateRequest,
+    freeze_composite_inputs,
 )
 from bioetl.application.services.target_runtime.scope import (
     get_target_classification_dependency,
@@ -273,3 +298,50 @@ def configure_target_transformer(
         )
         if session is not None:
             transformer.configure_target_classification(session)
+
+
+def _make_composite_stage(request: object) -> CompositeTargetClassification:
+    profile = request.profile
+    store = LocalTargetClassificationEvidenceStore(
+        request.evidence_dir,
+        mode="enrich",
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+        profile_sha256=profile.profile_sha256,
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+    )
+    session = TargetClassificationRunState(
+        classifier=IupharTargetClassificationAdapter(profile, table_contract="3.3.0"),
+        evidence=store,
+        mode="enrich",
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: request.attempt_id,
+    )
+    return CompositeTargetClassification(session, table_contract="3.3.0")
+
+async def build_composite_candidates(request: object) -> dict[str, object]:
+    """Wire application stage hooks into storage composite candidate publishing."""
+    schema = resolve_composite_gold_schema("target", version="1.2.0")
+    if schema is None:
+        raise ValueError("composite target Gold schema 1.2.0 is required")
+    import importlib
+
+    policy = importlib.import_module(
+        "bioetl.composition.bootstrap.assembly.target_classification_identity"
+    ).build_composite_runtime_policy()
+    return await _composite_candidates.build_composite_candidates(
+        request,
+        stage=_make_composite_stage(request),
+        policy=policy,
+        gold_schema=schema.to_schema(),
+        project_gold=project_gold_classification_frame,
+        commit_joined=commit_joined_classification,
+        dependency_hashes=source_hashes(request.dependency_frames),
+        occurrence_id=composite_classification_run_id,
+    )
+

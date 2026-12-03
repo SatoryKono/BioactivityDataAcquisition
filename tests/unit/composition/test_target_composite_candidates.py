@@ -25,8 +25,8 @@ from bioetl.application.composite.helpers.target_classification_values import (
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.composition import target_composite_candidates as builder
-from bioetl.composition.target_composite_candidates import (
+from bioetl.composition.bootstrap.assembly import target_classification_runtime as builder
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
     CompositeCandidateRequest,
     build_composite_candidates,
     freeze_composite_inputs,
@@ -277,14 +277,20 @@ def test_partial_write_requires_recovery_and_never_completes_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     request = _request(tmp_path, "V32")
-    write = builder._write_candidate
+    from bioetl.infrastructure.storage import target_composite_candidate_io as candidate_io
+
+    write = candidate_io._write_candidate
 
     def fail_gold(path, source, rows, fields, metadata):
         if metadata.layer == "gold":
             raise OSError("simulated Gold commit failure")
         return write(path, source, rows, fields, metadata)
 
-    monkeypatch.setattr(builder, "_write_candidate", fail_gold)
+    monkeypatch.setattr(candidate_io, "_write_candidate", fail_gold)
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_composite_candidates._write_candidate",
+        fail_gold,
+    )
     with pytest.raises(OSError, match="simulated Gold commit failure"):
         asyncio.run(build_composite_candidates(request))
     assert freeze_composite_inputs(request.paths) == request.frozen_inputs

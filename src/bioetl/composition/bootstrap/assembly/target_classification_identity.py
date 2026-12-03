@@ -18,7 +18,27 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
-from bioetl.domain.config.target_classification import resolve_physical_table_contract
+from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+    COMPOSITE_CLASSIFICATION_V12_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    composite_classification_row_id,
+)
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    TARGET_ID_COLUMNS,
+    composite_target_classification_hash,
+)
+from bioetl.domain.config.target_classification import (
+    resolve_physical_table_contract,
+    target_classification_fields_for_version,
+)
+from bioetl.infrastructure.config.composite_config_api import (
+    resolve_composite_gold_schema,
+)
+from bioetl.infrastructure.storage.target_migration_composite import (
+    CompositeRuntimePolicy,
+)
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
@@ -290,3 +310,31 @@ def load_target_aware_pipeline_config(
         )
     validate_pk_contract_fn(yaml_config)
     return yaml_config
+
+
+def build_composite_runtime_policy():
+    """Bind trusted Composite classification constants for storage validators."""
+    silver = target_classification_fields_for_version("3.3.0")
+    gold = COMPOSITE_CLASSIFICATION_V12_FIELDS
+    schema_cls = resolve_composite_gold_schema("target", version="1.2.0")
+    if schema_cls is None:
+        raise ValueError("composite target Gold schema 1.2.0 is required")
+    schema = schema_cls.to_schema()
+
+    def source_fields(profile: str) -> frozenset[str]:
+        version = "3.1.0" if profile == "V31" else "3.2.0"
+        return frozenset(target_classification_fields_for_version(version))
+
+    return CompositeRuntimePolicy(
+        SOURCE_HASH_FIELD,
+        TARGET_ID_COLUMNS,
+        composite_target_classification_hash,
+        COMPOSITE_CLASSIFICATION_OWNER,
+        silver,
+        gold,
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        source_fields,
+        lambda frame: schema.validate(frame, lazy=True),
+        lambda frame: schema.select_columns(list(gold)).validate(frame, lazy=True),
+        composite_classification_row_id,
+    )

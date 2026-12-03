@@ -8,7 +8,7 @@ import json
 from dataclasses import fields
 from pathlib import Path
 
-from bioetl.composition.bootstrap.cli.target_rehearsal_protection import (
+from bioetl.composition.bootstrap.cli.metrics import (
     _protect_active_resources,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
@@ -22,7 +22,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
 )
-from bioetl.infrastructure.storage.target_migration_dependencies import (
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _reject_environment,
     _reject_links,
 )
