@@ -19,7 +19,7 @@
   "draft_observations_sha256_at_review": "bc9d69f1fce00cd906fb647fb0377708fbf0dcb6de8280605ea5e3873c20d50f",
   "inputs_sha256": {
     "configs/reference/iuphar/extended-v1/ledger-source-evidence.json": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
-    "configs/reference/iuphar/extended-v1/self-review-calm.json": "603ed82526207f2320e988488f47febce6e21cb3e04b1f2e50ab68a08396f873",
+    "configs/reference/iuphar/extended-v1/self-review-calm.json": "3cb9996e5342fc7041e0951d99f2f01da88b728731302261bccc97d74020104c",
     "configs/reference/iuphar/extended-v1/self-review-hmgcr.json": "061f2404d9966f62591bd8d55d2fdd021d6d235d014d3fec6f24080c939536b5",
     "configs/reference/iuphar/extended-v1/self-review-misc.json": "aa09638530e723a7fc90536b1a36b56fcf6080f416fcedec0cb25e1938d5ca4d",
     "configs/reference/iuphar/extended-v1/self-review-pathway-0104.json": "1346c3d951dd63fac016e5769e29bfeccc75ba7b4373c86fb8bff0913551d5a7",
@@ -32,6 +32,10 @@
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-home.html.gz": "35d0e4a34cd67f98a223a339d2e1f6f32b8de5d5bea736ac8d7dc26852eee195",
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-enzyme-tree.html.gz": "c4bbf32ec078b5c43407f74c6634b6dbf02cb03e284a63be54b889745e20d401",
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-other-tree.html.gz": "59adfbb0d4613aa736ee2e1298864eb5e20ed87d44de4ab66bf569971b122867",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-target-2351.html.gz": "a27618430550b9c94efb3aae7cc8c50744aa968bd79131511114ae6fa40d68d2",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1442.json": "e113fb3eaa5ad9b4378b717108268f319af82fe1b82b3a09c2382e6c3b1bf60d",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1445.json": "550455b10c7db114eb8a48029d3773d2c16147dc17a79974c9d01a143069afff",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1449.json": "99c98a756c6610b999669d3285599351a4de71f6fe90725f71edb6367f5de975",
     "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
   },
   "observations": [

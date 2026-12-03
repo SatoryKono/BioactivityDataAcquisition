@@ -186,6 +186,10 @@ def test_input_hashes_and_all_evidence_pointers_bind_the_same_record(data):
         "self-review-evidence/gtopdb-dev-2026-4-home.html.gz",
         "self-review-evidence/gtopdb-dev-2026-4-enzyme-tree.html.gz",
         "self-review-evidence/gtopdb-dev-2026-4-other-tree.html.gz",
+        "self-review-evidence/gtopdb-target-2351.html.gz",
+        "self-review-evidence/hgnc-1442.json",
+        "self-review-evidence/hgnc-1445.json",
+        "self-review-evidence/hgnc-1449.json",
     }
     assert set(files) == {str((BASE / name).relative_to(ROOT)) for name in expected} | {
         str(RAW.relative_to(ROOT))
@@ -195,7 +199,9 @@ def test_input_hashes_and_all_evidence_pointers_bind_the_same_record(data):
     evidence = {
         name: _json(name)
         for name in expected
-        if name.startswith("self-review-") and name.endswith(".json")
+        if name.startswith("self-review-")
+        and "/" not in name
+        and name.endswith(".json")
     }
     for doc in evidence.values():
         assert doc["ledger_source_evidence_sha256"] == _sha(
@@ -314,6 +320,73 @@ def test_input_hashes_and_all_evidence_pointers_bind_the_same_record(data):
                 assert (item["kind"], item["decision"]) == kinds_and_decisions[parts[2]]
             else:
                 pytest.fail(f"Unverified evidence reference: {link}")
+
+
+class _TableRows(HTMLParser):
+    """Extract table-cell text from the pinned current GtoPdb target page."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self.row = []
+        elif tag in {"td", "th"} and self.row is not None:
+            self.cell = []
+
+    def handle_data(self, data):
+        if self.cell is not None:
+            self.cell.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in {"td", "th"} and self.cell is not None:
+            self.row.append(" ".join(" ".join(self.cell).split()))
+            self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+
+
+def test_calm_current_source_responses_support_scoped_decisions():
+    calm = _json("self-review-calm.json")
+    entries = calm["hgnc_evidence"]["entries"]
+    assert {entry["symbol"] for entry in entries} == {"CALM1", "CALM2", "CALM3"}
+    for entry in entries:
+        raw = (BASE / entry["path"]).read_bytes()
+        assert _sha(raw) == entry["sha256"]
+        response = json.loads(raw)["response"]
+        assert response["numFound"] == len(response["docs"]) == 1
+        gene = response["docs"][0]
+        assert gene["status"] == "Approved"
+        assert gene["symbol"] == entry["symbol"]
+        assert entry["url"] == (
+            "https://rest.genenames.org/fetch/hgnc_id/" + gene["hgnc_id"]
+        )
+        assert gene["uniprot_ids"] == [entry["uniprot"]]
+
+    page = calm["target_page_evidence"]
+    assert page["url"] == (
+        "https://dev.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2351"
+    )
+    body = gzip.decompress((BASE / page["path"]).read_bytes())
+    assert _sha(body) == page["sha256"]
+    html = body.decode("utf-8")
+    assert re.search(r"<b>Target id:</b>\s*&nbsp;2351\b", html)
+    assert re.search(r"<b>Nomenclature:</b>\s*&nbsp;cathepsin L\b", html)
+    table = _TableRows()
+    table.feed(html)
+    genes = {
+        (row[0], row[4])
+        for row in table.rows
+        if len(row) >= 7 and row[0] in {"Human", "Mouse", "Rat"}
+    }
+    assert genes == {("Human", "CTSL"), ("Mouse", "Ctsl")}
+    uniprot = [row[1] for row in table.rows if len(row) == 2 and row[0] == "UniProtKB"]
+    assert len(uniprot) == 1
+    assert "P07711 (Hs)" in uniprot[0] and "P06797 (Mm)" in uniprot[0]
 
 
 def test_calm_claims_are_per_record_species_and_accession(data):

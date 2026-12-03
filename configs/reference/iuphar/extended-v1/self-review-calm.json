@@ -18,10 +18,17 @@
   "hgnc_evidence": {
     "observed_date": "2026-12-03",
     "entries": [
-      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1442", "symbol": "CALM1", "uniprot": "P0DP23"},
-      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1445", "symbol": "CALM2", "uniprot": "P0DP24"},
-      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1449", "symbol": "CALM3", "uniprot": "P0DP25"}
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1442", "symbol": "CALM1", "uniprot": "P0DP23", "path": "self-review-evidence/hgnc-1442.json", "sha256": "e113fb3eaa5ad9b4378b717108268f319af82fe1b82b3a09c2382e6c3b1bf60d"},
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1445", "symbol": "CALM2", "uniprot": "P0DP24", "path": "self-review-evidence/hgnc-1445.json", "sha256": "550455b10c7db114eb8a48029d3773d2c16147dc17a79974c9d01a143069afff"},
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1449", "symbol": "CALM3", "uniprot": "P0DP25", "path": "self-review-evidence/hgnc-1449.json", "sha256": "99c98a756c6610b999669d3285599351a4de71f6fe90725f71edb6367f5de975"}
     ]
+  },
+  "target_page_evidence": {
+    "url": "https://dev.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2351",
+    "observed_date": "2026-12-03",
+    "path": "self-review-evidence/gtopdb-target-2351.html.gz",
+    "sha256": "8b1cb233054796cd41206be3f500b802333d82c3f1a5a08a576a894fa6bc4c89",
+    "sha256_scope": "uncompressed response bytes; current page, not a version-pinned 2026.3.1 release"
   },
   "provenance": {
     "target": "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2351",
