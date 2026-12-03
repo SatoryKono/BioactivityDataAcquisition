@@ -14,6 +14,9 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
     collect_target_candidate_dependencies,
 )
+from iuphar_target_class.candidate_projection_validation import (
+    validate_saved_candidate_projections,
+)
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline_io import (
     read_bioetl_target_kernel_csv_v2,
@@ -127,6 +130,13 @@ def verify_candidate_qualification(
         cohort_bytes,
         source_path=cohort.relative_to(root).as_posix(),
         target_kind=request.target_kind,
+    )
+    validate_saved_candidate_projections(
+        output_bytes,
+        rows,
+        snapshot=candidate.snapshot,
+        provenance=request.provenance,
+        run_id=request.run_id,
     )
     expected = render_isolated_candidate_qualification(
         rows,

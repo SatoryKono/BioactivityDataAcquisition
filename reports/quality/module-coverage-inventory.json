@@ -1,6 +1,6 @@
 {
   "additive_coverage_xml_path": "reports/quality/ex007-candidate-coverage.xml",
-  "additive_coverage_xml_sha256": "7987037f6845a9c82d0523c8e301688030864db8846f9784f850c721ea21c21d",
+  "additive_coverage_xml_sha256": "e464578a20b7ed6fdc1be6144c563ba119b13a3695524165911627bc5a2eed47",
   "additive_measured_module_count": 1,
   "canonical_coverage_lane": "coverage-verify",
   "coverage_xml_path": "reports/coverage/coverage.xml",
@@ -24719,14 +24719,14 @@
       "source_lines": 90
     },
     {
-      "coverage_percent": 96.34,
+      "coverage_percent": 96.43,
       "coverage_status": "partially_covered",
-      "covered_lines": 79,
-      "executable_lines": 82,
+      "covered_lines": 81,
+      "executable_lines": 84,
       "missing_lines": 3,
       "module": "bioetl.infrastructure.storage.target_candidate_qualification",
       "path": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
-      "source_lines": 185
+      "source_lines": 195
     },
     {
       "coverage_percent": 92.72,
@@ -51741,14 +51741,14 @@
       "source_lines": 90
     },
     {
-      "coverage_percent": 96.34,
+      "coverage_percent": 96.43,
       "coverage_status": "partially_covered",
-      "covered_lines": 79,
-      "executable_lines": 82,
+      "covered_lines": 81,
+      "executable_lines": 84,
       "missing_lines": 3,
       "module": "bioetl.infrastructure.storage.target_candidate_qualification",
       "path": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
-      "source_lines": 185
+      "source_lines": 195
     },
     {
       "coverage_percent": 92.72,
@@ -54053,7 +54053,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "73276d99fa87cdc8ea970cadeb6fc33ca313bae28caa1a038548e5845b22a4d7",
+  "source_tree_sha256": "df1668c0f11a661c258862dd6d1a0d060e040aacf318b7191036487b3656e093",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {

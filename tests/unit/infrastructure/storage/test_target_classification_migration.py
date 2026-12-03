@@ -280,6 +280,19 @@ def test_migration_replays_saved_candidate_qualification(paths):
         "protein",
     )
     original = output.read_bytes()
+    altered_projection = json.loads(original)
+    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = "9606"
+    output.write_bytes(encoded(altered_projection))
+    with pytest.raises(ValueError, match="projection scope mismatch"):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            candidate_qualification=replace(
+                request, output_sha256=migration.sha256_file(output)
+            ),
+        )
+    assert not paths.backup.exists()
+    output.write_bytes(original)
     altered = json.loads(original)
     altered["classification"][0]["iuphar_family_id"] = "fabricated"
     output.write_bytes(encoded(altered))
