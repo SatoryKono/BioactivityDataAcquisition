@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "408c959182289dc13dbfafeeda242a8b490e1a2f",
-  "source_ref": "b3a3edd8484248750d4c3bdab9ed7a2cb3430f29",
+  "catalog_ref": "62d8366abad87f72544622f29a445ca446dcd549",
+  "source_ref": "827f7ed8d5bad1280b9d7df14188d80d140326b4",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "The optional callback is passed to the existing row projector in memory. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "An optional callback observes the business payload immediately before classification; column writing and hash calculation use in-memory values. These changes acquire no external resource.",
@@ -96,7 +96,10 @@
   "reference_moves": [
     {
       "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/composition/bootstrap/cli/metrics.py",
         "line": 150,
@@ -111,7 +114,10 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
         "line": 251,
@@ -126,7 +132,10 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
         "line": 253,
@@ -141,7 +150,10 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
-      "fields": ["creation_sites", "production_binding"],
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
         "line": 100,
@@ -175,12 +187,17 @@
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidate_builder.delta",
       "type": "delta",
-      "creator": ["_write_candidate"],
+      "creator": [
+        "_write_candidate"
+      ],
       "owner": "The isolated Composite candidate builder owns its local DeltaTable wrapper and synchronous write operation.",
       "closer": "The DeltaTable wrapper is local to _write_candidate; native handle release follows the library wrapper lifetime. write_deltalake is a synchronous library call with no retained handle in this source.",
       "shutdown_contract": "The code does not call an explicit DeltaTable close and does not prove native handle release timing. A failed build retains its partial isolated destination for inspection.",
       "production_entrypoint": "Explicit isolated Composite V33 rehearsal candidate construction; live promotion remains disabled.",
-      "call_path": ["target_composite_candidate_builder._write_candidate -> DeltaTable", "target_composite_candidate_builder._write_candidate -> write_deltalake"],
+      "call_path": [
+        "target_composite_candidate_builder._write_candidate -> DeltaTable",
+        "target_composite_candidate_builder._write_candidate -> write_deltalake"
+      ],
       "lifetime": "operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
       "configuration_predicates": [],
@@ -201,17 +218,45 @@
         }
       ],
       "scenarios": {
-        "normal": {"applicability": "isolated candidate build succeeds", "expected": "The synchronous write returns; no global owner retains the local wrapper.", "observation": "Observe native handles after the owning function returns.", "runtime_result": "NOT_RUN_12553"},
-        "error": {"applicability": "copy or write raises", "expected": "Propagate the error and retain the partial occurrence; no native cleanup timing is inferred.", "observation": "Inject failures and observe handles and partial files.", "runtime_result": "NOT_RUN_12553"},
-        "cancellation": {"applicability": "outer async caller is cancelled", "expected": "A cancellation does not prove that a synchronous native operation stopped.", "observation": "Cancel the owner and observe native operations and handles.", "runtime_result": "NOT_RUN_12553"},
-        "retry": {"applicability": "caller repeats a failed occurrence", "expected": "An existing candidate destination is refused; use a fresh occurrence.", "observation": "Inspect retained files and handles across attempts.", "runtime_result": "NOT_RUN_12553"},
-        "timeout": {"applicability": "outer deadline expires", "expected": "A deadline is not proof that the synchronous operation or native cleanup completed.", "observation": "Observe completion and handle release after the deadline.", "runtime_result": "NOT_RUN_12553"}
+        "normal": {
+          "applicability": "isolated candidate build succeeds",
+          "expected": "The synchronous write returns; no global owner retains the local wrapper.",
+          "observation": "Observe native handles after the owning function returns.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "copy or write raises",
+          "expected": "Propagate the error and retain the partial occurrence; no native cleanup timing is inferred.",
+          "observation": "Inject failures and observe handles and partial files.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer async caller is cancelled",
+          "expected": "A cancellation does not prove that a synchronous native operation stopped.",
+          "observation": "Cancel the owner and observe native operations and handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller repeats a failed occurrence",
+          "expected": "An existing candidate destination is refused; use a fresh occurrence.",
+          "observation": "Inspect retained files and handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline expires",
+          "expected": "A deadline is not proof that the synchronous operation or native cleanup completed.",
+          "observation": "Observe completion and handle release after the deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
       }
     }
   ],
   "resource_updates": {
     "iuphar.bioetl.composition.bootstrap.cli.config.file": {
-      "creator": ["_entity_document", "_validate_rehearsal_composite"],
+      "creator": [
+        "_entity_document",
+        "_validate_rehearsal_composite"
+      ],
       "owner": "The target migration binder owns transient entity YAML reads, and the rehearsal binder owns its original and candidate Composite YAML reads.",
       "call_path": [
         "bioetl.composition.bootstrap.cli.target_migration -> _entity_document -> path.read_bytes",
@@ -220,7 +265,9 @@
       ]
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy": {
-      "creator": ["_backup_bundle"],
+      "creator": [
+        "_backup_bundle"
+      ],
       "owner": "The target migration bundle backup helper owns the synchronous local file and directory copies.",
       "call_path": [
         "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_bundle -> shutil.copytree",
@@ -228,14 +275,23 @@
       ]
     },
     "composition.bootstrap.runtime.assay_replay.file": {
-      "creator": ["replay_assay", "build_target_rehearsal_from_replay"],
+      "creator": [
+        "replay_assay",
+        "build_target_rehearsal_from_replay"
+      ],
       "owner": "The replay and isolated candidate operations each use Path.read_bytes for their own transient file read.",
       "closer": "Path.read_bytes closes its internally opened stream on return or exception.",
       "shutdown_contract": "Each synchronous Path.read_bytes call owns its transient stream. Runtime resource-lifecycle qualification is not claimed.",
-      "call_path": ["assay_replay.replay_assay -> Path('uv.lock').read_bytes", "target_migration.build_target_rehearsal_from_replay -> confined_path(root, name).read_bytes"]
+      "call_path": [
+        "assay_replay.replay_assay -> Path('uv.lock').read_bytes",
+        "target_migration.build_target_rehearsal_from_replay -> confined_path(root, name).read_bytes"
+      ]
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration": {
-      "creator": ["_tree_hashes", "_assert_rehearsal_files_local"],
+      "creator": [
+        "_tree_hashes",
+        "_assert_rehearsal_files_local"
+      ],
       "owner": "The target migration bundle and rehearsal pin checks own their local directory iterators.",
       "closer": "_tree_hashes exhausts its iterator; the rehearsal any() may short-circuit, and iterator cleanup has not been runtime verified.",
       "shutdown_contract": "The iterators are local to their owning functions. any() can stop at the first linked entry; no explicit close or observed runtime cleanup is claimed.",
@@ -245,7 +301,14 @@
       ]
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": {
-      "creator": ["_lock", "_restore_dependencies", "_save", "promote_target_migration", "rollback_target_migration", "_bind_target_rehearsal_recovery"],
+      "creator": [
+        "_lock",
+        "_restore_dependencies",
+        "_save",
+        "promote_target_migration",
+        "rollback_target_migration",
+        "_bind_target_rehearsal_recovery"
+      ],
       "owner": "The target migration driver and bundle own the lock and journal operations; the isolated recovery binder reads its occurrence journal.",
       "closer": "Path read/write calls release their stream on return. The lock descriptor is closed explicitly if fdopen fails, otherwise stream context exit closes it.",
       "shutdown_contract": "The migration lock owns the descriptor returned by os.open and transfers it to os.fdopen; fdopen failure closes the raw descriptor, and context exit closes the stream. Other Path read/write calls release their streams before return. Static source review only; runtime qualification remains NOT_RUN_12553.",
@@ -263,11 +326,17 @@
       "shutdown_contract": "_lock acquires a nonblocking msvcrt.locking or fcntl.flock lock and yields inside the file context. Descriptor closure on context exit, including exception exit, releases the lock; a leftover path is not a live owner. Static source mechanism only; runtime qualification remains NOT_RUN_12553."
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.delta": {
-      "creator": ["_delta_pin", "_assert_rehearsal_files_local"],
+      "creator": [
+        "_delta_pin",
+        "_assert_rehearsal_files_local"
+      ],
       "owner": "bioetl.infrastructure.storage.target_classification_migration_pins owns local DeltaTable reads for migration pins and isolated rehearsal file checks",
       "closer": "No process-global owner retains either DeltaTable. Each local Python wrapper is dropped when its owning function returns; native-handle release follows that wrapper lifetime in deltalake and is not a separate close call in this source.",
       "shutdown_contract": "DeltaTable is constructed locally for schema, version, metadata and file URI reads. deltalake>=0.18,<1.0 is not cited as a guarantee that native handles are released before the owning function returns; release follows Python wrapper lifetime. Failures before allocation have no close obligation.",
-      "call_path": ["target_classification_migration_pins._delta_pin -> DeltaTable", "target_classification_migration_pins._assert_rehearsal_files_local -> DeltaTable"]
+      "call_path": [
+        "target_classification_migration_pins._delta_pin -> DeltaTable",
+        "target_classification_migration_pins._assert_rehearsal_files_local -> DeltaTable"
+      ]
     }
   },
   "additional_sites": {
