@@ -90,8 +90,11 @@ def test_raw_reference_requires_explicitly_incomplete_isolated_snapshot():
         catalog=(),
         annotations={},
         family_nodes=(),
-        type_to_class={},
-        family_to_class={},
+        type_to_class={"type": "class"},
+        family_to_class={"family": "class"},
+        type_to_subclass={"type": "subclass"},
+        family_to_subclass={"family": "subclass"},
+        complex_ids=frozenset({"complex"}),
     )
     isolated = original.with_isolated_reference(ref)
 
@@ -99,6 +102,14 @@ def test_raw_reference_requires_explicitly_incomplete_isolated_snapshot():
     assert isolated.official_species == frozenset()
     assert isolated.complete is False and isolated.admission_complete is False
     assert original.reference_catalog is None and original.official_species is None
+    assert (
+        replace(
+            isolated,
+            reference_catalog=original.reference_catalog,
+            official_species=original.official_species,
+        )
+        == original
+    )
     for invalid in (
         replace(original, complete=True),
         replace(original, admission_complete=True),

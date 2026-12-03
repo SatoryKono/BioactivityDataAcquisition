@@ -183,12 +183,29 @@ class IndexedSnapshot:
         """Attach a raw reference without treating its species as approved."""
         if self.complete or self.admission_complete is not False:
             raise ValueError("raw references require an incomplete isolated snapshot")
-        isolated = replace(
-            self, official_species=frozenset(), reference_catalog=catalog
+        return IndexedSnapshot(
+            snapshot_id=self.snapshot_id,
+            mapping_version=self.mapping_version,
+            complete=self.complete,
+            catalog=self.catalog,
+            lookup=self.lookup,
+            annotations=self.annotations,
+            families=self.families,
+            type_to_class=self.type_to_class,
+            family_to_class=self.family_to_class,
+            identifier_catalog=self.identifier_catalog,
+            complex_ids=self.complex_ids,
+            species_annotations=self.species_annotations,
+            admission_complete=self.admission_complete,
+            type_to_subclass=self.type_to_subclass,
+            family_to_subclass=self.family_to_subclass,
+            graph_defect=self.graph_defect,
+            reviewed_classes=self.reviewed_classes,
+            reviewed_anchors=self.reviewed_anchors,
+            official_species=frozenset(),
+            accepted_reference=self.accepted_reference,
+            reference_catalog=catalog,
         )
-        if not isinstance(isolated, IndexedSnapshot):
-            raise TypeError("isolated reference requires an IndexedSnapshot")
-        return isolated
 
     @classmethod
     def from_approved_gtopdb(
