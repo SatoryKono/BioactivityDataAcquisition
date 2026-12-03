@@ -146,6 +146,20 @@ def test_bounded_scope_declares_every_category_without_accepting_accuracy(
     )
 
 
+def test_extended_fields_require_reference_schema_three(
+    tmp_path: Path, reference_inputs
+):
+    _, _, spec = reference_inputs
+    spec["cases"][0]["expected"]["iuphar_family_id"] = "320"
+    spec["cases"][0]["expected"]["match_methods"] = ["ensembl_gene"]
+    with pytest.raises(ValueError, match="unsupported reference expectation field"):
+        _validate(reference_inputs, tmp_path)
+    spec["schema_version"] = 3
+    assert (
+        _validate(reference_inputs, tmp_path)["biological_accuracy_accepted"] is False
+    )
+
+
 @pytest.mark.parametrize("field", sorted(REQUIRED_REFERENCE_FIELDS))
 def test_real_case_cannot_omit_required_expected_field(
     tmp_path: Path, reference_inputs, field: str
