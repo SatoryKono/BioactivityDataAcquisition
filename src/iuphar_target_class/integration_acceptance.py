@@ -14,6 +14,7 @@ from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import target_input_eligibility
+from .identifier_roles import EXTENDED_POLICY_CAPABILITIES
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -49,6 +50,11 @@ CHECKS = (
     "evidence_integrity",
     "semantic_determinism",
     "pipeline_integration",
+)
+EXTENDED_CHECKS = (
+    "coverage_exclusions",
+    "method_specific_scope",
+    "reference_semantic_schema",
 )
 _EXPECTED_FIELDS = frozenset(
     {
@@ -276,6 +282,8 @@ def run_integration_acceptance(
     output_dir = output_root.joinpath(*relative_output.parts)
     output_dir.mkdir(parents=True, exist_ok=False)
     checks = dict.fromkeys(CHECKS, "NOT_RUN")
+    if request.require_extended_reference:
+        checks.update(dict.fromkeys(EXTENDED_CHECKS, "NOT_RUN"))
     receipt: dict[str, object] = {
         "artifact": "bioetl_iuphar_acceptance",
         "schema_version": 1,
@@ -294,6 +302,19 @@ def run_integration_acceptance(
     }
     try:
         _execute_acceptance(request, snapshot, output_dir, clock, receipt, checks)
+        if request.require_extended_reference and receipt["status"] == "PASS":
+            capabilities = receipt.get("capabilities")
+            if (
+                any(checks.get(name) != "PASS" for name in EXTENDED_CHECKS)
+                or not isinstance(capabilities, list)
+                or any(not isinstance(item, str) for item in capabilities)
+                or frozenset(capabilities) != EXTENDED_POLICY_CAPABILITIES
+                or len(capabilities) != len(EXTENDED_POLICY_CAPABILITIES)
+            ):
+                receipt.update(
+                    status="BLOCKED_INPUT",
+                    reason="extended qualification checks or capabilities not executed",
+                )
     except (OSError, ValueError, KeyError, TypeError) as error:
         receipt["reason"] = str(error)
     except AssertionError as error:

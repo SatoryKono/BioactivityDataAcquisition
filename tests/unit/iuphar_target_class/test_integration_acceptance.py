@@ -585,6 +585,86 @@ def test_extended_acceptance_rejects_legacy_reference_schema(
     assert "reference schema 3" in str(report.get("reason", ""))
 
 
+def test_extended_producer_checks_match_adapter_contract():
+    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+        EXTENDED_PROFILE_VERSIONS,
+        acceptance_contract,
+    )
+    from iuphar_target_class.integration_acceptance import EXTENDED_CHECKS
+
+    contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
+    assert set(CHECKS) | set(EXTENDED_CHECKS) == contract.required_checks
+
+
+def test_extended_acceptance_cannot_report_pass_without_extended_checks(
+    tmp_path, acceptance_inputs, monkeypatch
+):
+    from iuphar_target_class import integration_acceptance
+
+    request, snapshot = acceptance_inputs
+
+    def bounded_pass(_request, _snapshot, _output, _clock, receipt, checks):
+        checks.update(dict.fromkeys(CHECKS, "PASS"))
+        receipt.update(status="PASS", reference_cases_accepted=True)
+
+    monkeypatch.setattr(integration_acceptance, "_execute_acceptance", bounded_pass)
+    report = run_integration_acceptance(
+        replace(request, require_extended_reference=True),
+        snapshot=snapshot,
+        output_dir=tmp_path / "extended-incomplete",
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert report["reference_cases_accepted"] is True
+    assert report["biological_accuracy_accepted"] is False
+    assert all(
+        report["checks"][name] == "NOT_RUN"
+        for name in (
+            "coverage_exclusions",
+            "method_specific_scope",
+            "reference_semantic_schema",
+        )
+    )
+    assert "extended qualification" in report["reason"]
+    assert (
+        json.loads((tmp_path / "extended-incomplete/acceptance.json").read_bytes())
+        == report
+    )
+
+
+@pytest.mark.parametrize("defect", ["missing", "extra", "duplicate", "non_string"])
+def test_extended_acceptance_rejects_incomplete_capabilities(
+    tmp_path, acceptance_inputs, monkeypatch, defect
+):
+    from iuphar_target_class import integration_acceptance
+    from iuphar_target_class.identifier_roles import EXTENDED_POLICY_CAPABILITIES
+
+    request, snapshot = acceptance_inputs
+    capabilities: list[object] = sorted(EXTENDED_POLICY_CAPABILITIES)
+    if defect == "missing":
+        capabilities.pop()
+    elif defect == "extra":
+        capabilities.append("unqualified")
+    elif defect == "duplicate":
+        capabilities.append(capabilities[0])
+    else:
+        capabilities.append(None)
+
+    def bounded_pass(_request, _snapshot, _output, _clock, receipt, checks):
+        checks.update(
+            dict.fromkeys((*CHECKS, *integration_acceptance.EXTENDED_CHECKS), "PASS")
+        )
+        receipt.update(status="PASS", capabilities=capabilities)
+
+    monkeypatch.setattr(integration_acceptance, "_execute_acceptance", bounded_pass)
+    report = run_integration_acceptance(
+        replace(request, require_extended_reference=True),
+        snapshot=snapshot,
+        output_dir=tmp_path / "bad-capabilities",
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "extended qualification" in report["reason"]
+
+
 @pytest.mark.parametrize("mismatch", ["snapshot", "digest", "catalog"])
 def test_extended_acceptance_rejects_unbound_reference(
     tmp_path, acceptance_inputs, mismatch
