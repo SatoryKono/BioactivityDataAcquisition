@@ -133,7 +133,7 @@ def test_checked_in_candidate_can_be_verified_in_a_bounded_target_scope():
 
 
 def test_candidate_membership_provenance_resolves_in_supplemental_parser():
-    """Candidate provenance uses the same data-record numbering as reviewed inputs."""
+    """All literal memberships resolve to their cited supplemental data records."""
     root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
     path = root / "candidate-profile.json"
     profile = json.loads(path.read_bytes())
@@ -141,23 +141,36 @@ def test_candidate_membership_provenance_resolves_in_supplemental_parser():
         path,
         _digest(path.read_bytes()),
         usage="isolated_qualification",
-        limits=Limits(max_records=100, max_candidates=5),
-        target_ids=("3134",),
+        limits=Limits(max_records=100000, max_candidates=500),
     )
     sources = {
         name: parse_supplemental_csv((root / reference["path"]).read_bytes(), name)
         for name, reference in profile["sources"].items()
     }
-    for membership in candidate.reference.catalog.memberships:
+    memberships = candidate.reference.catalog.memberships
+    assert len(memberships) == 27506
+    assert (
+        len(
+            {
+                (row.target_id, row.family_id, row.provenance.origin_group)
+                for row in memberships
+            }
+        )
+        == 6512
+    )
+    for membership in memberships:
         provenance = membership.provenance
         source = sources[Path(provenance.origin_group).name]
         record = source.records[int(provenance.source_row) - 1]
         assert source.sha256 == provenance.source_hash
-        assert record.fields["family_id"] == membership.family_id
-        if source.source_name == "_IUPHAR_target.csv":
-            assert record.fields["target_id"] == membership.target_id
-        else:
-            assert membership.target_id in record.tokens["target_id"]
+        assert membership.family_id in {
+            value.strip() for value in record.fields["family_id"].split("|")
+        }
+        assert membership.target_id in {
+            value.strip() for value in record.fields["target_id"].split("|")
+        }
+        assert membership.taxon is None
+        assert provenance.decision_ref.startswith("unreviewed:")
 
 
 def test_scoped_candidate_applies_candidate_limit_per_projection():

@@ -61,6 +61,9 @@ def _reviewed_identity_valid(
         ("hgnc", "name"): "HGNC_NAME",
         ("gene", "gene_name"): "gene_name",
         ("gene", "synonym"): "synonyms",
+        # Use target_name, not the potentially unrelated name column.
+        ("text", "full_name"): "target_name",
+        ("text", "synonym"): "synonyms",
     }
     scope = assertion["scope"]
     if not isinstance(scope, dict):
