@@ -71,7 +71,11 @@ def validate_admission_policy(document: Mapping[str, object]) -> AdmissionPolicy
     ):
         raise ValueError("unsupported admission policy schema")
     status = root.get("status", "UNSPECIFIED")
-    if not isinstance(status, str) or status not in {"DRAFT", "UNSPECIFIED"}:
+    if not isinstance(status, str) or status not in {
+        "DRAFT",
+        "APPROVED",
+        "UNSPECIFIED",
+    }:
         raise ValueError("unsupported admission policy status")
     reviewer = (
         None

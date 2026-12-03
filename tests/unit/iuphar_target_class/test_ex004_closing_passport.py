@@ -111,7 +111,7 @@ OWNER_REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
         "production_admission",
         EXECUTED,
         "test_ex004_closing_evidence.test_production_admission_fail_closed_for_draft_extended_v1"
-        " (DRAFT extended-v1 reviewed-inputs/admission-policy/candidate acceptance=null;"
+        " (DRAFT extended-v1 reviewed-inputs, approved policy, candidate acceptance=null;"
         " optional_exact_scope_overlay require_acceptance=True refuses;"
         " conversion ledger biological_accuracy_accepted=False)."
         " Self-qualified under п.312: EX-004 production gate is fail-closed without"

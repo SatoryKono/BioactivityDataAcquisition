@@ -20,8 +20,8 @@ def validate_candidate_review(
         object_document(reviewed_inputs).get("artifact")
         == "bioetl_iuphar_draft_observations"
     ):
-        if policy.status != "DRAFT":
-            raise ValueError("draft observations require a draft policy")
+        if policy.status not in {"DRAFT", "APPROVED"}:
+            raise ValueError("draft observations require a draft or approved policy")
         catalog = parse_draft_observations(
             reviewed_inputs, sources=sources, limits=policy.limits
         )
