@@ -57,11 +57,11 @@ coverage refresh:
 
 ## Freshness note
 
-Re-verified on 2026-12-03 at source commit
-`6897abb2d2596c92e7681daac4079d29780a273b`. The tracked tree contains **3,476
-`test_*.py` files** under `tests/`, counted with `git ls-tree -r --name-only`
-and filtered by basename. The three listed canonical configuration files exist
-at this commit. This census records the tracked inventory only.
+Re-verified on 2026-12-03 at source commit `6897abb2d2596c92e7681daac4079d29780a273b`.
+The tracked `tests/` tree contains **3,476 `test_*.py` modules** after
+filtering file basenames. The canonical sources listed in the metadata were
+read at the same revision. This source-only census records no test execution
+or coverage measurement.
 
 Re-verified on 2026-11-25 at source commit
 `bf83a0cf5da2858c90722eff33c5a62341b9e353`: `git ls-tree -r --name-only bf83a0cf5da2858c90722eff33c5a62341b9e353 -- tests`

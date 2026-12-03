@@ -327,7 +327,7 @@ def test_github_publication_checks_live_guards(tmp_path, monkeypatch, failure):
         assert result.returncode == 1
         assert (
             "Published image manifest and config do not match the scanned image ID"
-            in (result.stdout)
+            in result.stdout
         )
         assert not (tmp_path / "github-output").exists()
         return
