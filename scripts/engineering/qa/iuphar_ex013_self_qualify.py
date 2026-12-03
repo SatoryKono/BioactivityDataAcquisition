@@ -113,6 +113,7 @@ EXPECTED = {
     },
 }
 
+
 def _bronze_seed(
     *,
     target_chembl_id: str,
@@ -153,27 +154,21 @@ BRONZE_SEEDS = (
         target_chembl_id="CHEMBL203",
         pref_name="EGFR",
         components=(
-            _protein_component(
-                accession="P00533", description="EGFR", component_id=1
-            ),
+            _protein_component(accession="P00533", description="EGFR", component_id=1),
         ),
     ),
     _bronze_seed(
         target_chembl_id="CHEMBL3891",
         pref_name="CTSL",
         components=(
-            _protein_component(
-                accession="P07711", description="CTSL", component_id=2
-            ),
+            _protein_component(accession="P07711", description="CTSL", component_id=2),
         ),
     ),
     _bronze_seed(
         target_chembl_id="CHEMBL4155",
         pref_name="ACAT1",
         components=(
-            _protein_component(
-                accession="P24752", description="ACAT1", component_id=3
-            ),
+            _protein_component(accession="P24752", description="ACAT1", component_id=3),
         ),
     ),
     _bronze_seed(target_chembl_id="CHEMBL9999999", pref_name="CALM1"),
@@ -407,9 +402,7 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
             "evidence",
             "bioetl_target_cohort_conversion_v1",
         ),
-        Stage0MaterialV2(
-            SELF_REVIEW_TXT, sha256_file(proof), "evidence", "text/plain"
-        ),
+        Stage0MaterialV2(SELF_REVIEW_TXT, sha256_file(proof), "evidence", "text/plain"),
     )
     stage0_request = Stage0V2Request(
         "ex013-self-qual-seed",
@@ -636,9 +629,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     profile_sha = _seal(snapshot_sha256, output / ACCEPTANCE_JSON)
     shadow_path.unlink(missing_ok=True)
-    sealed = load_profile(
-        EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True
-    )
+    sealed = load_profile(EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True)
     print(
         "PASS",
         f"acceptance={sha256_file(EXTENDED / ACCEPTANCE_JSON)}",
