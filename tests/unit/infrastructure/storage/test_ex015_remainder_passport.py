@@ -191,7 +191,9 @@ def test_active_config_still_pins_historical_release() -> None:
     extended = ROOT / "configs/reference/iuphar/extended-v1"
     assert not (extended / "profile.json").exists()
     assert not (extended / "acceptance.json").exists()
-    candidate = json.loads((extended / "candidate-profile.json").read_text(encoding="utf-8"))
+    candidate = json.loads(
+        (extended / "candidate-profile.json").read_text(encoding="utf-8")
+    )
     assert candidate.get("acceptance") is None
     assert candidate.get("curator_reviewed") is False
     eng = json.loads(
