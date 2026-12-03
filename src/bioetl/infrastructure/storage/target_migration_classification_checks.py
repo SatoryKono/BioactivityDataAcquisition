@@ -7,6 +7,7 @@ from pathlib import Path
 
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
     target_classification_fields_for_version,
 )
 from bioetl.domain.normalization.profiles.base import NormalizationProfile
@@ -40,6 +41,8 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta,
     scoped_target_hash,
 )
+from iuphar_target_class.bioetl_input import target_input_eligibility
+from iuphar_target_class.reference_annotations import resolve_reference_projection
 
 
 def verify_candidate_hashes(
@@ -246,6 +249,112 @@ def verify_source_classifications(
         assert_classification_projection(row, expected, fields=fields)
 
 
+def verify_v33_reference_projections(
+    layers: Mapping[str, list[dict[str, object]]],
+    profile: LoadedIupharProfile,
+    *,
+    preserve_closed_gold: bool = False,
+) -> None:
+    """Check candidate scalars against the pinned reference and Silver source.
+
+    This verifies the four persisted family/type values, not the biological
+    correctness of the matched identity or the acceptance of the reference.
+    """
+    reference = profile.extended_reference
+    if (
+        reference is not None
+        and reference.snapshot_id != profile.snapshot.snapshot.snapshot_id
+    ):
+        raise ValueError("independent reference projection snapshot mismatch")
+    fields = (
+        "iuphar_match_status",
+        "iuphar_target_id",
+        *TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+    projections: dict[str, tuple[object, ...]] = {}
+    for (target_id, _), row in by_id(layers["silver"]).items():
+        actual = _reference_projection_values(row, fields)
+        if reference is None:
+            if any(value is not None for value in actual[2:]):
+                raise ValueError("independent reference projection is unavailable")
+        else:
+            status, matched = actual[:2]
+            if status == "matched":
+                if not isinstance(matched, str) or not matched:
+                    raise ValueError(
+                        "independent reference projection requires a target ID"
+                    )
+                taxon, reason = target_input_eligibility(
+                    classification_input(row, classification_fields("3.3.0")),
+                    profile.snapshot.species_taxon_ids,
+                    policy=profile.matching_policy_version,
+                )
+                if reason is not None:
+                    raise ValueError(
+                        "independent reference projection scope is unverified"
+                    )
+                if taxon is None:
+                    taxon = _unambiguous_snapshot_taxon(profile, matched)
+            else:
+                if matched is not None:
+                    raise ValueError(
+                        "independent reference projection has an unmatched ID"
+                    )
+                taxon = None
+            expected = resolve_reference_projection(
+                reference,
+                target_id=matched
+                if status == "matched" and isinstance(matched, str)
+                else None,
+                taxon=taxon,
+                entity="protein",
+            )
+            if actual[2:] != (
+                expected.family_name,
+                expected.family_id,
+                expected.type_name,
+                expected.type_index,
+            ):
+                raise ValueError(
+                    "independent reference projection does not match the pinned reference"
+                )
+        previous = projections.setdefault(target_id, actual)
+        if previous != actual:
+            raise ValueError(
+                "independent reference projection differs between Silver versions"
+            )
+    for (target_id, _), row in by_id(layers["gold"]).items():
+        if preserve_closed_gold and row.get("_is_current") is False:
+            continue
+        if projections.get(target_id) != _reference_projection_values(row, fields):
+            raise ValueError("independent reference projection differs in Gold")
+
+
+def _unambiguous_snapshot_taxon(profile: LoadedIupharProfile, target_id: str) -> str:
+    """Use the pinned provider scope only when it has one possible taxon."""
+    snapshot = profile.snapshot.snapshot
+    if snapshot.species_annotations:
+        annotations = [
+            annotation
+            for (identity, _), annotation in snapshot.species_annotations.items()
+            if identity == target_id
+        ]
+    else:
+        annotation = snapshot.annotations.get(target_id)
+        annotations = [annotation] if annotation is not None else []
+    if len(annotations) != 1 or not annotations[0].taxon:
+        raise ValueError("independent reference projection scope is unverified")
+    return annotations[0].taxon
+
+
+def _reference_projection_values(
+    row: Mapping[str, object], fields: tuple[str, ...]
+) -> tuple[object, ...]:
+    if any(field not in row for field in fields):
+        raise ValueError("independent reference projection fields are missing")
+    return tuple(row[field] for field in fields)
+
+
 def assert_classification_projection(
     row: Mapping[str, object],
     expected: Mapping[str, str | None],
@@ -309,4 +418,5 @@ __all__ = [
     "reject_unverified_fk_addition",
     "verify_candidate_hashes",
     "verify_source_classifications",
+    "verify_v33_reference_projections",
 ]

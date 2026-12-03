@@ -36,6 +36,9 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     verify_source_classifications as _verify_source_classifications,
 )
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_v33_reference_projections as _verify_v33_reference_projections,
+)
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
 )
@@ -291,6 +294,10 @@ def validate_target_candidate(
             refresh_v31=refresh_v31,
             source_profile=source_profile if migrate_v33 else None,
         )
+    if contract == "3.3.0":
+        _verify_v33_reference_projections(
+            layers, profile, preserve_closed_gold=refresh_v31 or migrate_v33
+        )
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
@@ -380,8 +387,10 @@ def _validate_candidate_layer(
     """Validate one full layer and its unchanged legacy/hash projection."""
     old = _read_delta(paths[name])
     new = _read_delta(paths["candidate_" + name])
+    source_contract: str | None = None
     if source_profile is not None:
         _require_v33_layer_policy(contract, source_profile, additions, refresh_v31)
+        source_contract = {"V31": "3.1.0", "V32": "3.2.0"}[source_profile]
         result: dict[str, object] = _validate_v33_source_rows(
             name, old, new, legacy_include_fields, source_profile
         )
@@ -402,10 +411,18 @@ def _validate_candidate_layer(
                 str(key), published, current[key], contract=contract
             )
     result["physical_projection"] = validate_physical_projection(
-        name, schema, old, new, contract, refresh_v31=refresh_v31
+        name,
+        schema,
+        old,
+        new,
+        contract,
+        refresh_v31=refresh_v31,
+        source_contract=source_contract,
     )
     if refresh_v31:
         _validate_refresh_history(paths[name], paths["candidate_" + name])
+    elif source_profile is not None:
+        _validate_v33_delta_history(paths[name], paths["candidate_" + name])
     verify_candidate_profile_rows(
         new,
         profile_sha256,
@@ -433,3 +450,30 @@ def _validate_refresh_history(source: Path, candidate: Path) -> None:
     before, after = _tree_hashes(source), _tree_hashes(candidate)
     if any(after.get(path) != digest for path, digest in before.items()):
         raise ValueError("V31 refresh changed an original Delta file")
+
+
+def _validate_v33_delta_history(source: Path, candidate: Path) -> None:
+    """Require an additive V33 commit on a byte-preserved Delta history."""
+    from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+        _tree_hashes,
+    )
+
+    previous, migrated = DeltaTable(str(source)), DeltaTable(str(candidate))
+    if (
+        previous.metadata().id != migrated.metadata().id
+        or migrated.version() != previous.version() + 1
+    ):
+        raise ValueError(
+            "V33 migration must append one version to the source Delta table"
+        )
+    before_schema = delta_schema_to_pyarrow(previous.schema())
+    after_schema = delta_schema_to_pyarrow(migrated.schema())
+    if any(
+        field.name not in after_schema.names or after_schema.field(field.name) != field
+        for field in before_schema
+    ):
+        raise ValueError("V33 migration changed a source Delta field")
+    before, after = _tree_hashes(source), _tree_hashes(candidate)
+    if any(after.get(path) != digest for path, digest in before.items()):
+        raise ValueError("V33 migration changed an original Delta file")

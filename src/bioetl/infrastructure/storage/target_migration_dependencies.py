@@ -103,7 +103,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
         self.include_acceptance_proofs = include_acceptance_proofs
         self.on_file = on_file
         self.dependencies: dict[str, str] = {}
-        self.visited: set[tuple[Path, str]] = set()
+        self.visited: set[tuple[Path, str, Path | None]] = set()
         # Matches snapshot_evidence._review: evidence paths are relative to the
         # coverage directory, not the nested review file directory.
         self._scope_evidence_root: Path | None = None
@@ -125,7 +125,12 @@ class _DependencyCollector(CandidateDependencyHandlers):
 
     def document(self, path: Path, kind: str, expected: str | None = None) -> None:
         raw = self.add(path, expected)
-        identity = (path, kind)
+        evidence_root = (
+            (self._scope_evidence_root or path.parent)
+            if kind == "scope_review"
+            else None
+        )
+        identity = (path, kind, evidence_root)
         if identity in self.visited:
             return
         self.visited.add(identity)

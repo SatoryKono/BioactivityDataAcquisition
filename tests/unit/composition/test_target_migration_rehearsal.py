@@ -501,7 +501,10 @@ def _same_shape(row: dict[str, object], target_id: str) -> dict[str, object]:
     return updated
 
 
-def test_restored_assay_target_closes_migration_without_changing_assay(rehearsal):
+def test_restored_assay_target_closes_migration_without_changing_assay(
+    rehearsal, monkeypatch
+):
+    from bioetl.infrastructure.storage import target_candidates
     from bioetl.infrastructure.storage.target_fk_restoration import (
         publish_target_fk_restoration,
     )
@@ -593,18 +596,37 @@ def test_restored_assay_target_closes_migration_without_changing_assay(rehearsal
         restoration_manifest=manifest,
     )
     binding = _bind(rehearsal)
-    built = build_target_candidates(
-        TargetCandidateBuildRequest(
-            paths,
-            frozen,
-            sha256_file(frozen),
-            occurrence / "build-restored",
-            fields,
-            "synthetic-fk-restoration",
-            "2026-11-23T00:00:00Z",
-            binding,
-        )
+    request = TargetCandidateBuildRequest(
+        paths,
+        frozen,
+        sha256_file(frozen),
+        occurrence / "build-restored",
+        fields,
+        "synthetic-fk-restoration",
+        "2026-11-23T00:00:00Z",
+        binding,
     )
+    classify = target_candidates._classify_candidate_rows
+
+    def corrupt_restored_gold(*args, **kwargs):
+        projections, silver, gold, row_ids = classify(*args, **kwargs)
+        next(row for row in gold if row["target_id"] == "CHEMBL2237")["pref_name"] = (
+            "not the verified restoration"
+        )
+        return projections, silver, gold, row_ids
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            target_candidates, "_classify_candidate_rows", corrupt_restored_gold
+        )
+        with pytest.raises(ValueError, match="restored target changed"):
+            build_target_candidates(
+                replace(request, output_dir=occurrence / "build-restored-tampered")
+            )
+    assert not paths.candidate_silver.exists()
+    assert not paths.candidate_gold.exists()
+
+    built = build_target_candidates(request)
     assert built["status"] == "complete"
     gold_ids = {
         row["target_id"]

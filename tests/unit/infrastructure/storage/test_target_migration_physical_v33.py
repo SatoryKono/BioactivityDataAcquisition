@@ -1,7 +1,13 @@
 """Physical V33 projection accepts only complete earlier profiles."""
 
+from datetime import UTC, datetime
+
+import pandas as pd
+import pandera.pandas as pa
 import pytest
+from pandera.errors import SchemaErrors
 from pandera.pandas import DataFrameModel
+from pandera.typing import Series
 
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
@@ -15,8 +21,97 @@ class EmptyModel(DataFrameModel):
     """Permissive model isolates the physical column checks."""
 
 
+class NullableTaxonModel(DataFrameModel):
+    taxonomy_id: Series[pd.Int64Dtype] = pa.Field(nullable=True)
+
+
 def row(version: str) -> dict[str, object]:
     return dict.fromkeys(target_classification_fields_for_version(version))
+
+
+def gold_scd_rows(
+    source: str,
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    historical = {
+        **row(source),
+        "target_id": "CHEMBL1",
+        "description": None,
+        "_valid_from": datetime(2020, 1, 1, tzinfo=UTC),
+        "_valid_to": "2021-01-01T00:00:00Z",
+        "_is_current": False,
+        "_version": 1,
+    }
+    current = {
+        **historical,
+        "_valid_from": "2021-01-01T00:00:00+00:00",
+        "_valid_to": None,
+        "_is_current": True,
+        "_version": 2,
+    }
+    old = [historical, current]
+    new = [{**record, **row("3.3.0")} for record in old]
+    return old, new
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_v33_gold_scd_preserves_valid_historical_and_current_rows(source: str) -> None:
+    old, new = gold_scd_rows(source)
+    before = [record.copy() for record in old], [record.copy() for record in new]
+
+    result = validate_physical_projection(
+        "gold", EmptyModel, old, new, "3.3.0", source_contract=source
+    )
+
+    assert result["policy_id"] == f"target_v3{source[2]}_to_v33_physical_v1"
+    assert result["physical_columns_preserved"] is True
+    assert result["storage_envelope_columns"] == [
+        "_is_current",
+        "_valid_from",
+        "_valid_to",
+        "_version",
+    ]
+    assert (old, new) == before
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+@pytest.mark.parametrize("cohort", ["source", "candidate"])
+@pytest.mark.parametrize("row_index", [0, 1], ids=["historical", "current"])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("_valid_from", "2020-01-01"),
+        ("_valid_from", None),
+        ("_valid_to", "not-a-time"),
+        ("_valid_to", 123),
+        ("_is_current", 1),
+        ("_is_current", "true"),
+        ("_version", True),
+        ("_version", 0),
+        ("_version", "2"),
+    ],
+)
+def test_v33_gold_scd_rejects_invalid_metadata_in_every_row(
+    source: str, cohort: str, row_index: int, field: str, value: object
+) -> None:
+    old, new = gold_scd_rows(source)
+    (old if cohort == "source" else new)[row_index][field] = value
+
+    with pytest.raises(ValueError, match=f"Gold SCD {field}"):
+        validate_physical_projection(
+            "gold", EmptyModel, old, new, "3.3.0", source_contract=source
+        )
+
+
+@pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
+def test_gold_scd_checks_additional_candidate_rows(source: str) -> None:
+    """Physical validation must not assume the two cohorts have equal lengths."""
+    old, new = gold_scd_rows(source)
+    new.append({**new[-1], "target_id": "CHEMBL2", "_version": True})
+
+    with pytest.raises(ValueError, match="Gold SCD _version"):
+        validate_physical_projection(
+            "gold", EmptyModel, old, new, "3.3.0", source_contract=source
+        )
 
 
 @pytest.mark.parametrize("source", ["3.1.0", "3.2.0"])
@@ -28,6 +123,15 @@ def test_v33_accepts_exact_version_delta_and_preserves_inputs(source: str) -> No
     assert result["physical_columns_preserved"] is True
     assert result["policy_id"] == "target_v33_runtime_shape"
     assert (old, new) == before
+
+
+@pytest.mark.parametrize("invalid", [True, "9606", 9606.5])
+def test_nullable_silver_taxon_does_not_coerce_invalid_values(invalid: object) -> None:
+    old = [{**row("3.1.0"), "taxonomy_id": value} for value in (None, invalid)]
+    new = [{**record, **row("3.3.0")} for record in old]
+
+    with pytest.raises(SchemaErrors):
+        validate_physical_projection("silver", NullableTaxonModel, old, new, "3.3.0")
 
 
 @pytest.mark.parametrize("source", ["3.1.0", "3.2.0", "3.3.0"])

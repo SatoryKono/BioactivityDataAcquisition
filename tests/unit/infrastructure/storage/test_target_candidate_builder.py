@@ -135,6 +135,51 @@ def test_frozen_rows_build_real_candidates_and_pass_validator(source_bundle):
     )
 
 
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_candidate_rechecks_projection_before_writing_tables(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, layer: str
+):
+    request = source_bundle
+    classify = builder._classify_candidate_rows
+
+    def corrupt_projection(*args, **kwargs):
+        projections, silver, gold, row_ids = classify(*args, **kwargs)
+        rows = silver if layer == "silver" else gold
+        rows[0]["iuphar_target_id"] = "unverified-target"
+        return projections, silver, gold, row_ids
+
+    monkeypatch.setattr(builder, "_classify_candidate_rows", corrupt_projection)
+    with pytest.raises(ValueError, match="candidate classification differs"):
+        builder.build_target_candidates(request)
+
+    assert not request.paths.candidate_silver.exists()
+    assert not request.paths.candidate_gold.exists()
+    assert not (request.output_dir / "build-manifest.json").exists()
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+@pytest.mark.parametrize("field", ["pref_name", "content_hash"])
+def test_candidate_rechecks_business_values_and_hash_before_writing_tables(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, layer: str, field: str
+):
+    request = source_bundle
+    classify = builder._classify_candidate_rows
+
+    def corrupt_candidate(*args, **kwargs):
+        projections, silver, gold, row_ids = classify(*args, **kwargs)
+        rows = silver if layer == "silver" else gold
+        rows[0][field] = "tampered"
+        return projections, silver, gold, row_ids
+
+    monkeypatch.setattr(builder, "_classify_candidate_rows", corrupt_candidate)
+    with pytest.raises(ValueError):
+        builder.build_target_candidates(request)
+
+    assert not request.paths.candidate_silver.exists()
+    assert not request.paths.candidate_gold.exists()
+    assert not (request.output_dir / "build-manifest.json").exists()
+
+
 def test_v33_candidate_uses_v33_schema_and_hash(source_bundle):
     request = source_bundle
     config = yaml.safe_load(request.paths.candidate_config.read_text(encoding="utf-8"))
@@ -260,6 +305,144 @@ def test_v33_candidate_validates_reference_membership_before_hash_or_write(
         assert any(row["iuphar_family_id"] == "471" for row in rows)
 
 
+@pytest.mark.parametrize("mixed_taxa", [False, True], ids=["all-null", "mixed"])
+def test_v33_candidate_uses_unambiguous_snapshot_taxon_when_source_has_none(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, mixed_taxa: bool
+):
+    from bioetl.domain.normalization.profiles.chembl_target import CHEMBL_TARGET_PROFILE
+    from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+    from tests.unit.infrastructure.adapters.iuphar.test_target_classification import (
+        _exact_scope_reference,
+    )
+
+    request = source_bundle
+    for layer in ("silver", "gold"):
+        path = getattr(request.paths, layer)
+        table = DeltaTable(str(path))
+        rows = validation._read_delta(path)
+        for row in rows:
+            if mixed_taxa and layer == "silver" and row["target_id"] == "CHEMBL2":
+                continue
+            row["taxonomy_id"] = None
+            row["organism"] = "Unknown"
+            row["content_hash"] = scoped_target_hash(
+                row, request.legacy_include_fields, CHEMBL_TARGET_PROFILE
+            )
+        write_deltalake(
+            str(path),
+            pa.Table.from_pylist(rows, schema=delta_schema_to_pyarrow(table.schema())),
+            mode="overwrite",
+        )
+    frozen = request.paths.workspace / "no-taxon-inputs.json"
+    builder.freeze_target_inputs(
+        request.paths,
+        legacy_include_fields=request.legacy_include_fields,
+        output=frozen,
+    )
+    config_path = request.paths.candidate_config
+    config = yaml.safe_load(config_path.read_bytes())
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    profile = builder._load_candidate_profile()
+    profile = replace(
+        profile,
+        extended_reference=_exact_scope_reference(
+            profile.snapshot.snapshot.snapshot_id
+        ),
+    )
+    monkeypatch.setattr(builder, "_load_candidate_profile", lambda *_a, **_kw: profile)
+    monkeypatch.setattr(
+        validation, "_load_candidate_profile", lambda *_a, **_kw: profile
+    )
+    request = replace(
+        request,
+        input_manifest=frozen,
+        input_manifest_sha256=sha256_file(frozen),
+        deployment=replace(
+            request.deployment, deployment_config_sha256=sha256_file(config_path)
+        ),
+    )
+
+    assert builder.build_target_candidates(request)["status"] == "complete"
+    layers = {}
+    for layer in ("candidate_silver", "candidate_gold"):
+        rows = validation._read_delta(getattr(request.paths, layer))
+        layers[layer.removeprefix("candidate_")] = rows
+        for row in rows:
+            assert row["iuphar_match_status"] == "matched"
+            assert row["iuphar_family_id"] == "471"
+
+    snapshot = profile.snapshot.snapshot
+    annotation = snapshot.annotations["1"]
+    ambiguous = replace(
+        snapshot,
+        species_annotations={
+            ("1", "9606"): annotation,
+            ("1", "10090"): replace(annotation, taxon="10090"),
+        },
+    )
+    ambiguous_profile = replace(
+        profile, snapshot=replace(profile.snapshot, snapshot=ambiguous)
+    )
+    with pytest.raises(ValueError, match="scope is unverified"):
+        builder._verify_v33_reference_projections(layers, ambiguous_profile)
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+@pytest.mark.parametrize("field", ["iuphar_family_id", "iuphar_type_index"])
+def test_v33_candidate_rejects_forged_pairs_without_trusting_matcher_replay(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, field: str, layer: str
+):
+    from tests.unit.infrastructure.adapters.iuphar.test_target_classification import (
+        _exact_scope_reference,
+    )
+
+    request = source_bundle
+    config = yaml.safe_load(request.paths.candidate_config.read_text(encoding="utf-8"))
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    request.paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    request = replace(
+        request,
+        deployment=replace(
+            request.deployment,
+            deployment_config_sha256=sha256_file(request.paths.candidate_config),
+        ),
+    )
+    profile = builder._load_candidate_profile()
+    profile = replace(
+        profile,
+        extended_reference=_exact_scope_reference(
+            profile.snapshot.snapshot.snapshot_id
+        ),
+    )
+    monkeypatch.setattr(builder, "_load_candidate_profile", lambda *_a, **_kw: profile)
+    monkeypatch.setattr(
+        validation, "_load_candidate_profile", lambda *_a, **_kw: profile
+    )
+    # Simulate a matcher replay that agrees with its own forged projection.
+    monkeypatch.setattr(
+        builder, "_verify_source_classifications", lambda *_a, **_kw: None
+    )
+    monkeypatch.setattr(
+        validation, "_verify_source_classifications", lambda *_a, **_kw: None
+    )
+    classify = builder._classify_candidate_rows
+
+    def forge(*args, **kwargs):
+        projections, silver, gold, row_ids = classify(*args, **kwargs)
+        for row in silver if layer == "silver" else gold:
+            if row["target_id"] == "CHEMBL1":
+                row[field] = "forged"
+                row["content_hash"] = scoped_target_hash(row, args[5], args[6])
+        return projections, silver, gold, row_ids
+
+    monkeypatch.setattr(builder, "_classify_candidate_rows", forge)
+    with pytest.raises(ValueError, match="independent reference projection"):
+        builder.build_target_candidates(request)
+    assert not request.paths.candidate_silver.exists()
+    assert not request.paths.candidate_gold.exists()
+
+
 def test_v31_refresh_preserves_history_and_ignores_old_classification(
     source_bundle, monkeypatch: pytest.MonkeyPatch
 ):
@@ -351,6 +534,127 @@ def test_v31_refresh_preserves_history_and_ignores_old_classification(
             else:
                 assert row["target_class_profile_sha256"] == new_profile.profile_sha256
                 assert row["iuphar_target_id"] != "stale-provider-id"
+
+
+@pytest.mark.parametrize("source_profile", ["V31", "V32"])
+def test_v33_candidate_retains_source_delta_history(
+    source_bundle, monkeypatch: pytest.MonkeyPatch, source_profile: str
+):
+    initial = source_bundle
+    config_path = initial.paths.candidate_config
+    config = yaml.safe_load(config_path.read_bytes())
+    source_contract = {"V31": "3.1.0", "V32": "3.2.0"}[source_profile]
+    config["pipeline"]["target_classification"]["table_contract"] = source_contract
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    initial = replace(
+        initial,
+        deployment=replace(
+            initial.deployment, deployment_config_sha256=sha256_file(config_path)
+        ),
+    )
+    builder.build_target_candidates(initial)
+    root = initial.paths.workspace
+    paths = replace(
+        initial.paths,
+        silver=root / "v33-source-silver",
+        gold=root / "v33-source-gold",
+        candidate_silver=root / "v33-candidate-silver",
+        candidate_gold=root / "v33-candidate-gold",
+    )
+    for name in ("silver", "gold"):
+        original = getattr(initial.paths, "candidate_" + name)
+        rows = validation._read_delta(original)
+        if name == "gold" and "_is_current" in rows[0]:
+            closed = {
+                **rows[0],
+                "_is_current": False,
+                "_valid_to": "2026-11-17T00:00:00Z",
+            }
+            rows = [closed, {**rows[0], "_version": 2}]
+        builder._write_layer(
+            getattr(paths, name),
+            original,
+            rows,
+            columns=classification_fields(source_contract),
+            refresh_v31=True,
+        )
+    frozen = root / "v33-frozen.json"
+    builder.freeze_target_inputs(
+        paths,
+        legacy_include_fields=initial.legacy_include_fields,
+        output=frozen,
+        source_profile=source_profile,
+    )
+    config["pipeline"]["target_classification"]["table_contract"] = "3.3.0"
+    config_path.write_text(yaml.safe_dump(config), encoding="utf-8")
+    new_profile = replace(builder._load_candidate_profile(), profile_sha256="b" * 64)
+    monkeypatch.setattr(
+        builder, "_load_candidate_profile", lambda *_a, **_kw: new_profile
+    )
+    monkeypatch.setattr(
+        validation, "_load_candidate_profile", lambda *_a, **_kw: new_profile
+    )
+    request = replace(
+        initial,
+        paths=paths,
+        input_manifest=frozen,
+        input_manifest_sha256=sha256_file(frozen),
+        output_dir=root / "v33-build",
+        source_profile=source_profile,
+        deployment=replace(
+            initial.deployment,
+            silver_path=str(paths.silver),
+            gold_path=str(paths.gold),
+            profile_sha256=new_profile.profile_sha256,
+            deployment_config_sha256=sha256_file(config_path),
+        ),
+    )
+    assert builder.build_target_candidates(request)["status"] == "complete"
+    for name in ("silver", "gold"):
+        original = DeltaTable(str(getattr(paths, name)))
+        candidate_path = getattr(paths, "candidate_" + name)
+        candidate = DeltaTable(str(candidate_path))
+        assert candidate.metadata().id == original.metadata().id
+        assert candidate.version() == original.version() + 1
+        historical = DeltaTable(str(candidate_path), version=original.version())
+        assert (
+            historical.to_pyarrow_table().to_pylist()
+            == original.to_pyarrow_table().to_pylist()
+        )
+        if name == "gold" and "_is_current" in original.schema().to_arrow().names:
+            before = validation._by_id(validation._read_delta(getattr(paths, name)))
+            after = validation._by_id(validation._read_delta(candidate_path))
+            closed = next(key for key, row in before.items() if not row["_is_current"])
+            assert all(
+                after[closed][field] == value for field, value in before[closed].items()
+            )
+
+    unrelated = root / "v33-unrelated-gold"
+    write_deltalake(
+        str(unrelated), DeltaTable(str(paths.candidate_gold)).to_pyarrow_table()
+    )
+    checked = paths.checked()
+    checked["candidate_gold"] = unrelated
+    with pytest.raises(ValueError, match="V33 migration must append one version"):
+        validation.validate_target_candidate(
+            checked,
+            request.legacy_include_fields,
+            workspace=root,
+            source_profile=source_profile,
+        )
+
+    original_file = next(paths.gold.glob("*.parquet"))
+    candidate_file = paths.candidate_gold / original_file.name
+    candidate_file.write_bytes(candidate_file.read_bytes() + b"tampered-history")
+    with pytest.raises(
+        ValueError, match="V33 migration changed an original Delta file"
+    ):
+        validation.validate_target_candidate(
+            paths.checked(),
+            request.legacy_include_fields,
+            workspace=root,
+            source_profile=source_profile,
+        )
 
 
 def test_v32_candidate_persists_details_and_revalidates_them(source_bundle):

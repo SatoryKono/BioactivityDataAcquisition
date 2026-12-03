@@ -30,10 +30,13 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
     TargetMigrationPaths,
+    _assert_rollback_renames_supported,
+    _rename_no_replace,
     _restore_dependencies,
     _restore_pairs,
     _save,
     _tree_hashes,
+    _verify_restore_pairs,
 )
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _active_contract_version,
@@ -342,14 +345,17 @@ def promote_target_migration(
         plan = dict(state)
         plan["table_contract"] = _candidate_table_contract(checked)
         assert_live_promotion_allowed(plan)
+        _assert_rollback_renames_supported(checked)
         state["phase"] = "promoting"
         _save(checked["backup"], state)
         try:
             for name in ("silver", "gold", "config"):
                 state["moved"].append(name)
                 _save(checked["backup"], state)
-                checked[name].rename(checked["backup"] / ("original-" + name))
-                checked["candidate_" + name].rename(checked[name])
+                _rename_no_replace(
+                    checked[name], checked["backup"] / ("original-" + name)
+                )
+                _rename_no_replace(checked["candidate_" + name], checked[name])
                 state["activated"].append(name)
                 _save(checked["backup"], state)
             for name in ("silver", "gold", "config"):
@@ -406,24 +412,20 @@ def rollback_target_migration(
             "TargetMigrationJournal",
             orjson.loads((checked["backup"] / _JOURNAL_JSON).read_bytes()),
         )
+        if state.get("schema_version") not in {1, 2}:
+            raise ValueError("unsupported target migration journal")
         _assert_plan_profiles(state, source_profile, destination_profile)
-        if state["phase"] not in {"promoted", "promoting"}:
+        if state["phase"] not in {"promoted", "promoting", "rolled_back"}:
             raise ValueError("migration has no activated bundle to restore")
         if state["paths"] != {k: str(v) for k, v in checked.items()}:
             raise ValueError("rollback paths differ from the prepared bundle")
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
+        _verify_restore_pairs(checked, state)
+        if state["phase"] == "rolled_back":
+            if set(state.get("restored", [])) != set(state["moved"]):
+                raise ValueError("rolled back journal has incomplete restored pairs")
+            verify_target_dependencies(paths.workspace, state["dependencies"])
+            return state
         _restore_dependencies(paths, state)
-        for name in state["moved"]:
-            original = checked["backup"] / ("original-" + name)
-            if name in state.get("restored", []) or not original.exists():
-                # A retry can follow a completed pair restoration, including a
-                # crash before its journal save, or a saved move before rename.
-                # Only the verified original bytes at the live path qualify.
-                original = checked[name]
-            if (
-                not original.exists()
-                or _tree_hashes(original) != state["original_hashes"][name]
-            ):
-                raise ValueError("original rollback bytes changed")
         _restore_pairs(checked, state)
         return state

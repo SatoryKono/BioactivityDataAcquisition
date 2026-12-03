@@ -134,8 +134,18 @@ def validate_physical_projection(
     if omissions:
         schema = schema.remove_columns(omissions)
     frame = pd.DataFrame(new)
+    if layer == "silver" and "taxonomy_id" in current:
+        # Arrow's nullable int64 becomes float/object in a pandas frame built
+        # from Python records. Preserve the model's nullable integer dtype
+        # without coercing strings, booleans, or non-integral values.
+        taxa = [row["taxonomy_id"] for row in new]
+        if any(value is None for value in taxa) and all(
+            value is None or type(value) is int for value in taxa
+        ):
+            frame["taxonomy_id"] = pd.array(taxa, dtype="Int64")
     storage = _validate_storage_envelope(layer, previous, old)
     if storage:
+        _validate_storage_envelope(layer, current, new)
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)

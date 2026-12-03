@@ -36,12 +36,22 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_deployment_binding,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    _assert_restored_values,
     _classify_candidate_rows,
     _compare_single_row,
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     assert_candidate_cohort_closure as _assert_candidate_cohort_closure,
+)
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_candidate_hashes as _verify_candidate_hashes,
+)
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_source_classifications as _verify_source_classifications,
+)
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_v33_reference_projections as _verify_v33_reference_projections,
 )
 from bioetl.infrastructure.storage.target_migration_profile_validation import (
     _frozen_v31_hash_fields,
@@ -51,6 +61,9 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
+)
+from bioetl.infrastructure.storage.target_migration_v33_validation import (
+    _validate_v33_source_rows,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
     _load_candidate_profile,
@@ -257,6 +270,8 @@ def _write_layer(
     """Write additive classification fields while retaining the original Delta schema."""
     table = DeltaTable(str(original))
     old_schema = delta_schema_to_pyarrow(table.schema())
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    preserve_history = refresh_v31 or migrate_v33
     schema = _candidate_layer_schema(
         old_schema, destination, original, columns, refresh_v31, source_profile
     )
@@ -264,13 +279,14 @@ def _write_layer(
     write_deltalake(
         str(destination),
         output,
-        mode="overwrite" if refresh_v31 else "error",
+        mode="overwrite" if preserve_history else "error",
+        schema_mode="merge" if migrate_v33 else None,
         partition_by=table.metadata().partition_columns or None,
         post_commithook_properties=(
             PostCommitHookProperties(
                 create_checkpoint=False, cleanup_expired_logs=False
             )
-            if refresh_v31
+            if preserve_history
             else None
         ),
     )
@@ -303,9 +319,6 @@ def _candidate_layer_schema(
     elif refresh_v31:
         if not set(columns).issubset(names):
             raise ValueError("V31 refresh requires all existing classification columns")
-        if destination.exists() and any(destination.iterdir()):
-            raise ValueError("target refresh destination is not empty")
-        shutil.copytree(original, destination, dirs_exist_ok=True)
         schema = old_schema
     else:
         if names.intersection(columns):
@@ -313,6 +326,10 @@ def _candidate_layer_schema(
         schema = pa.schema(
             [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
         )
+    if migrate_v33 or refresh_v31:
+        if destination.exists() and any(destination.iterdir()):
+            raise ValueError("target refresh destination is not empty")
+        shutil.copytree(original, destination, dirs_exist_ok=True)
     return schema
 
 
@@ -350,9 +367,12 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         normalization = target_v32_normalization_profile()
     else:
         normalization = target_v31_normalization_profile()
-    old_silver, old_gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
+    source_silver, source_gold = (
+        _read_delta(checked["silver"]),
+        _read_delta(checked["gold"]),
+    )
     restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
-        request, frozen, old_silver, old_gold
+        request, frozen, source_silver, source_gold
     )
     request.output_dir.mkdir(parents=True, exist_ok=True)
     adapter = IupharTargetClassificationAdapter(profile, table_contract=contract)
@@ -379,6 +399,55 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         refresh_v31=refresh_v31 or migrate_v33,
     )
     _verified_inputs(request, checked)
+    # Arrow materializes newly introduced columns as null for closed history.
+    validation_gold = (
+        [{**dict.fromkeys(columns), **row} for row in new_gold]
+        if migrate_v33
+        else new_gold
+    )
+    for name, source, old, new in (
+        ("silver", source_silver, old_silver, new_silver),
+        ("gold", source_gold, old_gold, validation_gold),
+    ):
+        if migrate_v33:
+            _validate_v33_source_rows(
+                name, old, new, request.legacy_include_fields, request.source_profile
+            )
+        else:
+            restored = _by_id(old).keys() - _by_id(source).keys()
+            compare_target_rows(
+                source,
+                new,
+                request.legacy_include_fields,
+                allowed_additions=frozenset(restored),
+                refresh_v31=refresh_v31,
+            )
+            if restored:
+                old_by_id, new_by_id = _by_id(old), _by_id(new)
+                for key in restored:
+                    _assert_restored_values(
+                        str(key), old_by_id[key], new_by_id[key], contract=contract
+                    )
+    if contract == "3.3.0":
+        _verify_v33_reference_projections(
+            {"silver": new_silver, "gold": validation_gold},
+            profile,
+            preserve_closed_gold=refresh_v31 or migrate_v33,
+        )
+    _verify_source_classifications(
+        {"silver": new_silver, "gold": validation_gold},
+        profile,
+        contract,
+        preserve_closed_gold=refresh_v31 or migrate_v33,
+    )
+    for name, new in (("silver", new_silver), ("gold", validation_gold)):
+        current = (
+            [row for row in new if row.get("_is_current") is not False]
+            if migrate_v33 and name == "gold"
+            else new
+        )
+        _verify_candidate_hashes(current, fields, normalization)
+    _assert_candidate_cohort_closure(checked, validation_gold)
     _write_layer(
         checked["candidate_silver"],
         checked["silver"],

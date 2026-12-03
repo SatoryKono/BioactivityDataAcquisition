@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+import ctypes
+import errno
+import os
+import shutil
+import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from bioetl.infrastructure.control_plane.evidence_location_publish import (
     publish_bytes_if_absent,
@@ -116,31 +122,213 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
     temporary.replace(backup / _JOURNAL_JSON)
 
 
-def _preserve_displaced(live: Path, displaced: Path) -> None:
+def _rename_no_replace(source: Path, destination: Path) -> None:
+    """Publish a file or directory without replacing even an empty destination."""
+    if os.name == "nt":
+        source.rename(destination)
+        return
+    libc = ctypes.CDLL(None, use_errno=True)
+    rename = getattr(libc, "renameat2", None)
+    if rename is None:
+        raise OSError(errno.ENOTSUP, "atomic no-replace rename unavailable")
+    rename.argtypes = [
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_int,
+        ctypes.c_char_p,
+        ctypes.c_uint,
+    ]
+    rename.restype = ctypes.c_int
+    if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), str(destination))
+
+
+def _assert_no_replace(source: Path, destination: Path) -> None:
+    source_stat, destination_stat = source.stat(), destination.stat()
+    source_hashes, destination_hashes = _tree_hashes(source), _tree_hashes(destination)
+    try:
+        _rename_no_replace(source, destination)
+    except FileExistsError as exc:
+        try:
+            if (
+                os.path.samestat(source_stat, source.stat())
+                and os.path.samestat(destination_stat, destination.stat())
+                and _tree_hashes(source) == source_hashes
+                and _tree_hashes(destination) == destination_hashes
+            ):
+                return
+        except OSError:
+            pass
+        raise OSError(
+            errno.ENOTSUP, "atomic no-replace rename changed existing paths"
+        ) from exc
+    raise OSError(errno.ENOTSUP, "atomic no-replace rename did not protect destination")
+
+
+def _assert_rollback_renames_supported(paths: dict[str, Path]) -> None:
+    """Probe both rollback directions and no-overwrite semantics on each path."""
+    backup = paths["backup"]
+    for name in ("silver", "gold", "config"):
+        with (
+            tempfile.TemporaryDirectory(
+                prefix=".target-rollback-probe-", dir=paths[name].parent
+            ) as live_tmp,
+            tempfile.TemporaryDirectory(
+                prefix=".target-rollback-probe-", dir=backup
+            ) as backup_tmp,
+        ):
+            live_dir, backup_dir = Path(live_tmp), Path(backup_tmp)
+            source = live_dir / "source"
+            live_occupied = live_dir / "occupied"
+            backup_occupied = backup_dir / "occupied"
+            for path in (source, live_occupied, backup_occupied):
+                if name == "config":
+                    path.write_bytes(path.name.encode())
+                else:
+                    # An empty destination also detects a rename that would
+                    # replace a directory while ignoring no-replace semantics.
+                    path.mkdir()
+            if name != "config":
+                # Rollback moves nonempty Delta directories, not just empty ones.
+                (source / "content").write_bytes(b"rollback rename probe")
+            _assert_no_replace(source, backup_occupied)
+            moved = backup_dir / "moved"
+            _rename_no_replace(source, moved)
+            _assert_no_replace(moved, live_occupied)
+            _rename_no_replace(moved, live_dir / "returned")
+
+
+def _preserve_displaced(
+    live: Path, displaced: Path, name: str, hashes: dict[str, str]
+) -> None:
     if displaced.exists() or displaced.is_symlink():
         raise ValueError("rollback candidate preservation path already exists")
-    live.rename(displaced)
+    if not _matches_hashes(live, name, hashes):
+        raise ValueError("live rollback bytes changed or state is ambiguous")
+    try:
+        _rename_no_replace(live, displaced)
+    except FileExistsError as exc:
+        raise ValueError("rollback candidate preservation path already exists") from exc
+    if not _matches_hashes(displaced, name, hashes):
+        raise ValueError("preserved rollback candidate bytes changed")
+
+
+def _matches_hashes(path: Path, name: str, hashes: dict[str, str]) -> bool:
+    _check_path(path, path.parent)
+    correct_type = path.is_file() if name == "config" else path.is_dir()
+    return correct_type and _tree_hashes(path) == hashes
+
+
+def _restore_source(
+    paths: dict[str, Path], state: TargetMigrationJournal, name: str
+) -> Literal["live", "original", "copy"]:
+    """Identify a verified source without guessing at ambiguous recovery state."""
+    backup = paths["backup"]
+    live = paths[name]
+    original = backup / ("original-" + name)
+    displaced = backup / ("failed-" + name)
+    original_present = original.exists() or original.is_symlink()
+    live_present = live.exists() or live.is_symlink()
+    displaced_present = displaced.exists() or displaced.is_symlink()
+    original_hashes = state["original_hashes"][name]
+    candidate_hashes = state["candidate_hashes"][name]
+
+    if original_present and not _matches_hashes(original, name, original_hashes):
+        raise ValueError("original rollback bytes changed")
+    if name in state.get("restored", []):
+        if original_present or not _matches_hashes(live, name, original_hashes):
+            raise ValueError("restored rollback bytes changed or state is ambiguous")
+        source: Literal["live", "original", "copy"] = "live"
+    elif not original_present and _matches_hashes(live, name, original_hashes):
+        # The move may have been journaled before it happened, or the original
+        # may have reached the live path before the restoration journal save.
+        source = "live"
+    else:
+        if live_present:
+            if displaced_present:
+                raise ValueError("rollback candidate preservation path already exists")
+            if not _matches_hashes(live, name, candidate_hashes):
+                raise ValueError("live rollback bytes changed or state is ambiguous")
+        source = "original" if original_present else "copy"
+
+    if displaced_present and not _matches_hashes(displaced, name, candidate_hashes):
+        raise ValueError("preserved rollback candidate bytes changed")
+    if source == "copy" and not _matches_hashes(
+        backup / ("copy-" + name), name, original_hashes
+    ):
+        raise ValueError("physical rollback backup bytes changed")
+    return source
+
+
+def _verify_restore_pairs(
+    paths: dict[str, Path], state: TargetMigrationJournal
+) -> None:
+    moved = state["moved"]
+    activated = state["activated"]
+    restored = state.get("restored", [])
+    order = ["silver", "gold", "config"]
+    if (
+        moved != order[: len(moved)]
+        or activated != moved[: len(activated)]
+        or len(activated) < len(moved) - 1
+        or restored != list(reversed(moved))[: len(restored)]
+        or (state["phase"] == "promoted" and activated != order)
+    ):
+        raise ValueError("ambiguous target migration recovery journal")
+    for name in moved:
+        _restore_source(paths, state, name)
 
 
 def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
-    """Move original directories back; preserve every displaced candidate."""
+    """Restore verified originals; preserve candidates and prepared copies."""
     backup = paths["backup"]
+    _verify_restore_pairs(paths, state)
     restored = state.setdefault("restored", [])
     for name in reversed(state["moved"]):
         if name in restored:
             continue
         live = paths[name]
-        original = backup / ("original-" + name)
-        if not original.exists():
-            if (
-                not live.exists()
-                or _tree_hashes(live) != state["original_hashes"][name]
-            ):
-                raise ValueError("cannot identify original tables during recovery")
-        else:
-            if live.exists():
-                _preserve_displaced(live, backup / ("failed-" + name))
-            original.rename(live)
+        source = _restore_source(paths, state, name)
+        if source == "original":
+            original = backup / ("original-" + name)
+            if live.exists() or live.is_symlink():
+                _preserve_displaced(
+                    live,
+                    backup / ("failed-" + name),
+                    name,
+                    state["candidate_hashes"][name],
+                )
+            if not _matches_hashes(original, name, state["original_hashes"][name]):
+                raise ValueError("original rollback bytes changed")
+            _rename_no_replace(original, live)
+        elif source == "copy":
+            # A private staging copy leaves the prepared backup intact. A crash
+            # during staging leaves only an ignored temporary directory; retry
+            # never trusts or removes an unknown previous staging directory.
+            with tempfile.TemporaryDirectory(
+                prefix=f".restore-{name}-", dir=backup
+            ) as tmp:
+                staged = Path(tmp) / "payload"
+                physical_copy = backup / ("copy-" + name)
+                if name == "config":
+                    shutil.copyfile(physical_copy, staged)
+                else:
+                    shutil.copytree(physical_copy, staged)
+                if not _matches_hashes(staged, name, state["original_hashes"][name]):
+                    raise ValueError("staged rollback backup bytes changed")
+                if _restore_source(paths, state, name) != "copy":
+                    raise ValueError("rollback state changed during backup staging")
+                if live.exists() or live.is_symlink():
+                    _preserve_displaced(
+                        live,
+                        backup / ("failed-" + name),
+                        name,
+                        state["candidate_hashes"][name],
+                    )
+                if not _matches_hashes(staged, name, state["original_hashes"][name]):
+                    raise ValueError("staged rollback backup bytes changed")
+                _rename_no_replace(staged, live)
         restored.append(name)
         _save(backup, state)
     state["phase"] = "rolled_back"
