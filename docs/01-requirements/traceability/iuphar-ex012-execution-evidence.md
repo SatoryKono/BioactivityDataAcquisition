@@ -665,9 +665,10 @@ empty oracle; it does not turn a candidate mapping into an original oracle.
 The T58 candidate combines configuration defaults and waiver metadata with a
 real Composite Gold 1.2 writer control: each of the four half-pair inputs is
 rejected before a Delta commit, and the complete source-backed projection is
-written afterward. The classifier is disabled, so this is not an end-to-end
-production run or an admission receipt. Bypassing the Gold writer's record
-validator caused this control to fail.
+written afterward. The classifier kernel is exercised separately from the
+bypassed Composite stage, so this is not an end-to-end production run or an
+admission receipt. Bypassing the Gold writer's record validator caused this
+control to fail.
 
 Further controls exercise a wrong-namespace token in the actual T11 query,
 reversed evidence and catalog order for T28, distinct family/type agreement
@@ -713,17 +714,29 @@ adjudicates the ledger, nor establishes production admission.
 
 `test_target_v120_persists_source_backed_projection` verifies the two source
 file digests and individual record digests of the bounded target 1 / family
-0001 fixture, resolves its reviewed family and type through the semantic
-validator, and checks that a substituted family ID is rejected. It writes the
-accepted projection through the configured Composite Gold 1.2 writer and
-reads the real Delta table back, including the string codes `0001` and `1-01`.
-The classifier stage is intentionally bypassed: this test does not execute a
-production classification run or create an admission receipt.
+0001 fixture. A one-entry test catalog feeds its source accession to the
+classifier kernel, which resolves the reviewed family and type through the
+semantic validator; a different accession remains unmatched and an invented
+family ID is rejected. The resulting projection is passed to the configured
+Composite Gold 1.2 writer and read back from the real Delta table, including
+the string codes `0001` and `1-01`. The catalog is a bounded fixture, and the
+Composite classifier stage is intentionally bypassed: this test is not a
+production classification run or an admission receipt.
 
-The following local selection completed with **204 passed**, including three
-existing Delta pyarrow deprecation warnings. The test count is not a count of
-resolved ledger observations, and no CI result is claimed for this new test
-until a run on its eventual head has completed.
+After adding the kernel control, the focused contract, reporter, architecture
+and versioned Gold selection completed **153 passed** with three existing
+Delta pyarrow deprecation warnings. The bounded reporter selection completed
+**224 passed** with eight warnings; its 85 bounded/additional rows were PASS.
+Its head, checkout and run identity were simulated on a modified working tree,
+so this is not an exact-head CI receipt. `full_ex012_qualification` remained
+`NOT_ESTABLISHED`. As a negative control, replacing the fixture catalog's
+source accession caused this test to fail at the expected matched-target
+assertion; the unmodified test passed.
+
+Before adding the classifier-kernel control, the following local selection
+completed with **204 passed**, including three existing Delta pyarrow
+deprecation warnings. The test count is not a count of resolved ledger
+observations or a CI receipt for the later version of the test.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/contract/test_iuphar_extended_contracts.py tests/contract/test_gold_schema_snapshot_registry.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py

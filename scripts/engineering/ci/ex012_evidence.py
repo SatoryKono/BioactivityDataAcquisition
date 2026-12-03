@@ -852,7 +852,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "source-backed-gold-write": (
-        "A bounded self-reviewed membership projection survives a Gold 1.2 Delta write with the classifier disabled; this is not production admission.",
+        "The classifier kernel resolves a bounded self-reviewed membership before a Gold 1.2 Delta write; the Composite classifier stage is bypassed and this is not production admission.",
         (_node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),),
     ),
 }

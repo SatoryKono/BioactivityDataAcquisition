@@ -32,10 +32,12 @@ from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
+from iuphar_target_class.matching import CatalogTarget
+from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
-    resolve_reference_annotations,
     validate_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
@@ -214,9 +216,57 @@ async def test_target_v120_persists_source_backed_projection(
             ),
         ),
     )
-    projection = resolve_reference_annotations(
-        (fixture["target_id"],), reference, taxon=None, entity="target"
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="self-reviewed-fixture",
+        mapping_version="self-reviewed-fixture",
+        complete=True,
+        catalog=(
+            CatalogTarget(
+                fixture["target_id"],
+                (target.fields["swissprot"],),
+                None,
+                None,
+                None,
+                (),
+                (),
+            ),
+        ),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
     )
+    snapshot = replace(snapshot, accepted_reference=reference)
+    batch = classify_batch(
+        (
+            RawTargetRow("source", {"uniprot": target.fields["swissprot"]}, "protein"),
+            RawTargetRow("control", {"uniprot": "Q99999"}, "protein"),
+        ),
+        snapshot=snapshot,
+        provenance=RunProvenance(
+            snapshot.snapshot_id,
+            "fixture-input",
+            "fixture-rules",
+            "fixture-schema",
+            "t",
+            "t",
+        ),
+        run_id="self-reviewed-fixture",
+    )
+    by_id = {result.result.input_row_id: result for result in batch.rows}
+    assert set(by_id) == {"source", "control"}
+    classified, unknown = by_id["source"], by_id["control"]
+    assert (classified.result.match_status, classified.result.matched_target_id) == (
+        "matched",
+        fixture["target_id"],
+    )
+    assert unknown.result.match_status == "not_found"
+    assert unknown.result.matched_target_id is None
+    assert unknown.reference_projection is not None
+    assert unknown.reference_projection.iuphar_family_id is None
+    assert unknown.reference_projection.iuphar_type_name is None
+    projection = classified.reference_projection
+    assert projection is not None
     assert (
         projection.iuphar_family_id,
         projection.iuphar_family_name,
@@ -257,8 +307,8 @@ async def test_target_v120_persists_source_backed_projection(
         "_source_providers": '["chembl"]',
         "_enrichment_status": "complete",
         **dict.fromkeys(COMPOSITE_CLASSIFICATION_V12_FIELDS),
-        "iuphar_match_status": "matched",
-        "iuphar_target_id": fixture["target_id"],
+        "iuphar_match_status": classified.result.match_status,
+        "iuphar_target_id": classified.result.matched_target_id,
         "iuphar_family_name": projection.iuphar_family_name,
         "iuphar_family_id": projection.iuphar_family_id,
         "iuphar_type_name": projection.iuphar_type_name,
