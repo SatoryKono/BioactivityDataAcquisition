@@ -133,7 +133,12 @@ def test_versioned_gold_schema_matches_published_contract(
 
 @pytest.mark.parametrize(
     "entity,version",
-    [("unknown_entity", "3.1.0"), ("chembl_target", "0.0.0")],
+    [
+        ("unknown_entity", "3.1.0"),
+        ("chembl_target", "0.0.0"),
+        ("chembl_target", "1.2.0"),
+        ("composite_target", "3.3.0"),
+    ],
 )
 def test_versioned_gold_schema_rejects_unregistered_pair(
     entity: str, version: str
