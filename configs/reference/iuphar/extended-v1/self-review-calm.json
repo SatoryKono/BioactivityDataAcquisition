@@ -1,0 +1,66 @@
+{
+  "artifact": "self_review_calm_2351",
+  "status": "self-review; not snapshot admission or acceptance of the full ledger",
+  "scope": "18 distinct source records selected by target_id 2351 and HGNC_NAME CALM1, CALM2 or CALM3; record numbers are one-based data records, including blank records",
+  "source": "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+  "source_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "record_hash_method": "SHA-256 of original CSV record bytes including line ending",
+  "uniprot_evidence": {
+    "path": "self-review-evidence/uniprot-hmgcr-calm.tsv",
+    "sha256": "f7cd59d046e284692058928f3907f1feb56d6801118060ac4d7fc17a82dede35",
+    "release": "2026_04",
+    "release_date": "2026-11-04",
+    "response_date": "2026-12-03T13:57:19Z",
+    "query": "accession:P04035 OR accession:P51639 OR accession:Q01237 OR accession:P01042 OR accession:P07711 OR accession:P06797",
+    "fields": "accession,gene_primary,protein_name,organism_name"
+  },
+  "hgnc_evidence": {
+    "observed_date": "2026-12-03",
+    "entries": [
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1442", "symbol": "CALM1", "uniprot": "P0DP23"},
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1445", "symbol": "CALM2", "uniprot": "P0DP24"},
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:1449", "symbol": "CALM3", "uniprot": "P0DP25"}
+    ]
+  },
+  "provenance": {
+    "target": "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=2351",
+    "target_observation": "GtoPdb target 2351 is cathepsin L, family C1: Papain, with human CTSL and mouse Ctsl; its UniProt links are P07711 (human) and P06797 (mouse). CALM1, CALM2 and CALM3 are not listed as target genes.",
+    "target_page_last_modified": "2025-05-27",
+    "ligand_guide": "https://bpspubs.onlinelibrary.wiley.com/doi/10.1111/bph.70234",
+    "namespace_observation": "The Concise Guide 2025/26 links calmodulin and CALM1, CALM2 and CALM3 to ligand ID 2351. That ligand namespace is distinct from target ID 2351 in the pinned GtoPdb target export; the cause of the source rows' mismatch is not established.",
+    "qualification_basis": "The independently inspected GtoPdb target page is a current source, not a version-pinned 2026.3.1 release; the pinned CSV is acquisition data and the ledger preserves its observations."
+  },
+  "decision_key": {
+    "reject_identity": "Do not accept the CALM gene or calmodulin as the identity of target 2351 or the listed cathepsin L accession. This is not a finding that any biological interaction, expression, or component is absent.",
+    "mouse": "P06797 is mouse cathepsin L; the CALM HGNC symbol and identifier are human. The cross-species gene-accession identity cannot be accepted.",
+    "human": "P07711 is human cathepsin L (CTSL), not the named CALM gene. Shared species does not establish identity.",
+    "target_accession": "The target-to-accession relation is supported for the accession's indicated species by GtoPdb, separately from the rejected CALM identity. This does not validate the full source row or admit it to a snapshot."
+  },
+  "limitations": [
+    "The source has no species column; species here is attributed to the independently identified accession, not inferred for the whole row.",
+    "Empty subunit_id does not establish absence of components. No protein interaction, physical association, expression, or biological absence is adjudicated.",
+    "Family and type assertions and other fields are not independently qualified here. These decisions do not authorize enrichment or amend the unresolved 158-entry ledger.",
+    "Repeated rows remain distinct source records, not independent biological corroboration."
+  ],
+  "entries": [
+    {"source_row": 18, "record_sha256": "877924c2342a931848d5e399c9818a77562a1ec6197d36c6b11d11fa6a112662", "swissprot": "P06797", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 19, "record_sha256": "b7b13165a2cb323fd2b5dc005c86802cfc8619402b367e06481e846b4272027b", "swissprot": "P06797", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 20, "record_sha256": "d87a88b33b12fcb4c956368ad9421c0b5d7b0caf18300a52f68d591cc6c2240a", "swissprot": "P06797", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 22, "record_sha256": "586963b4602399036f13bf9c7cee5a9142fc63f53d0296a85355119670ba3832", "swissprot": "P07711", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 23, "record_sha256": "e9c986ebe9be77564ac35709723c1fe948388fabfa1343f221cc252f2fa2305c", "swissprot": "P07711", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 24, "record_sha256": "2136ce9bd13a843354e81a24391cc2acf598794f952eec55c144a34b5b162f2d", "swissprot": "P07711", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 3783, "record_sha256": "9936adb8e427d6e991a0fa192cab80d16d4beeb1f7eef209e47d147b5d9e78b6", "swissprot": "P06797", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 3784, "record_sha256": "05cb197a11ecb4eb5172c29c42d1c9a975e628fbb746bc52f3613d5c36f340e3", "swissprot": "P06797", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 3785, "record_sha256": "7e3c926e9da89f16f3bd358c42420fa498adeb01a783cf2ad3b7dc3b099f84cd", "swissprot": "P06797", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 3787, "record_sha256": "3bfba1374f37f41233dd944cadf99ae23f265b7c4e7120e31a6a016544ec7f70", "swissprot": "P07711", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 3788, "record_sha256": "b7cb575e293b4602e0e4a3e4e8426f12268ca098d01b2c3d5fe2be2df10ce152", "swissprot": "P07711", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 3789, "record_sha256": "24dfd62fbf814e0fb7e38f42fea81455554f1452d3718137144c9102452f8e2e", "swissprot": "P07711", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 10093, "record_sha256": "8a21a6fb22729cffac1aadf982d47477fc21b4d7d1b47d9417d1536a272e8d36", "swissprot": "P06797", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 10094, "record_sha256": "d9631c509fd5b9e996335067850691afdb7ac406bd16cf37159efe855b90da25", "swissprot": "P06797", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 10095, "record_sha256": "f870b534f06c17905d704c7d90508707259222eeb7fbb713f251afdade93d072", "swissprot": "P06797", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "mouse", "target_accession": "target_accession"},
+    {"source_row": 10097, "record_sha256": "e5c02bc99fd79fc8505d5e5152521ac2b7722e92e7d7af4d4c6ab9545a94a310", "swissprot": "P07711", "hgnc_name": "CALM1", "hgnc_id": "1442", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 10098, "record_sha256": "5c3152f56b265abb0ef72657487709f00c07c984092a33f2a4c16c93256889b9", "swissprot": "P07711", "hgnc_name": "CALM2", "hgnc_id": "1445", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"},
+    {"source_row": 10099, "record_sha256": "cede67351f986989fd7156231775a606f52e36a7e55f7dac4c9f52b1b77ed166", "swissprot": "P07711", "hgnc_name": "CALM3", "hgnc_id": "1449", "identity": "reject_identity", "reason": "human", "target_accession": "target_accession"}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "artifact": "self_review_misc_13",
+  "status": "self-review only; no snapshot admission or blanket ledger approval",
+  "scope": "13 distinct records selected by the four requested rules; record 1 matches two rules and is counted once",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "source_sha256": {
+    "_IUPHAR_target.csv": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+    "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "GtoPdb_2026.3.1_targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+  },
+  "source_references": {
+    "reviewed": "configs/reference/iuphar/2026.3.1/sources/reviewed/",
+    "pinned_gtopdb": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+    "acquisition_manifest": "configs/reference/iuphar/2026.3.1/sources/acquisition/acquisition.json",
+    "family_139": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=139",
+    "family_139_cite_2025_3": "https://journals.ed.ac.uk/gtopdb-cite/article/download/11759/14893/41559?inline=1",
+    "concise_guide_2025_26": "https://bpspubs.onlinelibrary.wiley.com/doi/10.1111/bph.70234",
+    "family_241": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=241",
+    "family_698": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=698",
+    "family_1054": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1054",
+    "target_1238": "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=1238",
+    "target_3128": "https://www.guidetopharmacology.org/GRAC/ObjectDisplayForward?objectId=3128",
+    "uniprot_nt5c": "https://rest.uniprot.org/uniprotkb/Q8TCD5.txt",
+    "uniprot_acss2": "https://rest.uniprot.org/uniprotkb/Q9NR19.txt"
+  },
+  "hash_method": "SHA-256 exact source record bytes including line ending; one-based data record number, blank records included",
+  "limitations": [
+    "Assertions are individually scoped; unrelated fields, parent edges, coverage and all other records are not adjudicated.",
+    "GtoPdb raw is the pinned 2026.3.1 acquisition; website and UniProt pages are independently inspected current sources, not proven release-pinned.",
+    "A missing subunit or identifier is not evidence of biological absence. Original GtoPdb has species-specific fields; the reviewed CSV has no species field.",
+    "Hyphenated identifiers are preserved as literal local identifiers; the original targets export alone does not establish them as native GtoPdb family identifiers or establish the stated parent edges.",
+    "These are examples, not exhaustive classifications or approval to enrich production data."
+  ],
+  "entries": [
+    {"source":"_IUPHAR_target.csv","source_row":1,"record_sha256":"6727d0d868c603da182d1d90b67dc4af9b9e42cbd35e4c66119b7123803403dc","subject":"target 1238 NT5C","assertions":[{"decision":"support","claim":"Target 1238 is NT5C and human UniProt Q8TCD5; it is a hydrolase.","evidence":"pinned_gtopdb data record 1121 identifies NT5C and Q8TCD5; uniprot_nt5c lists EC 3.1.3.-."},{"decision":"reject","claim":"Empty reviewed subunit_id means no species or components exist.","evidence":"pinned_gtopdb record 1121 explicitly has mouse Q9JM14 and human Q8TCD5; a blank subunit field does not describe biological absence."},{"decision":"reject","claim":"type_index 3-02 uniquely means hydrolase in these source rows","evidence":"target record 85 and family 128 carry the same index with Transferase. The underlying mapping contract remains unestablished."}]},
+    {"source":"_IUPHAR_target.csv","source_row":85,"record_sha256":"8f70475d2baea6732bdd8f70d315ffc5162d1e20d9bc96e75d5d0f853a4cbf99","subject":"target 3128 ACSS2","assertions":[{"decision":"support","claim":"Target 3128 is human ACSS2, UniProt Q9NR19.","evidence":"pinned_gtopdb data record 1105; target_3128 and uniprot_acss2."},{"decision":"reject","claim":"ACSS2 enzyme class is transferase.","evidence":"uniprot_acss2 lists acetate-CoA ligase EC 6.2.1.1 with experimental references PMID 10843999 and 28003429; pinned GtoPdb says enzyme without subclass. This is an EC classification, not a claim about other activities."}]},
+    {"source":"_IUPHAR_family.csv","source_row":128,"record_sha256":"8e98324d51e31e9d1386bc1fdeec036ea6815d5f782f504987b232f498733178","subject":"family 0139 SLC1","assertions":[{"decision":"support","claim":"Family 139 is SLC1 amino acid transporters and includes subfamilies 163 and 164.","evidence":"family_139_cite_2025_3 identifies sodium-dependent transporters and links both subfamilies; it is not a pinned 2026.3.1 hierarchy."},{"decision":"reject","claim":"Family 139 is Enzyme.Transferase.","evidence":"family_139_cite_2025_3 classifies it under Transporters, not an enzyme family."}]},
+    {"source":"_IUPHAR_family.csv","source_row":229,"record_sha256":"8674bb5b95dba2fba8cc78c3a0ffe3d6f58092dd09b5cde25cf1c6ab14a6df43","subject":"family 0241 cyclic nucleotide turnover/signalling","assertions":[{"decision":"support","claim":"Family 241 includes subfamilies 257, 1049, 259 and 260.","evidence":"concise_guide_2025_26 lists the four groups under cyclic nucleotide turnover/signalling; it is not a pinned 2026.3.1 hierarchy."},{"decision":"reject","claim":"Every member of family 241 is a hydrolase.","evidence":"concise_guide_2025_26 includes adenylyl cyclases (EC 4.6.1.1) and phosphodiesterases (EC 3.1.4.17); a family-wide hydrolase inference is overbroad."},{"decision":"unresolved","claim":"The local parent edge 0241 to 0690-4 is an authoritative GtoPdb edge.","evidence":"The cited guide does not establish the synthetic-looking local identifier or that edge."}]},
+    {"source":"_IUPHAR_family.csv","source_row":518,"record_sha256":"95b71ae9f287d82b61de16574c62561d2d6613751bf8d2bbcfb5b5a6bdd61c34","subject":"0690-1 Enzyme.Oxidoreductase","assertions":[{"decision":"unresolved","claim":"0690-1 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is a target export, not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":519,"record_sha256":"bcc526c978498bc1bb8368a3568cd320e03b755558ab829b2d9354a1385f008b","subject":"0690-2 Enzyme.Transferase","assertions":[{"decision":"unresolved","claim":"0690-2 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":520,"record_sha256":"948a89b76f43e90acc0046762e020e2678fc7a1d498025ff5294979033fc95ca","subject":"0690-3 Enzyme.Multifunctional","assertions":[{"decision":"unresolved","claim":"0690-3 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":521,"record_sha256":"e0e0fe277bb1d355d03c3d479e37e224ebb5cea411e908b3c269209c27c53824","subject":"0690-4 Enzyme.Hydrolase","assertions":[{"decision":"unresolved","claim":"0690-4 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":522,"record_sha256":"7792145cd0812b3410c748b498e85b2ed954835e8deb53077d19ce454b0e4ce5","subject":"0690-5 Enzyme.Isomerase","assertions":[{"decision":"unresolved","claim":"0690-5 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":523,"record_sha256":"88a3a332f05895cb22070b0262ae02d571683fac02eedf3ab5900c35ef2852af","subject":"0690-6 Enzyme.Lyase","assertions":[{"decision":"unresolved","claim":"0690-6 is a native GtoPdb family and child of 0690.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":529,"record_sha256":"2554b474e17cce1ed8b47b67dd8f12b8ee43af1fb41e1cc6ed252871a8d5330c","subject":"family 0698 Kinases","assertions":[{"decision":"support","claim":"Family 698 is the kinase family, distinct from family 1054 despite the shortened shared name.","evidence":"concise_guide_2025_26 identifies family 698 as Kinases (EC 2.7.x.x); pinned_gtopdb records 3231-3234 identify family 1054 as Plasmodium kinases."},{"decision":"unresolved","claim":"Parent 0690-2 is a native GtoPdb family edge.","evidence":"The cited guide does not establish the local hyphenated parent."}]},
+    {"source":"_IUPHAR_family.csv","source_row":645,"record_sha256":"313654eb8470d06f790c172decf8af2d28f2a7b1ba315362ec8ff6cf3dec1cb1","subject":"0864-1 Other Protein Target","assertions":[{"decision":"unresolved","claim":"0864-1 is a native GtoPdb family and child of 0864.","evidence":"reviewed record supplies the literal only; pinned_gtopdb is not a family hierarchy authority."}]},
+    {"source":"_IUPHAR_family.csv","source_row":806,"record_sha256":"b4057f07508c5dcd4da3c6f8c4338da127be13c316934fd7ca868d07636e2dee","subject":"family 1054 Kinases","assertions":[{"decision":"support","claim":"Family 1054 is Plasmodium kinases and contains targets 3105, 3013, 3073 and 2972; it is distinct from family 698.","evidence":"pinned_gtopdb data records 3231-3234 and concise_guide_2025_26, which identifies family 698 separately."},{"decision":"reject","claim":"Family 1054 is an Ion Channel.Voltage-gated ion channel family.","evidence":"pinned_gtopdb records 3231-3234 identify these as Plasmodium kinases and label all four other_protein. This source category does not deny kinase activity."}]}
+  ]
+}

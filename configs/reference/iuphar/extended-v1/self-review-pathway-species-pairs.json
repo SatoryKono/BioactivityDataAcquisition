@@ -1,0 +1,32 @@
+{
+  "artifact": "self_review_pathway_species_pairs",
+  "status": "bounded self-review; not snapshot admission or method qualification",
+  "scope": "The Ensembl gene, Entrez gene and SwissProt fields in 108 family-0104 target CSV records for 12 target IDs. The HMGCR records are assessed separately in self-review-hmgcr.json.",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "raw_gtopdb_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "source": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+  "method": "For each identified target ID, compare each nonempty Ensembl/Entrez pair and SwissProt value to the Human, Mouse and Rat columns on its pinned GtoPdb family-104 target record. Each value matches exactly one species in that record. Classify whether the gene pair and protein belong to the same source species; source record numbers are one-based CSV data records.",
+  "decision_key": {
+    "same_species_rows": "The gene pair and SwissProt accession are consistent with the same species-specific fields in the pinned GtoPdb record. This is not approval of the entire row.",
+    "cross_species_rows": "The gene pair and SwissProt accession occur under different species in the pinned GtoPdb record; reject treating them as a single species-specific identity. This is not a claim against orthology or interaction."
+  },
+  "entries": [
+    {"target_id":"638","same_species_rows":[2445,16318,20543],"cross_species_rows":[2444,2446,16316,16317,20544,20545]},
+    {"target_id":"640","same_species_rows":[2299,14459,23369],"cross_species_rows":[2298,2300,14457,14458,23370,23371]},
+    {"target_id":"641","same_species_rows":[5666,11851,21685],"cross_species_rows":[5667,5668,11849,11850,21684,21686]},
+    {"target_id":"642","same_species_rows":[6150,9037,19691],"cross_species_rows":[6151,6152,9035,9036,19690,19692]},
+    {"target_id":"643","same_species_rows":[5110,10049,20621],"cross_species_rows":[5111,5112,10047,10048,20620,20622]},
+    {"target_id":"644","same_species_rows":[5520,15687,23121],"cross_species_rows":[5519,5521,15685,15686,23122,23123]},
+    {"target_id":"645","same_species_rows":[1225,10039,21883],"cross_species_rows":[1226,1227,10038,10040,21881,21882]},
+    {"target_id":"2432","same_species_rows":[3706,11823,21257],"cross_species_rows":[3705,3707,11821,11822,21258,21259]},
+    {"target_id":"2433","same_species_rows":[1896,10341,18733],"cross_species_rows":[1894,1895,10342,10343,18732,18734]},
+    {"target_id":"2434","same_species_rows":[5479,13286,23649],"cross_species_rows":[5480,5481,13284,13285,23648,23650]},
+    {"target_id":"2435","same_species_rows":[1121,13017,18290],"cross_species_rows":[1120,1122,13015,13016,18291,18292]},
+    {"target_id":"2436","same_species_rows":[2932,10628,21278],"cross_species_rows":[2930,2931,10627,10629,21279,21280]}
+  ],
+  "limitations": [
+    "This compares the selected reviewed CSV fields with their pinned acquisition source. Source consistency alone does not independently establish biological correctness or method error rates.",
+    "The HGNC fields are human-specific; a same-species rodent gene/protein pair does not make the human HGNC field a rodent identifier. Other row fields, component binding, family type and coverage are not accepted here.",
+    "Repeated source rows are not independent qualification observations. No live enrichment or receipt is authorized."
+  ]
+}
