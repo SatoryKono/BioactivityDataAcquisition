@@ -470,10 +470,10 @@ def test_ex013_passport_does_not_claim_biological_pass_receipt() -> None:
     blob = " ".join(evidence for _cid, _disp, evidence in FULL_MATRIX_PASSPORT)
     assert "biological PASS" not in blob
     assert "acceptance receipt" not in blob.lower()
-    import tests.unit.iuphar_target_class.test_ex013_qualification_passport as module
-
-    assert "biological PASS" in (module.__doc__ or "")
-    assert "not" in (module.__doc__ or "").lower()
+    # Read this module's docstring in-process; do not self-import (SCC ratchet).
+    doc = __doc__ or ""
+    assert "biological PASS" in doc
+    assert "not" in doc.lower()
 
 
 def test_ex013_remainder_gap_bindings_are_importable() -> None:
