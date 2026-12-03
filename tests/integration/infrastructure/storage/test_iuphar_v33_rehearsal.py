@@ -495,6 +495,12 @@ def test_four_tables_promote_and_restore_exact_bytes(
     document = json.loads(receipt.read_bytes())
     assert document["source_profile"] == source_profile
     assert document["qualification"] == "synthetic_not_admitted"
+    sealed = document["sealed_profile"]
+    assert sealed["profile_sha256"] == binding.sealed_profile_sha256
+    assert sealed["acceptance_sha256"] == binding.sealed_acceptance_sha256
+    assert sealed["biological_accuracy_accepted"] is False
+    assert sealed["live_admitted"] is False
+    assert sealed["scope_id"] == binding.sealed_scope_id
     assert set(document["table_versions"]) == set(names) - {"config"}
     assert receipt_main(["verify", *common]) == 0
     with pytest.raises(ValueError, match="already exists"):

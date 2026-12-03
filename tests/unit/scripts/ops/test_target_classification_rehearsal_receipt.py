@@ -1,0 +1,85 @@
+"""Path confinement for the synthetic V33 rehearsal receipt CLI."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts.ops import target_classification_rehearsal_receipt as receipt
+from tests.helpers.ex013_seal import ex013_seal_binding_fields
+
+pytestmark = pytest.mark.unit
+
+
+def _spec(tmp_path: Path, *, escape: str | None = None) -> Path:
+    root = tmp_path / "reports/local/occurrence"
+    root.mkdir(parents=True)
+    paths = {
+        "workspace": str(tmp_path),
+        "silver": str(root / "silver"),
+        "gold": str(root / "gold"),
+        "assay": str(root / "assay"),
+        "config": str(root / "configs/entities/chembl/target.yaml"),
+        "candidate_silver": str(root / "candidate-silver"),
+        "candidate_gold": str(root / "candidate-gold"),
+        "candidate_config": str(root / "candidate-config.yaml"),
+        "backup": str(root / "backup"),
+    }
+    if escape is not None:
+        paths["silver"] = escape
+    document = {
+        "paths": paths,
+        "deployment": {
+            "config_path": paths["config"],
+            "original_config_sha256": "a" * 64,
+            "deployment_config_sha256": "b" * 64,
+            "silver_path": paths["silver"],
+            "gold_path": paths["gold"],
+            "profile_sha256": "c" * 64,
+            "settings_sha256": "d" * 64,
+            "role": "rehearsal",
+            "qualification": "synthetic",
+            "rehearsal_root": str(root),
+            "approved_workspace": str(tmp_path),
+            **ex013_seal_binding_fields(),
+        },
+    }
+    spec = root / "receipt-spec.json"
+    spec.write_text(json.dumps(document), encoding="utf-8")
+    return spec
+
+
+def test_load_spec_rejects_relative_spec(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="explicit absolute path"):
+        receipt._load_spec(Path("relative-spec.json"))
+
+
+def test_main_rejects_relative_spec_before_load(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="explicit absolute path"):
+        receipt.main(
+            [
+                "write",
+                "--spec",
+                "relative-spec.json",
+                "--receipt",
+                str(tmp_path / "receipt.json"),
+            ]
+        )
+
+
+def test_load_spec_rejects_parent_traversal(tmp_path: Path) -> None:
+    escape = str(tmp_path / "reports/local/occurrence/../escaped-silver")
+    spec = _spec(tmp_path, escape=escape)
+    with pytest.raises(ValueError, match="explicit absolute path"):
+        receipt._load_spec(spec)
+
+
+def test_load_spec_rejects_path_outside_workspace(tmp_path: Path) -> None:
+    outside = tmp_path.parent / "outside-silver"
+    spec = _spec(tmp_path, escape=str(outside))
+    with pytest.raises(ValueError, match="escapes the approved workspace"):
+        receipt._load_spec(spec)

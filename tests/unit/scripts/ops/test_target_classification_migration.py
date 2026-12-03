@@ -11,6 +11,7 @@ import pytest
 from bioetl.composition.bootstrap.cli import metrics as protection
 from bioetl.infrastructure.config.settings_api import Settings
 from scripts.ops import target_classification_migration as cli
+from tests.helpers.ex013_seal import ex013_seal_binding_fields
 
 pytestmark = pytest.mark.unit
 
@@ -188,6 +189,7 @@ def synthetic_plan(tmp_path, monkeypatch):
             "qualification": "synthetic",
             "rehearsal_root": str(root),
             "approved_workspace": str(tmp_path),
+            **ex013_seal_binding_fields(),
         },
         "rehearsal_evidence": {
             "input_manifest": str(root / "input.json"),
@@ -440,8 +442,12 @@ def test_synthetic_fails_closed_without_recovery_resolver(
     if action == "rollback":
         del document["rehearsal_evidence"]
     _write_plan(plan, document)
-    monkeypatch.delattr(
-        cli.target_synthetic_rehearsal_binding, "bind_target_synthetic_v33_recovery"
+    # metrics re-exports recovery via __getattr__; clear the local attribute so
+    # getattr(..., None) observes a missing recovery-aware binder.
+    monkeypatch.setattr(
+        cli.target_synthetic_rehearsal_binding,
+        "bind_target_synthetic_v33_recovery",
+        None,
     )
     monkeypatch.setattr(
         cli,

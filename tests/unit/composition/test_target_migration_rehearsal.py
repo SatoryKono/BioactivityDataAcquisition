@@ -48,6 +48,7 @@ from tests.unit.infrastructure.storage.test_target_migration_dependencies import
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
 )
+from tests.helpers.ex013_seal import plant_ex013_seal
 
 pytestmark = pytest.mark.unit
 
@@ -79,6 +80,7 @@ def rehearsal(tmp_path, monkeypatch):
         active,
         ignore=ignore_unused_configs,
     )
+    plant_ex013_seal(workspace)
     # This occurrence starts with a historical V30 config and physical V30 tables.
     active_target = active / "entities/chembl/target.yaml"
     document = yaml.safe_load(active_target.read_bytes())
@@ -1044,6 +1046,9 @@ def test_synthetic_v33_binding_is_confined_and_not_runtime_admission(rehearsal):
     assert binding.role == "rehearsal"
     assert binding.qualification == "synthetic"
     assert binding.profile_sha256 == digest
+    assert binding.sealed_profile_sha256
+    assert binding.sealed_biological_accuracy_accepted == "false"
+    assert binding.sealed_live_admitted == "false"
     validate_deployment_binding(paths.checked(), binding)
     with pytest.raises(ValueError, match="restricted to rehearsal"):
         validate_deployment_binding(
