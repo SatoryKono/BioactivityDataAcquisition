@@ -20,6 +20,8 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
 )
 from bioetl.domain.contracts.gold.composite import CompositeTargetGoldSchemaV120
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
+    SupplementalCsv,
+    SupplementalRecord,
     parse_supplemental_csv,
 )
 from iuphar_target_class.reference_annotations import (
@@ -327,6 +329,22 @@ def lanosterol_review_sources():
     return target, family, raw, proteins, entries
 
 
+def _species_coherent_record(
+    source: SupplementalCsv, numbers: list[int], expected_genes: set[tuple[str, str]]
+) -> SupplementalRecord:
+    """Select a source record only when both gene anchors agree with the taxon."""
+    assert expected_genes and all(all(pair) for pair in expected_genes)
+    records = [source.records[number - 1] for number in numbers]
+    coherent = [
+        record
+        for record in records
+        if (record.fields["ensembl_gene"], record.fields["entrez_gene"])
+        in expected_genes
+    ]
+    assert len(records) == 3 and len(coherent) == 1
+    return coherent[0]
+
+
 @pytest.mark.parametrize(
     ("case_index", "taxon_index"),
     [
@@ -378,6 +396,10 @@ def test_source_reviewed_enzyme_projection(
         row["Family name"] == _LANOSTEROL["family_name"] for row in matching
     )
     assert protein["Gene Names (primary)"] in {row[symbol] for row in matching}
+    expected_genes = {
+        (row[f"{species} Ensembl Gene"], row[f"{species} Entrez Gene"])
+        for row in matching
+    }
     for number in case["records"][taxon_index]:
         record = target.records[number - 1]
         entry = ledger["_IUPHAR_target.csv", number]
@@ -409,7 +431,9 @@ def test_source_reviewed_enzyme_projection(
     ]
     assert len(accepted) <= 1
     accepted_case = accepted[0] if accepted else None
-    membership_row = target.records[case["records"][taxon_index][0] - 1]
+    membership_row = _species_coherent_record(
+        target, case["records"][taxon_index], expected_genes
+    )
     decision = _LANOSTEROL["decision"]
     membership_provenance = Provenance(
         "_IUPHAR_target.csv",
@@ -422,7 +446,9 @@ def test_source_reviewed_enzyme_projection(
     )
     types = ()
     if accepted_case is not None:
-        type_row = target.records[accepted_case["records"][taxon_index][0] - 1]
+        type_row = _species_coherent_record(
+            target, accepted_case["records"][taxon_index], expected_genes
+        )
         type_entry = ledger["_IUPHAR_target.csv", type_row.record_number]
         assert type_row.sha256 == type_entry["record_sha256"]
         assert (type_row.fields["target_id"], type_row.fields["swissprot"]) == (
@@ -489,6 +515,13 @@ def test_source_reviewed_enzyme_projection(
     if types:
         expected_provenance.add(types[0].provenance)
     assert set(projection.provenance) == expected_provenance
+    for provenance in projection.provenance:
+        if provenance.origin_group == "_IUPHAR_target.csv":
+            source_row = target.records[int(provenance.source_row) - 1]
+            assert (
+                source_row.fields["ensembl_gene"],
+                source_row.fields["entrez_gene"],
+            ) in expected_genes
     validate_reference_projection(projection, reference)
     wrong_type = (
         (case["type"], case["index"])

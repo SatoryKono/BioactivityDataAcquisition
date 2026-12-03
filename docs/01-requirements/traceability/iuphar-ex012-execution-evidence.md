@@ -1,9 +1,10 @@
 # EX-012: bounded contract execution evidence
 
 This is a partial engineering execution map for issue #13525, not an admission
-receipt or a claim that the T01–T80 matrix has passed. The owner-authored CSV
-baseline records grouped scenario descriptions; the mappings below cover only
-the explicitly stated EX-012 criteria, not an invented oracle for every T-ID.
+receipt or a claim that the T01–T80 matrix has passed. The owner-authorized,
+agent-authored CSV baseline records grouped scenario descriptions; the mappings
+below cover only the explicitly stated EX-012 criteria, not an invented oracle
+for every T-ID.
 
 ## Local execution on main 2e8cef884e672a223698c3ea30f7ebc7be90e28e
 
@@ -207,6 +208,41 @@ class independently prove the membership, reaction, or correctness of an
 entire row. The 126 rows include repeated records and are not 126 independent
 adjudications for statistical support. No ledger decisions, policy status,
 production admission, or T-ID PASS follows from this comparison.
+
+#### Cross-species gene-anchor review
+
+For each of the 42 target/type/accession cases in the table, the three listed
+record numbers carry the same protein accession but different species-specific
+Ensembl and Entrez gene anchors. Comparing both anchors to the matching raw
+GtoPdb species columns yields exactly one coherent record per triplet: in the
+human accession triplet it is the first record, in the mouse triplet the second,
+and in the rat triplet the third. The other two records in each triplet do not
+agree with that accession's species-specific gene anchors. Thus, of the 126
+numbered rows, 42 have both checked anchors consistent and 84 have a mixed
+species pairing. This is a decision on those two anchors only, not acceptance
+or rejection of the whole record; other fields and source accuracy are not
+established by this comparison. In particular, target 639's Transferase
+records also have the separate KNG1/HMGCR conflict described above.
+
+The earlier F086 test selected the first supplemental record in each triplet
+as provenance. Under this check 28 of those 42 selections used mixed-species
+anchors. The test now selects the uniquely coherent record for both membership
+and any accepted type assertion, and verifies the selected provenance after
+projection. A negative-control run substituted the earlier first-record rule:
+`test_source_reviewed_enzyme_projection[638-Enzyme.Oxidoreductase-10090]`
+failed because human `ENSG00000112972` / `3157` was selected where mouse
+`ENSMUSG00000093930` / `208715` was expected. This control concerns the test
+reference only; it neither changes the draft ledger nor qualifies production.
+On the working tree based on main `ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2`,
+the updated contract test had SHA-256
+`74f5cb105579b7a9b0ca7eeb479a7f14b8558bc1de5551479ae28b9ade37ce80`.
+The 42 cases passed locally, and the combined contract, integration,
+architecture, selector and graph selection below passed **293 tests**, with
+three Delta pyarrow deprecation warnings. Neither result is a CI receipt.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/contract/test_iuphar_extended_contracts.py::test_source_reviewed_enzyme_projection
+```
 
 The following offline check reproduces the row/source join and EC counts from
 the pinned inputs; it does not independently establish the truth of their
@@ -436,8 +472,9 @@ artifacts are current`; it did not rewrite generated contracts.
 
 #### 3. Named cases, controls and results
 
-The two pytest commands above ran together on this working tree: **293 passed,
-3 Delta pyarrow deprecation warnings**. Their nodes include
+On the earlier working tree at head `76f4e494f3d1c0d481858d078e0fb94b764bb2c5`,
+the two pytest commands above ran together: **293 passed, 3 Delta pyarrow
+deprecation warnings**. Their nodes include
 `test_extended_snapshot_rejects_removed_registry_entry`,
 `test_extended_snapshot_rejects_missing_fixture_entry`, `test_atomic_pairs`,
 `test_source_backed_self_reviewed_membership_projection`, all 42 parameters of
