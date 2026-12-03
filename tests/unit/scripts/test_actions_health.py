@@ -41,7 +41,7 @@ def test_large_search_splits_and_deduplicates_boundary_runs(monkeypatch):
     end = check_actions_health.parse_time("2026-10-05")
     with patch.object(check_actions_health, "api_pages", side_effect=pages):
         assert check_actions_health.failed_runs("o/r", start, end, start) == {1, 2, 3}
-    assert job_requests == [1, 2, 3]
+    assert sorted(job_requests) == [1, 2, 3]
 
 
 def test_uses_job_checks_before_fetching_run_jobs(monkeypatch):
@@ -83,7 +83,7 @@ def test_uses_job_checks_before_fetching_run_jobs(monkeypatch):
     start = check_actions_health.parse_time("2026-10-03")
     end = check_actions_health.parse_time("2026-10-05")
     assert check_actions_health.failed_runs("o/r", start, end, start) == {2, 3}
-    assert job_requests == [2, 3]
+    assert sorted(job_requests) == [2, 3]
 
 
 def test_reports_all_failed_zero_step_runs(capsys):

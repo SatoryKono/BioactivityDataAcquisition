@@ -8,11 +8,14 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from itertools import batched
 from urllib.parse import urlencode
 
 _RUN_SEARCH_LIMIT = 1000
+_API_WORKERS = 4
 _FAILED_SUITES_QUERY = """
 query($ids: [ID!]!) {
   nodes(ids: $ids) {
@@ -80,28 +83,37 @@ def runs_in_window(repo: str, lower: datetime, upper: datetime) -> list[dict]:
     ]
 
 
-def suites_without_failed_checks(suite_ids: list[str]) -> set[str]:
-    healthy = set()
-    for batch in batched(suite_ids, 25):
-        payload = json.dumps(
-            {"query": _FAILED_SUITES_QUERY, "variables": {"ids": batch}}
-        )
-        result = subprocess.run(
-            ["gh", "api", "graphql", "--input", "-"],
-            input=payload,
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-        response = json.loads(result.stdout)
-        if response.get("errors"):
-            raise ValueError("GitHub Actions check-suite query returned errors")
-        healthy.update(
-            node["id"]
-            for node in response["data"]["nodes"]
-            if node and node.get("checkRuns", {}).get("totalCount") == 0
-        )
-    return healthy
+def suites_without_failed_checks(suite_ids: tuple[str, ...]) -> set[str]:
+    payload = json.dumps(
+        {"query": _FAILED_SUITES_QUERY, "variables": {"ids": suite_ids}}
+    )
+    result = subprocess.run(
+        ["gh", "api", "graphql", "--input", "-"],
+        input=payload,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    response = json.loads(result.stdout)
+    if response.get("errors"):
+        raise ValueError("GitHub Actions check-suite query returned errors")
+    return {
+        node["id"]
+        for node in response["data"]["nodes"]
+        if node and node.get("checkRuns", {}).get("totalCount") == 0
+    }
+
+
+def run_has_failed_job(repo: str, start: datetime, end: datetime, run: dict) -> bool:
+    created_at = parse_time(run["created_at"])
+    jobs_pages = api_pages(
+        f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
+    )
+    return any(
+        is_failed_job(job, created_at, start, end)
+        for jobs_page in jobs_pages
+        for job in jobs_page["jobs"]
+    )
 
 
 def failed_runs(
@@ -109,24 +121,28 @@ def failed_runs(
 ) -> set[int]:
     runs = runs_in_window(repo, scan_start, end)
     # Use job check conclusions, including failures tolerated by the workflow.
-    healthy = suites_without_failed_checks(
-        sorted({suite for run in runs if (suite := run.get("check_suite_node_id"))})
+    suite_ids = sorted(
+        {suite for run in runs if (suite := run.get("check_suite_node_id"))}
     )
-    failed = set()
-    for run in runs:
-        if run.get("check_suite_node_id") in healthy:
-            continue
-        created_at = parse_time(run["created_at"])
-        jobs_pages = api_pages(
-            f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
+    with ThreadPoolExecutor(max_workers=_API_WORKERS) as pool:
+        healthy = set().union(
+            *pool.map(suites_without_failed_checks, batched(suite_ids, 25))
         )
-        if any(
-            is_failed_job(job, created_at, start, end)
-            for jobs_page in jobs_pages
-            for job in jobs_page["jobs"]
-        ):
-            failed.add(run["id"])
-    return failed
+        candidates = [
+            run for run in runs if run.get("check_suite_node_id") not in healthy
+        ]
+        print(
+            f"Found {len(runs)} workflow runs; checking job steps for {len(candidates)}.",
+            flush=True,
+        )
+        check_run = partial(run_has_failed_job, repo, start, end)
+        return {
+            run["id"]
+            for run, failed in zip(
+                candidates, pool.map(check_run, candidates), strict=True
+            )
+            if failed
+        }
 
 
 def main(argv: list[str] | None = None) -> int:
