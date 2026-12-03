@@ -179,6 +179,17 @@ def _validate_candidate_reference_rows(
     if raw is None:
         raise ValueError("candidate acquisition targets are missing")
     official = _read_export(raw, evidence.provider_release)
+    _validate_candidate_assertions(review, parsed, official)
+    _validate_candidate_family_names(review, parsed, official)
+    _validate_candidate_type_pairs(review, parsed)
+
+
+def _validate_candidate_assertions(
+    review: dict[str, object],
+    parsed: dict[str, SupplementalCsv],
+    official: list[dict[str, str]],
+) -> None:
+    """Validate each reviewed relation against its own source and scope."""
     for kind in ("identity_edges", "memberships", "family_graph", "type_assertions"):
         assertions = review[kind]
         if not isinstance(assertions, list):
@@ -190,34 +201,53 @@ def _validate_candidate_reference_rows(
             if not isinstance(provenance, dict):
                 raise ValueError("reviewed provenance must be an object")
             if provenance.get("source") == ACQUISITION_TARGETS_SOURCE:
-                if kind == "identity_edges":
-                    valid = _official_identity_valid(assertion, official, assertions)
-                elif kind == "memberships":
-                    valid = _official_membership_valid(
-                        assertion, official, assertions, review["identity_edges"]
-                    )
-                else:
-                    valid = False
-                if not valid:
-                    raise ValueError(
-                        f"{kind} differs from its pinned official rows or scope"
-                    )
+                _validate_official_candidate_assertion(
+                    kind, assertion, official, assertions, review["identity_edges"]
+                )
             else:
-                if kind == "identity_edges":
-                    raise ValueError(
-                        "supplemental identities need separate scope and collision proof"
-                    )
-                if kind in {"memberships", "type_assertions"} and (
-                    assertion.get("taxon"),
-                    assertion.get("entity"),
-                    assertion.get("component"),
-                ) != (None, "target", None):
-                    raise ValueError(
-                        "supplemental annotations need separate scope proof"
-                    )
-                source, record = _reviewed_record(assertion, parsed)
-                if not _reviewed_row_valid(kind, assertion, source, record):
-                    raise ValueError(f"{kind} differs from its pinned source row")
+                _validate_supplemental_candidate_assertion(kind, assertion, parsed)
+
+
+def _validate_official_candidate_assertion(
+    kind: str,
+    assertion: dict[str, object],
+    official: list[dict[str, str]],
+    assertions: list[dict[str, object]],
+    identities: object,
+) -> None:
+    if kind == "identity_edges":
+        valid = _official_identity_valid(assertion, official, assertions)
+    elif kind == "memberships":
+        valid = _official_membership_valid(assertion, official, assertions, identities)
+    else:
+        valid = False
+    if not valid:
+        raise ValueError(f"{kind} differs from its pinned official rows or scope")
+
+
+def _validate_supplemental_candidate_assertion(
+    kind: str, assertion: dict[str, object], parsed: dict[str, SupplementalCsv]
+) -> None:
+    if kind == "identity_edges":
+        raise ValueError(
+            "supplemental identities need separate scope and collision proof"
+        )
+    if kind in {"memberships", "type_assertions"} and (
+        assertion.get("taxon"),
+        assertion.get("entity"),
+        assertion.get("component"),
+    ) != (None, "target", None):
+        raise ValueError("supplemental annotations need separate scope proof")
+    source, record = _reviewed_record(assertion, parsed)
+    if not _reviewed_row_valid(kind, assertion, source, record):
+        raise ValueError(f"{kind} differs from its pinned source row")
+
+
+def _validate_candidate_family_names(
+    review: dict[str, object],
+    parsed: dict[str, SupplementalCsv],
+    official: list[dict[str, str]],
+) -> None:
     hashes = {name: source.sha256 for name, source in parsed.items()}
     names = review["family_definitions"]
     limits = review["limits"]
@@ -242,6 +272,11 @@ def _validate_candidate_reference_rows(
         else:
             supplemental_names.append(item)
     _load_family_names(supplemental_names, hashes, parsed)
+
+
+def _validate_candidate_type_pairs(
+    review: dict[str, object], parsed: dict[str, SupplementalCsv]
+) -> None:
     pairs = review["type_pairs"]
     if not isinstance(pairs, list):
         raise ValueError("candidate type pairs must be a list")
