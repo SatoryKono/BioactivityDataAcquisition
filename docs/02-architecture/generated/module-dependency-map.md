@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2721`
-- Internal import edges (raw): `9096`
+- Scanned modules: `2715`
+- Internal import edges (raw): `9084`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -26,14 +26,14 @@ flowchart LR
     composition -->|262 OK| application
     composition -->|696 OK| composition
     composition -->|338 OK| domain
-    composition -->|371 OK| infrastructure
+    composition -->|376 OK| infrastructure
     domain -->|1343 OK| domain
-    infrastructure -->|854 OK| domain
-    infrastructure -->|1578 OK| infrastructure
+    infrastructure -->|855 OK| domain
+    infrastructure -->|1555 OK| infrastructure
     interfaces -->|86 OK| application
     interfaces -->|64 OK| composition
-    interfaces -->|102 OK| domain
-    interfaces -->|507 OK| interfaces
+    interfaces -->|104 OK| domain
+    interfaces -->|510 OK| interfaces
 ```
 
 ## Layer Edge Table
@@ -45,14 +45,14 @@ flowchart LR
 | `composition`    | `application`    |     262 | allowed |
 | `composition`    | `composition`    |     696 | allowed |
 | `composition`    | `domain`         |     338 | allowed |
-| `composition`    | `infrastructure` |     371 | allowed |
+| `composition`    | `infrastructure` |     376 | allowed |
 | `domain`         | `domain`         |    1343 | allowed |
-| `infrastructure` | `domain`         |     854 | allowed |
-| `infrastructure` | `infrastructure` |    1578 | allowed |
+| `infrastructure` | `domain`         |     855 | allowed |
+| `infrastructure` | `infrastructure` |    1555 | allowed |
 | `interfaces`     | `application`    |      86 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
-| `interfaces`     | `domain`         |     102 | allowed |
-| `interfaces`     | `interfaces`     |     507 | allowed |
+| `interfaces`     | `domain`         |     104 | allowed |
+| `interfaces`     | `interfaces`     |     510 | allowed |
 
 ## Cross-Layer Module-Group Edges (Compact)
 
@@ -71,27 +71,27 @@ flowchart LR
 | `application.composite`        | `domain.ports`                 |      55 |
 | `composition.factories`        | `application.core`             |      50 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
+| `composition.bootstrap`        | `infrastructure.config`        |      43 |
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
-| `composition.bootstrap`        | `infrastructure.config`        |      40 |
 | `application.composite`        | `domain.exceptions`            |      39 |
 | `composition.bootstrap`        | `domain.ports`                 |      37 |
 | `composition.factories`        | `domain.ports`                 |      37 |
+| `infrastructure.control_plane` | `domain.control_plane`         |      36 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
 | `composition.factories`        | `infrastructure.config`        |      35 |
-| `infrastructure.control_plane` | `domain.control_plane`         |      35 |
 | `composition.bootstrap`        | `infrastructure.storage`       |      34 |
 | `interfaces.cli`               | `application.services`         |      33 |
+| `interfaces.http`              | `domain.control_plane`         |      33 |
 | `application.core`             | `domain.ports`                 |      32 |
-| `interfaces.http`              | `domain.control_plane`         |      32 |
 | `infrastructure.storage`       | `domain.medallion`             |      31 |
-| `composition.bootstrap`        | `infrastructure.control_plane` |      29 |
+| `composition.bootstrap`        | `infrastructure.control_plane` |      30 |
 | `composition.factories`        | `infrastructure.adapters`      |      27 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `infrastructure.config`        | `domain.types`                 |      26 |
 | `application.services`         | `domain.value_objects`         |      25 |
+| `composition.runtime_builders` | `infrastructure.config`        |      25 |
 | `interfaces.http`              | `application.services`         |      25 |
 | `composition.bootstrap`        | `application.composite`        |      24 |
-| `composition.runtime_builders` | `infrastructure.config`        |      24 |
 | `infrastructure.adapters`      | `domain.exceptions`            |      24 |
 | `application.core`             | `domain.exceptions`            |      23 |
 | `application.pipelines`        | `domain.entities`              |      23 |

@@ -1,22 +1,22 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-02T11:50:14.475375+00:00",
+  "generated_at": "2026-12-03T20:14:54.295978+00:00",
   "summary": {
-    "total_scripts": 785,
+    "total_scripts": 788,
     "status_counts": {
-      "active": 334,
-      "supporting": 449,
+      "active": 335,
+      "supporting": 451,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
       "agents": 13,
       "build": 18,
-      "ci": 76,
+      "ci": 77,
       "docs": 312,
       "other": 22,
-      "scripts": 680,
+      "scripts": 681,
       "skills": 13,
-      "tests": 603
+      "tests": 605
     }
   },
   "scripts": [
@@ -699,7 +699,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1372,
+          "line": 1468,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/helper/ensure-mcp.sh\","
         }
@@ -1571,13 +1571,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 225,
+          "line": 244,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1186,
+          "line": 1282,
           "source_group": "scripts",
           "text": "\"scripts/ai/codex/native_runtime_contract.py\": ("
         },
@@ -1954,7 +1954,7 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
-          "line": 260,
+          "line": 261,
           "source_group": "tests",
           "text": "\"setup-codex-wsl.ps1\": \"scripts/ai/codex/setup.ps1\","
         }
@@ -2198,7 +2198,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1414,
+          "line": 1510,
           "source_group": "scripts",
           "text": "\"scripts/ai/cursor/setup_skills.sh\","
         },
@@ -3077,13 +3077,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 226,
+          "line": 245,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 823,
+          "line": 870,
           "source_group": "scripts",
           "text": "\"scripts/ai/junie/check_junie_mirror.py\": (JUNIE_RUNTIME_CI_TEST,),"
         },
@@ -3290,7 +3290,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 603,
+          "line": 641,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/amp_memory_wrapper.sh\": ("
         },
@@ -3302,7 +3302,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1639,
+          "line": 1655,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2592,
+          "line": 2837,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3556,7 +3556,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1398,
+          "line": 1494,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.ps1\","
         },
@@ -3625,7 +3625,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1399,
+          "line": 1495,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/github-mcp-wrapper.sh\","
         },
@@ -3695,7 +3695,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1374,
+          "line": 1470,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_adr_analysis_wrapper.sh\","
         },
@@ -3720,7 +3720,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1421,
+          "line": 1517,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.ps1\","
         },
@@ -3763,7 +3763,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1442,
+          "line": 1538,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_ast_grep_wrapper.sh\","
         },
@@ -3800,7 +3800,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1422,
+          "line": 1518,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.ps1\","
         },
@@ -3861,7 +3861,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1423,
+          "line": 1519,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_brave_search_wrapper.sh\","
         },
@@ -3943,7 +3943,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1375,
+          "line": 1471,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_code_analyzer_wrapper.sh\","
         }
@@ -4000,7 +4000,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1424,
+          "line": 1520,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.ps1\","
         },
@@ -4043,7 +4043,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1443,
+          "line": 1539,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_context7_wrapper.sh\","
         },
@@ -4088,7 +4088,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2564,
+          "line": 2809,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4106,7 +4106,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1203,
+          "line": 1206,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/mcp_deja_wrapper.ps1\"], repo_root=repo_root"
         },
@@ -4149,7 +4149,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1376,
+          "line": 1472,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.sh\","
         }
@@ -4193,7 +4193,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 975,
+          "line": 979,
           "source_group": "tests",
           "text": "powershell_wrapper = (ROOT / \"scripts/ai/mcp/mcp_docker_wrapper.ps1\").read_text("
         }
@@ -4275,7 +4275,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2568,
+          "line": 2813,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4305,7 +4305,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1184,
+          "line": 1187,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         }
@@ -4342,7 +4342,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2567,
+          "line": 2812,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4354,7 +4354,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1185,
+          "line": 1188,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\","
         }
@@ -4375,7 +4375,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2563,
+          "line": 2808,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4430,7 +4430,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2562,
+          "line": 2807,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -4506,7 +4506,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1377,
+          "line": 1473,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_github_actions_wrapper.sh\","
         },
@@ -4537,7 +4537,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1380,
+          "line": 1476,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.ps1\","
         },
@@ -4594,7 +4594,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1381,
+          "line": 1477,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_memory_wrapper.sh\","
         },
@@ -4758,7 +4758,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1382,
+          "line": 1478,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.ps1\","
         },
@@ -4801,7 +4801,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1383,
+          "line": 1479,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_cypher_wrapper.sh\","
         },
@@ -4834,7 +4834,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1384,
+          "line": 1480,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_neo4j_memory_wrapper.ps1\","
         },
@@ -5087,7 +5087,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 955,
+          "line": 959,
           "source_group": "tests",
           "text": "smoke = ROOT / \"scripts/ai/mcp/protocol_smoke.py\""
         },
@@ -5100,8 +5100,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-10-15",
-      "next_step": "Retain as the bounded MCP initialize/tools-list readiness helper behind frontend checks; keep it supporting and do not restore persistent stdio Compose servers."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the MCP check.sh protocol helper. Ten offline tests verified initialization, tool listing, bounded inputs and rejection of unsupported destinations and commands."
     },
     {
       "path": "scripts/ai/mcp/public_fetch_wrapper.sh",
@@ -5118,13 +5118,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 609,
+          "line": 647,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1665,
+          "line": 1681,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5302,13 +5302,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 610,
+          "line": 648,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1666,
+          "line": 1682,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5339,7 +5339,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 965,
+          "line": 969,
           "source_group": "tests",
           "text": "powershell = (ROOT / \"scripts/ai/mcp/support/docker_cli_resolver.ps1\").read_text("
         }
@@ -5439,7 +5439,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2588,
+          "line": 2833,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5451,7 +5451,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1186,
+          "line": 1189,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\","
         }
@@ -5488,7 +5488,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1400,
+          "line": 1496,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/github_project_transport.mjs\","
         },
@@ -5525,7 +5525,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1425,
+          "line": 1521,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/host_transport.mjs\","
         },
@@ -5574,7 +5574,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1426,
+          "line": 1522,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.ps1\","
         },
@@ -5635,7 +5635,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1427,
+          "line": 1523,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/invoke_host_transport.sh\","
         },
@@ -5852,13 +5852,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 229,
+          "line": 248,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 613,
+          "line": 651,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         },
@@ -5870,7 +5870,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1669,
+          "line": 1685,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -5907,13 +5907,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 227,
+          "line": 246,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 611,
+          "line": 649,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         },
@@ -5925,7 +5925,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1667,
+          "line": 1683,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -5950,19 +5950,19 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 228,
+          "line": 247,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 612,
+          "line": 650,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1668,
+          "line": 1684,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -5999,7 +5999,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2584,
+          "line": 2829,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6011,7 +6011,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1187,
+          "line": 1190,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\","
         }
@@ -6156,7 +6156,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2583,
+          "line": 2828,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -6168,15 +6168,15 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1163,
+          "line": 1179,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/support/uv_resolver.ps1\"], repo_root=repo_root"
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the internal PowerShell uvx resolution and proxy-cleanup helper shared by MCP wrappers; keep it supporting unless command resolution becomes a standalone governed MCP command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut wrappers. Four injected-resolver tests verified paths with spaces, default proxy behavior and environment restoration on success and error."
     },
     {
       "path": "scripts/ai/mcp/support/uv_resolver.sh",
@@ -6223,21 +6223,21 @@
         },
         {
           "path": "tests/unit/scripts/ai/mcp/support/test_uv_resolver.py",
-          "line": 22,
+          "line": 25,
           "source_group": "tests",
           "text": "UV_RESOLVER_SH = REPO_ROOT / \"scripts\" / \"ai\" / \"mcp\" / \"support\" / \"uv_resolver.sh\""
         },
         {
           "path": "tests/unit/scripts/ai/mcp/support/test_uv_resolver.py",
-          "line": 26,
+          "line": 29,
           "source_group": "tests",
           "text": "\"\"\"Test uv_resolver.sh script structure and behavior.\"\"\""
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the internal shell uvx resolution and proxy-cleanup helper shared by MCP wrappers; keep it supporting unless command resolution becomes a standalone governed MCP command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut shell wrappers. Twelve structure checks and three behavioral Git Bash probes verified proxy preservation, explicit clearing and quoted executable selection."
     },
     {
       "path": "scripts/ai/mcp/test_env_loading.sh",
@@ -6272,7 +6272,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1379,
+          "line": 1475,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/test_env_loading.sh\","
         },
@@ -6318,8 +6318,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the catalog-driven implementation behind the canonical scripts.ai.mcp router; keep it supporting because operators enter through the package command surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the shared wrapper resolver called by setup_mcp.py. Eight offline tests verified platform selection, deterministic rendering and rejection of retired Grafana and Prometheus aliases."
     },
     {
       "path": "scripts/ai/opencode/check_agent_headers.py",
@@ -10725,7 +10725,7 @@
         },
         {
           "path": "tests/architecture/test_strict_architecture_contracts.py",
-          "line": 892,
+          "line": 894,
           "source_group": "tests",
           "text": "\"cli.py\","
         }
@@ -10778,8 +10778,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the internal passport inventory collector behind the canonical docs passport command; keep it supporting rather than exposing another standalone script surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the internal projector inventory used by scripts.docs passports and the docs workflow. Both check and check-source passed on the 112-file projection."
     },
     {
       "path": "scripts/docs/passports/manual_sidecar.py",
@@ -11001,8 +11001,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the internal passport validation helper behind the canonical docs passport command; keep it supporting rather than exposing another standalone script surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the internal projector validator used by scripts.docs passports and the docs workflow. Both check and check-source passed against the current 112-file projection."
     },
     {
       "path": "scripts/docs_parity_check.py",
@@ -11164,37 +11164,37 @@
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 32,
+          "line": 33,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci actions-health 2>&1 | tee -a \"$GITHUB_STEP_SUMMARY\""
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 188,
+          "line": 189,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 129,
+          "line": 132,
           "source_group": "ci",
           "text": "uv run --no-sync --frozen --no-build python -m scripts.engineering.ci pr-gate classify \"${classify_args[@]}\""
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 315,
+          "line": 369,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results assert-steps \\"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 419,
+          "line": 577,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results physical-parity \\"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 471,
+          "line": 629,
           "source_group": "ci",
           "text": "uv run --quiet --frozen --no-build python -m scripts.engineering.ci pr-lane-results affected-tests \\"
         }
@@ -11502,8 +11502,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "temporary_diagnostic",
-      "review_by": "2026-12-01",
-      "next_step": "Retain only to reproduce the Stage 0 evidence reports. Remove the collector after Stage 0 evidence is accepted and archived."
+      "review_by": "2026-12-15",
+      "next_step": "Keep only to reproduce and archive the Stage 0 closure report. The local tests verified exact LF bytes, SHA-256, size and rejection of incomplete evidence; remote cache acceptance remains open."
     },
     {
       "path": "scripts/engineering/ci/evaluate_mypy.py",
@@ -11527,8 +11527,47 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "temporary_diagnostic",
-      "review_by": "2026-12-01",
-      "next_step": "Retain only to reproduce the Stage 0 cold/warm mypy experiment. Remove the evaluator after Stage 0 evidence is accepted and archived."
+      "review_by": "2026-12-15",
+      "next_step": "Keep only for the Stage 0 evidence pair documented in the closure report. A substituted cold/warm execution verified the isolated cache lifecycle and common diagnostics digest; remote restore was not measured."
+    },
+    {
+      "path": "scripts/engineering/ci/ex012_evidence.py",
+      "type": "py",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 5,
+      "references": [
+        {
+          "path": ".github/workflows/pr-required.yml",
+          "line": 153,
+          "source_group": "ci",
+          "text": "scripts/engineering/ci/ex012_evidence.py \\"
+        },
+        {
+          "path": ".github/workflows/pr-required.yml",
+          "line": 467,
+          "source_group": "ci",
+          "text": "uv run --no-sync --frozen --no-build python -m scripts.engineering.ci.ex012_evidence targets > reports/quality/ex012-targets.txt"
+        },
+        {
+          "path": ".github/workflows/pr-required.yml",
+          "line": 470,
+          "source_group": "ci",
+          "text": "uv run --no-sync --frozen --no-build pytest -o addopts='' -o xfail_strict=true -p scripts.engineering.ci.ex012_evidence --junitxml=reports/quality/ex012-junit.xml -q \"${targets[@]}\""
+        },
+        {
+          "path": ".github/workflows/pr-required.yml",
+          "line": 493,
+          "source_group": "ci",
+          "text": "uv run --no-sync --frozen --no-build python -m scripts.engineering.ci.ex012_evidence verify \\"
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_ex012_evidence.py",
+          "line": 13,
+          "source_group": "tests",
+          "text": "from scripts.engineering.ci import ex012_evidence as evidence"
+        }
+      ]
     },
     {
       "path": "scripts/engineering/ci/generated_artifact_checks.py",
@@ -11539,19 +11578,19 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 176,
+          "line": 177,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks"
         },
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 182,
+          "line": 183,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 405,
+          "line": 563,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.ci.generated_artifact_checks defer-validator --validator schema-artifacts"
         },
@@ -11704,8 +11743,8 @@
       ],
       "owner": "@bioetl-quality",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Internal evidence-validation functions imported by the canonical telemetry updater and local coverage producer; no CLI, main, or direct invocation exists. Retain as supporting code and expose operations only through those existing entrypoints."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the baseline updater helper. Twenty-seven local tests verified JUnit and XML input binding, rejection of invalid data and synthetic measurement exclusion."
     },
     {
       "path": "scripts/engineering/ci/mutation_protocol_contracts.py",
@@ -11735,7 +11774,7 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 189,
+          "line": 190,
           "source_group": "ci",
           "text": "nightly-shadow partition"
         },
@@ -11753,7 +11792,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2552,
+          "line": 2797,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -11845,8 +11884,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the fail-closed classifier and aggregator implementation behind the canonical `python -m scripts.engineering.ci pr-gate` router command; keep direct CI and contributor usage routed through that public command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the classify and aggregate helper used by pr-required.yml. The focused tests verified rename classification and rejection of absent evidence, mixed heads and an empty diff."
     },
     {
       "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -11857,7 +11896,7 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 953,
+          "line": 1127,
           "source_group": "ci",
           "text": "uv run --with packaging==26.3 --no-sync --frozen --no-build python -m scripts.engineering.ci.pr_lane_results build \\"
         },
@@ -11924,7 +11963,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2417,
+          "line": 2660,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -11949,8 +11988,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the local Ruff, mypy, and affected-test implementation behind the canonical `python -m scripts.engineering.ci presubmit` router command. Keep it supporting so active_script_count_max does not grow; promote only after an active slot is freed."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the documented presubmit route. Focused tests verified lint/type/test ordering and failure on a timeout, unsafe ref or empty affected-test selection."
     },
     {
       "path": "scripts/engineering/ci/publish_docker_image.sh",
@@ -11967,7 +12006,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2611,
+          "line": 2856,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -12066,8 +12105,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the isolated pytest abort supervisor imported by run_pytest_resilient. The diagnostic manifest is not a JUnit completeness artifact. Keep it supporting so active_script_count_max does not grow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the run_pytest_resilient supervisor adapter. Six tests verified fresh JUnit evidence, exact exit handling, timeout and redaction of sensitive arguments."
     },
     {
       "path": "scripts/engineering/ci/pytest_event_journal.py",
@@ -12158,8 +12197,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-01",
-      "next_step": "Retain as the pytest receipt plugin imported by run_pytest_resilient.py. It is not a CLI entrypoint; keep it supporting and route receipt capture through that runner."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the receipt plugin loaded by run_pytest_resilient.py. Ten local nested-pytest tests covered partial execution, head binding, failure propagation and immutable receipts."
     },
     {
       "path": "scripts/engineering/ci/quality_integral_gate.py",
@@ -12277,8 +12316,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the implementation behind python -m scripts.engineering.ci docker-timing; keep contributor execution routed through the unified CI dispatcher and do not count it as a separate active script."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the documented docker-timing route. Eight fake GitHub response tests covered build, queue, publish and pagination metrics."
     },
     {
       "path": "scripts/engineering/ci/report_gate_platform_matrix.py",
@@ -12333,8 +12372,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the implementation behind python -m scripts.engineering.ci pr-gate-timing; keep contributor execution routed through the unified CI dispatcher and do not count it as a separate active script."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the documented pr-gate-timing route. Five fixture-backed tests covered wall duration, timing paths, pagination and sample completeness."
     },
     {
       "path": "scripts/engineering/ci/report_quality_debt_weekly.py",
@@ -12378,13 +12417,13 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 353,
+          "line": 407,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target tests/architecture --reports-dir reports/quality --receipt-run-id arch --receipt-attempt 1 --parallel-mar"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 519,
+          "line": 677,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.run_pytest_resilient --target \"${targets[@]}\" --reports-dir reports/quality --receipt-run-id affected --receipt-attempt 1 --parallel-timeout"
         },
@@ -12472,8 +12511,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the fixed-argv backend invoked by the setup-python-uv composite action; keep it supporting because CI callers use the governed action rather than a standalone command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the setup-python-uv action helper. Thirteen tests using a substituted uv command confirmed the fixed sync arguments and environment drift rejection."
     },
     {
       "path": "scripts/engineering/ci/test_telemetry_provenance.py",
@@ -12533,8 +12572,8 @@
       ],
       "owner": "@bioetl-quality",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the imported squash-provenance validation library used by telemetry governance tests; its standalone CLI builds a reviewed receipt from a validated local capture and merged PR. Keep it as supporting code behind the owning checks."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the telemetry baseline provenance helper. Eleven tests combined synthetic Git and mocked GitHub results to exercise squash verification and rejection of forged data."
     },
     {
       "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
@@ -12916,8 +12955,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the shared platform-detection implementation used by governed setup and MCP commands; keep it supporting rather than exposing another standalone entrypoint."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the shared environment detector used by setup_mcp.py and wrappers. Seven tests verified Windows, WSL, Linux and macOS detection and shell selection."
     },
     {
       "path": "scripts/engineering/common/repo_paths.py",
@@ -12976,9 +13015,9 @@
         }
       ],
       "owner": "@bioetl-platform",
-      "lifecycle_decision": "internal_helper_orphan",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as a bounded shared path helper while governed scripts still depend on repository-root resolution; fold it into broader canonical helper surfaces once the remaining bootstrap helpers converge. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-31",
+      "next_step": "Classify as a shared helper because cli_dispatch.py and many current consumers import it directly. Twenty-three tests covered path containment, loopback URL constraints and argument boundaries."
     },
     {
       "path": "scripts/engineering/common/report_outputs.py",
@@ -13186,8 +13225,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "internal_helper_orphan",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the internal Conventional Commit validator invoked by the local pre-commit commit-msg hook; keep it dependency-light and avoid promoting it into a broader public CLI unless additional governed callers emerge. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the dependency-light commit-msg checker invoked directly by .pre-commit-config.yaml and pinned by hook_installation.py. Six local tests covered normal, merge, revert, invalid and overlong messages and CLI input."
     },
     {
       "path": "scripts/engineering/dev/create_pipeline.py",
@@ -13311,7 +13350,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 690,
+          "line": 737,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/pretest_guardrails.ps1\": (SCOPED_CHECKS_TEST,),"
         },
@@ -13330,8 +13369,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the native-Windows compatibility facade that delegates to the canonical pretest_guardrails.sh implementation; keep the shell implementation as the governed behavior source and remove this wrapper only when Windows test launchers no longer require it."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the PowerShell bridge invoked by run_pytest.ps1. The wrapper test covered a missing Bash executable and exit 2; the script propagates the Bash guardrail exit status."
     },
     {
       "path": "scripts/engineering/dev/pretest_guardrails.sh",
@@ -13950,7 +13989,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 66,
+          "line": 69,
           "source_group": "scripts",
           "text": "from scripts.engineering.dev.run_tests import TESTS_ROOT as PYTEST_ALL_ROOT"
         },
@@ -14034,7 +14073,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 691,
+          "line": 738,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/setup_bioetl_wsl.ps1\": ("
         },
@@ -14046,7 +14085,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1981,
+          "line": 1992,
           "source_group": "tests",
           "text": "[\"scripts/engineering/dev/setup_bioetl_wsl.ps1\"], repo_root=root"
         },
@@ -14384,8 +14423,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded Zed editor adapter for the canonical import-linter contracts; keep it supporting unless editor-specific execution becomes a governed first-class developer workflow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated main-function probe passed the root import-linter configuration and no-cache flag, and propagated the tool exit code."
     },
     {
       "path": "scripts/engineering/dev/zed_mypy.py",
@@ -14402,7 +14441,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1977,
+          "line": 2220,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -14506,8 +14545,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded Zed editor adapter for the canonical Vulture dead-code gate; keep it supporting unless editor-specific execution becomes a governed first-class developer workflow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated finding probe verified source and whitelist selection, skipped test/private fixtures, and returned failure for a real finding."
     },
     {
       "path": "scripts/engineering/dev/zed_xenon.py",
@@ -14543,8 +14582,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded Zed editor adapter for the canonical Xenon complexity gate; keep it supporting unless editor-specific execution becomes a governed first-class developer workflow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. Its isolated main-function probe verified CI excludes, B/B/A thresholds, repository working directory and exit propagation."
     },
     {
       "path": "scripts/engineering/diagnostics/__main__.py",
@@ -14555,7 +14594,7 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 225,
+          "line": 279,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.diagnostics audit-structure --path ."
         },
@@ -14967,7 +15006,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 167,
+          "line": 168,
           "source_group": "scripts",
           "text": "\"find-complex-functions\": \"scripts.engineering.find_complex_functions\","
         }
@@ -14988,7 +15027,7 @@
         },
         {
           "path": "tests/unit/scripts/test_actions_health.py",
-          "line": 11,
+          "line": 13,
           "source_group": "tests",
           "text": "from scripts.engineering.ops import check_actions_health"
         }
@@ -15014,8 +15053,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as a manual evidence-capture helper for sequential Delta merges from an isolated clean source checkout; preserve raw timing output and source identity alongside each result."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual evidence recorder documented in benchmark_provenance.md. Tests with synthetic results verified preservation of raw data and rejection of incomplete execution or an unverified source SHA."
     },
     {
       "path": "scripts/engineering/performance/check_hash.py",
@@ -15331,7 +15370,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 209,
+          "line": 210,
           "source_group": "scripts",
           "text": "\"analyze-duplicate-functions\": \"scripts.engineering.qa.analyze_duplicate_functions\","
         }
@@ -15356,7 +15395,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 237,
+          "line": 239,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.assemble_observability_closure_evidence\""
         },
@@ -15402,7 +15441,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 210,
+          "line": 211,
           "source_group": "scripts",
           "text": "\"calibrate-hotspots\": \"scripts.engineering.qa.calibrate_hotspot_budgets\","
         }
@@ -15423,7 +15462,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 109,
+          "line": 110,
           "source_group": "scripts",
           "text": "\"check-app-deps\": \"scripts.engineering.qa.check_application_deps\","
         }
@@ -15462,7 +15501,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 108,
+          "line": 109,
           "source_group": "scripts",
           "text": "\"check-architecture\": \"scripts.engineering.qa.check_architecture\","
         },
@@ -15495,7 +15534,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 152,
+          "line": 153,
           "source_group": "scripts",
           "text": "\"check-branch-coverage\": \"scripts.engineering.qa.check_branch_coverage\","
         },
@@ -15522,7 +15561,7 @@
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 452,
+          "line": 610,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa check-c901 \\"
         },
@@ -15546,13 +15585,13 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 16,
+          "line": 17,
           "source_group": "scripts",
           "text": "check-c901           C901 complexity baseline enforcement"
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 114,
+          "line": 115,
           "source_group": "scripts",
           "text": "\"check-c901\": \"scripts.engineering.qa.check_c901_baseline\","
         },
@@ -15573,7 +15612,7 @@
       "references": [
         {
           "path": ".github/workflows/nightly.yml",
-          "line": 107,
+          "line": 108,
           "source_group": "ci",
           "text": "run: python scripts/engineering/qa/check_codeql_freshness.py --ref main --max-age-days 7"
         }
@@ -15594,7 +15633,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 110,
+          "line": 111,
           "source_group": "scripts",
           "text": "\"check-constructor-args\": \"scripts.engineering.qa.check_constructor_args\","
         },
@@ -15621,7 +15660,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 215,
+          "line": 217,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.check_dashboard_performance_budgets\""
         },
@@ -15648,7 +15687,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 213,
+          "line": 215,
           "source_group": "scripts",
           "text": "\"check-dashboard-visual-semantics\": \"scripts.engineering.qa.check_dashboard_visual_semantics\","
         },
@@ -15717,7 +15756,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 117,
+          "line": 118,
           "source_group": "scripts",
           "text": "\"check-docs-drift\": \"scripts.engineering.qa.check_docs_drift\","
         },
@@ -15750,7 +15789,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 112,
+          "line": 113,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.check_duplication_complexity_exemptions\""
         },
@@ -15787,7 +15826,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 127,
+          "line": 128,
           "source_group": "scripts",
           "text": "\"check-generic-field-ownership\": \"scripts.engineering.qa.check_generic_field_ownership\","
         },
@@ -15814,7 +15853,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 126,
+          "line": 127,
           "source_group": "scripts",
           "text": "\"check-gold-nullable-numeric\": \"scripts.engineering.qa.check_gold_nullable_numeric_compatibility\","
         },
@@ -15847,13 +15886,13 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 17,
+          "line": 18,
           "source_group": "scripts",
           "text": "check-naming-pkg     Package naming consistency check"
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 115,
+          "line": 116,
           "source_group": "scripts",
           "text": "\"check-naming-pkg\": \"scripts.engineering.qa.check_naming_package_consistency\","
         },
@@ -15904,7 +15943,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 128,
+          "line": 129,
           "source_group": "scripts",
           "text": "\"check-ontology-unit-semantics\": \"scripts.engineering.qa.check_ontology_unit_semantics\","
         },
@@ -15931,7 +15970,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 220,
+          "line": 222,
           "source_group": "scripts",
           "text": "\"check-prometheus-rules\": \"scripts.engineering.qa.check_prometheus_rules\","
         },
@@ -15988,7 +16027,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 116,
+          "line": 117,
           "source_group": "scripts",
           "text": "\"check-exemptions\": \"scripts.engineering.qa.check_quality_exemptions\","
         },
@@ -16027,7 +16066,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 125,
+          "line": 126,
           "source_group": "scripts",
           "text": "\"check-semantic-anchor-parity\": \"scripts.engineering.qa.check_semantic_anchor_parity\","
         },
@@ -16054,7 +16093,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 120,
+          "line": 121,
           "source_group": "scripts",
           "text": "\"check-semantic-field-registry\": \"scripts.engineering.qa.check_semantic_field_registry\","
         }
@@ -16069,7 +16108,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 124,
+          "line": 125,
           "source_group": "scripts",
           "text": "\"check-semantic-governance-policy\": \"scripts.engineering.qa.check_semantic_governance_policy\","
         },
@@ -16102,7 +16141,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 122,
+          "line": 123,
           "source_group": "scripts",
           "text": "\"check-semantic-pair-budget\": \"scripts.engineering.qa.check_semantic_pair_matrix_budget\","
         },
@@ -16135,7 +16174,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 121,
+          "line": 122,
           "source_group": "scripts",
           "text": "\"check-semantic-registry-drift\": \"scripts.engineering.qa.check_semantic_registry_drift\","
         },
@@ -16229,7 +16268,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 118,
+          "line": 119,
           "source_group": "scripts",
           "text": "\"check-xwalk-missing-backlog\": \"scripts.engineering.qa.check_xwalk_missing_backlog\","
         },
@@ -16761,7 +16800,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 186,
+          "line": 187,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.external_resource_inventory\""
         },
@@ -16828,7 +16867,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 157,
+          "line": 158,
           "source_group": "scripts",
           "text": "\"report-pubchem-property-vocab\": \"scripts.engineering.qa.extract_pubchem_property_vocab\","
         },
@@ -16867,7 +16906,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 158,
+          "line": 159,
           "source_group": "scripts",
           "text": "\"report-publication-nested-vocab\": \"scripts.engineering.qa.extract_publication_nested_vocab\","
         },
@@ -16992,7 +17031,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 129,
+          "line": 130,
           "source_group": "scripts",
           "text": "\"generate-debt-tasks\": \"scripts.engineering.qa.generate_architecture_debt_tasks\","
         },
@@ -17170,8 +17209,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the test-imported content-contract generator; promote to an active QA router command only after it is owned by scripts.engineering.qa __main__ and a matching active slot is freed."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the design-system content contract generator used by PR checks. The exact check passed; tests covered query/column preservation and the limits of exact-run coverage."
     },
     {
       "path": "scripts/engineering/qa/generate_hotspot_degradation_report.py",
@@ -17218,7 +17257,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 104,
+          "line": 105,
           "source_group": "scripts",
           "text": "_HOTSPOT_REPORT_MODULE = \"scripts.engineering.qa.generate_hotspot_degradation_report\""
         },
@@ -17283,7 +17322,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 123,
+          "line": 124,
           "source_group": "scripts",
           "text": "\"report-semantic-pipeline-audit\": \"scripts.engineering.qa.generate_semantic_pipeline_audit\","
         },
@@ -17443,6 +17482,56 @@
       "next_step": "Retain as the shared first-party import-graph helper consumed by QA inventory reports; fold it into a broader canonical graph helper surface only if the inventory/reporting pipeline is consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/report_compatibility_importer_census.py:1145; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
     },
     {
+      "path": "scripts/engineering/qa/iuphar_ex013_self_qualify.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 3,
+      "references": [
+        {
+          "path": "scripts/engineering/qa/__main__.py",
+          "line": 214,
+          "source_group": "scripts",
+          "text": "\"iuphar-ex013-self-qualify\": \"scripts.engineering.qa.iuphar_ex013_self_qualify\","
+        },
+        {
+          "path": "tests/unit/iuphar_target_class/test_ex013_artifact_uri_windows.py",
+          "line": 11,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa.iuphar_ex013_self_qualify import _artifact_source_path"
+        },
+        {
+          "path": "tests/unit/iuphar_target_class/test_ex013_engineering_publication.py",
+          "line": 11,
+          "source_group": "tests",
+          "text": "from scripts.engineering.qa import iuphar_ex013_self_qualify as producer"
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2027-01-03",
+      "next_step": "Keep this as the implementation behind python -m scripts.engineering.qa iuphar-ex013-self-qualify. It produces isolated engineering evidence, not release admission or a final profile."
+    },
+    {
+      "path": "scripts/engineering/qa/iuphar_ledger_report.py",
+      "type": "py",
+      "status": "supporting",
+      "agent_usage": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+          "line": 1435,
+          "source_group": "docs",
+          "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
+        }
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "legacy_manual_utility",
+      "review_by": "2027-01-03",
+      "next_step": "Retain as a bounded source-evidence report for the IUPHAR ledger. It does not adjudicate classification records; retire the direct entrypoint when evidence generation is moved into the governed QA dispatcher."
+    },
+    {
       "path": "scripts/engineering/qa/iuphar_snapshot_build.py",
       "type": "py",
       "status": "supporting",
@@ -17451,7 +17540,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 106,
+          "line": 107,
           "source_group": "scripts",
           "text": "\"iuphar-snapshot-build\": \"scripts.engineering.qa.iuphar_snapshot_build\","
         },
@@ -17463,7 +17552,7 @@
         },
         {
           "path": "tests/unit/infrastructure/adapters/iuphar/test_snapshot_builder.py",
-          "line": 690,
+          "line": 715,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.iuphar_snapshot_build import main"
         }
@@ -17488,7 +17577,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 212,
+          "line": 213,
           "source_group": "scripts",
           "text": "\"iuphar-target-acceptance\": \"scripts.engineering.qa.iuphar_target_acceptance\","
         },
@@ -17537,7 +17626,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 131,
+          "line": 132,
           "source_group": "scripts",
           "text": "\"check-terminology\": \"scripts.engineering.qa.lint_terminology\","
         },
@@ -17582,7 +17671,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 107,
+          "line": 108,
           "source_group": "scripts",
           "text": "\"check-naming\": \"scripts.engineering.qa.naming_audit\","
         },
@@ -17917,7 +18006,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 130,
+          "line": 131,
           "source_group": "scripts",
           "text": "\"reduce-architecture-debt\": \"scripts.engineering.qa.reduce_architecture_debt\","
         },
@@ -18050,8 +18139,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as a bounded cached refresh helper for test-governance baseline artifacts while pretest guardrails and review workflows still need a dedicated warm-path entrypoint; consolidate it into the canonical report command if the caching path stops being independently useful. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual reporting refresh documented in testing.md. Tests exercised stale input rejection and an isolated write of all three reports from one payload."
     },
     {
       "path": "scripts/engineering/qa/report_adr_enforcement_matrix.py",
@@ -18068,7 +18157,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 171,
+          "line": 172,
           "source_group": "scripts",
           "text": "\"report-adr-enforcement-matrix\": \"scripts.engineering.qa.report_adr_enforcement_matrix\","
         },
@@ -18129,7 +18218,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 176,
+          "line": 177,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_architecture_debt_remote_main_baseline\""
         },
@@ -18215,7 +18304,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 156,
+          "line": 157,
           "source_group": "scripts",
           "text": "\"report-architecture-suite-burndown\": \"scripts.engineering.qa.report_architecture_suite_burndown\","
         }
@@ -18246,7 +18335,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 164,
+          "line": 165,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_artifact_duplication_audit\""
         },
@@ -18320,7 +18409,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 183,
+          "line": 184,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_cast_any_typing_census\""
         },
@@ -18357,7 +18446,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 169,
+          "line": 170,
           "source_group": "scripts",
           "text": "\"report-chembl-observed-value-inventory\": \"scripts.engineering.qa.report_chembl_observed_value_inventory\","
         },
@@ -18400,7 +18489,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 136,
+          "line": 137,
           "source_group": "scripts",
           "text": "\"report-compatibility-importer-census\": \"scripts.engineering.qa.report_compatibility_importer_census\","
         },
@@ -18433,7 +18522,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 192,
+          "line": 193,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_composition_protocol_inventory\""
         },
@@ -18533,7 +18622,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 138,
+          "line": 139,
           "source_group": "scripts",
           "text": "\"report-contract-coverage-matrix\": \"scripts.engineering.qa.report_contract_coverage_matrix\","
         },
@@ -18560,7 +18649,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 221,
+          "line": 223,
           "source_group": "scripts",
           "text": "\"report-dashboard-inventory\": \"scripts.engineering.qa.report_dashboard_inventory\","
         },
@@ -18605,7 +18694,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 225,
+          "line": 227,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_dashboard_panel_audit_matrix\""
         },
@@ -18632,7 +18721,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 223,
+          "line": 225,
           "source_group": "scripts",
           "text": "\"report-dashboard-promql-scope\": \"scripts.engineering.qa.report_dashboard_promql_scope\","
         },
@@ -18657,7 +18746,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 222,
+          "line": 224,
           "source_group": "scripts",
           "text": "\"report-dashboard-query-duplicates\": \"scripts.engineering.qa.report_dashboard_query_duplicates\","
         },
@@ -18690,7 +18779,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 228,
+          "line": 230,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_dashboard_scalar_density\""
         },
@@ -18739,7 +18828,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 218,
+          "line": 220,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_dashboard_scenes_parity\""
         },
@@ -18764,8 +18853,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded dashboard-scenes parity reporter pending consolidation into the canonical observability quality-report command surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the check used by dashboard-adaptive-profile.yml. The exact tracked JSON and Markdown ledger check and offline digest/path tests passed."
     },
     {
       "path": "scripts/engineering/qa/report_dead_code_inventory.py",
@@ -18794,7 +18883,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 153,
+          "line": 154,
           "source_group": "scripts",
           "text": "\"report-dead-code-inventory\": \"scripts.engineering.qa.report_dead_code_inventory\","
         },
@@ -18851,7 +18940,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 178,
+          "line": 179,
           "source_group": "scripts",
           "text": "\"report-debt-governance-gates\": \"scripts.engineering.qa.report_debt_governance_gates\","
         },
@@ -18902,7 +18991,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 140,
+          "line": 141,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_domain_io_taint_inventory\""
         },
@@ -18939,7 +19028,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 143,
+          "line": 144,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_domain_ports_inventory\""
         },
@@ -18982,7 +19071,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 162,
+          "line": 163,
           "source_group": "scripts",
           "text": "\"report-duplication-baseline\": \"scripts.engineering.qa.report_duplication_baseline\","
         },
@@ -19033,7 +19122,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 146,
+          "line": 147,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_flaky_test_burndown_review\""
         },
@@ -19070,7 +19159,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 166,
+          "line": 167,
           "source_group": "scripts",
           "text": "\"report-function-length-inventory\": \"scripts.engineering.qa.report_function_length_inventory\","
         },
@@ -19115,7 +19204,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 160,
+          "line": 161,
           "source_group": "scripts",
           "text": "\"report-family-baseline\": \"scripts.engineering.qa.report_hotspot_family_baseline\","
         },
@@ -19160,7 +19249,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 173,
+          "line": 174,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_invariant_audit_rebaseline\""
         },
@@ -19173,8 +19262,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as a bounded invariant-audit rebaseline reporter while issue triage needs stale-path, current-anchor, and duplicate-issue evidence; retire or fold it into a broader audit-to-issue workflow after the June 2026 stale-audit closeout. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the historical audit reporter routed through scripts.engineering.qa. Classifications and fixture tests passed; the direct check still reports stale source links for F01, F02 and F09. Refresh or archive those historical outputs separately."
     },
     {
       "path": "scripts/engineering/qa/report_lazy_import_inventory.py",
@@ -19191,7 +19280,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 195,
+          "line": 196,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_lazy_import_inventory\""
         },
@@ -19303,7 +19392,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 151,
+          "line": 152,
           "source_group": "scripts",
           "text": "\"report-module-coverage\": \"scripts.engineering.qa.report_module_coverage_inventory\","
         }
@@ -19325,8 +19414,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-17",
-      "next_step": "Retain as the deterministic reporting helper for non-ChEMBL observed-value inventory generation while docs-generated inventory artifacts and normalization parity checks still consume this surface; fold it into broader QA/docs generation only if that reporting pipeline is consolidated. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the normalization inventory generator documented in the reference guide. Isolated generation/check and stale-output rejection passed; the normal local output files were absent."
     },
     {
       "path": "scripts/engineering/qa/report_normalization_fallback_inventory.py",
@@ -19337,7 +19426,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 168,
+          "line": 169,
           "source_group": "scripts",
           "text": "\"report-normalization-fallback-inventory\": \"scripts.engineering.qa.report_normalization_fallback_inventory\","
         },
@@ -19388,7 +19477,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 170,
+          "line": 171,
           "source_group": "scripts",
           "text": "\"report-observability-metric-inventory\": \"scripts.engineering.qa.report_observability_metric_inventory\","
         },
@@ -19439,7 +19528,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 231,
+          "line": 233,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_panel_title_inventory\""
         }
@@ -19454,7 +19543,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 137,
+          "line": 138,
           "source_group": "scripts",
           "text": "\"report-pipeline-config-contract-ownership-map\": \"scripts.engineering.qa.report_pipeline_config_contract_ownership\","
         }
@@ -19485,7 +19574,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 149,
+          "line": 150,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_port_adapter_factory_coverage\""
         }
@@ -19504,7 +19593,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 180,
+          "line": 181,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_private_import_inventory\""
         },
@@ -19543,7 +19632,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 135,
+          "line": 136,
           "source_group": "scripts",
           "text": "\"report-provider-contract-drift\": \"scripts.engineering.qa.report_provider_contract_drift\","
         },
@@ -19570,7 +19659,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 198,
+          "line": 199,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.report_source_tree_manifest\""
         },
@@ -19702,7 +19791,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 155,
+          "line": 156,
           "source_group": "scripts",
           "text": "\"report-vcr-corpus-budget\": \"scripts.engineering.qa.report_vcr_corpus_budget\","
         }
@@ -19757,7 +19846,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 133,
+          "line": 134,
           "source_group": "scripts",
           "text": "\"report-vcr-metadata\": \"scripts.engineering.qa.report_vcr_metadata_catalog\","
         },
@@ -19778,7 +19867,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 154,
+          "line": 155,
           "source_group": "scripts",
           "text": "\"report-weak-assert-inventory\": \"scripts.engineering.qa.report_weak_assert_inventory\","
         }
@@ -19797,7 +19886,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 189,
+          "line": 190,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.requalify_external_resource_inventory\""
         },
@@ -19810,8 +19899,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the source-review implementation behind python -m scripts.engineering.qa requalify-external-resource-inventory; owning tests exercise the dispatcher. Preserve the original catalog checker and NOT_RUN runtime claims. Direct module invocation remains compatible, not a separate public script surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the routed requalification helper. Offline tests verified reviewed source deltas, idempotent update and preservation of history, invalid-delta rejection and an explicit NOT_RUN runtime status."
     },
     {
       "path": "scripts/engineering/qa/run_architecture_audit_read_only.py",
@@ -19840,7 +19929,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 207,
+          "line": 208,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.run_architecture_audit_read_only\""
         },
@@ -19890,8 +19979,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-10-15",
-      "next_step": "Retain as the opt-in resumable Docker stability campaign utility; keep it supporting because Docker is an ADR-010 adjunct and host-disruptive execution remains explicitly scheduled."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the separately authorized manual campaign in the image promotion runbook. Eight simulated tests verified completion and signature gates, timeouts and protected summaries; no live campaign was run."
     },
     {
       "path": "scripts/engineering/qa/run_historical_replay_closure_campaign.py",
@@ -20055,7 +20144,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 234,
+          "line": 236,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.run_observability_closure_campaign\""
         },
@@ -20124,13 +20213,13 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1233,
+          "line": 1329,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1235,
+          "line": 1331,
           "source_group": "scripts",
           "text": "\"tests/helpers/runtime_acceptance_12553.py\","
         },
@@ -20173,7 +20262,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1234,
+          "line": 1330,
           "source_group": "scripts",
           "text": "\"scripts/engineering/qa/runtime_acceptance_12553_coverage.py\","
         },
@@ -20223,7 +20312,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 159,
+          "line": 160,
           "source_group": "scripts",
           "text": "\"sync-integration-vcr-policy\": \"scripts.engineering.qa.sync_integration_vcr_policy\","
         }
@@ -20244,7 +20333,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 204,
+          "line": 205,
           "source_group": "scripts",
           "text": "\"scripts.engineering.qa.technical_debt_audit_registry\""
         },
@@ -20317,7 +20406,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 243,
+          "line": 245,
           "source_group": "scripts",
           "text": "TEST_HEALTH_MODULE = \"scripts.engineering.qa.test_health\""
         },
@@ -20387,7 +20476,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 119,
+          "line": 120,
           "source_group": "scripts",
           "text": "\"validate-dq-consistency\": \"scripts.engineering.qa.validate_dq_consistency\","
         },
@@ -20473,7 +20562,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 134,
+          "line": 135,
           "source_group": "scripts",
           "text": "\"check-vcr-replay-preflight\": (\"scripts.engineering.qa.vcr.check_replay_preflight\"),"
         },
@@ -20589,7 +20678,7 @@
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
-          "line": 11,
+          "line": 12,
           "source_group": "scripts",
           "text": "check-naming         Naming convention audit"
         },
@@ -20713,8 +20802,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the QM-02 before/after verifier invoked by its unit tests. Keep it supporting so the active script budget does not grow; promote only after a router slot is freed."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the migration check used by the PR selector. Unit and CLI tests exercised valid movement, stale digests, path boundaries, old imports and dirty trees."
     },
     {
       "path": "scripts/engineering/quality/_baseline_validation.py",
@@ -21995,13 +22084,13 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1046,
+          "line": 1062,
           "source_group": "tests",
           "text": "\"src/bioetl/infrastructure/quality/scoring.py\","
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1047,
+          "line": 1063,
           "source_group": "tests",
           "text": "\"scripts/engineering/quality/scoring.py\","
         },
@@ -22074,19 +22163,19 @@
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 205,
+          "line": 259,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo check-cleanliness --strict-untracked --check-local-forbidden-outputs"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 210,
+          "line": 264,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo check-cleanup-governance"
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 215,
+          "line": 269,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo check-root-governance-docs"
         }
@@ -22297,8 +22386,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the governed manual branch-cleanup implementation behind scripts.engineering.repo commands while it remains dry-run by default; do not expand destructive apply behavior without fresh owner review."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the offline operator planning utility routed through scripts/engineering/repo/__main__.py. The synthetic inventory probe planned three unprotected branches, preserved main, and blocked GitHub requests."
     },
     {
       "path": "scripts/engineering/repo/branch_hygiene.py",
@@ -22428,19 +22517,19 @@
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 190,
+          "line": 244,
           "source_group": "ci",
           "text": "checker=\"${RUNNER_TEMP}/check_github_actions_runtime_policy.py\""
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 195,
+          "line": 249,
           "source_group": "ci",
           "text": "cp \"${gate}/scripts/engineering/repo/check_github_actions_runtime_policy.py\" \"${checker}\""
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 750,
+          "line": 923,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo.check_github_actions_runtime_policy --osv-json osv-results.json"
         },
@@ -22470,7 +22559,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2767,
+          "line": 3012,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -22863,15 +22952,15 @@
         },
         {
           "path": "tests/architecture/test_tech_debt_issues_5847_5852_closeout.py",
-          "line": 226,
+          "line": 227,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / \"engineering\" / \"repo\" / \"cleanup_root_local_clutter.py\""
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as a bounded reviewed-maintenance cleanup utility for exact root-local clutter candidates from the hygiene registry; keep it non-active unless root cleanup becomes a broader governed operator workflow with a dedicated active surface budget."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual cleanup-root-local-clutter route documented in scripts/engineering/repo/README.md. The preview with the current path policy selected coverage.xml and left its bytes intact; the allowlist tests passed."
     },
     {
       "path": "scripts/engineering/repo/closeout_runtime.py",
@@ -23124,8 +23213,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the read-only GitHub governance review implementation behind `python -m scripts.engineering.repo github-settings-review`; keep workflow and runbook invocation routed through the package entrypoint."
+      "review_by": "2027-01-30",
+      "next_step": "Keep the read-only helper invoked by github-settings-quarterly-review.yml. The governance tests verified change-command rejection, the output boundary, and policy drift diagnostics."
     },
     {
       "path": "scripts/engineering/repo/hook_installation.py",
@@ -23499,13 +23588,13 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 230,
+          "line": 249,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 825,
+          "line": 872,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/process_supervisor.py\": ("
         },
@@ -23517,7 +23606,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1963,
+          "line": 1974,
           "source_group": "tests",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },
@@ -23542,7 +23631,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 685,
+          "line": 732,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/scoped_checks.py\": ("
         },
@@ -23848,7 +23937,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 951,
+          "line": 998,
           "source_group": "scripts",
           "text": "\"scripts/memory/run_workflow.sh\": ("
         },
@@ -23878,7 +23967,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1517,
+          "line": 1533,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
@@ -23988,7 +24077,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1029,
+          "line": 1033,
           "source_group": "tests",
           "text": "ROOT / \"scripts/migrations/archive/ci_optimizations/apply_ci_fixes.py\""
         }
@@ -24614,17 +24703,29 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 4,
       "references": [
         {
           "path": "tests/unit/infrastructure/adapters/iuphar/test_isolated_extended_candidate.py",
-          "line": 24,
+          "line": 26,
+          "source_group": "tests",
+          "text": "from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded"
+        },
+        {
+          "path": "tests/unit/infrastructure/storage/test_target_classification_migration.py",
+          "line": 33,
+          "source_group": "tests",
+          "text": "from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded"
+        },
+        {
+          "path": "tests/unit/iuphar_target_class/test_ex013_matrix_remainders.py",
+          "line": 525,
           "source_group": "tests",
           "text": "from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded"
         },
         {
           "path": "tests/unit/iuphar_target_class/test_extended_candidate_generator.py",
-          "line": 10,
+          "line": 11,
           "source_group": "tests",
           "text": "from scripts.ops.generate_iuphar_extended_candidate import ("
         }
@@ -24988,7 +25089,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 842,
+          "line": 889,
           "source_group": "scripts",
           "text": "\"scripts/ops/launchers/codex/setup_plugins.sh\": ("
         },
@@ -25347,8 +25448,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the local control-plane archive/verify operator entry; keep it supporting unless a reviewed canonical CI workflow owns it."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the scripts.ops archive-control-plane backend. Thirty-one local tests and a verify-only control confirmed archive verification, failed absence and no creation by the verification route."
     },
     {
       "path": "scripts/ops/observability/campaign_report_artifacts.py",
@@ -25556,8 +25657,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as a one-off DSA residual migration helper for auditability; do not promote it to an active operator workflow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the Incident transform imported by render_nav_bus.py. The focused tests verified repeat application and preserved panel sources; use the canonical generator for current dashboards."
     },
     {
       "path": "scripts/ops/observability/grafana/_audit_presentation.py",
@@ -25871,8 +25972,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Keep as the internal discovery-panel transformation imported by render_nav_bus and its tests; this module has no CLI entrypoint."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the panel transform called by render_nav_bus.py. The focused navigation tests verified the documented Ops query, selected-run preservation and idempotence."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_global_alerts.py",
@@ -25993,8 +26094,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Keep the provider evidence column transformation internal to render_nav_bus. This import-only helper exposes no standalone CLI or deployment entrypoint."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text."
     },
     {
       "path": "scripts/ops/observability/grafana/_replay_layout.py",
@@ -26024,8 +26125,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Keep this import-only replay layout transformation behind render_nav_bus; it does not expose a standalone CLI entrypoint."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the replay layout transform in render_nav_bus.py. Four focused tests verified exact run selection and preservation of other catalog query parameters."
     },
     {
       "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
@@ -26077,14 +26178,8 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 5,
       "references": [
-        {
-          "path": "docs/03-guides/dashboards/panels/bioetl-run-explorer-v1-panels.md",
-          "line": 81,
-          "source_group": "docs",
-          "text": "`python -m scripts.ops.observability.grafana._run_explorer_columns` applies only"
-        },
         {
           "path": "grafana/README.md",
           "line": 3006,
@@ -26118,8 +26213,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Standalone main/--check CLI retired in #11854 after reference audit found only two imports from render_nav_bus and no invocation. Retain the actual column/title transformations as an internal helper of the canonical render_nav_bus entrypoint; do not restore a standalone CLI."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the presentation transform called by render_nav_bus.py. The native/adaptive column integration tests passed; the panel guide now directs operators to that verification surface."
     },
     {
       "path": "scripts/ops/observability/grafana/_run_selection_context.py",
@@ -26457,8 +26552,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the typed action-target allowlist shared by Grafana dashboard tooling and regression tests; keep it supporting unless promoted through the canonical scripts.ops command surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep navigation route validation for render_nav_bus.py. Three unit tests included the allowlisted query targets and rejection of an unknown target."
     },
     {
       "path": "scripts/ops/observability/grafana/apply_dux2_residual.py",
@@ -26666,7 +26761,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1267,
+          "line": 1363,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/audit_live_grafana_panels.py\": ("
         },
@@ -26784,7 +26879,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3023,
+          "line": 3278,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -26889,8 +26984,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the panel-fill checker routed through scripts.ops; keep it supporting until a dedicated active slot is freed. Do not raise active_script_count_max."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the scripts.ops panel-fill command. Twenty mocked tests covered shipped panels, query construction, a Grafana failure and a valid empty response."
     },
     {
       "path": "scripts/ops/observability/grafana/check_grafana_dashboard_audit_preflight.py",
@@ -26958,7 +27053,7 @@
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1270,
+          "line": 1366,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/dashboard_context_links.py\": ("
         },
@@ -27007,8 +27102,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the canonical /d/ context URL builder used by render_nav_bus.py and dashboard handoff tests; keep it supporting so the active script inventory does not duplicate the nav-bus helper."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the context-link transform called by render_nav_bus.py. Twenty-three tests verified link serialization, route rules and clearing out-of-scope context."
     },
     {
       "path": "scripts/ops/observability/grafana/dashboard_state_fixture_v2.py",
@@ -27051,8 +27146,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the fail-closed compatibility stub for the removed Quarantine Explorer command; keep it supporting while documented legacy invocations must receive the explicit exit-2 retirement message."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the documented retirement message behind the legacy scripts.ops route. A direct local invocation returned exit 2 and the retirement diagnostic."
     },
     {
       "path": "scripts/ops/observability/grafana/generate_dux4_issue_pack.py",
@@ -27146,7 +27241,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 4,
       "references": [
         {
           "path": "scripts/ops/__main__.py",
@@ -27159,6 +27254,12 @@
           "line": 6,
           "source_group": "scripts",
           "text": "``lint_dashboard_phase2.py``."
+        },
+        {
+          "path": "tests/integration/test_dux5_residual_contracts.py",
+          "line": 12,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.grafana.lint_dashboard_phase2 import ("
         },
         {
           "path": "tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py",
@@ -27206,7 +27307,7 @@
         },
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 342,
+          "line": 413,
           "source_group": "tests",
           "text": "recover_ps1 = Path(\"scripts/ops/observability/grafana/recover_renderer.ps1\")"
         }
@@ -27221,8 +27322,14 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 7,
       "references": [
+        {
+          "path": "docs/05-operations/01-monitoring-guide.md",
+          "line": 339,
+          "source_group": "docs",
+          "text": "`python scripts/ops/observability/grafana/recover_renderer.py` /"
+        },
         {
           "path": "docs/DOCKER_QUICKSTART.md",
           "line": 460,
@@ -27249,7 +27356,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/runtime_manager.py",
-          "line": 2812,
+          "line": 2821,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana import recover_renderer as rr"
         },
@@ -27274,7 +27381,7 @@
       "references": [
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 343,
+          "line": 414,
           "source_group": "tests",
           "text": "recover_sh = Path(\"scripts/ops/observability/grafana/recover_renderer.sh\")"
         }
@@ -27331,8 +27438,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the imported RF-005 receipt verifier behind run_grafana_dashboard_audit_cycle.py; it has no main function or standalone CLI. Keep operator invocation through the existing scripts.ops run-grafana-audit-cycle command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the helper consumed by the documented run-grafana-audit-cycle acceptance input. Forty-seven offline tests covered valid source evidence, missing evidence and tampering."
     },
     {
       "path": "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1",
@@ -27411,8 +27518,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded manual dashboard JSON regeneration helper while navigation-bus generation remains owned by the Grafana dashboard extension workflow; keep it supporting until it is exposed through a canonical governed command surface."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the dashboard navigation generator used by dashboard-adaptive-profile.yml. Both offline --adaptive-profile --check and --check passed and confirmed the five shipped dashboard models."
     },
     {
       "path": "scripts/ops/observability/grafana/repair_legacy_prometheus_dashboard.py",
@@ -27698,8 +27805,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the matrix orchestration backend invoked through the canonical scripts.ops command surface; keep the implementation module supporting so the active script inventory does not duplicate the dispatcher entrypoint."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the render-grafana-matrix backend documented in the dashboard guides. Four fake-render tests verified profile, immutable manifest digest and geometry drift detection."
     },
     {
       "path": "scripts/ops/observability/grafana/run_trust_fixture_closeup_matrix.ps1",
@@ -27920,8 +28027,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the shared Docker identity library imported by both rootfs and managed-image verifiers; it has no standalone command. Preserve fixed protected Linux paths and the registered signed Windows installation check."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the trusted executable resolver used by router_rootfs.py and the router workflow. Offline tests verified approved publisher selection and rejection before Docker image calls."
     },
     {
       "path": "scripts/ops/observability/green_acceptance.py",
@@ -28257,8 +28364,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded manual live-stack validation utility while audit evidence references the direct script; promote it to an active governed command only after local-only runtime prerequisites, CI ownership, and deterministic checks are formalized."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the operator validator called by observability-checklist.md with an explicit Grafana profile. Sixty simulated tests verified the CLI, health/HTTP error handling and report contract."
     },
     {
       "path": "scripts/ops/observability/validate_metric_to_panel_mapping.py",
@@ -28416,7 +28523,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3050,
+          "line": 3305,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -28460,8 +28567,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the network-precondition helper invoked by the governed Docker runtime workflow; keep it supporting so the active inventory counts the canonical runtime entrypoint only."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the Windows fallback used by ensure-stable.ps1. Eight isolated tests covered absent or foreign networks, bounded membership inspection, and contract-scoped creation controlled by the explicit --ensure flag."
     },
     {
       "path": "scripts/ops/runtime/docker/cleanup-mcp-orphans.ps1",
@@ -28553,13 +28660,13 @@
         },
         {
           "path": "scripts/ops/runtime/docker/runtime_manager.py",
-          "line": 34,
+          "line": 35,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight"
         },
         {
           "path": "scripts/ops/runtime/docker/runtime_manager.py",
-          "line": 723,
+          "line": 724,
           "source_group": "scripts",
           "text": "str(ROOT / \"scripts/ops/runtime/docker/docker_runtime_preflight.py\"),"
         },
@@ -28571,7 +28678,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 34,
+          "line": 38,
           "source_group": "tests",
           "text": "PREFLIGHT_PATH = ROOT / \"scripts/ops/runtime/docker/docker_runtime_preflight.py\""
         }
@@ -28604,7 +28711,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1286,
+          "line": 1292,
           "source_group": "tests",
           "text": "probe = (ROOT / \"scripts/ops/runtime/docker/docker_runtime_probe.py\").read_text("
         },
@@ -28617,8 +28724,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a Docker runtime probe helper for Docker health checks and diagnostics; keep it supporting unless it becomes a governed CI workflow or first-class ops entrypoint."
+      "review_by": "2027-01-30",
+      "next_step": "Keep the probe documented in docker-stability.md and exercised by docker.yml. Sixteen isolated tests verified failure classification, secret redaction, and bounded Pushgateway labels."
     },
     {
       "path": "scripts/ops/runtime/docker/ensure-stable.ps1",
@@ -28743,7 +28850,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/runtime_manager.py",
-          "line": 1595,
+          "line": 1596,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/recover-neo4j.ps1 \""
         }
@@ -28775,8 +28882,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as a bounded manual cutover-stack recreate utility for Docker RF-017 evidence runs; keep it supporting unless promoted to a governed ops command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual cutover command from docker-compose-project-migration.md. Spy tests verified existing-name fallback and explicit main up --build. Use only for approved replacement, outside existing-only recovery."
     },
     {
       "path": "scripts/ops/runtime/docker/reset-mcp-host-sessions.ps1",
@@ -28865,7 +28972,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 96,
+      "reference_count": 98,
       "references": [
         {
           "path": "Makefile",
@@ -28968,7 +29075,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 102,
+          "line": 114,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },
@@ -29022,19 +29129,19 @@
         },
         {
           "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
-          "line": 297,
-          "source_group": "tests",
-          "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
-        },
-        {
-          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
-          "line": 350,
+          "line": 317,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         },
         {
           "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
           "line": 370,
+          "source_group": "tests",
+          "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 390,
           "source_group": "tests",
           "text": "from scripts.ops.runtime.mcp import _materialize_shared_http_configs as materialize"
         }
@@ -29045,7 +29152,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 6,
+      "reference_count": 7,
       "references": [
         {
           "path": "Makefile",
@@ -29061,7 +29168,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 1436,
+          "line": 1532,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/mcp/apply-shared-to-devin.py\","
         },
@@ -29082,6 +29189,12 @@
           "line": 388,
           "source_group": "tests",
           "text": "materializer_path = root / \"scripts/ops/runtime/mcp/apply-shared-to-devin.py\""
+        },
+        {
+          "path": "tests/unit/scripts/test_setup_mcp_shared_recovery.py",
+          "line": 20,
+          "source_group": "tests",
+          "text": "str(root / \"scripts/ops/runtime/mcp/apply-shared-to-devin.py\")"
         }
       ]
     },
@@ -29143,8 +29256,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as a bounded, opt-in local Grok configuration migration helper for the experimental shared MCP plane; keep it supporting and remove it if that client-specific migration path is retired."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the manual Grok projection documented in scripts/ai/grok/README.md and OPERATOR.md. A temporary config exercise verified the Context7 route, retired monitoring aliases and preservation of an unrelated custom entry."
     },
     {
       "path": "scripts/ops/runtime/mcp/health-shared.ps1",
@@ -29167,7 +29280,7 @@
         },
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 267,
+          "line": 275,
           "source_group": "scripts",
           "text": "Run `health-shared.ps1` for the selected routes, but do not treat its TCP and"
         },
@@ -29249,8 +29362,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Linux/WSL companion health probe for the shared MCP runtime plane while the governed PowerShell launcher surface remains active; remove it if cross-platform shared-plane support is retired."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the shell delegate called by ensure-mcp.sh. Stubbed Git Bash execution checked daily, all and explicit profiles, forwarded timeout and no-write arguments, and propagated failure without starting MCP."
     },
     {
       "path": "scripts/ops/runtime/mcp/shared-auth-probe.ps1",
@@ -29505,8 +29618,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the Linux/WSL companion launcher for the shared MCP runtime plane while cross-platform local tooling depends on it; keep it supporting until it gains a governed direct caller or is retired with the shared-plane workflow."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the shell selector used by ensure-mcp.sh and documented in OPERATOR.md. Offline daily, all and explicit selection probes ran without sockets or subprocesses; daily excluded Docker and all selections excluded the retired monitoring routes."
     },
     {
       "path": "scripts/ops/runtime/mcp/stop-shared.ps1",
@@ -29538,7 +29651,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 328,
+          "line": 336,
           "source_group": "scripts",
           "text": "./scripts/ops/runtime/mcp/stop-shared.sh"
         },
@@ -29563,7 +29676,7 @@
       "references": [
         {
           "path": "scripts/ops/runtime/mcp/OPERATOR.md",
-          "line": 265,
+          "line": 273,
           "source_group": "scripts",
           "text": "and `node --test scripts/ops/runtime/mcp/tests/shared_env_proxy.test.mjs`."
         }
@@ -29643,8 +29756,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-11-30",
-      "next_step": "Retain as the binary-safe Windows stdio relay invoked by windows_docker_mcp_bridge.py; keep the Python bridge as the governed entrypoint and do not expose the relay as a separate operator command."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the binary relay called by windows_docker_mcp_bridge.py. Six isolated bridge tests and a temporary loopback fixture verified bidirectional binary byte preservation."
     },
     {
       "path": "scripts/ops/runtime/migrate_evidence_locations.py",
@@ -29680,7 +29793,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 726,
+          "line": 730,
           "source_group": "tests",
           "text": "ROOT / \"scripts/ops/runtime/neo4j/neo4j-recovery-checklist.ps1\","
         }
@@ -29741,7 +29854,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 725,
+          "line": 729,
           "source_group": "tests",
           "text": "ROOT / \"scripts/ops/runtime/neo4j/neo4j_quick_start.sh\","
         }
@@ -30164,8 +30277,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-11-17",
-      "next_step": "Retain only as a backward-compatible wrapper while the canonical Codex skills mirror audit lives under scripts/ai/codex/check_skills_mirror.sh; remove it once operator/docs callers migrate to the canonical path. Reconfirmed 2026-08-19 in #8999 closeout: file present, decision still valid; next review 2026-11-17."
+      "review_by": "2026-12-31",
+      "next_step": "Keep the compatibility wrapper called by skills-consistency.yml and scripts.ops check-mirror. Its actual Git Bash check passed on the current AI governance surfaces."
     },
     {
       "path": "scripts/ops/target_classification_contour.py",
@@ -30225,7 +30338,7 @@
         },
         {
           "path": "tests/unit/infrastructure/storage/test_target_migration_admission.py",
-          "line": 759,
+          "line": 769,
           "source_group": "tests",
           "text": "from scripts.ops import target_classification_migration as cli"
         },
@@ -30301,7 +30414,7 @@
         "new-pipeline",
         "py-config-bot"
       ],
-      "reference_count": 78,
+      "reference_count": 80,
       "references": [
         {
           "path": ".codex/skills/new-pipeline/SKILL.md",
@@ -30335,7 +30448,13 @@
         },
         {
           "path": ".github/workflows/pr-required.yml",
-          "line": 414,
+          "line": 475,
+          "source_group": "ci",
+          "text": "run: uv run --no-sync --frozen --no-build python -m scripts.schema generate-contracts --check"
+        },
+        {
+          "path": ".github/workflows/pr-required.yml",
+          "line": 572,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.schema verify-schema-parity --mode blocking"
         },
@@ -30344,12 +30463,6 @@
           "line": 47,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.schema analyze-gaps"
-        },
-        {
-          "path": ".github/workflows/schema-governance.yml",
-          "line": 38,
-          "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.schema generate-artifacts --check"
         }
       ]
     },
@@ -31035,13 +31148,13 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 954,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1223,
+          "line": 1229,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
         },
@@ -31072,7 +31185,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 954,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
@@ -31103,13 +31216,13 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 954,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1223,
+          "line": 1229,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
         },
@@ -31146,7 +31259,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 954,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },

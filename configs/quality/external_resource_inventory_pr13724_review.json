@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "408c959182289dc13dbfafeeda242a8b490e1a2f",
+  "source_ref": "1526c38d62952402a3a44dbfe3d75523b712ffd0",
+  "source_reviews": {
+    "src/bioetl/application/services/run_reports/query.py": "Bound report lookups prefer a validated direct run ID and retain injected-port enumeration as fallback; owner enumeration uses the same report-store port. No independent client lifetime.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Forwards the configs root to the existing run-report route wiring; dependency on the same runtime store.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Makes only validated IUPHAR release refs portable, preserving recorded hashes and existing effective-config source identity. No file stream is opened here.",
+    "src/bioetl/composition/bootstrap/control_plane_store_builders.py": "Forwards the configured IUPHAR trust root to the existing ReplayObjectVerifier; no additional owned client.",
+    "src/bioetl/composition/control_plane_paths.py": "Carries the configured IUPHAR trust root into replay wiring; no extra acquisition.",
+    "src/bioetl/composition/runtime_builders/_run_manifest_creation_support.py": "Requests portable run snapshot refs without changing the effective-config identity; no extra acquisition.",
+    "src/bioetl/infrastructure/control_plane/replay_object_verifier.py": "Adds synchronous released-IUPHAR JSON read via a path already resolved within the trusted configs root; verifies digest before decoding. Additional pinned dependencies use the existing read-only verification helper.",
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Uses the existing report store for directly scoped runs and bounded fallback; no additional owned acquisition.",
+    "src/bioetl/interfaces/http/run_report_ops.py": "Scopes queries by validated run ID and excludes records missing a positive canonical match; existing synchronous reads are retained."
+  },
+  "additional_sites": {
+    "control.replay_object_verifier.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
+          "scope": "_checked_document",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()",
+          "line": 136
+        },
+        "shutdown": "Path.read_bytes uses an internal context manager that closes the binary stream on return or exception."
+      }
+    ]
+  },
+  "operation_alias_moves": [
+    {
+      "identity": "infrastructure.storage.run_report_store_adapter.directory-enumeration",
+      "file": "src/bioetl/application/services/run_reports/query.py",
+      "line": 209,
+      "target": {
+        "file": "src/bioetl/application/services/run_reports/query.py",
+        "scope": "_iter_report_candidates",
+        "call": "store.iterdir",
+        "expression": "store.iterdir(str(owner_dir))",
+        "line": 251
+      }
+    }
+  ]
+}

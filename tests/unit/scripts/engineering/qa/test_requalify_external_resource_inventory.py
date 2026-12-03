@@ -72,6 +72,219 @@ def test_anchor_move_cannot_silently_rebind_the_caller(candidate: tuple) -> None
         )
 
 
+@pytest.mark.parametrize("expression_valid", [True, False])
+def test_reviewed_alias_scope_move_preserves_expression_and_owner(
+    candidate: tuple, expression_valid: bool
+) -> None:
+    root, review, _ = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    identity = "filesystem"
+    alias = {
+        "file": SOURCE,
+        "line": 2,
+        "resource_identity": identity,
+        "expression": "open('fixture')" if expression_valid else "open('other')",
+        "reason": "delegated",
+    }
+    payload = {
+        "operation_aliases": [dict(alias)],
+        "resources": [{"identity": identity, "operation_aliases": [dict(alias)]}],
+    }
+    moves = {
+        "operation_alias_moves": [
+            {
+                "identity": identity,
+                "file": SOURCE,
+                "line": 2,
+                "target": {
+                    "file": SOURCE,
+                    "scope": "read_file",
+                    "call": "open",
+                    "line": 4,
+                },
+            }
+        ],
+    }
+    if not expression_valid:
+        original = deepcopy(payload)
+        with pytest.raises(ValueError, match="one unchanged call"):
+            producer._apply_operation_alias_moves(payload, moves, snapshot)
+        assert payload == original
+        return
+    producer._apply_operation_alias_moves(payload, moves, snapshot)
+    current = payload["operation_aliases"][0]
+    assert current == payload["resources"][0]["operation_aliases"][0]
+    assert current["line"] == 4
+    assert current["source_commit"] == review["source_ref"]
+    assert current["resource_identity"] == identity
+    assert current["expression"] == "open('fixture')"
+
+
+def test_batch_alias_moves_bind_to_original_lines(candidate: tuple) -> None:
+    root, _, _ = candidate
+    source_ref = commit_source(
+        root,
+        "# comments\n# comments\n\n"
+        + TEXT
+        + "\n\n\n"
+        + TEXT.replace("read_file", "read_again"),
+    )
+    snapshot = producer._snapshot(root, source_ref)
+    identity = "filesystem"
+    aliases = [
+        {
+            "file": SOURCE,
+            "line": line,
+            "resource_identity": identity,
+            "expression": "open('fixture')",
+            "reason": "delegated",
+        }
+        for line in (2, 5)
+    ]
+    payload = {
+        "operation_aliases": deepcopy(aliases),
+        "resources": [{"identity": identity, "operation_aliases": deepcopy(aliases)}],
+    }
+    moves = {
+        "operation_alias_moves": [
+            {
+                "identity": identity,
+                "file": SOURCE,
+                "line": old,
+                "target": {"file": SOURCE, "scope": scope, "call": "open", "line": new},
+            }
+            for old, new, scope in ((2, 5, "read_file"), (5, 11, "read_again"))
+        ],
+    }
+    producer._apply_operation_alias_moves(payload, moves, snapshot)
+    assert payload["operation_aliases"] == payload["resources"][0]["operation_aliases"]
+    assert [alias["line"] for alias in payload["operation_aliases"]] == [5, 11]
+
+
+def test_shutdown_move_preserves_mixed_contract_and_refreshes_labels(
+    candidate: tuple,
+) -> None:
+    root, review, _ = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    label = f"context exits at {SOURCE}:2"
+    record = {
+        "creation_sites": [
+            {"file": SOURCE, "line": 4, "expression": "open('fixture')"}
+        ],
+        "cleanup_sources": [{"file": SOURCE, "line": 4, "cleanup_relation": label}],
+        "closer": f"{label}; delegated close",
+        "shutdown_by_site": [
+            {"file": SOURCE, "line": 2, "closer": label, "contract": "context"},
+            {
+                "file": SOURCE,
+                "line": 7,
+                "closer": "delegated close",
+                "contract": "delegate",
+            },
+        ],
+    }
+    moves = {
+        "shutdown_site_moves": [
+            {
+                "identity": "filesystem",
+                "old_line": 2,
+                "target": {
+                    "file": SOURCE,
+                    "line": 4,
+                    "scope": "read_file",
+                    "call": "open",
+                },
+            }
+        ]
+    }
+    producer._apply_reviewed_shutdown_moves({"filesystem": record}, moves, snapshot)
+    context, delegated = record["shutdown_by_site"]
+    assert (context["line"], context["contract"], context["closer"]) == (
+        4,
+        "context",
+        f"context exits at {SOURCE}:4",
+    )
+    assert (delegated["line"], delegated["contract"]) == (7, "delegate")
+    assert record["closer"] == f"context exits at {SOURCE}:4; delegated close"
+
+
+@pytest.mark.parametrize("order", ["forward", "reverse", "duplicate", "convergent"])
+def test_batch_shutdown_moves_and_closer_labels_use_original_coordinates(
+    candidate: tuple, order: str
+) -> None:
+    root, _, _ = candidate
+    ref = commit_source(
+        root,
+        "# comment\n# comment\n\n"
+        + TEXT
+        + "\n\n\n"
+        + TEXT.replace("read_file", "read_again"),
+    )
+    snapshot = producer._snapshot(root, ref)
+    old_lines, new_lines = [2, 5], [5, 11]
+
+    def label(line: int) -> str:
+        return f"context exits at {SOURCE}:{line}"
+
+    record = {
+        "creation_sites": [
+            {"file": SOURCE, "line": line, "expression": "open('fixture')"}
+            for line in new_lines
+        ],
+        "cleanup_sources": [
+            {"file": SOURCE, "line": new, "cleanup_relation": label(old)}
+            for old, new in zip(old_lines, new_lines, strict=True)
+        ],
+        "closer": "; ".join(map(label, old_lines)),
+        "shutdown_by_site": [
+            {
+                "file": SOURCE,
+                "line": old,
+                "closer": label(old),
+                "contract": f"rule {old}",
+            }
+            for old in old_lines
+        ],
+    }
+    moves = [
+        {
+            "identity": "filesystem",
+            "old_line": old,
+            "target": {"file": SOURCE, "line": new, "scope": scope, "call": "open"},
+        }
+        for old, new, scope in [(2, 5, "read_file"), (5, 11, "read_again")]
+    ]
+    if order in {"duplicate", "convergent"}:
+        original = deepcopy(record)
+        invalid = (
+            [*moves, moves[0]]
+            if order == "duplicate"
+            else [moves[0], {**moves[1], "target": moves[0]["target"]}]
+        )
+        expected = "distinct rows" if order == "duplicate" else "distinct destinations"
+        with pytest.raises(ValueError, match=expected):
+            producer._apply_reviewed_shutdown_moves(
+                {"filesystem": record},
+                {"shutdown_site_moves": invalid},
+                snapshot,
+            )
+        assert record == original
+        return
+    if order == "reverse":
+        moves.reverse()
+        record["cleanup_sources"].reverse()
+    producer._apply_reviewed_shutdown_moves(
+        {"filesystem": record}, {"shutdown_site_moves": moves}, snapshot
+    )
+    assert record["closer"] == "; ".join(map(label, new_lines))
+    assert [
+        (r["line"], r["closer"], r["contract"]) for r in record["shutdown_by_site"]
+    ] == [
+        (new, label(new), f"rule {old}")
+        for old, new in zip(old_lines, new_lines, strict=True)
+    ]
+
+
 @pytest.fixture
 def candidate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

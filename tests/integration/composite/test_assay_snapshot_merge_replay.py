@@ -806,7 +806,9 @@ async def test_assay_replay_compares_physical_production_outputs(tmp_path, monke
     receipt = await replay_assay(root, digest, tmp_path / "standalone", logger=logger)
     assert receipt["silver_equal"] and receipt["gold_equal"]
     assert receipt["records"] == 3
-    cli = await asyncio.to_thread(
+    # The CLI calls asyncio.run() and needs a separate thread under WSL too.
+    cli = await asyncio.get_running_loop().run_in_executor(
+        None,
         CliRunner().invoke,
         replay_assay_command,
         [
@@ -822,9 +824,10 @@ async def test_assay_replay_compares_physical_production_outputs(tmp_path, monke
     assert "Silver/Gold equal" in cli.output
     # Re-enable HTTP only for the real local production health server below.
     monkeypatch.undo()
-    await _verify_production_http_chain(
-        tmp_path, settings, run_id, artifacts, monkeypatch
-    )
+    with monkeypatch.context() as http_patches:
+        await _verify_production_http_chain(
+            tmp_path, settings, run_id, artifacts, http_patches
+        )
     (root / "expected/gold.arrow").unlink()
     _, probe = project_assay_replay(
         run_root, run_id, {"artifacts": list(artifacts)}, {"objects": {}}
@@ -856,7 +859,10 @@ async def _verify_production_http_chain(
     from bioetl.infrastructure.control_plane.file_effective_config_artifact_store import (
         FileEffectiveConfigArtifactStore,
     )
-    from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
+    from bioetl.infrastructure.storage.composite_replay_bundle import (
+        digest_bytes,
+        implementation_fingerprint,
+    )
     from bioetl.interfaces.cli.commands.domains.health import (
         server_integration_deps as cli,
     )
@@ -986,10 +992,23 @@ async def _verify_production_http_chain(
     server = cli.build_health_server(
         host="127.0.0.1", port=0, deps=deps, quarantine_service=None
     )
+    # The source tree is fixed across this test's cold HTTP reads.
+    fingerprint = implementation_fingerprint()
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.composite_replay_bundle.implementation_fingerprint",
+        lambda: fingerprint,
+    )
+    # Keep unrelated recent-run catalog scans out of the selected-run HTTP check.
+    monkeypatch.setattr(
+        "bioetl.interfaces.http.health_server.run_periodic_run_explorer_snapshot",
+        AsyncMock(return_value=None),
+    )
     await server.start()
     try:
         port = server._server.sockets[0].getsockname()[1]
-        async with httpx.AsyncClient(trust_env=False) as client:
+        # Evidence reads can take longer on WSL-mounted source trees.
+        timeout = httpx.Timeout(5.0, read=30.0)
+        async with httpx.AsyncClient(trust_env=False, timeout=timeout) as client:
             for pipeline, selected_id in identities:
                 response = await client.get(
                     f"http://127.0.0.1:{port}/ops/observability/selected-run-status",
