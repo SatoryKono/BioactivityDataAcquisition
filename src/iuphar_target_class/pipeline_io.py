@@ -357,7 +357,7 @@ def _classification_row(
 ) -> dict[str, object]:
     """Keep the computed row projection separate from child-table rendering."""
     entry = asdict(output.result)
-    if output_version in HISTORICAL_OUTPUT_VERSIONS or output_version == "candidate-v1":
+    if output_version in HISTORICAL_OUTPUT_VERSIONS | {"candidate-v1"}:
         for field in EXTENDED_RESULT_FIELDS:
             del entry[field]
     elif output_version == "3.3.0":
