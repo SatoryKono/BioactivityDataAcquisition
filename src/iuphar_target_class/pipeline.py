@@ -1179,6 +1179,7 @@ def _publication_hits(
         gene_names=query.gene_names,
         reference_results=query.reference_results,
         evidence_origins=query.evidence_origins,
+        identity_channels=query.identity_channels,
         ec_state=query.ec_state,
     )
     unfiltered = collect_candidates(unfiltered_query, catalog)
