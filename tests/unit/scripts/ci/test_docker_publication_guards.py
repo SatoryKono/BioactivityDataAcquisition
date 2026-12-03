@@ -325,7 +325,10 @@ def test_github_publication_checks_live_guards(tmp_path, monkeypatch, failure):
     assert ":main" not in calls.read_text(encoding="utf-8")
     if failure == "image-config":
         assert result.returncode == 1
-        assert "does not match the scanned image ID" in result.stdout
+        assert (
+            "Published image manifest and config do not match the scanned image ID"
+            in result.stdout
+        )
         assert not (tmp_path / "github-output").exists()
         return
 
