@@ -987,9 +987,10 @@ identity after rollback and unchanged canonical resources throughout the rehears
 For an isolated synthetic V33 occurrence, participating readers may hold
 `read_synthetic_v33_rehearsal(paths, deployment=binding)` while reading all four
 tables and the copied config. The context uses the migration lock and refuses
-an interrupted or byte-inconsistent bundle until recovery completes. It does
-not fence readers or writers that ignore it, qualify the synthetic profile, or
-authorize a live cutover; those remain separate requirements.
+an interrupted or byte-inconsistent bundle until recovery completes. Do not move,
+remove, or replace the shared `reports/local` lock root during the rehearsal.
+The lock does not fence readers or writers that ignore it, qualify the synthetic
+profile, or authorize a live cutover; those remain separate requirements.
 
 #### RF-013 promotion and rollback rehearsal on 2026-11-25
 

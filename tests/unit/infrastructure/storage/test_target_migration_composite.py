@@ -254,6 +254,23 @@ def test_valid_snapshots_with_real_delta_checkpoints(
     assert scenario.validate()["silver"] == {"rows": 3, "hashes_verified": True}
 
 
+def test_rejects_missing_historical_file_even_if_both_snapshots_lack_it(
+    tmp_path: Path,
+) -> None:
+    scenario = _scenario(tmp_path, checkpoint=True)
+    source = scenario.paths["composite_silver"]
+    candidate = scenario.paths["candidate_composite_silver"]
+    active = {Path(uri).name for uri in DeltaTable(source).file_uris()}
+    historical = next(
+        path for path in source.glob("*.parquet") if path.name not in active
+    )
+    historical.unlink()
+    (candidate / historical.name).unlink()
+
+    with pytest.raises(ValueError, match="historical.*missing"):
+        scenario.validate()
+
+
 @pytest.mark.parametrize("invalid", [False, True])
 def test_checkpoint_readers_close_on_success_and_validation_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: bool
@@ -503,7 +520,8 @@ def test_rejects_changed_original_history(
             metadata["name"] = "changed-table"
         log.write_text("".join(json.dumps(action) + "\n" for action in actions))
     with pytest.raises(
-        ValueError, match="original Delta file|same Delta table|metadata or protocol"
+        ValueError,
+        match="original Delta file|historical.*missing|same Delta table|metadata or protocol",
     ):
         scenario.validate()
 

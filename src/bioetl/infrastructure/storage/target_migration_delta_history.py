@@ -34,6 +34,10 @@ def _validate_v33_delta_history(source: Path, candidate: Path) -> None:
     from bioetl.infrastructure.storage.target_classification_migration_bundle import (
         _tree_hashes,
     )
+    from bioetl.infrastructure.storage.target_migration_composite import (
+        _check_log_references,
+        _versions,
+    )
 
     previous, migrated = DeltaTable(str(source)), DeltaTable(str(candidate))
     if (
@@ -53,3 +57,10 @@ def _validate_v33_delta_history(source: Path, candidate: Path) -> None:
     before, after = _tree_hashes(source), _tree_hashes(candidate)
     if any(after.get(path) != digest for path, digest in before.items()):
         raise ValueError("V33 migration changed an original Delta file")
+    versions = set(range(previous.version() + 1))
+    if _versions(before) != versions or _versions(after) != versions | {
+        migrated.version()
+    }:
+        raise ValueError("V33 Delta history is incomplete")
+    _check_log_references(source, before)
+    _check_log_references(candidate, after)

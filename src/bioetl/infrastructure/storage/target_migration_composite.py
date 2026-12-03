@@ -167,9 +167,11 @@ def _check_data_path(root: Path, reference: str) -> None:
         raise ValueError("Composite Delta data-file reference is invalid")
     value = reference if reference.startswith("file:") else unquote(reference)
     try:
-        _local_path(root.resolve(), value, base=root.resolve())
+        path = _local_path(root.resolve(), value, base=root.resolve())
     except ValueError as exc:
         raise ValueError("Delta data-file reference is external or linked") from exc
+    if not path.is_file():
+        raise ValueError("Delta historical data-file reference is missing")
 
 
 def _check_log_references(root: Path, tree: Mapping[str, str]) -> None:

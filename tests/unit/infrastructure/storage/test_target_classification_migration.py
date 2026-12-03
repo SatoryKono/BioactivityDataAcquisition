@@ -1245,6 +1245,15 @@ def test_migration_lock_is_released_after_process_exit(paths):
                 pytest.fail("a concurrent migration acquired the lock")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="synthetic V33 is POSIX-only")
+def test_migration_lock_survives_lock_file_removal(paths):
+    with migration._lock(paths.workspace):
+        (paths.workspace / ".bioetl-target-migration.lock").unlink()
+        with pytest.raises(OSError):
+            with migration._lock(paths.workspace):
+                pytest.fail("a replacement file bypassed the held migration lock")
+
+
 def test_scd_history_is_preserved_and_duplicate_current_versions_are_rejected():
     fields = ("target_id", "pref_name")
     identity = EntityIdentityGenerator(content_hash_include_fields=set(fields))

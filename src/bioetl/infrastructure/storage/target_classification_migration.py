@@ -119,8 +119,9 @@ __all__ = [
 def _lock(root: Path) -> Iterator[None]:
     assert_no_managed_writers()
     name = ".bioetl-target-migration.lock"
-    # Keep the inode stable: closing the descriptor releases the kernel lock,
-    # including after process termination. A leftover file is not a live owner.
+    # Kernel locks are released on descriptor close, including process exit.
+    # The POSIX directory lock also survives replacement of the lock file;
+    # the lock root itself must remain in place throughout the operation.
     flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
     flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
     with ExitStack() as stack:
@@ -131,6 +132,7 @@ def _lock(root: Path) -> Iterator[None]:
             entry = path.lstat()
         else:
             directory = stack.enter_context(_open_directory(root))
+            fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
             handle = stack.enter_context(os.fdopen(descriptor, "r+b"))
             entry = os.stat(name, dir_fd=directory, follow_symlinks=False)
