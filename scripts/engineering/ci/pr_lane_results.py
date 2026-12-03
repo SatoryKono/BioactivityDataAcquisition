@@ -691,6 +691,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_gold_strict_validation_policy.py",
         IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
         IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
+        "tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py",
     ),
     "docs/03-guides/dq-configuration.md": (
         "tests/architecture/test_documentation_residual_keyword_guards.py",
@@ -1149,6 +1150,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/reference/iuphar/extended-v1/ex012-uniprot-2026-04.tsv",
         ),
         (IUPHAR_EXTENDED_CONTRACT_TEST,),
+    ),
+    **dict.fromkeys(
+        (
+            "configs/reference/iuphar/extended-v1/ex012-self-review/reviewed-claims.json",
+            "configs/reference/iuphar/extended-v1/ex012-self-review/admission.json",
+        ),
+        ("tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py",),
     ),
     **dict.fromkeys(
         (

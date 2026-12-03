@@ -15,7 +15,7 @@ from iuphar_target_class.identity_channels import (
 )
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import ProviderAnnotation, RawTargetRow, RunProvenance
-from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
+from iuphar_target_class.pipeline import IndexedSnapshot, RowResult, classify_batch
 from iuphar_target_class.reference_catalog import (
     Coverage,
     IdentityEdge,
@@ -874,6 +874,87 @@ def test_incompatible_channel_scope_cannot_identify_target(
     assert row.validated.gene_names == ()
     assert any(
         d.code == "identity_channel_scope_mismatch" for d in row.validated.diagnostics
+    )
+
+
+@pytest.mark.parametrize(
+    ("channel", "value", "namespace", "field", "catalog_field"),
+    [
+        pytest.param(
+            "ensembl_gene",
+            "ENSG00000141510",
+            "ensembl",
+            "gene_id",
+            "ensembl_gene_ids",
+            id="ensembl",
+        ),
+        pytest.param(
+            "entrez_gene", "7157", "entrez", "gene_id", "entrez_gene_ids", id="entrez"
+        ),
+        pytest.param(
+            "HGNC_NAME", "TP53", "hgnc", "name", "approved_hgnc_symbols", id="hgnc"
+        ),
+        pytest.param(
+            "gene_name",
+            "tumor protein p53",
+            "gene",
+            "gene_name",
+            "gene_names",
+            id="gene",
+        ),
+    ],
+)
+def test_component_scoped_channel_does_not_identify_complex(
+    channel: str, value: str, namespace: str, field: str, catalog_field: str
+) -> None:
+    """An overlapping reference hit does not promote a component to its complex."""
+    scope = Scope(namespace, field, "9606", "target")
+    source = Provenance("fixture", "row", "hash", "accepted")
+    reference = ReferenceCatalog(
+        (IdentityEdge("complex", scope, value, source),),
+        (),
+        (),
+        (),
+        (Coverage(scope, True, source),),
+        (),
+        Limits(10, 10),
+    )
+    catalog = (
+        replace(
+            CatalogTarget("complex", (), None, None, "9606", (), ()),
+            **{catalog_field: (value,)},
+        ),
+    )
+    snapshot = replace(
+        _reference_snapshot(catalog, reference), complex_ids=frozenset({"complex"})
+    )
+
+    def classify(target_type: str, target_kind: str) -> RowResult:
+        fields = project_target_fields(
+            {"target_id": "CHEMBL1", "target_type": target_type, channel: value},
+            "9606",
+            input_contract_version=KERNEL_EXTENDED_V1,
+            source_record="1",
+            source_hash="a" * 64,
+        )
+        return classify_batch(
+            (RawTargetRow("row", fields, target_kind),),
+            snapshot=snapshot,
+            provenance=PROVENANCE,
+            run_id="fixture",
+        ).rows[0]
+
+    single = classify("SINGLE PROTEIN", "protein")
+    assert single.result.match_status == "matched"
+    assert single.result.matched_target_id == "complex"
+
+    complex_row = classify("PROTEIN COMPLEX", "complex")
+    assert complex_row.result.input_validation_status == "valid"
+    assert complex_row.result.match_status != "matched"
+    assert complex_row.result.matched_target_id is None
+    assert any(
+        d.code == "identity_channel_scope_mismatch"
+        for d in complex_row.validated.diagnostics
     )
 
 
