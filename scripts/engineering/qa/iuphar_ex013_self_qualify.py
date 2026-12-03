@@ -65,6 +65,9 @@ BASE_PROFILE = REPO / "configs/reference/iuphar/2026.3.1" / PROFILE_JSON
 EXTENDED = REPO / "configs/reference/iuphar/extended-v1"
 PUBLISHABLE = EXTENDED / "publishable"
 ENGINEERING = EXTENDED / "engineering-evidence"
+SEAL_GENERATIONS = EXTENDED / "seal-generations"
+SEAL_CURRENT_JSON = "seal-current.json"
+PASSPORT_EVIDENCE_JSON = "engineering-passport-evidence.json"
 LOCAL_ROOT = (REPO / "reports/local").resolve()
 WORK_MARKER = ".ex013-self-qual-work"
 APOA1_CHEMBL_ID = "CHEMBL5984"
@@ -316,10 +319,12 @@ def _write_gold_class_corrections(destination: Path) -> None:
     )
 
 
-def _copy_publishable() -> str:
+def _copy_publishable(work: Path) -> str:
     """Republish 2026.3.1 under publishable with EX-013 reviewed-input corrections."""
     base = BASE_PROFILE.parent
-    scratch = LOCAL_ROOT / "ex013-publishable-rebuild"
+    # Keep rebuild scratch inside the marked --work-dir so it cannot wipe the
+    # work root / marker on a later run that reuses the same path.
+    scratch = work / "ex013-publishable-rebuild"
     if scratch.exists():
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
@@ -818,6 +823,29 @@ def _materialize_artifact_sha256_closure(
             kind_text=kind_text,
         )
     _materialize_pipeline_report_ref(root, staging_dir, document)
+    if kind_text == "stage0_manifest":
+        _materialize_stage0_copies(source, staging_dir, document)
+
+
+def _materialize_stage0_copies(
+    source: Path, staging_dir: Path, document: dict[str, object]
+) -> None:
+    """Keep Stage-0 ``copies[].copy_path`` resolvable beside the durable manifest."""
+    copies = document.get("copies")
+    if not isinstance(copies, list):
+        return
+    root = source.parent
+    for item in copies:
+        if not isinstance(item, dict):
+            raise RuntimeError("stage0 copies entry must be an object")
+        relative = item.get("copy_path")
+        digest = item.get("sha256")
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise RuntimeError("stage0 copies need copy_path+sha256")
+        src = root / relative
+        if not src.is_file():
+            raise RuntimeError(f"missing stage0 copy {relative} beside {source}")
+        _copy_verified_bytes(src, staging_dir / relative, digest)
 
 
 def _dict_source_references(values: object) -> list[dict[str, object]]:
@@ -1013,6 +1041,7 @@ def _engineering_meta_payload(
     acceptance_sha: str,
     profile_sha: str,
     pipeline_run_id: str,
+    passport_evidence_sha256: str,
 ) -> dict[str, object]:
     return {
         "artifact": "bioetl_iuphar_ex013_engineering_evidence",
@@ -1023,12 +1052,15 @@ def _engineering_meta_payload(
         "acceptance_sha256": acceptance_sha,
         "profile_sha256": profile_sha,
         "pipeline_run_id": pipeline_run_id,
+        "passport_evidence_sha256": passport_evidence_sha256,
+        "passport_evidence_path": PASSPORT_EVIDENCE_JSON,
         "approval_reference": APPROVAL,
         "passport_reference": PASSPORT,
         "limitations": [
             "Four seed rows for biological reference cases; "
             "biological_accuracy_accepted remains false",
-            "T01–T80 covered as EXECUTED engineering passport nodes",
+            "T01–T80 covered as EXECUTED engineering passport nodes "
+            "(importability evidence; not pytest execution PASS)",
             "Method admission / min_support strata not claimed as biological PASS",
             "Live enrich activation deferred to EX-014/EX-015",
         ],
@@ -1061,6 +1093,35 @@ def _snapshot_previous_seal_targets() -> tuple[bytes | None, bytes | None, Path 
     return previous_acceptance, previous_profile, previous_eng
 
 
+def _archive_previous_seal(
+    previous_acceptance: bytes | None, previous_profile: bytes | None
+) -> str | None:
+    """Keep prior path+SHA pairs loadable under seal-generations/<profile_sha>/."""
+    if previous_profile is None:
+        return None
+    old_sha = sha256(previous_profile)
+    dest = SEAL_GENERATIONS / old_sha
+    if not dest.exists():
+        dest.mkdir(parents=True)
+        _atomic_write(dest / PROFILE_JSON, previous_profile)
+        if previous_acceptance is not None:
+            _atomic_write(dest / ACCEPTANCE_JSON, previous_acceptance)
+        meta = {
+            "artifact": "bioetl_iuphar_ex013_seal_generation",
+            "schema_version": 1,
+            "profile_sha256": old_sha,
+            "acceptance_sha256": (
+                sha256(previous_acceptance) if previous_acceptance is not None else None
+            ),
+            "note": (
+                "Archived sealed generation retained so prior path+SHA pairs "
+                "remain verifiable after the active extended-v1 seal switches."
+            ),
+        }
+        _atomic_write(dest / "meta.json", canonical_json_bytes(meta))
+    return old_sha
+
+
 def _restore_one_seal_target(path: Path, previous: bytes | None) -> None:
     if path.exists() and previous is not None:
         _atomic_write(path, previous)
@@ -1075,12 +1136,46 @@ def _restore_seal_targets(
     previous_profile: bytes | None,
     previous_eng: Path | None,
 ) -> None:
-    _restore_one_seal_target(EXTENDED / ACCEPTANCE_JSON, previous_acceptance)
-    _restore_one_seal_target(EXTENDED / PROFILE_JSON, previous_profile)
-    if ENGINEERING.exists():
-        shutil.rmtree(ENGINEERING)
-    if previous_eng is not None and previous_eng.exists():
-        previous_eng.rename(ENGINEERING)
+    """Best-effort restore; ENGINEERING is restored even if profile restore fails."""
+    restore_errors: list[BaseException] = []
+    for path, previous in (
+        (EXTENDED / ACCEPTANCE_JSON, previous_acceptance),
+        (EXTENDED / PROFILE_JSON, previous_profile),
+    ):
+        try:
+            _restore_one_seal_target(path, previous)
+        except Exception as exc:
+            restore_errors.append(exc)
+    try:
+        current_pointer = EXTENDED / SEAL_CURRENT_JSON
+        if previous_profile is None:
+            current_pointer.unlink(missing_ok=True)
+        elif previous_acceptance is not None:
+            _atomic_write(
+                current_pointer,
+                canonical_json_bytes(
+                    {
+                        "artifact": "bioetl_iuphar_ex013_seal_current",
+                        "schema_version": 1,
+                        "profile_path": PROFILE_JSON,
+                        "acceptance_path": ACCEPTANCE_JSON,
+                        "profile_sha256": sha256(previous_profile),
+                        "acceptance_sha256": sha256(previous_acceptance),
+                        "engineering_dir": "engineering-evidence",
+                    }
+                ),
+            )
+    except Exception as exc:
+        restore_errors.append(exc)
+    try:
+        if ENGINEERING.exists():
+            shutil.rmtree(ENGINEERING)
+        if previous_eng is not None and previous_eng.exists():
+            previous_eng.rename(ENGINEERING)
+    except Exception as exc:
+        restore_errors.append(exc)
+    if restore_errors:
+        raise restore_errors[0]
 
 
 def _commit_seal_publish(
@@ -1092,10 +1187,28 @@ def _commit_seal_publish(
     previous_acceptance, previous_profile, previous_eng = (
         _snapshot_previous_seal_targets()
     )
+    archived_sha: str | None = None
     try:
+        archived_sha = _archive_previous_seal(previous_acceptance, previous_profile)
         staging.rename(ENGINEERING)
+        # Acceptance first (profile pins its digest), then profile, then pointer.
         _atomic_write(EXTENDED / ACCEPTANCE_JSON, seal_bytes)
         _atomic_write(EXTENDED / PROFILE_JSON, profile_bytes)
+        _atomic_write(
+            EXTENDED / SEAL_CURRENT_JSON,
+            canonical_json_bytes(
+                {
+                    "artifact": "bioetl_iuphar_ex013_seal_current",
+                    "schema_version": 1,
+                    "profile_path": PROFILE_JSON,
+                    "acceptance_path": ACCEPTANCE_JSON,
+                    "profile_sha256": sha256(profile_bytes),
+                    "acceptance_sha256": sha256(seal_bytes),
+                    "engineering_dir": "engineering-evidence",
+                    "archived_previous_profile_sha256": archived_sha,
+                }
+            ),
+        )
     except Exception:
         _restore_seal_targets(
             previous_acceptance=previous_acceptance,
@@ -1107,13 +1220,83 @@ def _commit_seal_publish(
         shutil.rmtree(previous_eng)
 
 
+def _build_engineering_passport_evidence() -> dict[str, object]:
+    """Pinned T01–T80 engineering passport evidence (importability, not biological PASS)."""
+    from tests.unit.iuphar_target_class.test_ex013_qualification_passport import (
+        EXECUTED,
+        FULL_MATRIX_PASSPORT,
+        MATRIX_IDS,
+        _passport_callable_refs,
+        _resolve_passport_callable,
+    )
+
+    rows: list[dict[str, object]] = []
+    for criterion, disposition, evidence in FULL_MATRIX_PASSPORT:
+        refs = _passport_callable_refs(evidence)
+        if not refs:
+            raise RuntimeError(
+                f"passport evidence missing callable refs for {criterion}"
+            )
+        for reference in refs:
+            _resolve_passport_callable(reference)
+        rows.append(
+            {
+                "criterion_id": criterion,
+                "disposition": disposition,
+                "evidence": evidence,
+                "resolved_callables": list(refs),
+                "importable": True,
+            }
+        )
+    ids = {str(row["criterion_id"]) for row in rows}
+    if ids != set(MATRIX_IDS) or len(rows) != 80:
+        raise RuntimeError("engineering passport evidence does not cover T01–T80")
+    if any(row["disposition"] != EXECUTED for row in rows):
+        raise RuntimeError(
+            "engineering passport evidence requires EXECUTED disposition"
+        )
+    return {
+        "artifact": "bioetl_iuphar_ex013_engineering_passport_evidence",
+        "schema_version": 1,
+        "mode": "engineering_passport_importability",
+        "biological_accuracy_accepted": False,
+        "biological_pass_claimed": False,
+        "pytest_nodes_executed": False,
+        "criterion_count": len(rows),
+        "expected_count": 80,
+        "all_executed_disposition": True,
+        "approval_reference": APPROVAL,
+        "passport_reference": PASSPORT,
+        "note": (
+            "T01–T80 engineering passport: each EXECUTED node resolves to an "
+            "importable callable. This is not a pytest execution report and not "
+            "biological PASS (owner п.312)."
+        ),
+        "rows": rows,
+    }
+
+
+def _require_passport_evidence(work: Path) -> tuple[Path, str, bytes]:
+    payload = _build_engineering_passport_evidence()
+    raw = canonical_json_bytes(payload)
+    digest = sha256(raw)
+    path = work / PASSPORT_EVIDENCE_JSON
+    _atomic_write(path, raw)
+    return path, digest, raw
+
+
 def _publish_and_seal(
     *,
     snapshot_sha256: str,
     acceptance_path: Path,
     pipeline_run_id: str,
-) -> tuple[str, str]:
-    """Publish proofs + sealed acceptance/profile as one generation (no mixed state)."""
+    passport_evidence_bytes: bytes,
+    passport_evidence_sha256: str,
+) -> tuple[str, str, str]:
+    """Publish proofs + sealed acceptance/profile as one generation (no mixed state).
+
+    Returns ``(seal_acceptance_sha, profile_sha, engineering_acceptance_sha)``.
+    """
     acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
     staging = _prepare_seal_staging()
 
@@ -1128,12 +1311,14 @@ def _publish_and_seal(
     eng_bytes = canonical_json_bytes(eng_acceptance)
     seal_bytes = canonical_json_bytes(seal_acceptance)
     seal_acceptance_sha = sha256(seal_bytes)
+    engineering_acceptance_sha = sha256(eng_bytes)
     profile_bytes = canonical_json_bytes(
         _profile_payload(snapshot_sha256, seal_acceptance_sha)
     )
     profile_sha = sha256(profile_bytes)
 
     _atomic_write(staging / ACCEPTANCE_JSON, eng_bytes)
+    _atomic_write(staging / PASSPORT_EVIDENCE_JSON, passport_evidence_bytes)
     _atomic_write(
         staging / "meta.json",
         canonical_json_bytes(
@@ -1142,6 +1327,7 @@ def _publish_and_seal(
                 acceptance_sha=seal_acceptance_sha,
                 profile_sha=profile_sha,
                 pipeline_run_id=pipeline_run_id,
+                passport_evidence_sha256=passport_evidence_sha256,
             )
         ),
     )
@@ -1151,12 +1337,13 @@ def _publish_and_seal(
         "Final `extended-v1/profile.json` + `acceptance.json` are sealed under "
         "owner approval п.312 with `biological_accuracy_accepted=false`.\n"
         "Receipt ``immutable_uri`` values are relative to the receipt directory.\n"
+        "Prior sealed generations are archived under `../seal-generations/<sha>/`.\n"
     )
     _atomic_write(staging / "README.md", readme.encode("utf-8"))
     _commit_seal_publish(
         staging=staging, seal_bytes=seal_bytes, profile_bytes=profile_bytes
     )
-    return seal_acceptance_sha, profile_sha
+    return seal_acceptance_sha, profile_sha, engineering_acceptance_sha
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1169,7 +1356,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     work = _prepare_work(args.work_dir)
 
-    snapshot_sha256 = _copy_publishable()
+    snapshot_sha256 = _copy_publishable(work)
     shadow_profile = {
         "artifact": "bioetl_iuphar_profile",
         "schema_version": 2,
@@ -1228,11 +1415,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
         shadow_path.unlink(missing_ok=True)
         return 2
+    # Engineering passport evidence (T01–T80 importability) is required before seal.
+    _passport_path, passport_sha, passport_bytes = _require_passport_evidence(work)
     # Persist durable proofs and seal acceptance/profile as one generation.
-    acceptance_sha, profile_sha = _publish_and_seal(
+    acceptance_sha, profile_sha, engineering_acceptance_sha = _publish_and_seal(
         snapshot_sha256=snapshot_sha256,
         acceptance_path=output / ACCEPTANCE_JSON,
         pipeline_run_id=pipeline_run_id,
+        passport_evidence_bytes=passport_bytes,
+        passport_evidence_sha256=passport_sha,
     )
     shadow_path.unlink(missing_ok=True)
     sealed = load_profile(EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True)
@@ -1240,7 +1431,9 @@ def main(argv: list[str] | None = None) -> int:
         "PASS",
         f"acceptance={sha256_file(EXTENDED / ACCEPTANCE_JSON)}",
         f"profile={profile_sha}",
-        f"engineering_acceptance={acceptance_sha}",
+        f"engineering_acceptance={engineering_acceptance_sha}",
+        f"seal_acceptance={acceptance_sha}",
+        f"passport_evidence={passport_sha}",
         f"snapshot={snapshot_sha256}",
         f"pipeline_run_id={pipeline_run_id}",
         f"biological_accuracy_accepted={False}",
