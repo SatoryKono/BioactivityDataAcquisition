@@ -49,7 +49,13 @@ from iuphar_target_class.stage0.v2 import (
 )
 
 REPO = Path(__file__).resolve().parents[3]
-BASE_PROFILE = REPO / "configs/reference/iuphar/2026.3.1/profile.json"
+PROFILE_JSON = "profile.json"
+ACCEPTANCE_JSON = "acceptance.json"
+SELF_REVIEW_TXT = "self-review.txt"
+COHORT_CSV = "export/cohort.csv"
+SINGLE_PROTEIN = "SINGLE PROTEIN"
+HOMO_SAPIENS = "Homo sapiens"
+BASE_PROFILE = REPO / "configs/reference/iuphar/2026.3.1" / PROFILE_JSON
 EXTENDED = REPO / "configs/reference/iuphar/extended-v1"
 PUBLISHABLE = EXTENDED / "publishable"
 ENTITY_YAML = REPO / "configs/entities/chembl/target.yaml"
@@ -107,83 +113,76 @@ EXPECTED = {
     },
 }
 
+def _bronze_seed(
+    *,
+    target_chembl_id: str,
+    pref_name: str,
+    components: tuple[dict[str, object], ...] = (),
+) -> dict[str, object]:
+    return {
+        "target_chembl_id": target_chembl_id,
+        "pref_name": pref_name,
+        "target_type": SINGLE_PROTEIN,
+        "organism": HOMO_SAPIENS,
+        "tax_id": 9606,
+        "species_group_flag": False,
+        "target_components": list(components),
+        "cross_references": [],
+    }
+
+
+def _protein_component(
+    *,
+    accession: str,
+    description: str,
+    component_id: int,
+) -> dict[str, object]:
+    return {
+        "accession": accession,
+        "component_description": description,
+        "component_id": component_id,
+        "component_type": "PROTEIN",
+        "relationship": SINGLE_PROTEIN,
+        "target_component_synonyms": [],
+        "target_component_xrefs": [],
+    }
+
+
 BRONZE_SEEDS = (
-    {
-        "target_chembl_id": "CHEMBL203",
-        "pref_name": "EGFR",
-        "target_type": "SINGLE PROTEIN",
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-        "species_group_flag": False,
-        "target_components": [
-            {
-                "accession": "P00533",
-                "component_description": "EGFR",
-                "component_id": 1,
-                "component_type": "PROTEIN",
-                "relationship": "SINGLE PROTEIN",
-                "target_component_synonyms": [],
-                "target_component_xrefs": [],
-            }
-        ],
-        "cross_references": [],
-    },
-    {
-        "target_chembl_id": "CHEMBL3891",
-        "pref_name": "CTSL",
-        "target_type": "SINGLE PROTEIN",
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-        "species_group_flag": False,
-        "target_components": [
-            {
-                "accession": "P07711",
-                "component_description": "CTSL",
-                "component_id": 2,
-                "component_type": "PROTEIN",
-                "relationship": "SINGLE PROTEIN",
-                "target_component_synonyms": [],
-                "target_component_xrefs": [],
-            }
-        ],
-        "cross_references": [],
-    },
-    {
-        "target_chembl_id": "CHEMBL4155",
-        "pref_name": "ACAT1",
-        "target_type": "SINGLE PROTEIN",
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-        "species_group_flag": False,
-        "target_components": [
-            {
-                "accession": "P24752",
-                "component_description": "ACAT1",
-                "component_id": 3,
-                "component_type": "PROTEIN",
-                "relationship": "SINGLE PROTEIN",
-                "target_component_synonyms": [],
-                "target_component_xrefs": [],
-            }
-        ],
-        "cross_references": [],
-    },
-    {
-        "target_chembl_id": "CHEMBL9999999",
-        "pref_name": "CALM1",
-        "target_type": "SINGLE PROTEIN",
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-        "species_group_flag": False,
-        "target_components": [],
-        "cross_references": [],
-    },
+    _bronze_seed(
+        target_chembl_id="CHEMBL203",
+        pref_name="EGFR",
+        components=(
+            _protein_component(
+                accession="P00533", description="EGFR", component_id=1
+            ),
+        ),
+    ),
+    _bronze_seed(
+        target_chembl_id="CHEMBL3891",
+        pref_name="CTSL",
+        components=(
+            _protein_component(
+                accession="P07711", description="CTSL", component_id=2
+            ),
+        ),
+    ),
+    _bronze_seed(
+        target_chembl_id="CHEMBL4155",
+        pref_name="ACAT1",
+        components=(
+            _protein_component(
+                accession="P24752", description="ACAT1", component_id=3
+            ),
+        ),
+    ),
+    _bronze_seed(target_chembl_id="CHEMBL9999999", pref_name="CALM1"),
 )
 
-_ENRICH_BLOCK = """  target_classification:
+_ENRICH_BLOCK = f"""  target_classification:
     mode: enrich
     table_contract: "3.1.0"
-    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile.json
+    snapshot_manifest: configs/reference/iuphar/2026.3.1/{PROFILE_JSON}
     snapshot_manifest_sha256: "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15\""""
 
 
@@ -226,7 +225,7 @@ def _copy_publishable() -> str:
     shutil.copytree(
         base,
         PUBLISHABLE,
-        ignore=shutil.ignore_patterns("profile.json", "acceptance.json"),
+        ignore=shutil.ignore_patterns(PROFILE_JSON, ACCEPTANCE_JSON),
     )
     snapshot = PUBLISHABLE / "snapshot.json"
     return sha256(snapshot.read_bytes())
@@ -259,7 +258,7 @@ def _shadow_yaml_block(profile_sha: str) -> str:
     return f"""  target_classification:
     mode: shadow
     table_contract: "3.0.0"
-    snapshot_manifest: configs/reference/iuphar/extended-v1/publishable/profile.json
+    snapshot_manifest: configs/reference/iuphar/extended-v1/publishable/{PROFILE_JSON}
     snapshot_manifest_sha256: "{profile_sha}\""""
 
 
@@ -378,7 +377,7 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
         canonical_format_version=CANONICAL_FORMAT_V1,
     )
     export = export_canonical_cohort(request, output_dir=work / "export")
-    proof = work / "self-review.txt"
+    proof = work / SELF_REVIEW_TXT
     proof.write_text(
         "EX-013 self-review of source-backed seed cases "
         "(EGFR/P00533→1797, CTSL/P07711→2351, ACAT1/P24752→2435; "
@@ -389,7 +388,7 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
     )
     materials = (
         Stage0MaterialV2(
-            "export/cohort.csv",
+            COHORT_CSV,
             export.canonical_sha256,
             "cohort",
             BIOETL_TARGET_KERNEL_CSV_V1,
@@ -409,7 +408,7 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
             "bioetl_target_cohort_conversion_v1",
         ),
         Stage0MaterialV2(
-            "self-review.txt", sha256_file(proof), "evidence", "text/plain"
+            SELF_REVIEW_TXT, sha256_file(proof), "evidence", "text/plain"
         ),
     )
     stage0_request = Stage0V2Request(
@@ -420,7 +419,7 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
         (
             ProvenanceClaim(
                 "target_all",
-                "self-review.txt",
+                SELF_REVIEW_TXT,
                 sha256_file(proof),
                 "EX-013 self-review",
                 "owner-approved passport seed",
@@ -432,11 +431,11 @@ def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
     )
     plan = VolumePlan(
         sha256_file(manifest),
-        ("export/cohort.csv",),
+        (COHORT_CSV,),
         len(BRONZE_SEEDS),
         "Bounded EX-013 self-qualification seed cohort",
         "ex013-self-qual",
-        (SourceImport("export/cohort.csv", BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
+        (SourceImport(COHORT_CSV, BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
     )
     return manifest, plan, export
 
@@ -450,7 +449,8 @@ def _write_labels(
     conversion_ledger_sha256: str,
     provenance: RunProvenance,
 ) -> tuple[Path, str]:
-    review = work / "self-review.txt"
+    review = work / SELF_REVIEW_TXT
+    review_ref = {"path": SELF_REVIEW_TXT, "sha256": sha256_file(review)}
     matrix = {
         category: {
             "status": "out_of_scope",
@@ -459,9 +459,7 @@ def _write_labels(
                 "Not claimed by this bounded EX-013 self-qualification seed; "
                 "no independent biological accuracy asserted"
             ),
-            "source_references": [
-                {"path": "self-review.txt", "sha256": sha256_file(review)}
-            ],
+            "source_references": [review_ref],
         }
         for category in REQUIRED_REFERENCE_CATEGORIES
     }
@@ -473,17 +471,13 @@ def _write_labels(
             "chembl.target:CHEMBL4155",
         ],
         "rationale": "Source-backed UniProt anchors matched under family-only capability",
-        "source_references": [
-            {"path": "self-review.txt", "sha256": sha256_file(review)}
-        ],
+        "source_references": [review_ref],
     }
     matrix["unmatched"] = {
         "status": "real_reference",
         "case_row_ids": ["chembl.target:CHEMBL9999999"],
         "rationale": "CALM1 negative control without UniProt remains source_unavailable",
-        "source_references": [
-            {"path": "self-review.txt", "sha256": sha256_file(review)}
-        ],
+        "source_references": [review_ref],
     }
     cases = []
     for row_id, expected in EXPECTED.items():
@@ -495,9 +489,7 @@ def _write_labels(
                 "categories": categories,
                 "reference_status": "real_reference",
                 "expected": payload,
-                "source_references": [
-                    {"path": "self-review.txt", "sha256": sha256_file(review)}
-                ],
+                "source_references": [review_ref],
             }
         )
     document = {
@@ -550,7 +542,7 @@ def _write_labels(
 
 def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
     acceptance_sha = sha256_file(acceptance_path)
-    target_acceptance = EXTENDED / "acceptance.json"
+    target_acceptance = EXTENDED / ACCEPTANCE_JSON
     _atomic_write(target_acceptance, acceptance_path.read_bytes())
     profile = {
         "artifact": "bioetl_iuphar_profile",
@@ -560,7 +552,7 @@ def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
             "sha256": snapshot_sha256,
         },
         "acceptance": {
-            "path": "acceptance.json",
+            "path": ACCEPTANCE_JSON,
             "sha256": acceptance_sha,
         },
         "normalization_version": "bioetl-iuphar-input-v1",
@@ -569,7 +561,7 @@ def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
         "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
     }
     payload = canonical_json_bytes(profile)
-    profile_path = EXTENDED / "profile.json"
+    profile_path = EXTENDED / PROFILE_JSON
     _atomic_write(profile_path, payload)
     return sha256(payload)
 
@@ -595,7 +587,7 @@ def main(argv: list[str] | None = None) -> int:
         "classification_schema_version": "3.1.0",
         "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
     }
-    shadow_path = PUBLISHABLE / "profile.json"
+    shadow_path = PUBLISHABLE / PROFILE_JSON
     _atomic_write(shadow_path, canonical_json_bytes(shadow_profile))
     shadow_sha = sha256_file(shadow_path)
     loaded = load_profile(shadow_path, shadow_sha, require_acceptance=False)
@@ -642,19 +634,19 @@ def main(argv: list[str] | None = None) -> int:
     if receipt.get("status") != "PASS":
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
         return 2
-    profile_sha = _seal(snapshot_sha256, output / "acceptance.json")
+    profile_sha = _seal(snapshot_sha256, output / ACCEPTANCE_JSON)
     shadow_path.unlink(missing_ok=True)
     sealed = load_profile(
-        EXTENDED / "profile.json", profile_sha, require_acceptance=True
+        EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True
     )
     print(
         "PASS",
-        f"acceptance={sha256_file(EXTENDED / 'acceptance.json')}",
+        f"acceptance={sha256_file(EXTENDED / ACCEPTANCE_JSON)}",
         f"profile={profile_sha}",
         f"snapshot={snapshot_sha256}",
         f"pipeline_run_id={pipeline_run_id}",
         f"biological_accuracy_accepted={False}",
-        f"scientific_status=bounded_reference_cases_only",
+        "scientific_status=bounded_reference_cases_only",
         f"loaded={sealed.snapshot.snapshot.snapshot_id}",
     )
     return 0
