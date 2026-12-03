@@ -1,0 +1,10 @@
+[
+  {
+    "confirmation_owner": "owner-approved passport seed",
+    "field_id": "target_all",
+    "rule_or_process": "EX-013 self-review",
+    "source_ref": "self-review.txt",
+    "source_role": "evidence",
+    "source_sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+  }
+]

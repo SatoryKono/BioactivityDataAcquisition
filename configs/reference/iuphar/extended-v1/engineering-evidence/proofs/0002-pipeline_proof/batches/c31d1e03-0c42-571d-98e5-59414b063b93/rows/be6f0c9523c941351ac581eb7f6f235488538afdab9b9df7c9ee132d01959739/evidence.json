@@ -1,0 +1,34 @@
+[
+  {
+    "content": "uniprot_xref",
+    "evidence_id": "chembl.target:CHEMBL3891/match/2351/0001",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2351"
+  },
+  {
+    "content": "P07711",
+    "evidence_id": "chembl.target:CHEMBL3891/match/primary_uniprot/0002",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "primary_uniprot"
+  },
+  {
+    "content": "{\n  \"annotationCapability\": \"family_only\",\n  \"familyIds\": [\n    \"728\"\n  ],\n  \"familyRows\": [\n    {\n      \"familyId\": \"728\",\n      \"familyName\": \"C1: Papain\",\n      \"familyType\": \"enzyme\",\n      \"sourceRecord\": 1218\n    }\n  ],\n  \"geneId\": \"1514\",\n  \"geneSymbol\": \"CTSL\",\n  \"name\": \"cathepsin L\",\n  \"names\": [\n    \"cathepsin L\"\n  ],\n  \"source_sha256\": \"9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb\",\n  \"synonyms\": [\n    \"cathepsin L1\",\n    \"fs\",\n    \"furless\",\n    \"MEP\",\n    \"nackt\",\n    \"nkt\",\n    \"Cat L\",\n    \"p39 cysteine proteinase\"\n  ],\n  \"targetId\": \"2351\",\n  \"taxonId\": \"9606\",\n  \"uniprotIds\": [\n    \"P07711\"\n  ]\n}\n",
+    "evidence_id": "chembl.target:CHEMBL3891/iuphar_raw/2351/0003",
+    "evidence_type": "iuphar_raw",
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2351"
+  },
+  {
+    "content": "2026.3.1:iuphar_family:Enzyme:отображение семейства",
+    "evidence_id": "chembl.target:CHEMBL3891/iuphar_mapping/2351/0004",
+    "evidence_type": "iuphar_mapping",
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2351"
+  }
+]

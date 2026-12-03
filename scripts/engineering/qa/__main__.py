@@ -8,7 +8,7 @@ Usage:
 Commands:
     iuphar-snapshot-build Build an immutable reviewed official IUPHAR snapshot
     iuphar-target-acceptance Execute pinned IUPHAR reference and pipeline acceptance
-    iuphar-ex013-self-qualify Publish EX-013 engineering evidence (no final profile seal)
+    iuphar-ex013-self-qualify Seal EX-013 final profile + durable engineering evidence
     check-naming         Naming convention audit
     check-architecture   Infrastructure architecture compatibility check
     check-app-deps       Application dependency compatibility check

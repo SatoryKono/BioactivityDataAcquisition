@@ -5498,10 +5498,10 @@
       "taxon": "10090"
     },
     {
-      "effective_class": "Ion Channel",
+      "effective_class": "Other Protein Target",
       "origin": "manual_review",
       "primary_uniprot": "P02656",
-      "review_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523160/cluster",
+      "review_reference": "gold-class-decision-corrections.json#CHEMBL4523160/P02656;prior=gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523160/cluster;reason=UniProt P02656 is Apolipoprotein C-III (apolipoprotein C3), not Ion Channel",
       "target_chembl_id": "CHEMBL4523160",
       "taxon": "9606"
     },
@@ -9957,7 +9957,7 @@
       "effective_class": "Other Protein Target",
       "origin": "manual_review",
       "primary_uniprot": "P02647",
-      "review_reference": "gold-class-decision-corrections.json#CHEMBL5984/P02647;prior=gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5984/cluster;reason=UniProt P02647 is Apolipoprotein A-I, not Ion Channel",
+      "review_reference": "gold-class-decision-corrections.json#CHEMBL5984/P02647;prior=gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5984/cluster;reason=UniProt P02647 is Apolipoprotein A-I (apolipoprotein A1/A4/E family), not Ion Channel",
       "target_chembl_id": "CHEMBL5984",
       "taxon": "9606"
     },

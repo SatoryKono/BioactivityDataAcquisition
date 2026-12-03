@@ -18,10 +18,10 @@
   "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
   "reviewed_inputs": {
     "path": "reviewed-inputs.json",
-    "sha256": "f0986e24563ef90c58db466a7518b5f5fe25f4477cd96715151d540267183dae"
+    "sha256": "edbd303dc755f05d5ea541a21311b7a8c4e38d3ebfcf55b4775daa9eaf383391"
   },
   "schema_version": 2,
-  "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b",
+  "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
   "supplemental_csvs": {
     "_IUPHAR_family.csv": {
       "path": "sources/reviewed/_IUPHAR_family.csv",

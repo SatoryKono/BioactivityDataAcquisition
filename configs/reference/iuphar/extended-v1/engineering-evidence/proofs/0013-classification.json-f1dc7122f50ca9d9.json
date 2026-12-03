@@ -124,7 +124,7 @@
       "rules_version": "local-rules-2026.11.23",
       "run_started_at": "2026-12-03T13:30:00Z",
       "schema_version": "3.1.0",
-      "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b"
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
     },
     "provider_release": "2026.3.1",
     "raw_fields": {
@@ -147,7 +147,7 @@
       "uniprot_xref": ""
     },
     "row_sha256": "c813b7385e563f764eaea37de96f0d68011e0fbd10bda7e389ad66c9b5b18b27",
-    "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
     "target_chembl_id": "CHEMBL203",
     "target_kind": "protein",
     "taxon_id": "9606",
@@ -267,7 +267,7 @@
       "rules_version": "local-rules-2026.11.23",
       "run_started_at": "2026-12-03T13:30:00Z",
       "schema_version": "3.1.0",
-      "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b"
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
     },
     "provider_release": "2026.3.1",
     "raw_fields": {
@@ -290,7 +290,7 @@
       "uniprot_xref": ""
     },
     "row_sha256": "3a571daa740eee067c4edefefc7170247faa6fb72d6f5bf79bc571b6548cc057",
-    "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
     "target_chembl_id": "CHEMBL3891",
     "target_kind": "protein",
     "taxon_id": "9606",
@@ -408,7 +408,7 @@
       "rules_version": "local-rules-2026.11.23",
       "run_started_at": "2026-12-03T13:30:00Z",
       "schema_version": "3.1.0",
-      "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b"
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
     },
     "provider_release": "2026.3.1",
     "raw_fields": {
@@ -431,7 +431,7 @@
       "uniprot_xref": ""
     },
     "row_sha256": "7d09ba876d9b9a14cc93d0c129ea2938020ad4ebbf1cd4aac594ec91a76874dd",
-    "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
     "target_chembl_id": "CHEMBL4155",
     "target_kind": "protein",
     "taxon_id": "9606",
@@ -529,7 +529,7 @@
       "rules_version": "local-rules-2026.11.23",
       "run_started_at": "2026-12-03T13:30:00Z",
       "schema_version": "3.1.0",
-      "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b"
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
     },
     "provider_release": "2026.3.1",
     "raw_fields": {
@@ -552,7 +552,7 @@
       "uniprot_xref": ""
     },
     "row_sha256": "7003b32766840caaa4ea385d969f9e195f222cb0d0c3826f0e74612690590503",
-    "snapshot_id": "gtopdb:2026.3.1:419e3f73fd547910d1be2e4c73cf745ff4755e25c7f986c3d7b7b202d29e0e7b",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
     "target_chembl_id": "CHEMBL9999999",
     "target_kind": "protein",
     "taxon_id": "9606",

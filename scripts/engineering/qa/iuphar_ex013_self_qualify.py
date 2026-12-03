@@ -70,6 +70,31 @@ WORK_MARKER = ".ex013-self-qual-work"
 APOA1_CHEMBL_ID = "CHEMBL5984"
 APOA1_UNIPROT = "P02647"
 APOA1_TAXON = "9606"
+APOC3_CHEMBL_ID = "CHEMBL4523160"
+APOC3_UNIPROT = "P02656"
+APOC3_TAXON = "9606"
+_GOLD_CSV_REF = (
+    "gold-class-decisions.csv@sha256:"
+    "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
+)
+_REVIEWED_CORRECTIONS: tuple[dict[str, str], ...] = (
+    {
+        "target_chembl_id": APOA1_CHEMBL_ID,
+        "primary_uniprot": APOA1_UNIPROT,
+        "taxon": APOA1_TAXON,
+        "cluster": "CHEMBL5984/cluster",
+        "anchor": "CHEMBL5984/P02647",
+        "protein": "Apolipoprotein A-I (apolipoprotein A1/A4/E family)",
+    },
+    {
+        "target_chembl_id": APOC3_CHEMBL_ID,
+        "primary_uniprot": APOC3_UNIPROT,
+        "taxon": APOC3_TAXON,
+        "cluster": "CHEMBL4523160/cluster",
+        "anchor": "CHEMBL4523160/P02656",
+        "protein": "Apolipoprotein C-III (apolipoprotein C3)",
+    },
+)
 APPROVAL = (
     "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526"
     "#issuecomment-7345175295"
@@ -221,34 +246,62 @@ def _prepare_work(work: Path) -> Path:
     return resolved
 
 
-def _correct_apoa1_reviewed_inputs(document: dict[str, object]) -> int:
-    """Stop locking UniProt P02647 / CHEMBL5984 as reviewed Ion Channel."""
+def _correct_apolipoprotein_reviewed_inputs(document: dict[str, object]) -> int:
+    """Stop locking apolipoprotein UniProt rows as reviewed Ion Channel."""
     classes = document.get("local_classes")
     if not isinstance(classes, list):
         raise RuntimeError("reviewed-inputs local_classes missing")
+    wanted = {
+        (
+            item["target_chembl_id"],
+            item["primary_uniprot"],
+            item["taxon"],
+        ): item
+        for item in _REVIEWED_CORRECTIONS
+    }
     changed = 0
     for row in classes:
         if not isinstance(row, dict):
             continue
-        if (
-            row.get("target_chembl_id") != APOA1_CHEMBL_ID
-            or row.get("primary_uniprot") != APOA1_UNIPROT
-            or row.get("taxon") != APOA1_TAXON
-        ):
+        key = (
+            str(row.get("target_chembl_id") or ""),
+            str(row.get("primary_uniprot") or ""),
+            str(row.get("taxon") or ""),
+        )
+        item = wanted.get(key)
+        if item is None:
             continue
         row["effective_class"] = "Other Protein Target"
         row["review_reference"] = (
-            "gold-class-decision-corrections.json#CHEMBL5984/P02647;"
-            "prior=gold-class-decisions.csv@sha256:"
-            "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
-            "#CHEMBL5984/cluster;"
-            "reason=UniProt P02647 is Apolipoprotein A-I, not Ion Channel"
+            f"gold-class-decision-corrections.json#{item['anchor']};"
+            f"prior={_GOLD_CSV_REF}#{item['cluster']};"
+            f"reason=UniProt {item['primary_uniprot']} is {item['protein']}, "
+            "not Ion Channel"
         )
         changed += 1
     return changed
 
 
 def _write_gold_class_corrections(destination: Path) -> None:
+    corrections = [
+        {
+            "target_chembl_id": item["target_chembl_id"],
+            "taxon": item["taxon"],
+            "primary_uniprot": item["primary_uniprot"],
+            "prior_effective_class": "Ion Channel",
+            "effective_class": "Other Protein Target",
+            "prior_reference": f"{_GOLD_CSV_REF}#{item['cluster']}",
+            "rationale": (
+                f"UniProt {item['primary_uniprot']} describes {item['protein']}, "
+                "not an ion channel."
+            ),
+            "applied_in": (
+                "configs/reference/iuphar/extended-v1/publishable/"
+                "reviewed-inputs.json"
+            ),
+        }
+        for item in _REVIEWED_CORRECTIONS
+    ]
     payload = {
         "artifact": "bioetl_iuphar_gold_class_decision_corrections",
         "schema_version": 1,
@@ -256,28 +309,7 @@ def _write_gold_class_corrections(destination: Path) -> None:
             "gold-class-decisions.csv is referenced by SHA but not tracked "
             "in-tree; EX-013 corrections live here."
         ),
-        "corrections": [
-            {
-                "target_chembl_id": APOA1_CHEMBL_ID,
-                "taxon": APOA1_TAXON,
-                "primary_uniprot": APOA1_UNIPROT,
-                "prior_effective_class": "Ion Channel",
-                "effective_class": "Other Protein Target",
-                "prior_reference": (
-                    "gold-class-decisions.csv@sha256:"
-                    "893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a"
-                    "#CHEMBL5984/cluster"
-                ),
-                "rationale": (
-                    "UniProt P02647 describes Apolipoprotein A-I "
-                    "(apolipoprotein A1/A4/E family), not an ion channel."
-                ),
-                "applied_in": (
-                    "configs/reference/iuphar/extended-v1/publishable/"
-                    "reviewed-inputs.json"
-                ),
-            }
-        ],
+        "corrections": corrections,
     }
     _atomic_write(
         destination / "gold-class-decision-corrections.json",
@@ -293,8 +325,13 @@ def _copy_publishable() -> str:
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
     reviewed = json.loads((base / "reviewed-inputs.json").read_text(encoding="utf-8"))
-    if _correct_apoa1_reviewed_inputs(reviewed) != 1:
-        raise RuntimeError("expected exactly one CHEMBL5984/P02647 reviewed correction")
+    expected = len(_REVIEWED_CORRECTIONS)
+    if _correct_apolipoprotein_reviewed_inputs(reviewed) != expected:
+        raise RuntimeError(
+            "expected exactly "
+            f"{expected} apolipoprotein reviewed corrections "
+            "(CHEMBL5984/P02647, CHEMBL4523160/P02656)"
+        )
     reviewed_bytes = canonical_json_bytes(reviewed)
     reviewed_path = scratch / "reviewed-inputs.json"
     reviewed_path.write_bytes(reviewed_bytes)
@@ -690,21 +727,102 @@ def _write_labels(
     return path, sha256_file(path)
 
 
-def _file_uri(path: Path) -> str:
-    return path.resolve().as_uri()
-
-
-def _path_from_file_uri(uri: str) -> Path:
+def _artifact_source_path(uri: str) -> Path:
+    """Resolve a work-dir receipt URI (absolute file:// or plain path)."""
     parsed = urlparse(uri)
-    if parsed.scheme != "file":
+    if parsed.scheme == "file":
+        return Path(unquote(parsed.path))
+    if parsed.scheme:
         raise ValueError(f"unsupported artifact URI scheme: {uri}")
-    return Path(unquote(parsed.path))
+    return Path(uri)
 
 
-def _safe_proof_name(kind: object, index: int, digest: str, suffix: str) -> str:
-    raw = str(kind or f"artifact-{index}")
-    safe_kind = "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in raw)
-    return f"{index:04d}-{safe_kind}-{digest[:16]}{suffix}"
+def _receipt_relative_uri(path: Path, *, relative_to: Path) -> str:
+    """Store receipt refs as file URIs relative to the receipt directory.
+
+    Absolute checkout ``file:///…`` URIs break other workspaces; a relative
+    ``file:…`` form keeps the required scheme while resolving from the receipt.
+    """
+    relative = path.resolve().relative_to(relative_to.resolve()).as_posix()
+    return f"file:{relative}"
+
+
+def _safe_kind(kind: object) -> str:
+    raw = str(kind or "artifact")
+    return "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in raw)
+
+
+def _copy_verified_bytes(source: Path, destination: Path, digest: str) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, destination)
+    if sha256_file(destination) != digest:
+        raise RuntimeError(f"failed to persist receipt dependency: {source}")
+
+
+def _materialize_relative_closure(
+    source: Path, staging_dir: Path, kind: object
+) -> None:
+    """Keep manifest/proof/label relative names resolvable beside the durable copy."""
+    document = json.loads(source.read_text(encoding="utf-8"))
+    root = source.parent
+    kind_text = str(kind or "")
+    if kind_text in {"pipeline_proof", "stage0_manifest"}:
+        hashes = document.get("artifact_sha256")
+        if not isinstance(hashes, dict) or not hashes:
+            raise RuntimeError(f"{kind_text} missing artifact_sha256 closure")
+        for relative, digest in hashes.items():
+            if not isinstance(relative, str) or not isinstance(digest, str):
+                raise RuntimeError(f"invalid {kind_text} artifact_sha256 entry")
+            src = root / relative
+            if not src.is_file():
+                raise RuntimeError(
+                    f"missing {kind_text} relative artifact {relative} beside {source}"
+                )
+            _copy_verified_bytes(src, staging_dir / relative, digest)
+        report = document.get("pipeline_report")
+        if isinstance(report, dict):
+            relative = report.get("path")
+            digest = report.get("sha256")
+            if isinstance(relative, str) and isinstance(digest, str):
+                src = root / relative
+                if not src.is_file():
+                    raise RuntimeError(
+                        f"missing pipeline_report relative artifact {relative}"
+                    )
+                _copy_verified_bytes(src, staging_dir / relative, digest)
+        return
+    if kind_text != "expected_labels":
+        return
+    refs: list[dict[str, object]] = []
+    cases = document.get("cases")
+    if isinstance(cases, list):
+        for case in cases:
+            if isinstance(case, dict):
+                values = case.get("source_references")
+                if isinstance(values, list):
+                    refs.extend(item for item in values if isinstance(item, dict))
+    matrix = document.get("reference_matrix")
+    if isinstance(matrix, dict):
+        for category in matrix.values():
+            if isinstance(category, dict):
+                values = category.get("source_references")
+                if isinstance(values, list):
+                    refs.extend(item for item in values if isinstance(item, dict))
+    seen: set[str] = set()
+    for ref in refs:
+        relative = ref.get("path")
+        digest = ref.get("sha256")
+        if not isinstance(relative, str) or not isinstance(digest, str):
+            raise RuntimeError("expected_labels source_references need path+sha256")
+        if relative in seen:
+            continue
+        seen.add(relative)
+        src = root / relative
+        if not src.is_file():
+            raise RuntimeError(
+                f"missing expected_labels relative artifact {relative} beside {source}"
+            )
+        _copy_verified_bytes(src, staging_dir / relative, digest)
 
 
 def _persist_receipt_artifacts(
@@ -712,6 +830,7 @@ def _persist_receipt_artifacts(
     *,
     staging_proofs_dir: Path,
     final_proofs_dir: Path,
+    uri_relative_to: Path,
 ) -> dict[str, object]:
     """Copy wipeable work artifacts into durable proofs and rewrite receipt URIs."""
     staging_proofs_dir.mkdir(parents=True, exist_ok=True)
@@ -719,6 +838,7 @@ def _persist_receipt_artifacts(
     references = acceptance.get("artifact_references")
     if not isinstance(references, list):
         raise RuntimeError("acceptance missing artifact_references")
+    bundle_kinds = {"pipeline_proof", "stage0_manifest", "expected_labels"}
     for index, item in enumerate(references):
         if not isinstance(item, dict):
             raise RuntimeError("artifact_references entry must be an object")
@@ -727,7 +847,7 @@ def _persist_receipt_artifacts(
         kind = item.get("kind")
         if not isinstance(uri, str) or not isinstance(digest, str):
             raise RuntimeError("artifact_references require immutable_uri and sha256")
-        source = _path_from_file_uri(uri)
+        source = _artifact_source_path(uri)
         if not source.is_file():
             raise RuntimeError(f"missing receipt dependency: {source}")
         actual = sha256_file(source)
@@ -735,15 +855,28 @@ def _persist_receipt_artifacts(
             raise RuntimeError(
                 f"receipt dependency digest mismatch for {source}: {actual} != {digest}"
             )
-        name = _safe_proof_name(kind, index, digest, source.suffix)
-        staging_destination = staging_proofs_dir / name
-        final_destination = final_proofs_dir / name
-        shutil.copy2(source, staging_destination)
-        if sha256_file(staging_destination) != digest:
-            raise RuntimeError(f"failed to persist receipt dependency: {source}")
+        safe = _safe_kind(kind)
+        if str(kind or "") in bundle_kinds:
+            bundle = f"{index:04d}-{safe}"
+            staging_dir = staging_proofs_dir / bundle
+            final_dir = final_proofs_dir / bundle
+            if staging_dir.exists():
+                shutil.rmtree(staging_dir)
+            staging_dir.mkdir(parents=True)
+            staging_destination = staging_dir / source.name
+            _copy_verified_bytes(source, staging_destination, digest)
+            _materialize_relative_closure(source, staging_dir, kind)
+            final_destination = final_dir / source.name
+        else:
+            name = f"{index:04d}-{safe}-{digest[:16]}{source.suffix}"
+            staging_destination = staging_proofs_dir / name
+            final_destination = final_proofs_dir / name
+            _copy_verified_bytes(source, staging_destination, digest)
         rewritten.append(
             {
-                "immutable_uri": _file_uri(final_destination),
+                "immutable_uri": _receipt_relative_uri(
+                    final_destination, relative_to=uri_relative_to
+                ),
                 "kind": kind,
                 "sha256": digest,
             }
@@ -759,12 +892,8 @@ def _persist_receipt_artifacts(
     return updated
 
 
-def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
-    """Write sealed extended-v1 acceptance.json + profile.json."""
-    acceptance_sha = sha256_file(acceptance_path)
-    target_acceptance = EXTENDED / ACCEPTANCE_JSON
-    _atomic_write(target_acceptance, acceptance_path.read_bytes())
-    profile = {
+def _profile_payload(snapshot_sha256: str, acceptance_sha: str) -> dict[str, object]:
+    return {
         "artifact": "bioetl_iuphar_profile",
         "schema_version": 2,
         "snapshot": {
@@ -780,38 +909,58 @@ def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
         "classification_schema_version": "3.1.0",
         "matching_policy_version": MATCHING_POLICY,
     }
-    payload = canonical_json_bytes(profile)
-    _atomic_write(EXTENDED / PROFILE_JSON, payload)
-    return sha256(payload)
 
 
-def _publish_engineering_evidence(
+def _publish_and_seal(
     *,
     snapshot_sha256: str,
     acceptance_path: Path,
     pipeline_run_id: str,
-    profile_sha: str,
-) -> str:
-    """Atomically publish durable proofs alongside the sealed final profile."""
+) -> tuple[str, str]:
+    """Publish proofs + sealed acceptance/profile as one generation (no mixed state)."""
     acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
     staging = ENGINEERING.with_name("engineering-evidence.next")
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
-    durable = _persist_receipt_artifacts(
+
+    seal_acceptance = _persist_receipt_artifacts(
         acceptance,
         staging_proofs_dir=staging / "proofs",
         final_proofs_dir=ENGINEERING / "proofs",
+        uri_relative_to=EXTENDED,
     )
-    acceptance_bytes = canonical_json_bytes(durable)
-    _atomic_write(staging / ACCEPTANCE_JSON, acceptance_bytes)
+    eng_acceptance = dict(seal_acceptance)
+    eng_refs: list[dict[str, object]] = []
+    for item in seal_acceptance["artifact_references"]:  # type: ignore[index]
+        if not isinstance(item, dict):
+            raise RuntimeError("artifact_references entry must be an object")
+        uri = item.get("immutable_uri")
+        if not isinstance(uri, str):
+            raise RuntimeError("artifact_references require immutable_uri")
+        # Sealed acceptance uses paths under engineering-evidence/; the evidence
+        # copy of the receipt resolves the same files from its own directory.
+        prefix = "file:engineering-evidence/"
+        if not uri.startswith(prefix):
+            raise RuntimeError(f"sealed receipt URI missing evidence prefix: {uri}")
+        eng_refs.append({**item, "immutable_uri": f"file:{uri[len(prefix) :]}"})
+    eng_acceptance["artifact_references"] = eng_refs
+    eng_bytes = canonical_json_bytes(eng_acceptance)
+    seal_bytes = canonical_json_bytes(seal_acceptance)
+    seal_acceptance_sha = sha256(seal_bytes)
+    profile_bytes = canonical_json_bytes(
+        _profile_payload(snapshot_sha256, seal_acceptance_sha)
+    )
+    profile_sha = sha256(profile_bytes)
+
+    _atomic_write(staging / ACCEPTANCE_JSON, eng_bytes)
     meta = {
         "artifact": "bioetl_iuphar_ex013_engineering_evidence",
         "schema_version": 1,
         "final_profile_sealed": True,
         "biological_accuracy_accepted": False,
         "snapshot_sha256": snapshot_sha256,
-        "acceptance_sha256": sha256(acceptance_bytes),
+        "acceptance_sha256": seal_acceptance_sha,
         "profile_sha256": profile_sha,
         "pipeline_run_id": pipeline_run_id,
         "approval_reference": APPROVAL,
@@ -830,24 +979,45 @@ def _publish_engineering_evidence(
         "Durable proofs for the sealed EX-013 self-qualification receipt.\n"
         "Final `extended-v1/profile.json` + `acceptance.json` are sealed under "
         "owner approval п.312 with `biological_accuracy_accepted=false`.\n"
+        "Receipt ``immutable_uri`` values are relative to the receipt directory.\n"
     )
     _atomic_write(staging / "README.md", readme.encode("utf-8"))
 
-    previous = None
+    previous_eng = None
+    previous_acceptance = None
+    previous_profile = None
+    target_acceptance = EXTENDED / ACCEPTANCE_JSON
+    target_profile = EXTENDED / PROFILE_JSON
+    if target_acceptance.exists():
+        previous_acceptance = target_acceptance.read_bytes()
+    if target_profile.exists():
+        previous_profile = target_profile.read_bytes()
     if ENGINEERING.exists():
-        previous = ENGINEERING.with_name("engineering-evidence.prev")
-        if previous.exists():
-            shutil.rmtree(previous)
-        ENGINEERING.rename(previous)
+        previous_eng = ENGINEERING.with_name("engineering-evidence.prev")
+        if previous_eng.exists():
+            shutil.rmtree(previous_eng)
+        ENGINEERING.rename(previous_eng)
     try:
         staging.rename(ENGINEERING)
+        _atomic_write(target_acceptance, seal_bytes)
+        _atomic_write(target_profile, profile_bytes)
     except Exception:
-        if previous is not None and previous.exists() and not ENGINEERING.exists():
-            previous.rename(ENGINEERING)
+        if target_acceptance.exists() and previous_acceptance is not None:
+            _atomic_write(target_acceptance, previous_acceptance)
+        elif previous_acceptance is None:
+            target_acceptance.unlink(missing_ok=True)
+        if target_profile.exists() and previous_profile is not None:
+            _atomic_write(target_profile, previous_profile)
+        elif previous_profile is None:
+            target_profile.unlink(missing_ok=True)
+        if ENGINEERING.exists():
+            shutil.rmtree(ENGINEERING)
+        if previous_eng is not None and previous_eng.exists():
+            previous_eng.rename(ENGINEERING)
         raise
-    if previous is not None and previous.exists():
-        shutil.rmtree(previous)
-    return sha256(acceptance_bytes)
+    if previous_eng is not None and previous_eng.exists():
+        shutil.rmtree(previous_eng)
+    return seal_acceptance_sha, profile_sha
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -919,20 +1089,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
         shadow_path.unlink(missing_ok=True)
         return 2
-    # Persist wipeable work proofs first; seal against the durable acceptance bytes.
-    acceptance_sha = _publish_engineering_evidence(
+    # Persist durable proofs and seal acceptance/profile as one generation.
+    acceptance_sha, profile_sha = _publish_and_seal(
         snapshot_sha256=snapshot_sha256,
         acceptance_path=output / ACCEPTANCE_JSON,
         pipeline_run_id=pipeline_run_id,
-        profile_sha="pending",
     )
-    profile_sha = _seal(snapshot_sha256, ENGINEERING / ACCEPTANCE_JSON)
-    # Refresh meta with the real sealed profile digest.
-    meta_path = ENGINEERING / "meta.json"
-    meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    meta["profile_sha256"] = profile_sha
-    meta["acceptance_sha256"] = sha256_file(EXTENDED / ACCEPTANCE_JSON)
-    _atomic_write(meta_path, canonical_json_bytes(meta))
     shadow_path.unlink(missing_ok=True)
     sealed = load_profile(EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True)
     print(

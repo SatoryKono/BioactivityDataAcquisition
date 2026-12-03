@@ -46,10 +46,8 @@ ALLOWED_INFRASTRUCTURE_FILES: set[str] = {
     # _base.py (infrastructure/config/_base.py) contains Settings class which is
     # the centralized configuration. It uses pydantic-settings internally which
     # accesses os.environ. Previously was config.py, moved to config package.
+    # BIOETL_CONFIGS_ROOT is also read here via read_bioetl_configs_root_env().
     "_base.py",
-    # config_root.py may read BIOETL_CONFIGS_ROOT before Settings is constructed
-    # so composition/bootstrap can bind an isolated configs overlay (EX-013 shadow).
-    "config_root.py",
     # encoders.py reads BIOETL_JSON_ENCODER to select JSON encoder at import time.
     # This is infrastructure-level configuration for encoder selection.
     "encoders.py",

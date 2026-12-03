@@ -12,6 +12,16 @@
       "prior_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL5984/cluster",
       "rationale": "UniProt P02647 describes Apolipoprotein A-I (apolipoprotein A1/A4/E family), not an ion channel.",
       "applied_in": "configs/reference/iuphar/extended-v1/publishable/reviewed-inputs.json"
+    },
+    {
+      "target_chembl_id": "CHEMBL4523160",
+      "taxon": "9606",
+      "primary_uniprot": "P02656",
+      "prior_effective_class": "Ion Channel",
+      "effective_class": "Other Protein Target",
+      "prior_reference": "gold-class-decisions.csv@sha256:893461f1f25588f2f5b213413bce982283e0215db285fb2f33ca8607df8bba9a#CHEMBL4523160/cluster",
+      "rationale": "UniProt P02656 describes Apolipoprotein C-III (apolipoprotein C3), not an ion channel.",
+      "applied_in": "configs/reference/iuphar/extended-v1/publishable/reviewed-inputs.json"
     }
   ]
 }

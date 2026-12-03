@@ -49,6 +49,12 @@ from bioetl.infrastructure.config.config_root import (
 pytestmark = pytest.mark.unit
 
 
+@pytest.fixture(autouse=True)
+def _clear_bioetl_configs_root_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep fallback tests deterministic when BIOETL_CONFIGS_ROOT is exported."""
+    monkeypatch.delenv(config_root.BIOETL_CONFIGS_ROOT_ENV, raising=False)
+
+
 @pytest.mark.parametrize(
     ("explicit_path", "expected"),
     [
@@ -86,10 +92,24 @@ def test_resolve_configs_root_honors_bioetl_configs_root_env(
     from bioetl.infrastructure.config.config_root import BIOETL_CONFIGS_ROOT_ENV
 
     overlay = tmp_path / "overlay-configs"
-    overlay.mkdir()
+    (overlay / "entities").mkdir(parents=True)
     monkeypatch.setenv(BIOETL_CONFIGS_ROOT_ENV, str(overlay))
 
     assert resolve_configs_root() == overlay.resolve()
+
+
+def test_resolve_configs_root_rejects_non_configs_bioetl_configs_root_env(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bioetl.infrastructure.config.config_root import BIOETL_CONFIGS_ROOT_ENV
+
+    overlay = tmp_path / "not-a-configs-tree"
+    overlay.mkdir()
+    monkeypatch.setenv(BIOETL_CONFIGS_ROOT_ENV, str(overlay))
+
+    with pytest.raises(ValueError, match="must point at a configs tree"):
+        resolve_configs_root()
 
 
 def test_resolve_configs_root_resolves_relative_path_from_repo_root() -> None:

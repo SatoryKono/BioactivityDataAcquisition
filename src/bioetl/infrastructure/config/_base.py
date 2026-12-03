@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -28,11 +29,17 @@ from bioetl.infrastructure.config._settings_validation import (
     coerce_silver_dedup_timeout_seconds,
 )
 from bioetl.infrastructure.config.config_root import (
+    BIOETL_CONFIGS_ROOT_ENV,
     get_default_repo_root,
     resolve_configs_root,
 )
 from bioetl.infrastructure.config.converters import yaml_config_to_domain
 from bioetl.infrastructure.schemas.source_config import SourceYamlConfig
+
+
+def read_bioetl_configs_root_env() -> str:
+    """Read ``BIOETL_CONFIGS_ROOT`` through the Settings-owned env surface."""
+    return os.environ.get(BIOETL_CONFIGS_ROOT_ENV, "").strip()
 
 
 def _get_pipeline_config_root(config_root: str | None) -> Path:
@@ -224,5 +231,6 @@ __all__ = [
     "SourceYamlConfig",
     "get_pipeline_config",
     "get_settings",
+    "read_bioetl_configs_root_env",
     "yaml_config_to_domain",
 ]

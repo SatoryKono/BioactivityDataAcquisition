@@ -223,7 +223,7 @@
   "selected_source_paths": [
     "export/cohort.csv"
   ],
-  "snapshot_manifest_sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074",
+  "snapshot_manifest_sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9",
   "source_imports": [
     {
       "format_version": "bioetl_target_kernel_csv_v1",

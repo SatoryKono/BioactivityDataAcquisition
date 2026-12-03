@@ -1,5 +1,5 @@
 {
-  "acceptance_sha256": "2709fb99f26283e1be2de7e5943248229c7a31201fdfca7e0a42ece75a5b61b6",
+  "acceptance_sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc",
   "approval_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7345175295",
   "artifact": "bioetl_iuphar_ex013_engineering_evidence",
   "biological_accuracy_accepted": false,
@@ -11,8 +11,8 @@
     "Live enrich activation deferred to EX-014/EX-015"
   ],
   "passport_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7317278832",
-  "pipeline_run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
-  "profile_sha256": "ee9a61901007b9e1517d530f63fbec3c5b3cc5377b1873a71ad009933ccf64fa",
+  "pipeline_run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+  "profile_sha256": "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662",
   "schema_version": 1,
-  "snapshot_sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074"
+  "snapshot_sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9"
 }

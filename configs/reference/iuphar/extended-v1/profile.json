@@ -1,7 +1,7 @@
 {
   "acceptance": {
     "path": "acceptance.json",
-    "sha256": "2709fb99f26283e1be2de7e5943248229c7a31201fdfca7e0a42ece75a5b61b6"
+    "sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc"
   },
   "artifact": "bioetl_iuphar_profile",
   "classification_schema_version": "3.1.0",
@@ -11,6 +11,6 @@
   "schema_version": 2,
   "snapshot": {
     "path": "publishable/snapshot.json",
-    "sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074"
+    "sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9"
   }
 }
