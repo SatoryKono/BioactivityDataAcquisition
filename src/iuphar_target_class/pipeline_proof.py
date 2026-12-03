@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlparse
 
 from ._pipeline_proof_rows import (
     OUTPUT_NAMES,
@@ -328,13 +329,25 @@ def _check_report(
         "row_count",
     )
     require_values(facts, {key: proof[key] for key in keys})
-    require_values(
-        facts,
-        {
-            "evidence_manifest_sha256": proof_hash,
-            "evidence_manifest_uri": proof_path.resolve().as_uri(),
-        },
-    )
+    require_values(facts, {"evidence_manifest_sha256": proof_hash})
+    uri = facts.get("evidence_manifest_uri")
+    # Digest binds the proof. Absolute occurrence URIs may differ after a
+    # durable relocate out of wipeable work-dirs; keep a local file URI with a
+    # non-empty path (bare ``file:`` is not accepted).
+    if uri != proof_path.resolve().as_uri() and not _has_nonempty_file_uri_path(uri):
+        raise ValueError("integration proof report lacks a local evidence URI")
+
+
+def _has_nonempty_file_uri_path(uri: object) -> bool:
+    if not isinstance(uri, str) or not uri.startswith("file:"):
+        return False
+    remainder = uri[5:]
+    if not remainder:
+        return False
+    if remainder.startswith("//"):
+        path = urlparse(uri).path or ""
+        return bool(path.strip("/"))
+    return bool(remainder.strip())
 
 
 def verify_stored_pipeline_proof(

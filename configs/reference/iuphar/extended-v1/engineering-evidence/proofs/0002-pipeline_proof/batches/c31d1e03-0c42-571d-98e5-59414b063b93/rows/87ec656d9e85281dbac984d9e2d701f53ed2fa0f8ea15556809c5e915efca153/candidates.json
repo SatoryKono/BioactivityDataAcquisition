@@ -1,0 +1,12 @@
+[
+  {
+    "input_row_id": "chembl.target:CHEMBL203",
+    "match_method": "uniprot_xref",
+    "target_id": "1797"
+  },
+  {
+    "input_row_id": "chembl.target:CHEMBL203",
+    "match_method": "exact_synonym",
+    "target_id": "1797"
+  }
+]

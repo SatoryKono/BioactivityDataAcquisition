@@ -11,13 +11,27 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bioetl.infrastructure.config.configs_root_env import (
+    BIOETL_CONFIGS_ROOT_ENV,
+    read_bioetl_configs_root_env,
+)
+
 __all__ = [
+    "BIOETL_CONFIGS_ROOT_ENV",
     "ConfigRootResolver",
     "get_default_repo_root",
     "resolve_config_subdir",
     "resolve_configs_root",
     "resolve_repo_relative_path",
 ]
+
+
+def _looks_like_configs_root(path: Path) -> bool:
+    """Heuristic guard so a stray env override cannot point at an arbitrary tree."""
+    return path.is_dir() and any(
+        (path / name).is_dir()
+        for name in ("entities", "workflows", "base", "reference", "composites")
+    )
 
 
 def get_default_repo_root() -> Path:
@@ -62,6 +76,15 @@ class ConfigRootResolver:
             ):
                 return explicit_root
             return (self.repo_root / explicit_root).resolve()
+        env_root = read_bioetl_configs_root_env()
+        if env_root:
+            resolved = Path(env_root).expanduser().resolve()
+            if not _looks_like_configs_root(resolved):
+                raise ValueError(
+                    f"{BIOETL_CONFIGS_ROOT_ENV} must point at a configs tree "
+                    f"with entities/workflows/base/reference/composites: {resolved}"
+                )
+            return resolved
         if self.prefer_cwd_configs and self.repo_root == get_default_repo_root():
             cwd_configs = (Path.cwd() / "configs").resolve()
             if cwd_configs.is_dir():

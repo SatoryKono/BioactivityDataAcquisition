@@ -8,6 +8,7 @@ Usage:
 Commands:
     iuphar-snapshot-build Build an immutable reviewed official IUPHAR snapshot
     iuphar-target-acceptance Execute pinned IUPHAR reference and pipeline acceptance
+    iuphar-ex013-self-qualify Produce isolated EX-013 engineering evidence (no final seal)
     check-naming         Naming convention audit
     check-architecture   Infrastructure architecture compatibility check
     check-app-deps       Application dependency compatibility check
@@ -210,6 +211,7 @@ COMMAND_MODULES: dict[str, str] = {
     "calibrate-hotspots": "scripts.engineering.qa.calibrate_hotspot_budgets",
     "proof-or-stop": "memory.proof_cli",
     "iuphar-target-acceptance": "scripts.engineering.qa.iuphar_target_acceptance",
+    "iuphar-ex013-self-qualify": "scripts.engineering.qa.iuphar_ex013_self_qualify",
     "check-dashboard-visual-semantics": "scripts.engineering.qa.check_dashboard_visual_semantics",
     "check-dashboard-performance-budgets": (
         "scripts.engineering.qa.check_dashboard_performance_budgets"

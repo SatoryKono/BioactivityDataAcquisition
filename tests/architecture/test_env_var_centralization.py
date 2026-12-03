@@ -47,6 +47,9 @@ ALLOWED_INFRASTRUCTURE_FILES: set[str] = {
     # the centralized configuration. It uses pydantic-settings internally which
     # accesses os.environ. Previously was config.py, moved to config package.
     "_base.py",
+    # Leaf reader for BIOETL_CONFIGS_ROOT so config_root can honor overlays
+    # without importing Settings and closing a runtime import SCC.
+    "configs_root_env.py",
     # encoders.py reads BIOETL_JSON_ENCODER to select JSON encoder at import time.
     # This is infrastructure-level configuration for encoder selection.
     "encoders.py",

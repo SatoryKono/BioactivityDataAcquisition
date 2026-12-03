@@ -73,7 +73,11 @@ def _local_path(workspace: Path, value: str, *, base: Path) -> Path:
             if parsed.query or parsed.fragment or not parsed.path:
                 raise ValueError("target dependency has an invalid file URI")
             path = Path(url2pathname(parsed.path))
+            # Relative file URIs resolve from the receipt/document directory.
+            if not path.is_absolute():
+                path = base / path
         else:
+            # Receipt immutable_uri values are stored relative to the receipt.
             path = base / path
     return _safe_path(workspace, path)
 

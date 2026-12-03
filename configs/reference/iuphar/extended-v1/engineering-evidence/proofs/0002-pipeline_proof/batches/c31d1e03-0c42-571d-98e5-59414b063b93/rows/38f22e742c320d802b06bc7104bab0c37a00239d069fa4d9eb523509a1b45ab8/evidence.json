@@ -1,0 +1,34 @@
+[
+  {
+    "content": "uniprot_xref",
+    "evidence_id": "chembl.target:CHEMBL4155/match/2435/0001",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2435"
+  },
+  {
+    "content": "P24752",
+    "evidence_id": "chembl.target:CHEMBL4155/match/primary_uniprot/0002",
+    "evidence_type": "match",
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "primary_uniprot"
+  },
+  {
+    "content": "{\n  \"annotationCapability\": \"family_only\",\n  \"familyIds\": [\n    \"104\"\n  ],\n  \"familyRows\": [\n    {\n      \"familyId\": \"104\",\n      \"familyName\": \"Lanosterol biosynthesis pathway\",\n      \"familyType\": \"enzyme\",\n      \"sourceRecord\": 1676\n    }\n  ],\n  \"geneId\": \"38\",\n  \"geneSymbol\": \"ACAT1\",\n  \"name\": \"acetyl-CoA acetyltransferase 1\",\n  \"names\": [\n    \"acetyl-CoA acetyltransferase 1\"\n  ],\n  \"source_sha256\": \"9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb\",\n  \"synonyms\": [\n    \"ACAT\",\n    \"acetoacetyl-CoA thiolase\",\n    \"acetyl-Co A acetyltransferase 1 mitochondrial\",\n    \"acetoacetyl coenzyme A thiolase\"\n  ],\n  \"targetId\": \"2435\",\n  \"taxonId\": \"9606\",\n  \"uniprotIds\": [\n    \"P24752\"\n  ]\n}\n",
+    "evidence_id": "chembl.target:CHEMBL4155/iuphar_raw/2435/0003",
+    "evidence_type": "iuphar_raw",
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2435"
+  },
+  {
+    "content": "2026.3.1:iuphar_family:Enzyme:отображение семейства",
+    "evidence_id": "chembl.target:CHEMBL4155/iuphar_mapping/2435/0004",
+    "evidence_type": "iuphar_mapping",
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+    "source_id": "2435"
+  }
+]
