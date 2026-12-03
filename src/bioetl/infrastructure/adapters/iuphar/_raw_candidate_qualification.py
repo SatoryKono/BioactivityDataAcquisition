@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from iuphar_target_class.matching import CatalogTarget
@@ -80,7 +80,7 @@ def _raw_snapshot(
         )
         for (target, taxon), values in sorted(groups.items())
     )
-    snapshot = IndexedSnapshot.build(
+    return IndexedSnapshot.build(
         snapshot_id="isolated-raw:" + RAW_SHA256 + (":v2" if version == 2 else ""),
         mapping_version=f"raw-species-v{version}",
         complete=False,
@@ -90,11 +90,9 @@ def _raw_snapshot(
         family_nodes=(),
         type_to_class={},
         family_to_class={},
+        reference_catalog=catalog,
+        official_species=frozenset(),
     )
-    qualified: IndexedSnapshot = replace(
-        snapshot, reference_catalog=catalog, official_species=frozenset()
-    )
-    return qualified
 
 
 def load_raw_candidate_qualification(

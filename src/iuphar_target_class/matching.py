@@ -335,14 +335,11 @@ def _name_candidates(
     )
     wanted = synonyms | ({name} if name is not None else set())
     for target in _species_targets(query, catalog):
-        names = (
-            set(map(normalize_text, target.names))
-            if query.extended_policy
-            else set(target.names)
-        )
+        names = set(target.names)
         full_names = _full_names(query, target)
         recorded_synonyms = target.synonyms
         if query.extended_policy:
+            names = set(map(normalize_text, names))
             full_names = tuple(map(normalize_text, full_names))
             recorded_synonyms = tuple(map(normalize_text, recorded_synonyms))
         exact_name = (

@@ -706,6 +706,31 @@ def test_migration_replays_saved_candidate_qualification(
     assert binding_calls == [paths.silver] * 2
 
 
+@pytest.mark.parametrize("include_raw", [0])
+def test_old_qualification_journal_requires_frozen_binding(
+    paths, include_raw, saved_candidate_qualification
+):
+    request = saved_candidate_qualification[-1]
+    migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), candidate_qualification=request
+    )
+    journal_path = paths.backup / "journal.json"
+    journal = json.loads(journal_path.read_bytes())
+    for field in (
+        "frozen_inputs",
+        "frozen_inputs_sha256",
+        "stage0_manifest",
+        "stage0_manifest_sha256",
+        "stage0_cohort_source",
+    ):
+        journal["candidate_qualification"].pop(field)
+    journal_path.write_bytes(encoded(journal))
+    with pytest.raises(ValueError, match="prepare a new bound qualification"):
+        migration.promote_target_migration(paths)
+    assert paths.silver.exists()
+    assert not (paths.backup / "original-silver").exists()
+
+
 @pytest.mark.parametrize("mode", ["shadow", "enrich"])
 def test_offline_candidate_cannot_be_activated(paths, offline_candidate, mode):
     profile, digest, _ = offline_candidate

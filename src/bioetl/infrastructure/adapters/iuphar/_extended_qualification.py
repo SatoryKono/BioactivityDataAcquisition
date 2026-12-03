@@ -22,7 +22,7 @@ from ._extended_candidate import (
     IsolatedExtendedCandidate,
     load_isolated_extended_candidate,
 )
-from ._extended_scope_types import scoped_type_assertions
+from ._extended_scope_types import TypeLedgerEntry, scoped_type_assertions
 from ._raw_candidate_edges import SOURCE
 from ._raw_candidate_qualification import (
     load_raw_candidate_companion,
@@ -42,16 +42,19 @@ class IsolatedExtendedQualification:
 
 def _target_source_facts(
     candidate: IsolatedExtendedCandidate,
-) -> tuple[dict[str, list[Membership]], dict[str, list[dict]]]:
+) -> tuple[dict[str, list[Membership]], dict[str, list[TypeLedgerEntry]]]:
     """Index only facts attributed to the target CSV, retaining their origins."""
     memberships_by_target: dict[str, list[Membership]] = defaultdict(list)
     for item in candidate.reference.catalog.memberships:
         if item.provenance.origin_group.endswith("/_IUPHAR_target.csv"):
             memberships_by_target[item.target_id].append(item)
-    ledger_by_target: dict[str, list[dict]] = defaultdict(list)
-    for item in json.loads(candidate.snapshot_bytes)["type_ledger"]:
-        if item["provenance"]["source"].endswith("/_IUPHAR_target.csv"):
-            ledger_by_target[item["target_id"].strip()].append(item)
+    ledger_by_target: dict[str, list[TypeLedgerEntry]] = defaultdict(list)
+    type_ledger: list[TypeLedgerEntry] = json.loads(candidate.snapshot_bytes)[
+        "type_ledger"
+    ]
+    for entry in type_ledger:
+        if entry["provenance"]["source"].endswith("/_IUPHAR_target.csv"):
+            ledger_by_target[entry["target_id"].strip()].append(entry)
     return memberships_by_target, ledger_by_target
 
 
@@ -145,13 +148,15 @@ def _scoped_reference(
                 > base.limits.max_records
             ):
                 raise ValueError("extended qualification reference resource_limit")
-    qualified: ReferenceCatalog = replace(
-        base,
+    return ReferenceCatalog(
         identity_edges=raw_catalog.identity_edges,
         memberships=tuple(scoped_memberships),
+        family_graph=base.family_graph,
         type_assertions=tuple(scoped_types),
+        coverage=base.coverage,
+        ledger=base.ledger,
+        limits=base.limits,
     )
-    return qualified
 
 
 def load_isolated_extended_qualification(

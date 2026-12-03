@@ -1,5 +1,7 @@
 """Extended matching preserves value-level evidence origins and identity conflicts."""
 
+from __future__ import annotations
+
 from dataclasses import replace
 
 import pytest

@@ -42,7 +42,9 @@ def _append_text_edges(
             "unreviewed:raw-species-v2:scope=" + witness,
         )
         for token in tokens:
-            value = normalize_text(decode_token_escapes(token))
+            value = normalize_text(
+                decode_token_escapes(token) if column == "synonyms" else token
+            )
             if value:
                 result.append(
                     IdentityEdge(

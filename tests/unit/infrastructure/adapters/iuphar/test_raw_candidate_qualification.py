@@ -1,5 +1,7 @@
 """Source-bound raw species candidate controls."""
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import io
@@ -36,6 +38,12 @@ from iuphar_target_class.identifier_normalization import (
     split_tokens,
 )
 from iuphar_target_class.matching import (
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    EXACT_NAME,
+    EXACT_SYNONYM,
+    GENE_NAME,
+    HGNC_NAME,
     MatchQuery,
     collect_candidates,
     resolve_match,
@@ -46,7 +54,15 @@ from iuphar_target_class.pipeline import (
     _extended_reference_results,
     _shortlist,
 )
-from iuphar_target_class.reference_catalog import Limits, ReferenceCatalog, Scope
+from iuphar_target_class.reference_catalog import (
+    Coverage,
+    IdentityEdge,
+    LedgerEntry,
+    Limits,
+    Provenance,
+    ReferenceCatalog,
+    Scope,
+)
 
 RAW = (
     Path(__file__).resolve().parents[5]
@@ -64,11 +80,93 @@ MISSING = "__RAW_CANDIDATE_MISSING__"
 
 
 def _query_key(channel, value):
-    return approved_symbol_key(value) if channel == ("hgnc", "name") else value
+    if channel == ("hgnc", "name"):
+        return approved_symbol_key(value)
+    if channel in {("gene", "gene_name"), ("text", "full_name"), ("text", "synonym")}:
+        return normalize_text(value)
+    return value
 
 
 def _shard(value):
     return zlib.crc32(value.encode("utf-8")) % 1024
+
+
+def _reference_scan_shards(catalog):
+    """Partition raw facts, ledger and scope coverage without using their indexes."""
+    edges = defaultdict(list)
+    ledger = defaultdict(list)
+    coverage = defaultdict(list)
+    for item in catalog.identity_edges:
+        channel = (item.scope.namespace, item.scope.field)
+        edges[channel, _shard(_query_key(channel, item.value))].append(item)
+    for item in catalog.ledger:
+        channel = (item.scope.namespace, item.scope.field)
+        ledger[channel, _shard(_query_key(channel, item.value))].append(item)
+    for item in catalog.coverage:
+        coverage[item.scope.namespace, item.scope.field].append(item)
+    shards = {
+        key: ReferenceCatalog(
+            tuple(edges[key]),
+            (),
+            (),
+            (),
+            tuple(coverage[key[0]]),
+            tuple(ledger[key]),
+            catalog.limits,
+        )
+        for key in edges.keys() | ledger.keys()
+    }
+    empty = {
+        channel: ReferenceCatalog((), (), (), (), tuple(group), (), catalog.limits)
+        for channel, group in coverage.items()
+    }
+    return shards, empty, ReferenceCatalog((), (), (), (), (), (), catalog.limits)
+
+
+def _scan_reference_results(query, scan_shards):
+    """Reconstruct query references through public unindexed searches only."""
+    if query.organism is None:
+        return ()
+    shards, empty, default = scan_shards
+    hgnc_names = tuple(dict.fromkeys((*query.hgnc_names, *query.approved_hgnc_symbols)))
+    synonyms = ()
+    if query.use_synonyms and query.ec_state == "absent":
+        names = (query.name,) if query.name else ()
+        synonyms = tuple(dict.fromkeys((*query.synonyms, *names)))
+    channels = (
+        (ENSEMBL_GENE, ("ensembl", "gene_id"), query.ensembl_gene_ids, True),
+        (ENTREZ_GENE, ("entrez", "gene_id"), query.entrez_gene_ids, True),
+        (HGNC_NAME, ("hgnc", "name"), hgnc_names, False),
+        (GENE_NAME, ("gene", "gene_name"), query.gene_names, False),
+        (EXACT_NAME, ("text", "full_name"), (query.name,) if query.name else (), False),
+        (EXACT_SYNONYM, ("text", "synonym"), synonyms, False),
+    )
+    return tuple(
+        (
+            method,
+            value,
+            shards.get(
+                (channel, _shard(_query_key(channel, value))),
+                empty.get(channel, default),
+            ).search(
+                Scope(*channel, query.organism, "target"),
+                value,
+                stable_id=stable,
+                indexed=False,
+            ),
+        )
+        for method, channel, values, stable in channels
+        for value in values
+    )
+
+
+def _reference_query_pair(query, snapshot, scan_shards):
+    indexed = _extended_reference_results(query, snapshot)
+    scanned = _scan_reference_results(query, scan_shards)
+    assert indexed == scanned, query
+    return replace(query, reference_results=indexed), replace(
+        query, reference_results=scanned
+    )
 
 
 def _match_query(channel, value, taxon):
@@ -91,6 +189,11 @@ def qualified():
     return load_raw_candidate_qualification(
         RAW, usage="isolated_qualification", limits=Limits(100000, 10000)
     )
+
+
+@pytest.fixture(scope="module")
+def reference_scan_shards(qualified):
+    return _reference_scan_shards(qualified.snapshot.reference_catalog)
 
 
 @pytest.fixture(scope="module")
@@ -153,6 +256,110 @@ def _values_to_check(channel, values):
     if channel == ("hgnc", "name"):
         queries |= {value.lower() for value in values}
     return sorted(queries)
+
+
+def _expected_matcher_buckets(snapshot):
+    """Rebuild all lookup buckets directly from target fields, not _channels."""
+    buckets = defaultdict(list)
+    for index, target in enumerate(snapshot.catalog):
+        pairs = {("id", target.target_id)}
+        for channel, values in (
+            ("uniprot", target.uniprot_ids),
+            ("hgnc", target.hgnc_ids),
+            (
+                "hgnc_name",
+                tuple(
+                    approved_symbol_key(value)
+                    for value in (*target.hgnc_names, *target.approved_hgnc_symbols)
+                ),
+            ),
+            ("ensembl_gene", target.ensembl_gene_ids),
+            ("entrez_gene", target.entrez_gene_ids),
+            ("gene_name", tuple(normalize_text(value) for value in target.gene_names)),
+        ):
+            pairs.update((channel, value) for value in values)
+        for value in (*target.names, *target.synonyms, *(target.full_names or ())):
+            pairs.add(("text", value))
+            normalized = normalize_text(value)
+            if normalized != value:
+                pairs.add(("text_normalized", normalized))
+        for channel, value in (
+            ("gene_id", target.gene_id),
+            ("gene_symbol", target.gene_symbol),
+        ):
+            if value:
+                pairs.add((channel, value))
+        for key in pairs:
+            buckets[key].append(index)
+    return {key: tuple(indices) for key, indices in buckets.items()}
+
+
+@pytest.mark.parametrize(
+    ("limits", "status"),
+    ((Limits(100, 10), "ambiguous"), (Limits(100, 1), "resource_limit")),
+)
+def test_reference_scan_oracle_keeps_coverage_ledger_and_detects_index_loss(
+    limits, status
+):
+    gene = Scope("gene", "gene_name", "9606", "target")
+    full_name = Scope("text", "full_name", "9606", "target")
+    synonym = Scope("text", "synonym", "9606", "target")
+    origin = Provenance("source", "1", "digest", "decision")
+    catalog = ReferenceCatalog(
+        (
+            IdentityEdge("A", gene, "alpha", origin),
+            IdentityEdge("A", full_name, "alpha", origin),
+        ),
+        (),
+        (),
+        (),
+        (Coverage(gene, True, origin), Coverage(full_name, True, origin)),
+        (LedgerEntry(gene, "alpha", "B", "unresolved", origin, "needs review"),),
+        limits,
+    )
+    snapshot = SimpleNamespace(reference_catalog=catalog)
+    scan_shards = _reference_scan_shards(catalog)
+    query = MatchQuery(
+        None,
+        (),
+        None,
+        None,
+        "9606",
+        "alpha",
+        ("missing",),
+        gene_names=("ALPHA", "absent"),
+        extended_policy=True,
+        ec_state="absent",
+    )
+    scanned = _scan_reference_results(query, scan_shards)
+    assert scanned == (
+        (GENE_NAME, "ALPHA", catalog.search(gene, "ALPHA", indexed=False)),
+        (GENE_NAME, "absent", catalog.search(gene, "absent", indexed=False)),
+        (EXACT_NAME, "alpha", catalog.search(full_name, "alpha", indexed=False)),
+        (EXACT_SYNONYM, "missing", catalog.search(synonym, "missing", indexed=False)),
+        (EXACT_SYNONYM, "alpha", catalog.search(synonym, "alpha", indexed=False)),
+    )
+    assert scanned[0][2].status == status
+    assert scanned[0][2].candidates == ("A", "B")
+    assert scanned[0][2].ledger and scanned[0][2].coverage_complete
+    assert scanned[1][2].status == "no_hit"
+    assert scanned[2][2].status == "matched"
+    assert scanned[3][2].status == "unknown"
+    for variant in (
+        query,
+        replace(query, use_synonyms=False),
+        replace(query, ec_state="present"),
+        replace(query, organism=None),
+    ):
+        _reference_query_pair(variant, snapshot, scan_shards)
+    # The scan must not inherit a lost edge, ledger entry, or coverage scope.
+    for index_name in ("_edge_index", "_ledger_index", "_coverage_index"):
+        original = getattr(catalog, index_name)
+        object.__setattr__(catalog, index_name, {})
+        assert _extended_reference_results(query, snapshot) != scanned
+        with pytest.raises(AssertionError):
+            _reference_query_pair(query, snapshot, scan_shards)
+        object.__setattr__(catalog, index_name, original)
 
 
 def test_species_and_calm_controls(qualified):
@@ -282,16 +489,8 @@ def test_reference_index_exactly_matches_exhaustive_buckets(qualified):
 
 
 def test_matcher_lookup_exactly_matches_exhaustive_channels(qualified):
-    from iuphar_target_class.pipeline import _channels
-
     snapshot = qualified.snapshot
-    expected = {}
-    for index, target in enumerate(snapshot.catalog):
-        for key in set(_channels(target)):
-            expected.setdefault(key, []).append(index)
-    assert {key: tuple(value) for key, value in expected.items()} == dict(
-        snapshot.lookup
-    )
+    assert _expected_matcher_buckets(snapshot) == dict(snapshot.lookup)
 
 
 @pytest.mark.parametrize("channel", CHANNEL_FIELDS)
@@ -331,7 +530,7 @@ def test_reference_search_parity_for_all_raw_values(
 
 @pytest.mark.parametrize("channel", CHANNEL_FIELDS)
 def test_matcher_shortlist_parity_for_each_indexed_channel(
-    qualified, reference_queries, matcher_shards, channel
+    qualified, reference_queries, matcher_shards, reference_scan_shards, channel
 ):
     snapshot = qualified.snapshot
     values, _, _, _ = reference_queries
@@ -344,11 +543,10 @@ def test_matcher_shortlist_parity_for_each_indexed_channel(
         key = _query_key(channel, value)
         rows = matcher_shards.get((channel, _shard(key)), ())
         for taxon in TAXA:
-            query = _match_query(channel, value, taxon)
-            query = replace(
-                query, reference_results=_extended_reference_results(query, snapshot)
+            indexed_query, scan_query = _reference_query_pair(
+                _match_query(channel, value, taxon), snapshot, reference_scan_shards
             )
-            subset = _shortlist(query, snapshot)
+            subset = _shortlist(indexed_query, snapshot)
             expected_subset = tuple(
                 row
                 for row in rows
@@ -359,17 +557,17 @@ def test_matcher_shortlist_parity_for_each_indexed_channel(
                 }
             )
             assert subset == expected_subset, (channel, value, taxon)
-            indexed_hits = collect_candidates(query, subset)
-            exhaustive_hits = collect_candidates(query, rows)
+            indexed_hits = collect_candidates(indexed_query, subset)
+            exhaustive_hits = collect_candidates(scan_query, rows)
             assert indexed_hits == exhaustive_hits, (channel, value, taxon)
             indexed = validate_identity(
-                query,
+                indexed_query,
                 _conflict_catalog(subset, SimpleNamespace(catalog=rows)),
                 indexed_hits,
                 snapshot_complete=snapshot.complete,
             )
             exhaustive = validate_identity(
-                query, rows, exhaustive_hits, snapshot_complete=snapshot.complete
+                scan_query, rows, exhaustive_hits, snapshot_complete=snapshot.complete
             )
             assert indexed == exhaustive, (channel, value, taxon)
             count += 1
@@ -396,7 +594,9 @@ def test_legacy_uniprot_shortlist_parity(qualified, value, taxon):
     ) == resolve_match(query, snapshot.catalog, snapshot_complete=snapshot.complete)
 
 
-def test_full_catalog_exhaustive_controls(qualified, reference_queries):
+def test_full_catalog_exhaustive_controls(
+    qualified, reference_queries, reference_scan_shards
+):
     snapshot = qualified.snapshot
     catalog = snapshot.reference_catalog
     values, candidates, _, _ = reference_queries
@@ -425,25 +625,24 @@ def test_full_catalog_exhaustive_controls(qualified, reference_queries):
             assert catalog.search(scope, value, stable_id=stable_id) == catalog.search(
                 scope, value, stable_id=stable_id, indexed=False
             ), (scope, value, stable_id)
-        query = _match_query(channel, value, taxon)
-        query = replace(
-            query, reference_results=_extended_reference_results(query, snapshot)
+        indexed_query, scan_query = _reference_query_pair(
+            _match_query(channel, value, taxon), snapshot, reference_scan_shards
         )
-        subset = _shortlist(query, snapshot)
-        indexed_hits = collect_candidates(query, subset)
-        assert indexed_hits == collect_candidates(query, snapshot.catalog), (
+        subset = _shortlist(indexed_query, snapshot)
+        indexed_hits = collect_candidates(indexed_query, subset)
+        assert indexed_hits == collect_candidates(scan_query, snapshot.catalog), (
             channel,
             value,
             taxon,
         )
         indexed = validate_identity(
-            query,
+            indexed_query,
             _conflict_catalog(subset, snapshot),
             indexed_hits,
             snapshot_complete=snapshot.complete,
         )
         assert indexed == resolve_match(
-            query, snapshot.catalog, snapshot_complete=snapshot.complete
+            scan_query, snapshot.catalog, snapshot_complete=snapshot.complete
         ), (channel, value, taxon)
     # An actually absent field is distinct from a supplied empty string.
     for taxon in TAXA:
@@ -568,6 +767,63 @@ def test_v2_text_scopes_require_same_row_species_witness(tmp_path, monkeypatch):
     )
 
 
+def test_v2_scalar_text_keeps_backslashes_but_synonyms_decode(tmp_path, monkeypatch):
+    with RAW.open(encoding="utf-8", newline="") as stream:
+        reader = csv.reader(stream)
+        version, headers = next(reader), next(reader)
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=headers)
+    csv.writer(output).writerow(version)
+    writer.writeheader()
+    writer.writerow(
+        {
+            "Target id": "1797",
+            "Human SwissProt": "P00533",
+            "Rat SwissProt": "P00533",
+            "Mouse SwissProt": "Q01279",
+            "HGNC name": r"Human\|Gene",
+            "RGD name": r"Rat\Gene",
+            "MGI name": r"Mouse\\Gene",
+            "Target name": r"Target\Name|Literal",
+            "synonyms": r"Alpha\|Beta|Slash\\Name|Other\q|Trail\\",
+        }
+    )
+    path = tmp_path / "raw.csv"
+    path.write_text(output.getvalue(), encoding="utf-8")
+    monkeypatch.setattr(
+        _raw_candidate_qualification,
+        "RAW_SHA256",
+        hashlib.sha256(path.read_bytes()).hexdigest(),
+    )
+    candidate = load_raw_candidate_qualification(
+        path, usage="isolated_qualification", limits=Limits(100, 10), version=2
+    )
+    catalog = candidate.snapshot.reference_catalog
+    assert catalog is not None
+    for taxon, value in (
+        ("9606", r"human\|gene"),
+        ("10116", r"rat\gene"),
+        ("10090", r"mouse\\gene"),
+    ):
+        scope = Scope("gene", "gene_name", taxon, "target")
+        assert catalog.search(scope, value).candidates == ("1797",)
+        assert not catalog.search(scope, decode_token_escapes(value)).candidates
+    for taxon in TAXA:
+        full_name = Scope("text", "full_name", taxon, "target")
+        assert catalog.search(full_name, r"target\name|literal").candidates == ("1797",)
+        assert not catalog.search(full_name, "targetname|literal").candidates
+        synonym = Scope("text", "synonym", taxon, "target")
+        for value in ("alpha|beta", r"slash\name", "otherq", "trail\\"):
+            result = catalog.search(synonym, value)
+            assert result.candidates == ("1797",)
+            assert result.status == "unknown"
+        assert not catalog.search(synonym, r"alpha\|beta").candidates
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_raw_candidate_qualification(
+            path, usage="isolated_qualification", limits=Limits(3, 10), version=2
+        )
+
+
 @pytest.fixture(scope="module")
 def qualified_v2():
     profile = RAW.parents[4] / "raw-species-v2/candidate-profile.json"
@@ -584,6 +840,7 @@ def test_v2_saved_text_edges_and_indexed_exhaustive_controls(qualified_v2):
     snapshot = candidate.candidate.snapshot
     catalog = snapshot.reference_catalog
     assert catalog is not None
+    scan_shards = _reference_scan_shards(catalog)
     for namespace, field, value in (
         ("gene", "gene_name", "epidermal growth factor receptor"),
         ("text", "full_name", "epidermal growth factor receptor"),
@@ -621,15 +878,16 @@ def test_v2_saved_text_edges_and_indexed_exhaustive_controls(qualified_v2):
             ec_state="absent",
         ),
     ):
-        query = replace(
-            query, reference_results=_extended_reference_results(query, snapshot)
-        )
-        subset = _shortlist(query, snapshot)
-        hits = collect_candidates(query, subset)
-        assert hits == collect_candidates(query, snapshot.catalog)
+        indexed_query, scan_query = _reference_query_pair(query, snapshot, scan_shards)
+        subset = _shortlist(indexed_query, snapshot)
+        hits = collect_candidates(indexed_query, subset)
+        assert hits == collect_candidates(scan_query, snapshot.catalog)
         assert validate_identity(
-            query, _conflict_catalog(subset, snapshot), hits, snapshot_complete=False
-        ) == resolve_match(query, snapshot.catalog, snapshot_complete=False)
+            indexed_query,
+            _conflict_catalog(subset, snapshot),
+            hits,
+            snapshot_complete=False,
+        ) == resolve_match(scan_query, snapshot.catalog, snapshot_complete=False)
 
 
 def test_v2_every_reference_and_matcher_index_bucket(qualified_v2):
@@ -648,27 +906,7 @@ def test_v2_every_reference_and_matcher_index_bucket(qualified_v2):
         key: tuple(edges) for key, edges in edge_buckets.items()
     }
 
-    matcher_buckets = defaultdict(list)
-    for index, target in enumerate(snapshot.catalog):
-        pairs = {("id", target.target_id)}
-        for channel, values in (
-            ("uniprot", target.uniprot_ids),
-            ("hgnc", target.hgnc_ids),
-            (
-                "hgnc_name",
-                tuple(approved_symbol_key(value) for value in target.hgnc_names),
-            ),
-            ("ensembl_gene", target.ensembl_gene_ids),
-            ("entrez_gene", target.entrez_gene_ids),
-            ("gene_name", target.gene_names),
-            ("text", (*target.names, *target.synonyms, *(target.full_names or ()))),
-        ):
-            pairs.update((channel, value) for value in values)
-        for key in pairs:
-            matcher_buckets[key].append(index)
-    assert dict(snapshot.lookup) == {
-        key: tuple(indices) for key, indices in matcher_buckets.items()
-    }
+    assert dict(snapshot.lookup) == _expected_matcher_buckets(snapshot)
 
 
 def test_v2_normalized_text_shortlists_cover_all_catalog_values(qualified_v2):
@@ -714,9 +952,13 @@ def test_v2_text_edges_have_complete_source_and_species_witnesses(qualified_v2):
             ("synonyms", "text", "synonym"),
         ):
             raw = row[column].strip()
-            tokens = split_tokens(raw) if column == "synonyms" else (raw,)
-            for token in tokens:
-                value = normalize_text(decode_token_escapes(token))
+            values = (
+                (decode_token_escapes(token) for token in split_tokens(raw))
+                if column == "synonyms"
+                else (raw,)
+            )
+            for source_value in values:
+                value = normalize_text(source_value)
                 if value:
                     expected.add(
                         (
@@ -862,6 +1104,8 @@ def test_combined_candidate_row_queries_match_independent_source_shards():
     )
     snapshot = candidate.snapshot
     assert len(snapshot.catalog) > 1
+    assert snapshot.reference_catalog is not None
+    scan_shards = _reference_scan_shards(snapshot.reference_catalog)
 
     def keys(value, *, target):
         fields = (
@@ -925,13 +1169,13 @@ def test_combined_candidate_row_queries_match_independent_source_shards():
                 uniprot_ids=(*base.uniprot_ids, *other.uniprot_ids),
             ),
         ):
-            query = replace(
-                query, reference_results=_extended_reference_results(query, snapshot)
+            indexed_query, scan_query = _reference_query_pair(
+                query, snapshot, scan_shards
             )
             ids = set().union(
                 *(
                     groups[channel, _shard(value)]
-                    for channel, value in keys(query, target=False)
+                    for channel, value in keys(scan_query, target=False)
                 )
             )
             oracle = tuple(
@@ -940,12 +1184,12 @@ def test_combined_candidate_row_queries_match_independent_source_shards():
                     index for target_id in ids for index in variants[target_id]
                 )
             )
-            subset = _shortlist(query, snapshot)
-            hits = collect_candidates(query, subset)
-            assert hits == collect_candidates(query, oracle)
+            subset = _shortlist(indexed_query, snapshot)
+            hits = collect_candidates(indexed_query, subset)
+            assert hits == collect_candidates(scan_query, oracle)
             assert validate_identity(
-                query,
+                indexed_query,
                 _conflict_catalog(subset, snapshot),
                 hits,
                 snapshot_complete=False,
-            ) == resolve_match(query, oracle, snapshot_complete=False)
+            ) == resolve_match(scan_query, oracle, snapshot_complete=False)

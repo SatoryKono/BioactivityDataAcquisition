@@ -248,6 +248,8 @@ class IndexedSnapshot:
         complex_ids: frozenset[str] = frozenset(),
         species_annotations: Mapping[tuple[str, str], ProviderAnnotation] | None = None,
         admission_complete: bool | None = None,
+        official_species: frozenset[str] | None = None,
+        reference_catalog: ReferenceCatalog | None = None,
     ) -> IndexedSnapshot:
         """Index all channels once and verify recorded provider payload hashes."""
         lookup, families = _snapshot_indexes(catalog, family_nodes)
@@ -281,6 +283,8 @@ class IndexedSnapshot:
             MappingProxyType(dict(type_to_subclass or {})),
             MappingProxyType(dict(family_to_subclass or {})),
             admission,
+            official_species=official_species,
+            reference_catalog=reference_catalog,
         )
 
 
@@ -504,13 +508,15 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
-    hgnc_name_keys = (
-        tuple(
-            ("hgnc_name", approved_symbol_key(value))
-            for value in _extended_hgnc_name_values(query)
-        )
+    # Legacy policy still reports candidate evidence for unsupported channels;
+    # collecting those rows must not turn the fail-closed result into a match.
+    hgnc_names = (
+        _extended_hgnc_name_values(query)
         if query.extended_policy
-        else ()
+        else query.approved_hgnc_symbols
+    )
+    hgnc_name_keys = tuple(
+        ("hgnc_name", approved_symbol_key(value)) for value in hgnc_names
     )
     text_values = (*query.synonyms, *((query.name,) if query.name is not None else ()))
     text_keys = (
@@ -530,21 +536,9 @@ def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, 
         *(("uniprot", value) for value in query.uniprot_ids),
         *(("hgnc", value) for value in query.hgnc_ids),
         *hgnc_name_keys,
-        *(
-            ("ensembl_gene", value)
-            for value in query.ensembl_gene_ids
-            if query.extended_policy
-        ),
-        *(
-            ("entrez_gene", value)
-            for value in query.entrez_gene_ids
-            if query.extended_policy
-        ),
-        *(
-            ("gene_name", normalize_text(value))
-            for value in query.gene_names
-            if query.extended_policy
-        ),
+        *(("ensembl_gene", value) for value in query.ensembl_gene_ids),
+        *(("entrez_gene", value) for value in query.entrez_gene_ids),
+        *(("gene_name", normalize_text(value)) for value in query.gene_names),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
     return tuple(ctx.catalog[i] for i in sorted(indexes))

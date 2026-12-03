@@ -159,7 +159,7 @@ def _declared_source_metadata(row: dict[str, str]) -> tuple[str, int]:
             raise ValueError("invalid source hash")
         if (
             not isinstance(source_record, str)
-            or re.fullmatch(r"[1-9][0-9]*", source_record) is None
+            or re.fullmatch(r"[1-9]\d*", source_record, flags=re.ASCII) is None
         ):
             raise ValueError("invalid source record")
         return source_hash, int(source_record)
@@ -371,6 +371,19 @@ def qualification_from_record(
     record: CandidateQualificationRecord,
 ) -> CandidateQualificationInput:
     """Reconstruct the pinned replay request from a persisted journal."""
+    binding_fields = (
+        "frozen_inputs",
+        "frozen_inputs_sha256",
+        "stage0_manifest",
+        "stage0_manifest_sha256",
+        "stage0_cohort_source",
+    )
+    missing = [field for field in binding_fields if field not in record]
+    if missing:
+        raise ValueError(
+            "candidate qualification journal lacks frozen binding fields "
+            f"({', '.join(missing)}); prepare a new bound qualification"
+        )
     return CandidateQualificationInput(
         profile=Path(record["profile"]),
         profile_sha256=record["profile_sha256"],

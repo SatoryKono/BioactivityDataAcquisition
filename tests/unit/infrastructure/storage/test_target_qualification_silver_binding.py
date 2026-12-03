@@ -1,5 +1,7 @@
 """Physical Delta binding for isolated target qualification cohorts."""
 
+from __future__ import annotations
+
 import csv
 import io
 import json
@@ -180,6 +182,7 @@ def test_binding_rejects_duplicate_cohort_in_place_of_another_target(binding_coh
         "inconsistent_hash",
         "invalid_hash",
         "invalid_record",
+        "non_ascii_record",
     ],
 )
 def test_binding_rejects_ambiguous_producer_metadata(binding_cohort, case):
@@ -194,9 +197,12 @@ def test_binding_rejects_ambiguous_producer_metadata(binding_cohort, case):
     elif case == "invalid_hash":
         for channel in channels:
             channel["source_hash"] = "not-a-sha256"
-    else:
+    elif case == "invalid_record":
         for channel in channels:
             channel["source_record"] = "01"
+    else:
+        for channel in channels:
+            channel["source_record"] = "1١"
     rows[0]["identity_channels"] = json.dumps(channels)
     with pytest.raises(ValueError, match="ambiguous qualification producer metadata"):
         _check_cohort(root, silver, _cohort_bytes(columns, rows))
