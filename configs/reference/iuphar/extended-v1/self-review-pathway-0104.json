@@ -1,0 +1,42 @@
+{
+  "artifact": "self_review_pathway_0104",
+  "status": "bounded self-review; not snapshot admission or full ledger acceptance",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "raw_gtopdb_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "source": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+  "scope": "Target-ID membership in source family 0104, identified with numeric GtoPdb family 104; no species or protein identity is inferred.",
+  "decision": "accept_source_membership_only",
+  "basis": "For each listed target ID, the pinned GtoPdb raw file contains a record with family ID 104 and that exact target ID. The reviewed family record uses zero-padded ID 0104 and lists those IDs. Leading-zero normalization here applies only to comparing these two family IDs.",
+  "family_type_review": {
+    "source_row": 101,
+    "source_type": "Enzyme.Isomerase",
+    "decision": "reject_family_wide_isomerase_inference",
+    "basis": "The current GtoPdb family 104 page names this group Lanosterol biosynthesis pathway and lists enzymes with different functions. The pinned UniProt evidence identifies family members ACAT1/P24752 as EC 2.3.1.9, HMGCR/P04035 as EC 1.1.1.34, MVD/P53602 as EC 4.1.1.33, and LSS/P48449 as EC 5.4.99.7. Therefore the source family's type cannot be propagated as an isomerase classification to every member.",
+    "current_family_page": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=104",
+    "supporting_reviews": ["self-review-pathway-human-types.json", "self-review-hmgcr.json"],
+    "scope": "This rejects a family-wide inference; it does not establish the intended meaning of the family source's type field or reject every isomerase assertion."
+  },
+  "limitations": [
+    "These are source-backed memberships, not independently measured biological accuracy or production admission.",
+    "Do not infer a target subclass from the family record's Enzyme.Isomerase: the raw source supplies only the broader enzyme type.",
+    "The current family page and UniProt evidence are not release-pinned to GtoPdb 2026.3.1; the family page is cited as a current comparison, not as a copy of that release.",
+    "Target type assertions, species-specific identifiers and all other fields remain outside this decision. In particular target 639 occurs with inconsistent types and HGNC symbols.",
+    "Repeated source rows are not independent samples. Per-record hashes are bound through the pinned ledger evidence file."
+  ],
+  "family_source_row": 101,
+  "target_records_by_id": {
+    "2432": [3705, 3706, 3707, 11821, 11822, 11823, 21257, 21258, 21259],
+    "2433": [1894, 1895, 1896, 10341, 10342, 10343, 18732, 18733, 18734],
+    "2434": [5479, 5480, 5481, 13284, 13285, 13286, 23648, 23649, 23650],
+    "2435": [1120, 1121, 1122, 13015, 13016, 13017, 18290, 18291, 18292],
+    "2436": [2930, 2931, 2932, 10627, 10628, 10629, 21278, 21279, 21280],
+    "638": [2444, 2445, 2446, 16316, 16317, 16318, 20543, 20544, 20545],
+    "639": [2456, 2457, 2458, 2459, 2460, 2461, 10146, 10147, 10148, 10149, 10150, 10151, 20411, 20412, 20413, 20414, 20415, 20416],
+    "640": [2298, 2299, 2300, 14457, 14458, 14459, 23369, 23370, 23371],
+    "641": [5666, 5667, 5668, 11849, 11850, 11851, 21684, 21685, 21686],
+    "642": [6150, 6151, 6152, 9035, 9036, 9037, 19690, 19691, 19692],
+    "643": [5110, 5111, 5112, 10047, 10048, 10049, 20620, 20621, 20622],
+    "644": [5519, 5520, 5521, 15685, 15686, 15687, 23121, 23122, 23123],
+    "645": [1225, 1226, 1227, 10038, 10039, 10040, 21881, 21882, 21883]
+  }
+}

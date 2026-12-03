@@ -34,6 +34,7 @@ def policy():
 
 def test_valid_policy_returns_immutable_typed_values(policy):
     result = validate_admission_policy(policy)
+    assert result.status == "UNSPECIFIED"
     assert result.reviewer == "review-123"
     assert result.methods[0].scopes == ("human",)
     assert result.limits == Limits(100, 5)
@@ -46,9 +47,26 @@ def test_draft_is_explicit_and_needs_no_fictitious_reviewer(policy):
     result = validate_admission_policy(policy)
     assert result.status == "DRAFT"
     assert result.reviewer is None
+
+
+def test_approved_policy_requires_and_preserves_reviewer(policy):
     policy["status"] = "APPROVED"
-    policy["reviewer"] = "review-123"
-    with pytest.raises(ValueError):
+    result = validate_admission_policy(policy)
+    assert result.status == "APPROVED"
+    assert result.reviewer == "review-123"
+
+
+@pytest.mark.parametrize("reviewer", [None, "", " \t\n", 42])
+def test_approved_policy_rejects_missing_or_blank_reviewer(policy, reviewer):
+    policy.update(status="APPROVED", reviewer=reviewer)
+    with pytest.raises(ValueError, match="reviewer must be a nonblank string"):
+        validate_admission_policy(policy)
+
+
+@pytest.mark.parametrize("status", [None, "approved", "REJECTED", 1, []])
+def test_unknown_policy_status_rejected(policy, status):
+    policy["status"] = status
+    with pytest.raises(ValueError, match="unsupported admission policy status"):
         validate_admission_policy(policy)
 
 

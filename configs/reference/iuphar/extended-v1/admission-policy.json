@@ -15,8 +15,8 @@
       "statistical_method": "one-sided Clopper-Pearson upper confidence bound; DRAFT, unapproved"
     }
   ],
-  "reviewer": null,
+  "reviewer": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518#issuecomment-7345174774",
   "schema": "bioetl_iuphar_admission_policy",
   "schema_version": 1,
-  "status": "DRAFT"
+  "status": "APPROVED"
 }
