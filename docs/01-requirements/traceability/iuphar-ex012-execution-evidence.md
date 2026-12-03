@@ -460,6 +460,19 @@ claimed here. These bounded cases do not resolve the draft ledger, qualify an
 unreviewed full source record, satisfy the production admission sampling
 policy, or establish the full T-ID/oracle and CI execution matrices.
 
+The evidence-document impact route now also selects the reference-resolution
+module used by candidate T42–T50, the versioned Gold bootstrap module and the
+strict Gold validation-policy module. A selector regression test failed before
+these three paths were added and passed afterwards. The following local command
+completed with **65 passed**, including three Delta pyarrow deprecation warnings:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/unit/scripts/engineering/ci/test_pr_lane_results_iuphar_rf008.py tests/unit/iuphar_target_class/test_extended_reference_resolution.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py
+```
+
+Selection remains conditional on the CI tests gate being required; it is not a
+receipt for execution on a future PR head or a complete T-ID matrix.
+
 ### Self-review passport: current scope, not closure
 
 The owner permits self-review under p.312. This passport records actual local

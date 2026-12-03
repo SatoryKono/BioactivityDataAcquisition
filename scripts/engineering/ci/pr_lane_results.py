@@ -672,6 +672,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/contract/test_iuphar_extended_contracts.py",
         "tests/contract/test_gold_schema_snapshot_registry.py",
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+        "tests/architecture/test_gold_strict_validation_policy.py",
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
     ),
     "docs/03-guides/dq-configuration.md": (
