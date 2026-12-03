@@ -1,5 +1,7 @@
 """Verify physical Delta commits using real temporary tables."""
 
+from __future__ import annotations
+
 from dataclasses import replace
 
 import pyarrow as pa

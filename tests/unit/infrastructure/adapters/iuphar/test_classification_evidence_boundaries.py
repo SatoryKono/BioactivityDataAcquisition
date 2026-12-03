@@ -58,19 +58,47 @@ def test_attempt_ownership_is_atomic_across_processes(tmp_path):
         ctx.Process(target=_compete_for_attempt, args=(tmp_path, barrier, results))
         for _ in range(2)
     ]
-    for worker in workers:
-        worker.start()
-    for worker in workers:
-        worker.join(timeout=30)
-        assert worker.exitcode == 0
-    assert sorted(results.get(timeout=5) for _ in workers) == [
-        "classification write ownership is not established",
-        "owned",
-    ]
+    try:
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=30)
+            assert worker.exitcode == 0
+        assert sorted(results.get(timeout=5) for _ in workers) == [
+            "classification write ownership is not established",
+            "owned",
+        ]
+    finally:
+        for worker in workers:
+            if worker.pid is not None and worker.is_alive():
+                worker.terminate()
+                worker.join()
+        results.close()
     store = LocalTargetClassificationEvidenceStore(
         tmp_path, snapshot_manifest_sha256="a" * 64, profile_sha256="b" * 64
     )
     assert store.list_attempt_ids(run_id="run") == ("same-attempt",)
+
+
+def test_initial_attempt_publication_can_retry_after_io_error(tmp_path, monkeypatch):
+    from bioetl.infrastructure.adapters.iuphar import _evidence_attempts
+
+    def fail_before_publish(path, data, *, trusted_base):
+        path.parent.mkdir(parents=True)
+        raise OSError("begin temporarily unavailable")
+
+    kwargs = {"snapshot_manifest_sha256": "a" * 64, "profile_sha256": "b" * 64}
+    with monkeypatch.context() as context:
+        context.setattr(
+            _evidence_attempts, "publish_bytes_if_absent", fail_before_publish
+        )
+        store = LocalTargetClassificationEvidenceStore(tmp_path, **kwargs)
+        with pytest.raises(OSError, match="begin temporarily unavailable"):
+            store.begin_attempt(run_id="run", attempt_id="retry")
+
+    reopened = LocalTargetClassificationEvidenceStore(tmp_path, **kwargs)
+    reopened.begin_attempt(run_id="run", attempt_id="retry")
+    assert reopened.list_attempt_ids(run_id="run") == ("retry",)
 
 
 @pytest.fixture
@@ -998,6 +1026,7 @@ async def test_ambiguous_failed_write_is_not_replayed_or_retried(
         seal=session.seal_detached,
         abandon=session.abandon_detached,
         commit=session.commit_detached,
+        record_write_failure=session.record_detached_write_failure,
     )
 
     async def failed_write():
@@ -1009,7 +1038,7 @@ async def test_ambiguous_failed_write_is_not_replayed_or_retried(
         )
     with pytest.raises(ValueError, match="commit is not established"):
         store.recover_run(run_id="run-a", attempt_id=abandoned)
-    with pytest.raises(ValueError, match="attempt is closed"):
+    with pytest.raises(ValueError, match="reconcile its sealed Silver/Gold commits"):
         session.classify_detached(
             run_id="run-a",
             batch_id="batch-1",
@@ -1018,6 +1047,9 @@ async def test_ambiguous_failed_write_is_not_replayed_or_retried(
             run_started_at="fixed",
         )
     assert not (root / "run-a/manifest.json").exists()
+    inspection = store.inspect_run(run_id="run-a")
+    assert inspection.status == "recovery_required"
+    assert inspection.reason == "OSError"
 
 
 def test_interrupted_preparation_cannot_seal_or_finalize(

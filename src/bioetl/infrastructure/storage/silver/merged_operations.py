@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from collections.abc import Awaitable
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 from typing import Protocol
 
 import pandera.pandas as pandera_pandas
@@ -187,8 +189,11 @@ async def _write_silver_merged_delta(
     table_name: str = "",
 ) -> None:
     """Write merged Arrow table into Delta Lake."""
-    task = asyncio.create_task(
-        asyncio.to_thread(
+    context = contextvars.copy_context()
+    write = asyncio.get_running_loop().run_in_executor(
+        None,
+        partial(
+            context.run,
             write_deltalake,
             table_path,
             arrow_table,
@@ -197,18 +202,18 @@ async def _write_silver_merged_delta(
             commit_properties=merged_commit_properties(
                 transaction_metadata, layer="silver", table=table_name
             ),
-        )
+        ),
     )
     try:
-        await asyncio.shield(task)
+        await asyncio.shield(write)
     except asyncio.CancelledError:
-        while not task.done():
+        while not write.done():
             # Defer repeated cancellation until the physical write has ended;
             # the original cancellation is re-raised after observing its result.
             with suppress(asyncio.CancelledError):
-                await asyncio.wait((task,))
-        if not task.cancelled():
-            task.exception()
+                await asyncio.wait((write,))
+        if not write.cancelled():
+            write.exception()
         raise
 
 

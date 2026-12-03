@@ -13,6 +13,9 @@ from bioetl.domain.entities.target_classification_boundary import (
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionTargets,
 )
+from bioetl.infrastructure.control_plane.evidence_location_publish import (
+    publish_bytes_if_absent,
+)
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 from ._evidence_row_io import object_document, row_root, segment
@@ -77,21 +80,19 @@ def begin_attempt(
         attempt = root / "attempts" / _segment(attempt_id)
         if not attempt.resolve().is_relative_to(root):
             raise ValueError("classification attempt path escapes run root")
-        if (run_id, attempt_id) not in store._owned_attempts:
-            attempt.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                attempt.mkdir()
-            except FileExistsError as exc:
-                raise ValueError(_OWNERSHIP_ERROR) from exc
         if (attempt / _SEAL_NAME).exists() or (attempt / _OUTCOME_NAME).exists():
             raise ValueError(_CLOSED_ERROR)
-        store._write_same(
-            attempt / _BEGIN_NAME,
-            canonical_json_bytes(
-                {"run_id": run_id, "attempt_id": attempt_id, "pins": store._pins()}
-            ),
+        identity = (run_id, attempt_id)
+        begin = attempt / _BEGIN_NAME
+        payload = canonical_json_bytes(
+            {"run_id": run_id, "attempt_id": attempt_id, "pins": store._pins()}
         )
-        store._owned_attempts.add((run_id, attempt_id))
+        if identity in store._owned_attempts:
+            store._write_same(begin, payload)
+        elif publish_bytes_if_absent(begin, payload, trusted_base=root):
+            store._owned_attempts.add(identity)
+        else:
+            raise ValueError(_OWNERSHIP_ERROR)
 
 
 def prepare_result(

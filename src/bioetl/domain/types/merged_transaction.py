@@ -8,7 +8,10 @@ from typing import Literal
 
 
 def _validate_target_uri(uri: str) -> None:
-    if not isinstance(uri, str) or not uri or str(Path(uri).resolve()) != uri:
+    if not isinstance(uri, str) or not uri:
+        raise ValueError("merged transaction target must be a canonical local path")
+    path = Path(uri)
+    if not path.is_absolute() or str(path) != uri or ".." in path.parts:
         raise ValueError("merged transaction target must be a canonical local path")
 
 
@@ -29,7 +32,7 @@ class MergedTransactionTargets:
     def __post_init__(self) -> None:
         for uri in (self.silver_uri, self.gold_uri):
             _validate_target_uri(uri)
-        if self.silver_uri == self.gold_uri:
+        if Path(self.silver_uri) == Path(self.gold_uri):
             raise ValueError("merged transaction targets must be distinct")
         for name in (self.silver_table, self.gold_table):
             _validate_table_name(name)

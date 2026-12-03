@@ -1,5 +1,7 @@
 """Evidence must survive write outcomes that do not prove non-commit."""
 
+from __future__ import annotations
+
 import asyncio
 from unittest.mock import AsyncMock, Mock
 
@@ -33,6 +35,7 @@ async def test_write_failure_retains_sealed_evidence(
         await commit_joined_classification(stage, "run", write, targets=targets)
 
     stage.seal.assert_called_once_with("run", targets)
+    stage.record_write_failure.assert_called_once_with("run", error)
     stage.abandon.assert_not_called()
     stage.commit.assert_not_called()
 
@@ -47,3 +50,4 @@ async def test_successful_write_commits_evidence(targets) -> None:
     write.assert_awaited_once()
     stage.seal.assert_called_once_with("run", targets)
     stage.commit.assert_called_once_with("run")
+    stage.record_write_failure.assert_not_called()

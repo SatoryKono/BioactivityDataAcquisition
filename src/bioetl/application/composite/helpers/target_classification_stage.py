@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 from typing import Protocol, cast
@@ -138,6 +139,12 @@ class CompositeTargetClassification:
         """Drop unpublished evidence when persistence fails."""
         self._session.abandon_detached(composite_classification_run_id(run_id))
 
+    def record_write_failure(self, run_id: str, error: BaseException) -> None:
+        """Preserve a recovery marker for the ambiguous sealed write."""
+        self._session.record_detached_write_failure(
+            composite_classification_run_id(run_id), error
+        )
+
 
 def apply_joined_classification(
     stage: CompositeTargetClassification | None,
@@ -173,7 +180,12 @@ async def commit_joined_classification(
         identity = stage.seal(run_id, targets)
         if on_seal is not None:
             on_seal(identity)
-    await write()
+    try:
+        await write()
+    except (Exception, asyncio.CancelledError) as error:
+        if stage is not None:
+            stage.record_write_failure(run_id, error)
+        raise
     if stage is not None:
         stage.commit(run_id)
 

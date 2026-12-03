@@ -20,6 +20,7 @@ if sys.platform != "win32":
 
 __all__ = ["merged_write_lock"]
 
+_POLL_INTERVAL_SECONDS = 0.05
 _locks: dict[str, threading.Lock] = {}
 _guard = threading.Lock()
 
@@ -32,25 +33,61 @@ def _canonical(path: str | os.PathLike[str]) -> str:
 
 
 @contextmanager
-def _file_lock(path: Path) -> Iterator[None]:
+def _thread_lock(lock: threading.Lock, stop: threading.Event | None) -> Iterator[None]:
+    if stop is None:
+        lock.acquire()
+    else:
+        while not stop.is_set():
+            if lock.acquire(timeout=_POLL_INTERVAL_SECONDS):
+                break
+        else:
+            raise InterruptedError("merged write lock acquisition cancelled")
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+@contextmanager
+def _file_lock(path: Path, stop: threading.Event | None) -> Iterator[None]:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(path, os.O_CREAT | os.O_RDWR, 0o666)
     try:
         if sys.platform == "win32":
             import msvcrt
 
-            if os.fstat(fd).st_size == 0:
-                os.write(fd, b"\0")
+            # Windows supports locking a range beyond the end of a file.
+            mode = msvcrt.LK_LOCK if stop is None else msvcrt.LK_NBLCK
             while True:
                 os.lseek(fd, 0, os.SEEK_SET)
                 try:
-                    msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+                    msvcrt.locking(fd, mode, 1)
                     break
                 except OSError as error:
-                    if error.errno != errno.EDEADLK:
+                    if stop is None and error.errno == errno.EDEADLK:
+                        continue
+                    if stop is None or error.errno not in {
+                        errno.EACCES,
+                        errno.EAGAIN,
+                        errno.EDEADLK,
+                    }:
                         raise
-        else:
+                    if stop.wait(_POLL_INTERVAL_SECONDS):
+                        raise InterruptedError(
+                            "merged write lock acquisition cancelled"
+                        ) from error
+        elif stop is None:
             fcntl.flock(fd, fcntl.LOCK_EX)
+        else:
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError as error:
+                    if stop.wait(_POLL_INTERVAL_SECONDS):
+                        raise InterruptedError(
+                            "merged write lock acquisition cancelled"
+                        ) from error
         try:
             yield
         finally:
@@ -65,7 +102,10 @@ def _file_lock(path: Path) -> Iterator[None]:
 
 @contextmanager
 def merged_write_lock(
-    first: str | os.PathLike[str], second: str | os.PathLike[str]
+    first: str | os.PathLike[str],
+    second: str | os.PathLike[str],
+    *,
+    stop: threading.Event | None = None,
 ) -> Iterator[None]:
     """Fence two local table paths, including overlap with other pairs.
 
@@ -78,7 +118,9 @@ def merged_write_lock(
         for name in paths:
             with _guard:
                 lock = _locks.setdefault(name, threading.Lock())
-            stack.enter_context(lock)
+            stack.enter_context(_thread_lock(lock, stop))
             table = Path(name)
-            stack.enter_context(_file_lock(table.with_name(table.name + ".write.lock")))
+            stack.enter_context(
+                _file_lock(table.with_name(table.name + ".write.lock"), stop)
+            )
         yield

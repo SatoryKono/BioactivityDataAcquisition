@@ -14,6 +14,7 @@ from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
     MergedTransactionTargets,
 )
+from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 from iuphar_target_class.stage0.io import canonical_json_bytes
 from iuphar_target_class.stage0.io import sha256_bytes as sha256
 
@@ -154,17 +155,28 @@ def recover_verified_run(
         if object_document(seal).get("targets") != asdict(targets):
             raise ValueError("classification recovery targets mismatch")
         digest = sha256(seal)
+        attempt = store._run_root(run_id) / "attempts" / _segment(attempt_id)
+        outcome = attempt / _OUTCOME_NAME
+        committed = {"status": "committed", "seal_sha256": digest}
+        if outcome.is_file():
+            if object_document(outcome.read_bytes()) != committed:
+                raise ValueError(_COMMIT_ERROR)
+            return store.recover_run(run_id=run_id, attempt_id=attempt_id)
+
+    # Writers acquire the pair before the evidence store. Use that same order
+    # while verifying the latest commits and recording the permanent outcome.
+    with merged_write_lock(silver_uri, gold_uri), store._lock:
+        if outcome.is_file():
+            if object_document(outcome.read_bytes()) != committed:
+                raise ValueError(_COMMIT_ERROR)
+            return store.recover_run(run_id=run_id, attempt_id=attempt_id)
         silver = MergedTransactionMetadata(
             run_id, attempt_id, digest, "silver", silver_table
         )
         gold = MergedTransactionMetadata(run_id, attempt_id, digest, "gold", gold_table)
         if verify(silver_uri, gold_uri, silver=silver, gold=gold) is not True:
             raise ValueError("classification physical commits are not established")
-        attempt = store._run_root(run_id) / "attempts" / _segment(attempt_id)
-        store._write_same(
-            attempt / _OUTCOME_NAME,
-            canonical_json_bytes({"status": "committed", "seal_sha256": digest}),
-        )
+        store._write_same(outcome, canonical_json_bytes(committed))
         return store.recover_run(run_id=run_id, attempt_id=attempt_id)
 
 

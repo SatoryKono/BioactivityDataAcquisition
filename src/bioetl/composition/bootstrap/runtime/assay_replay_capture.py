@@ -143,6 +143,9 @@ def prepare_assay_replay(
         run_id = str(UUID(request.run_id))
         root = report_root / "pipeline" / config.name / run_id / "replay"
         root.mkdir(parents=True, exist_ok=False)
+        objects: dict[str, str] = {}
+        if config.name == "composite_target":
+            _capture_target_classification(root, objects)
         capture = CompositeInputCapture(root / "inputs", reader)
         captures["active"] = capture
         resolved = replace(
@@ -151,10 +154,12 @@ def prepare_assay_replay(
         )
         result = await merge(resolved)
         input_hash = capture.seal(required_tables=required_replay_tables(resolved))
-        objects = {
-            path.relative_to(root).as_posix(): digest_bytes(path.read_bytes())
-            for path in (root / "inputs").iterdir()
-        }
+        objects.update(
+            {
+                path.relative_to(root).as_posix(): digest_bytes(path.read_bytes())
+                for path in (root / "inputs").iterdir()
+            }
+        )
         objects["config.json"] = publish_json(root, "config.json", config.to_dict())
         objects[_DEPENDENCY_LOCK_FILE] = publish_bytes(
             root, _DEPENDENCY_LOCK_FILE, Path(_DEPENDENCY_LOCK_FILE).read_bytes()
@@ -173,7 +178,6 @@ def prepare_assay_replay(
                     current_protein_class_target_type_mapping()
                 ),
             )
-            _capture_target_classification(root, objects)
         output_reader = DeltaReader(Path(settings.data_dir) / "output", logger)
         for layer in ("silver", "gold"):
             table_name = output_table_name(

@@ -209,6 +209,11 @@ class TargetClassificationRunState:
         run_started_at: str,
     ) -> TargetClassificationResult:
         """Classify one enriched row and keep evidence unpublished."""
+        if run_id in self._sealed:
+            raise ValueError(
+                "classification attempt is closed; reconcile its sealed Silver/Gold "
+                "commits before reusing the run ID"
+            )
         result = self.classifier.classify_record(
             business_data,
             input_row_id=row_id,
@@ -238,6 +243,18 @@ class TargetClassificationRunState:
         )
         self._sealed.add(run_id)
         return MergedTransactionIdentity(run_id, attempt, digest)
+
+    def record_detached_write_failure(self, run_id: str, error: BaseException) -> None:
+        """Record that a sealed write requires reconciliation before a retry."""
+        try:
+            self._mark_incomplete(
+                run_id,
+                stage="repair",
+                reason=type(error).__name__,
+                expected_row_ids=self._expected_for(run_id),
+            )
+        except _EVIDENCE_ERRORS as marker_error:
+            error.add_note(f"Classification recovery marker failed: {marker_error}")
 
     def commit_detached(self, run_id: str) -> TargetClassificationArtifactReference:
         """Publish every detached row for ``run_id``, then complete the run."""

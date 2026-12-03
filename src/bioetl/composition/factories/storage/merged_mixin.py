@@ -82,34 +82,30 @@ class StorageBundleMergedMixin:
                 acquired.set_result(None)
 
         def hold_lock() -> None:
-            with merged_write_lock(silver_path, gold_path):
+            try:
+                with merged_write_lock(silver_path, gold_path, stop=release):
+                    if not release.is_set():
+                        loop.call_soon_threadsafe(signal_acquired)
+                    release.wait()
+            except InterruptedError:
                 if not release.is_set():
-                    loop.call_soon_threadsafe(signal_acquired)
-                release.wait()
+                    raise
 
-        executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="merged-lock")
-        worker = loop.run_in_executor(executor, hold_lock)
-        try:
-            done, _ = await asyncio.wait(
-                (acquired, worker), return_when=asyncio.FIRST_COMPLETED
-            )
-            if worker in done:
-                await worker
-                raise RuntimeError("merged write lock exited before acquisition")
-            yield
-        finally:
-            release.set()
-            executor.shutdown(wait=False)
-            if acquired.done():
+        with ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="merged-lock"
+        ) as executor:
+            worker = loop.run_in_executor(executor, hold_lock)
+            try:
+                done, _ = await asyncio.wait(
+                    (acquired, worker), return_when=asyncio.FIRST_COMPLETED
+                )
+                if worker in done:
+                    await worker
+                    raise RuntimeError("merged write lock exited before acquisition")
+                yield
+            finally:
+                release.set()
                 await asyncio.shield(worker)
-            else:
-                # A cancelled waiter cannot interrupt a blocking OS lock.  The
-                # worker releases immediately if it subsequently acquires it.
-                def consume_result(future: asyncio.Future[None]) -> None:
-                    if not future.cancelled():
-                        future.exception()
-
-                worker.add_done_callback(consume_result)
 
     def get_table_path(
         self,
