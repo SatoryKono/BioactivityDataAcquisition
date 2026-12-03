@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
+  "source_ref": "ac90586dc9524c4dad5888e55b29895e215cbd47",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "The rehearsal binder resolves the copied Composite configuration and table destinations and hashes its copied config. Existing entity YAML reads retain their scope; the added reads use the confined rehearsal tree.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Physical copy, journal and rename operations cover a four-table rehearsal under a caller-supplied isolated binding; the production V33 guard remains in force. The migration lock opens a local unshared regular file, closes the raw descriptor if fdopen fails, and otherwise closes the stream on context exit. The API does not authenticate a manually constructed binding.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "The existing disjoint, unredirected path checks accept Composite paths only for isolated rehearsal. Rollback verifies original bytes, restores dependencies inside the occurrence only and leaves external dependencies read-only.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "The rehearsal rejects linked local table entries and checks Delta file URIs before reading target IDs, then pins identities and versions for eight supplied tables; these checks assume a quiescent filesystem.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds explicit V31/V32 to V33 transitions only for isolated rehearsal and a typed journal field. No external resources are acquired.",
+    "src/bioetl/infrastructure/storage/target_deployment_binding.py": "The binding verifies the copied Composite config path, hash and local rehearsal containment. It does not acquire a network resource.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Checks caller-provided Composite rows, pinned profile linkage and optional in-memory replay and writer hashes. It performs no external resource acquisition and does not establish complete admission.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Adds an optional partial comparison of four supplied composite Delta paths through the existing read_delta helper; existing resource acquisitions remain subject to the original inventory. It does not authorize promotion."
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 100,
+        "expression": "path.open('a+b')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "scope": "_lock",
+        "call": "os.open",
+        "expression": "os.open(path, flags, 384)"
+      }
+    }
+  ],
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+      "scope": "_lock",
+      "call": "os.fdopen",
+      "expression": "os.fdopen(descriptor, 'r+b')",
+      "reason": "Transfers ownership of the descriptor acquired at os.open into its stream; it is not a second file acquisition. On failure the raw descriptor is explicitly closed."
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration": {
+      "creator": ["_tree_hashes", "_assert_rehearsal_files_local"],
+      "owner": "The target migration bundle and rehearsal pin checks own their local directory iterators.",
+      "closer": "_tree_hashes exhausts its iterator; the rehearsal any() may short-circuit, and iterator cleanup has not been runtime verified.",
+      "shutdown_contract": "The iterators are local to their owning functions. any() can stop at the first linked entry; no explicit close or observed runtime cleanup is claimed.",
+      "call_path": [
+        "target_classification_migration_bundle._tree_hashes -> path.rglob",
+        "target_classification_migration_pins._assert_rehearsal_files_local -> root.rglob"
+      ]
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": {
+      "closer": "Path read/write calls release their stream on return. The lock descriptor is closed explicitly if fdopen fails, otherwise stream context exit closes it.",
+      "shutdown_contract": "The migration lock owns the descriptor returned by os.open and transfers it to os.fdopen; fdopen failure closes the raw descriptor, and context exit closes the stream. Other Path read/write calls release their streams before return. Static source review only; runtime qualification remains NOT_RUN_12553.",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration -> _save -> temporary.write_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> _lock -> os.open -> os.fdopen",
+        "bioetl.infrastructure.storage.target_classification_migration -> promote_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> rollback_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
+        "bioetl.infrastructure.storage.target_classification_migration -> _restore_dependencies -> source.read_bytes"
+      ]
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock": {
+      "closer": "Exiting the fdopen stream context closes the descriptor and releases the kernel lock; _lock does not call an explicit unlock.",
+      "shutdown_contract": "_lock acquires a nonblocking msvcrt.locking or fcntl.flock lock and yields inside the file context. Descriptor closure on context exit, including exception exit, releases the lock; a leftover path is not a live owner. Static source mechanism only; runtime qualification remains NOT_RUN_12553."
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.delta": {
+      "creator": ["_delta_pin", "_assert_rehearsal_files_local"],
+      "owner": "bioetl.infrastructure.storage.target_classification_migration_pins owns local DeltaTable reads for migration pins and isolated rehearsal file checks",
+      "closer": "No process-global owner retains either DeltaTable. Each local Python wrapper is dropped when its owning function returns; native-handle release follows that wrapper lifetime in deltalake and is not a separate close call in this source.",
+      "shutdown_contract": "DeltaTable is constructed locally for schema, version, metadata and file URI reads. deltalake>=0.18,<1.0 is not cited as a guarantee that native handles are released before the owning function returns; release follows Python wrapper lifetime. Failures before allocation have no close obligation.",
+      "call_path": ["target_classification_migration_pins._delta_pin -> DeltaTable", "target_classification_migration_pins._assert_rehearsal_files_local -> DeltaTable"]
+    }
+  },
+  "additional_sites": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "scope": "_assert_rehearsal_files_local",
+          "call": "root.rglob",
+          "expression": "root.rglob('*')"
+        },
+        "shutdown": "The iterator is local to any(), which can short-circuit at a linked entry; cleanup is not runtime verified."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "scope": "_assert_rehearsal_files_local",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(root))"
+        },
+        "shutdown": "The local wrapper is not retained beyond the synchronous file URI check. Native handle release follows the deltalake wrapper lifetime; no explicit close or runtime lifecycle observation is claimed."
+      }
+    ]
+  },
+  "additional_bindings": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration": [
+      {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+        "scope": "_assert_rehearsal_files_local",
+        "call": "root.rglob",
+        "expression": "root.rglob('*')"
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.delta": [
+      {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+        "scope": "_assert_rehearsal_files_local",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(root))"
+      }
+    ]
+  }
+}
