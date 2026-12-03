@@ -295,3 +295,55 @@ def test_shared_graph_ancestors_and_cycle_detection():
         ),
     )
     assert resolve(cyclic, "a").status == "invalid_graph"
+
+
+def test_transitive_memberships_choose_child_but_parent_alone_does_not():
+    families = tuple(FamilyDefinition(i, i, P) for i in ("1", "2", "3"))
+    graph = (FamilyEdge("3", "2", P), FamilyEdge("2", "1", P))
+    memberships = tuple(
+        Membership("a", i, "human", "target", None, P) for i in ("1", "3")
+    )
+    result = resolve(reference(memberships, graph, families=families), "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("3", "3")
+    parent_only = resolve(reference(memberships[:1], graph, families=families), "a")
+    assert (parent_only.iuphar_family_id, parent_only.iuphar_family_name) == ("1", "1")
+
+
+def test_same_family_name_does_not_resolve_distinct_memberships():
+    ref = reference(
+        tuple(Membership("a", i, "human", "target", None, P) for i in ("1", "2")),
+        families=(
+            FamilyDefinition("1", "Kinases", P),
+            FamilyDefinition("2", "Kinases", P),
+        ),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+
+
+def test_shared_ancestor_does_not_resolve_incomparable_families():
+    ref = reference(
+        tuple(Membership("a", i, "human", "target", None, P) for i in ("2", "3")),
+        (FamilyEdge("2", "1", P), FamilyEdge("3", "1", P)),
+        families=tuple(FamilyDefinition(i, i, P) for i in ("1", "2", "3")),
+    )
+    result = resolve(ref, "a")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+
+
+def test_ambiguous_candidates_require_exact_family_and_type_consensus():
+    ref = reference(
+        (
+            Membership("a", "1", "human", "target", None, P),
+            Membership("b", "2", "human", "target", None, P),
+        ),
+        (FamilyEdge("2", "1", P),),
+        (
+            TypeAssertion("a", "first", "3-02", "human", "target", None, P),
+            TypeAssertion("b", "second", "3-02", "human", "target", None, P),
+        ),
+        (FamilyDefinition("1", "parent", P), FamilyDefinition("2", "child", P)),
+    )
+    result = resolve(ref, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (None, None)

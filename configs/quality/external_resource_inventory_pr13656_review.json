@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f24253dc04e2c3d873787a72ebdb5a30df21b3af",
+  "source_ref": "5f0177f137c0fe3900727a0337d0664b8affa0a0",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports isolated candidate validation and qualification functions; no acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Builds an in-memory index from verified candidate membership identifiers; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Collects pinned candidate snapshot and sources using the existing dependency collector; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Replays pinned isolated qualification; the new Path.read_bytes acquisition is recorded below. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Runs qualification before backup and before promotion; existing filesystem operations retain their owners. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds the optional typed qualification journal record; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence] [rematch after #13702: EX-007 keep qualification evidence] [rematch after #13693: EX-007 keep qualification evidence] [rematch after #13714: EX-007 preserve isolated candidate qualification evidence] [rematch after #13713: EX-007 preserve isolated candidate qualification evidence] [rematch after #13688: EX-007 preserve isolated candidate qualification evidence]"
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.storage.target_candidate_qualification.pinned_read.file",
+      "type": "file",
+      "creator": [
+        "_read_pinned"
+      ],
+      "owner": "Path.read_bytes owns the transient stream for the pinned dependency read.",
+      "closer": "Path.read_bytes closes its internally opened stream on return or exception.",
+      "shutdown_contract": "The synchronous read retains no handle after returning; no asynchronous shutdown is implied.",
+      "production_entrypoint": "Explicit candidate qualification verification during migration preparation or promotion.",
+      "call_path": [
+        "target_candidate_qualification -> _read_pinned -> path.read_bytes"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
+          "scope": "_read_pinned",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous read",
+          "expected": "Internal stream closes after reading.",
+          "observation": "Observe stream closure after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read fails",
+          "expected": "Internal stream closes if opened; exception propagates.",
+          "observation": "Inject read failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation",
+          "expected": "Cancellation does not imply interruption of a synchronous read.",
+          "observation": "Observe read completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries",
+          "expected": "Each read owns its transient stream.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline",
+          "expected": "A deadline does not prove the synchronous read stopped.",
+          "observation": "Observe completion after deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}

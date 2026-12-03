@@ -135,7 +135,8 @@ def test_qualification_preserves_unreviewed_scope_and_provenance(candidate):
     assert result.snapshot.complete is False
     assert result.snapshot.admission_complete is False
     assert result.snapshot.official_species == frozenset()
-    assert result.snapshot.catalog == ()
+    assert tuple(row.target_id for row in result.snapshot.catalog) == ("3",)
+    assert result.snapshot.catalog[0].species is None
     assert catalog.type_assertions == catalog.identity_edges == catalog.coverage == ()
     assert catalog.memberships and all(row.taxon is None for row in catalog.memberships)
     assert all(

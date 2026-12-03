@@ -40,6 +40,7 @@ from iuphar_target_class.pipeline_io import (
     read_bioetl_target_kernel_csv_v2,
     render_batch,
     render_candidate_reference_companion,
+    render_isolated_candidate_qualification,
 )
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
@@ -191,6 +192,124 @@ def test_candidate_companion_preserves_memberships_and_provenance():
     bad = replace(batch, rows=(replace(batch.rows[0], reference_projection=altered),))
     with pytest.raises(ValueError, match="projection does not match"):
         render_candidate_reference_companion(bad, reference=reference)
+
+
+def test_candidate_companion_isolates_invalid_rows():
+    provenance = Provenance("fixture", "row", "hash", "rule")
+    reference = AcceptedReference(
+        "v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "0320", "9606", "target", None, provenance),),
+            (),
+            (),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("0320", "EGFR family", provenance),),
+    )
+    valid = _batch().rows[0]
+    projection = resolve_reference_annotations(
+        ("1",), reference, taxon="9606", entity="target"
+    )
+    invalid = _batch(RawTargetRow("", {"uniprot": "P00533"}, None)).rows[0]
+    batch = replace(
+        _batch(), rows=(replace(valid, reference_projection=projection), invalid)
+    )
+    rows = json.loads(render_candidate_reference_companion(batch, reference=reference))[
+        "rows"
+    ]
+    assert rows[0]["projection"]["iuphar_family_id"] == "0320"
+    assert rows[1]["projection"] is None
+    missing = replace(batch, rows=(replace(valid, reference_projection=None),))
+    with pytest.raises(ValueError, match="candidate reference projection is missing"):
+        render_candidate_reference_companion(missing, reference=reference)
+
+
+def test_isolated_candidate_output_keeps_one_row_and_full_reference():
+    origin = Provenance("fixture", "row", "hash", "rule")
+    source_snapshot = json.dumps(
+        {
+            "artifact": "bioetl_iuphar_extended_candidate_snapshot",
+            "schema_version": 2,
+            "type_ledger": [
+                {"type": "kinase", "Type_name": "enzyme", "status": "unresolved"}
+            ],
+        }
+    ).encode()
+    snapshot_id = "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
+    reference = AcceptedReference(
+        "v1",
+        ReferenceCatalog(
+            (),
+            (Membership("1", "0320", "9606", "target", None, origin),),
+            (),
+            (TypeAssertion("1", "Receptor", "1-02", "9606", "target", None, origin),),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("0320", "EGFR family", origin),),
+    )
+    snapshot = replace(
+        _snapshot(),
+        snapshot_id=snapshot_id,
+        complete=False,
+        admission_complete=False,
+        reference_catalog=reference.catalog,
+        accepted_reference=reference,
+    )
+    row = RawTargetRow("egfr:1", {"uniprot": "P00533", "organism": "9606"}, "protein")
+    output = render_isolated_candidate_qualification(
+        (row,),
+        snapshot=snapshot,
+        source_snapshot=source_snapshot,
+        provenance=_provenance(snapshot_id=snapshot_id),
+        run_id=_PINNED["run_id"],
+    )
+    document = json.loads(output)
+    assert document["acceptance"] is None
+    assert document["snapshot_id"] == snapshot.snapshot_id
+    assert len(document["classification"]) == 1
+    assert document["classification"][0]["iuphar_family_id"] == "0320"
+    assert document["classification"][0]["iuphar_type_name"] == "Receptor"
+    candidate_without_v33 = json.loads(
+        render_isolated_candidate_qualification(
+            (row,),
+            snapshot=snapshot,
+            source_snapshot=source_snapshot,
+            provenance=replace(
+                _provenance(snapshot_id=snapshot_id), schema_version=None
+            ),
+            run_id=_PINNED["run_id"],
+        )
+    )
+    assert candidate_without_v33["classification"][0]["iuphar_family_id"] == "0320"
+    assert document["reference_companion"]["source_snapshot"]["type_ledger"][0] == {
+        "type": "kinase",
+        "Type_name": "enzyme",
+        "status": "unresolved",
+    }
+    assert (
+        document["reference_companion"]["memberships"][0]["provenance"]["decision_ref"]
+        == "rule"
+    )
+    assert output == render_isolated_candidate_qualification(
+        (row,),
+        snapshot=snapshot,
+        source_snapshot=source_snapshot,
+        provenance=_provenance(snapshot_id=snapshot_id),
+        run_id=_PINNED["run_id"],
+    )
+    with pytest.raises(ValueError, match="incomplete reference snapshot"):
+        render_isolated_candidate_qualification(
+            (row,),
+            snapshot=replace(snapshot, complete=True),
+            source_snapshot=source_snapshot,
+            provenance=_provenance(snapshot_id=snapshot_id),
+            run_id=_PINNED["run_id"],
+        )
 
 
 def _reference(*, types=None, memberships=None) -> ExactScopeReference:
