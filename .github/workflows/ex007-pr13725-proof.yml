@@ -1,0 +1,43 @@
+name: EX-007 evidence verification
+on:
+  push:
+    branches:
+      - codex/pr13725-grafana-build-proof
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 7a15335680a766eec911a00ab239790f1142f91b
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d
+        with:
+          python-version: '3.12'
+          uv-extras: 'dev'
+      - name: Verify Gold ownership and full module inventory
+        run: |
+          ownership=0
+          inventory=0
+          uv run --frozen --no-build python -m scripts.engineering.qa.check_generic_field_ownership --check || ownership=$?
+          uv run --frozen --no-build pytest tests/architecture/test_module_coverage_inventory_freshness.py -q -o addopts= --tb=short || inventory=$?
+          printf 'gold_ownership=%s module_coverage_inventory=%s\n' "$ownership" "$inventory"
+          test "$ownership" -eq 0 && test "$inventory" -eq 0
+      - name: Generate and verify allowed-to-test projections
+        if: always() && !cancelled()
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 7a15335680a766eec911a00ab239790f1142f91b
+          review=configs/quality/external_resource_inventory_ex007_closeout_review.json
+          git show cc13cad7e29207bdb29637494393477009d841ea:"$review" | jq --arg catalog 62d8366abad87f72544622f29a445ca446dcd549 --arg source 7a15335680a766eec911a00ab239790f1142f91b '.catalog_ref=$catalog | .source_ref=$source' > "$review"
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review "$review" --update
+          uv run --frozen --no-build python -m scripts.engineering.qa.requalify_external_resource_inventory --review "$review" --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
+          git diff --check
+          git diff --stat
