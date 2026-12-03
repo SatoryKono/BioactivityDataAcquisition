@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "catalog_ref": "0dce3ea461ad0572ae97fcffd1935221382ebd11",
-  "source_ref": "a87a4f11da3562c7f90ccdd20f10a55077af30fe",
+  "catalog_ref": "b3382b18ab32f6d4285ca320544e4f99c0a63e5c",
+  "source_ref": "2a420fcf85cf0fe0b4132bd88f4c7df30519467f",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13713 rematch after #13642: refuse live promotion on mismatched destination/table contracts; no new acquisition. [rematch after #13702: EX-014 release migration]"
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014: check original Delta data-file paths and their ancestors for symlinks and junctions before resolution; no new resource acquisition."
   },
   "expression_updates": {},
   "segment_updates": {},
