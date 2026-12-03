@@ -1,18 +1,26 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "2f6f1f149d8b23403b94f66eb328fab3aa26f988",
+  "source_ref": "ded4cb7937e7eddca7ed8b838d5110a02cc4ed8b",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Accepts the versioned candidate rebuild while retaining the existing checked profile, snapshot and source readers; no independent acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate_rebuild.py": "Rebuilds versioned candidate facts from already supplied CSV bytes in memory; no independent acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Adds isolated source-scoped qualification. Its raw source read delegates to the existing checked_bytes owner; in-memory indexing adds no independent acquisition.",
-    "src/bioetl/infrastructure/adapters/iuphar/_raw_candidate_qualification.py": "Rebuilds isolated candidate profiles and snapshots from checked_bytes, which owns and closes each pinned file read; parsing and indexing are in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Adds isolated source-scoped qualification. Raw rows use the pinned raw-candidate reader, which delegates to the existing checked_bytes owner; indexing is in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_scope_types.py": "Derives scoped type assertions from supplied in-memory facts; no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_raw_candidate_edges.py": "Parses supplied raw CSV bytes and derives identifier edges in memory; no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_raw_candidate_qualification.py": "Rebuilds isolated candidate profiles and snapshots from checked_bytes, which owns and closes each pinned file read; raw edge parsing and indexing are in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/_raw_candidate_text.py": "Derives text edges from supplied in-memory raw rows and identifiers; no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "Imports the same digest validator from its defining module rather than the manifest re-export; evidence resource ownership is unchanged.",
     "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py": "Checks versioned candidate bytes through existing bundle readers and the in-memory deterministic rebuild; no independent acquisition.",
     "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Adds raw profile references to the existing dependency collector; it delegates their pinned reads to the existing collector.",
-    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Checks the frozen Silver table with a new operation-local DeltaTable acquisition recorded below; cohort rows use the existing read_delta owner and pinned bytes use _read_pinned.",
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "Imports migration paths and tree hashes from their defining bundle module; DeltaTable ownership and lifetime are unchanged.",
+    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Checks the frozen Silver table with a new operation-local DeltaTable acquisition recorded below; cohort rows use the existing read_delta owner and pinned reads moved to target_qualification_evidence.",
     "src/bioetl/infrastructure/storage/target_classification_migration.py": "Checks Silver binding before backup and promotion and moves the existing copy operations into _backup_canonical_tables; ownership and synchronous cleanup remain unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Receives the existing copytree and copyfile operations from prepare_target_migration; the exact relocated sites and call paths are recorded below.",
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Dispatches the raw profile through the existing pinned dependency collector; no independent acquisition."
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Imports qualification journal types from the extracted models module; no independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Dispatches the raw profile through the existing pinned dependency collector; no independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_qualification_evidence.py": "Receives the existing synchronous pinned read and performs Stage-0 verification; the exact moved acquisition is recorded below, while other reads delegate to existing owners.",
+    "src/bioetl/infrastructure/storage/target_qualification_models.py": "Declares qualification request and journal types; no independent acquisition."
   },
   "new_resources": [
     {
@@ -73,6 +81,20 @@
   ],
   "reference_moves": [
     {
+      "identity": "infrastructure.storage.target_candidate_qualification.pinned_read.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
+        "line": 92
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_qualification_evidence.py",
+        "scope": "_read_pinned",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
       "fields": ["creation_sites", "production_binding"],
       "from": {
@@ -102,6 +124,11 @@
     }
   ],
   "resource_updates": {
+    "infrastructure.storage.target_candidate_qualification.pinned_read.file": {
+      "call_path": [
+        "target_candidate_qualification -> target_qualification_evidence._read_pinned -> path.read_bytes"
+      ]
+    },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy": {
       "creator": ["_backup_canonical_tables"],
       "call_path": [
