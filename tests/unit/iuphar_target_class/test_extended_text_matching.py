@@ -96,6 +96,47 @@ def _query(**kwargs: object) -> MatchQuery:
     return replace(base, **kwargs)
 
 
+@pytest.mark.parametrize(
+    ("query_fields", "target_fields", "method"),
+    (
+        ({"name": "&nbsp;"}, {"full_names": ("&nbsp;",)}, "exact_name"),
+        ({"synonyms": ("&nbsp;",)}, {"synonyms": ("&nbsp;",)}, "exact_synonym"),
+        ({"gene_names": ("&nbsp;",)}, {"gene_names": ("&nbsp;",)}, "gene_name"),
+        ({"hgnc_names": ("&nbsp;",)}, {"hgnc_names": ("&nbsp;",)}, "hgnc_name"),
+    ),
+)
+def test_extended_blank_text_cannot_produce_identity(
+    query_fields, target_fields, method
+):
+    target = replace(_target("1"), **target_fields)
+    query = _query(
+        **query_fields,
+        reference_results=(_ref(method, "&nbsp;", candidates=("1",)),),
+    )
+
+    assert collect_candidates(query, (target,)) == ()
+    assert (
+        resolve_match(query, (target,), snapshot_complete=True).matched_target_id
+        is None
+    )
+
+
+def test_extended_nonempty_unicode_text_still_matches_after_normalization():
+    target = replace(_target("1"), full_names=("Α",))
+    query = _query(
+        name="α",
+        reference_results=(
+            _ref("exact_name", "α", candidates=("1",)),
+            _ref("exact_synonym", "α", status="no_hit"),
+        ),
+    )
+
+    assert collect_candidates(query, (target,)) == (Candidate("1", "exact_name"),)
+    assert (
+        resolve_match(query, (target,), snapshot_complete=True).matched_target_id == "1"
+    )
+
+
 # --- T01–T10: direct namespaces, intersections, species ----------------
 
 
@@ -1401,7 +1442,7 @@ def test_independent_full_name_and_gene_name_conflict():
 
 
 def test_escaped_gene_name_origin_matches_decoded_query_value():
-    """Codex P2: gene_name escapes must not drop same-origin evidence."""
+    """Token escapes are decoded before normalized origins reach the matcher."""
     catalog = (
         replace(_target("1"), entrez_gene_ids=("123",), gene_names=("alpha|beta",)),
         replace(_target("2"), entrez_gene_ids=("123",)),
@@ -1411,7 +1452,7 @@ def test_escaped_gene_name_origin_matches_decoded_query_value():
         gene_names=("alpha|beta",),
         evidence_origins=(
             ("entrez_gene", "123", "src"),
-            ("gene_name", r"alpha\|beta", "src"),
+            ("gene_name", "alpha|beta", "src"),
         ),
         reference_results=(
             _ref("entrez_gene", "123", candidates=("1", "2")),
@@ -1422,6 +1463,31 @@ def test_escaped_gene_name_origin_matches_decoded_query_value():
     assert result.match_status == "ambiguous"
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_literal_backslash_gene_names_keep_distinct_origins():
+    catalog = (
+        replace(_target("1"), entrez_gene_ids=("123",), gene_names=(r"a\b",)),
+        replace(_target("2"), entrez_gene_ids=("123",), gene_names=("ab",)),
+    )
+    query = _query(
+        entrez_gene_ids=("123",),
+        gene_names=(r"a\b", "ab"),
+        evidence_origins=(
+            ("entrez_gene", "123", "strong"),
+            ("gene_name", r"a\b", "strong"),
+            ("gene_name", "ab", "independent"),
+        ),
+        reference_results=(
+            _ref("entrez_gene", "123", candidates=("1", "2")),
+            _ref("gene_name", r"a\b", candidates=("1",)),
+            _ref("gene_name", "ab", candidates=("2",)),
+        ),
+    )
+
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "2"
 
 
 def test_raw_entrez_token_origin_matches_normalized_query_value():

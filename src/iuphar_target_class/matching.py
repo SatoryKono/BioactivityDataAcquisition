@@ -8,7 +8,6 @@ from typing import Literal
 
 from .identifier_normalization import (
     approved_symbol_key,
-    decode_token_escapes,
     normalize_text,
     parse_ensembl_gene,
     parse_entrez_gene,
@@ -208,7 +207,15 @@ def _target_hgnc_name_values(target: CatalogTarget) -> tuple[str, ...]:
 
 def _hgnc_name_keys(values: tuple[str, ...]) -> tuple[str, ...]:
     """Search keys for HGNC_NAME: same uppercasing contract as parse_approved_symbol."""
-    return tuple(dict.fromkeys(approved_symbol_key(value) for value in values if value))
+    return tuple(
+        dict.fromkeys(key for value in values if (key := approved_symbol_key(value)))
+    )
+
+
+def _normalized_text_values(values: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(
+        dict.fromkeys(key for value in values if (key := normalize_text(value)))
+    )
 
 
 def _gene_candidates(
@@ -236,10 +243,10 @@ def _gene_candidates(
                 (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
                 (
                     GENE_NAME,
-                    tuple(map(normalize_text, query.gene_names))
+                    _normalized_text_values(query.gene_names)
                     if query.extended_policy
                     else query.gene_names,
-                    tuple(map(normalize_text, target.gene_names))
+                    _normalized_text_values(target.gene_names)
                     if query.extended_policy
                     else target.gene_names,
                 ),
@@ -278,8 +285,8 @@ def _gene_candidates(
                 (ENTREZ_GENE, query.entrez_gene_ids, target.entrez_gene_ids),
                 (
                     GENE_NAME,
-                    tuple(map(normalize_text, query.gene_names)),
-                    tuple(map(normalize_text, target.gene_names)),
+                    _normalized_text_values(query.gene_names),
+                    _normalized_text_values(target.gene_names),
                 ),
             )
             if query.extended_policy and set(wanted).intersection(recorded)
@@ -324,12 +331,12 @@ def _name_candidates(
 ) -> tuple[Candidate, ...]:
     found: list[Candidate] = []
     name = (
-        normalize_text(query.name)
+        normalize_text(query.name) or None
         if query.extended_policy and query.name is not None
         else query.name
     )
     synonyms = (
-        set(map(normalize_text, query.synonyms))
+        set(_normalized_text_values(query.synonyms))
         if query.extended_policy
         else set(query.synonyms)
     )
@@ -1263,9 +1270,7 @@ _SYNONYM_CORROBORATORS = frozenset(
 
 
 def _evidence_value_key(method: str, value: str) -> str:
-    if method == GENE_NAME:
-        return normalize_text(decode_token_escapes(value))
-    if method in {EXACT_NAME, EXACT_SYNONYM}:
+    if method in {GENE_NAME, EXACT_NAME, EXACT_SYNONYM}:
         return normalize_text(value)
     if method == HGNC_NAME:
         return approved_symbol_key(value)
@@ -1529,23 +1534,33 @@ def _extended_catalog_holds(
     if method == ENTREZ_GENE:
         return value in target.entrez_gene_ids
     if method == GENE_NAME:
-        return normalize_text(value) in map(normalize_text, target.gene_names)
-    if method == HGNC_NAME:
-        return approved_symbol_key(value) in _hgnc_name_keys(
-            _target_hgnc_name_values(target)
+        normalized = normalize_text(value)
+        return bool(normalized) and normalized in _normalized_text_values(
+            target.gene_names
         )
+    if method == HGNC_NAME:
+        key = approved_symbol_key(value)
+        return bool(key) and key in _hgnc_name_keys(_target_hgnc_name_values(target))
     if method == EXACT_NAME:
-        return normalize_text(value) in map(normalize_text, target.full_names or ())
+        normalized = normalize_text(value)
+        return bool(normalized) and normalized in _normalized_text_values(
+            target.full_names or ()
+        )
     if method == EXACT_SYNONYM:
         normalized = normalize_text(value)
-        return normalized in map(normalize_text, target.synonyms) or (
-            normalized in map(normalize_text, target.names)
-            and (
-                normalized in map(normalize_text, query.synonyms)
-                or (
-                    query.name is not None
-                    and normalized == normalize_text(query.name)
-                    and not _extended_catalog_holds(EXACT_NAME, target, value, query)
+        return bool(normalized) and (
+            normalized in map(normalize_text, target.synonyms)
+            or (
+                normalized in map(normalize_text, target.names)
+                and (
+                    normalized in map(normalize_text, query.synonyms)
+                    or (
+                        query.name is not None
+                        and normalized == normalize_text(query.name)
+                        and not _extended_catalog_holds(
+                            EXACT_NAME, target, value, query
+                        )
+                    )
                 )
             )
         )

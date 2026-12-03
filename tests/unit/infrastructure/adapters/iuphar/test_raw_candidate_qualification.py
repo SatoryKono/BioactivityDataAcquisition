@@ -6,6 +6,7 @@ import csv
 import hashlib
 import io
 import json
+import random
 import re
 import subprocess
 import sys
@@ -928,6 +929,61 @@ def test_v2_saved_text_edges_and_indexed_exhaustive_controls(qualified_v2):
             hits,
             snapshot_complete=False,
         ) == resolve_match(scan_query, snapshot.catalog, snapshot_complete=False)
+
+
+def test_v2_mixed_queries_match_full_unindexed_catalog(qualified_v2):
+    """Mix values from unrelated rows with absent and non-source text controls."""
+    snapshot = qualified_v2.candidate.snapshot
+    catalog = snapshot.reference_catalog
+    assert catalog is not None
+    rng = random.Random(13520)
+    rows = snapshot.catalog
+    channels = {
+        ENSEMBL_GENE: ("ensembl", "gene_id", True),
+        ENTREZ_GENE: ("entrez", "gene_id", True),
+        HGNC_NAME: ("hgnc", "name", False),
+        GENE_NAME: ("gene", "gene_name", False),
+        EXACT_NAME: ("text", "full_name", False),
+        EXACT_SYNONYM: ("text", "synonym", False),
+    }
+    for index in range(32):
+        first, second, third = rng.sample(rows, 3)
+        query = MatchQuery(
+            target_id=first.target_id if index % 4 == 0 else None,
+            uniprot_ids=first.uniprot_ids[:1],
+            gene_symbol=second.gene_symbol,
+            gene_id=third.gene_id,
+            organism=("9606", "10090", "10116", None)[index % 4],
+            name=(
+                "&nbsp;",
+                "synthetic &amp; absent",
+                None,
+                *(second.full_names or (None,)),
+            )[index % 4],
+            synonyms=("unknown alias", *third.synonyms[:1]),
+            hgnc_names=first.hgnc_names[:1],
+            ensembl_gene_ids=second.ensembl_gene_ids[:1],
+            entrez_gene_ids=third.entrez_gene_ids[:1],
+            gene_names=("synthetic gene", *first.gene_names[:1]),
+            extended_policy=True,
+            ec_state="absent" if index % 2 else "present",
+        )
+        indexed_references = _extended_reference_results(query, snapshot)
+        for method, value, indexed in indexed_references:
+            namespace, field, stable = channels[method]
+            assert indexed == catalog.search(
+                Scope(namespace, field, query.organism, "target"),
+                value,
+                stable_id=stable,
+                indexed=False,
+            )
+        query = replace(query, reference_results=indexed_references)
+        subset = _shortlist(query, snapshot)
+        hits = collect_candidates(query, subset)
+        assert hits == collect_candidates(query, snapshot.catalog)
+        assert validate_identity(
+            query, _conflict_catalog(subset, snapshot), hits, snapshot_complete=False
+        ) == resolve_match(query, snapshot.catalog, snapshot_complete=False)
 
 
 def test_v2_every_reference_and_matcher_index_bucket(qualified_v2):

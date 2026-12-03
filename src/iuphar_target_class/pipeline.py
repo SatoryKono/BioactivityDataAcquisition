@@ -1403,6 +1403,7 @@ def _fallback_effective_class(
     match: MatchResult,
     outcome: Resolution,
     local: LocalInference,
+    hits: tuple[Candidate, ...],
     *,
     ranked: bool,
 ) -> tuple[Resolution, str] | None:
@@ -1413,6 +1414,16 @@ def _fallback_effective_class(
         return None
     candidate_ids = (
         match.candidate_target_ids if ranked else outcome.candidate_target_ids
+    )
+    # The legacy policy retains new-channel hits as diagnostics only. They
+    # cannot veto EC fallback unless an eligible legacy channel also hit.
+    unsupported = {ENSEMBL_GENE, ENTREZ_GENE, HGNC_NAME, GENE_NAME}
+    diagnostic_only = {hit.target_id for hit in hits if hit.match_method in unsupported}
+    eligible = {hit.target_id for hit in hits if hit.match_method not in unsupported}
+    candidate_ids = tuple(
+        candidate
+        for candidate in candidate_ids
+        if candidate not in diagnostic_only or candidate in eligible
     )
     if _has_channel_candidate(row, snapshot, outcome, candidate_ids):
         return None
@@ -1477,6 +1488,7 @@ def _effective_policy(
     outcome: Resolution,
     local: LocalInference,
     reviewed: ReviewedClass | None,
+    hits: tuple[Candidate, ...],
 ) -> tuple[Resolution, EvidenceDraft | None]:
     policy = row.provenance.matching_policy_version
     if (
@@ -1490,7 +1502,13 @@ def _effective_policy(
         content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
     else:
         fallback = _fallback_effective_class(
-            row, snapshot, match, outcome, local, ranked=policy in RANKED_CLASS_POLICIES
+            row,
+            snapshot,
+            match,
+            outcome,
+            local,
+            hits,
+            ranked=policy in RANKED_CLASS_POLICIES,
         )
         if (
             fallback is None
@@ -1579,7 +1597,7 @@ def _complete(
     )
     reviewed = _reviewed_decision(row, snapshot, match)
     outcome, policy_evidence = _effective_policy(
-        row, snapshot, match, outcome, local, reviewed
+        row, snapshot, match, outcome, local, reviewed, hits
     )
     reviewed_evidence = _reviewed_anchor_evidence(row, match, snapshot)
     if (

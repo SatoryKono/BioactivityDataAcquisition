@@ -367,12 +367,9 @@ def collect_target_candidate_dependencies(
 ) -> dict[str, str]:
     """Collect a pinned experimental candidate without admitting it for runtime use."""
     collector = _DependencyCollector(_workspace(workspace))
-    collector.add_candidate_profiles(
-        _safe_path(collector.workspace, profile),
-        profile_sha256,
-        _safe_path(collector.workspace, raw_profile) if raw_profile else None,
-        raw_profile_sha256,
-    )
+    candidate = _safe_path(collector.workspace, profile)
+    raw = _safe_path(collector.workspace, raw_profile) if raw_profile else None
+    collector.add_candidate_profiles(candidate, profile_sha256, raw, raw_profile_sha256)
     return dict(sorted(collector.dependencies.items()))
 
 
@@ -429,9 +426,7 @@ def _copy_verified(
         raise ValueError("target dependency changed before backup")
     if destination.exists():
         if _sha256(destination.read_bytes()) != expected:
-            raise ValueError(
-                "target dependency backup already contains different bytes"
-            )
+            raise ValueError("target dependency backup contains different bytes")
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     _safe_path(workspace, destination)
