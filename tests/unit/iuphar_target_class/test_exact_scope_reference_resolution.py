@@ -118,6 +118,18 @@ def test_explicit_reference_projection_and_legacy_bytes():
     assert row["family_scope"] == "Human:protein"
 
 
+def test_v33_render_rejects_missing_assertions_from_bound_reference():
+    ref = reference()
+    classified_without_reference = batch()
+    assert classified_without_reference.rows[0].result.matched_target_id == "1"
+    with pytest.raises(ValueError, match="not accepted"):
+        render_batch(
+            classified_without_reference,
+            output_version="3.3.0",
+            extended_reference=ref,
+        )
+
+
 def test_bioetl_row_projection_requires_matching_reference():
     ref = reference()
     classified = batch(ref, required=True)

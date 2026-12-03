@@ -336,11 +336,11 @@ def _require_validated_extended_projection(
     entry: Mapping[str, object],
     extended_reference: ExactScopeReference | None,
 ) -> None:
-    """Serialize non-empty extended assertions only after exact-scope validation."""
-    if not _extended_fields_asserted(entry):
-        return
+    """Validate the complete projection, including nulls, when a reference exists."""
     if extended_reference is None:
-        raise ValueError("extended reference projection is not validated")
+        if _extended_fields_asserted(entry):
+            raise ValueError("extended reference projection is not validated")
+        return
     validate_exact_scope_projection(
         output.result,
         extended_reference,
