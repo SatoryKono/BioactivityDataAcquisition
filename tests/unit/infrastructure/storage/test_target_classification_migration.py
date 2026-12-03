@@ -101,7 +101,10 @@ def paths(tmp_path, monkeypatch):
                 }
             )
         )
-    monkeypatch.setattr(migration, "assert_no_managed_writers", lambda: None)
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        lambda: None,
+    )
     # These tests isolate filesystem recovery; actual deployment policy has
     # independent loader/resolver regressions.
     monkeypatch.setattr(migration, "validate_deployment_binding", lambda *_: None)
@@ -683,7 +686,10 @@ def test_live_writer_blocks_even_preparation(paths, monkeypatch):
     def busy():
         raise RuntimeError("managed writer active")
 
-    monkeypatch.setattr(migration, "assert_no_managed_writers", busy)
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        busy,
+    )
     with pytest.raises(RuntimeError, match="managed writer"):
         migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
     assert not paths.backup.exists()
@@ -1233,7 +1239,8 @@ def test_migration_lock_is_released_after_process_exit(paths):
     script = (
         "import os, sys\nfrom pathlib import Path\n"
         "from bioetl.infrastructure.storage import target_classification_migration as m\n"
-        "m.assert_no_managed_writers = lambda: None\n"
+        "from bioetl.infrastructure.storage import target_migration_validation as v\n"
+        "v.assert_no_managed_writers = lambda: None\n"
         "with m._lock(Path(sys.argv[1])):\n    os._exit(0)\n"
     )
     subprocess.run(
