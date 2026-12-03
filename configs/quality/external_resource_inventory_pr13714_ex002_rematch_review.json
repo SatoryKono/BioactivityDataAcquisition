@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3703dec67206182482e7eab75f605d4066d4b4d2",
+  "source_ref": "2b96bd994ebb5e844806a0eec8def908fa2d24a9",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "EX-002 #13714 rematch after #13693: V31 refresh history validation opens local Delta tables only; no new external acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+      "scope": "_validate_refresh_history",
+      "call": "DeltaTable",
+      "expression": "DeltaTable(str(source))",
+      "reason": "Synchronous local Delta Lake open of source path for offline V31 refresh history comparison; not a network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+      "scope": "_validate_refresh_history",
+      "call": "DeltaTable",
+      "expression": "DeltaTable(str(candidate))",
+      "reason": "Synchronous local Delta Lake open of candidate path for offline V31 refresh history comparison; not a network acquisition."
+    }
+  ]
+}
