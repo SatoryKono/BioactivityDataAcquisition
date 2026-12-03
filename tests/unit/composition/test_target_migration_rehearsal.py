@@ -175,8 +175,11 @@ def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
         _bind((wrong, occurrence, copied, active, settings, fields, profile))
 
 
+@pytest.mark.parametrize(
+    "fault", ["none", "postcheck", "restorecheck", "interrupt", "midpromotion"]
+)
 def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
-    rehearsal,
+    rehearsal, monkeypatch, capsys, fault
 ):
     paths, occurrence, copied, active, settings, fields, profile = rehearsal
     initial = _bind(rehearsal)
@@ -336,26 +339,98 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         )
     names = ("silver", "gold", "composite_silver", "composite_gold", "config")
     originals = {name: _tree_hashes(getattr(full, name)) for name in names}
-    prepared = prepare_target_migration(
-        full,
-        legacy_include_fields=fields,
-        deployment=binding,
-        source_profile="V31",
-        destination_profile="V33",
+    from dataclasses import asdict
+
+    from scripts.ops import target_classification_migration as cli
+
+    plan = occurrence / "v33-plan.json"
+    plan.write_text(
+        json.dumps(
+            {
+                "paths": {name: str(value) for name, value in asdict(full).items()},
+                "legacy_include_fields": list(fields),
+                "source_profile": "V31",
+                "destination_profile": "V33",
+            }
+        )
     )
-    assert prepared["validation"]["fk_closure"] == "PASS"
-    assert (
-        "replay and hashes not verified"
-        in prepared["validation"]["composite_binding"]["scope"]
+    monkeypatch.setattr(cli, "resolve_configs_root", lambda: active)
+    monkeypatch.setattr(
+        cli,
+        "bind_target_rehearsal",
+        lambda paths, **kwargs: bind_target_rehearsal(
+            paths, active_configs_root=active, **kwargs
+        ),
     )
-    assert promote_target_migration(full, deployment=binding)["phase"] == "promoted"
-    for name, original in prior_tables.items():
-        promoted = DeltaTable(str(getattr(full, name)))
-        assert promoted.metadata().id == original.metadata().id
-        assert promoted.version() == original.version() + 1
-        historical = DeltaTable(str(getattr(full, name)), version=original.version())
-        assert historical.to_pyarrow_table().equals(prior_snapshots[name])
-    assert rollback_target_migration(full, deployment=binding)["phase"] == "rolled_back"
+
+    def promote_and_inspect(*args, **kwargs):
+        promoted = promote_target_migration(*args, **kwargs)
+        assert promoted["phase"] == "promoted"
+        assert promoted["validation"]["fk_closure"] == "PASS"
+        assert (
+            "replay and hashes not verified"
+            in promoted["validation"]["composite_binding"]["scope"]
+        )
+        for name, original in prior_tables.items():
+            table = DeltaTable(str(getattr(full, name)))
+            assert table.metadata().id == original.metadata().id
+            assert table.version() == original.version() + 1
+            historical = DeltaTable(
+                str(getattr(full, name)), version=original.version()
+            )
+            assert historical.to_pyarrow_table().equals(prior_snapshots[name])
+        if fault == "interrupt":
+            raise KeyboardInterrupt("synthetic interruption")
+        return promoted
+
+    monkeypatch.setattr(cli, "promote_target_migration", promote_and_inspect)
+    if fault in {"postcheck", "restorecheck"}:
+        verify = cli._verify_rehearsal_versions
+
+        def fail_postcheck(*args, **kwargs):
+            if kwargs["candidate"] == (fault == "postcheck"):
+                raise ValueError("synthetic postcheck failure")
+            return verify(*args, **kwargs)
+
+        monkeypatch.setattr(cli, "_verify_rehearsal_versions", fail_postcheck)
+    if fault == "midpromotion":
+        from bioetl.infrastructure.storage import (
+            target_classification_migration as migration,
+        )
+
+        save = migration._save
+        interrupted = False
+
+        def interrupt_after_first_table(backup, state):
+            nonlocal interrupted
+            save(backup, state)
+            if not interrupted and state["phase"] == "promoting" and state["activated"]:
+                interrupted = True
+                raise KeyboardInterrupt("synthetic partial promotion")
+
+        monkeypatch.setattr(migration, "_save", interrupt_after_first_table)
+    arguments = [
+        "rehearsal-cycle",
+        "--plan",
+        str(plan),
+        "--rehearsal-root",
+        str(occurrence),
+        "--rehearsal-configs",
+        str(copied),
+        "--rehearsal-data",
+        str(settings.data_dir),
+    ]
+    if fault == "none":
+        assert cli.main(arguments) == 0
+        assert json.loads(capsys.readouterr().out)["status"] == "rolled_back"
+    else:
+        expected = (
+            ValueError if fault in {"postcheck", "restorecheck"} else KeyboardInterrupt
+        )
+        with pytest.raises(expected, match="synthetic"):
+            cli.main(arguments)
+    journal = json.loads((full.backup / "journal.json").read_bytes())
+    assert journal["phase"] == "rolled_back"
     assert all(
         _tree_hashes(getattr(full, name)) == hashes
         for name, hashes in originals.items()

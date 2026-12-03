@@ -56,6 +56,18 @@ the four table paths; the configs and data paths must be copied resources under
 the occurrence. This command builds Composite candidates only; it does not
 prepare, promote, roll back or activate the bundle. The digest pins bytes but
 does not authenticate their origin.
+Once all four candidate tables and the candidate config exist, the separate
+development-only `rehearsal-cycle` action of
+`python -m scripts.ops.target_classification_migration` accepts `--plan`, `--rehearsal-root`,
+`--rehearsal-configs` and `--rehearsal-data`. The plan also contains the frozen
+`legacy_include_fields`. It resolves an isolated binding, prepares a journal,
+promotes the copied bundle, checks each published Delta identity and version,
+then rolls the copies back and rechecks their original identities and versions.
+On an exception or keyboard interrupt during promotion or its post-check, it
+attempts rollback if the journal is still promoting or promoted and propagates
+the failure. A process kill or machine loss cannot run that handler: preserve the
+occurrence and journal for controlled recovery; the command is not a standalone
+resume tool. Failure to restore is not a successful rehearsal.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage. Its preparation and promotion steps do not authenticate
 or revalidate the builder's replay and hashes, the full descriptor and evidence
