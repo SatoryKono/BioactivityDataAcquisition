@@ -41,7 +41,7 @@
   },
   "limitations": [
     "A supported species-specific pair does not validate unrelated fields in the same record; the rows containing KNG1 remain invalid as whole identity records.",
-    "Type decisions address the target-level assertion, not an inferred unique meaning for the local type_index.",
+    "Type decisions apply only to the cited accession in the reviewed record (for example human P04035); they do not set the type for entire target 639 or an inferred unique meaning for the local type_index.",
     "No missing component, lack of interaction, biological negative control, method accuracy, or production acceptance is inferred.",
     "Source record hashes and exact fields are bound through the pinned ledger evidence file; repeated rows are not independent qualification examples."
   ]

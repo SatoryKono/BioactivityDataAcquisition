@@ -297,6 +297,7 @@ def test_input_hashes_and_all_evidence_pointers_bind_the_same_record(data):
         "self-review-pathway-human-types.json",
         "self-review-pathway-rodent-types.json",
         "self-review-pathway-species-pairs.json",
+        "ex012-uniprot-additional-2026-04.tsv",
         "self-review-evidence/uniprot-hmgcr-calm.tsv",
         "self-review-evidence/uniprot-human.tsv",
         "self-review-evidence/uniprot-rodent.tsv",
@@ -308,9 +309,9 @@ def test_input_hashes_and_all_evidence_pointers_bind_the_same_record(data):
         "self-review-evidence/hgnc-1445.json",
         "self-review-evidence/hgnc-1449.json",
     }
-    assert set(files) == {str((BASE / name).relative_to(ROOT)) for name in expected} | {
-        str(RAW.relative_to(ROOT))
-    }
+    assert set(files) == {
+        (BASE / name).relative_to(ROOT).as_posix() for name in expected
+    } | {RAW.relative_to(ROOT).as_posix()}
     for path, digest in files.items():
         assert _sha((ROOT / path).read_bytes()) == digest, path
     evidence = {
@@ -808,7 +809,8 @@ def test_misc_evidence_has_all_assertions_and_preserves_counterexamples(data):
     acss2_type = _claim(acss2_review, "accession_type")
     assert (acss2_type["decision"], acss2_type["assertion"]) == (
         "reject",
-        "The cited UniProt EC classification of human ACSS2 is transferase.",
+        "The pinned UniProt 2026_04 EC extract classifies human ACSS2 "
+        "(Q9NR19) as transferase.",
     )
     kinase = [r for r in raw if r["Family id"] == "1054"]
     assert {r["Target id"] for r in kinase} == {"3105", "3013", "3073", "2972"}

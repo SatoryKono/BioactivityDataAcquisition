@@ -18,25 +18,26 @@
   ],
   "draft_observations_sha256_at_review": "bc9d69f1fce00cd906fb647fb0377708fbf0dcb6de8280605ea5e3873c20d50f",
   "inputs_sha256": {
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+    "configs/reference/iuphar/extended-v1/ex012-uniprot-additional-2026-04.tsv": "8ac62c9cdc83ca33d9d2c9183bedf63558c8770607b02c3a0ac1db5da608b74d",
     "configs/reference/iuphar/extended-v1/ledger-source-evidence.json": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
     "configs/reference/iuphar/extended-v1/self-review-calm.json": "3cb9996e5342fc7041e0951d99f2f01da88b728731302261bccc97d74020104c",
-    "configs/reference/iuphar/extended-v1/self-review-hmgcr.json": "061f2404d9966f62591bd8d55d2fdd021d6d235d014d3fec6f24080c939536b5",
-    "configs/reference/iuphar/extended-v1/self-review-misc.json": "aa09638530e723a7fc90536b1a36b56fcf6080f416fcedec0cb25e1938d5ca4d",
-    "configs/reference/iuphar/extended-v1/self-review-pathway-0104.json": "1346c3d951dd63fac016e5769e29bfeccc75ba7b4373c86fb8bff0913551d5a7",
-    "configs/reference/iuphar/extended-v1/self-review-pathway-human-types.json": "fbe874c92bd9e9d9b2d1176509f1a05f219d58091e1e93288a42d461d773c509",
-    "configs/reference/iuphar/extended-v1/self-review-pathway-rodent-types.json": "f11fe17558ea8c1e95a73a693009a37f8ecc3f3db9782168b0c02d6a2ecf5845",
-    "configs/reference/iuphar/extended-v1/self-review-pathway-species-pairs.json": "0b73a1d7eef57f5f77892f686ee051fe5b3c1c8f5c54137cc4fa9d63a7e928eb",
-    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-hmgcr-calm.tsv": "f7cd59d046e284692058928f3907f1feb56d6801118060ac4d7fc17a82dede35",
-    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-human.tsv": "f7c79b12237431e74a8f3a7283a2035c68f474d1f88673d145e967b66ca39e5a",
-    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-rodent.tsv": "5370cdb62ca2dc0d884b33e51f64eec1a985810daa74cdfa29ca6356fc0394c3",
-    "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-home.html.gz": "35d0e4a34cd67f98a223a339d2e1f6f32b8de5d5bea736ac8d7dc26852eee195",
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-enzyme-tree.html.gz": "c4bbf32ec078b5c43407f74c6634b6dbf02cb03e284a63be54b889745e20d401",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-home.html.gz": "35d0e4a34cd67f98a223a339d2e1f6f32b8de5d5bea736ac8d7dc26852eee195",
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-dev-2026-4-other-tree.html.gz": "59adfbb0d4613aa736ee2e1298864eb5e20ed87d44de4ab66bf569971b122867",
     "configs/reference/iuphar/extended-v1/self-review-evidence/gtopdb-target-2351.html.gz": "a27618430550b9c94efb3aae7cc8c50744aa968bd79131511114ae6fa40d68d2",
     "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1442.json": "e113fb3eaa5ad9b4378b717108268f319af82fe1b82b3a09c2382e6c3b1bf60d",
     "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1445.json": "550455b10c7db114eb8a48029d3773d2c16147dc17a79974c9d01a143069afff",
     "configs/reference/iuphar/extended-v1/self-review-evidence/hgnc-1449.json": "99c98a756c6610b999669d3285599351a4de71f6fe90725f71edb6367f5de975",
-    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-hmgcr-calm.tsv": "f7cd59d046e284692058928f3907f1feb56d6801118060ac4d7fc17a82dede35",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-human.tsv": "f7c79b12237431e74a8f3a7283a2035c68f474d1f88673d145e967b66ca39e5a",
+    "configs/reference/iuphar/extended-v1/self-review-evidence/uniprot-rodent.tsv": "5370cdb62ca2dc0d884b33e51f64eec1a985810daa74cdfa29ca6356fc0394c3",
+    "configs/reference/iuphar/extended-v1/self-review-hmgcr.json": "56dc410f0dcdbabf0e2ef04fd224d7a650f95c6ca55f5b5a508a96b883e03177",
+    "configs/reference/iuphar/extended-v1/self-review-misc.json": "8b7a6c99364b5c518b94073e1e01cba902c03e77ef096da1aad93bf2d42f4c7d",
+    "configs/reference/iuphar/extended-v1/self-review-pathway-0104.json": "1346c3d951dd63fac016e5769e29bfeccc75ba7b4373c86fb8bff0913551d5a7",
+    "configs/reference/iuphar/extended-v1/self-review-pathway-human-types.json": "fbe874c92bd9e9d9b2d1176509f1a05f219d58091e1e93288a42d461d773c509",
+    "configs/reference/iuphar/extended-v1/self-review-pathway-rodent-types.json": "f11fe17558ea8c1e95a73a693009a37f8ecc3f3db9782168b0c02d6a2ecf5845",
+    "configs/reference/iuphar/extended-v1/self-review-pathway-species-pairs.json": "0b73a1d7eef57f5f77892f686ee051fe5b3c1c8f5c54137cc4fa9d63a7e928eb"
   },
   "observations": [
     {
@@ -69,7 +70,7 @@
         },
         {
           "kind": "accession_type",
-          "assertion": "Human Q8TCD5 is classified as a hydrolase by the cited UniProt EC evidence.",
+          "assertion": "Human Q8TCD5 is classified as a hydrolase by the pinned UniProt 2026_04 EC extract (ex012-uniprot-additional-2026-04.tsv).",
           "decision": "accept",
           "evidence": {
             "file": "self-review-misc.json",
@@ -362,7 +363,7 @@
         },
         {
           "kind": "accession_type",
-          "assertion": "The cited UniProt EC classification of human ACSS2 is transferase.",
+          "assertion": "The pinned UniProt 2026_04 EC extract classifies human ACSS2 (Q9NR19) as transferase.",
           "decision": "reject",
           "evidence": {
             "file": "self-review-misc.json",
