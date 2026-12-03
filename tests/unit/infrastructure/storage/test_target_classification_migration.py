@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from pathlib import Path
 from dataclasses import replace
 import shutil
@@ -654,6 +655,23 @@ def test_migration_lock_is_released_after_process_exit(paths):
         with pytest.raises(OSError):
             with migration._lock(paths.workspace):
                 pytest.fail("a concurrent migration acquired the lock")
+
+
+def test_migration_lock_closes_descriptor_when_stream_open_fails(paths, monkeypatch):
+    descriptor = None
+
+    def fail_fdopen(fd, *args):
+        nonlocal descriptor
+        descriptor = fd
+        raise OSError("injected fdopen failure")
+
+    monkeypatch.setattr(migration.os, "fdopen", fail_fdopen)
+    with pytest.raises(OSError, match="injected fdopen failure"):
+        with migration._lock(paths.workspace):
+            pytest.fail("lock should not be acquired")
+    assert descriptor is not None
+    with pytest.raises(OSError):
+        os.fstat(descriptor)
 
 
 def test_scd_history_is_preserved_and_duplicate_current_versions_are_rejected():

@@ -103,7 +103,13 @@ def _lock(root: Path) -> Iterator[None]:
     # including after process termination. A leftover file is not a live owner.
     flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
     flags |= getattr(os, "O_BINARY", 0)
-    with os.fdopen(os.open(path, flags, 0o600), "r+b") as handle:
+    descriptor = os.open(path, flags, 0o600)
+    try:
+        handle = os.fdopen(descriptor, "r+b")
+    except BaseException:
+        os.close(descriptor)
+        raise
+    with handle:
         opened, entry = os.fstat(handle.fileno()), path.lstat()
         if (
             not stat.S_ISREG(opened.st_mode)
