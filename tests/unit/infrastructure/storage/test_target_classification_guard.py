@@ -243,6 +243,44 @@ def test_incomplete_v33_requires_recovery(fields: tuple[str, ...]) -> None:
         classification_profile_name(frozenset(fields))
 
 
+@pytest.mark.parametrize(
+    "missing",
+    (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+    ),
+)
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_v33_rejects_each_missing_column_before_destructive_write(
+    tmp_path: Path, missing: str, layer: str
+) -> None:
+    fields = (
+        *TARGET_CLASSIFICATION_FIELDS,
+        *TARGET_CLASSIFICATION_DETAIL_FIELDS,
+        *guard.TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+    assert len(fields) == 24
+    silver, gold = tmp_path / "silver", tmp_path / "gold"
+    _table(
+        silver,
+        tuple(field for field in fields if layer != "silver" or field != missing),
+    )
+    _table(
+        gold, tuple(field for field in fields if layer != "gold" or field != missing)
+    )
+    with pytest.raises(ValueError, match="incomplete target classification"):
+        assert_target_table_compatibility(
+            silver_path=silver,
+            gold_path=gold,
+            mode="enrich",
+            table_contract="3.3.0",
+            destructive=False,
+        )
+    assert (silver / "_delta_log").is_dir()
+    assert (gold / "_delta_log").is_dir()
+
+
 def test_v33_accepts_empty_destinations_and_rejects_mixed_profiles(
     tmp_path: Path,
 ) -> None:
