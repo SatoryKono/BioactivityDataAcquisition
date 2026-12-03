@@ -132,6 +132,13 @@ def _parameterized(
     return tuple(_node(path, f"{test}[{parameter}]") for parameter in parameters)
 
 
+COMPONENT_SCOPE_CASES = _parameterized(
+    INPUT_ISOLATION,
+    "test_component_scoped_channel_does_not_identify_complex",
+    ("ensembl", "entrez", "hgnc", "gene"),
+)
+
+
 # Every row records the expected behavior and the exact cases required to prove
 # this bounded allocation. An upstream, wider T-ID oracle is not implied.
 MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -250,20 +257,22 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         (_node(TEXT_MATCH, "test_t15_independent_required_channels_remain_and"),),
     ),
     "T16": (
-        "Component-scoped candidates do not select a separate complex candidate.",
+        "Component-scoped channels cannot identify a complex even when its target reference overlaps; single-protein controls match.",
         (
             _node(
                 TEXT_MATCH, "test_t16_component_scope_does_not_promote_complex_identity"
             ),
-        ),
+        )
+        + COMPONENT_SCOPE_CASES,
     ),
     "T17": (
         "Alternative accessions belonging to one target are OR alternatives.",
         (_node(TEXT_MATCH, "test_t17_alternative_accessions_of_one_target_are_or"),),
     ),
     "T18": (
-        "A component identifier selects the component rather than a distinct complex candidate.",
-        (_node(TEXT_MATCH, "test_t18_component_ids_do_not_identify_the_complex"),),
+        "A component identifier selects a distinct component; component-scoped channels do not promote an overlapping hit to whole-complex identity.",
+        (_node(TEXT_MATCH, "test_t18_component_ids_do_not_identify_the_complex"),)
+        + COMPONENT_SCOPE_CASES,
     ),
     "T19": (
         "Disjoint stable-identifier candidate sets produce an identity conflict.",

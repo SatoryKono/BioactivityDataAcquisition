@@ -687,6 +687,28 @@ of the changed test modules and the related architecture test completed
 **365 passed**, with three Delta pyarrow deprecation warnings. The reporter
 still marks full qualification as `NOT_ESTABLISHED`.
 
+#### Component-scope controls for T16 and T18
+
+The earlier T16/T18 candidate cases select a component from a separate complex
+row, but the complex row does not share the queried identifier. A new
+synthetic adversarial fixture supplies an overlapping target-scoped reference
+hit whose ID is registered as a complex, so the separate component-to-complex
+guard alone cannot explain the outcome. Through `project_target_fields` and
+`classify_batch`, four cases check Ensembl, Entrez, HGNC name and gene name:
+each single-protein control matches, while the corresponding component-only
+channel does not match the complex and reports `identity_channel_scope_mismatch`.
+These are synthetic channel controls, not source-backed adjudication or a
+claim about every identity channel or whole-complex scenario.
+
+The focused input/matching/reporter/architecture selection passed **211 tests**.
+The local bounded selection passed **224 tests**, with eight Delta pyarrow
+deprecation warnings; its simulated receipt reported T16 and T18 PASS with
+five required cases each. A negative-control mutation that made all projected
+channels `single_protein` failed all four new cases. Removing the Ensembl case
+from the local JUnit made both T16 and T18 `NOT_PASS`. The local run identity
+was simulated and the fixture is synthetic: neither constitutes a CI receipt,
+adjudicates the ledger, nor establishes production admission.
+
 ### Source-bound projection written to Gold 1.2
 
 `test_target_v120_persists_source_backed_projection` verifies the two source
