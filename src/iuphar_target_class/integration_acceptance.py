@@ -483,6 +483,19 @@ def _require_reviewed_overlay_coverage(
             values = tuple(expected.get(field) for field in fields)
             if all(isinstance(value, str) and value.strip() for value in values):
                 outcomes.setdefault(values, []).append(source_hashes)
+    reviewed_family_names = {
+        (key[1], key[2], source_hash)
+        for key, source_sets in family_outcomes.items()
+        for source_hashes in source_sets
+        for source_hash in source_hashes
+    }
+    for name in reference.family_names:
+        if (
+            name.family_id,
+            name.name,
+            name.provenance.source_hash,
+        ) not in reviewed_family_names:
+            raise ValueError("unreviewed exact-scope family name in overlay")
     for membership in reference.catalog.memberships:
         item_scope = f"{membership.taxon}:{membership.entity}"
         if (

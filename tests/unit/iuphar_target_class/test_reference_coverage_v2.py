@@ -442,6 +442,7 @@ def test_full_v3_producer_binds_overlay_bytes(
     }
     if not include_family:
         overlay_document["memberships"] = []
+        overlay_document["family_names"] = []
     if include_type:
         overlay_document["type_assertions"].append(
             {
@@ -661,6 +662,19 @@ def test_full_v3_producer_binds_overlay_bytes(
                     "origin_group": "fixture",
                     "source_row": "2",
                     "source_hash": "fixture",
+                    "decision_ref": "fixture",
+                },
+            },
+        ),
+        (
+            "family_names",
+            {
+                "family_id": "320",
+                "name": "Fixture family",
+                "provenance": {
+                    "origin_group": "fixture",
+                    "source_row": "unreviewed",
+                    "source_hash": "0" * 64,
                     "decision_ref": "fixture",
                 },
             },
