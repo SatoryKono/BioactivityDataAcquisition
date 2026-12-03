@@ -34,10 +34,27 @@ schema and reference source routes include the corresponding contract checks.
 The bootstrap integration test is not part of the `tests/contract/` lane.
 
 The full individual T-ID/oracle-to-node mapping, exact CI run receipts and Gold
-1.2 production qualification remain unverified. F086 on an accepted
-source-backed membership fixture remains blocked: the reviewed-inputs ledger
-contains 158 unresolved observations and the exercised reference is synthetic.
-Policy and traceability baseline approval do not adjudicate those relationships.
+1.2 production qualification remain unverified. The reviewed-inputs ledger
+contains 158 unresolved observations. Policy and traceability baseline approval
+do not adjudicate those relationships.
+
+### Bounded source-backed F086 self-review
+
+On PR head `2aecf8be3d64c9208c6f00757c2127760273072d`, the following
+command exited 0: 173 tests passed.
+
+```text
+.venv/bin/python -m pytest -q tests/contract/test_iuphar_extended_contracts.py tests/contract/test_gold_schema_snapshot_registry.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/unit/scripts/engineering/ci/test_pr_lane_results_iuphar_rf008.py
+```
+
+`test_source_backed_self_reviewed_membership_projection` checks target `1` and
+family `0001` against both source-record hashes and their reciprocal membership,
+then checks the projection and four substituted family/type fields. The fixture
+records the owner-authorized self-review decision p.312. Its scope is one
+relationship and `taxon=None`, not all ledger observations, independent biological
+adjudication, species qualification or production admission. The accompanying
+synthetic cross-target negative control is not source-backed acceptance. This
+local execution is not a CI receipt for these nodes.
 
 ### Bounded CI execution receipt
 
