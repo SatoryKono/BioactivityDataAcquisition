@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from contextvars import Token
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
 from uuid import UUID
 
 from bioetl.application.ports.storage import CompositeMergeStorageProtocol
@@ -66,6 +68,11 @@ from bioetl.application.composite.helpers.replay_context import (
     restore_merge_request,
 )
 
+if TYPE_CHECKING:
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetReplayCapture,
+    )
+
 _TARGET_DEPENDENCY = "target-dependency.json"
 
 
@@ -103,106 +110,137 @@ def _bind_target_replay(
     return bind_target_classification_dependency(payload)
 
 
+@contextmanager
+def _capture_scope(
+    capture: CompositeTargetReplayCapture | None,
+) -> Iterator[None]:
+    if capture is not None:
+        capture.defer_snapshot()
+    try:
+        yield
+        if capture is not None:
+            capture.release_snapshot()
+    except BaseException:
+        if capture is not None:
+            capture.discard()
+        raise
+
+
 async def replay_assay(
     root: Path,
     envelope_hash: str,
     destination: Path,
     *,
     logger: LoggerPort | None = None,
+    classification_capture: CompositeTargetReplayCapture | None = None,
 ) -> JsonDict:
-    """Rebuild physical Silver/Gold offline, then compare their materialized tables."""
-    logger = logger or NoOpLogger()
-    envelope = verify_bundle(root, envelope_hash)
-    objects = envelope["objects"]
+    """Rebuild and compare physical outputs, optionally capturing diagnostics.
 
-    def verified_json(key: str) -> JsonDict:
-        return load_verified_json(root, key, objects[key])
+    The row-limited capture is released only after output comparison, receipt
+    publication and resource cleanup. It does not itself admit a migration or
+    establish authenticity of the supplied replay bundle.
+    """
+    with _capture_scope(classification_capture):
+        logger = logger or NoOpLogger()
+        envelope = verify_bundle(root, envelope_hash)
+        if (
+            classification_capture is not None
+            and envelope["pipeline"] != "composite_target"
+        ):
+            raise ValueError("target replay capture requires composite_target")
+        objects = envelope["objects"]
 
-    field_key = "field-groups.json"
-    if digest_bytes(Path("uv.lock").read_bytes()) != objects["uv.lock"]:
-        raise ValueError("assay_replay_dependency_lock_mismatch")
-    with mapping_scope(
-        mapping.restore_target_mapping(verified_json("target-mapping.json"))
-        if envelope["pipeline"] == "composite_target"
-        else None
-    ):
-        config = CompositeConfig.from_dict(verified_json("config.json"))
-        _validate_replay_config(config, envelope)
-        reader = CompositeReplayInputReader(
-            root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
-        )
-        request = restore_merge_request(config, envelope["request"], envelope["run_id"])
-        reader.validate_required_tables(required_replay_tables(request))
-        assert request.metadata_timestamp is not None
-        destination.mkdir(parents=True, exist_ok=False)
-        settings = Settings.model_validate(
-            {
-                "data_dir": destination,
-                "pipeline": verified_json("pipeline-settings.json"),
-            }
-        )
-        storage = bootstrap_storage_adapter(
-            run_context=RunContext(
-                run_id=RunID(UUID(request.run_id)),
-                run_type=RunType.REBUILD,
-                started_at=request.metadata_timestamp,
-                pipeline_name=config.name,
-                provider="composite",
-                entity=config.name.removeprefix("composite_"),
-            ),
-            logger=logger,
-            metrics=NoOpMetrics(),
-            tracing=NoOpTracing(),
-            settings=settings,
-        )
-        observation_token = bind_run_observations()
-        target_token = None
-        try:
-            target_token = _bind_target_replay(root, envelope)
-            merger = build_composite_merge_service(
-                config=config,
-                storage=cast(CompositeMergeStorageProtocol, storage),
-                resolve_gold_schema=resolve_composite_gold_schema,
-                delta_reader=reader,
-                classification_settings=settings,
-                field_group_registry=restore_field_groups(verified_json(field_key))
-                if field_key in objects
-                else None,
-                cross_validator=EnrichmentCrossValidator(
-                    config=config.cross_validation, logger=logger
-                )
-                if config.cross_validation.enabled
-                else None,
+        def verified_json(key: str) -> JsonDict:
+            return load_verified_json(root, key, objects[key])
+
+        field_key = "field-groups.json"
+        if digest_bytes(Path("uv.lock").read_bytes()) != objects["uv.lock"]:
+            raise ValueError("assay_replay_dependency_lock_mismatch")
+        with mapping_scope(
+            mapping.restore_target_mapping(verified_json("target-mapping.json"))
+            if envelope["pipeline"] == "composite_target"
+            else None
+        ):
+            config = CompositeConfig.from_dict(verified_json("config.json"))
+            _validate_replay_config(config, envelope)
+            reader = CompositeReplayInputReader(
+                root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
+            )
+            request = restore_merge_request(
+                config, envelope["request"], envelope["run_id"]
+            )
+            reader.validate_required_tables(required_replay_tables(request))
+            assert request.metadata_timestamp is not None
+            destination.mkdir(parents=True, exist_ok=False)
+            settings = Settings.model_validate(
+                {
+                    "data_dir": destination,
+                    "pipeline": verified_json("pipeline-settings.json"),
+                }
+            )
+            storage = bootstrap_storage_adapter(
+                run_context=RunContext(
+                    run_id=RunID(UUID(request.run_id)),
+                    run_type=RunType.REBUILD,
+                    started_at=request.metadata_timestamp,
+                    pipeline_name=config.name,
+                    provider="composite",
+                    entity=config.name.removeprefix("composite_"),
+                ),
                 logger=logger,
-                system_columns_to_drop=SYSTEM_COLUMNS_TO_DROP,
-                normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
-                clock=SystemClock(),
+                metrics=NoOpMetrics(),
+                tracing=NoOpTracing(),
+                settings=settings,
             )
-            result = await merger.execute_request(request)
-            output_reader = DeltaReader(destination / "output", logger)
-            layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
-            paths: dict[str, Path] = {
-                layer: storage.get_table_path(
-                    output_table_name(
-                        getattr(config.merge, f"output_{layer}_path"), layer
-                    ),
-                    layer=layer,
-                )
-                for layer in layers
-            }
-            await verify_replay_outputs(root, output_reader, paths)
-            receipt = verification_receipt(
-                destination, envelope_hash, request.run_id, result.records_merged
-            )
-            publish_json(destination, "verification.json", receipt)
-            return receipt
-        finally:
+            observation_token = bind_run_observations()
+            target_token = None
             try:
-                await storage.aclose()
+                target_token = _bind_target_replay(root, envelope)
+                merger = build_composite_merge_service(
+                    config=config,
+                    storage=cast(CompositeMergeStorageProtocol, storage),
+                    resolve_gold_schema=resolve_composite_gold_schema,
+                    delta_reader=reader,
+                    classification_settings=settings,
+                    classification_capture=classification_capture,
+                    field_group_registry=restore_field_groups(verified_json(field_key))
+                    if field_key in objects
+                    else None,
+                    cross_validator=EnrichmentCrossValidator(
+                        config=config.cross_validation, logger=logger
+                    )
+                    if config.cross_validation.enabled
+                    else None,
+                    logger=logger,
+                    system_columns_to_drop=SYSTEM_COLUMNS_TO_DROP,
+                    normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
+                    clock=SystemClock(),
+                )
+                result = await merger.execute_request(request)
+                output_reader = DeltaReader(destination / "output", logger)
+                layers: tuple[Literal["silver", "gold"], ...] = ("silver", "gold")
+                paths: dict[str, Path] = {
+                    layer: storage.get_table_path(
+                        output_table_name(
+                            getattr(config.merge, f"output_{layer}_path"), layer
+                        ),
+                        layer=layer,
+                    )
+                    for layer in layers
+                }
+                await verify_replay_outputs(root, output_reader, paths)
+                receipt = verification_receipt(
+                    destination, envelope_hash, request.run_id, result.records_merged
+                )
+                publish_json(destination, "verification.json", receipt)
+                return receipt
             finally:
-                if target_token is not None:
-                    reset_target_classification_dependency(target_token)
-                reset_run_observations(observation_token)
+                try:
+                    await storage.aclose()
+                finally:
+                    if target_token is not None:
+                        reset_target_classification_dependency(target_token)
+                    reset_run_observations(observation_token)
 
 
 def _validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:
