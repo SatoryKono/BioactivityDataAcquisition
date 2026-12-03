@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"
-OUTPUT = ROOT / "configs/reference/iuphar/extended-v1"
+OUTPUT = ROOT / "configs/reference/iuphar/extended-v3"
 VERSION = "extended-v1"
 RULE = "ex-007-csv-literal-v3"
 HEADERS = {

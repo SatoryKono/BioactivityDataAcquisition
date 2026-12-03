@@ -7,7 +7,6 @@ tables/configuration. It never promotes an unvalidated limit-1000 subset.
 
 from __future__ import annotations
 
-import shutil
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -31,6 +30,7 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
     TargetMigrationPaths,
+    _backup_canonical_tables,
     _restore_dependencies,
     _restore_pairs,
     _save,
@@ -188,23 +188,6 @@ def _add_offline_candidate_dependencies(
             raise ValueError("target dependency changed during collection")
         dependencies[name] = candidate_digest
     return dict(sorted(dependencies.items()))
-
-
-def _backup_canonical_tables(
-    checked: dict[str, Path], before: dict[str, dict[str, str]]
-) -> None:
-    """Preserve and verify every original before creating the journal."""
-    for name in before:
-        source = checked[name]
-        target = checked["backup"] / ("copy-" + name)
-        if source.is_dir():
-            shutil.copytree(source, target)
-        else:
-            shutil.copyfile(source, target)
-        if _tree_hashes(target) != before[name]:
-            raise ValueError("physical migration backup hash mismatch")
-    if any(_tree_hashes(checked[name]) != hashes for name, hashes in before.items()):
-        raise ValueError("canonical target changed during backup; refuse promotion")
 
 
 def prepare_target_migration(
