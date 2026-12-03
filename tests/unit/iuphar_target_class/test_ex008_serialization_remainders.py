@@ -541,7 +541,8 @@ def test_t65_runtime_silver_csv_arrow_to_classify_render_preserves_extended_ids(
     classified = json.loads(rendered["classification.json"])[0]
     assert classified["iuphar_family_id"] == "0320"
     assert classified["match_status"] == "matched"
-    assert classified["raw_fields"]["ensembl_gene_id"] == "ENSG00000146648"
+    for field in ("ensembl_gene_id", "entrez_gene_id", "hgnc_name", "gene_name"):
+        assert classified["raw_fields"][field] == rows[0].fields[field]
     # T70: export destination stays outside the source and ledger is read back.
     assert (
         csv_export.conversion_ledger_path.read_bytes()

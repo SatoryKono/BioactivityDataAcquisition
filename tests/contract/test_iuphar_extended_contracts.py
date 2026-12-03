@@ -25,6 +25,9 @@ from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     SupplementalRecord,
     parse_supplemental_csv,
 )
+from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
+from iuphar_target_class.hierarchy import FamilyNode, validate_family_graph
+from iuphar_target_class.policy import GRAPH_MAX_DEPTH, GRAPH_MAX_VISITED_NODES
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
@@ -88,6 +91,9 @@ def test_nullable_string_fields_and_strict_extras(schema_cls, fields) -> None:
         assert str(schema.columns[name].dtype) in {"str", "string[pyarrow]"}
     frame = _frame(schema_cls)
     schema_cls.validate(frame)
+    for name in fields:
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema_cls.validate(frame.drop(columns=[name]))
     frame["unexpected_field"] = "extra"
     with pytest.raises(
         (pa.errors.SchemaError, pa.errors.SchemaErrors), match="unexpected_field"
@@ -328,6 +334,258 @@ def lanosterol_review_sources():
         key for key, value in proteins.items() if value["Reviewed"] != "reviewed"
     } == {"Q5RK24"}
     return target, family, raw, proteins, entries
+
+
+@pytest.mark.parametrize(
+    ("number", "family_id", "rule", "closure_row", "fields", "unsupported_field"),
+    [
+        pytest.param(
+            101,
+            "0104",
+            "target_family_type_mismatch",
+            (104, "enzyme", (690,)),
+            {"parent_family_id": "0690-2", "type": "Enzyme.Isomerase"},
+            "parent_family_id",
+            id="family-101-0104",
+        ),
+        pytest.param(
+            128,
+            "0139",
+            "3_02_type_example",
+            (139, "grouping", (863,)),
+            {
+                "parent_family_id": "0863",
+                "type": "Enzyme.Transferase",
+                "type_index": "3-02",
+            },
+            None,
+            id="family-128-0139",
+        ),
+        pytest.param(
+            229,
+            "0241",
+            "3_02_type_example",
+            (241, "grouping", (690,)),
+            {
+                "parent_family_id": "0690-4",
+                "type": "Enzyme.Hydrolase",
+                "type_index": "3-02",
+            },
+            "parent_family_id",
+            id="family-229-0241",
+        ),
+        pytest.param(
+            518,
+            "0690-1",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-518-0690-1",
+        ),
+        pytest.param(
+            519,
+            "0690-2",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-519-0690-2",
+        ),
+        pytest.param(
+            520,
+            "0690-3",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-520-0690-3",
+        ),
+        pytest.param(
+            521,
+            "0690-4",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-521-0690-4",
+        ),
+        pytest.param(
+            522,
+            "0690-5",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-522-0690-5",
+        ),
+        pytest.param(
+            523,
+            "0690-6",
+            "hyphenated_family_id",
+            (690, "grouping", ()),
+            {},
+            "family_id",
+            id="family-523-0690-6",
+        ),
+        pytest.param(
+            529,
+            "0698",
+            "kinases_homonym",
+            (698, "grouping", (690,)),
+            {"family_name": "Kinases", "parent_family_id": "0690-2"},
+            "parent_family_id",
+            id="family-529-0698",
+        ),
+        pytest.param(
+            645,
+            "0864-1",
+            "hyphenated_family_id",
+            (864, "grouping", ()),
+            {},
+            "family_id",
+            id="family-645-0864-1",
+        ),
+        pytest.param(
+            806,
+            "1054",
+            "kinases_homonym",
+            (1054, "other_protein", (970,)),
+            {
+                "family_name": "Kinases",
+                "type": "Ion Channel.Voltage-gated ion channel",
+                "type_index": "2-04",
+            },
+            None,
+            id="family-806-1054",
+        ),
+    ],
+)
+def test_selected_family_rows_against_ledger_and_pinned_closure(
+    number,
+    family_id,
+    rule,
+    closure_row,
+    fields,
+    unsupported_field,
+    lanosterol_review_sources,
+) -> None:
+    """Check only the documented row-specific observations, not whole-row admission."""
+    _, family, raw, _, ledger = lanosterol_review_sources
+    record = family.records[number - 1]
+    entry = ledger["_IUPHAR_family.csv", number]
+    assert (
+        (entry["source"], entry["source_row"])
+        == (
+            family.source_name,
+            record.record_number,
+        )
+        == ("_IUPHAR_family.csv", number)
+    )
+    assert entry["source_sha256"] == family.sha256
+    assert entry["record_sha256"] == record.sha256
+    assert entry["rules"] == [rule]
+    assert record.fields["family_id"] == family_id
+    for field, expected in fields.items():
+        assert record.fields[field] == expected
+
+    # These correspondences are explicitly reviewed for these records only.
+    assert [row for row in FAMILY_ROWS if row[0] == closure_row[0]] == [closure_row]
+    if number in {101, 806}:
+        raw_rows = [row for row in raw if row["Family id"] == str(closure_row[0])]
+        raw_targets = {row["Target id"] for row in raw_rows}
+        assert raw_targets == set(record.tokens["target_id"])
+        if number == 101:
+            assert len(raw_targets) == 15
+        else:
+            assert raw_targets == {"2972", "3013", "3073", "3105"}
+            assert {row["Family name"] for row in raw_rows} == {
+                "Kinases (<i>Plasmodium</i> spp.)"
+            }
+            assert {row["Type"] for row in raw_rows} == {"other_protein"}
+
+    # Use the actual pinned graph: missing here is not absence from all releases.
+    nodes = tuple(
+        FamilyNode(str(source_id), tuple(map(str, parents)), source_type)
+        for source_id, source_type, parents in FAMILY_ROWS
+    )
+    limits = {
+        "max_depth": GRAPH_MAX_DEPTH,
+        "max_visited_nodes": GRAPH_MAX_VISITED_NODES,
+    }
+    assert validate_family_graph(nodes, (str(closure_row[0]),), **limits) is None
+    if unsupported_field is not None:
+        defect = validate_family_graph(
+            nodes, (record.fields[unsupported_field],), **limits
+        )
+        assert defect is not None
+        assert (defect.code, defect.message) == ("graph_error", "отсутствующая семья")
+
+
+def test_family_101_unsupported_id_rejected_in_reviewed_projection(
+    lanosterol_review_sources,
+) -> None:
+    """Exercise the semantic validator against the source-backed F086 test review."""
+    _, family, raw, _, ledger = lanosterol_review_sources
+    record = family.records[_LANOSTEROL["family_record"] - 1]
+    entry = ledger[family.source_name, record.record_number]
+    assert record.record_number == 101
+    assert (
+        record.sha256 == entry["record_sha256"] == _LANOSTEROL["family_record_sha256"]
+    )
+    assert family.sha256 == entry["source_sha256"]
+    assert record.fields["family_id"] == _LANOSTEROL["family_id"] == "0104"
+    target_id = "639"
+    assert any(case["target"] == target_id for case in _LANOSTEROL["cases"])
+    assert target_id in record.tokens["target_id"]
+    raw_matches = [
+        row
+        for row in raw
+        if (row["Target id"], row["Family id"])
+        == (target_id, _LANOSTEROL["raw_family_id"])
+    ]
+    assert len(raw_matches) == 1
+    assert (
+        raw_matches[0]["Family name"]
+        == record.fields["family_name"]
+        == _LANOSTEROL["family_name"]
+    )
+    unsupported_id = record.fields["parent_family_id"]
+    assert unsupported_id == "0690-2"
+    assert unsupported_id not in {str(row[0]) for row in FAMILY_ROWS}
+
+    # This is the existing self-reviewed fixture's membership, not ledger admission.
+    provenance = Provenance(
+        family.source_name,
+        str(record.record_number),
+        record.sha256,
+        _LANOSTEROL["decision"],
+    )
+    reference = AcceptedReference(
+        "self-reviewed-lanosterol-v1",
+        ReferenceCatalog(
+            (),
+            (Membership(target_id, "0104", None, "target", None, provenance),),
+            (),
+            (),
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (FamilyDefinition("0104", _LANOSTEROL["family_name"], provenance),),
+    )
+    projection = resolve_reference_annotations(
+        (target_id,), reference, taxon=None, entity="target"
+    )
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        "0104",
+        _LANOSTEROL["family_name"],
+    )
+    validate_reference_projection(projection, reference)
+    with pytest.raises(ValueError, match="accepted reference"):
+        validate_reference_projection(
+            replace(projection, iuphar_family_id=unsupported_id), reference
+        )
 
 
 def _species_coherent_record(
