@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "771559870411c4d5f8cbcac5cd931d45fd37324b",
+  "source_ref": "2ca704f04a1589dac25ce049444d12b37aedf63b",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Protects displaced rollback evidence from existing destination paths; existing local resource acquisition remains unchanged."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
