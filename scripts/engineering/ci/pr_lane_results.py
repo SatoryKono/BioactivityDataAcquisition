@@ -1704,6 +1704,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
+    "configs/quality/external_resource_inventory_pr13722_gate_red_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
     "configs/quality/external_resource_inventory_pr13656_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
@@ -3069,6 +3073,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_PIPELINE_TEST,
         IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+        "tests/unit/iuphar_target_class/test_ex013_matrix_remainders.py",
+        "tests/unit/iuphar_target_class/test_ex013_qualification_passport.py",
+        "tests/unit/iuphar_target_class/test_extended_candidate_generator.py",
         "tests/integration/composite/test_target_classification_post_join.py",
     ),
     "configs/ide/zed/": (

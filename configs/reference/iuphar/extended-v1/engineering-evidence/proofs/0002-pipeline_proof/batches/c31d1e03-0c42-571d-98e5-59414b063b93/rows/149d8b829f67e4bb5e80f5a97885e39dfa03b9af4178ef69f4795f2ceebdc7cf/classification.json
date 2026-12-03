@@ -1,0 +1,117 @@
+[
+  {
+    "candidate_target_ids": [],
+    "component_ids": [],
+    "conflict_codes": [
+      "source_unavailable"
+    ],
+    "decision_status": "unresolved",
+    "diagnostics": [
+      {
+        "code": "source_unavailable",
+        "evidence_id": null,
+        "level": "warning",
+        "message": "source_unavailable"
+      },
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": null,
+    "effective_source": "none",
+    "effective_subclasses": [],
+    "input_errors": [],
+    "input_row_id": "chembl.target:CHEMBL9999999",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": null,
+    "iuphar_annotation_status": null,
+    "iuphar_class": null,
+    "iuphar_class_candidates": [],
+    "iuphar_family_ids": [],
+    "iuphar_family_paths": [],
+    "iuphar_mapping_rule_id": null,
+    "iuphar_mapping_version": null,
+    "iuphar_subclass": null,
+    "iuphar_subclasses": [],
+    "iuphar_type_raw": null,
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [],
+    "match_method": [],
+    "match_status": "source_unavailable",
+    "matched_target_id": null,
+    "multiple_ec_categories": false,
+    "name": "CALM1",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "CALM1",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": null,
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": null,
+    "provenance": {
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
+      "rules_version": "local-rules-2026.11.23",
+      "run_started_at": "2026-12-03T15:44:16.741566+00:00",
+      "schema_version": "3.1.0",
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
+    },
+    "provider_release": "2026.3.1",
+    "raw_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "name": "CALM1",
+      "organism": "9606",
+      "source_business_data": "{\n  \"organism\": \"Homo sapiens\",\n  \"organism_class\": \"multicellular\",\n  \"pref_name\": \"CALM1\",\n  \"species_group_flag\": false,\n  \"target_ec_numbers\": \"unknown\",\n  \"target_gene_synonyms\": \"unknown\",\n  \"target_id\": \"CHEMBL9999999\",\n  \"target_protein_synonyms\": \"unknown\",\n  \"target_type\": \"SINGLE PROTEIN\",\n  \"target_xref_go_component\": \"unknown\",\n  \"target_xref_go_function\": \"unknown\",\n  \"target_xref_go_process\": \"unknown\",\n  \"target_xref_hgnc_ids\": \"unknown\",\n  \"target_xref_pdb_ids\": \"unknown\",\n  \"target_xref_reactome_ids\": \"unknown\",\n  \"target_xref_uniprot_ids\": \"unknown\",\n  \"taxonomy_id\": 9606\n}\n",
+      "source_organism": "Homo sapiens",
+      "synonyms": null,
+      "target_chembl_id": "CHEMBL9999999",
+      "target_id": null,
+      "uniprot": null,
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "row_sha256": "ea16b1a7beab30dc0de4299fca10c464aa72f536ba22a94869372cb420a65a07",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
+    "target_chembl_id": "CHEMBL9999999",
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [],
+    "upstream_confidence": null
+  }
+]

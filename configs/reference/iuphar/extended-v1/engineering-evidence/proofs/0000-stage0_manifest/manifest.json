@@ -1,0 +1,72 @@
+{
+  "approval_reference": "Bounded EX-013 self-qualification seed cohort",
+  "artifact": "stage0_manifest",
+  "artifact_sha256": {
+    "cohort_manifest.json": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
+    "content_checks.json": "4621ebbf4c997b609277f1d80f3e6ef532711e5add40bdb6ac6abb6b9556a018",
+    "conversion_ledgers.json": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
+    "provenance_map.json": "eddf1c3d1753f74f429d01116161ae6aaf635c752a714dd4c44b37ba5d4f97a9",
+    "stage_report.json": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504"
+  },
+  "biological_accuracy_accepted": false,
+  "cohort_id": "ex013-self-qual-seed",
+  "copies": [
+    {
+      "byte_count": 4732,
+      "conversion_ledger_source": "export/conversion-ledger.json",
+      "copy_path": "copies/0000-144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53.bin",
+      "format_version": "bioetl_target_kernel_csv_v1",
+      "role": "cohort",
+      "sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "source_path": "export/cohort.csv",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "target_kind": "protein"
+    },
+    {
+      "byte_count": 1879,
+      "conversion_ledger_source": null,
+      "copy_path": "copies/0001-1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a.bin",
+      "format_version": "bioetl_target_cohort_conversion_v1",
+      "role": "evidence",
+      "sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a",
+      "source_path": "export/conversion-ledger.json",
+      "source_sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a",
+      "target_kind": null
+    },
+    {
+      "byte_count": 1990,
+      "conversion_ledger_source": null,
+      "copy_path": "copies/0002-990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb.bin",
+      "format_version": "chembl_target_silver_csv_v1",
+      "role": "evidence",
+      "sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb",
+      "source_path": "export/raw-source.bin",
+      "source_sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb",
+      "target_kind": null
+    },
+    {
+      "byte_count": 444,
+      "conversion_ledger_source": null,
+      "copy_path": "copies/0003-33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2.bin",
+      "format_version": "text/plain",
+      "role": "evidence",
+      "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2",
+      "source_path": "self-review.txt",
+      "source_sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2",
+      "target_kind": null
+    }
+  ],
+  "environment": "ex013-self-qual",
+  "provenance_bindings": [
+    {
+      "confirmation_owner": "owner-approved passport seed",
+      "field_id": "target_all",
+      "rule_or_process": "EX-013 self-review",
+      "source_ref": "self-review.txt",
+      "source_role": "evidence",
+      "source_sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+    }
+  ],
+  "schema_version": 2,
+  "stage": "0"
+}

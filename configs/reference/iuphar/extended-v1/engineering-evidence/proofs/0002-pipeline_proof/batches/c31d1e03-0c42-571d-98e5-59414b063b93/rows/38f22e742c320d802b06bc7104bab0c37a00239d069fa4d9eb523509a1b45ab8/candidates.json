@@ -1,0 +1,7 @@
+[
+  {
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "match_method": "uniprot_xref",
+    "target_id": "2435"
+  }
+]

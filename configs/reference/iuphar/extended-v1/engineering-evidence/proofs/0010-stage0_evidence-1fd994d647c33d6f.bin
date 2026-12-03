@@ -1,0 +1,53 @@
+{
+  "artifact": "bioetl_target_cohort_conversion",
+  "biological_accuracy_accepted": false,
+  "canonical": {
+    "byte_count": 4732,
+    "format_version": "bioetl_target_kernel_csv_v1",
+    "row_count": 4,
+    "row_ids": [
+      "chembl.target:CHEMBL203",
+      "chembl.target:CHEMBL3891",
+      "chembl.target:CHEMBL4155",
+      "chembl.target:CHEMBL9999999"
+    ],
+    "sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53"
+  },
+  "direct_iuphar_id_column": null,
+  "eligibility_approval_granted": false,
+  "environment": "ex013-self-qual",
+  "final_profile_identity": null,
+  "input_contract_version": "chembl_target_kernel_v1",
+  "producer_version": "bioetl-target-cohort-export-v1",
+  "raw_source": {
+    "byte_count": 1990,
+    "sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb"
+  },
+  "records": [
+    {
+      "canonical_row_id": "chembl.target:CHEMBL203",
+      "canonical_row_sha256": "8890079dd11f062bf7f82e99c2c0ed0fbe195671e0ce5728fc53bdd026cc0b75",
+      "source_record": 1
+    },
+    {
+      "canonical_row_id": "chembl.target:CHEMBL3891",
+      "canonical_row_sha256": "532efbee7f755e4f3f743f6ea3d684661021d505d58005fbd69e754b24b35d0d",
+      "source_record": 2
+    },
+    {
+      "canonical_row_id": "chembl.target:CHEMBL4155",
+      "canonical_row_sha256": "2f3af4544404d919c78e031a003cf501ebc1e10bd3db85cc317a411c71e35d1b",
+      "source_record": 3
+    },
+    {
+      "canonical_row_id": "chembl.target:CHEMBL9999999",
+      "canonical_row_sha256": "7d7e85cb32f3d7d67160dde91f0a06ac76f9da6a2aa90ad9e11dd5997cb39891",
+      "source_record": 4
+    }
+  ],
+  "schema_version": 1,
+  "source_format": "chembl_target_silver_csv_v1",
+  "source_schema_version": "chembl.target.normalized_silver.v1",
+  "target_kind": "protein",
+  "technical_mapping_reference": "EX-013 self-qual Stage0 from chembl_target shadow silver"
+}

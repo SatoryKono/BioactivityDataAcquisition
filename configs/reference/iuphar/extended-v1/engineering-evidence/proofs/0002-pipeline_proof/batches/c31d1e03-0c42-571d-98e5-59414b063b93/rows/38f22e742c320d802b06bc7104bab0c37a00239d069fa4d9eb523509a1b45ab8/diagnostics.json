@@ -1,0 +1,16 @@
+[
+  {
+    "code": "free_text_manual_review",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "level": "info",
+    "message": "free text is a manual-review candidate"
+  },
+  {
+    "code": "organism_not_a_class_filter",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "level": "info",
+    "message": "organism does not add or remove an EC category"
+  }
+]

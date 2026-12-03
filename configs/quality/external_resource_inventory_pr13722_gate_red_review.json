@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "8e7186c1e316c52c8d53de65cec20b56f8e205d1",
+  "source_ref": "8e7186c1e316c52c8d53de65cec20b56f8e205d1",
+  "source_reviews": {
+    "src/bioetl/infrastructure/config/config_root.py": "PR #13722 gate-red: honor BIOETL_CONFIGS_ROOT via leaf configs_root_env reader without importing Settings/_base; configs-tree guard only, no acquisition.",
+    "src/bioetl/infrastructure/config/configs_root_env.py": "PR #13722 gate-red: new leaf module for BIOETL_CONFIGS_ROOT os.environ read; no filesystem/network acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "PR #13722 gate-red: relative file: receipt URI resolution adds four lines above existing local pathlib read/open sites; no new acquisition kinds."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {
+      "109": 113,
+      "419": 423,
+      "423": 427,
+      "430": 434
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
