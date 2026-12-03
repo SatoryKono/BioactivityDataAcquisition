@@ -211,8 +211,14 @@ this increment; other tests may exist.
 For **every** T-ID, the original matrix oracle, independent biological
 acceptance and final profile qualification remain NOT_PROVEN. Test names,
 historical passport labels and passing synthetic fixtures cannot establish
-those claims. The original `bioetl_iuphar_test_traceability_v3_1.csv` was
-not found in the checked main tree; absence elsewhere has not been proven.
+those claims. The repository now contains an owner-authored T01–T80 baseline
+at `docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv`
+(SHA-256 `5399328574dfe50db0aa126f937652f6325de1ce1344456868d7b4862ae10f6a`).
+It records grouped scenario descriptions, not an individual oracle for each
+T-ID, and does not match the previously specified original SHA-256
+`74c950bbba97eeb29b5e3ec8aa360c2e5a39c5bdc445e7f5c1b83f91d7dee43d`.
+Its presence does not establish the original file's contents or absence
+elsewhere, nor does it constitute qualification or acceptance.
 
 ## Related
 
