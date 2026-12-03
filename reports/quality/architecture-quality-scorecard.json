@@ -25,14 +25,14 @@
     },
     {
       "evidence_metrics": {
-        "source_module_count": 2716,
+        "source_module_count": 2687,
         "uncovered_module_count": 0
       },
       "id": "ddd_invariants",
       "name": "DDD / aggregates / invariants",
-      "score": 4.8,
+      "score": 10.0,
       "weight": 0.09,
-      "weighted_score": 0.432
+      "weighted_score": 0.9
     },
     {
       "evidence_metrics": {
@@ -78,25 +78,25 @@
       "evidence_metrics": {
         "compatibility_test_file_count": 0,
         "uncovered_module_count": 0,
-        "unmeasured_module_count": 7
+        "unmeasured_module_count": 0
       },
       "id": "test_strategy_testability",
       "name": "Test strategy / testability",
-      "score": 0.0,
+      "score": 10.0,
       "weight": 0.12,
-      "weighted_score": 0.0
+      "weighted_score": 1.2
     },
     {
       "evidence_metrics": {
-        "adr_enforcement_blocking_gap_count": 1,
+        "adr_enforcement_blocking_gap_count": 0,
         "contract_blocking_issue_count": 0,
         "dq_blocking_issue_count": 0
       },
       "id": "config_contracts_entrypoints",
       "name": "Config / contracts / entrypoints",
-      "score": 8.5,
+      "score": 10.0,
       "weight": 0.09,
-      "weighted_score": 0.765
+      "weighted_score": 0.9
     },
     {
       "evidence_metrics": {
@@ -185,11 +185,11 @@
     }
   },
   "generated_by": "scripts.engineering.quality.architecture_quality_scorecard",
-  "integral_score": 8.09,
-  "interpretation": "satisfactory_system_refactoring_required",
+  "integral_score": 9.89,
+  "interpretation": "excellent",
   "metrics": {
     "accepted_adr_count": 61,
-    "adr_enforcement_blocking_gap_count": 1,
+    "adr_enforcement_blocking_gap_count": 0,
     "adr_enforcement_manual_exception_count": 0,
     "compatibility_test_file_count": 0,
     "composition_module_cap": 295,
@@ -218,19 +218,19 @@
     "retained_public_export_facade_count": 3,
     "runtime_cardinality_review_required_count": 0,
     "runtime_cardinality_threshold_violation_count": 0,
-    "source_module_count": 2716,
+    "source_module_count": 2687,
     "sunset_compat_count": 0,
     "total_duplicate_clusters": 0,
     "transition_compat_count": 0,
     "twin_pair_count": 0,
     "uncovered_module_count": 0,
-    "unmeasured_module_count": 7
+    "unmeasured_module_count": 0
   },
   "schema_version": 2,
   "source_artifacts": {
     "adr_enforcement_matrix": {
       "accepted_adr_count": 61,
-      "blocking_gap_count": 1,
+      "blocking_gap_count": 0,
       "generated_artifact": "reports/quality/adr-enforcement-matrix.json",
       "path": "scripts/engineering/qa/report_adr_enforcement_matrix.py::build_payload"
     },
@@ -254,7 +254,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "59173b8111ae99921195aca13b2981516b45c4420364290909eae46792432724"
+      "source_fingerprint": "e1cd3a9d3b0777682469b0e7c9b33273d9438e44857fb69900df0eecb11bdd8c"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
@@ -273,7 +273,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "e91ac60f5fbd43db94af3916ed6708f84c7f101af68f794440a84860a1a9eb72",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "108f454b8d3cd77e052b48b82bb9a7befbbcbcfc06bae85b7208f36b536f7d40"
+      "source_tree_sha256": "3c7405bb69948f74e82994684ae01d463329bc4ce64aea7aad221a04cdcd6122"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,
