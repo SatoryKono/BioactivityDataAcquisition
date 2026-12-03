@@ -7,7 +7,6 @@ provide independently pinned, complete frozen snapshots and other evidence.
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
@@ -30,6 +29,10 @@ from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
+from bioetl.infrastructure.storage.target_migration_composite_replay import (
+    _validate_classifier_completeness,
+    _validate_classifier_projection,
+)
 
 _V33_FIELDS = target_classification_fields_for_version("3.3.0")
 # Mirrored from the application writer: infrastructure must not import it.
@@ -48,6 +51,27 @@ _MUTABLE = frozenset(_V33_FIELDS) | {
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
+def _row_version(
+    row: Mapping[str, object],
+    versioned: bool,
+    identity: str,
+    current_ids: set[str],
+) -> object:
+    """Validate an optional version and enforce one current row per identity."""
+    version = row.get("_version") if versioned else None
+    if versioned and (type(version) is not int or version < 1):
+        raise ValueError("composite target version must be a positive integer")
+    if versioned:
+        current = row.get("_is_current")
+        if type(current) is not bool:
+            raise ValueError("composite target _is_current must be a boolean")
+        if current:
+            if identity in current_ids:
+                raise ValueError("duplicate current composite target identity")
+            current_ids.add(identity)
+    return version
+
+
 def _index(
     rows: Sequence[Mapping[str, object]],
 ) -> dict[tuple[str, object], Mapping[str, object]]:
@@ -60,17 +84,7 @@ def _index(
         identity = row.get("entity_id")
         if not isinstance(identity, str) or not identity.strip():
             raise ValueError("composite target requires a nonempty entity_id")
-        version = row.get("_version") if versioned else None
-        if versioned and (type(version) is not int or version < 1):
-            raise ValueError("composite target version must be a positive integer")
-        if versioned:
-            current = row.get("_is_current")
-            if type(current) is not bool:
-                raise ValueError("composite target _is_current must be a boolean")
-            if current:
-                if identity in current_ids:
-                    raise ValueError("duplicate current composite target identity")
-                current_ids.add(identity)
+        version = _row_version(row, versioned, identity, current_ids)
         key = (identity, version)
         if key in indexed:
             raise ValueError("duplicate composite target identity/version")
@@ -143,6 +157,50 @@ def _require_sha256(value: object, label: str) -> str:
     return value
 
 
+def _validate_seed_classification(
+    row: Mapping[str, object], target: Mapping[str, object]
+) -> None:
+    """Check retained qualified seed fields against the candidate target."""
+    for field in _V33_FIELDS:
+        qualified = f"chembl.target.{field}"
+        if qualified in row and (
+            field not in target
+            or type(row[qualified]) is not type(target[field])
+            or row[qualified] != target[field]
+        ):
+            raise ValueError(f"composite seed classification differs: {field}")
+
+
+def _validate_gold_projection(
+    row: Mapping[str, object], gold_row: Mapping[str, object], target_id: str
+) -> None:
+    """Check the Gold target identity and its complete Silver projection."""
+    if _target_id(gold_row) != target_id:
+        raise ValueError("composite Gold target identifier differs")
+    for field in COMPOSITE_CLASSIFICATION_V12_FIELDS:
+        if (
+            field not in row
+            or field not in gold_row
+            or type(row[field]) is not type(gold_row[field])
+            or row[field] != gold_row[field]
+        ):
+            raise ValueError(f"composite Silver/Gold classification differs: {field}")
+
+
+def _candidate_targets_by_id(
+    rows: Sequence[Mapping[str, object]],
+) -> dict[str, Mapping[str, object]]:
+    """Index candidate targets by the unique business identifier."""
+    targets = _silver_rows(rows)
+    targets_by_id: dict[str, Mapping[str, object]] = {}
+    for target_row in targets.values():
+        target_id = _target_id(target_row)
+        if target_id in targets_by_id:
+            raise ValueError("duplicate candidate target identifier")
+        targets_by_id[target_id] = target_row
+    return targets_by_id
+
+
 def validate_composite_target_v33_bindings(
     composite_silver: Sequence[Mapping[str, object]],
     composite_gold: Sequence[Mapping[str, object]],
@@ -165,13 +223,7 @@ def validate_composite_target_v33_bindings(
     """
     digest = _require_sha256(profile_sha256, "profile_sha256")
     silver = _silver_rows(composite_silver)
-    targets = _silver_rows(target_silver)
-    targets_by_id: dict[str, Mapping[str, object]] = {}
-    for target_row in targets.values():
-        target_id = _target_id(target_row)
-        if target_id in targets_by_id:
-            raise ValueError("duplicate candidate target identifier")
-        targets_by_id[target_id] = target_row
+    targets_by_id = _candidate_targets_by_id(target_silver)
 
     gold = {
         identity: row
@@ -201,27 +253,8 @@ def validate_composite_target_v33_bindings(
             for field in _V33_FIELDS
         ):
             raise ValueError("incomplete or invalid V33 composite classification")
-        for field in _V33_FIELDS:
-            qualified = f"chembl.target.{field}"
-            if qualified in row and (
-                field not in target
-                or type(row[qualified]) is not type(target[field])
-                or row[qualified] != target[field]
-            ):
-                raise ValueError(f"composite seed classification differs: {field}")
-        gold_row = gold[identity]
-        if _target_id(gold_row) != target_id:
-            raise ValueError("composite Gold target identifier differs")
-        for field in COMPOSITE_CLASSIFICATION_V12_FIELDS:
-            if (
-                field not in row
-                or field not in gold_row
-                or type(row[field]) is not type(gold_row[field])
-                or row[field] != gold_row[field]
-            ):
-                raise ValueError(
-                    f"composite Silver/Gold classification differs: {field}"
-                )
+        _validate_seed_classification(row, target)
+        _validate_gold_projection(row, gold[identity], target_id)
 
 
 def validate_composite_target_v33_classifier_replay(
@@ -269,32 +302,9 @@ def validate_composite_target_v33_classifier_replay(
             raise ValueError("composite target classification owner is unknown")
         if row.get("target_class_profile_sha256") != digest:
             raise ValueError("composite target profile binding differs")
-        origins = item.business_data.get("feature_origins")
-        if not isinstance(origins, (list, tuple)) or any(
-            not isinstance(origin, Mapping)
-            or not isinstance(origin.get("feature_id"), str)
-            or type(origin.get("present")) is not bool
-            for origin in origins
-        ):
-            raise ValueError("composite classifier feature origins are incomplete")
-        if not set(OPTIONAL_ENRICHED_FEATURES).issubset(
-            origin["feature_id"] for origin in origins
-        ):
-            raise ValueError("composite classifier feature origins are incomplete")
-        absent = [
-            feature
-            for feature in OPTIONAL_ENRICHED_FEATURES
-            if not any(
-                origin["feature_id"] == feature and origin["present"]
-                for origin in origins
-            )
-        ]
-        if row.get("target_classification_completeness") != (
-            "limited" if absent else "full"
-        ) or row.get("target_classification_absent_features") != json.dumps(
-            absent, separators=(",", ":")
-        ):
-            raise ValueError("composite classifier completeness metadata differs")
+        _validate_classifier_completeness(
+            row, item.business_data, OPTIONAL_ENRICHED_FEATURES
+        )
         result = adapter.classify_record(
             item.business_data,
             input_row_id=row_id,
@@ -303,18 +313,43 @@ def validate_composite_target_v33_classifier_replay(
         )
         if result.input_row_id != row_id:
             raise ValueError("composite classifier result identity differs")
-        for field in _V33_FIELDS:
-            if field not in result.projection or field not in row:
-                raise ValueError(
-                    f"composite classifier projection is incomplete: {field}"
-                )
-            expected = result.projection[field]
-            if expected is not None:
-                if not isinstance(expected, str):
-                    raise ValueError(f"invalid classifier projection type: {field}")
-                expected = expected.strip() or None
-            if type(row[field]) is not type(expected) or row[field] != expected:
-                raise ValueError(f"composite classifier replay differs: {field}")
+        _validate_classifier_projection(row, result.projection, _V33_FIELDS)
+
+
+def _source_hash_anchor(source: Mapping[str, object]) -> str:
+    """Resolve the original source hash without accepting lost provenance."""
+    if _SOURCE_HASH_FIELD not in source:
+        if source.get("target_classification_owner") == COMPOSITE_CLASSIFICATION_OWNER:
+            raise ValueError("classified source lacks source hash provenance")
+        expected_anchor = source.get("content_hash")
+    else:
+        expected_anchor = source[_SOURCE_HASH_FIELD]
+    return _require_sha256(expected_anchor, "source hash anchor")
+
+
+def _validate_silver_hash_payload(
+    hash_row: Mapping[str, object], row: Mapping[str, object], expected_anchor: str
+) -> None:
+    """Compare sealed business inputs and verify the persisted writer hash."""
+    payload = {
+        name: value
+        for name, value in hash_row.items()
+        if name != "content_hash" and not name.startswith("_")
+    }
+    persisted = {
+        name: value
+        for name, value in row.items()
+        if name != "content_hash" and not name.startswith("_")
+    }
+    if payload.keys() != persisted.keys() or any(
+        type(value) is not type(persisted[name]) or value != persisted[name]
+        for name, value in payload.items()
+    ):
+        raise ValueError("composite Silver hash inputs differ from sealed frame")
+    payload["source_content_hash"] = expected_anchor
+    actual = _require_sha256(row.get("content_hash"), "composite content_hash")
+    if actual != generate_content_hash(cast(JsonDict, payload), "composite_target"):
+        raise ValueError("composite Silver content hash verification failed")
 
 
 def validate_composite_target_v33_silver_hashes(
@@ -345,16 +380,7 @@ def validate_composite_target_v33_silver_hashes(
             source
         ) != _target_id(row):
             raise ValueError("pre-classification target identifier differs")
-        if _SOURCE_HASH_FIELD not in source:
-            if (
-                source.get("target_classification_owner")
-                == COMPOSITE_CLASSIFICATION_OWNER
-            ):
-                raise ValueError("classified source lacks source hash provenance")
-            expected_anchor = source.get("content_hash")
-        else:
-            expected_anchor = source[_SOURCE_HASH_FIELD]
-        expected_anchor = _require_sha256(expected_anchor, "source hash anchor")
+        expected_anchor = _source_hash_anchor(source)
         if (
             hash_row.get(_SOURCE_HASH_FIELD) != expected_anchor
             or row.get(_SOURCE_HASH_FIELD) != expected_anchor
@@ -368,25 +394,7 @@ def validate_composite_target_v33_silver_hashes(
             raise ValueError("composite target classification owner is unknown")
         if not {*_V33_FIELDS, *_METADATA_FIELDS}.issubset(row):
             raise ValueError("incomplete V33 composite Silver classification")
-        payload = {
-            name: value
-            for name, value in hash_row.items()
-            if name != "content_hash" and not name.startswith("_")
-        }
-        persisted = {
-            name: value
-            for name, value in row.items()
-            if name != "content_hash" and not name.startswith("_")
-        }
-        if payload.keys() != persisted.keys() or any(
-            type(value) is not type(persisted[name]) or value != persisted[name]
-            for name, value in payload.items()
-        ):
-            raise ValueError("composite Silver hash inputs differ from sealed frame")
-        payload["source_content_hash"] = expected_anchor
-        actual = _require_sha256(row.get("content_hash"), "composite content_hash")
-        if actual != generate_content_hash(cast(JsonDict, payload), "composite_target"):
-            raise ValueError("composite Silver content hash verification failed")
+        _validate_silver_hash_payload(hash_row, row, expected_anchor)
 
 
 __all__ = [

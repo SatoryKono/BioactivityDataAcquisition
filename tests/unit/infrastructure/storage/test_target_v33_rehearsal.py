@@ -1,6 +1,9 @@
 """Physical four-table rehearsal; admission is intentionally stubbed here."""
 
-from dataclasses import replace
+import json
+import subprocess
+import sys
+from dataclasses import asdict, replace
 from pathlib import Path
 from shutil import copyfile
 
@@ -267,6 +270,85 @@ def test_interrupted_rename_is_recoverable_from_persisted_journal(bundle, monkey
         assert migration._tree_hashes(getattr(paths, name)) == originals[name]
 
 
+def _exit_after_rename(paths, binding, source, action):
+    # A separate process exits after rename but before journal acknowledgement.
+    # Its admission is stubbed, as in the other physical recovery tests.
+    program = """
+import json, os, sys
+from pathlib import Path
+from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage.target_deployment_binding import TargetDeploymentBinding
+
+paths = migration.TargetMigrationPaths(**{k: Path(v) for k, v in json.loads(sys.argv[1]).items()})
+binding = TargetDeploymentBinding(**json.loads(sys.argv[2]))
+migration.assert_no_managed_writers = lambda: None
+migration.validate_target_candidate = lambda *a, **kw: {"stubbed": True, "profile_sha256": "1" * 64}
+rename = Path.rename
+def crash_after_rename(path, target):
+    result = rename(path, target)
+    if path == Path(sys.argv[3]):
+        os._exit(73)
+    return result
+Path.rename = crash_after_rename
+getattr(migration, sys.argv[4] + "_target_migration")(paths, deployment=binding)
+"""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            program,
+            json.dumps({key: str(value) for key, value in asdict(paths).items()}),
+            json.dumps(asdict(binding)),
+            str(source),
+            action,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=90,
+        check=False,
+    )
+    assert result.returncode == 73, result.stderr
+
+
+@pytest.mark.parametrize("source", ["candidate_composite_gold", "candidate_config"])
+def test_process_exit_after_rename_recovers_four_tables(bundle, source):
+    paths, binding = bundle
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
+    _prepare(paths, binding)
+    _exit_after_rename(paths, binding, getattr(paths, source), "promote")
+    assert orjson.loads((paths.backup / "journal.json").read_bytes())["phase"] == (
+        "promoting"
+    )
+    assert (
+        migration.rollback_target_migration(paths, deployment=binding)["phase"]
+        == "rolled_back"
+    )
+    for name in names:
+        assert migration._tree_hashes(getattr(paths, name)) == originals[name]
+
+
+@pytest.mark.parametrize("after_displacement", [True, False])
+def test_interrupted_rollback_can_be_retried(bundle, after_displacement):
+    paths, binding = bundle
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
+    _prepare(paths, binding)
+    migration.promote_target_migration(paths, deployment=binding)
+    source = (
+        paths.composite_gold
+        if after_displacement
+        else paths.backup / "original-composite_gold"
+    )
+    _exit_after_rename(paths, binding, source, "rollback")
+    assert (
+        migration.rollback_target_migration(paths, deployment=binding)["phase"]
+        == "rolled_back"
+    )
+    for name in names:
+        assert migration._tree_hashes(getattr(paths, name)) == originals[name]
+
+
 def test_rollback_refuses_incomplete_promoted_journal(bundle):
     paths, binding = bundle
     _prepare(paths, binding)
@@ -399,3 +481,97 @@ def test_four_table_bundle_is_not_authorized_for_deployment_or_wrong_root(bundle
     with pytest.raises(ValueError, match="rehearsal root"):
         _prepare(paths, replace(binding, rehearsal_root=str(paths.workspace)))
     assert not paths.backup.exists()
+
+
+def test_composite_path_checks_precede_workspace_resolution(bundle):
+    paths, _ = bundle
+    missing_workspace = paths.workspace / "missing-workspace"
+    incomplete = replace(
+        paths, workspace=missing_workspace, candidate_composite_gold=None
+    )
+    with pytest.raises(ValueError, match="composite migration requires all four"):
+        incomplete.checked(isolated_rehearsal=True)
+    with pytest.raises(ValueError, match="four-table promotion is disabled"):
+        replace(paths, workspace=missing_workspace).checked()
+    absent = replace(
+        paths,
+        workspace=missing_workspace,
+        composite_silver=None,
+        composite_gold=None,
+        candidate_composite_silver=None,
+        candidate_composite_gold=None,
+    )
+    with pytest.raises(ValueError, match="isolated V33 rehearsal requires all four"):
+        absent.checked(isolated_rehearsal=True)
+
+
+def test_production_v33_promotion_remains_fail_closed(bundle):
+    paths, binding = bundle
+    _prepare(paths, binding)
+    production = replace(
+        binding, role="deployment", rehearsal_root="", approved_workspace=""
+    )
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    original = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
+    journal = (paths.backup / "journal.json").read_bytes()
+
+    with pytest.raises(ValueError, match="reserved for RF-013"):
+        migration.promote_target_migration(paths, deployment=production)
+    with pytest.raises(ValueError, match="four-table promotion is disabled"):
+        migration.promote_target_migration(
+            paths, deployment=production, cutover_authority="RF-013"
+        )
+
+    assert (paths.backup / "journal.json").read_bytes() == journal
+    for name in names:
+        assert migration._tree_hashes(getattr(paths, name)) == original[name]
+        assert getattr(paths, "candidate_" + name).exists()
+        assert not (paths.backup / ("original-" + name)).exists()
+
+
+def test_promotion_records_each_move_before_both_renames(bundle, monkeypatch):
+    paths, binding = bundle
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    _prepare(paths, binding)
+    sources = {
+        getattr(paths, prefix + name): (name, prefix or "original")
+        for name in names
+        for prefix in ("", "candidate_")
+    }
+    observed = []
+    rename = Path.rename
+
+    def check_journal(source, destination):
+        name, kind = sources[source]
+        index = names.index(name)
+        journal = orjson.loads((paths.backup / "journal.json").read_bytes())
+        assert journal["phase"] == "promoting"
+        assert journal["moved"] == list(names[: index + 1])
+        assert journal["activated"] == list(names[:index])
+        observed.append((name, kind))
+        return rename(source, destination)
+
+    monkeypatch.setattr(Path, "rename", check_journal)
+    assert migration.promote_target_migration(paths, deployment=binding)["phase"] == (
+        "promoted"
+    )
+    assert observed == [
+        (name, kind) for name in names for kind in ("original", "candidate_")
+    ]
+
+
+def test_rollback_checks_original_bytes_before_restoring_any_pair(bundle):
+    paths, binding = bundle
+    names = ("silver", "gold", "composite_silver", "composite_gold", "config")
+    _prepare(paths, binding)
+    migration.promote_target_migration(paths, deployment=binding)
+    live = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
+    corrupt = paths.backup / "original-composite_gold" / "unexpected-file"
+    corrupt.write_bytes(b"tampered")
+
+    with pytest.raises(ValueError, match="original rollback bytes changed"):
+        migration.rollback_target_migration(paths, deployment=binding)
+
+    for name in names:
+        assert migration._tree_hashes(getattr(paths, name)) == live[name]
+        assert (paths.backup / ("original-" + name)).exists()

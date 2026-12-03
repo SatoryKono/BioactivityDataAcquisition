@@ -8,7 +8,6 @@ from contextlib import contextmanager
 from contextvars import Token
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
-from uuid import UUID
 
 from bioetl.application.ports.storage import CompositeMergeStorageProtocol
 from bioetl.application.services.run_reports.observations import (
@@ -23,7 +22,9 @@ from bioetl.application.composite.runtime_wiring_api import (
     JOIN_KEY_NORMALIZATION_POLICIES,
     EnrichmentCrossValidator,
 )
-from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
+from bioetl.composition.bootstrap.runtime.assay_replay_storage import (
+    bootstrap_replay_storage,
+)
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
     build_composite_merge_service,
     SYSTEM_COLUMNS_TO_DROP,
@@ -34,9 +35,7 @@ from bioetl.domain.mapping.protein_class_target_type import (
     scoped_protein_class_target_type_mapping as mapping_scope,
 )
 from bioetl.domain.ports import LoggerPort
-from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
-from bioetl.domain.types import JsonDict, RunID, RunType
-from bioetl.domain.value_objects.run_context import RunContext
+from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
@@ -133,6 +132,11 @@ def _capture_scope(
         raise
 
 
+def _validate_capture_envelope(envelope: JsonDict, *, capture_enabled: bool) -> None:
+    if capture_enabled and envelope["pipeline"] != "composite_target":
+        raise ValueError("target replay capture requires composite_target")
+
+
 async def replay_assay(
     root: Path,
     envelope_hash: str,
@@ -143,24 +147,20 @@ async def replay_assay(
 ) -> JsonDict:
     """Rebuild and compare physical outputs, optionally capturing diagnostics.
 
-    The row-limited capture is released only after output comparison, receipt
-    publication and resource cleanup. It does not itself admit a migration or
-    establish authenticity of the supplied replay bundle.
+    The row-limited capture is released after comparison, receipt and cleanup.
+    It does not admit migration or establish replay-bundle authenticity.
     """
     with _capture_scope(classification_capture):
         logger = logger or NoOpLogger()
         envelope = verify_bundle(root, envelope_hash)
-        if (
-            classification_capture is not None
-            and envelope["pipeline"] != "composite_target"
-        ):
-            raise ValueError("target replay capture requires composite_target")
+        _validate_capture_envelope(
+            envelope, capture_enabled=classification_capture is not None
+        )
         objects = envelope["objects"]
 
         def verified_json(key: str) -> JsonDict:
             return load_verified_json(root, key, objects[key])
 
-        field_key = "field-groups.json"
         if digest_bytes(Path("uv.lock").read_bytes()) != objects["uv.lock"]:
             raise ValueError("assay_replay_dependency_lock_mismatch")
         with mapping_scope(
@@ -185,20 +185,7 @@ async def replay_assay(
                     "pipeline": verified_json("pipeline-settings.json"),
                 }
             )
-            storage = bootstrap_storage_adapter(
-                run_context=RunContext(
-                    run_id=RunID(UUID(request.run_id)),
-                    run_type=RunType.REBUILD,
-                    started_at=request.metadata_timestamp,
-                    pipeline_name=config.name,
-                    provider="composite",
-                    entity=config.name.removeprefix("composite_"),
-                ),
-                logger=logger,
-                metrics=NoOpMetrics(),
-                tracing=NoOpTracing(),
-                settings=settings,
-            )
+            storage = bootstrap_replay_storage(config, request, settings, logger)
             observation_token = bind_run_observations()
             target_token = None
             try:
@@ -210,8 +197,10 @@ async def replay_assay(
                     delta_reader=reader,
                     classification_settings=settings,
                     classification_capture=classification_capture,
-                    field_group_registry=restore_field_groups(verified_json(field_key))
-                    if field_key in objects
+                    field_group_registry=restore_field_groups(
+                        verified_json("field-groups.json")
+                    )
+                    if "field-groups.json" in objects
                     else None,
                     cross_validator=EnrichmentCrossValidator(
                         config=config.cross_validation, logger=logger

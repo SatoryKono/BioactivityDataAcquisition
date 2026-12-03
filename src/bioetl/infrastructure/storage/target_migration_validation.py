@@ -66,6 +66,10 @@ from bioetl.infrastructure.storage.target_migration_v33_validation import (
 from bioetl.infrastructure.storage.target_migration_v33_validation import (
     _verify_v33_closed_gold_history as _verify_v33_closed_gold_history,
 )
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    _WRITER_VALUE_OPTIONS,
+    _bioetl_arguments,
+)
 
 
 def assert_no_managed_writers() -> None:
@@ -77,59 +81,6 @@ def assert_no_managed_writers() -> None:
             raise RuntimeError(
                 f"managed writer is still active: PID {process.info['pid']}"
             )
-
-
-def _bioetl_arguments(argv: Sequence[str]) -> list[str]:
-    for index, arg in enumerate(argv):
-        is_cli_module = (
-            arg == "bioetl.interfaces.cli" and index > 0 and argv[index - 1] == "-m"
-        )
-        if is_cli_module or Path(arg).name.lower() in {
-            "bioetl",
-            "bioetl.exe",
-            "bioetl-script.py",
-        }:
-            args = list(argv[index + 1 :])
-            return args[1:] if args[:1] == ["--"] else args
-    return []
-
-
-_WRITER_VALUE_OPTIONS = frozenset(
-    [
-        "--pipeline",
-        "--source",
-        "--composite",
-        "--run-type",
-        "--limit",
-        "--start-offset",
-        "--input-csv",
-        "--filter-column",
-        "--filter-field",
-        "--vacuum-retention-days",
-        "--resume-run-id",
-        "--resume-manifest-id",
-        "--debug-export-dir",
-        "--debug-export-format",
-        "--cached-bronze-path",
-        "--cached-bronze-date",
-        "--required-persistence-profile",
-        "--replay-of-run-id",
-        "--replay-of-manifest-id",
-        "--health-port",
-        "--observability-backend-port",
-        "--breakpoints",
-        "--mode",
-        "--seed-limit",
-        "--enrich-only",
-        "--force-enricher",
-        "--only-steps",
-        "--reconciliation-mode",
-        "--log-level",
-        "--execution-context",
-        "--force-steps",
-        "--repair-steps",
-    ]
-)
 
 
 def _writer_options(args: list[str]) -> list[str]:
@@ -240,6 +191,36 @@ def _candidate_table_contract(paths: dict[str, Path]) -> str:
     return resolve_physical_table_contract("enrich", selected)
 
 
+def _validate_v33_histories(paths: dict[str, Path], has_composite: bool) -> None:
+    """Require retained history for each migrated standalone and composite layer."""
+    names: tuple[str, ...] = ("silver", "gold")
+    if has_composite:
+        names += ("composite_silver", "composite_gold")
+    for name in names:
+        _validate_refresh_history(
+            paths[name], paths["candidate_" + name], allow_schema_change=True
+        )
+
+
+def _verify_candidate_layer_hashes(
+    layers: dict[str, list[dict[str, object]]],
+    include_fields: tuple[str, ...],
+    contract: str,
+    migrate_v33: bool,
+) -> None:
+    """Verify each candidate hash, preserving closed Gold history during V33 migration."""
+    hash_profile = {
+        "3.1.0": target_v31_normalization_profile,
+        "3.2.0": target_v32_normalization_profile,
+        "3.3.0": target_v33_normalization_profile,
+    }[contract]()
+    for name in ("silver", "gold"):
+        rows = layers[name]
+        if migrate_v33 and name == "gold":
+            rows = [row for row in rows if row.get("_is_current") is not False]
+        _verify_candidate_hashes(rows, include_fields, hash_profile)
+
+
 def validate_target_candidate(
     paths: dict[str, Path],
     legacy_include_fields: tuple[str, ...],
@@ -279,13 +260,7 @@ def validate_target_candidate(
         source_profile, contract, restoration_manifest
     )
     if migrate_v33:
-        names: tuple[str, ...] = ("silver", "gold")
-        if has_composite:
-            names += ("composite_silver", "composite_gold")
-        for name in names:
-            _validate_refresh_history(
-                paths[name], paths["candidate_" + name], allow_schema_change=True
-            )
+        _validate_v33_histories(paths, has_composite)
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema: type[DataFrameModel] = TargetSchemaV31
     gold_schema: type[DataFrameModel] = ChEMBLTargetGoldSchemaV31
@@ -318,16 +293,7 @@ def validate_target_candidate(
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
-    hash_profile = {
-        "3.1.0": target_v31_normalization_profile,
-        "3.2.0": target_v32_normalization_profile,
-        "3.3.0": target_v33_normalization_profile,
-    }[contract]()
-    for name in ("silver", "gold"):
-        rows = layers[name]
-        if migrate_v33 and name == "gold":
-            rows = [row for row in rows if row.get("_is_current") is not False]
-        _verify_candidate_hashes(rows, include_fields, hash_profile)
+    _verify_candidate_layer_hashes(layers, include_fields, contract, migrate_v33)
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256

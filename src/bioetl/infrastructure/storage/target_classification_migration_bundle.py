@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,10 +10,21 @@ from pathlib import Path
 from bioetl.infrastructure.control_plane.evidence_location_publish import (
     publish_bytes_if_absent,
 )
+from bioetl.infrastructure.storage.target_classification_migration_pins import (
+    _active_contract_version,
+    _dependency_schema_versions,
+    _public_pins,
+)
 from bioetl.infrastructure.storage.target_classification_migration_state import (
     TargetMigrationJournal,
+    TargetMigrationTransition,
+)
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    TargetDeploymentBinding,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
+    backup_target_dependencies,
+    collect_target_candidate_dependencies,
     verify_target_dependencies,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
@@ -45,18 +57,7 @@ class TargetMigrationPaths:
             "candidate_composite_silver": self.candidate_composite_silver,
             "candidate_composite_gold": self.candidate_composite_gold,
         }
-        if any(path is not None for path in composite.values()):
-            if any(path is None for path in composite.values()):
-                raise ValueError(
-                    "composite migration requires all four composite paths"
-                )
-            if not isolated_rehearsal:
-                raise ValueError(
-                    "four-table promotion is disabled: composite Delta version, history, "
-                    "binding and maintenance authority validation are not integrated"
-                )
-        elif isolated_rehearsal:
-            raise ValueError("isolated V33 rehearsal requires all four composite paths")
+        _check_composite_paths(composite, isolated_rehearsal=isolated_rehearsal)
         root = self.workspace.resolve(strict=True)
         paths = {
             name: getattr(self, name).absolute()
@@ -91,6 +92,21 @@ class TargetMigrationPaths:
             ):
                 raise ValueError("migration paths must be disjoint")
         return paths
+
+
+def _check_composite_paths(
+    composite: dict[str, Path | None], *, isolated_rehearsal: bool
+) -> None:
+    if any(path is not None for path in composite.values()):
+        if any(path is None for path in composite.values()):
+            raise ValueError("composite migration requires all four composite paths")
+        if not isolated_rehearsal:
+            raise ValueError(
+                "four-table promotion is disabled: composite Delta version, history, "
+                "binding and maintenance authority validation are not integrated"
+            )
+    elif isolated_rehearsal:
+        raise ValueError("isolated V33 rehearsal requires all four composite paths")
 
 
 def _check_path(path: Path, root: Path) -> None:
@@ -203,3 +219,201 @@ def _restore_dependencies(
         if relative not in restored:
             restored.append(relative)
             _save(paths.backup, state)
+
+
+def _recorded_restoration(
+    workspace: Path, state: TargetMigrationJournal
+) -> Path | None:
+    recorded = state.get("fk_restoration")
+    if not isinstance(recorded, dict) or "path" not in recorded:
+        return None
+    manifest = workspace / str(recorded["path"])
+    if sha256_file(manifest) != recorded["sha256"]:
+        raise ValueError("target FK restoration digest mismatch")
+    return manifest
+
+
+def _build_prepared_state(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    before: dict[str, dict[str, str]],
+    validation: dict[str, object],
+    fk_restoration: dict[str, object],
+    dependencies: dict[str, str],
+    dependency_backups: dict[str, str],
+    candidate_profiles: dict[str, str],
+    legacy_include_fields: tuple[str, ...],
+    deployment: TargetDeploymentBinding | None,
+    transition: TargetMigrationTransition,
+    pins: dict[str, dict[str, object]] | None,
+) -> TargetMigrationJournal:
+    """Assemble the prepared migration journal from validated inputs."""
+    return {
+        "artifact": "bioetl_target_migration",
+        "schema_version": 2,
+        "phase": "prepared",
+        "paths": {k: str(v) for k, v in checked.items()},
+        "original_hashes": before,
+        "candidate_hashes": {
+            name: _tree_hashes(checked["candidate_" + name]) for name in before
+        },
+        "validation": validation,
+        "moved": [],
+        "activated": [],
+        "legacy_include_fields": list(legacy_include_fields),
+        "assay_hashes": _tree_hashes(checked["assay"]),
+        "deployment_binding": deployment.document() if deployment else {},
+        "dependencies": dependencies,
+        "dependency_backups": dependency_backups,
+        "source_profile": transition.source_profile,
+        "destination_profile": transition.destination_profile,
+        "source_contract_version": transition.source_contract_version,
+        "destination_contract_version": transition.destination_contract_version,
+        "table_versions": _public_pins(pins),
+        "candidate_profiles": candidate_profiles,
+        "config_contract_version": _active_contract_version(checked["config"]),
+        # On-disk YAML active_version. The effective enrich contract is
+        # destination_contract_version, not this declared document version.
+        "destination_config_contract_version": _active_contract_version(
+            checked["candidate_config"]
+        ),
+        "dependency_schema_versions": _dependency_schema_versions(
+            paths.workspace, dependencies
+        ),
+        "fk_restoration": fk_restoration,
+    }
+
+
+def _add_offline_candidate_dependencies(
+    workspace: Path, dependencies: dict[str, str], candidate: tuple[Path, str] | None
+) -> dict[str, str]:
+    if candidate is None:
+        return dependencies
+    profile, digest = candidate
+    candidate_dependencies = collect_target_candidate_dependencies(
+        workspace=workspace, profile=profile, profile_sha256=digest
+    )
+    for name, candidate_digest in candidate_dependencies.items():
+        if name in dependencies and dependencies[name] != candidate_digest:
+            raise ValueError("target dependency changed during collection")
+        dependencies[name] = candidate_digest
+    return dict(sorted(dependencies.items()))
+
+
+def _backup_bundle(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    dependencies: dict[str, str],
+    names: tuple[str, ...],
+) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+    checked["backup"].mkdir(parents=True, exist_ok=False)
+    dependency_backups = backup_target_dependencies(
+        workspace=paths.workspace,
+        dependencies=dependencies,
+        destination=checked["backup"] / "dependencies",
+    )
+    before = {name: _tree_hashes(checked[name]) for name in names}
+    for name in before:
+        source = checked[name]
+        target = checked["backup"] / ("copy-" + name)
+        if source.is_dir():
+            shutil.copytree(source, target)
+        else:
+            shutil.copyfile(source, target)
+        if _tree_hashes(target) != before[name]:
+            raise ValueError("physical migration backup hash mismatch")
+    if any(_tree_hashes(checked[name]) != hashes for name, hashes in before.items()):
+        raise ValueError("canonical target changed during backup; refuse promotion")
+    return before, dependency_backups
+
+
+def _record_restoration_manifest(
+    state: TargetMigrationJournal, workspace: Path, manifest: Path
+) -> None:
+    relative = manifest.resolve().relative_to(workspace.resolve())
+    state["fk_restoration"].update(
+        path=relative.as_posix(), sha256=sha256_file(manifest)
+    )
+
+
+def _assert_prepared_identity(
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    deployment: TargetDeploymentBinding | None,
+) -> None:
+    if state.get("schema_version") not in {1, 2}:
+        raise ValueError("unsupported target migration journal")
+    if state["phase"] != "prepared" or state["paths"] != {
+        key: str(value) for key, value in checked.items()
+    }:
+        raise ValueError("migration is not the prepared occurrence")
+    if state.get("deployment_binding") != (deployment.document() if deployment else {}):
+        raise ValueError("deployment settings/config changed since preparation")
+
+
+def _assert_promotion_contract(
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    *,
+    isolated_rehearsal: bool,
+) -> None:
+    from bioetl.infrastructure.storage.target_contract_transition import (
+        assert_live_promotion_allowed,
+    )
+    from bioetl.infrastructure.storage.target_migration_validation import (
+        _candidate_table_contract,
+    )
+
+    plan = dict(state)
+    plan["table_contract"] = _candidate_table_contract(checked)
+    if isolated_rehearsal:
+        if plan["table_contract"] != "3.3.0":
+            raise ValueError("V33 rehearsal requires contract 3.3.0")
+    else:
+        assert_live_promotion_allowed(plan)
+
+
+def _assert_rollback_journal(
+    state: TargetMigrationJournal, names: tuple[str, ...]
+) -> None:
+    moved, activated = state["moved"], state["activated"]
+    restored = state.get("restored", [])
+    if (
+        not isinstance(moved, list)
+        or not isinstance(activated, list)
+        or not isinstance(restored, list)
+        or moved != list(names[: len(moved)])
+        or activated != list(names[: len(activated)])
+        or len(moved) - len(activated) not in (0, 1)
+        or restored != list(reversed(moved))[: len(restored)]
+        or set(state["original_hashes"]) != set(names)
+        or set(state["candidate_hashes"]) != set(names)
+        or (
+            state["phase"] == "promoted"
+            and (tuple(moved) != names or tuple(activated) != names)
+        )
+    ):
+        raise ValueError("rollback journal has an incomplete or invalid bundle")
+
+
+def _assert_rollback_originals(
+    checked: dict[str, Path], state: TargetMigrationJournal
+) -> None:
+    for name in state["moved"]:
+        original = checked["backup"] / ("original-" + name)
+        if name in state.get("restored", []) or not original.exists():
+            # A retry can follow a completed pair restoration, including a
+            # crash before its journal save, or a saved move before rename.
+            # Only the verified original bytes at the live path qualify.
+            original = checked[name]
+        if (
+            not original.exists()
+            or _tree_hashes(original) != state["original_hashes"][name]
+        ):
+            raise ValueError("original rollback bytes changed")
+
+
+def _bundle_names(isolated_rehearsal: bool) -> tuple[str, ...]:
+    if isolated_rehearsal:
+        return ("silver", "gold", "composite_silver", "composite_gold", "config")
+    return ("silver", "gold", "config")
