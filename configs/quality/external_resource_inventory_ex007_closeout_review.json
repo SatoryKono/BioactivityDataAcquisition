@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "ded4cb7937e7eddca7ed8b838d5110a02cc4ed8b",
+  "source_ref": "8d6d586e94eaba6f79d452a16d89f8f8c4db3289",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Accepts the versioned candidate rebuild while retaining the existing checked profile, snapshot and source readers; no independent acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate_rebuild.py": "Rebuilds versioned candidate facts from already supplied CSV bytes in memory; no independent acquisition.",
