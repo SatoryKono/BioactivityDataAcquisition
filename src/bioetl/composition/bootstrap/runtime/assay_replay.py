@@ -9,6 +9,9 @@ from contextvars import Token
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 
+from bioetl.application.composite.helpers.target_classification_stage import (
+    CompositeTargetReplayCapture,
+)
 from bioetl.application.ports.storage import CompositeMergeStorageProtocol
 from bioetl.application.services.run_reports.observations import (
     bind_run_observations,
@@ -58,8 +61,20 @@ from bioetl.infrastructure.storage.composite_replay_evidence import (
 )
 from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
+    table_from_bytes,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
+from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+    _check_path,
+)
+from bioetl.infrastructure.storage.target_composite_candidate_builder import (
+    CompositeTargetRehearsalReplay,
+    build_composite_target_rehearsal_candidates,
+)
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    validate_deployment_binding,
+    validate_rehearsal_paths,
+)
 from bioetl.infrastructure.time import SystemClock
 from bioetl.application.composite.helpers.replay_context import (
     output_table_name,
@@ -69,9 +84,6 @@ from bioetl.application.composite.helpers.replay_context import (
 )
 
 if TYPE_CHECKING:
-    from bioetl.application.composite.helpers.target_classification_stage import (
-        CompositeTargetReplayCapture,
-    )
     from bioetl.infrastructure.storage.target_classification_migration_bundle import (
         TargetMigrationPaths,
     )
@@ -254,23 +266,6 @@ async def build_target_rehearsal_from_replay(
     The envelope's caller-supplied digest is an integrity pin, not independent
     proof of the source cohort or authority for a production cutover.
     """
-    import pyarrow as pa
-
-    from bioetl.application.composite.helpers.target_classification_stage import (
-        CompositeTargetReplayCapture,
-    )
-    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
-        _check_path,
-    )
-    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
-        CompositeTargetRehearsalReplay,
-        build_composite_target_rehearsal_candidates,
-    )
-    from bioetl.infrastructure.storage.target_deployment_binding import (
-        validate_deployment_binding,
-        validate_rehearsal_paths,
-    )
-
     if deployment.role != "rehearsal":
         raise ValueError("candidate replay is restricted to rehearsal")
     if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
@@ -310,7 +305,7 @@ async def build_target_rehearsal_from_replay(
         data = confined_path(root, name).read_bytes()
         if digest_bytes(data) != envelope["objects"][name]:
             raise ValueError("candidate replay output digest mismatch")
-        tables[layer] = pa.ipc.open_file(pa.BufferReader(data)).read_all().to_pylist()
+        tables[layer] = table_from_bytes(data).to_pylist()
     snapshot = capture.snapshot()
     candidate = build_composite_target_rehearsal_candidates(
         paths,

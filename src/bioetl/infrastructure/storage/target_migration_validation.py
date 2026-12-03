@@ -22,6 +22,9 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
 )
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_live_promotion_allowed,
+)
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _assert_restored_values,
     _compare_single_row,
@@ -189,6 +192,22 @@ def _candidate_table_contract(paths: dict[str, Path]) -> str:
     if selected is not None and not isinstance(selected, str):
         raise ValueError("candidate table_contract must be a string")
     return resolve_physical_table_contract("enrich", selected)
+
+
+def _assert_promotion_contract(
+    checked: dict[str, Path],
+    state: Mapping[str, object],
+    *,
+    isolated_rehearsal: bool,
+) -> None:
+    """Apply the candidate's physical contract before any promotion."""
+    plan = dict(state)
+    plan["table_contract"] = _candidate_table_contract(checked)
+    if isolated_rehearsal:
+        if plan["table_contract"] != "3.3.0":
+            raise ValueError("V33 rehearsal requires contract 3.3.0")
+    else:
+        assert_live_promotion_allowed(plan)
 
 
 def _validate_v33_histories(paths: dict[str, Path], has_composite: bool) -> None:
