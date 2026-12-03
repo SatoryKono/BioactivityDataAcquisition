@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
 from unittest.mock import AsyncMock, MagicMock
 
@@ -38,6 +39,7 @@ import pytest
 
 from bioetl.application.composite.merger_output_mixin import MergeOutputWriterMixin
 from bioetl.domain.exceptions import DataQualityError
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 
 
 def _make_mixin(**overrides: object) -> MergeOutputWriterMixin:
@@ -219,4 +221,41 @@ async def test_composite_gold_validation_evidence_does_not_mask_io_failure(fail_
 async def test_empty_merged_gold_is_a_skip_without_claiming_commit():
     mixin = _make_mixin(_gold_schema=MagicMock())
     await mixin._write_merged_gold(pl.DataFrame({"doi": []}, schema={"doi": pl.String}))
+    mixin._storage.write_gold_merged.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_seal_identity_binds_each_physical_output():
+    mixin = _make_mixin(_gold_schema=MagicMock())
+    identity = SimpleNamespace(
+        run_id="classification-run", attempt_id="attempt", seal_digest="digest"
+    )
+    frame = pl.DataFrame({"doi": ["10.1/a"]})
+
+    await mixin._write_merged_silver(frame, seal_identity=identity)
+    await mixin._write_merged_gold(frame, seal_identity=identity)
+
+    assert mixin._storage.write_silver_merged.await_args.kwargs[
+        "transaction_metadata"
+    ] == MergedTransactionMetadata(
+        "classification-run", "attempt", "digest", "silver", "composite/pub"
+    )
+    assert mixin._storage.write_gold_merged.await_args.kwargs[
+        "transaction_metadata"
+    ] == MergedTransactionMetadata(
+        "classification-run", "attempt", "digest", "gold", "pub_enriched"
+    )
+
+
+@pytest.mark.asyncio
+async def test_empty_outputs_do_not_claim_transaction_metadata():
+    mixin = _make_mixin(_gold_schema=MagicMock())
+    identity = SimpleNamespace(run_id="run", attempt_id="attempt", seal_digest="digest")
+    frame = pl.DataFrame({"doi": []}, schema={"doi": pl.String})
+    await mixin._write_merged_silver(frame, seal_identity=identity)
+    await mixin._write_merged_gold(frame, seal_identity=identity)
+    assert (
+        mixin._storage.write_silver_merged.await_args.kwargs["transaction_metadata"]
+        is None
+    )
     mixin._storage.write_gold_merged.assert_not_awaited()

@@ -62,6 +62,7 @@ from bioetl.domain.entities.target_classification_boundary import (
 )
 
 from bioetl.domain.types.gold_contracts import GoldWriteCategory
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 
@@ -109,6 +110,38 @@ class _Evidence:
     def __init__(self) -> None:
         self.events: list[tuple[object, ...]] = []
 
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def prepare_result(
+        self,
+        result: TargetClassificationResult,
+        *,
+        run_id: str,
+        batch_id: str,
+        attempt_id: str,
+    ) -> None:
+        pass
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: MergedTransactionTargets,
+    ) -> str:
+        return "d" * 64
+
+    def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def abandon_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        pass
+
+    def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
+        return ()
+
     def publish_result(
         self,
         result: TargetClassificationResult,
@@ -141,6 +174,7 @@ def _stage(
         rules_version="plan-v1-r8",
         classification_schema_version="3.1.0",
         matching_policy_version=MATCHING_POLICY_VERSION,
+        occurrence_id_factory=lambda: "test-attempt",
     )
     return (
         CompositeTargetClassification(session, table_contract=table_contract),
@@ -166,6 +200,11 @@ def _resolver() -> ConflictResolverService:
 def _host(stage: CompositeTargetClassification) -> MagicMock:
     host = MagicMock()
     resolver = _resolver()
+    host._config.output_silver_path = "silver/target"
+    host._config.output_gold_path = "gold/target"
+    host._storage.get_table_path.side_effect = lambda table, layer: (
+        Path.cwd() / layer / table
+    )
     host._target_classification_stage = stage
     host.target_post_join_classifier.side_effect = AssertionError(
         "duplicate classification"
@@ -931,7 +970,14 @@ async def test_evidence_publication_failure_keeps_failed_and_pending_rows(
 
     evidence.publish_result = fail_second
     with pytest.raises(OSError, match="evidence write error"):
-        await commit_joined_classification(stage, "partial", write)
+        await commit_joined_classification(
+            stage,
+            "partial",
+            write,
+            targets=MergedTransactionTargets(
+                str(tmp_path / "silver"), str(tmp_path / "gold"), "silver", "gold"
+            ),
+        )
     assert pl.read_parquet(output).equals(frame)
     assert not any(event[0] == "finalize" for event in evidence.events)
     evidence.publish_result = original
@@ -1026,7 +1072,8 @@ def test_finalization_failure_discards_detached_evidence() -> None:
             dependency_results={},
             enricher_dfs={},
         )
-    stage.commit("pre-write")
+    with pytest.raises(RuntimeError, match="not sealed"):
+        stage.commit("pre-write")
     assert [event for event in evidence.events if event[0] == "publish"] == []
 
 

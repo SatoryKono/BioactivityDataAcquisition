@@ -18,6 +18,9 @@ from bioetl.infrastructure.observability.metrics import (
     GOLD_WRITE_DURATION_SECONDS,
     GOLD_WRITE_OUTCOMES_TOTAL,
 )
+from bioetl.infrastructure.storage.delta.merged_transaction import (
+    merged_commit_properties,
+)
 from bioetl.infrastructure.storage.gold.commit_outcome import (
     GoldOutcomeBoundary,
     await_physical_commit,
@@ -61,6 +64,11 @@ async def _write_gold_merged_delta(
                 prepared.arrow_table,
                 mode="overwrite",
                 schema_mode="overwrite",
+                commit_properties=merged_commit_properties(
+                    prepared.request.transaction_metadata,
+                    layer="gold",
+                    table=prepared.request.table_name,
+                ),
             )
         ),
         receipt_for(

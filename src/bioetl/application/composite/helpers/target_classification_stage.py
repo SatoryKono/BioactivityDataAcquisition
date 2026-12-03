@@ -4,15 +4,21 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
+from typing import Protocol, cast
 
 import polars as pl
 
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    collect as _collect,
+)
+from bioetl.application.composite.helpers.target_classification_decisions import (
+    sealed_columns as _sealed_columns,
+)
 from bioetl.application.composite.helpers.target_classification_features import (
     HASH_ANCHOR,
     METADATA_FIELDS,
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
-    project_row,
 )
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
@@ -28,6 +34,15 @@ from bioetl.domain.composite.enriched_target_features import (
     target_classification_fields_for_version,
 )
 from bioetl.domain.types import JsonDict
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
+
+
+class SealIdentity(Protocol):
+    """Identity returned by the classification evidence seal."""
+
+    run_id: str
+    attempt_id: str
+    seal_digest: str
 
 
 class CompositeTargetClassification:
@@ -108,9 +123,26 @@ class CompositeTargetClassification:
         """Publish evidence after the merge write has succeeded."""
         self._session.commit_detached(composite_classification_run_id(run_id))
 
+    def seal(
+        self, run_id: str, targets: MergedTransactionTargets
+    ) -> SealIdentity | None:
+        """Seal the evidence set before the associated merge write."""
+        return cast(
+            "SealIdentity | None",
+            self._session.seal_detached(
+                composite_classification_run_id(run_id), targets
+            ),
+        )
+
     def abandon(self, run_id: str) -> None:
         """Drop unpublished evidence when persistence fails."""
         self._session.abandon_detached(composite_classification_run_id(run_id))
+
+    def record_write_failure(self, run_id: str, error: BaseException) -> None:
+        """Preserve a recovery marker for the ambiguous sealed write."""
+        self._session.record_detached_write_failure(
+            composite_classification_run_id(run_id), error
+        )
 
 
 def apply_joined_classification(
@@ -136,15 +168,23 @@ async def commit_joined_classification(
     stage: CompositeTargetClassification | None,
     run_id: str,
     write: Callable[[], Awaitable[None]],
+    *,
+    targets: MergedTransactionTargets | None,
+    on_seal: Callable[[SealIdentity | None], None] | None = None,
 ) -> None:
-    """Commit evidence only after ``write`` returns."""
-    written = False
+    """Preserve sealed evidence on an ambiguous write failure."""
+    if stage is not None:
+        if targets is None:
+            raise ValueError("classified merge requires physical output targets")
+        identity = stage.seal(run_id, targets)
+        if on_seal is not None:
+            on_seal(identity)
     try:
         await write()
-        written = True
-    finally:
-        if not written and stage is not None:
-            stage.abandon(run_id)
+    except BaseException as error:
+        if stage is not None:
+            stage.record_write_failure(run_id, error)
+        raise
     if stage is not None:
         stage.commit(run_id)
 
@@ -165,58 +205,6 @@ def _started_at(value: datetime | None) -> str:
     if value is None:
         return HASH_ANCHOR
     return value.isoformat()
-
-
-def _collect(
-    df: pl.DataFrame,
-    *,
-    session: TargetClassificationRunState,
-    occurrence: str,
-    started_at: str,
-    hashes: Mapping[tuple[str, str], str],
-    classification_fields: tuple[str, ...],
-) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
-    write_fields = (*classification_fields, *METADATA_FIELDS)
-    updates: dict[str, list[str | None]] = {name: [] for name in write_fields}
-    decisions: dict[str, dict[str, str | None]] = {}
-    seen: set[str] = set()
-    for row in df.iter_rows(named=True):
-        projected = project_row(
-            row,
-            source_hashes_index=hashes,
-            session=session,
-            classification_fields=classification_fields,
-            occurrence=occurrence,
-            started_at=started_at,
-            seen=seen,
-        )
-        target_id = text_value(row.get("target_id")) or text_value(
-            row.get("chembl.target.target_id")
-        )
-        if target_id is not None:
-            decisions[target_id] = projected
-        for name in write_fields:
-            updates[name].append(projected.get(name))
-    return updates, decisions
-
-
-def _sealed_columns(
-    df: pl.DataFrame,
-    decisions: Mapping[str, dict[str, str | None]],
-    fields: tuple[str, ...],
-) -> dict[str, list[str | None]]:
-    updates: dict[str, list[str | None]] = {name: [] for name in fields}
-    for row in df.iter_rows(named=True):
-        target_id = text_value(row.get("target_id")) or text_value(
-            row.get("chembl.target.target_id")
-        )
-        decision = decisions.get(target_id or "")
-        for name in fields:
-            if decision is None:
-                updates[name].append(text_value(row.get(name)))
-            else:
-                updates[name].append(decision.get(name))
-    return updates
 
 
 def _write_columns(

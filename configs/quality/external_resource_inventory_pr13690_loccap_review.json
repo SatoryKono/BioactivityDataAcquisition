@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "4ccbf9c3994052f3d24157d76a2c65e12874cce2",
+  "source_ref": "4ccbf9c3994052f3d24157d76a2c65e12874cce2",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py": "EX-010 #13690 Class/Architecture follow-up: bind load_intents to an explicit module attribute so mypy exports _intents for the evidence_store facade; creation sites remain the same pathlib/glob ownership.",
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "EX-010 #13690 adapter LOC ratchet: restore _attempts._intents facade call and drop the direct intents import that pushed the file to 250 LOC; no new acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}

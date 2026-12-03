@@ -34,6 +34,10 @@ from types import SimpleNamespace
 import pytest
 from bioetl.domain.control_plane import RunInputSnapshotRef
 
+from bioetl.application.services.target_runtime.scope import (
+    bind_target_classification_dependency,
+    reset_target_classification_dependency,
+)
 from bioetl.composition.bootstrap.runtime._composite_control_plane_payloads import (
     build_composite_launch_context_snapshot,
     build_composite_planned_artifacts,
@@ -102,6 +106,34 @@ def test_build_composite_launch_context_snapshot_returns_runtime_sensitive_field
     assert result["seed_limit"] == 50
     assert result["enrich_only"] == ["openalex_publications"]
     assert result["cached_bronze_dependencies"] == ("crossref_publications",)
+
+
+@pytest.mark.unit
+def test_target_launch_context_captures_scoped_dependency_by_value() -> None:
+    config = _build_config()
+    config.name = "composite_target"
+    dependency = {"target_config": {"mode": "shadow"}, "profile_sha256": "identity"}
+    token = bind_target_classification_dependency(dependency)
+    try:
+        result = build_composite_launch_context_snapshot(
+            config, _build_runtime(), required_persistence_profile="degraded_observable"
+        )
+        dependency["target_config"]["mode"] = "enrich"
+        assert result["target_classification_dependency"] == {
+            "target_config": {"mode": "shadow"},
+            "profile_sha256": "identity",
+        }
+        config.name = "composite_publication"
+        assert (
+            "target_classification_dependency"
+            not in build_composite_launch_context_snapshot(
+                config,
+                _build_runtime(),
+                required_persistence_profile="degraded_observable",
+            )
+        )
+    finally:
+        reset_target_classification_dependency(token)
 
 
 @pytest.mark.unit

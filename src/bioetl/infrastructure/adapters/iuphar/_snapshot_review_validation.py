@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Literal
 
-from ._manifest import require_sha256, sha256
+from iuphar_target_class.stage0.io import sha256_bytes as sha256
+
+from ._artifact_fields import require_sha256
 
 
 def _decision(

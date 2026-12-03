@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 from collections.abc import Awaitable
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 from typing import Protocol
 
 import pandera.pandas as pandera_pandas
@@ -16,8 +19,12 @@ from bioetl.domain.exceptions import SchemaViolationError
 from bioetl.domain.models.metadata import validate_utc_datetime
 from bioetl.domain.ports import LoggerPort
 from bioetl.domain.types import BronzeRecord
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.export.csv_exporter_contract import CsvExporterProtocol
 from bioetl.infrastructure.storage.delta.arrow_converter import ArrowDataConverter
+from bioetl.infrastructure.storage.delta.merged_transaction import (
+    merged_commit_properties,
+)
 from bioetl.infrastructure.storage.delta.schema_ops import (
     drop_nondeterministic_persisted_fields,
 )
@@ -51,6 +58,7 @@ class _MergedSilverWriteRequest:
     sources_used: list[str] | None = None
     preserve_column_order: bool = False
     schema: object | None = None
+    transaction_metadata: MergedTransactionMetadata | None = None
 
 
 def _build_merged_silver_write_request(
@@ -63,6 +71,7 @@ def _build_merged_silver_write_request(
     sources_used: list[str] | None = None,
     preserve_column_order: bool = False,
     schema: object | None = None,
+    transaction_metadata: MergedTransactionMetadata | None = None,
 ) -> _MergedSilverWriteRequest:
     """Build the canonical merged-write request from keyword arguments."""
     return _build_merged_write_request_from_mapping(
@@ -70,6 +79,7 @@ def _build_merged_silver_write_request(
         locals(),
         preserve_column_order=preserve_column_order,
         schema=schema,
+        transaction_metadata=transaction_metadata,
     )
 
 
@@ -124,6 +134,8 @@ class _MergedSilverWriteExecutorProtocol(Protocol):
         *,
         table_path: str,
         arrow_table: pa.Table,
+        transaction_metadata: MergedTransactionMetadata | None = None,
+        table_name: str = "",
     ) -> None: ...
 
     async def _export_silver_merged_csv(
@@ -169,15 +181,40 @@ def _prepare_merged_silver_write(
     )
 
 
-async def _write_silver_merged_delta(*, table_path: str, arrow_table: pa.Table) -> None:
+async def _write_silver_merged_delta(
+    *,
+    table_path: str,
+    arrow_table: pa.Table,
+    transaction_metadata: MergedTransactionMetadata | None = None,
+    table_name: str = "",
+) -> None:
     """Write merged Arrow table into Delta Lake."""
-    await asyncio.to_thread(
-        write_deltalake,
-        table_path,
-        arrow_table,
-        mode="overwrite",
-        schema_mode="overwrite",
+    context = contextvars.copy_context()
+    write = asyncio.get_running_loop().run_in_executor(
+        None,
+        partial(
+            context.run,
+            write_deltalake,
+            table_path,
+            arrow_table,
+            mode="overwrite",
+            schema_mode="overwrite",
+            commit_properties=merged_commit_properties(
+                transaction_metadata, layer="silver", table=table_name
+            ),
+        ),
     )
+    try:
+        await asyncio.shield(write)
+    except asyncio.CancelledError:
+        while not write.done():
+            # Defer repeated cancellation until the physical write has ended;
+            # the original cancellation is re-raised after observing its result.
+            with suppress(asyncio.CancelledError):
+                await asyncio.wait((write,))
+        if not write.cancelled():
+            write.exception()
+        raise
 
 
 async def _export_silver_merged_csv(
@@ -217,6 +254,8 @@ async def _execute_merged_silver_write_flow(
     await executor._write_silver_merged_delta(
         table_path=prepared.table_path,
         arrow_table=prepared.arrow_table,
+        transaction_metadata=request.transaction_metadata,
+        table_name=request.table_name,
     )
     await executor._export_silver_merged_csv(
         table_name=prepared.request.table_name,

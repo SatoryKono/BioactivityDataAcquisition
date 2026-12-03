@@ -708,13 +708,21 @@ def test_extended_receipt_requires_policy_specific_checks_and_capabilities(tmp_p
         receipt[key] = value
     contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
     receipt["capabilities"] = sorted(contract.capabilities)
+    receipt["reference_bundle_sha256"] = "b" * 64
+    pins = {"reference_bundle": "b" * 64}
     with pytest.raises(ValueError, match="missing executed"):
-        validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+        validate_acceptance_receipt(
+            receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+        )
     receipt["checks"] = dict.fromkeys(contract.required_checks, "PASS")
-    validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+    validate_acceptance_receipt(
+        receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+    )
     receipt["capabilities"] = []
     with pytest.raises(ValueError, match="capabilities"):
-        validate_acceptance_receipt(receipt, snapshot_manifest_sha256="a" * 64)
+        validate_acceptance_receipt(
+            receipt, snapshot_manifest_sha256="a" * 64, reference_pins=pins
+        )
 
 
 def test_receipt_cannot_admit_a_different_profile_version(tmp_path):

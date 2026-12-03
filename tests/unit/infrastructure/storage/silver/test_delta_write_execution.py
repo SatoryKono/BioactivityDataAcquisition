@@ -96,6 +96,38 @@ async def test_await_blocking_deltalake_call_returns_result() -> None:
 
 
 @pytest.mark.asyncio
+async def test_merged_silver_cancellation_waits_for_physical_write(monkeypatch) -> None:
+    """Cancellation must not release an outer write fence while Delta runs."""
+    from bioetl.infrastructure.storage.silver import merged_operations
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    def write(*args: object, **kwargs: object) -> None:
+        entered.set()
+        release.wait(timeout=5)
+
+    monkeypatch.setattr(merged_operations, "write_deltalake", write)
+    task = asyncio.create_task(
+        merged_operations._write_silver_merged_delta(
+            table_path="unused", arrow_table=pa.table({"id": [1]})
+        )
+    )
+    try:
+        assert await asyncio.to_thread(entered.wait, 5)
+        task.cancel()
+        await asyncio.sleep(0.01)
+        assert not task.done()
+        task.cancel()
+        await asyncio.sleep(0.01)
+        assert not task.done()
+    finally:
+        release.set()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+
+@pytest.mark.asyncio
 async def test_write_plain_delta_request_times_out_promptly_without_executor_join() -> (
     None
 ):

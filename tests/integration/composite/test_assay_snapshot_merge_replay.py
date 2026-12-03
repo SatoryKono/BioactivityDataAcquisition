@@ -62,7 +62,6 @@ def _activate_target_classifier(
     root, monkeypatch, *, mode="shadow", table_contract=None
 ):
     from bioetl.composition.bootstrap.assembly import target_classification_runtime
-    from bioetl.composition.bootstrap.runtime import assay_replay_capture
     from tests.helpers.iuphar_snapshot import (
         synthetic_reference_receipt,
         synthetic_snapshot_bundle,
@@ -100,8 +99,10 @@ def _activate_target_classifier(
             payload["target_classification"]["table_contract"] = table_contract
         return type(config).model_validate(payload)
 
-    for module in (target_classification_runtime, assay_replay_capture):
-        monkeypatch.setattr(module, "load_pipeline_config", load_with_classifier)
+    monkeypatch.setattr(
+        target_classification_runtime, "load_pipeline_config", load_with_classifier
+    )
+    return load_with_classifier("chembl_target")
 
 
 async def _assert_mapping_after_failed_replays(
@@ -177,8 +178,22 @@ async def _replay_family(
     classifier_root = tmp_path / "original-classifier"
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
-        _activate_target_classifier(
+        classifier_config = _activate_target_classifier(
             classifier_root, monkeypatch, mode=mode, table_contract=table_contract
+        )
+    if family == "target":
+        from bioetl.application.services.target_runtime.scope import (
+            bind_target_classification_dependency,
+            reset_target_classification_dependency,
+        )
+        from bioetl.composition.runtime_builders.config_access import (
+            load_pipeline_config,
+        )
+
+        if not classify_target:
+            classifier_config = load_pipeline_config("chembl_target")
+        token = bind_target_classification_dependency(
+            {"target_config": classifier_config.model_dump(mode="json")}
         )
     monkeypatch.setattr(
         httpx.AsyncClient,
@@ -374,6 +389,8 @@ async def _replay_family(
         assert result.records_merged == 1
     finally:
         await storage.aclose()
+        if family == "target":
+            reset_target_classification_dependency(token)
     root = settings.report_root / "pipeline" / config.name / run_id / "replay"
     digest = digest_bytes((root / "parent.json").read_bytes())
     if classify_target:
@@ -381,6 +398,58 @@ async def _replay_family(
         assert (root / "target-classifier" / profile_name).is_file()
         classifier_root.rename(tmp_path / "unavailable-at-original-path")
         root = root.rename(tmp_path / "relocated-replay")
+        # The current configuration is now disabled; replay must use the sealed one.
+        from bioetl.composition.bootstrap.assembly import target_classification_runtime
+        from bioetl.composition.runtime_builders.config_access import (
+            load_pipeline_config,
+        )
+
+        latest = load_pipeline_config("chembl_target")
+        latest = latest.model_copy(
+            update={
+                "target_classification": latest.target_classification.model_copy(
+                    update={"mode": "off"}
+                )
+            }
+        )
+        monkeypatch.setattr(
+            target_classification_runtime, "load_pipeline_config", lambda _: latest
+        )
+        assert latest.target_classification.mode == "off"
+
+        profile = root / "target-classifier" / profile_name
+        saved_profile = profile.read_bytes()
+        profile.unlink()
+        missing_destination = replay_root / "missing-classifier"
+        with pytest.raises((ValueError, FileNotFoundError)):
+            await replay_assay(root, digest, missing_destination)
+        assert not list(missing_destination.rglob("_delta_log"))
+        profile.write_bytes(saved_profile)
+
+        dependency = root / "target-dependency.json"
+        parent = root / "parent.json"
+        original_dependency, original_parent = (
+            dependency.read_bytes(),
+            parent.read_bytes(),
+        )
+        altered = json.loads(original_dependency)
+        altered["target_config"]["target_classification"][
+            "snapshot_manifest_sha256"
+        ] = "0" * 64
+        dependency.write_text(json.dumps(altered), encoding="utf-8")
+        envelope = json.loads(original_parent)
+        envelope["objects"]["target-dependency.json"] = digest_bytes(
+            dependency.read_bytes()
+        )
+        parent.write_text(json.dumps(envelope), encoding="utf-8")
+        mismatch_destination = replay_root / "mismatched-classifier"
+        with pytest.raises(ValueError, match="dependency_mismatch"):
+            await replay_assay(
+                root, digest_bytes(parent.read_bytes()), mismatch_destination
+            )
+        assert not list(mismatch_destination.rglob("_delta_log"))
+        dependency.write_bytes(original_dependency)
+        parent.write_bytes(original_parent)
     assert {call.args[0] for call in live.read_table.await_args_list} == set(tables)
     tables.clear()
     live.read_table.side_effect = AssertionError("Live input during replay")
@@ -417,6 +486,7 @@ async def _replay_family(
             layer="silver",
         )
         silver_row = DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]
+        assert silver_row["target_classification_owner"] is not None
         if table_contract == "3.3.0":
             values = {
                 field: silver_row[field] for field in TARGET_CLASSIFICATION_V33_FIELDS
@@ -569,6 +639,9 @@ async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_
     )
 
     def service(reader, storage):
+        from contextlib import nullcontext
+
+        storage.merged_write_pair_lock = MagicMock(return_value=nullcontext())
         return build_composite_merge_service(
             config=config,
             storage=storage,

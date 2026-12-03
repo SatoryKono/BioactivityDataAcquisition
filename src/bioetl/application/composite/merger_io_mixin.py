@@ -18,6 +18,9 @@ if TYPE_CHECKING:
     from bioetl.application.composite.cross_validator import (
         EnrichmentCrossValidator,
     )
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        SealIdentity,
+    )
     from bioetl.application.composite.merger_collaborators import _MergeIOHost
     from bioetl.domain.composite import (
         DependencyConfig,
@@ -137,6 +140,7 @@ class MergeIOMixin(MergeMetricsRecorderMixin, MergeOutputWriterMixin):
         metadata_timestamp: datetime | None,
         run_id: str,
         sources_used: list[str],
+        seal_identity: SealIdentity | None = None,
     ) -> None:
         """Write final merged dataset to Silver and Gold outputs."""
         self._logger.info(
@@ -149,6 +153,7 @@ class MergeIOMixin(MergeMetricsRecorderMixin, MergeOutputWriterMixin):
             completed_at=metadata_timestamp,
             run_id=run_id,
             sources_used=sources_used,
+            **({"seal_identity": seal_identity} if seal_identity is not None else {}),
         )
 
         self._logger.info(
@@ -161,6 +166,7 @@ class MergeIOMixin(MergeMetricsRecorderMixin, MergeOutputWriterMixin):
             completed_at=metadata_timestamp,
             run_id=run_id,
             sources_used=sources_used,
+            **({"seal_identity": seal_identity} if seal_identity is not None else {}),
         )
 
     def _build_merge_result(

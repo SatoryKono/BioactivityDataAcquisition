@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from threading import RLock
 from typing import Literal
@@ -10,28 +11,22 @@ from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationArtifactReference,
     TargetClassificationResult,
 )
-from iuphar_target_class.stage0.io import canonical_json_bytes
+from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
+from . import _evidence_attempts as _attempts
+from . import _evidence_publication as _publication
+from . import _evidence_recovery as _recovery
 from . import _evidence_row_io as _row_io
-from ._evidence_row_io import (
-    publish_files,
-    row_manifest,
-    row_root,
-    segment,
-    verified_artifacts,
-)
+from ._evidence_row_io import segment
 from ._evidence_status import (
     EvidenceFailureStage,
     TargetClassificationEvidenceInspection,
-    clear_status,
     read_status,
     write_incomplete_status,
 )
-from ._evidence_validation import validate_row_artifacts
-from ._manifest import require_sha256, sha256
+from ._manifest import require_sha256
 
-_RUN_MANIFEST_NAME = "manifest.json"
-_ROW_MANIFEST_NAME = "row-manifest.json"
+_DUPLICATE_ROWS_ERROR = "duplicate expected classification row identity"
 
 
 def _write_same(path: Path, payload: bytes) -> None:
@@ -67,12 +62,104 @@ class LocalTargetClassificationEvidenceStore:
             "matching_policy_version": matching_policy_version,
         }
         self._lock = RLock()
+        self._owned_attempts: set[tuple[str, str]] = set()
+
+    @staticmethod
+    def _write_same(path: Path, payload: bytes) -> None:
+        _write_same(path, payload)
 
     def _run_root(self, run_id: str) -> Path:
         path = (self._root / segment(run_id)).resolve()
         if not path.is_relative_to(self._root):
             raise ValueError("classification run path escapes artifact root")
         return path
+
+    def _pins(self) -> dict[str, object]:
+        return {
+            "mode": self._mode,
+            "snapshot_manifest_sha256": self._snapshot_hash,
+            "profile_sha256": self._profile_hash,
+            **self._versions,
+        }
+
+    def list_attempt_ids(self, *, run_id: str) -> tuple[str, ...]:
+        """Enumerate durable attempts without accepting foreign or malformed pins."""
+        return _attempts.list_attempt_ids(self, run_id=run_id)
+
+    def begin_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        return _attempts.begin_attempt(self, run_id=run_id, attempt_id=attempt_id)
+
+    def prepare_result(
+        self,
+        result: TargetClassificationResult,
+        *,
+        run_id: str,
+        batch_id: str,
+        attempt_id: str,
+    ) -> None:
+        """Persist a complete immutable intent before the data write begins."""
+        return _attempts.prepare_result(
+            self, result, run_id=run_id, batch_id=batch_id, attempt_id=attempt_id
+        )
+
+    def _intents(
+        self, run_id: str, attempt_id: str
+    ) -> list[tuple[str, TargetClassificationResult]]:
+        return _attempts._intents(self, run_id, attempt_id)
+
+    def seal_attempt(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        rows: tuple[tuple[str, str], ...],
+        targets: MergedTransactionTargets,
+    ) -> str:
+        return _attempts.seal_attempt(
+            self, run_id=run_id, attempt_id=attempt_id, rows=rows, targets=targets
+        )
+
+    def _seal(self, run_id: str, attempt_id: str) -> bytes:
+        return _recovery._seal(self, run_id, attempt_id)
+
+    def sealed_targets(
+        self, *, run_id: str, attempt_id: str
+    ) -> MergedTransactionTargets:
+        """Return targets only after validating the complete seal and its pins."""
+        return _recovery.sealed_targets(self, run_id=run_id, attempt_id=attempt_id)
+
+    def commit_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        return _recovery.commit_attempt(self, run_id=run_id, attempt_id=attempt_id)
+
+    def abandon_attempt(self, *, run_id: str, attempt_id: str) -> None:
+        return _recovery.abandon_attempt(self, run_id=run_id, attempt_id=attempt_id)
+
+    def recover_run(self, *, run_id: str, attempt_id: str) -> tuple[str, ...]:
+        """Replay only an explicitly committed and sealed write attempt."""
+        return _recovery.recover_run(self, run_id=run_id, attempt_id=attempt_id)
+
+    def recover_verified_run(
+        self,
+        *,
+        run_id: str,
+        attempt_id: str,
+        silver_uri: str,
+        gold_uri: str,
+        silver_table: str,
+        gold_table: str,
+        verify: Callable[..., bool],
+    ) -> tuple[str, ...]:
+        """Reconcile an uncertain write only after both physical commits verify."""
+        return _recovery.recover_verified_run(
+            self,
+            run_id=run_id,
+            attempt_id=attempt_id,
+            silver_uri=silver_uri,
+            gold_uri=gold_uri,
+            silver_table=silver_table,
+            gold_table=gold_table,
+            verify=verify,
+        )
 
     def publish_result(
         self,
@@ -81,57 +168,16 @@ class LocalTargetClassificationEvidenceStore:
         run_id: str,
         batch_id: str,
     ) -> TargetClassificationArtifactReference:
-        with self._lock:
-            run_root = self._run_root(run_id)
-            target = row_root(run_root, result, batch_id)
-            manifest_path = target / _ROW_MANIFEST_NAME
-            if (run_root / _RUN_MANIFEST_NAME).exists() and not manifest_path.exists():
-                raise ValueError("classification run is already finalized")
-            validate_row_artifacts(
-                result, run_id=run_id, profile_sha256=self._profile_hash
-            )
-            artifact_hashes = {
-                artifact.name: sha256(artifact.payload) for artifact in result.artifacts
-            }
-            payload = canonical_json_bytes(
-                {
-                    "input_row_id": result.input_row_id,
-                    "run_id": run_id,
-                    "profile_sha256": self._profile_hash,
-                    "artifact_sha256": artifact_hashes,
-                }
-            )
-            if manifest_path.exists() and manifest_path.read_bytes() != payload:
-                raise ValueError("conflicting classification row retry")
-            # Fail closed on a foreign recovery marker before immutable row writes.
-            read_status(
-                run_root,
-                profile_sha256=self._profile_hash,
-                snapshot_manifest_sha256=self._snapshot_hash,
-            )
-            publish_files(result, target, run_root, write=_write_same)
-            _write_same(manifest_path, payload)
-            return TargetClassificationArtifactReference(
-                manifest_path.as_uri(), sha256(payload)
-            )
+        return _publication.publish_result(
+            self, result, run_id=run_id, batch_id=batch_id
+        )
 
     def _collect_rows(
         self, run_root: Path, run_id: str, *, allow_incomplete: bool = False
     ) -> tuple[set[str], dict[str, str]]:
-        rows: dict[str, dict[str, str]] = {}
-        artifacts: dict[str, str] = {}
-        for path in run_root.glob("batches/*/rows/*"):
-            if path.is_dir() and not (path / _ROW_MANIFEST_NAME).is_file():
-                if allow_incomplete:
-                    continue
-                raise ValueError("incomplete classification row requires repair")
-        for path in sorted(run_root.glob(f"batches/*/rows/*/{_ROW_MANIFEST_NAME}")):
-            row_id, hashes = row_manifest(path, run_root, run_id, self._profile_hash)
-            if row_id in rows and rows[row_id] != hashes:
-                raise ValueError("conflicting duplicated classification row")
-            rows[row_id] = hashes
-            artifacts.update(verified_artifacts(path, run_root, hashes))
-        return set(rows), artifacts
+        return _publication._collect_rows(
+            self, run_root, run_id, allow_incomplete=allow_incomplete
+        )
 
     def mark_run_incomplete(
         self,
@@ -150,7 +196,7 @@ class LocalTargetClassificationEvidenceStore:
         if not reason.strip():
             raise ValueError("classification evidence failure reason is required")
         if len(expected_row_ids) != len(set(expected_row_ids)):
-            raise ValueError("duplicate expected classification row identity")
+            raise ValueError(_DUPLICATE_ROWS_ERROR)
         with self._lock:
             return write_incomplete_status(
                 run_root=self._run_root(run_id),
@@ -192,47 +238,9 @@ class LocalTargetClassificationEvidenceStore:
     def finalize_run(
         self, *, run_id: str, expected_row_ids: tuple[str, ...]
     ) -> TargetClassificationArtifactReference:
-        with self._lock:
-            if len(expected_row_ids) != len(set(expected_row_ids)):
-                raise ValueError("duplicate expected classification row identity")
-            run_root = self._run_root(run_id)
-            status, _stage, _reason, status_expected = read_status(
-                run_root,
-                profile_sha256=self._profile_hash,
-                snapshot_manifest_sha256=self._snapshot_hash,
-            )
-            if (
-                status in {"incomplete", "FAILED", "recovery_required"}
-                and status_expected
-                and not set(status_expected).issubset(expected_row_ids)
-            ):
-                # Allow expected growth after sibling success; forbid shrink.
-                raise ValueError("classification evidence repair expected rows drifted")
-            row_ids, artifacts = self._collect_rows(run_root, run_id)
-            if row_ids != set(expected_row_ids):
-                raise ValueError(
-                    "classification evidence does not cover the expected rows"
-                )
-            payload = canonical_json_bytes(
-                {
-                    "artifact": "bioetl_iuphar_pipeline_evidence",
-                    "schema_version": 1,
-                    "pipeline_name": "chembl_target",
-                    "run_id": run_id,
-                    "mode": self._mode,
-                    "snapshot_manifest_sha256": self._snapshot_hash,
-                    "profile_sha256": self._profile_hash,
-                    "status": "complete",
-                    **self._versions,
-                    "row_count": len(row_ids),
-                    "input_row_ids": sorted(row_ids),
-                    "artifact_sha256": artifacts,
-                }
-            )
-            path = run_root / _RUN_MANIFEST_NAME
-            _write_same(path, payload)
-            clear_status(run_root)
-            return TargetClassificationArtifactReference(path.as_uri(), sha256(payload))
+        return _publication.finalize_run(
+            self, run_id=run_id, expected_row_ids=expected_row_ids
+        )
 
 
 __all__ = [

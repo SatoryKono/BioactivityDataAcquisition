@@ -29,6 +29,7 @@ from bioetl.composition.runtime_builders.config_access import (
 )
 from bioetl.domain.ports import ContractPolicyProtocol
 from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
@@ -40,7 +41,7 @@ from bioetl.infrastructure.schemas.pipeline_contract_policy import (
 )
 
 STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
-COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0"})
+COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
@@ -73,6 +74,7 @@ def select_target_classification_versions(
             raise ValueError(
                 f"unsupported IUPHAR computational profile tuple: {computational}"
             )
+        validate_adapter_compatibility(profile, table_contract=standalone)
     composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
     return TargetClassificationVersionTuple(standalone, computational, composite)
 
@@ -106,6 +108,35 @@ def resolve_target_runtime_config(
     if not historical:
         config.target_classification.to_domain().require_active()
     return resolve_target_classification_profile(config).resolved_yaml_config
+
+
+def resolve_composite_target_binding(name: str) -> dict[str, object] | None:
+    """Reuse workflow admission, or capture the standalone target configuration."""
+    if name != "composite_target":
+        return None
+    binding = get_target_classification_dependency()
+    if binding is not None:
+        return binding
+    config = resolve_target_runtime_config(load_pipeline_config("chembl_target"))
+    profile = load_target_runtime_profile(config)
+    binding = {"target_config": config.model_dump(mode="json")}
+    if profile is not None:
+        binding.update(
+            {
+                "profile_sha256": profile.profile_sha256,
+                "profile_uri": profile.profile_uri,
+                "snapshot_manifest_sha256": profile.snapshot.snapshot_manifest_sha256,
+                "snapshot_uri": profile.snapshot.immutable_uri,
+                "snapshot_id": profile.snapshot.snapshot.snapshot_id,
+                "acceptance_sha256": profile.acceptance_sha256,
+                "acceptance_uri": profile.acceptance_uri,
+                "reference_pins": dict(sorted(profile.reference_pins.items())),
+                "reference_uris": dict(sorted(profile.reference_uris.items())),
+                "classification_schema_version": profile.classification_schema_version,
+                "table_contract": config.target_classification.to_domain().contract_version,
+            }
+        )
+    return binding
 
 
 def validate_target_runtime_dependency(

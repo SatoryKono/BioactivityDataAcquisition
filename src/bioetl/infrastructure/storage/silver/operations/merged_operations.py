@@ -13,6 +13,7 @@ import pyarrow as pa
 
 from bioetl.domain.ports import LoggerPort
 from bioetl.domain.types import BronzeRecord
+from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.export.csv_exporter_contract import CsvExporterProtocol
 from bioetl.infrastructure.storage.delta.arrow_converter import ArrowDataConverter
 from bioetl.infrastructure.storage.silver.merged_operations import (
@@ -57,11 +58,15 @@ class _MergedWriteFacade:
         *,
         table_path: str,
         arrow_table: pa.Table,
+        transaction_metadata: MergedTransactionMetadata | None = None,
+        table_name: str = "",
     ) -> None:
         """Write merged Arrow table into Delta Lake."""
         await _write_silver_merged_delta(
             table_path=table_path,
             arrow_table=arrow_table,
+            transaction_metadata=transaction_metadata,
+            table_name=table_name,
         )
 
     async def _export_silver_merged_csv(
@@ -88,6 +93,7 @@ class _MergedWriteFacade:
         run_id: str | None = None,
         sources_used: list[str] | None = None,
         preserve_column_order: bool = False,
+        transaction_metadata: MergedTransactionMetadata | None = None,
     ) -> None:
         """Write merged records to Silver layer with optional core-schema validation."""
         await _execute_merged_silver_write_flow(
@@ -101,6 +107,7 @@ class _MergedWriteFacade:
                 run_id=run_id,
                 sources_used=sources_used,
                 preserve_column_order=preserve_column_order,
+                transaction_metadata=transaction_metadata,
             ),
         )
 

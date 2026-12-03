@@ -92,9 +92,12 @@ def _path_to_table_name_helper(path: str) -> str:
 @pytest.fixture
 def mock_storage():
     """Create a mock merged storage port."""
+    from contextlib import nullcontext
+
     storage = AsyncMock()
     storage.read_silver = AsyncMock(return_value=[])
     storage.write_silver_merged = AsyncMock()
+    storage.merged_write_pair_lock = MagicMock(side_effect=lambda *_: nullcontext())
 
     async def gold_receipt(table_name, *args, **kwargs):
         return GoldWriteReceipt(
