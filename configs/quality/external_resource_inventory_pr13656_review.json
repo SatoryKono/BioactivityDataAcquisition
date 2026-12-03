@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bd2493eb9d8c47b1740232a818f9a80cec7bb6f4",
-  "source_ref": "ff6b9c1e26c5a5b0f5725bfefbde799d758a40fc",
+  "catalog_ref": "f11bae083e81cfeb32a66c175f3cc4dab7cf9078",
+  "source_ref": "4a11fc91c33d1e1c1c3a6e2078e1062c3c576e8a",
   "source_reviews": {
-    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports isolated candidate validation and qualification functions; no acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]",
-    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Builds an in-memory index from verified candidate membership identifiers; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]",
-    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Collects pinned candidate snapshot and sources using the existing dependency collector; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]",
-    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Replays pinned isolated qualification; the new Path.read_bytes acquisition is recorded below. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]",
-    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Runs qualification before backup and before promotion; existing filesystem operations retain their owners. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]",
-    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds the optional typed qualification journal record; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies]"
+    "src/bioetl/infrastructure/adapters/iuphar/__init__.py": "Exports isolated candidate validation and qualification functions; no acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Builds an in-memory index from verified candidate membership identifiers; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Collects pinned candidate snapshot and sources using the existing dependency collector; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Replays pinned isolated qualification; the new Path.read_bytes acquisition is recorded below. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Runs qualification before backup and before promotion; existing filesystem operations retain their owners. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds the optional typed qualification journal record; no new acquisition. [rematch after #13694: EX-007 keep extended qualification / candidate dependencies] [rematch after #13642: EX-007 keep qualification evidence]"
   },
   "new_resources": [
     {
