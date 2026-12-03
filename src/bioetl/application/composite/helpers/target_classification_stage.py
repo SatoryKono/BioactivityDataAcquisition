@@ -158,7 +158,7 @@ def _has_targets(df: pl.DataFrame) -> bool:
 def _can_seal(df: pl.DataFrame, decisions: Mapping[str, object]) -> bool:
     if df.is_empty() or not decisions:
         return False
-    return "target_id" in df.columns
+    return any(column in df.columns for column in TARGET_ID_COLUMNS)
 
 
 def _started_at(value: datetime | None) -> str:
@@ -207,7 +207,10 @@ def _sealed_columns(
 ) -> dict[str, list[str | None]]:
     updates: dict[str, list[str | None]] = {name: [] for name in fields}
     for row in df.iter_rows(named=True):
-        decision = decisions.get(text_value(row.get("target_id")) or "")
+        target_id = text_value(row.get("target_id")) or text_value(
+            row.get("chembl.target.target_id")
+        )
+        decision = decisions.get(target_id or "")
         for name in fields:
             if decision is None:
                 updates[name].append(text_value(row.get(name)))
