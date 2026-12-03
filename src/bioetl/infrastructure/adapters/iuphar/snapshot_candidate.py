@@ -28,7 +28,10 @@ from ._manifest import (
     sha256,
 )
 from .snapshot_candidate_base import SnapshotBundle, compile_snapshot_bundle
-from .snapshot_candidate_review import validate_candidate_review
+from .snapshot_candidate_review import (
+    candidate_review_sources,
+    validate_candidate_review,
+)
 from .snapshot_evidence import SourceEvidence, load_source_evidence
 from .supplemental_csv import parse_supplemental_csv
 
@@ -90,7 +93,10 @@ def compile_extended_snapshot_bundle(
         raise ValueError("extended candidate requires the two supported source names")
     for name, raw in sources.items():
         parse_supplemental_csv(raw, name)
-    validate_candidate_review(reviewed_inputs, admission_policy, sources)
+    review_sources = candidate_review_sources(
+        reviewed_inputs, sources, evidence.raw_artifacts
+    )
+    validate_candidate_review(reviewed_inputs, admission_policy, review_sources)
     base = compile_snapshot_bundle(evidence)
     files = dict(base.files)
     files[_BASE_SNAPSHOT_JSON] = files.pop(_SNAPSHOT_JSON)

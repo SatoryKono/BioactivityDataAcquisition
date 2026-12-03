@@ -10,6 +10,10 @@ from bioetl.infrastructure.adapters.iuphar._manifest import (
     object_document,
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import load_source_evidence
+from bioetl.infrastructure.adapters.iuphar.snapshot_candidate_review import (
+    ACQUISITION_TARGETS_SOURCE,
+    SUPPLEMENTAL_SOURCE_NAMES,
+)
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     build_snapshot_bundle,
     compile_extended_snapshot_bundle,
@@ -60,16 +64,16 @@ def main(argv: list[str] | None = None) -> int:
             )
         reviewed = checked_bytes(args.reviewed_inputs, args.reviewed_inputs_sha256)
         pins = object_document(reviewed).get("source_sha256")
-        if not isinstance(pins, dict) or set(pins) != {
-            "_IUPHAR_target.csv",
-            "_IUPHAR_family.csv",
-        }:
+        if not isinstance(pins, dict) or set(pins) not in (
+            SUPPLEMENTAL_SOURCE_NAMES,
+            SUPPLEMENTAL_SOURCE_NAMES | {ACQUISITION_TARGETS_SOURCE},
+        ):
             raise ValueError(
-                "extended candidate requires the two supported source names"
+                "extended candidate requires the supported reviewed source names"
             )
         sources = {
-            name: checked_bytes(args.supplemental_csv_dir / name, digest)
-            for name, digest in pins.items()
+            name: checked_bytes(args.supplemental_csv_dir / name, pins[name])
+            for name in SUPPLEMENTAL_SOURCE_NAMES
         }
         evidence = load_source_evidence(
             args.acquisition,

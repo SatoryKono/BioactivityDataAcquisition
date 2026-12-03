@@ -179,6 +179,56 @@ class IndexedSnapshot:
             return None
         return self.reference_catalog.search(scope, value, stable_id=stable_id)
 
+    def with_reviewed_stable_identifiers(
+        self, reference_catalog: ReferenceCatalog
+    ) -> IndexedSnapshot:
+        """Index reviewed stable IDs only on existing exact-scope target variants.
+
+        The reference remains the authority for ambiguity and completeness; this
+        projection only lets matching cross-check its candidates against the same
+        target variants. It neither creates variants nor promotes coverage.
+        """
+        identities: dict[tuple[str, str | None, str], set[str]] = defaultdict(set)
+        for edge in reference_catalog.identity_edges:
+            scope = edge.scope
+            if (
+                scope.taxon is not None
+                and scope.entity == "target"
+                and scope.component is None
+                and scope.field == "gene_id"
+                and scope.namespace in {"ensembl", "entrez"}
+            ):
+                identities[edge.target_id, scope.taxon, scope.namespace].add(edge.value)
+        catalog = tuple(
+            replace(
+                target,
+                ensembl_gene_ids=tuple(
+                    sorted(
+                        set(target.ensembl_gene_ids)
+                        | identities.get(
+                            (target.target_id, target.species, "ensembl"), set()
+                        )
+                    )
+                ),
+                entrez_gene_ids=tuple(
+                    sorted(
+                        set(target.entrez_gene_ids)
+                        | identities.get(
+                            (target.target_id, target.species, "entrez"), set()
+                        )
+                    )
+                ),
+            )
+            for target in self.catalog
+        )
+        lookup, _ = _snapshot_indexes(catalog, ())
+        return replace(
+            self,
+            catalog=catalog,
+            lookup={key: tuple(indexes) for key, indexes in lookup.items()},
+            reference_catalog=reference_catalog,
+        )
+
     @classmethod
     def from_approved_gtopdb(
         cls,

@@ -46,8 +46,15 @@ def test_draft_is_explicit_and_needs_no_fictitious_reviewer(policy):
     result = validate_admission_policy(policy)
     assert result.status == "DRAFT"
     assert result.reviewer is None
+
+
+def test_approved_policy_records_reviewer_without_granting_acceptance(policy):
     policy["status"] = "APPROVED"
     policy["reviewer"] = "review-123"
+    result = validate_admission_policy(policy)
+    assert result.status == "APPROVED"
+    assert result.reviewer == "review-123"
+    policy["reviewer"] = None
     with pytest.raises(ValueError):
         validate_admission_policy(policy)
 

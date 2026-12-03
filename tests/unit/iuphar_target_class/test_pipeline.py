@@ -178,6 +178,61 @@ def test_snapshot_build_accepts_reference_catalog_without_changing_completeness(
     )
 
 
+def test_reviewed_stable_identifiers_index_only_exact_existing_target_scope():
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture-release",
+        complete=False,
+        catalog=(
+            CatalogTarget("1", (), None, None, "9606", (), ()),
+            CatalogTarget("1", (), None, None, "10090", (), ()),
+        ),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    provenance = Provenance("fixture", "row", "hash", "reviewed")
+    edges = (
+        IdentityEdge(
+            "1", Scope("ensembl", "gene_id", "9606", "target"), "human", provenance
+        ),
+        IdentityEdge(
+            "1", Scope("entrez", "gene_id", "9606", "target"), "123", provenance
+        ),
+        IdentityEdge(
+            "1", Scope("ensembl", "gene_id", None, "target"), "unscoped", provenance
+        ),
+        IdentityEdge(
+            "1",
+            Scope("ensembl", "gene_id", "9606", "target", "component"),
+            "component",
+            provenance,
+        ),
+        IdentityEdge(
+            "1", Scope("ensembl", "gene_id", "9606", "protein"), "protein", provenance
+        ),
+        IdentityEdge(
+            "missing",
+            Scope("ensembl", "gene_id", "9606", "target"),
+            "dangling",
+            provenance,
+        ),
+    )
+    reference = ReferenceCatalog(edges, (), (), (), (), (), Limits(100, 10))
+    projected = snapshot.with_reviewed_stable_identifiers(reference)
+    assert projected.reference_catalog is reference
+    assert not projected.complete and len(projected.catalog) == len(snapshot.catalog)
+    assert projected.catalog[0].ensembl_gene_ids == ("human",)
+    assert projected.catalog[0].entrez_gene_ids == ("123",)
+    assert not projected.catalog[1].ensembl_gene_ids
+    assert projected.lookup[("ensembl_gene", "human")] == (0,)
+    for value in ("unscoped", "component", "protein", "dangling"):
+        assert ("ensembl_gene", value) not in projected.lookup
+    assert not snapshot.catalog[0].ensembl_gene_ids
+    assert ("ensembl_gene", "human") not in snapshot.lookup
+
+
 def test_reference_shortlist_keeps_incomplete_and_resource_limit_states():
     p = Provenance("fixture", "row", "hash", "accepted")
     scope = Scope("ensembl", "gene_id", "9606", "target")

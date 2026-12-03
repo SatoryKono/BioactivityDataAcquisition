@@ -370,6 +370,8 @@ def _execute_acceptance(
     rendered = _verify_batch_outputs(
         request, snapshot, cohort.rows, batch, spec, checks
     )
+    if request.requires_extended_qualification:
+        checks["reference_semantic_schema"] = "PASS"
     receipt.update(
         output_sha256={name: sha256_bytes(raw) for name, raw in rendered.items()},
         elapsed_seconds=elapsed,

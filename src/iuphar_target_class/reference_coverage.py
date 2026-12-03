@@ -224,6 +224,10 @@ def validate_reference_specification(
         else SUPPORTED_REFERENCE_FIELDS
     )
     _verify_matrix_cases(matrix, cases, root, allowed)
+    if spec.get("schema_version") == 3:
+        for case in cases.values():
+            if case.get("reference_status") == "real_reference":
+                _verify_extended_expected(_mapping(case.get("expected")))
     receipt: dict[str, object] = {
         "schema_version": 2,
         "cohort_manifest_sha256": cohort.cohort_manifest_sha256,
@@ -373,6 +377,32 @@ def _verify_case_fields(
             "real reference cases need complete direct/match/annotation/decision expectations"
         )
     _category_expectations(category, status, expected)
+
+
+def _verify_extended_expected(expected: Mapping[str, object]) -> None:
+    """Require explicit V33 expectations without inferring biological decisions."""
+    if not (EXTENDED_RESULT_FIELDS | {"match_methods"}).issubset(expected):
+        raise ValueError("extended reference case lacks scalar, scope or method fields")
+    populated = []
+    for fields in (
+        ("iuphar_family_name", "iuphar_family_id", "family_scope"),
+        ("iuphar_type_name", "iuphar_type_index", "type_scope"),
+    ):
+        values = tuple(expected[field] for field in fields)
+        if all(value is None for value in values):
+            populated.append(False)
+            continue
+        if any(value is None for value in values):
+            raise ValueError("extended reference pair and scope must be atomic")
+        for value in values:
+            _text(value)
+        populated.append(True)
+    annotations = _strings(expected["accepted_annotation_ids"])
+    _strings(expected["match_methods"])
+    if bool(annotations) != any(populated):
+        raise ValueError("extended reference annotation provenance is inconsistent")
+    if any(populated) and expected.get("match_status") != "matched":
+        raise ValueError("extended reference annotations require a matched target")
 
 
 def _category_expectations(

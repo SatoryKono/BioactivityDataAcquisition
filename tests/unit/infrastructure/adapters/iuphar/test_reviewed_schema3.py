@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from bioetl.infrastructure.adapters.iuphar import load_extended_candidate
+from bioetl.infrastructure.adapters.iuphar import load_extended_candidate, load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
 from bioetl.infrastructure.adapters.iuphar._snapshot_extended_review import (
     ReviewedReferenceCatalog,
@@ -28,6 +28,8 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
     evidence, kwargs = candidate_inputs
     doc = json.loads(kwargs["reviewed_inputs"])
     source = "_IUPHAR_family.csv"
+    raw_source = "acquisition:targets_csv"
+    doc["source_sha256"][raw_source] = sha256(evidence.raw_artifacts["targets_csv"])
     provenance = {
         "source": source,
         "origin_group": "reviewed",
@@ -37,6 +39,26 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
     }
     doc.update(
         schema_version=3,
+        identity_edges=[
+            {
+                "target_id": "1",
+                "scope": {
+                    "namespace": "uniprot",
+                    "field": "accession",
+                    "taxon": "9606",
+                    "entity": "target",
+                    "component": None,
+                },
+                "value": "P12345",
+                "provenance": {
+                    "source": raw_source,
+                    "origin_group": "reviewed",
+                    "source_row": "1",
+                    "source_hash": doc["source_sha256"][raw_source],
+                    "decision_ref": "review-raw-1",
+                },
+            }
+        ],
         family_definitions=[
             {"family_id": "f", "name": "family", "provenance": provenance}
         ],
@@ -67,6 +89,9 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
         ],
     )
     kwargs["reviewed_inputs"] = canonical_json_bytes(doc)
+    policy = json.loads(kwargs["admission_policy"])
+    policy["status"] = "APPROVED"
+    kwargs["admission_policy"] = canonical_json_bytes(policy)
     bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
     changed = json.loads(kwargs["reviewed_inputs"])
     changed["family_definitions"][0]["name"] = "different"
@@ -77,8 +102,13 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
     root = tmp_path / "candidate"
     publish_extended_snapshot_bundle(bundle, root)
     candidate = load_extended_candidate(root / "profile.json", bundle.profile_sha256)
+    assert candidate.admission_policy.status == "APPROVED"
+    with pytest.raises(ValueError):
+        load_profile(root / "profile.json", bundle.profile_sha256)
     catalog = candidate.reference_catalog
     assert isinstance(catalog, ReviewedReferenceCatalog)
+    assert catalog.identity_edges[0].value == "P12345"
+    assert catalog.identity_edges[0].provenance.decision_ref == "review-raw-1"
     assert catalog.family_definitions[0].name == "family"
     assert {pair.type_name for pair in catalog.type_pairs} == {"one", "two"}
     assert candidate.snapshot.reference_catalog is catalog

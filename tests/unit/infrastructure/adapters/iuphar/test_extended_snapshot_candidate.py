@@ -290,10 +290,37 @@ def test_review_source_names_reject_traversal(candidate_inputs):
         compile_extended_snapshot_bundle(evidence, **kwargs)
 
 
-def test_cli_extended_candidate(candidate_inputs, tmp_path):
+@pytest.mark.parametrize("defect", ["schema", "digest", "unknown_source"])
+def test_raw_acquisition_review_requires_bound_schema3_source(candidate_inputs, defect):
+    evidence, kwargs = candidate_inputs
+    review = json.loads(kwargs["reviewed_inputs"])
+    review.update(schema_version=3, family_definitions=[], type_pairs=[])
+    review["source_sha256"]["acquisition:targets_csv"] = sha256(
+        evidence.raw_artifacts["targets_csv"]
+    )
+    if defect == "schema":
+        review["schema_version"] = 2
+    elif defect == "digest":
+        review["source_sha256"]["acquisition:targets_csv"] = "a" * 64
+    else:
+        review["source_sha256"]["acquisition:unknown"] = "a" * 64
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    with pytest.raises(ValueError):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
+
+
+@pytest.mark.parametrize("raw_source", [False, True])
+def test_cli_extended_candidate(candidate_inputs, tmp_path, raw_source):
     from scripts.engineering.qa.iuphar_snapshot_build import main
 
     evidence, kwargs = candidate_inputs
+    if raw_source:
+        doc = json.loads(kwargs["reviewed_inputs"])
+        doc.update(schema_version=3, family_definitions=[], type_pairs=[])
+        doc["source_sha256"]["acquisition:targets_csv"] = sha256(
+            evidence.raw_artifacts["targets_csv"]
+        )
+        kwargs["reviewed_inputs"] = canonical_json_bytes(doc)
     inputs = tmp_path / "inputs"
     review = inputs / "reviewed.json"
     policy = inputs / "policy.json"
@@ -335,3 +362,9 @@ def test_cli_extended_candidate(candidate_inputs, tmp_path):
     verify_extended_snapshot_bundle(
         output, sha256((output / "profile.json").read_bytes())
     )
+    if raw_source:
+        profile_sha256 = sha256((output / "profile.json").read_bytes())
+        load_extended_candidate(output / "profile.json", profile_sha256)
+        (output / "sources/acquisition/official-fixture.csv").write_bytes(b"tampered")
+        with pytest.raises(ValueError, match="digest mismatch"):
+            load_extended_candidate(output / "profile.json", profile_sha256)

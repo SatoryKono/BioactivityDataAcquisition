@@ -155,9 +155,77 @@ def test_extended_fields_require_reference_schema_three(
     with pytest.raises(ValueError, match="unsupported reference expectation field"):
         _validate(reference_inputs, tmp_path)
     spec["schema_version"] = 3
+    spec["cases"][0]["expected"].update(
+        iuphar_family_name="Example family",
+        iuphar_type_name=None,
+        iuphar_type_index=None,
+        family_scope="9606:protein",
+        type_scope=None,
+        accepted_annotation_ids=["reviewed-family"],
+    )
     assert (
         _validate(reference_inputs, tmp_path)["biological_accuracy_accepted"] is False
     )
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "missing_scalar",
+        "partial_family_pair",
+        "partial_type_pair",
+        "missing_scope",
+        "empty_scope",
+        "wrong_method_type",
+        "duplicate_methods",
+        "missing_annotation_provenance",
+        "provenance_without_projection",
+    ],
+)
+def test_schema_three_rejects_incomplete_reference_semantics(
+    tmp_path: Path, reference_inputs, defect: str
+):
+    _, _, spec = reference_inputs
+    spec["schema_version"] = 3
+    expected = spec["cases"][0]["expected"]
+    expected.update(
+        iuphar_family_id="0320",
+        iuphar_family_name="Example family",
+        iuphar_type_name="Receptor",
+        iuphar_type_index="1-02",
+        family_scope="9606:protein",
+        type_scope="9606:protein",
+        accepted_annotation_ids=["reviewed-family", "reviewed-type"],
+        match_methods=["ensembl_gene"],
+    )
+    if defect == "missing_scalar":
+        expected.pop("iuphar_type_index")
+    elif defect == "partial_family_pair":
+        expected["iuphar_family_id"] = None
+    elif defect == "partial_type_pair":
+        expected["iuphar_type_name"] = None
+    elif defect == "missing_scope":
+        expected["family_scope"] = None
+    elif defect == "empty_scope":
+        expected["type_scope"] = " "
+    elif defect == "wrong_method_type":
+        expected["match_methods"] = "ensembl_gene"
+    elif defect == "duplicate_methods":
+        expected["match_methods"] = ["ensembl_gene", "ensembl_gene"]
+    elif defect == "missing_annotation_provenance":
+        expected["accepted_annotation_ids"] = []
+    else:
+        for field in (
+            "iuphar_family_id",
+            "iuphar_family_name",
+            "iuphar_type_name",
+            "iuphar_type_index",
+            "family_scope",
+            "type_scope",
+        ):
+            expected[field] = None
+    with pytest.raises(ValueError):
+        _validate(reference_inputs, tmp_path)
 
 
 @pytest.mark.parametrize("field", sorted(REQUIRED_REFERENCE_FIELDS))
@@ -393,3 +461,71 @@ def test_full_v2_producer_binds_actual_replay_dependencies(
     for reference in receipt["artifact_references"]:
         actual = Path(url2pathname(urlsplit(reference["immutable_uri"]).path))
         assert sha256_file(actual) == reference["sha256"]
+
+
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_extended_semantic_check_needs_executed_reference_comparison(
+    tmp_path: Path, acceptance_inputs, reference_inputs, mismatch: bool
+):
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+    from iuphar_target_class.reference_annotations import ExactScopeReference
+    from iuphar_target_class.reference_catalog import Limits, ReferenceCatalog
+
+    old_request, snapshot = acceptance_inputs
+    cohort, _, spec = reference_inputs
+    catalog = ReferenceCatalog((), (), (), (), (), (), Limits(20, 20))
+    snapshot = replace(snapshot, reference_catalog=catalog)
+    reference = ExactScopeReference(
+        snapshot.snapshot_id, old_request.snapshot_manifest_sha256, catalog, ()
+    )
+    spec["schema_version"] = 3
+    spec["snapshot_manifest_sha256"] = old_request.snapshot_manifest_sha256
+    spec["cases"][0]["expected"].update(
+        iuphar_family_name=None,
+        iuphar_family_id=None,
+        iuphar_type_name=None,
+        iuphar_type_index=None,
+        family_scope=None,
+        type_scope=None,
+        accepted_annotation_ids=[],
+        match_methods=["wrong"] if mismatch else ["uniprot_xref", "exact_name"],
+    )
+    labels = tmp_path / "labels-v3.json"
+    labels.write_bytes(canonical_json_bytes(spec))
+    proof = _stored_proof(
+        tmp_path / "v3-proof",
+        snapshot,
+        old_request.provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+    )
+    report = json.loads(old_request.pipeline_report.read_bytes())
+    facts = report["observations"]["Target Classification"]["facts"]
+    facts.update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+    )
+    report_path = tmp_path / "v3-report.json"
+    report_path.write_bytes(canonical_json_bytes(report))
+    request = replace(
+        old_request,
+        stage0_manifest=tmp_path / "stage0/manifest.json",
+        expected_labels=labels,
+        expected_labels_sha256=sha256_file(labels),
+        pipeline_proof=proof,
+        pipeline_report=report_path,
+        extended_reference=reference,
+        require_extended_reference=True,
+    )
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "reference-v3-output"
+    )
+    assert receipt["status"] != "PASS"
+    assert receipt["checks"]["reference_semantic_schema"] == (
+        "NOT_RUN" if mismatch else "PASS"
+    )
+    assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
+    assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
+    if mismatch:
+        assert receipt["status"] == "FAIL"
+        assert "match_methods" in receipt["reason"]

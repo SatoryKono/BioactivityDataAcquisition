@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from ._manifest import object_document
 from ._snapshot_extended_review import ReviewedReferenceCatalog
 from .admission_policy import validate_admission_policy
@@ -9,6 +11,39 @@ from .snapshot_reviewed_inputs import (
     parse_draft_observations,
     parse_extended_reviewed_inputs,
 )
+
+SUPPLEMENTAL_SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
+ACQUISITION_TARGETS_SOURCE = "acquisition:targets_csv"
+
+
+def candidate_review_sources(
+    reviewed_inputs: bytes,
+    supplemental_sources: Mapping[str, bytes],
+    raw_artifacts: Mapping[str, bytes],
+) -> dict[str, bytes]:
+    """Resolve only explicitly pinned review sources from the verified acquisition."""
+    document = object_document(reviewed_inputs)
+    pins = document.get("source_sha256")
+    if (
+        not isinstance(pins, dict)
+        or set(supplemental_sources) != SUPPLEMENTAL_SOURCE_NAMES
+    ):
+        raise ValueError("extended candidate requires the two supplemental sources")
+    names = set(pins)
+    if names not in (
+        SUPPLEMENTAL_SOURCE_NAMES,
+        SUPPLEMENTAL_SOURCE_NAMES | {ACQUISITION_TARGETS_SOURCE},
+    ):
+        raise ValueError("unsupported extended reviewed source names")
+    sources = dict(supplemental_sources)
+    if ACQUISITION_TARGETS_SOURCE in names:
+        if document.get("schema_version") != 3:
+            raise ValueError("acquisition review source requires reviewed schema 3")
+        raw = raw_artifacts.get("targets_csv")
+        if not isinstance(raw, bytes):
+            raise ValueError("reviewed acquisition source is missing")
+        sources[ACQUISITION_TARGETS_SOURCE] = raw
+    return sources
 
 
 def validate_candidate_review(

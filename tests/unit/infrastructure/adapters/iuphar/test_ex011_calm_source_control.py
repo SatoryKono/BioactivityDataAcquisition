@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[5]
 RELEASE = ROOT / "configs/reference/iuphar/2026.3.1"
 EXTENDED = ROOT / "configs/reference/iuphar/extended-v1"
 RAW_SHA256 = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
-SEED_SHA256 = "23816a180d34cf5de13470849a7bd4c5256e7e05670d5431362984948e825c6a"
+SEED_SHA256 = "7bfff336c44ab195b6bce7004b53043ee857d67263fb45d202f96ac90c6a6d58"
 SNAPSHOT_SHA256 = "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
 SOURCE_SHA256 = {
     "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
@@ -48,14 +48,17 @@ def test_calm_only_does_not_establish_target_2351_identity():
         name: (RELEASE / "sources/reviewed" / name).read_bytes()
         for name in SOURCE_SHA256
     }
-    assert seed["source_sha256"] == SOURCE_SHA256
+    raw = (RELEASE / "sources/acquisition/raw/targets_and_families.csv").read_bytes()
+    sources["acquisition:targets_csv"] = raw
+    seed_sources = {**SOURCE_SHA256, "acquisition:targets_csv": RAW_SHA256}
+    assert seed["source_sha256"] == seed_sources
     assert {name: hashlib.sha256(raw).hexdigest() for name, raw in sources.items()} == (
-        SOURCE_SHA256
+        seed_sources
     )
     catalog = parse_extended_reviewed_inputs(seed_raw, sources=sources)
 
-    # The seed admits only this unscoped family membership, not identity,
-    # rejection, or completeness. The source directory's name is not approval.
+    # The family membership remains unscoped; the separately reviewed CTSL
+    # Ensembl identity does not assert identity or rejection for CALM.
     membership = next(item for item in catalog.memberships if item.target_id == "2351")
     assert (membership.family_id, membership.taxon, membership.entity) == (
         "0728",
@@ -72,7 +75,12 @@ def test_calm_only_does_not_establish_target_2351_identity():
         "C1: Papain",
     )
     assert "2351" in family_row.tokens["target_id"]
-    assert not catalog.identity_edges and not catalog.coverage and not catalog.ledger
+    assert {edge.target_id for edge in catalog.identity_edges} == {
+        "1797",
+        "2351",
+        "2435",
+    }
+    assert not catalog.coverage and not catalog.ledger
 
     # The 18 supplemental CALM/CTSL co-occurrences remain unresolved. Bind each
     # ledger record to its original bytes; do not manufacture rejection entries.
@@ -116,7 +124,6 @@ def test_calm_only_does_not_establish_target_2351_identity():
     acquisition = json.loads(
         (RELEASE / "sources/acquisition/acquisition.json").read_bytes()
     )
-    raw = (RELEASE / "sources/acquisition/raw/targets_and_families.csv").read_bytes()
     assert acquisition["raw_artifacts"]["targets_csv"]["sha256"] == RAW_SHA256
     assert hashlib.sha256(raw).hexdigest() == RAW_SHA256
     stream = io.StringIO(raw.decode("utf-8-sig"), newline="")
@@ -144,7 +151,7 @@ def test_calm_only_does_not_establish_target_2351_identity():
     }
 
     # The public loader revalidates the pinned provider snapshot and its
-    # projections. Attach only the actual seed; no identity edge is fabricated.
+    # projections. Attach only the actual bounded seed.
     profile = json.loads((RELEASE / "profile.json").read_bytes())
     assert profile["snapshot"]["sha256"] == SNAPSHOT_SHA256
     loaded = load_snapshot_manifest(RELEASE / "snapshot.json", SNAPSHOT_SHA256)

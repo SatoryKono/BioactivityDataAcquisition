@@ -21,6 +21,11 @@ from ._snapshot_extended_review import ReviewedReferenceCatalog
 from .admission_policy import AdmissionPolicy, validate_admission_policy
 from .snapshot_candidate import verify_extended_snapshot_bundle
 from .snapshot_candidate_base_loader import load_snapshot_manifest
+from .snapshot_candidate_review import (
+    ACQUISITION_TARGETS_SOURCE,
+    candidate_review_sources,
+)
+from .snapshot_evidence import load_source_evidence
 from .snapshot_models import LoadedIupharSnapshot
 from .snapshot_reviewed_inputs import (
     parse_draft_observations,
@@ -62,29 +67,8 @@ class LoadedIupharCandidate:
         This projection is not an admitted profile and does not confer acceptance.
         The base snapshot and its legacy indexes remain unchanged.
         """
-        base = self.base.snapshot
-        return IndexedSnapshot(
-            snapshot_id=base.snapshot_id,
-            mapping_version=base.mapping_version,
-            complete=base.complete,
-            catalog=base.catalog,
-            lookup=base.lookup,
-            annotations=base.annotations,
-            families=base.families,
-            type_to_class=base.type_to_class,
-            family_to_class=base.family_to_class,
-            identifier_catalog=base.identifier_catalog,
-            complex_ids=base.complex_ids,
-            species_annotations=base.species_annotations,
-            admission_complete=base.admission_complete,
-            type_to_subclass=base.type_to_subclass,
-            family_to_subclass=base.family_to_subclass,
-            graph_defect=base.graph_defect,
-            reviewed_classes=base.reviewed_classes,
-            reviewed_anchors=base.reviewed_anchors,
-            official_species=base.official_species,
-            accepted_reference=base.accepted_reference,
-            reference_catalog=self.reference_catalog,
+        return self.base.snapshot.with_reviewed_stable_identifiers(
+            self.reference_catalog
         )
 
 
@@ -155,6 +139,21 @@ def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCan
         for name in ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
     }
     review = bundle.files["reviewed-inputs.json"]
+    pins = object_document(review).get("source_sha256")
+    raw_artifacts = {}
+    if isinstance(pins, dict) and ACQUISITION_TARGETS_SOURCE in pins:
+        base_document = object_document(bundle.files["base-snapshot.json"])
+        acquisition, acquisition_hash = referenced_path(
+            path.parent, base_document.get("acquisition")
+        )
+        coverage, coverage_hash = referenced_path(
+            path.parent, base_document.get("coverage")
+        )
+        evidence = load_source_evidence(
+            acquisition, acquisition_hash, coverage, coverage_hash
+        )
+        raw_artifacts = dict(evidence.raw_artifacts)
+    sources = candidate_review_sources(review, sources, raw_artifacts)
     policy = validate_admission_policy(
         object_document(bundle.files["admission-policy.json"])
     )
