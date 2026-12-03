@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ebbae682cad714985874fc7b5efb3481e7e31cff",
+  "source_ref": "181f70c121a46280c203a896303d049baa76a127",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidate_source_validation.py": "EX-014 #13527 Sonar complexity refactor: extract _verify_layer_source and _active_candidate_rows from target_candidates. No new acquisition sites; foreign resource identities are not removed.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "EX-014 #13527 Sonar complexity refactor: move layer-source and active-row helpers into target_candidate_source_validation. Existing file/manifest acquisition sites retained with line remaps only; no new external client lifetime.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": "EX-014 #13527 Sonar complexity refactor: extract _check_checkpoint_references from _check_log_references. Transaction-log open site retained with line remap; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "EX-014 #13527 Sonar complexity refactor: extract _build_candidate_schema from _candidate_layer_schema. Delta write sites unchanged; local iterdir/copytree exclusions remapped within the same owner scope."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": {
+      "162": 160,
+      "173": 171,
+      "317": 306
+    },
+    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": {
+      "86": 102
+    },
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": {
+      "274": 291,
+      "276": 293
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
