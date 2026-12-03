@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "a7b0157d7a087b10030b95c75c6c98bf72adec64",
-  "source_ref": "a7b0157d7a087b10030b95c75c6c98bf72adec64",
+  "source_ref": "5879f9ca3c376c8754698498650c39a12b356d6d",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-010 #13690 architecture: catch BaseException on ambiguous classification write outcomes so programming errors stay visible while cancellation still records recovery; no new acquisition.",
     "src/bioetl/application/services/target_runtime/classification.py": "EX-010 #13690 architecture: slim TargetClassificationService under the class-span ratchet by delegating repair/finalize helpers; no new acquisition.",
@@ -10,7 +10,7 @@
     "src/bioetl/domain/types/merged_transaction.py": "EX-010 #13690 architecture: split path-text and target-uri validators to clear domain CC; still lexical validation only, no filesystem acquisition.",
     "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py": "EX-010 #13690 architecture: load_intents moved from _evidence_attempts to clear adapter LOC; retains the same pathlib glob and read_bytes ownership for run-owned intent files.",
     "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py": "EX-010 #13690 architecture: keep begin/seal ownership claims and re-export load_intents as _intents; intent loading relocated to sibling module.",
-    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690 architecture: extract _latest_commit_matches and drop bare Exception; DeltaTable remains a synchronous inspect within the helper; DeltaError covers corrupt JSON.",
+    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690: _latest_commit_matches owns synchronous DeltaTable inspection; unreadable history includes the narrowly identified delta-rs 0.25 raw JSON error, while program errors propagate.",
     "src/bioetl/infrastructure/storage/delta/merged_write_lock.py": "EX-010 #13690 Sonar S1192: shared _CANCELLED_MESSAGE for InterruptedError paths; lock acquisition/release ownership unchanged."
   },
   "expression_updates": {},
@@ -19,7 +19,9 @@
   "reference_moves": [
     {
       "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.file",
-      "fields": ["creation_sites"],
+      "fields": [
+        "creation_sites"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
         "line": 161,
@@ -34,7 +36,9 @@
     },
     {
       "identity": "iuphar.bioetl.infrastructure.adapters.iuphar.evidence_store.directory-enumeration",
-      "fields": ["creation_sites"],
+      "fields": [
+        "creation_sites"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
         "line": 157,
@@ -49,7 +53,9 @@
     },
     {
       "identity": "storage.delta-operations.delta",
-      "fields": ["creation_sites"],
+      "fields": [
+        "creation_sites"
+      ],
       "from": {
         "file": "src/bioetl/infrastructure/storage/delta/merged_transaction.py",
         "line": 54,
