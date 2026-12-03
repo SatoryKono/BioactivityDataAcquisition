@@ -14,12 +14,23 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.infrastructure.adapters.iuphar import load_extended_candidate, load_profile
+from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import load_source_evidence
+from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
+    compile_extended_snapshot_bundle,
+    publish_extended_snapshot_bundle,
+)
 from bioetl.infrastructure.adapters.iuphar.snapshot_reviewed_inputs import (
     parse_extended_reviewed_inputs,
 )
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
+from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.pipeline import classify_batch
+from iuphar_target_class.reference_catalog import Scope
+from iuphar_target_class.stage0.io import canonical_json_bytes
 
 pytestmark = pytest.mark.integration
 
@@ -93,6 +104,112 @@ def test_observation_reviews_are_not_runtime_reviewed_inputs():
     with pytest.raises(ValueError):
         parse_extended_reviewed_inputs(
             (BASE / "observation-reviews.json").read_bytes(), sources=sources
+        )
+
+
+def test_calm_rejections_fail_closed_in_offline_candidate(data, tmp_path):
+    """Exercise scoped exclusions without claiming an admitted profile or receipt."""
+    review, _, source, _ = data
+    sources = {name: (SOURCES / name).read_bytes() for name in (TARGET, FAMILY)}
+    scope = {
+        "namespace": "hgnc",
+        "field": "name",
+        "taxon": "9606",
+        "entity": "target",
+        "component": None,
+    }
+    observations = [
+        item for item in review["observations"] if "calm_2351" in item["rules"]
+    ]
+    assert len(observations) == 18
+    ledger = []
+    for item in observations:
+        record = source[TARGET].records[item["source_row"] - 1]
+        assert item["source"] == TARGET and record.fields["target_id"] == "2351"
+        assert item["record_sha256"] == record.sha256
+        assert _claim(item, "calm_target_identity")["decision"] == "reject"
+        ledger.append(
+            {
+                "scope": scope,
+                "value": record.fields["HGNC_NAME"],
+                "target_id": "2351",
+                "decision": "rejected_with_proof",
+                "reason": "Scoped CALM identity rejection, not biological absence.",
+                "provenance": {
+                    "source": TARGET,
+                    "origin_group": "ex005-calm-offline-test",
+                    "source_row": str(item["source_row"]),
+                    "source_hash": source[TARGET].sha256,
+                    # This test fixture does not add the evidence to the candidate closure.
+                    "decision_ref": "offline-test-only",
+                },
+            }
+        )
+    reviewed = {
+        "artifact": "bioetl_iuphar_reviewed_inputs",
+        "schema_version": 3,
+        "source_sha256": {name: _sha(raw) for name, raw in sources.items()},
+        "limits": {"max_records": 100, "max_candidates": 5},
+        "identity_edges": [],
+        "memberships": [],
+        "family_graph": [],
+        "type_assertions": [],
+        "coverage": [],
+        "ledger": ledger,
+        "family_definitions": [],
+        "type_pairs": [],
+    }
+    acquisition = SOURCES.parent / "acquisition/acquisition.json"
+    coverage = SOURCES.parent / "coverage/coverage.json"
+    evidence = load_source_evidence(
+        acquisition,
+        _sha(acquisition.read_bytes()),
+        coverage,
+        _sha(coverage.read_bytes()),
+    )
+    bundle = compile_extended_snapshot_bundle(
+        evidence,
+        reviewed_inputs=canonical_json_bytes(reviewed),
+        admission_policy=(BASE / "admission-policy.json").read_bytes(),
+        supplemental_csvs=sources,
+    )
+    path = tmp_path / "candidate"
+    publish_extended_snapshot_bundle(bundle, path)
+    candidate = load_extended_candidate(path / "profile.json", bundle.profile_sha256)
+    catalog = candidate.reference_catalog
+    for symbol in ("CALM1", "CALM2", "CALM3"):
+        result = catalog.search(Scope(**scope), symbol)
+        assert result == catalog.search(Scope(**scope), symbol, indexed=False)
+        assert (result.status, result.candidates, len(result.ledger)) == (
+            "incompatible",
+            (),
+            6,
+        )
+    control = catalog.search(Scope(**scope), "CTSL")
+    assert control.status == "unknown" and not control.coverage_complete
+
+    snapshot = candidate.snapshot
+    provenance = RunProvenance(
+        snapshot.snapshot_id,
+        "bioetl-iuphar-input-v1",
+        "local-rules-2026.11.23",
+        "3.1.0",
+        "2026-12-03",
+        "2026-12-03",
+        EXTENDED_POLICY_VERSION,
+    )
+    rows = tuple(
+        RawTargetRow(symbol, {"hgnc_name": symbol, "organism": "9606"}, "protein")
+        for symbol in ("CALM1", "CALM2", "CALM3")
+    )
+    batch = classify_batch(
+        rows, snapshot=snapshot, provenance=provenance, run_id="calm"
+    )
+    assert {row.result.match_status for row in batch.rows} == {"source_unavailable"}
+    assert all(row.result.matched_target_id is None for row in batch.rows)
+    with pytest.raises(ValueError, match="schema"):
+        load_profile(
+            path / "profile.json", bundle.profile_sha256, require_acceptance=False
         )
 
 
