@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
-  "catalog_ref": "b3382b18ab32f6d4285ca320544e4f99c0a63e5c",
-  "source_ref": "2a420fcf85cf0fe0b4132bd88f4c7df30519467f",
+  "catalog_ref": "3703dec67206182482e7eab75f605d4066d4b4d2",
+  "source_ref": "4a2f9c3e01d9806d11b54a746acddded4f91bc48",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014: check original Delta data-file paths and their ancestors for symlinks and junctions before resolution; no new resource acquisition."
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13713 rematch after #13693: refuse live promotion on mismatched destination/table contracts; no new acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014 #13713 rematch after #13693: candidate output pathlib iterdir over run-owned paths; no new external acquisition."
   },
   "expression_updates": {},
   "segment_updates": {},
