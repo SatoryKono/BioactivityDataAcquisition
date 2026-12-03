@@ -130,9 +130,11 @@ def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecifi
     if not isinstance(loaded, dict):
         raise ValueError("reference specification must be a JSON object")
     spec = cast("_ReferenceSpecification", loaded)
+    version = spec.get("schema_version")
     if (
         spec.get("artifact") != "bioetl_iuphar_reference_cases"
-        or spec.get("schema_version") not in {1, 2, 3}
+        or type(version) is not int
+        or version not in {1, 2, 3}
         or not spec.get("reviewer_reference")
         or not spec.get("approval_reference")
         or not spec.get("environment")

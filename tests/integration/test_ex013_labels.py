@@ -68,11 +68,13 @@ def test_csv_export_preserves_source_and_record_provenance(tmp_path):
         builder.export_csv(artifact, destination)
 
 
-def test_package_verification_rejects_modified_expectations(tmp_path):
+@pytest.mark.parametrize("field", ["target_id", "record"])
+def test_package_verification_rejects_modified_expectations(tmp_path, field):
     raw = (ROOT / builder.SOURCE).read_bytes()
     path = DIRECTORY / "ex013-labels-candidates.json"
     artifact = builder.verified_package(path, raw)
-    artifact["labels"][0]["target_id"] = "changed"
+    row = artifact["labels"][0]
+    row[field] = "changed" if field == "target_id" else float(row[field])
     altered = tmp_path / "altered.json"
     altered.write_text(json.dumps(artifact), encoding="utf-8")
     with pytest.raises(ValueError, match="differs from pinned source"):

@@ -187,7 +187,7 @@ def export_csv(data, destination):
 def verified_package(path, raw):
     """Require the supplied package to reconstruct from the pinned source."""
     package = json.loads(path.read_text(encoding="utf-8"))
-    if package != build(raw):
+    if json.dumps(package, sort_keys=True) != json.dumps(build(raw), sort_keys=True):
         raise ValueError("candidate package differs from pinned source reconstruction")
     return package
 

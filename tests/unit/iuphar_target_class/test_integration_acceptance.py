@@ -941,3 +941,29 @@ def test_reference_specification_must_be_a_json_object(tmp_path):
     )
     with pytest.raises(ValueError, match="JSON object"):
         _verified_labels(request)
+
+
+@pytest.mark.parametrize("version", [True, 3.0, "3"])
+def test_reference_specification_requires_integer_schema_version(tmp_path, version):
+    labels = tmp_path / "labels.json"
+    raw = json.dumps(
+        {
+            "artifact": "bioetl_iuphar_reference_cases",
+            "schema_version": version,
+            "reviewer_reference": "reviewer",
+            "approval_reference": "approval",
+            "environment": "test",
+            "snapshot_manifest_sha256": "a" * 64,
+        }
+    ).encode()
+    labels.write_bytes(raw)
+    request = IntegrationAcceptanceRequest(
+        stage0_manifest=labels,
+        expected_labels=labels,
+        expected_labels_sha256=sha256_bytes(raw),
+        snapshot_manifest_sha256="a" * 64,
+        provenance=RunProvenance("snapshot", None, None, None, "t", "t"),
+        run_id="blocked",
+    )
+    with pytest.raises(ValueError, match="missing reviewed, versioned"):
+        _verified_labels(request)
