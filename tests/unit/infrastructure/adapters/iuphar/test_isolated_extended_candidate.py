@@ -22,6 +22,9 @@ from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
 )
+from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
+    parse_supplemental_csv,
+)
 from iuphar_target_class.reference_annotations import resolve_reference_annotations
 from iuphar_target_class.reference_catalog import Limits, Scope
 from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
@@ -106,9 +109,9 @@ def test_checked_in_candidate_can_be_verified_in_a_bounded_target_scope():
         )
         for item in candidate.reference.catalog.memberships
     } == {
-        ("1041", "_IUPHAR_target.csv", "41"),
-        ("1041", "_IUPHAR_target.csv", "6492"),
-        ("1041", "_IUPHAR_family.csv", "794"),
+        ("1041", "_IUPHAR_target.csv", "40"),
+        ("1041", "_IUPHAR_target.csv", "6491"),
+        ("1041", "_IUPHAR_family.csv", "793"),
     }
     assert {
         (item.child_family_id, item.parent_family_id)
@@ -127,6 +130,34 @@ def test_checked_in_candidate_can_be_verified_in_a_bounded_target_scope():
     )
     assert excluded.iuphar_family_id is None
     assert excluded.status == "unknown"
+
+
+def test_candidate_membership_provenance_resolves_in_supplemental_parser():
+    """Candidate provenance uses the same data-record numbering as reviewed inputs."""
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    path = root / "candidate-profile.json"
+    profile = json.loads(path.read_bytes())
+    candidate = load_isolated_extended_candidate(
+        path,
+        _digest(path.read_bytes()),
+        usage="isolated_qualification",
+        limits=Limits(max_records=100, max_candidates=5),
+        target_ids=("3134",),
+    )
+    sources = {
+        name: parse_supplemental_csv((root / reference["path"]).read_bytes(), name)
+        for name, reference in profile["sources"].items()
+    }
+    for membership in candidate.reference.catalog.memberships:
+        provenance = membership.provenance
+        source = sources[Path(provenance.origin_group).name]
+        record = source.records[int(provenance.source_row) - 1]
+        assert source.sha256 == provenance.source_hash
+        assert record.fields["family_id"] == membership.family_id
+        if source.source_name == "_IUPHAR_target.csv":
+            assert record.fields["target_id"] == membership.target_id
+        else:
+            assert membership.target_id in record.tokens["target_id"]
 
 
 def test_scoped_candidate_applies_candidate_limit_per_projection():
@@ -196,6 +227,18 @@ def test_candidate_verifies_and_cannot_be_loaded_as_production(candidate):
         _load(path, usage="production")
 
 
+def test_candidate_rejects_blank_source_record_that_shifts_reviewed_rows(candidate):
+    path, source = candidate
+    target = source / "_IUPHAR_target.csv"
+    target.write_bytes(target.read_bytes().replace(b"\r\n", b"\r\n\r\n", 1))
+    snapshot, profile = build(source)
+    (path.parent / "snapshot.json").write_bytes(encoded(snapshot))
+    path.write_bytes(encoded(profile))
+
+    with pytest.raises(ValueError, match="invalid supplemental CSV width"):
+        _load(path)
+
+
 def test_qualification_preserves_unreviewed_scope_and_provenance(candidate):
     path, _ = candidate
     result = load_isolated_extended_qualification(
@@ -218,7 +261,7 @@ def test_qualification_preserves_unreviewed_scope_and_provenance(candidate):
         row.provenance.decision_ref.startswith("unreviewed:")
         for row in catalog.memberships
     )
-    assert all(row.provenance.source_row == "2" for row in catalog.memberships)
+    assert all(row.provenance.source_row == "1" for row in catalog.memberships)
     assert (
         json.loads(result.candidate.snapshot_bytes)["type_ledger"][0]["status"]
         == "unresolved"

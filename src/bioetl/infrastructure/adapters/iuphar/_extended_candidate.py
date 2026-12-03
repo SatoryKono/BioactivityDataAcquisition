@@ -29,6 +29,7 @@ from ._extended_candidate_rebuild import (
 )
 from ._extended_candidate_scope import scoped_snapshot
 from ._manifest import checked_bytes, checked_document, header, require_sha256
+from .supplemental_csv import parse_supplemental_csv
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,9 +54,11 @@ def _candidate_facts(
         for row in provenance["source_records"]:
             if len(families) + len(edges) + len(memberships) >= limits.max_records:
                 raise ValueError("extended candidate reference resource_limit")
+            # Snapshot record numbers include the header; reviewed-input
+            # provenance numbers only data records, as does supplemental_csv.
             origin = Provenance(
                 provenance["source"],
-                str(row),
+                str(row - 1),
                 provenance["source_sha256"],
                 "unreviewed:" + provenance["rule_version"],
             )
@@ -205,6 +208,9 @@ def _load_sources(
         raw_sources[name] = checked_bytes(
             source_path, require_sha256(source.get("sha256"))
         )
+        # DictReader skips blank records but reviewed-input numbering does not.
+        # Reject such files before translating the candidate's record numbers.
+        parse_supplemental_csv(raw_sources[name], name)
     return raw_sources, sources
 
 
@@ -222,6 +228,8 @@ def load_isolated_extended_candidate(
     production admission. Limits must be supplied by the caller. If targets are
     specified, only their memberships and complete ancestor closure are checked;
     the returned scope does not qualify other targets or disconnected graph nodes.
+    Snapshot bytes retain header-inclusive source record numbers; the reference
+    uses one-based data record numbers compatible with reviewed inputs.
     """
     if usage != "isolated_qualification":
         raise ValueError("extended candidate requires isolated_qualification usage")

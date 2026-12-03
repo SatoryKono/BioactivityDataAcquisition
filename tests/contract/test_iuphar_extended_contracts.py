@@ -184,14 +184,7 @@ def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> N
             validate_reference_projection(replace(projection, **change), reference)
 
 
-@pytest.mark.parametrize(
-    "schema_cls",
-    [
-        pytest.param(SCHEMAS[0], id="T78-standalone-gold"),
-        pytest.param(SCHEMAS[1], id="T78-composite-gold"),
-    ],
-)
-def test_source_backed_self_reviewed_membership_projection(schema_cls) -> None:
+def test_source_backed_self_reviewed_membership_projection() -> None:
     """Connect the self-reviewed source pair to each physical Gold contract.
 
     The fixture establishes no species or matched-identity admission. The
@@ -286,21 +279,21 @@ def test_source_backed_self_reviewed_membership_projection(schema_cls) -> None:
     assert set(projection.provenance) == {target_provenance, family_provenance}
     validate_reference_projection(projection, reference)
 
-    frame = _frame(schema_cls)
-    frame["iuphar_match_status"] = "matched"
-    frame["iuphar_target_id"] = fixture["target_id"]
-    frame["iuphar_annotation_status"] = "partial"
-    for name in TARGET_CLASSIFICATION_V33_FIELDS:
-        frame[name] = getattr(projection, name)
-    validated = schema_cls.validate(frame)
-    for name in TARGET_CLASSIFICATION_V33_FIELDS:
-        assert validated.loc[0, name] == getattr(projection, name)
-    assert validated.loc[0, "iuphar_target_id"] == fixture["target_id"]
+    for schema_cls in SCHEMAS:
+        frame = _frame(schema_cls)
+        frame["iuphar_match_status"] = "matched"
+        frame["iuphar_target_id"] = fixture["target_id"]
+        frame["iuphar_annotation_status"] = "partial"
+        for name in TARGET_CLASSIFICATION_V33_FIELDS:
+            frame[name] = getattr(projection, name)
+        validated = schema_cls.validate(frame)
+        for name in TARGET_CLASSIFICATION_V33_FIELDS:
+            assert validated.loc[0, name] == getattr(projection, name)
+        assert validated.loc[0, "iuphar_target_id"] == fixture["target_id"]
 
-    # A well-formed pair alone cannot prove reference acceptance. The physical
-    # schema accepts it; the reference validator must reject the substitution.
-    frame["iuphar_family_id"] = "0002"
-    assert schema_cls.validate(frame).loc[0, "iuphar_family_id"] == "0002"
+        # Physical schemas cannot prove reference acceptance by themselves.
+        frame["iuphar_family_id"] = "0002"
+        assert schema_cls.validate(frame).loc[0, "iuphar_family_id"] == "0002"
     for change in (
         {"iuphar_family_id": "0002"},
         {"iuphar_family_name": "unreviewed family"},
