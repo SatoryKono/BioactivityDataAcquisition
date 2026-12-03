@@ -14,6 +14,7 @@ from pydantic_settings import SettingsConfigDict
 from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
     bind_target_rehearsal,
+    bind_target_rehearsal_recovery,
 )
 from bioetl.composition.bootstrap.runtime.assay_replay import (
     build_target_rehearsal_from_replay,
@@ -51,7 +52,9 @@ from scripts.ops.target_classification_contour import (
 
 
 _RESTORATION_ACTIONS = frozenset({"freeze-inputs", "prepare"})
-_REHEARSAL_ACTIONS = frozenset({"rehearsal-build-composite", "rehearsal-cycle"})
+_REHEARSAL_ACTIONS = frozenset(
+    {"rehearsal-build-composite", "rehearsal-cycle", "rehearsal-recover"}
+)
 _REHEARSAL_TABLES = ("silver", "gold", "composite_silver", "composite_gold")
 
 
@@ -213,6 +216,10 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
             paths, binding, fields, source_profile, destination_profile
         )
         return
+    if args.action == "rehearsal-recover":
+        binding = _bind_rehearsal(parser, args, active_root, paths, recovery=True)
+        _recover_rehearsal(paths, binding, source_profile, destination_profile)
+        return
     restoration = _restoration_manifest(parser, args, active_root)
     offline_candidate = None
     if args.offline_candidate is not None:
@@ -251,6 +258,8 @@ def _bind_rehearsal(
     args: argparse.Namespace,
     active_root: Path,
     paths: TargetMigrationPaths,
+    *,
+    recovery: bool = False,
 ) -> TargetDeploymentBinding:
     if not all((args.rehearsal_root, args.rehearsal_configs, args.rehearsal_data)):
         parser.error("rehearsal requires root, configs and data paths")
@@ -258,7 +267,8 @@ def _bind_rehearsal(
     configs = _local_rehearsal_path(args.rehearsal_configs, active_root)
     data = _local_rehearsal_path(args.rehearsal_data, active_root)
     settings = _RehearsalSettings(test_mode=True, data_dir=data)
-    return bind_target_rehearsal(
+    bind = bind_target_rehearsal_recovery if recovery else bind_target_rehearsal
+    return bind(
         paths, rehearsal_root=occurrence, configs_root=configs, settings=settings
     )
 
@@ -381,6 +391,34 @@ def _run_rehearsal_cycle(
     )
 
 
+def _recover_rehearsal(
+    paths: TargetMigrationPaths,
+    binding: TargetDeploymentBinding,
+    source_profile: str,
+    destination_profile: str,
+) -> None:
+    state = rollback_target_migration(
+        paths,
+        deployment=binding,
+        source_profile=source_profile,
+        destination_profile=destination_profile,
+    )
+    restored = _verify_rehearsal_versions(
+        paths, state["rehearsal_table_pins"], candidate=False
+    )
+    print(
+        json.dumps(
+            {
+                "status": "rolled_back",
+                "scope": "isolated recovery; not production admission",
+                "journal": str(paths.backup / "journal.json"),
+                "restored": restored,
+            },
+            sort_keys=True,
+        )
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -390,6 +428,7 @@ def main(argv: list[str] | None = None) -> int:
             "build-candidates",
             "rehearsal-build-composite",
             "rehearsal-cycle",
+            "rehearsal-recover",
             "prepare",
             "promote",
             "rollback",

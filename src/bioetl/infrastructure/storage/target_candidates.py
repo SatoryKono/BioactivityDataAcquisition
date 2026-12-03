@@ -27,6 +27,9 @@ from bioetl.infrastructure.storage.target_candidate_output import (
     _input_facts,
     _safe_output,
 )
+from bioetl.infrastructure.storage.target_candidate_schema import (
+    _migrated_candidate_schema,
+)
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
     _tree_hashes,
@@ -291,18 +294,7 @@ def _candidate_layer_schema(
     names = set(old_schema.names)
     migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
     if migrate_v33:
-        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
-        source_columns = set(classification_fields(source_contract))
-        if names.intersection(columns) != source_columns:
-            raise ValueError(
-                "source classification schema does not match source profile"
-            )
-        schema = pa.schema(
-            [
-                *old_schema,
-                *(pa.field(name, pa.string()) for name in columns if name not in names),
-            ]
-        )
+        schema = _migrated_candidate_schema(old_schema, names, columns, source_profile)
     elif refresh_v31:
         if not set(columns).issubset(names):
             raise ValueError("V31 refresh requires all existing classification columns")

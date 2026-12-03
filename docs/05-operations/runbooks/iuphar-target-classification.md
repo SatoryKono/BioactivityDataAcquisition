@@ -65,9 +65,16 @@ promotes the copied bundle, checks each published Delta identity and version,
 then rolls the copies back and rechecks their original identities and versions.
 On an exception or keyboard interrupt during promotion or its post-check, it
 attempts rollback if the journal is still promoting or promoted and propagates
-the failure. A process kill or machine loss cannot run that handler: preserve the
-occurrence and journal for controlled recovery; the command is not a standalone
-resume tool. Failure to restore is not a successful rehearsal.
+the failure. A process kill cannot run that handler. Keep the isolated occurrence
+quiescent and preserve its journal; for a journal in `promoting` or `promoted`,
+run `python -m scripts.ops.target_classification_migration rehearsal-recover`
+with the same `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
+`--rehearsal-data`. Recovery verifies the occurrence and recorded binding,
+restores the original bundle, and checks the four original Delta identities and
+versions. It does not need the moved candidate configuration to remain at its
+old path. A changed binding or missing external dependency stops recovery. This
+procedure addresses a restarted process, not durability after machine or disk
+loss. Failure to restore or verify is not a successful rehearsal.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage. Its preparation and promotion steps do not authenticate
 or revalidate the builder's replay and hashes, the full descriptor and evidence

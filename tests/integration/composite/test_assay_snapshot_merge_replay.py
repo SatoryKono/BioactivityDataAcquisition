@@ -1112,6 +1112,109 @@ async def _verify_production_http_chain(
         await server.stop()
 
 
+def _target_v33_replay_inputs(profile_sha256):
+    from bioetl.domain.composite.enriched_target_features import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+
+    seed = {
+        "entity_id": "1" * 64,
+        "content_hash": "a" * 64,
+        "target_id": "CHEMBL1",
+        "pref_name": "known enzyme",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "taxonomy_id": "9606",
+        **dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, "stale"),
+        "target_class_profile_sha256": profile_sha256,
+    }
+    return {
+        "silver/chembl/target": seed,
+        "silver/chembl/target_protein_classification": {
+            "target_id": "CHEMBL1",
+            "content_hash": "b" * 64,
+            "classification_status": "resolved",
+            "protein_class_id": "1",
+            "canonical_l1": "enzyme",
+            "l1_counts_for_target_type": True,
+            "l1_mapping_version": "captured-v1",
+        },
+        "silver/uniprot/idmapping": {
+            "target_id": "CHEMBL1",
+            "uniprot_accession": "P12345",
+            "mapping_status": "found",
+            "content_hash": "c" * 64,
+        },
+        "silver/uniprot/protein": {
+            "accession": "P12345",
+            "protein_ec_numbers": '["3.4.21.5"]',
+            "content_hash": "d" * 64,
+        },
+    }
+
+
+def _assert_target_v33_replay(
+    silver, gold, trace, classifier_config, run_id, timestamp
+):
+    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
+    from bioetl.infrastructure.storage.target_migration_composite_validation import (
+        validate_composite_target_v33_classifier_replay,
+        validate_composite_target_v33_silver_hashes,
+    )
+
+    assert len(silver) == len(gold) == len(trace.classifier_inputs) == 1
+    item = trace.classifier_inputs[0]
+    assert trace.run_id == run_id
+    assert trace.started_at == timestamp.isoformat()
+    assert json.loads(item.business_data["target_ec_numbers"]) == ["3.4.21.5"]
+    assert any(
+        origin["feature_id"] == "ec"
+        and origin["source_pipeline"] == "uniprot_protein"
+        and origin["present"]
+        for origin in item.business_data["feature_origins"]
+    )
+    profile_config = classifier_config.target_classification
+    profile = load_profile(
+        Path(profile_config.snapshot_manifest),
+        profile_config.snapshot_manifest_sha256,
+    )
+    assert profile.classification_schema_version == "3.3.0"
+    validate_composite_target_v33_classifier_replay(
+        silver,
+        trace.classifier_inputs,
+        profile=profile,
+        run_id=trace.run_id,
+        run_started_at=trace.started_at,
+    )
+    validate_composite_target_v33_silver_hashes(
+        trace.pre_classification.to_dicts(),
+        trace.sealed_before_hash.to_dicts(),
+        silver,
+    )
+    assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
+    assert (
+        silver[0]["iuphar_family_name"]
+        == gold[0]["iuphar_family_name"]
+        == "synthetic family"
+    )
+    assert silver[0]["iuphar_type_name"] is None
+    assert silver[0]["iuphar_type_index"] is None
+    with pytest.raises(ValueError, match="classifier replay differs: iuphar_family_id"):
+        validate_composite_target_v33_classifier_replay(
+            [{**silver[0], "iuphar_family_id": "forged"}],
+            [item],
+            profile=profile,
+            run_id=run_id,
+            run_started_at=trace.started_at,
+        )
+    with pytest.raises(ValueError, match="source hash binding differs"):
+        validate_composite_target_v33_silver_hashes(
+            trace.pre_classification.to_dicts(),
+            trace.sealed_before_hash.to_dicts(),
+            [{**silver[0], "_target_classification_source_hash": "b" * 64}],
+        )
+
+
 async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     tmp_path, monkeypatch
 ):
@@ -1142,7 +1245,6 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     )
     from bioetl.composition.runtime_builders.config_access import load_pipeline_config
     from bioetl.domain.composite.enriched_target_features import (
-        TARGET_CLASSIFICATION_V33_FIELDS,
         composite_classification_run_id,
     )
     from bioetl.domain.composite.result import DependencyResult, DependencyStatus
@@ -1150,14 +1252,9 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
     from bioetl.domain.types import RunID, RunType
     from bioetl.domain.value_objects.run_context import RunContext
-    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.observability.noop_logger import NoOpLogger
     from bioetl.infrastructure.storage.delta_reader import DeltaReader
-    from bioetl.infrastructure.storage.target_migration_composite_validation import (
-        validate_composite_target_v33_classifier_replay,
-        validate_composite_target_v33_silver_hashes,
-    )
     from tests.helpers.iuphar_snapshot import write_fixture_json
     from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import (
         _fixture as synthetic_v33_fixture,
@@ -1193,40 +1290,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     run_id = "22222222-2222-4222-8222-222222222222"
     logger = NoOpLogger()
     source = tmp_path / "source"
-    seed = {
-        "entity_id": "1" * 64,
-        "content_hash": "a" * 64,
-        "target_id": "CHEMBL1",
-        "pref_name": "known enzyme",
-        "target_type": "SINGLE PROTEIN",
-        "organism": "Homo sapiens",
-        "taxonomy_id": "9606",
-        **dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, "stale"),
-        "target_class_profile_sha256": profile_sha256,
-    }
-    inputs = {
-        "silver/chembl/target": seed,
-        "silver/chembl/target_protein_classification": {
-            "target_id": "CHEMBL1",
-            "content_hash": "b" * 64,
-            "classification_status": "resolved",
-            "protein_class_id": "1",
-            "canonical_l1": "enzyme",
-            "l1_counts_for_target_type": True,
-            "l1_mapping_version": "captured-v1",
-        },
-        "silver/uniprot/idmapping": {
-            "target_id": "CHEMBL1",
-            "uniprot_accession": "P12345",
-            "mapping_status": "found",
-            "content_hash": "c" * 64,
-        },
-        "silver/uniprot/protein": {
-            "accession": "P12345",
-            "protein_ec_numbers": '["3.4.21.5"]',
-            "content_hash": "d" * 64,
-        },
-    }
+    inputs = _target_v33_replay_inputs(profile_sha256)
     for table, row in inputs.items():
         write_deltalake(source / table, pa.Table.from_pylist([row]))
     successful = {
@@ -1319,59 +1383,9 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         )
         silver = DeltaTable(str(silver_path)).to_pyarrow_table().to_pylist()
         gold = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
-        assert len(silver) == len(gold) == len(trace.classifier_inputs) == 1
-        item = trace.classifier_inputs[0]
-        assert trace.run_id == run_id
-        assert trace.started_at == timestamp.isoformat()
-        assert json.loads(item.business_data["target_ec_numbers"]) == ["3.4.21.5"]
-        assert any(
-            origin["feature_id"] == "ec"
-            and origin["source_pipeline"] == "uniprot_protein"
-            and origin["present"]
-            for origin in item.business_data["feature_origins"]
+        _assert_target_v33_replay(
+            silver, gold, trace, classifier_config, run_id, timestamp
         )
-        profile_config = classifier_config.target_classification
-        profile = load_profile(
-            Path(profile_config.snapshot_manifest),
-            profile_config.snapshot_manifest_sha256,
-        )
-        assert profile.classification_schema_version == "3.3.0"
-        validate_composite_target_v33_classifier_replay(
-            silver,
-            trace.classifier_inputs,
-            profile=profile,
-            run_id=trace.run_id,
-            run_started_at=trace.started_at,
-        )
-        validate_composite_target_v33_silver_hashes(
-            trace.pre_classification.to_dicts(),
-            trace.sealed_before_hash.to_dicts(),
-            silver,
-        )
-        assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
-        assert (
-            silver[0]["iuphar_family_name"]
-            == gold[0]["iuphar_family_name"]
-            == "synthetic family"
-        )
-        assert silver[0]["iuphar_type_name"] is None
-        assert silver[0]["iuphar_type_index"] is None
-        with pytest.raises(
-            ValueError, match="classifier replay differs: iuphar_family_id"
-        ):
-            validate_composite_target_v33_classifier_replay(
-                [{**silver[0], "iuphar_family_id": "forged"}],
-                [item],
-                profile=profile,
-                run_id=run_id,
-                run_started_at=trace.started_at,
-            )
-        with pytest.raises(ValueError, match="source hash binding differs"):
-            validate_composite_target_v33_silver_hashes(
-                trace.pre_classification.to_dicts(),
-                trace.sealed_before_hash.to_dicts(),
-                [{**silver[0], "_target_classification_source_hash": "b" * 64}],
-            )
         manifest = (
             stage._session.evidence._run_root(composite_classification_run_id(run_id))
             / "manifest.json"

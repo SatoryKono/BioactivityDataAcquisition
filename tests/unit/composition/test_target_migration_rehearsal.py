@@ -16,6 +16,7 @@ from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
     bind_target_rehearsal,
+    bind_target_rehearsal_recovery,
 )
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
@@ -175,12 +176,7 @@ def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
         _bind((wrong, occurrence, copied, active, settings, fields, profile))
 
 
-@pytest.mark.parametrize(
-    "fault", ["none", "postcheck", "restorecheck", "interrupt", "midpromotion"]
-)
-def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
-    rehearsal, monkeypatch, capsys, fault
-):
+def _build_v33_rehearsal(rehearsal):
     paths, occurrence, copied, active, settings, fields, profile = rehearsal
     initial = _bind(rehearsal)
     _build_rehearsal_candidates(paths, fields, initial)
@@ -337,6 +333,26 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
             workspace=paths.workspace,
             source_profile="V31",
         )
+    return full, binding, prior_tables, prior_snapshots
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "postcheck",
+        "restorecheck",
+        "interrupt",
+        "midpromotion",
+        "lost-midpromotion",
+        "lost-afterpromotion",
+    ],
+)
+def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
+    rehearsal, monkeypatch, capsys, fault
+):
+    _, occurrence, copied, active, settings, fields, _ = rehearsal
+    full, binding, prior_tables, prior_snapshots = _build_v33_rehearsal(rehearsal)
     names = ("silver", "gold", "composite_silver", "composite_gold", "config")
     originals = {name: _tree_hashes(getattr(full, name)) for name in names}
     from dataclasses import asdict
@@ -359,6 +375,13 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         cli,
         "bind_target_rehearsal",
         lambda paths, **kwargs: bind_target_rehearsal(
+            paths, active_configs_root=active, **kwargs
+        ),
+    )
+    monkeypatch.setattr(
+        cli,
+        "bind_target_rehearsal_recovery",
+        lambda paths, **kwargs: bind_target_rehearsal_recovery(
             paths, active_configs_root=active, **kwargs
         ),
     )
@@ -420,7 +443,60 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         "--rehearsal-data",
         str(settings.data_dir),
     ]
-    if fault == "none":
+    if fault.startswith("lost-"):
+        prepare_target_migration(
+            full,
+            legacy_include_fields=fields,
+            deployment=binding,
+            source_profile="V31",
+            destination_profile="V33",
+        )
+        if fault == "lost-midpromotion":
+            from bioetl.infrastructure.storage import (
+                target_classification_migration as migration,
+            )
+
+            save = migration._save
+
+            def stop_after_first_table(backup, state):
+                save(backup, state)
+                if state["phase"] == "promoting" and state["activated"]:
+                    raise KeyboardInterrupt("simulated process loss")
+
+            with monkeypatch.context() as patch:
+                patch.setattr(migration, "_save", stop_after_first_table)
+                with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
+                    promote_target_migration(full, deployment=binding)
+        else:
+            promote_target_migration(full, deployment=binding)
+            assert not full.candidate_config.exists()
+
+        recovery = ["rehearsal-recover", *arguments[1:]]
+        journal_path = full.backup / "journal.json"
+        journal_bytes = journal_path.read_bytes()
+        incomplete = json.loads(journal_bytes)
+        incomplete["rehearsal_table_pins"].pop("gold")
+        journal_path.write_text(json.dumps(incomplete))
+        with pytest.raises(ValueError, match="invalid table pins"):
+            cli.main(recovery)
+        forged = json.loads(journal_bytes)
+        forged["deployment_binding"]["role"] = "deployment"
+        journal_path.write_text(json.dumps(forged))
+        with pytest.raises(ValueError, match="recovery binding differs"):
+            cli.main(recovery)
+        journal_path.write_bytes(journal_bytes)
+        wrong_data = recovery.copy()
+        wrong_data[wrong_data.index("--rehearsal-data") + 1] = str(
+            occurrence / "other-data"
+        )
+        with pytest.raises(ValueError, match="recovery binding differs"):
+            cli.main(wrong_data)
+        assert journal_path.read_bytes() == journal_bytes
+        assert cli.main(recovery) == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result["status"] == "rolled_back"
+        assert set(result["restored"]) == set(names) - {"config"}
+    elif fault == "none":
         assert cli.main(arguments) == 0
         assert json.loads(capsys.readouterr().out)["status"] == "rolled_back"
     else:
@@ -630,6 +706,59 @@ def test_production_binder_cannot_accept_rehearsal_config_root(rehearsal):
     paths, _, copied, _, settings, _, _ = rehearsal
     with pytest.raises(ValueError, match="active config root"):
         bind_target_deployment(paths, settings=settings, configs_root=copied)
+
+
+@pytest.mark.parametrize(
+    "scenario,error",
+    [
+        ("non_test_mode", "isolated copied configs and data"),
+        ("outside_data", "isolated copied configs and data"),
+        ("active_configs", "isolated copied configs and data"),
+        ("wrong_active_root", "workspace must match"),
+        ("shared_root", "dedicated reports/local"),
+        ("active_overlap", "overlap active canonical"),
+        ("active_settings_overlap", "overlap active canonical"),
+    ],
+)
+def test_recovery_rejects_nonisolated_resources(
+    rehearsal, monkeypatch, scenario, error
+):
+    from bioetl.composition.bootstrap.cli import metrics
+
+    paths, occurrence, copied, active, settings, _, _ = rehearsal
+    paths = replace(
+        paths,
+        composite_silver=settings.silver_path / "composite/target",
+        composite_gold=settings.gold_path / "composite/target",
+        candidate_composite_silver=occurrence / "new-composite-silver",
+        candidate_composite_gold=occurrence / "new-composite-gold",
+    )
+    if scenario == "non_test_mode":
+        settings = settings.model_copy(update={"test_mode": False})
+    elif scenario == "outside_data":
+        settings = settings.model_copy(update={"data_dir": paths.workspace / "data"})
+    elif scenario == "active_configs":
+        copied = active
+    elif scenario == "wrong_active_root":
+        active = copied
+    elif scenario == "shared_root":
+        occurrence = occurrence.parent
+    elif scenario == "active_overlap":
+        monkeypatch.setattr(
+            metrics, "resolve_target_table_paths", lambda *_: (paths.silver, paths.gold)
+        )
+    elif scenario == "active_settings_overlap":
+        monkeypatch.setattr(metrics, "get_settings", lambda: settings)
+
+    with pytest.raises(ValueError, match=error):
+        bind_target_rehearsal_recovery(
+            paths,
+            rehearsal_root=occurrence,
+            configs_root=copied,
+            settings=settings,
+            active_configs_root=active,
+        )
+    assert not paths.backup.exists()
 
 
 @pytest.mark.parametrize(
