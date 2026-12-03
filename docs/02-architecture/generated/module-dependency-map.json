@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2715,
-    "total_internal_imports": 9079,
+    "total_internal_imports": 9084,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "9b9b793343253b5be9ea5bf39e7fa1e57900b69240345606ad7861ed69052037"
+    "source_fingerprint": "66441c6a9570ca7bae74835a40fb54e192840f652a61bf9ec7b53a7292e4792e"
   },
   "layer_edges": [
     {
@@ -60,7 +60,7 @@
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1553,
+      "imports": 1555,
       "allowed": true
     },
     {
@@ -84,7 +84,7 @@
     {
       "source": "interfaces",
       "target": "interfaces",
-      "imports": 507,
+      "imports": 510,
       "allowed": true
     }
   ],

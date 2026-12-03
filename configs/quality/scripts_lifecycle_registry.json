@@ -1489,6 +1489,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
     },
+    "scripts/engineering/qa/iuphar_ledger_report.py": {
+      "decision": "legacy_manual_utility",
+      "next_step": "Retain as a bounded source-evidence report for the IUPHAR ledger. It does not adjudicate classification records; retire the direct entrypoint when evidence generation is moved into the governed QA dispatcher.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-01-03"
+    },
     "scripts/engineering/qa/report_architecture_suite_burndown.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the implementation behind python -m scripts.engineering.qa report-architecture-suite-burndown; keep contributor execution routed through the unified QA dispatcher. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/engineering/qa/__main__.py:156; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18.",

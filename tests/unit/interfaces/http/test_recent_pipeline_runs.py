@@ -547,10 +547,10 @@ def test_exact_miss_preserves_report_root_diagnostics(tmp_path, monkeypatch):
         (60750, "16 h 53 m"),
     ],
 )
-def test_format_compact_duration(seconds: float, expected: str) -> None:
-    from bioetl.interfaces.http.recent_pipeline_runs import _format_compact_duration
+def testformat_compact_duration(seconds: float, expected: str) -> None:
+    from bioetl.interfaces.http._recent_run_presentation import format_compact_duration
 
-    assert _format_compact_duration(seconds) == expected
+    assert format_compact_duration(seconds) == expected
 
 
 def test_elapsed_fields_use_event_evidence_only():

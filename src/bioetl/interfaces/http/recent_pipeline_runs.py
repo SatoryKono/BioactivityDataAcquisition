@@ -21,8 +21,19 @@ from bioetl.interfaces.http._control_plane_selector_records import (
     narrow_manifest_catalog,
 )
 from bioetl.interfaces.http._recent_run_presentation import (
+    RECENT_TIMING_FIELDS as RECENT_TIMING_FIELDS,
+)
+from bioetl.interfaces.http._recent_run_presentation import (
+    TERMINAL_STATUSES,
     apply_recent_presentation,
+    run_timestamp,
     workflow_scope,
+)
+from bioetl.interfaces.http._recent_run_presentation import (
+    refresh_recent_timing as refresh_recent_timing,
+)
+from bioetl.interfaces.http._recent_run_presentation import (
+    timing_fields as _timing_fields,
 )
 from bioetl.interfaces.http.run_report_index import _normalize_list_owner
 from bioetl.interfaces.http.run_report_ops import (
@@ -31,19 +42,6 @@ from bioetl.interfaces.http.run_report_ops import (
 )
 
 REPORT_MISSING = "REPORT MISSING"
-_TERMINAL_STATUSES = frozenset(
-    {"success", "failed", "fail", "partial", "shutdown", "dry_run"}
-)
-
-
-def _timestamp(value: object) -> datetime:
-    try:
-        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return datetime.min.replace(tzinfo=UTC)
-    return (
-        parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
-    )
 
 
 def _scope(value: str | None) -> tuple[str, ...]:
@@ -268,7 +266,7 @@ def list_recent_pipeline_runs(
     ]
     items.sort(
         key=lambda row: (
-            _timestamp(row.get("started_at")),
+            run_timestamp(row.get("started_at")),
             str(row["pipeline"]),
             str(row["run_id"]),
         ),
@@ -285,84 +283,6 @@ def list_recent_pipeline_runs(
         "index_state_message": "Latest launches by started_at; manifest creation is the explicit fallback.",
         "catalog_state": "available" if manifest_port is not None else "unavailable",
         "order_by": "started_at_desc",
-    }
-
-
-def _round_nonneg_half_up(value: float) -> int:
-    """Round a non-negative value half away from zero (not banker's rounding)."""
-    return int(value + 0.5)
-
-
-def _format_compact_duration(seconds: float) -> str:
-    """Format a non-negative age as compact duration with spaced units."""
-    total = max(0, _round_nonneg_half_up(seconds))
-    hours, remainder = divmod(total, 3600)
-    if hours:
-        minutes = _round_nonneg_half_up(remainder / 60)
-        if minutes == 60:
-            hours += 1
-            minutes = 0
-        if minutes:
-            return f"{hours} h {minutes} m"
-        return f"{hours} h"
-    minutes, secs = divmod(remainder, 60)
-    if minutes and secs:
-        return f"{minutes} m {secs} s"
-    if minutes:
-        return f"{minutes} m"
-    return f"{secs} s"
-
-
-def _event_age_display(
-    row: dict[str, object], now: datetime, last: datetime, minimum: datetime
-) -> str:
-    if row.get("status") in _TERMINAL_STATUSES:
-        last = _timestamp(row.get("completed_at"))
-    if minimum < last <= now:
-        return _format_compact_duration((now - last).total_seconds())
-    return "UNKNOWN"
-
-
-RECENT_TIMING_FIELDS = (
-    "duration_seconds",
-    "duration_display",
-    "last_event_age_seconds",
-    "event_age_display",
-)
-
-
-def refresh_recent_timing(
-    row: dict[str, object],
-    *,
-    now: datetime,
-) -> dict[str, object]:
-    """Return one recent row with ages measured at ``now``."""
-    refreshed = dict(row)
-    for key in RECENT_TIMING_FIELDS:
-        refreshed.pop(key, None)
-    refreshed.update(_timing_fields(refreshed, now))
-    return refreshed
-
-
-def _timing_fields(row: dict[str, object], now: datetime) -> dict[str, object]:
-    """Use event timestamps, never file mtime or scrape time, for elapsed values."""
-    minimum = datetime.min.replace(tzinfo=UTC)
-    start, end = _timestamp(row.get("started_at")), _timestamp(row.get("completed_at"))
-    last = _timestamp(row.get("last_event_at"))
-    duration = None
-    if start != minimum and end >= start and end != minimum:
-        duration = (end - start).total_seconds()
-    last_event_age = None
-    event = end if row.get("status") in _TERMINAL_STATUSES else last
-    if minimum < event <= now:
-        last_event_age = (now - event).total_seconds()
-    return {
-        "duration_seconds": duration,
-        "duration_display": (
-            _format_compact_duration(duration) if duration is not None else None
-        ),
-        "last_event_age_seconds": last_event_age,
-        "event_age_display": _event_age_display(row, now, last, minimum),
     }
 
 
@@ -413,8 +333,8 @@ def _report_link(row: dict[str, object], root: Path | None) -> dict[str, object]
 
 def _has_terminal_identity(row: dict[str, object]) -> bool:
     return (
-        _timestamp(row.get("started_at")) != datetime.min.replace(tzinfo=UTC)
-        and row.get("status") in _TERMINAL_STATUSES
+        run_timestamp(row.get("started_at")) != datetime.min.replace(tzinfo=UTC)
+        and row.get("status") in TERMINAL_STATUSES
     )
 
 
