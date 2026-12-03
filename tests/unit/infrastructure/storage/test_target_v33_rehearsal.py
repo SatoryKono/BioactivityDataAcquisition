@@ -9,6 +9,7 @@ from shutil import copyfile
 
 import orjson
 import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 import yaml
 from deltalake import DeltaTable, write_deltalake
@@ -18,6 +19,7 @@ from bioetl.domain.composite.enriched_target_features import (
 )
 from bioetl.infrastructure.storage import target_classification_migration as migration
 from bioetl.infrastructure.storage import target_classification_migration_pins as pins
+from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -203,6 +205,74 @@ def test_four_real_delta_tables_promote_and_restore_exact_bytes(bundle, source_p
     for name, identity in versions.items():
         table = DeltaTable(str(getattr(paths, name)))
         assert (table.metadata().id, table.version()) == identity
+
+
+@pytest.mark.parametrize("name", _BUNDLE)
+@pytest.mark.parametrize("stage", ["promoted", "restored"])
+def test_rehearsal_postcheck_detects_changed_bundle_bytes(
+    bundle, monkeypatch, name, stage
+):
+    from scripts.ops import target_classification_migration as cli
+
+    paths, binding = bundle
+    originals = {item: migration._tree_hashes(getattr(paths, item)) for item in _BUNDLE}
+    promote = cli.promote_target_migration
+    rollback = cli.rollback_target_migration
+    plan = paths.workspace / "plan.json"
+    plan.write_text(
+        json.dumps(
+            {
+                "paths": {key: str(value) for key, value in asdict(paths).items()},
+                "legacy_include_fields": ["target_id"],
+                "source_profile": "V31",
+                "destination_profile": "V33",
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def tamper():
+        path = getattr(paths, name)
+        if name.endswith("config"):
+            path.write_bytes(path.read_bytes() + b"\n# changed after publication\n")
+            return
+        delta = DeltaTable(str(path))
+        identity = (delta.metadata().id, delta.version())
+        parquet = Path(resolve_parquet_file_uri(delta.file_uris()[0]))
+        frame = pq.read_table(parquet)
+        index = frame.schema.get_field_index("entity_id")
+        frame = frame.set_column(index, "entity_id", pa.array(["changed"] * len(frame)))
+        pq.write_table(frame, parquet)
+        delta = DeltaTable(str(path))
+        assert (delta.metadata().id, delta.version()) == identity
+
+    def promote_then_tamper(*args, **kwargs):
+        result = promote(*args, **kwargs)
+        if stage == "promoted":
+            tamper()
+        return result
+
+    def rollback_then_tamper(*args, **kwargs):
+        result = rollback(*args, **kwargs)
+        if stage == "restored":
+            tamper()
+        return result
+
+    monkeypatch.setattr(
+        cli, "resolve_configs_root", lambda: paths.workspace / "configs"
+    )
+    monkeypatch.setattr(cli, "_bind_rehearsal", lambda *args, **kwargs: binding)
+    monkeypatch.setattr(cli, "promote_target_migration", promote_then_tamper)
+    monkeypatch.setattr(cli, "rollback_target_migration", rollback_then_tamper)
+    with pytest.raises(ValueError, match=f"rehearsal published bytes differ: {name}"):
+        cli.main(["rehearsal-cycle", "--plan", str(plan)])
+    assert json.loads((paths.backup / "journal.json").read_bytes())["phase"] == (
+        "rolled_back"
+    )
+    if stage == "promoted":
+        assert {
+            item: migration._tree_hashes(getattr(paths, item)) for item in _BUNDLE
+        } == originals
 
 
 @pytest.mark.parametrize("rename_number", range(1, 13))

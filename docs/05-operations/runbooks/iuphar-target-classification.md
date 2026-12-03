@@ -63,8 +63,9 @@ development-only `rehearsal-cycle` action of
 `python -m scripts.ops.target_classification_migration` accepts `--plan`, `--rehearsal-root`,
 `--rehearsal-configs` and `--rehearsal-data`. The plan also contains the frozen
 `legacy_include_fields`. It resolves an isolated binding, prepares a journal,
-promotes the copied bundle, checks each published Delta identity and version,
-then rolls the copies back and rechecks their original identities and versions.
+promotes the copied bundle, checks each published Delta identity and version and
+the journaled bytes of all four tables and both configurations, then rolls the
+copies back and rechecks their original identities, versions and bytes.
 On an exception or keyboard interrupt during promotion or its post-check, it
 attempts rollback if the journal is still promoting or promoted and propagates
 the failure. A process kill cannot run that handler. Keep the isolated occurrence
@@ -73,7 +74,8 @@ run `python -m scripts.ops.target_classification_migration rehearsal-recover`
 with the same `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
 `--rehearsal-data`. Recovery verifies the occurrence and recorded binding,
 restores the original bundle, and checks the four original Delta identities and
-versions. It does not need either moved candidate configuration to remain at
+versions plus the original bytes of all six resources. It does not need either
+moved candidate configuration to remain at
 its old path. A changed binding, changed original bytes or missing external
 dependency stops recovery. This procedure addresses a restarted process, not
 durability after machine or disk loss. Failure to restore or verify is not a

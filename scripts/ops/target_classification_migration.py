@@ -29,6 +29,7 @@ from bioetl.infrastructure.storage.target_candidates import (
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationJournal,
     TargetMigrationPaths,
+    _tree_hashes,
     migration_status,
     prepare_target_migration,
     promote_target_migration,
@@ -317,11 +318,17 @@ def _build_composite_rehearsal(
 
 def _verify_rehearsal_versions(
     paths: TargetMigrationPaths,
-    pins: dict[str, dict[str, object]],
+    state: TargetMigrationJournal,
     *,
     candidate: bool,
 ) -> dict[str, dict[str, object]]:
     from deltalake import DeltaTable
+
+    pins = state["rehearsal_table_pins"]
+    hashes = state["candidate_hashes" if candidate else "original_hashes"]
+    for name in (*_REHEARSAL_TABLES, "composite_config", "config"):
+        if _tree_hashes(getattr(paths, name)) != hashes[name]:
+            raise ValueError(f"rehearsal published bytes differ: {name}")
 
     observed: dict[str, dict[str, object]] = {}
     for name in _REHEARSAL_TABLES:
@@ -351,7 +358,6 @@ def _run_rehearsal_cycle(
         source_profile=source_profile,
         destination_profile=destination_profile,
     )
-    pins = prepared["rehearsal_table_pins"]
     try:
         promote_target_migration(
             paths,
@@ -359,7 +365,7 @@ def _run_rehearsal_cycle(
             source_profile=source_profile,
             destination_profile=destination_profile,
         )
-        promoted = _verify_rehearsal_versions(paths, pins, candidate=True)
+        promoted = _verify_rehearsal_versions(paths, prepared, candidate=True)
     except BaseException:
         journal = json.loads((paths.backup / "journal.json").read_bytes())
         if journal["phase"] in {"promoting", "promoted"}:
@@ -376,7 +382,7 @@ def _run_rehearsal_cycle(
         source_profile=source_profile,
         destination_profile=destination_profile,
     )
-    restored = _verify_rehearsal_versions(paths, pins, candidate=False)
+    restored = _verify_rehearsal_versions(paths, prepared, candidate=False)
     print(
         json.dumps(
             {
@@ -403,9 +409,7 @@ def _recover_rehearsal(
         source_profile=source_profile,
         destination_profile=destination_profile,
     )
-    restored = _verify_rehearsal_versions(
-        paths, state["rehearsal_table_pins"], candidate=False
-    )
+    restored = _verify_rehearsal_versions(paths, state, candidate=False)
     print(
         json.dumps(
             {
