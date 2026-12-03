@@ -357,7 +357,7 @@ def _classification_row(
 ) -> dict[str, object]:
     """Keep the computed row projection separate from child-table rendering."""
     entry = asdict(output.result)
-    if output_version in HISTORICAL_OUTPUT_VERSIONS:
+    if output_version in HISTORICAL_OUTPUT_VERSIONS or output_version == "candidate-v1":
         for field in EXTENDED_RESULT_FIELDS:
             del entry[field]
     elif output_version == "3.3.0":
@@ -535,7 +535,6 @@ def render_isolated_candidate_qualification(
         or snapshot.admission_complete is not False
         or snapshot.snapshot_id
         != "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
-        or provenance.schema_version not in HISTORICAL_OUTPUT_VERSIONS
     ):
         raise ValueError(
             "isolated candidate qualification requires an incomplete reference snapshot"
@@ -552,7 +551,10 @@ def render_isolated_candidate_qualification(
     result = classify_batch(
         rows, snapshot=snapshot, provenance=provenance, run_id=run_id
     )
-    output = json.loads(render_batch(result)[_CLASSIFICATION_JSON])
+    output = [
+        _classification_row(classified, output_version="candidate-v1")
+        for classified in result.rows
+    ]
     for row, classified in zip(output, result.rows, strict=True):
         projection = classified.reference_projection
         for field in (

@@ -274,6 +274,18 @@ def test_isolated_candidate_output_keeps_one_row_and_full_reference():
     assert len(document["classification"]) == 1
     assert document["classification"][0]["iuphar_family_id"] == "0320"
     assert document["classification"][0]["iuphar_type_name"] == "Receptor"
+    candidate_without_v33 = json.loads(
+        render_isolated_candidate_qualification(
+            (row,),
+            snapshot=snapshot,
+            source_snapshot=source_snapshot,
+            provenance=replace(
+                _provenance(snapshot_id=snapshot_id), schema_version=None
+            ),
+            run_id=_PINNED["run_id"],
+        )
+    )
+    assert candidate_without_v33["classification"][0]["iuphar_family_id"] == "0320"
     assert document["reference_companion"]["source_snapshot"]["type_ledger"][0] == {
         "type": "kinase",
         "Type_name": "enzyme",
