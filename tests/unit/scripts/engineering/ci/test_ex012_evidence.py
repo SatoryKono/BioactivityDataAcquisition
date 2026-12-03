@@ -212,6 +212,13 @@ def test_candidate_mapping_and_static_parameter_inventory() -> None:
     assert len(evidence.MATRIX["T76"][1]) == 10
     assert len(evidence.MATRIX["T77"][1]) == 13
     assert len(evidence.MATRIX["additional-source-enzyme"][1]) == 2
+    family_cases = evidence.MATRIX["additional-source-family"][1]
+    assert len(family_cases) == len(set(family_cases)) == 13
+    assert any(node.endswith("[family-101-0104]") for node in family_cases)
+    assert any(node.endswith("[family-806-1054]") for node in family_cases)
+    assert family_cases[-1].endswith(
+        "::test_family_101_unsupported_id_rejected_in_reviewed_projection"
+    )
     assert evidence.MATRIX["source-backed-gold-write"][1][0].endswith(
         "::test_target_v120_persists_source_backed_projection"
     )

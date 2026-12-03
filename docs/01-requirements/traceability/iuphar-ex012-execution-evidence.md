@@ -374,6 +374,15 @@ The checked output was `(104, 'enzyme', (690,))`, `(139, 'grouping', (863,))`,
 `(1054, 'other_protein', (970,))`. This review does not change the draft
 ledger or establish full source-record adjudication or production admission.
 
+The contract suite now binds each of the twelve selected family records to its
+ledger source and record hashes and the pinned closure. It checks the scoped
+raw target sets for families 104 and 1054 and rejects unsupported exact IDs or
+parents through the family graph. A separate F086 control accepts the bounded
+self-reviewed family-0104 projection for target 639 and rejects substitution of
+`0690-2`. These thirteen named cases are included in the exact-head execution
+matrix as `additional-source-family`. They test these specific comparisons, not
+the truth of every field, a general identifier conversion, or ledger admission.
+
 ### Expanded source-bound F086 fixture
 
 The p.312 self-review also supplies an **offline test reference**, not a

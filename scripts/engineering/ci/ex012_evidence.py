@@ -795,6 +795,33 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
             ("1238-NT5C", "3128-ACSS2"),
         ),
     ),
+    "additional-source-family": (
+        "Twelve family rows are bound to the ledger and pinned graph; unsupported exact IDs and a scoped projection are rejected without whole-row admission.",
+        _parameterized(
+            CONTRACT,
+            "test_selected_family_rows_against_ledger_and_pinned_closure",
+            (
+                "family-101-0104",
+                "family-128-0139",
+                "family-229-0241",
+                "family-518-0690-1",
+                "family-519-0690-2",
+                "family-520-0690-3",
+                "family-521-0690-4",
+                "family-522-0690-5",
+                "family-523-0690-6",
+                "family-529-0698",
+                "family-645-0864-1",
+                "family-806-1054",
+            ),
+        )
+        + (
+            _node(
+                CONTRACT,
+                "test_family_101_unsupported_id_rejected_in_reviewed_projection",
+            ),
+        ),
+    ),
     "inactive-versions": (
         "Prepared extended contracts do not activate the registry or DQ defaults.",
         _parameterized(
