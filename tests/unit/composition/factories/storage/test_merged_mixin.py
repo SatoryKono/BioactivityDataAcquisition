@@ -115,7 +115,9 @@ async def test_pair_lock_contention_cancellation_and_exception(tmp_path: Path) -
 def test_pair_lock_does_not_starve_default_executor(tmp_path: Path) -> None:
     async def scenario() -> None:
         mixin = _make_mixin()
-        mixin.silver.get_table_path.side_effect = lambda name: tmp_path / "silver" / name
+        mixin.silver.get_table_path.side_effect = lambda name: (
+            tmp_path / "silver" / name
+        )
         mixin.gold.get_table_path.side_effect = lambda name: tmp_path / "gold" / name
         async with mixin.merged_write_pair_lock("one", "two"):
             await asyncio.wait_for(asyncio.to_thread(lambda: None), timeout=1)
