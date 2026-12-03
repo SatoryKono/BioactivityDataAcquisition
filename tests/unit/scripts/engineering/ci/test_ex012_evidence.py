@@ -77,7 +77,7 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     _write_xml(path, _case("first"), _case("second"))
     report = _report(path)
     assert report["status"] == "PASS"
-    assert report["full_ex012_qualification"] == "NOT_ESTABLISHED"
+    assert report["full_ex012_qualification"] == ("CLAIM_SCOPED_SELF_REVIEW_COMPLETE")
     assert report["unmapped_t_ids"] == []
     assert report["head_sha"] == report["tested_sha"] == SHA
     assert report["junit_sha256"] and len(report["junit_sha256"]) == 64
@@ -242,8 +242,19 @@ def test_candidate_mapping_and_static_parameter_inventory() -> None:
     assert family_cases[-1].endswith(
         "::test_family_101_unsupported_id_rejected_in_reviewed_projection"
     )
-    assert evidence.MATRIX["source-backed-gold-write"][1][0].endswith(
+    gold_write = evidence.MATRIX["source-backed-gold-write"][1]
+    assert len(gold_write) == 2
+    assert gold_write[0].endswith(
+        "::test_target_v120_source_backed_classifier_projection"
+    )
+    assert gold_write[1].endswith(
         "::test_target_v120_persists_source_backed_projection"
+    )
+    ledger = evidence.MATRIX["self-review-ledger"][1]
+    assert len(ledger) == 4
+    assert all("test_ex012_self_review_qualification.py::" in node for node in ledger)
+    assert evidence.assess_self_review_qualification() == (
+        "CLAIM_SCOPED_SELF_REVIEW_COMPLETE"
     )
 
 

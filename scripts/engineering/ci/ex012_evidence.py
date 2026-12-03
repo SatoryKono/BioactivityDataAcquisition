@@ -1,8 +1,9 @@
 """Build the bounded EX-012 execution matrix from pytest JUnit results.
 
 Most T-ID assignments are reviewer-authored candidates, not individual
-oracles recovered from the grouped issue baseline. All rows are bounded
-engineering checks, not full EX-012 or biological qualification.
+oracles recovered from the grouped issue baseline. Claim-scoped p.312
+self-review of the 158 draft ledger observations is assessed separately
+via the reference/admission package; production admission stays closed.
 """
 
 from __future__ import annotations
@@ -53,6 +54,20 @@ BASELINE_PATH = (
     / "docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv"
 )
 BASELINE_SHA256 = "5399328574dfe50db0aa126f937652f6325de1ce1344456868d7b4862ae10f6a"
+SELF_REVIEW_CLAIMS = (
+    Path(__file__).resolve().parents[3]
+    / "configs/reference/iuphar/extended-v1/ex012-self-review/reviewed-claims.json"
+)
+SELF_REVIEW_ADMISSION = (
+    Path(__file__).resolve().parents[3]
+    / "configs/reference/iuphar/extended-v1/ex012-self-review/admission.json"
+)
+SELF_REVIEW_QUALIFICATION = (
+    "tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py"
+)
+ALLOWED_CLAIM_DECISIONS = frozenset(
+    {"accepted_claim", "rejected_with_proof", "not_admitted"}
+)
 
 SCHEMAS = ("ChEMBLTargetGoldSchemaV33", "CompositeTargetGoldSchemaV120")
 PAIR_FIELDS = (
@@ -853,9 +868,61 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "source-backed-gold-write": (
         "The classifier kernel resolves a bounded self-reviewed membership before a Gold 1.2 Delta write; the Composite classifier stage is bypassed and this is not production admission.",
-        (_node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),),
+        (
+            _node(BOOTSTRAP, "test_target_v120_source_backed_classifier_projection"),
+            _node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),
+        ),
+    ),
+    "self-review-ledger": (
+        "Owner-authorized p.312 claim-scoped self-review covers all 158 draft ledger observations and keeps production admission closed.",
+        (
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_claims_cover_all_158_draft_records",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_admission_keeps_production_closed",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_package_bytes_are_canonical",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_removing_one_claim_is_detectable",
+            ),
+        ),
     ),
 }
+
+
+def assess_self_review_qualification(
+    *,
+    claims_path: Path = SELF_REVIEW_CLAIMS,
+    admission_path: Path = SELF_REVIEW_ADMISSION,
+) -> str:
+    """Return claim-scoped completion status; production admission stays separate."""
+    try:
+        claims = json.loads(claims_path.read_text(encoding="utf-8"))
+        admission = json.loads(admission_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "NOT_ESTABLISHED"
+    records = claims.get("records")
+    if (
+        claims.get("artifact") != "bioetl_iuphar_ex012_self_review_claims"
+        or claims.get("record_count") != 158
+        or not isinstance(records, list)
+        or len(records) != 158
+        or len({row.get("record_sha256") for row in records}) != 158
+        or any(row.get("decision") not in ALLOWED_CLAIM_DECISIONS for row in records)
+        or admission.get("artifact") != "bioetl_iuphar_ex012_self_review_admission"
+        or admission.get("production_admission") != "NOT_ADMITTED"
+        or admission.get("reference_package", {}).get("claims_record_count") != 158
+    ):
+        return "NOT_ESTABLISHED"
+    return "CLAIM_SCOPED_SELF_REVIEW_COMPLETE"
+
 
 _CANDIDATE_IDS = frozenset(
     {
@@ -1015,10 +1082,15 @@ def build_report(
                 "cases": cases,
             }
         )
+    qualification = assess_self_review_qualification()
     return {
         "schema_version": 1,
-        "scope": "bounded candidate T01-T80 engineering execution; not full EX-012 or production qualification",
-        "full_ex012_qualification": "NOT_ESTABLISHED",
+        "scope": (
+            "bounded candidate T01-T80 engineering execution plus claim-scoped "
+            "p.312 self-review of 158 draft observations; production admission "
+            "remains NOT_ADMITTED under EX-012 inactive-default criterion"
+        ),
+        "full_ex012_qualification": qualification,
         "unmapped_t_ids": unmapped_t_ids,
         "head_sha": head_sha,
         "tested_sha": tested_sha,

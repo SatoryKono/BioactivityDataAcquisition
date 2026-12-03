@@ -1,0 +1,26 @@
+{
+  "artifact": "bioetl_iuphar_ex012_self_review_admission",
+  "authority": "owner decision p.312 self-review",
+  "policy_pin": {
+    "confidence": 0.95,
+    "max_error": 0.01,
+    "min_support": 300,
+    "path": "configs/reference/iuphar/extended-v1/admission-policy.json",
+    "status": "DRAFT"
+  },
+  "production_admission": "NOT_ADMITTED",
+  "reasons": [
+    "EX-012 acceptance requires inactive exports/fixtures with production default unchanged.",
+    "admission-policy.json remains DRAFT with min_support=300; 158 observations do not satisfy that sampling contract.",
+    "candidate-profile.json keeps acceptance=null and curator_reviewed=false.",
+    "optional_exact_scope_overlay(require_acceptance=True) stays fail-closed without a production acceptance contract."
+  ],
+  "reference_package": {
+    "claim_scoped": true,
+    "claims_path": "configs/reference/iuphar/extended-v1/ex012-self-review/reviewed-claims.json",
+    "claims_record_count": 158,
+    "whole_row_biological_acceptance": false
+  },
+  "schema_version": 1,
+  "status": "SELF_REVIEWED_REFERENCE_ONLY"
+}
