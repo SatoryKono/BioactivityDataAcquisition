@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from bioetl.composition.runtime_builders import control_plane_root
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.control_plane.replay_object_verifier import (
     ReplayObjectVerifier,
 )
@@ -37,6 +38,7 @@ def create_run_manifest_store(
             config_root=control_plane_root(settings, "effective_config"),
             lock_root=control_plane_root(settings, "dependency_locks"),
             bronze_root=settings.bronze_path,
+            iuphar_configs_root=resolve_configs_root(),
         ),
     )
 

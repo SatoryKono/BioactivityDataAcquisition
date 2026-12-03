@@ -803,6 +803,22 @@ def test_snapshot_and_profile_anchored_in_both_artifact_refs(shadow_config):
     assert all(ref.source_hash_strategy == "raw_bytes" for ref in config_refs)
 
 
+def test_canonical_target_replay_references_are_portable():
+    config = load_pipeline_config("chembl_target")
+    relative = config.target_classification.snapshot_manifest
+    assert relative is not None
+    source = target_classification_source_refs(config, portable=True)[0]
+    assert [item.immutable_uri for item in source.input_snapshots] == [
+        relative.removesuffix("profile.json") + "snapshot.json",
+        relative,
+        relative.removesuffix("profile.json") + "acceptance.json",
+    ]
+    assert all(
+        ref.source_path.startswith("file:///")
+        for ref in target_classification_config_source_refs(config)
+    )
+
+
 def test_workflow_resume_rejects_changed_dependency_identity(
     shadow_config, monkeypatch
 ):

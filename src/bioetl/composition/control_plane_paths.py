@@ -25,6 +25,7 @@ from bioetl.domain.control_plane.run_evidence_location import (
     DEFAULT_EVIDENCE_ROOT_ALIAS,
     canonicalize_relative_data_root,
 )
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
     assert_path_within_trusted_base,
 )
@@ -134,6 +135,7 @@ class FileEvidenceReadContextFactory:
             lock_root=output_root / "dependency_locks",
             bronze_root=safe_root / "output" / "bronze",
             trusted_base=alias_base,
+            iuphar_configs_root=resolve_configs_root(),
         )
         context = FileEvidenceReadContext(
             data_root=safe_root,

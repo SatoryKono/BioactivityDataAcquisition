@@ -176,7 +176,7 @@ def _single_adaptive_path_drift(
     profile_path: Path,
 ) -> list[str]:
     """Classify drift for one derived adaptive artifact."""
-    rel = str(path.relative_to(root))
+    rel = path.relative_to(root).as_posix()
     if not path.is_file():
         return [f"missing:{rel}"]
     existing = path.read_text(encoding="utf-8")

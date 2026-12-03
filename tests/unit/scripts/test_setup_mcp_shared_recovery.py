@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import runpy
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,25 @@ from scripts.ai.codex import setup_mcp
 
 
 pytestmark = pytest.mark.unit
+
+
+def test_devin_daily_overlay_excludes_optional_and_deja_routes() -> None:
+    root = Path(__file__).resolve().parents[3]
+    generator = runpy.run_path(
+        str(root / "scripts/ops/runtime/mcp/apply-shared-to-devin.py")
+    )
+    daily = generator["build_local_servers"]()
+    optional = generator["build_local_servers"](include_optional=True)
+
+    assert {name for name, entry in daily.items() if not entry.get("disabled")} == (
+        set(setup_mcp.MCP_PROFILE_STABLE) - {"deja"}
+    )
+    assert daily["deja"]["disabled"]
+    assert daily["deepwiki"]["disabled"]
+    assert daily["docker"]["disabled"]
+    assert not optional["deja"].get("disabled")
+    assert not optional["deepwiki"].get("disabled")
+    assert "grafana" not in daily and "prometheus" not in daily
 
 
 _SHARED_RECOVERY_SURFACES = (

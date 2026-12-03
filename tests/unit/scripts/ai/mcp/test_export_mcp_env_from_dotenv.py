@@ -212,56 +212,14 @@ class TestExportMcpEnvFromDotenv:
 
     @POWERSHELL_MARK
     def test_user_scope_flag_accepted(self, tmp_path: Path) -> None:
-        """Test that -UserScope flag is accepted.
+        """Exercise the switch without exporting keys to the Windows user profile."""
+        (tmp_path / ".env").write_text("", encoding="utf-8")
 
-        Uses a disposable MCP key and restores any prior User-scope value so the
-        suite does not permanently overwrite host credentials.
-        """
-        probe_key = "REF_TOOL_API_KEY"
-        probe_value = "bioetl-export-mcp-env-test-probe"
-        assert POWERSHELL is not None
-        previous = subprocess.run(
-            [
-                POWERSHELL,
-                "-NoProfile",
-                "-Command",
-                (
-                    "$v = [Environment]::GetEnvironmentVariable("
-                    f"'{probe_key}', 'User'); "
-                    "if ($null -eq $v) { '' } else { $v }"
-                ),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        previous_user_scope = (previous.stdout or "").rstrip("\r\n")
+        result = run_export_script(tmp_path, user_scope=True)
 
-        env_file = tmp_path / ".env"
-        env_file.write_text(f"{probe_key}={probe_value}\n", encoding="utf-8")
-
-        try:
-            result = run_export_script(tmp_path, user_scope=True)
-            assert result.returncode == 0, result.stderr or result.stdout
-            assert "User-scope updates applied" in result.stdout
-        finally:
-            if previous_user_scope:
-                restore_literal = previous_user_scope.replace("'", "''")
-                restore_expr = (
-                    "Set-ItemProperty -Path 'HKCU:\\Environment' "
-                    f"-Name '{probe_key}' -Value '{restore_literal}'"
-                )
-            else:
-                restore_expr = (
-                    "Remove-ItemProperty -Path 'HKCU:\\Environment' "
-                    f"-Name '{probe_key}' -ErrorAction SilentlyContinue"
-                )
-            subprocess.run(
-                [POWERSHELL, "-NoProfile", "-Command", restore_expr],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+        assert result.returncode == 0, result.stderr or result.stdout
+        assert "0 MCP-related keys present" in result.stdout
+        assert "User-scope updates applied" in result.stdout
 
     @POWERSHELL_MARK
     def test_empty_env_reports_zero_keys(

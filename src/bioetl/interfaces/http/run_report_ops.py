@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bioetl.application.services.run_reports.query import (
     ReportIndexEntry,
+    has_pipeline_reports,
     list_pipeline_reports,
     list_workflow_reports,
 )
@@ -285,23 +286,41 @@ def list_pipeline_run_report_payloads(
     root: Path | None = None,
     selected_run_id: str | None = None,
     store: RunReportStorePort | None = None,
+    lookup_run_id: str | None = None,
 ) -> JsonDict:
-    """List recent pipeline run reports (index only, not full bodies)."""
+    """List pipeline run report identities, optionally for an exact run."""
     base = _effective_root(root)
     owner = _normalize_list_owner(pipeline_name)
+    effective_store = store if store is not None else create_run_report_store()
     entries = list_pipeline_reports(
         pipeline_name=owner,
         limit=limit,
         root=base,
-        store=store if store is not None else create_run_report_store(),
+        store=effective_store,
+        lookup_run_id=lookup_run_id,
     )
-    return _list_report_payload(
+    payload = _list_report_payload(
         kind="pipeline",
         owner=owner,
         entries=entries,
         root=base,
         selected_run_id=_concrete_run_id(selected_run_id),
     )
+    if (
+        lookup_run_id is not None
+        and payload["index_state"] in {"layout_unhealthy", "identity_unhealthy"}
+        and has_pipeline_reports(pipeline_name=owner, root=base, store=effective_store)
+    ):
+        # Existing artifacts keep this scope queryable even if the root marker
+        # is unhealthy. An exact miss still allows a manifest-only row.
+        payload.update(
+            index_state="valid_empty",
+            index_state_message=(
+                f"No matching pipeline-run-report artifacts under {(base / 'pipeline').as_posix()}."
+            ),
+            items=[],
+        )
+    return payload
 
 
 def list_workflow_run_report_payloads(
