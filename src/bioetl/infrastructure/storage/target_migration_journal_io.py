@@ -47,7 +47,7 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
     if os.name != "nt":
         # Make the write-ahead record durable before its corresponding rename.
         with _open_directory(backup) as directory:
-            name = f".journal-{digest[:16]}.tmp"
+            name = f".journal-{digest[:16]}-{os.urandom(16).hex()}.tmp"
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
             try:

@@ -1,0 +1,42 @@
+{
+  "artifact": "self_review_pathway_human_types",
+  "status": "bounded self-review; not method qualification or snapshot admission",
+  "scope": "The target-level type assertion for human UniProt accessions in 36 selected records from family 0104. A row number identifies an original CSV data record, not a biological replicate.",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "raw_gtopdb_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "uniprot_evidence": {
+    "path": "self-review-evidence/uniprot-human.tsv",
+    "sha256": "f7c79b12237431e74a8f3a7283a2035c68f474d1f88673d145e967b66ca39e5a",
+    "release": "2026_04",
+    "release_date": "2026-11-04",
+    "response_date": "2026-12-03T13:49:10Z"
+  },
+  "sources": {
+    "pinned_gtopdb": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+    "uniprot": "https://rest.uniprot.org/uniprotkb/stream?format=tsv&fields=accession%2Cgene_primary%2Cec&query=%28accession%3AP24752%20OR%20accession%3AQ9BWD1%20OR%20accession%3AQ01581%20OR%20accession%3AP54868%20OR%20accession%3AQ03426%20OR%20accession%3AQ15126%20OR%20accession%3AP53602%20OR%20accession%3AO95749%20OR%20accession%3AP14324%20OR%20accession%3AP37268%20OR%20accession%3AQ14534%20OR%20accession%3AP48449%29"
+  },
+  "basis": "The pinned GtoPdb target record maps each target ID to the human accession and gene listed below. Current UniProt entries supply the EC values independently inspected for that accession; the leading EC digit is compared with the literal source type, not with the local type_index.",
+  "decision_key": {
+    "supported": "The source type agrees with at least one UniProt EC class for the specified human accession; this does not validate the whole CSV record.",
+    "not_admitted": "The source type conflicts with the displayed UniProt EC class for the specified human accession and is not admitted as its type; the source bytes are retained."
+  },
+  "entries": [
+    {"target_id":"2435","gene":"ACAT1","uniprot":"P24752","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1121,13016,18291]},
+    {"target_id":"2436","gene":"ACAT2","uniprot":"Q9BWD1","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2932,10629,21280]},
+    {"target_id":"638","gene":"HMGCS1","uniprot":"Q01581","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[2445,16317,20544]},
+    {"target_id":"2432","gene":"HMGCS2","uniprot":"P54868","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[3706,11822,21258]},
+    {"target_id":"640","gene":"MVK","uniprot":"Q03426","ec":["2.7.1.36"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2299,14458,23370]},
+    {"target_id":"641","gene":"PMVK","uniprot":"Q15126","ec":["2.7.4.2"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5666,11849,21684]},
+    {"target_id":"642","gene":"MVD","uniprot":"P53602","ec":["4.1.1.33"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[6150,9035,19690]},
+    {"target_id":"643","gene":"GGPS1","uniprot":"O95749","ec":["2.5.1.-","2.5.1.1","2.5.1.10","2.5.1.29"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5110,10047,20620]},
+    {"target_id":"644","gene":"FDPS","uniprot":"P14324","ec":["2.5.1.1","2.5.1.10"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5520,15686,23122]},
+    {"target_id":"645","gene":"FDFT1","uniprot":"P37268","ec":["2.5.1.21"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1225,10038,21881]},
+    {"target_id":"2433","gene":"SQLE","uniprot":"Q14534","ec":["1.14.14.17"],"source_type":"Enzyme.Oxidoreductase","decision":"supported","source_rows":[1896,10343,18734]},
+    {"target_id":"2434","gene":"LSS","uniprot":"P48449","ec":["5.4.99.7"],"source_type":"Enzyme.Transferase","decision":"not_admitted","source_rows":[5479,13284,23648]}
+  ],
+  "limitations": [
+    "The UniProt response is current and is not a release-pinned 2026.3.1 artifact. The EC comparisons do not establish an independent qualification sample or a population error rate.",
+    "Some rows also contain rat or mouse gene fields; no species-specific gene/protein identity, whole-row approval, or mouse/rat enzyme type is inferred from a human accession.",
+    "Family membership, identity, missing components, local type_index meaning and unlisted target assertions require separate decisions. No live enrichment or biological acceptance is authorized."
+  ]
+}
