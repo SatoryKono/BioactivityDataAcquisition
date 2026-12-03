@@ -1,0 +1,29 @@
+{
+  "provenance": {
+    "component_accession": "P00734",
+    "note": "Reconstructed SINGLE PROTEIN silver fields from VCR; no invented Ensembl/Entrez/HGNC_NAME/gene_name bindings",
+    "source": "tests/fixtures/vcr/chembl/test_chembl_target_full_cycle.yaml",
+    "target_chembl_id": "CHEMBL204"
+  },
+  "row": {
+    "component_accessions": "P00734",
+    "cross_references": "[]",
+    "organism": "Homo sapiens",
+    "pref_name": "Prothrombin",
+    "target_components": "[{\"accession\":\"P00734\",\"component_description\":\"Prothrombin\",\"component_id\":92,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"3.4.21.5\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"Activation peptide fragment 1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Coagulation factor II\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"F2\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Prothrombin\",\"syn_type\":\"UNIPROT\"}],\"target_component_xrefs\":[{\"xref_id\":\"P00734\",\"xref_name\":null,\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"HGNC:3535\",\"xref_name\":\"F2\",\"xref_src_db\":\"HGNC\"}]}]",
+    "target_ec_numbers": "3.4.21.5",
+    "target_gene_synonyms": "F2",
+    "target_id": "CHEMBL204",
+    "target_protein_synonyms": "Activation peptide fragment 1|Coagulation factor II|Prothrombin",
+    "target_type": "SINGLE PROTEIN",
+    "target_xref_go_component": "unknown",
+    "target_xref_go_function": "unknown",
+    "target_xref_go_process": "unknown",
+    "target_xref_hgnc_ids": "HGNC:3535",
+    "target_xref_pdb_ids": "unknown",
+    "target_xref_reactome_ids": "unknown",
+    "target_xref_uniprot_ids": "P00734",
+    "taxonomy_id": 9606
+  },
+  "schema": "chembl.target.normalized_silver.v1"
+}
