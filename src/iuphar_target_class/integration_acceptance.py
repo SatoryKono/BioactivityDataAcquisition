@@ -14,7 +14,7 @@ from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import target_input_eligibility
-from .identifier_roles import EXTENDED_POLICY_CAPABILITIES
+from .identifier_roles import EXTENDED_POLICY_CAPABILITIES, EXTENDED_POLICY_VERSION
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -126,6 +126,14 @@ class IntegrationAcceptanceRequest:
     species_taxon_ids: frozenset[str] | None = None
     extended_reference: ExactScopeReference | None = None
     require_extended_reference: bool = False
+
+    @property
+    def requires_extended_qualification(self) -> bool:
+        """Derive the guard from the executing policy, not just the caller flag."""
+        return (
+            self.require_extended_reference
+            or self.provenance.matching_policy_version == EXTENDED_POLICY_VERSION
+        )
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -282,7 +290,7 @@ def run_integration_acceptance(
     output_dir = output_root.joinpath(*relative_output.parts)
     output_dir.mkdir(parents=True, exist_ok=False)
     checks = dict.fromkeys(CHECKS, "NOT_RUN")
-    if request.require_extended_reference:
+    if request.requires_extended_qualification:
         checks.update(dict.fromkeys(EXTENDED_CHECKS, "NOT_RUN"))
     receipt: dict[str, object] = {
         "artifact": "bioetl_iuphar_acceptance",
@@ -302,7 +310,7 @@ def run_integration_acceptance(
     }
     try:
         _execute_acceptance(request, snapshot, output_dir, clock, receipt, checks)
-        if request.require_extended_reference and receipt["status"] == "PASS":
+        if request.requires_extended_qualification and receipt["status"] == "PASS":
             capabilities = receipt.get("capabilities")
             if (
                 any(checks.get(name) != "PASS" for name in EXTENDED_CHECKS)
@@ -332,13 +340,13 @@ def _execute_acceptance(
     checks: dict[str, str],
 ) -> None:
     spec = _verified_labels(request)
-    if request.require_extended_reference and spec["schema_version"] != 3:
+    if request.requires_extended_qualification and spec["schema_version"] != 3:
         raise ValueError("extended acceptance requires reference schema 3")
     if spec["schema_version"] == 3 and request.extended_reference is None:
         raise ValueError(
             "schema 3 acceptance requires an extended reference for the snapshot"
         )
-    if request.require_extended_reference:
+    if request.requires_extended_qualification:
         reference = request.extended_reference
         if (
             reference is None
@@ -472,7 +480,7 @@ def _execute_cohort(
         provenance=request.provenance,
         run_id=request.run_id,
         extended_reference=request.extended_reference,
-        require_extended_reference=request.require_extended_reference
+        require_extended_reference=request.requires_extended_qualification
         or request.extended_reference is not None,
     )
     elapsed = clock() - start
@@ -516,7 +524,7 @@ def _verify_batch_outputs(
         provenance=request.provenance,
         run_id=request.run_id,
         extended_reference=request.extended_reference,
-        require_extended_reference=request.require_extended_reference
+        require_extended_reference=request.requires_extended_qualification
         or request.extended_reference is not None,
     )
     if rendered != render_batch(

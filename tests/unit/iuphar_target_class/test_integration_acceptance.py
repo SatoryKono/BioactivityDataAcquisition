@@ -7,7 +7,10 @@ from dataclasses import replace
 
 import pytest
 
-from iuphar_target_class.identifier_roles import MATCHING_POLICY_VERSION
+from iuphar_target_class.identifier_roles import (
+    EXTENDED_POLICY_VERSION,
+    MATCHING_POLICY_VERSION,
+)
 from iuphar_target_class.integration_acceptance import (
     CHECKS,
     IntegrationAcceptanceRequest,
@@ -573,11 +576,25 @@ def test_schema3_public_path_requires_extended_reference(tmp_path, acceptance_in
     assert "extended reference" in str(report.get("reason", "")).lower()
 
 
+@pytest.fixture(params=["flag", "policy"])
+def extended_request(request, acceptance_inputs):
+    base, snapshot = acceptance_inputs
+    if request.param == "flag":
+        base = replace(base, require_extended_reference=True)
+    else:
+        base = replace(
+            base,
+            provenance=replace(
+                base.provenance, matching_policy_version=EXTENDED_POLICY_VERSION
+            ),
+        )
+    return base, snapshot
+
+
 def test_extended_acceptance_rejects_legacy_reference_schema(
-    tmp_path, acceptance_inputs
+    tmp_path, extended_request
 ):
-    request, snapshot = acceptance_inputs
-    request = replace(request, require_extended_reference=True)
+    request, snapshot = extended_request
     report = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "legacy-reference"
     )
@@ -597,11 +614,11 @@ def test_extended_producer_checks_match_adapter_contract():
 
 
 def test_extended_acceptance_cannot_report_pass_without_extended_checks(
-    tmp_path, acceptance_inputs, monkeypatch
+    tmp_path, extended_request, monkeypatch
 ):
     from iuphar_target_class import integration_acceptance
 
-    request, snapshot = acceptance_inputs
+    request, snapshot = extended_request
 
     def bounded_pass(_request, _snapshot, _output, _clock, receipt, checks):
         checks.update(dict.fromkeys(CHECKS, "PASS"))
@@ -609,7 +626,7 @@ def test_extended_acceptance_cannot_report_pass_without_extended_checks(
 
     monkeypatch.setattr(integration_acceptance, "_execute_acceptance", bounded_pass)
     report = run_integration_acceptance(
-        replace(request, require_extended_reference=True),
+        request,
         snapshot=snapshot,
         output_dir=tmp_path / "extended-incomplete",
     )
@@ -667,12 +684,12 @@ def test_extended_acceptance_rejects_incomplete_capabilities(
 
 @pytest.mark.parametrize("mismatch", ["snapshot", "digest", "catalog"])
 def test_extended_acceptance_rejects_unbound_reference(
-    tmp_path, acceptance_inputs, mismatch
+    tmp_path, extended_request, mismatch
 ):
     from iuphar_target_class.reference_annotations import ExactScopeReference
     from iuphar_target_class.reference_catalog import Limits, ReferenceCatalog
 
-    request, snapshot = acceptance_inputs
+    request, snapshot = extended_request
     labels = json.loads(request.expected_labels.read_bytes())
     labels["schema_version"] = 3
     catalog = ReferenceCatalog((), (), (), (), (), (), Limits(20, 20))
@@ -689,7 +706,6 @@ def test_extended_acceptance_rejects_unbound_reference(
         request,
         expected_labels_sha256=_write(request.expected_labels, labels),
         extended_reference=reference,
-        require_extended_reference=True,
     )
     report = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "unbound-reference"
