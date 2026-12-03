@@ -124,16 +124,12 @@ def _load_plan(
     return active_root, paths, document, source_profile, destination_profile
 
 
-def _synthetic_inputs(
+def _synthetic_binding(
     parser: argparse.ArgumentParser,
-    plan: Path,
-    workspace: Path,
-    paths: TargetMigrationPaths,
     document: dict[str, Any],
-    *,
-    action: str,
-) -> tuple[TargetDeploymentBinding, CompositeRehearsalEvidence | None]:
-    """Read caller-supplied pins, never reconstructing a binding from the journal."""
+    paths: TargetMigrationPaths,
+) -> TargetDeploymentBinding:
+    """Parse and validate the independent synthetic deployment binding."""
     if "cutover_authority" in document:
         parser.error("synthetic rehearsal does not accept cutover authority")
     if any(getattr(paths, name) is None for name in _COMPOSITE_PATHS):
@@ -170,131 +166,130 @@ def _synthetic_inputs(
         )
     ):
         parser.error("synthetic rehearsal deployment binding is incomplete")
+    return binding
 
-    checked = paths.checked(allow_composite=True)
-    plan_path = _local_path(workspace, str(plan), base=workspace)
-    validate_rehearsal_paths(
-        {"plan": plan_path},
-        workspace=workspace,
-        rehearsal_root=Path(binding.rehearsal_root),
-    )
-    dependencies = {}
-    evidence = None
-    if action != "rollback":
-        payload = document.get("rehearsal_evidence")
-        required = {
-            "input_manifest",
-            "input_manifest_sha256",
-            "standalone_manifest",
-            "standalone_manifest_sha256",
-            "composite_manifest",
-            "composite_manifest_sha256",
-            "composite_attempt_id",
-            "classification_oracle",
-            "source_anchor_oracle",
-        }
-        if not isinstance(payload, dict) or set(payload) != required:
-            parser.error("synthetic rehearsal requires complete rehearsal_evidence")
-        for name in ("input_manifest", "standalone_manifest", "composite_manifest"):
-            value, digest = payload[name], payload[f"{name}_sha256"]
-            if (
-                not isinstance(value, str)
-                or not value.strip()
-                or not isinstance(digest, str)
-                or re.fullmatch(r"[a-f0-9]{64}", digest) is None
-            ):
-                parser.error(f"synthetic rehearsal requires a pinned {name}")
-            path = _local_path(workspace, value, base=workspace)
-            dependencies[path.relative_to(workspace).as_posix()] = digest
-            payload[name] = path
-        attempt = payload["composite_attempt_id"]
+
+def _synthetic_evidence(
+    parser: argparse.ArgumentParser,
+    document: dict[str, Any],
+    workspace: Path,
+) -> tuple[dict[str, str], CompositeRehearsalEvidence]:
+    """Parse pinned rehearsal evidence paths, digests and independent oracles."""
+    payload = document.get("rehearsal_evidence")
+    required = {
+        "input_manifest",
+        "input_manifest_sha256",
+        "standalone_manifest",
+        "standalone_manifest_sha256",
+        "composite_manifest",
+        "composite_manifest_sha256",
+        "composite_attempt_id",
+        "classification_oracle",
+        "source_anchor_oracle",
+    }
+    if not isinstance(payload, dict) or set(payload) != required:
+        parser.error("synthetic rehearsal requires complete rehearsal_evidence")
+    dependencies: dict[str, str] = {}
+    for name in ("input_manifest", "standalone_manifest", "composite_manifest"):
+        value, digest = payload[name], payload[f"{name}_sha256"]
         if (
-            not isinstance(attempt, str)
-            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", attempt) is None
+            not isinstance(value, str)
+            or not value.strip()
+            or not isinstance(digest, str)
+            or re.fullmatch(r"[a-f0-9]{64}", digest) is None
         ):
-            parser.error("synthetic rehearsal requires a valid composite_attempt_id")
-        oracle, anchors = (
-            payload["classification_oracle"],
-            payload["source_anchor_oracle"],
+            parser.error(f"synthetic rehearsal requires a pinned {name}")
+        path = _local_path(workspace, value, base=workspace)
+        dependencies[path.relative_to(workspace).as_posix()] = digest
+        payload[name] = path
+    attempt = payload["composite_attempt_id"]
+    if (
+        not isinstance(attempt, str)
+        or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", attempt) is None
+    ):
+        parser.error("synthetic rehearsal requires a valid composite_attempt_id")
+    oracle, anchors = (
+        payload["classification_oracle"],
+        payload["source_anchor_oracle"],
+    )
+    if (
+        not isinstance(oracle, dict)
+        or not oracle
+        or not isinstance(anchors, dict)
+        or not anchors
+        or any(
+            not isinstance(key, str)
+            or not key
+            or not isinstance(value, dict)
+            or not value
+            or any(
+                not isinstance(field, str)
+                or not field
+                or (item is not None and not isinstance(item, str))
+                for field, item in value.items()
+            )
+            for key, value in oracle.items()
         )
-        if (
-            not isinstance(oracle, dict)
-            or not oracle
-            or not isinstance(anchors, dict)
-            or not anchors
-            or any(
-                not isinstance(key, str)
-                or not key
-                or not isinstance(value, dict)
-                or not value
-                or any(
-                    not isinstance(field, str)
-                    or not field
-                    or (item is not None and not isinstance(item, str))
-                    for field, item in value.items()
-                )
-                for key, value in oracle.items()
-            )
-            or any(
-                not isinstance(key, str)
-                or not key
-                or not isinstance(value, str)
-                or re.fullmatch(r"[a-f0-9]{64}", value) is None
-                for key, value in anchors.items()
-            )
-        ):
-            parser.error("synthetic rehearsal requires complete independent oracles")
-        evidence = CompositeRehearsalEvidence(**payload)
-    # Reuse the storage guards for the plan and each independent evidence path.
-    # The engine separately checks all migration resources and dependency bytes.
-    validate_rehearsal_dependencies(
-        checked, dependencies, workspace=workspace, binding=binding.document()
+        or any(
+            not isinstance(key, str)
+            or not key
+            or not isinstance(value, str)
+            or re.fullmatch(r"[a-f0-9]{64}", value) is None
+            for key, value in anchors.items()
+        )
+    ):
+        parser.error("synthetic rehearsal requires complete independent oracles")
+    return dependencies, CompositeRehearsalEvidence(**payload)
+
+
+def _synthetic_rollback_protection(
+    workspace: Path,
+    checked: dict[str, Path],
+    binding: TargetDeploymentBinding,
+    protected_paths: dict[str, Path],
+    active_configs_root: Path,
+) -> None:
+    """Validate recovery journal dependency pins and extend active-path guards."""
+    journal_path = _local_path(
+        workspace, str(checked["backup"] / "journal.json"), base=workspace
     )
-    # An operator-supplied binding is not itself proof that the active data dir
-    # or canonical target/assay destinations have remained outside this root.
-    active_configs_root = resolve_configs_root().resolve()
-    protected_paths = dict(checked)
-    protected_paths["plan"] = plan_path
-    protected_paths["rehearsal_root"] = Path(binding.rehearsal_root).resolve()
+    journal = json.loads(journal_path.read_bytes())
+    if not isinstance(journal, dict):
+        raise ValueError("invalid rehearsal recovery journal")
+    recovery_dependencies: dict[str, str] = {}
+    for name in ("dependencies", "dependency_backups"):
+        section = journal.get(name)
+        if not isinstance(section, dict) or any(
+            not isinstance(key, str) or not isinstance(value, str)
+            for key, value in section.items()
+        ):
+            raise ValueError("invalid rehearsal recovery dependencies")
+        recovery_dependencies.update(section)
+    validate_rehearsal_dependencies(
+        checked,
+        recovery_dependencies,
+        workspace=workspace,
+        binding=binding.document(),
+    )
     protected_paths.update(
-        {f"evidence:{name}": workspace / name for name in dependencies}
+        {f"recovery:{name}": workspace / name for name in recovery_dependencies}
     )
     _protect_active_resources(protected_paths, active_configs_root)
-    root = Path(binding.rehearsal_root).resolve()
-    settings = get_settings()
-    active_data = settings.data_dir.resolve()
-    if (
-        root == active_data
-        or root.is_relative_to(active_data)
-        or active_data.is_relative_to(root)
-    ):
-        raise ValueError("synthetic rehearsal overlaps the active data directory")
-    if action == "rollback":
-        journal_path = _local_path(
-            workspace, str(checked["backup"] / "journal.json"), base=workspace
-        )
-        journal = json.loads(journal_path.read_bytes())
-        if not isinstance(journal, dict):
-            raise ValueError("invalid rehearsal recovery journal")
-        recovery_dependencies: dict[str, str] = {}
-        for name in ("dependencies", "dependency_backups"):
-            section = journal.get(name)
-            if not isinstance(section, dict) or any(
-                not isinstance(key, str) or not isinstance(value, str)
-                for key, value in section.items()
-            ):
-                raise ValueError("invalid rehearsal recovery dependencies")
-            recovery_dependencies.update(section)
-        validate_rehearsal_dependencies(
-            checked,
-            recovery_dependencies,
-            workspace=workspace,
-            binding=binding.document(),
-        )
-        protected_paths.update(
-            {f"recovery:{name}": workspace / name for name in recovery_dependencies}
-        )
-        _protect_active_resources(protected_paths, active_configs_root)
+
+
+def _synthetic_trusted_binding(
+    parser: argparse.ArgumentParser,
+    document: dict[str, Any],
+    workspace: Path,
+    paths: TargetMigrationPaths,
+    binding: TargetDeploymentBinding,
+    checked: dict[str, Path],
+    *,
+    action: str,
+    root: Path,
+    active_configs_root: Path,
+) -> TargetDeploymentBinding:
+    """Isolate rehearsal settings and re-resolve the trusted synthetic binding."""
     data_dir = document.get("rehearsal_data_dir")
     if not isinstance(data_dir, str) or not data_dir.strip():
         parser.error("synthetic rehearsal requires rehearsal_data_dir")
@@ -302,7 +297,7 @@ def _synthetic_inputs(
     validate_rehearsal_paths(
         {"data_dir": data_dir_path}, workspace=workspace, rehearsal_root=root
     )
-    isolated_settings = settings.model_copy(
+    isolated_settings = get_settings().model_copy(
         update={"test_mode": True, "data_dir": data_dir_path}
     )
     recovery_resolver = getattr(
@@ -327,6 +322,69 @@ def _synthetic_inputs(
     )
     if not isinstance(resolved, TargetDeploymentBinding) or resolved != binding:
         raise ValueError("synthetic deployment binding differs from trusted resolution")
+    return resolved
+
+
+def _synthetic_inputs(
+    parser: argparse.ArgumentParser,
+    plan: Path,
+    workspace: Path,
+    paths: TargetMigrationPaths,
+    document: dict[str, Any],
+    *,
+    action: str,
+) -> tuple[TargetDeploymentBinding, CompositeRehearsalEvidence | None]:
+    """Read caller-supplied pins, never reconstructing a binding from the journal."""
+    binding = _synthetic_binding(parser, document, paths)
+    checked = paths.checked(allow_composite=True)
+    plan_path = _local_path(workspace, str(plan), base=workspace)
+    validate_rehearsal_paths(
+        {"plan": plan_path},
+        workspace=workspace,
+        rehearsal_root=Path(binding.rehearsal_root),
+    )
+    dependencies: dict[str, str] = {}
+    evidence = None
+    if action != "rollback":
+        dependencies, evidence = _synthetic_evidence(parser, document, workspace)
+    # Reuse the storage guards for the plan and each independent evidence path.
+    # The engine separately checks all migration resources and dependency bytes.
+    validate_rehearsal_dependencies(
+        checked, dependencies, workspace=workspace, binding=binding.document()
+    )
+    # An operator-supplied binding is not itself proof that the active data dir
+    # or canonical target/assay destinations have remained outside this root.
+    active_configs_root = resolve_configs_root().resolve()
+    protected_paths = dict(checked)
+    protected_paths["plan"] = plan_path
+    protected_paths["rehearsal_root"] = Path(binding.rehearsal_root).resolve()
+    protected_paths.update(
+        {f"evidence:{name}": workspace / name for name in dependencies}
+    )
+    _protect_active_resources(protected_paths, active_configs_root)
+    root = Path(binding.rehearsal_root).resolve()
+    active_data = get_settings().data_dir.resolve()
+    if (
+        root == active_data
+        or root.is_relative_to(active_data)
+        or active_data.is_relative_to(root)
+    ):
+        raise ValueError("synthetic rehearsal overlaps the active data directory")
+    if action == "rollback":
+        _synthetic_rollback_protection(
+            workspace, checked, binding, protected_paths, active_configs_root
+        )
+    resolved = _synthetic_trusted_binding(
+        parser,
+        document,
+        workspace,
+        paths,
+        binding,
+        checked,
+        action=action,
+        root=root,
+        active_configs_root=active_configs_root,
+    )
     return resolved, evidence
 
 

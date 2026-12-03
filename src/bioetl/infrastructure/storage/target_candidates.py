@@ -24,7 +24,9 @@ from bioetl.infrastructure.storage.target_candidate_output import (
     _safe_output,
 )
 from bioetl.infrastructure.storage.target_candidate_source_validation import (
+    _active_candidate_rows,
     _validate_frozen_v32_rows,
+    _verify_layer_source,
 )
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
@@ -43,7 +45,6 @@ from bioetl.infrastructure.storage.target_migration_candidate_restoration import
     _frozen_restoration,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
-    _assert_restored_values,
     _classify_candidate_rows,
     classification_fields,
 )
@@ -77,9 +78,6 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
 )
 from bioetl.infrastructure.storage.target_migration_synthetic import (
     load_synthetic_rehearsal_profile,
-)
-from bioetl.infrastructure.storage.target_migration_v33_validation import (
-    _validate_v33_source_rows,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
     _load_candidate_profile,
@@ -217,25 +215,17 @@ def _verify_built_cohorts(
 ) -> None:
     """Validate source equivalence, admitted projections and hashes before writing."""
     for name, source, old, new in layers:
-        if migrate_v33:
-            _validate_v33_source_rows(
-                name, old, new, request.legacy_include_fields, request.source_profile
-            )
-        else:
-            restored = _by_id(old).keys() - _by_id(source).keys()
-            compare_target_rows(
-                source,
-                new,
-                request.legacy_include_fields,
-                allowed_additions=frozenset(restored),
-                refresh_v31=refresh_v31,
-            )
-            if restored:
-                old_by_id, new_by_id = _by_id(old), _by_id(new)
-                for key in restored:
-                    _assert_restored_values(
-                        str(key), old_by_id[key], new_by_id[key], contract=contract
-                    )
+        _verify_layer_source(
+            name,
+            source,
+            old,
+            new,
+            request.legacy_include_fields,
+            request.source_profile,
+            contract,
+            migrate_v33=migrate_v33,
+            refresh_v31=refresh_v31,
+        )
     candidates = {name: new for name, _, _, new in layers}
     if contract == "3.3.0":
         _verify_v33_reference_projections(
@@ -248,12 +238,11 @@ def _verify_built_cohorts(
         preserve_closed_gold=refresh_v31 or migrate_v33,
     )
     for name, new in candidates.items():
-        current = (
-            [row for row in new if row.get("_is_current") is not False]
-            if migrate_v33 and name == "gold"
-            else new
+        _verify_candidate_hashes(
+            _active_candidate_rows(name, new, migrate_v33=migrate_v33),
+            fields,
+            normalization,
         )
-        _verify_candidate_hashes(current, fields, normalization)
     _assert_candidate_cohort_closure(checked, candidates["gold"])
 
 

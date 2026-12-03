@@ -236,6 +236,40 @@ def _write_layer(
     )
 
 
+def _build_candidate_schema(
+    old_schema: pa.Schema,
+    columns: tuple[str, ...],
+    *,
+    migrate_v33: bool,
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Choose the candidate Arrow schema for a V30/V31/V33 source profile."""
+    names = set(old_schema.names)
+    if migrate_v33:
+        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
+        source_columns = set(classification_fields(source_contract))
+        if names.intersection(columns) != source_columns:
+            raise ValueError(
+                "source classification schema does not match source profile"
+            )
+        return pa.schema(
+            [
+                *old_schema,
+                *(pa.field(name, pa.string()) for name in columns if name not in names),
+            ]
+        )
+    if refresh_v31:
+        if not set(columns).issubset(names):
+            raise ValueError("V31 refresh requires all existing classification columns")
+        return old_schema
+    if names.intersection(columns):
+        raise ValueError("candidate builder requires a legacy V30 source")
+    return pa.schema(
+        [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
+    )
+
+
 def _candidate_layer_schema(
     old_schema: pa.Schema,
     destination: Path,
@@ -245,31 +279,14 @@ def _candidate_layer_schema(
     source_profile: str,
 ) -> pa.Schema:
     """Validate the source schema and prepare the candidate schema."""
-    names = set(old_schema.names)
     migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
-    if migrate_v33:
-        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
-        source_columns = set(classification_fields(source_contract))
-        if names.intersection(columns) != source_columns:
-            raise ValueError(
-                "source classification schema does not match source profile"
-            )
-        schema = pa.schema(
-            [
-                *old_schema,
-                *(pa.field(name, pa.string()) for name in columns if name not in names),
-            ]
-        )
-    elif refresh_v31:
-        if not set(columns).issubset(names):
-            raise ValueError("V31 refresh requires all existing classification columns")
-        schema = old_schema
-    else:
-        if names.intersection(columns):
-            raise ValueError("candidate builder requires a legacy V30 source")
-        schema = pa.schema(
-            [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
-        )
+    schema = _build_candidate_schema(
+        old_schema,
+        columns,
+        migrate_v33=migrate_v33,
+        refresh_v31=refresh_v31,
+        source_profile=source_profile,
+    )
     if migrate_v33 or refresh_v31:
         if destination.exists() and any(destination.iterdir()):
             raise ValueError("target refresh destination is not empty")

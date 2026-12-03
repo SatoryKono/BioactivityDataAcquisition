@@ -31,6 +31,7 @@ from bioetl.infrastructure.storage.target_migration_rehearsal_receipt import (
     verify_v33_rehearsal_receipt,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
+from scripts.engineering.common.repo_paths import confined_io_path
 
 _REPO = Path(__file__).resolve().parents[2]
 _PATH_FIELDS = {field.name for field in fields(TargetMigrationPaths)}
@@ -79,22 +80,10 @@ def _assert_workspace_path(
     root = workspace.resolve(strict=True)
     if resolved != root and not resolved.is_relative_to(root):
         raise ValueError(f"{label} escapes the approved workspace")
-    return resolved
+    return confined_io_path(resolved, root=root)
 
 
-def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBinding]:
-    _assert_explicit_path(path, label="receipt spec")
-    document = json.loads(path.read_bytes())
-    if not isinstance(document, dict) or set(document) != {"paths", "deployment"}:
-        raise ValueError(
-            "receipt spec requires paths and an independent deployment binding"
-        )
-    values = document["paths"]
-    if not isinstance(values, dict):
-        raise ValueError("receipt paths must be an object")
-    if set(values) - _PATH_FIELDS:
-        raise ValueError("receipt paths contain unknown fields")
-
+def _spec_workspace(values: dict[str, object], path: Path) -> Path:
     workspace_value = values.get("workspace")
     if not isinstance(workspace_value, str) or not workspace_value:
         raise ValueError("receipt path workspace must be a nonempty string")
@@ -105,20 +94,44 @@ def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBindin
         must_exist=True,
     )
     _assert_workspace_path(path, workspace, label="receipt spec", must_exist=True)
+    return workspace
 
-    def required(name: str) -> Path:
-        value = values.get(name)
-        if not isinstance(value, str) or not value:
-            raise ValueError(f"receipt path {name} must be a nonempty string")
-        return _assert_workspace_path(
-            Path(value), workspace, label=f"receipt path {name}"
-        )
 
+def _spec_path(
+    values: dict[str, object], workspace: Path, name: str
+) -> Path:
+    value = values.get(name)
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"receipt path {name} must be a nonempty string")
+    return _assert_workspace_path(Path(value), workspace, label=f"receipt path {name}")
+
+
+def _spec_paths(
+    values: dict[str, object], workspace: Path
+) -> TargetMigrationPaths:
     def optional(name: str) -> Path | None:
-        value = values.get(name)
-        return None if value is None else required(name)
+        return None if values.get(name) is None else _spec_path(values, workspace, name)
 
-    deployment = document["deployment"]
+    return TargetMigrationPaths(
+        workspace=workspace,
+        silver=_spec_path(values, workspace, "silver"),
+        gold=_spec_path(values, workspace, "gold"),
+        assay=_spec_path(values, workspace, "assay"),
+        config=_spec_path(values, workspace, "config"),
+        candidate_silver=_spec_path(values, workspace, "candidate_silver"),
+        candidate_gold=_spec_path(values, workspace, "candidate_gold"),
+        candidate_config=_spec_path(values, workspace, "candidate_config"),
+        backup=_spec_path(values, workspace, "backup"),
+        composite_silver=optional("composite_silver"),
+        composite_gold=optional("composite_gold"),
+        candidate_composite_silver=optional("candidate_composite_silver"),
+        candidate_composite_gold=optional("candidate_composite_gold"),
+    )
+
+
+def _spec_deployment(
+    deployment: object, workspace: Path
+) -> TargetDeploymentBinding:
     if not isinstance(deployment, dict):
         raise ValueError("receipt deployment binding must be an object")
     for name in _DEPLOYMENT_PATH_FIELDS:
@@ -128,23 +141,29 @@ def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBindin
         _assert_workspace_path(
             Path(value), workspace, label=f"receipt deployment {name}"
         )
+    return TargetDeploymentBinding(**deployment)
 
-    paths = TargetMigrationPaths(
-        workspace=workspace,
-        silver=required("silver"),
-        gold=required("gold"),
-        assay=required("assay"),
-        config=required("config"),
-        candidate_silver=required("candidate_silver"),
-        candidate_gold=required("candidate_gold"),
-        candidate_config=required("candidate_config"),
-        backup=required("backup"),
-        composite_silver=optional("composite_silver"),
-        composite_gold=optional("composite_gold"),
-        candidate_composite_silver=optional("candidate_composite_silver"),
-        candidate_composite_gold=optional("candidate_composite_gold"),
+
+def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBinding]:
+    _assert_explicit_path(path, label="receipt spec")
+    # Pre-workspace sanitizer for the CLI/LLM path; re-confined under workspace below.
+    peek = confined_io_path(path, allow_external_absolute=True)
+    document = json.loads(
+        peek.read_bytes()
+    )  # NOSONAR - confined_io_path
+    if not isinstance(document, dict) or set(document) != {"paths", "deployment"}:
+        raise ValueError(
+            "receipt spec requires paths and an independent deployment binding"
+        )
+    values = document["paths"]
+    if not isinstance(values, dict):
+        raise ValueError("receipt paths must be an object")
+    if set(values) - _PATH_FIELDS:
+        raise ValueError("receipt paths contain unknown fields")
+    workspace = _spec_workspace(values, path)
+    return _spec_paths(values, workspace), _spec_deployment(
+        document["deployment"], workspace
     )
-    return paths, TargetDeploymentBinding(**deployment)
 
 
 def _receipt_path(
@@ -152,7 +171,7 @@ def _receipt_path(
 ) -> Path:
     if paths.workspace.resolve(strict=True) != _REPO.resolve(strict=True):
         raise ValueError("receipt workspace differs from the active checkout")
-    _assert_workspace_path(output, paths.workspace, label="receipt path")
+    output = _assert_workspace_path(output, paths.workspace, label="receipt path")
     checked = paths.checked(allow_composite=True)
     root = validate_rehearsal_paths(
         {"receipt": output},
@@ -185,8 +204,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--receipt", type=Path, required=True)
     args = parser.parse_args(argv)
     _assert_explicit_path(args.spec, label="receipt spec")
-    paths, binding = _load_spec(args.spec)
-    output = _receipt_path(args.receipt, paths, binding)
+    _assert_explicit_path(args.receipt, label="receipt path")
+    # Visible S8707 sanitizer before any filesystem sink; workspace re-confines below.
+    spec = confined_io_path(args.spec, allow_external_absolute=True)
+    receipt_arg = confined_io_path(args.receipt, allow_external_absolute=True)
+    paths, binding = _load_spec(spec)
+    spec = confined_io_path(spec, root=paths.workspace)
+    receipt_arg = confined_io_path(receipt_arg, root=paths.workspace)
+    output = _receipt_path(receipt_arg, paths, binding)
     code = code_digest()
     if args.action == "write":
         receipt = build_v33_rehearsal_receipt(
@@ -199,7 +224,9 @@ def main(argv: list[str] | None = None) -> int:
         ):
             raise ValueError("receipt already exists; refusing to overwrite evidence")
     else:
-        receipt = json.loads(output.read_bytes())
+        receipt = json.loads(
+            output.read_bytes()
+        )  # NOSONAR - confined_io_path
         verify_v33_rehearsal_receipt(
             receipt, paths, deployment=binding, code_sha256=code
         )

@@ -80,6 +80,22 @@ def _check_action(root: Path, action: Mapping[str, object]) -> None:
         _check_data_path(root, entry["path"])
 
 
+def _check_checkpoint_references(root: Path, relative: str) -> None:
+    if not re.fullmatch(
+        r"_delta_log/\d{20}\.checkpoint(?:\.\d{10}\.\d{10})?\.parquet",
+        relative,
+    ):
+        raise ValueError("Composite Delta checkpoint format is unsupported")
+    with pq.ParquetFile(root / relative) as checkpoint:
+        kinds = ("add", "remove", "cdc", "sidecar")
+        columns = [name for name in kinds if name in checkpoint.schema_arrow.names]
+        if not columns:
+            raise ValueError("Composite Delta checkpoint references are unavailable")
+        for batch in checkpoint.iter_batches(columns=columns):
+            for action in batch.to_pylist():
+                _check_action(root, action)
+
+
 def _check_log_references(root: Path, tree: Mapping[str, str]) -> None:
     for version in sorted(_versions(tree)):
         log = root / "_delta_log" / f"{version:020d}.json"
@@ -89,21 +105,7 @@ def _check_log_references(root: Path, tree: Mapping[str, str]) -> None:
     for relative in sorted(tree):
         if not relative.startswith("_delta_log/") or ".checkpoint" not in relative:
             continue
-        if not re.fullmatch(
-            r"_delta_log/\d{20}\.checkpoint(?:\.\d{10}\.\d{10})?\.parquet",
-            relative,
-        ):
-            raise ValueError("Composite Delta checkpoint format is unsupported")
-        with pq.ParquetFile(root / relative) as checkpoint:
-            kinds = ("add", "remove", "cdc", "sidecar")
-            columns = [name for name in kinds if name in checkpoint.schema_arrow.names]
-            if not columns:
-                raise ValueError(
-                    "Composite Delta checkpoint references are unavailable"
-                )
-            for batch in checkpoint.iter_batches(columns=columns):
-                for action in batch.to_pylist():
-                    _check_action(root, action)
+        _check_checkpoint_references(root, relative)
 
 
 def _validate_history(
