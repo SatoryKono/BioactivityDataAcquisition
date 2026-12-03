@@ -28,6 +28,11 @@ def _table_bytes(table: pa.Table) -> bytes:
     return bytes(sink.getvalue())
 
 
+def table_from_bytes(content: bytes) -> pa.Table:
+    """Read an Arrow IPC table from already verified, owned bytes."""
+    return pa.ipc.open_file(pa.BufferReader(content)).read_all()
+
+
 def _publish(path: Path, payload: bytes) -> None:
     """Create once; never replace historical evidence, even with identical bytes."""
     with path.open("xb") as stream:
@@ -61,9 +66,7 @@ class CompositeInputCapture:
                 # Arrow may reference a mutable NumPy/source buffer. Own the
                 # bytes now, rather than allowing later writes to alter history.
                 frozen = _table_bytes(table)
-                self._tables[table_path] = pa.ipc.open_file(
-                    pa.BufferReader(frozen)
-                ).read_all()
+                self._tables[table_path] = table_from_bytes(frozen)
         table = self._tables[table_path]
         if columns is not None:
             table = table.select(columns)
@@ -170,7 +173,7 @@ class CompositeReplayInputReader(DeltaReaderPort):
         content = candidate.read_bytes()
         if _digest(content) != item["sha256"]:
             raise ValueError("composite_input_digest_mismatch")
-        self._tables[name] = pa.ipc.open_file(pa.BufferReader(content)).read_all()
+        self._tables[name] = table_from_bytes(content)
 
     @override
     async def read_table(

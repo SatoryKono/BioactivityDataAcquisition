@@ -33,7 +33,6 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     TargetMigrationPaths,
     _add_offline_candidate_dependencies,
     _assert_prepared_identity,
-    _assert_promotion_contract,
     _assert_rollback_journal,
     _assert_rollback_originals,
     _backup_bundle,
@@ -83,6 +82,7 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     verify_target_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
+    _assert_promotion_contract,
     assert_no_managed_writers,
     validate_target_candidate,
 )

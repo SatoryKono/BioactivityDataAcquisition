@@ -351,28 +351,6 @@ def _assert_prepared_identity(
         raise ValueError("deployment settings/config changed since preparation")
 
 
-def _assert_promotion_contract(
-    checked: dict[str, Path],
-    state: TargetMigrationJournal,
-    *,
-    isolated_rehearsal: bool,
-) -> None:
-    from bioetl.infrastructure.storage.target_contract_transition import (
-        assert_live_promotion_allowed,
-    )
-    from bioetl.infrastructure.storage.target_migration_validation import (
-        _candidate_table_contract,
-    )
-
-    plan = dict(state)
-    plan["table_contract"] = _candidate_table_contract(checked)
-    if isolated_rehearsal:
-        if plan["table_contract"] != "3.3.0":
-            raise ValueError("V33 rehearsal requires contract 3.3.0")
-    else:
-        assert_live_promotion_allowed(plan)
-
-
 def _assert_rollback_journal(
     state: TargetMigrationJournal, names: tuple[str, ...]
 ) -> None:

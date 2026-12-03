@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
+
+import orjson
 
 
 def _validate_classifier_completeness(
@@ -31,9 +32,9 @@ def _validate_classifier_completeness(
     ]
     if row.get("target_classification_completeness") != (
         "limited" if absent else "full"
-    ) or row.get("target_classification_absent_features") != json.dumps(
-        absent, separators=(",", ":")
-    ):
+    ) or row.get("target_classification_absent_features") != orjson.dumps(
+        absent
+    ).decode("utf-8"):
         raise ValueError("composite classifier completeness metadata differs")
 
 

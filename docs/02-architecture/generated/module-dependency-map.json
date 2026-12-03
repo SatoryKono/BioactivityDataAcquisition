@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2715,
-    "total_internal_imports": 9070,
+    "scanned_modules": 2725,
+    "total_internal_imports": 9122,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
-    "cross_layer_group_edges_total": 330,
+    "cross_layer_group_edges_total": 333,
     "violations": 0,
-    "source_fingerprint": "4bc68988545a6c9612b411ada4b692598c0df342fe99642ec90539d3cc9bca90"
+    "source_fingerprint": "862d327e436b49ecbebe66bf8077bf253f2ccf098bb65e430c7815f1930b68ff"
   },
   "layer_edges": [
     {
@@ -18,31 +18,31 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1179,
+      "imports": 1181,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "application",
-      "imports": 262,
+      "imports": 264,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "composition",
-      "imports": 696,
+      "imports": 706,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "domain",
-      "imports": 338,
+      "imports": 339,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 371,
+      "imports": 379,
       "allowed": true
     },
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 854,
+      "imports": 859,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1552,
+      "imports": 1576,
       "allowed": true
     },
     {
@@ -110,12 +110,12 @@
       "imports": 107
     },
     {
-      "source": "application.services",
+      "source": "infrastructure.storage",
       "target": "domain.types",
-      "imports": 90
+      "imports": 91
     },
     {
-      "source": "infrastructure.storage",
+      "source": "application.services",
       "target": "domain.types",
       "imports": 90
     },
@@ -155,18 +155,23 @@
       "imports": 44
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 43
+    },
+    {
       "source": "composition.runtime_builders",
       "target": "domain.control_plane",
       "imports": 42
     },
     {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.config",
-      "imports": 40
-    },
-    {
       "source": "application.composite",
       "target": "domain.exceptions",
+      "imports": 39
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
       "imports": 39
     },
     {
@@ -193,11 +198,6 @@
       "source": "infrastructure.control_plane",
       "target": "domain.control_plane",
       "imports": 35
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 34
     },
     {
       "source": "interfaces.cli",
@@ -230,6 +230,11 @@
       "imports": 27
     },
     {
+      "source": "composition.bootstrap",
+      "target": "application.composite",
+      "imports": 26
+    },
+    {
       "source": "infrastructure.adapters",
       "target": "domain.ports",
       "imports": 26
@@ -248,11 +253,6 @@
       "source": "interfaces.http",
       "target": "application.services",
       "imports": 25
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 24
     },
     {
       "source": "composition.runtime_builders",
@@ -325,6 +325,11 @@
       "imports": 19
     },
     {
+      "source": "application.composite",
+      "target": "domain.types",
+      "imports": 17
+    },
+    {
       "source": "application.observability",
       "target": "domain.control_plane",
       "imports": 17
@@ -358,11 +363,6 @@
       "source": "interfaces.http",
       "target": "domain.ports",
       "imports": 17
-    },
-    {
-      "source": "application.composite",
-      "target": "domain.types",
-      "imports": 16
     }
   ],
   "violations": []
