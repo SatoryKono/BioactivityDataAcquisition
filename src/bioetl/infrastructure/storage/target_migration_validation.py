@@ -36,6 +36,9 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     verify_source_classifications as _verify_source_classifications,
 )
+from bioetl.infrastructure.storage.target_migration_composite_validation import (
+    validate_composite_target_comparison,
+)
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
 )
@@ -245,7 +248,11 @@ def validate_target_candidate(
     restoration_manifest: Path | None = None,
     source_profile: str = "V30",
 ) -> dict[str, object]:
-    """Validate admission, strict candidate schemas and both entire cohorts."""
+    """Validate standalone admission and optionally compare composite snapshots.
+
+    Composite comparison is partial, not an admission or promotion decision.
+    The caller is responsible for safe paths and stable full snapshots.
+    """
     from bioetl.domain.schemas.chembl.target import (
         TargetSchemaV31,
         TargetSchemaV32,
@@ -257,6 +264,15 @@ def validate_target_candidate(
         ChEMBLTargetGoldSchemaV33,
     )
 
+    composite_keys = (
+        "composite_silver",
+        "candidate_composite_silver",
+        "composite_gold",
+        "candidate_composite_gold",
+    )
+    has_composite = any(key in paths for key in composite_keys)
+    if has_composite and any(paths.get(key) is None for key in composite_keys):
+        raise ValueError("composite comparison requires all four composite paths")
     profile = _load_candidate_profile(paths, workspace=workspace)
     contract = _candidate_table_contract(paths)
     migrate_v33, refresh_v31 = _candidate_source_policy(
@@ -307,6 +323,14 @@ def validate_target_candidate(
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256
+    if has_composite:
+        for name in ("silver", "gold"):
+            old = _read_delta(paths["composite_" + name])
+            new = _read_delta(paths["candidate_composite_" + name])
+            validate_composite_target_comparison(old, new)
+        result["composite_partial_comparison"] = {
+            "scope": "cohort and immutable values only; semantics and hashes not verified"
+        }
     return result
 
 
