@@ -38,3 +38,20 @@ The full individual T-ID/oracle-to-node mapping, exact CI run receipts and Gold
 source-backed membership fixture remains blocked: the reviewed-inputs ledger
 contains 158 unresolved observations and the exercised reference is synthetic.
 Policy and traceability baseline approval do not adjudicate those relationships.
+
+### Bounded CI execution receipt
+
+PR #13703 head `2d34b30c7075cf1240d6bb91cee85c5886554d22` has a successful
+PR Gate run `46989767195`. Its Class lane job `143854199666` logged an actual
+pytest invocation of `tests/integration/composite/test_target_versioned_gold_bootstrap.py`
+with `-m not serial`: five cases completed at 100%, including the `1.2.0`
+parameter; its affected-pytest result was success. The three Delta engine
+deprecation warnings include that parameter. This receipt applies to that head
+and selected test module only: the input is synthetic, the classifier is
+disabled, and it is not a source-backed admission or production replay.
+
+The later documentation PR #13709 head
+`8293cf35524089a5b0728240bf0e0f713c442583` has a successful PR Gate run
+`47054065945`, but its Class lane and Architecture tests were skipped. Its
+green aggregate is therefore not a receipt for executing the EX-012 contract
+or bootstrap tests. Neither run supplies the full T-ID/oracle execution matrix.
