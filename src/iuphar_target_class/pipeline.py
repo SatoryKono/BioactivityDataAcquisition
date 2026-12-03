@@ -180,15 +180,28 @@ class IndexedSnapshot:
         return self.reference_catalog.search(scope, value, stable_id=stable_id)
 
     def with_reviewed_stable_identifiers(
-        self, reference_catalog: ReferenceCatalog
+        self,
+        reference_catalog: ReferenceCatalog,
+        *,
+        include_value_coverage: bool = False,
     ) -> IndexedSnapshot:
-        """Index reviewed stable IDs only on existing exact-scope target variants.
+        """Index reviewed identities only on existing exact-scope target variants.
 
         The reference remains the authority for ambiguity and completeness; this
         projection only lets matching cross-check its candidates against the same
-        target variants. It neither creates variants nor promotes coverage.
+        target variants. Opt-in HGNC names require an explicit per-value claim;
+        the default preserves the legacy stable-ID-only projection. Neither path
+        creates variants nor promotes coverage.
         """
         identities: dict[tuple[str, str | None, str], set[str]] = defaultdict(set)
+        covered_hgnc = {
+            (item.scope, approved_symbol_key(value))
+            for item in reference_catalog.coverage
+            if include_value_coverage
+            and item.scope == Scope("hgnc", "name", "9606", "target")
+            and item.covered_values is not None
+            for value in item.covered_values
+        }
         for edge in reference_catalog.identity_edges:
             scope = edge.scope
             if (
@@ -199,6 +212,17 @@ class IndexedSnapshot:
                 and scope.namespace in {"ensembl", "entrez"}
             ):
                 identities[edge.target_id, scope.taxon, scope.namespace].add(edge.value)
+            elif (
+                include_value_coverage
+                and scope == Scope("hgnc", "name", "9606", "target")
+                and (scope, approved_symbol_key(edge.value)) in covered_hgnc
+            ):
+                result = reference_catalog.search(scope, edge.value)
+                if result.coverage_complete and result.status in {
+                    "matched",
+                    "ambiguous",
+                }:
+                    identities[edge.target_id, scope.taxon, "hgnc"].add(edge.value)
         catalog = tuple(
             replace(
                 target,
@@ -218,6 +242,16 @@ class IndexedSnapshot:
                         )
                     )
                 ),
+                hgnc_names=tuple(
+                    sorted(
+                        set(target.hgnc_names)
+                        | identities.get(
+                            (target.target_id, target.species, "hgnc"), set()
+                        )
+                    )
+                )
+                if identities.get((target.target_id, target.species, "hgnc"))
+                else target.hgnc_names,
             )
             for target in self.catalog
         )

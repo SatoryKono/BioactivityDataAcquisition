@@ -3,17 +3,29 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
 from ._manifest import object_document
-from ._snapshot_extended_review import ReviewedReferenceCatalog
+from ._official_targets_csv import (
+    ACQUISITION_TARGETS_SOURCE as ACQUISITION_TARGETS_SOURCE,
+)
+from ._official_targets_csv import _official_record
+from ._snapshot_extended_review import (
+    ReviewedReferenceCatalog,
+    _validate_review_input_size,
+)
 from .admission_policy import validate_admission_policy
 from .snapshot_reviewed_inputs import (
     parse_draft_observations,
     parse_extended_reviewed_inputs,
 )
 
+if TYPE_CHECKING:
+    from iuphar_target_class.reference_catalog import ReferenceCatalog
+
+    from .snapshot_evidence import SourceEvidence
+
 SUPPLEMENTAL_SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
-ACQUISITION_TARGETS_SOURCE = "acquisition:targets_csv"
 
 
 def candidate_review_sources(
@@ -22,6 +34,7 @@ def candidate_review_sources(
     raw_artifacts: Mapping[str, bytes],
 ) -> dict[str, bytes]:
     """Resolve only explicitly pinned review sources from the verified acquisition."""
+    _validate_review_input_size(reviewed_inputs)
     document = object_document(reviewed_inputs)
     pins = document.get("source_sha256")
     if (
@@ -37,8 +50,10 @@ def candidate_review_sources(
         raise ValueError("unsupported extended reviewed source names")
     sources = dict(supplemental_sources)
     if ACQUISITION_TARGETS_SOURCE in names:
-        if document.get("schema_version") != 3:
-            raise ValueError("acquisition review source requires reviewed schema 3")
+        if document.get("schema_version") not in (3, 4):
+            raise ValueError(
+                "acquisition review source requires reviewed schema 3 or 4"
+            )
         raw = raw_artifacts.get("targets_csv")
         if not isinstance(raw, bytes):
             raise ValueError("reviewed acquisition source is missing")
@@ -46,25 +61,9 @@ def candidate_review_sources(
     return sources
 
 
-def validate_candidate_review(
-    reviewed_inputs: bytes, admission_policy: bytes, sources: dict[str, bytes]
-) -> None:
-    """Ensure the reviewed catalog complies with its admission policy."""
-    policy = validate_admission_policy(object_document(admission_policy))
+def _validate_draft_catalog(catalog: ReferenceCatalog) -> None:
+    """Keep draft catalogs free of accepted facts or completeness claims."""
     if (
-        object_document(reviewed_inputs).get("artifact")
-        == "bioetl_iuphar_draft_observations"
-    ):
-        if policy.status != "DRAFT":
-            raise ValueError("draft observations require a draft policy")
-        catalog = parse_draft_observations(
-            reviewed_inputs, sources=sources, limits=policy.limits
-        )
-    else:
-        catalog = parse_extended_reviewed_inputs(reviewed_inputs, sources=sources)
-    if catalog.limits != policy.limits:
-        raise ValueError("reviewed catalog and admission policy limits differ")
-    if policy.status == "DRAFT" and (
         catalog.identity_edges
         or catalog.memberships
         or catalog.family_graph
@@ -79,6 +78,35 @@ def validate_candidate_review(
         raise ValueError("draft policy cannot admit reviewed facts or coverage")
 
 
+def validate_candidate_review(
+    reviewed_inputs: bytes,
+    admission_policy: bytes,
+    sources: dict[str, bytes],
+    *,
+    source_evidence: SourceEvidence | None = None,
+) -> None:
+    """Ensure the reviewed catalog complies with its admission policy."""
+    _validate_review_input_size(reviewed_inputs)
+    policy = validate_admission_policy(object_document(admission_policy))
+    document = object_document(reviewed_inputs)
+    if document.get("artifact") == "bioetl_iuphar_draft_observations":
+        if policy.status != "DRAFT":
+            raise ValueError("draft observations require a draft policy")
+        catalog = parse_draft_observations(
+            reviewed_inputs, sources=sources, limits=policy.limits
+        )
+    else:
+        if document.get("schema_version") == 4 and policy.status != "APPROVED":
+            raise ValueError("schema 4 value claims require an approved review policy")
+        catalog = parse_extended_reviewed_inputs(
+            reviewed_inputs, sources=sources, source_evidence=source_evidence
+        )
+    if catalog.limits != policy.limits:
+        raise ValueError("reviewed catalog and admission policy limits differ")
+    if policy.status == "DRAFT":
+        _validate_draft_catalog(catalog)
+
+
 def _from_official_source(item: dict[str, object]) -> bool:
     provenance = item.get("provenance")
     return isinstance(provenance, dict) and (
@@ -88,24 +116,6 @@ def _from_official_source(item: dict[str, object]) -> bool:
 
 def _has_no_subunits(row: dict[str, str]) -> bool:
     return not row.get("Subunit id") and not row.get("Subunit name")
-
-
-def _official_record(
-    assertion: dict[str, object], rows: list[dict[str, str]]
-) -> dict[str, str] | None:
-    provenance = assertion.get("provenance")
-    if not isinstance(provenance, dict):
-        return None
-    number = provenance.get("source_row")
-    if (
-        not isinstance(number, str)
-        or not number.isascii()
-        or not number.isdecimal()
-        or str(int(number)) != number
-        or not 1 <= int(number) <= len(rows)
-    ):
-        return None
-    return rows[int(number) - 1]
 
 
 def _official_identity_row_matches(

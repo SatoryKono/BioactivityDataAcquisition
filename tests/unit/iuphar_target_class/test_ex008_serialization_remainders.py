@@ -50,10 +50,12 @@ from iuphar_target_class.reference_annotations import (
     resolve_reference_annotations,
 )
 from iuphar_target_class.reference_catalog import (
+    Coverage,
     Limits,
     Membership,
     Provenance,
     ReferenceCatalog,
+    Scope,
     TypeAssertion,
 )
 from iuphar_target_class.stage0.io import sha256_bytes
@@ -188,6 +190,29 @@ def test_candidate_companion_preserves_memberships_and_provenance():
     assert companion["rows"][0]["projection"]["iuphar_family_id"] == "0320"
     assert companion["memberships"][0]["provenance"]["decision_ref"] == "rule"
     assert companion["acceptance"] is None
+    scope = Scope("hgnc", "name", "9606", "target")
+    global_reference = replace(
+        reference,
+        catalog=replace(
+            reference.catalog, coverage=(Coverage(scope, True, provenance),)
+        ),
+    )
+    legacy_companion = json.loads(
+        render_candidate_reference_companion(batch, reference=global_reference)
+    )
+    assert legacy_companion["schema_version"] == 1
+    assert "covered_values" not in legacy_companion["coverage"][0]
+    limited_reference = replace(
+        reference,
+        catalog=replace(
+            reference.catalog, coverage=(Coverage(scope, True, provenance, ("EGFR",)),)
+        ),
+    )
+    limited_companion = json.loads(
+        render_candidate_reference_companion(batch, reference=limited_reference)
+    )
+    assert limited_companion["schema_version"] == 2
+    assert limited_companion["coverage"][0]["covered_values"] == ["EGFR"]
     altered = replace(projection, iuphar_type_name="fabricated")
     bad = replace(batch, rows=(replace(batch.rows[0], reference_projection=altered),))
     with pytest.raises(ValueError, match="projection does not match"):

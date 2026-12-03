@@ -13,6 +13,7 @@ from typing import cast
 from ._snapshot_payloads import identifier
 
 SOURCE_FORMAT = "gtopdb_targets_csv_v1"
+ACQUISITION_TARGETS_SOURCE = "acquisition:targets_csv"
 _FAMILY_ID = "Family id"
 _FAMILY_NAME = "Family name"
 _TARGET_ID = "Target id"
@@ -42,6 +43,24 @@ class OfficialProjection:
     targets: bytes
     audit: bytes
     allows_not_found: bool
+
+
+def _official_record(
+    assertion: dict[str, object], rows: list[dict[str, str]]
+) -> dict[str, str] | None:
+    provenance = assertion.get("provenance")
+    if not isinstance(provenance, dict):
+        return None
+    number = provenance.get("source_row")
+    if (
+        not isinstance(number, str)
+        or not number.isascii()
+        or not number.isdecimal()
+        or str(int(number)) != number
+        or not 1 <= int(number) <= len(rows)
+    ):
+        return None
+    return rows[int(number) - 1]
 
 
 def _read_export(raw: bytes, release: str) -> list[dict[str, str]]:

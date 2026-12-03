@@ -45,7 +45,7 @@ class LoadedIupharCandidate:
     snapshot_sha256: str
 
     def to_exact_scope_reference(self) -> ExactScopeReference:
-        """Project reviewed schema-3 facts for offline qualification, not admission."""
+        """Project reviewed schema-3/4 facts for offline qualification, not admission."""
         catalog = self.reference_catalog
         if self.admission_policy.status == "DRAFT" or not isinstance(
             catalog, ReviewedReferenceCatalog
@@ -73,7 +73,11 @@ class LoadedIupharCandidate:
         The base snapshot and its legacy indexes remain unchanged.
         """
         return self.base.snapshot.with_reviewed_stable_identifiers(
-            self.reference_catalog
+            self.reference_catalog,
+            include_value_coverage=any(
+                claim.covered_values is not None
+                for claim in self.reference_catalog.coverage
+            ),
         )
 
 
@@ -146,6 +150,7 @@ def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCan
     review = bundle.files["reviewed-inputs.json"]
     pins = object_document(review).get("source_sha256")
     raw_artifacts = {}
+    source_evidence = None
     if isinstance(pins, dict) and ACQUISITION_TARGETS_SOURCE in pins:
         base_document = object_document(bundle.files["base-snapshot.json"])
         acquisition, acquisition_hash = referenced_path(
@@ -154,10 +159,10 @@ def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCan
         coverage, coverage_hash = referenced_path(
             path.parent, base_document.get("coverage")
         )
-        evidence = load_source_evidence(
+        source_evidence = load_source_evidence(
             acquisition, acquisition_hash, coverage, coverage_hash
         )
-        raw_artifacts = dict(evidence.raw_artifacts)
+        raw_artifacts = dict(source_evidence.raw_artifacts)
     sources = candidate_review_sources(review, sources, raw_artifacts)
     policy = validate_admission_policy(
         object_document(bundle.files["admission-policy.json"])
@@ -167,12 +172,19 @@ def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCan
             review, sources=sources, limits=policy.limits
         )
     else:
-        catalog = parse_extended_reviewed_inputs(review, sources=sources)
+        catalog = parse_extended_reviewed_inputs(
+            review, sources=sources, source_evidence=source_evidence
+        )
     base = load_snapshot_manifest(
         path.parent / "base-snapshot.json",
         sha256(bundle.files["base-snapshot.json"]),
     )
-    if policy.status == "APPROVED" and isinstance(catalog, ReviewedReferenceCatalog):
+    # Schema 4 is already source-verified by its parser, including on recompile.
+    if (
+        policy.status == "APPROVED"
+        and isinstance(catalog, ReviewedReferenceCatalog)
+        and object_document(review).get("schema_version") != 4
+    ):
         _validate_candidate_reference_rows(bundle, path.parent, base)
     return LoadedIupharCandidate(
         base=base,

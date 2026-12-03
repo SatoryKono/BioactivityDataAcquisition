@@ -41,16 +41,20 @@ contract and the final profile must exist and pass their gates before use.
 
 An exact-scope reference bundle v2 can bind a reviewed candidate to the same
 base snapshot used by a V33 profile. Its loader verifies the candidate closure
-and the cited source rows. Identity edges currently support only human
-target-level Ensembl genes from the official acquisition, including all
-alternative targets in that source. Human family memberships from that same
-source require a verified Ensembl identity and every source family for the
-target; family IDs and names remain literal source values. Supplemental
-identity edges are rejected until their taxon scope and collisions can be
-verified; coverage and ledger claims also require separate proof. Replay seals
-the candidate profile and its complete pinned dependency closure alongside the
-reference bundle. Loading this bundle without an acceptance receipt is
-qualification or shadow work, not production admission.
+and the cited source rows. Schema-3 identity edges support human target-level
+Ensembl genes from the official acquisition, including all alternative targets
+in that source. Schema 4 also permits source-verified, complete claims for
+explicit human target-level HGNC values; unlisted values remain unknown, not
+negative matches. It requires every alternative, including excluded targets,
+to be resolved against the pinned official and supplemental sources. Missing
+identity, subunit uncertainty, conflicting records, or an unverified ledger
+fail closed. The pinned 2026.3.1 export has targets without HGNC identity, so
+it cannot establish this closure. Human family memberships still require a
+verified Ensembl identity and every source family for the target; family IDs
+and names remain literal source values. Supplemental identity edges remain
+unsupported. Replay seals the candidate profile and its complete pinned
+dependency closure alongside the reference bundle. Loading this bundle without
+an acceptance receipt is qualification or shadow work, not production admission.
 
 During an authorized maintenance window, stop **all** affected writers and
 readers of standalone and composite Silver and Gold. Back up and read back the

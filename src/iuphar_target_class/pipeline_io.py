@@ -494,10 +494,17 @@ def render_candidate_reference_companion(
             }
         )
     catalog = reference.catalog
+    has_limited_coverage = any(
+        item.covered_values is not None for item in catalog.coverage
+    )
+    coverage = [asdict(item) for item in catalog.coverage]
+    if not has_limited_coverage:
+        for item in coverage:
+            item.pop("covered_values")
     return canonical_json_bytes(
         {
             "artifact": "bioetl_iuphar_candidate_reference_companion",
-            "schema_version": 1,
+            "schema_version": 2 if has_limited_coverage else 1,
             "acceptance": None,
             "dictionary_version": reference.version,
             "families": [asdict(item) for item in reference.families],
@@ -506,7 +513,7 @@ def render_candidate_reference_companion(
             "memberships": [asdict(item) for item in catalog.memberships],
             "family_graph": [asdict(item) for item in catalog.family_graph],
             "type_assertions": [asdict(item) for item in catalog.type_assertions],
-            "coverage": [asdict(item) for item in catalog.coverage],
+            "coverage": coverage,
             "ledger": [asdict(item) for item in catalog.ledger],
             "limits": asdict(catalog.limits),
             "rows": rows,

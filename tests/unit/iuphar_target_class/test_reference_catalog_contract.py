@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, asdict
 from pathlib import Path
 
 import pytest
@@ -106,6 +106,242 @@ def test_indexed_search_equals_exhaustive_with_coverage_and_limits(limit, comple
             assert reference.search(
                 scope, value, stable_id=stable_id
             ) == reference.search(scope, value, stable_id=stable_id, indexed=False)
+
+
+HUMAN_HGNC = Scope("hgnc", "name", "9606", "target")
+
+
+def assert_catalog_search(reference, scope, value, status, candidates, complete, **kw):
+    result = reference.search(scope, value, **kw)
+    assert result == reference.search(scope, value, indexed=False, **kw)
+    assert (result.status, result.candidates, result.coverage_complete) == (
+        status,
+        candidates,
+        complete,
+    )
+    assert result.limits_fingerprint == reference.limits.fingerprint
+    return result
+
+
+def test_limited_coverage_is_immutable_and_json_versionable():
+    limited = Coverage(HUMAN_HGNC, True, P, ("TEST1", "TEST2"))
+    assert json.loads(json.dumps(asdict(limited)))["covered_values"] == [
+        "TEST1",
+        "TEST2",
+    ]
+    assert (
+        json.loads(json.dumps(asdict(Coverage(HUMAN_HGNC, True, P))))["covered_values"]
+        is None
+    )
+    with pytest.raises(FrozenInstanceError):
+        limited.covered_values = ("TEST3",)
+
+
+@pytest.mark.parametrize("values", (["TEST1"], "TEST1", (None,), (" ",), ("&#32;",)))
+def test_limited_coverage_rejects_mutable_or_empty_keys(values):
+    with pytest.raises(ValueError, match="tuple of non-empty strings"):
+        Coverage(HUMAN_HGNC, True, P, values)
+
+
+def test_limited_coverage_requires_a_normalized_key_and_positive_edge():
+    mouse = Scope("hgnc", "name", "10090", "target")
+    reference = catalog(
+        edges=(
+            IdentityEdge("A", HUMAN_HGNC, "TEST1", P),
+            IdentityEdge("B", HUMAN_HGNC, "TEST2", P),
+            IdentityEdge("C", mouse, "TEST1", P),
+        ),
+        coverage=(Coverage(HUMAN_HGNC, True, P, (" ｔｅｓｔ&#49; ", "TEST3")),),
+    )
+    for value in ("TEST1", " test1 ", "ＴＥＳＴ１", "test&#49;"):
+        assert_catalog_search(reference, HUMAN_HGNC, value, "matched", ("A",), True)
+    assert_catalog_search(reference, HUMAN_HGNC, "TEST2", "unknown", ("B",), False)
+    assert_catalog_search(reference, HUMAN_HGNC, "TEST3", "unknown", (), False)
+    assert_catalog_search(reference, HUMAN_HGNC, "TEST4", "unknown", (), False)
+    assert_catalog_search(reference, mouse, "test1", "unknown", ("C",), False)
+    assert_catalog_search(
+        reference, HUMAN_HGNC, "TEST2", "matched", ("B",), False, stable_id=True
+    )
+    assert_catalog_search(
+        reference, HUMAN_HGNC, "TEST3", "unknown", (), False, stable_id=True
+    )
+
+
+def test_limited_keys_use_the_search_normalization_of_each_scope():
+    gene_name = Scope("gene", "gene_name", "9606", "target")
+    literal = Scope("literal", "name", "9606", "target")
+    reference = catalog(
+        edges=(
+            IdentityEdge("A", gene_name, "Alpha Name", P),
+            IdentityEdge("B", literal, "Test", P),
+        ),
+        coverage=(
+            Coverage(gene_name, True, P, (" &#65;LPHA   NAME ",)),
+            Coverage(literal, True, P, ("test",)),
+        ),
+    )
+    assert_catalog_search(reference, gene_name, "alpha name", "matched", ("A",), True)
+    assert_catalog_search(reference, literal, "Test", "unknown", ("B",), False)
+    assert_catalog_search(reference, literal, "test", "unknown", (), False)
+
+
+def test_multiple_limited_claims_preserve_provenance_and_deduplicate_keys():
+    p2 = Provenance("other origin", "row", "sha", "decision")
+    claims = (
+        Coverage(HUMAN_HGNC, True, P, ("TEST1", "test1")),
+        Coverage(HUMAN_HGNC, True, p2, ("test1",)),
+        Coverage(HUMAN_HGNC, True, P, ()),
+    )
+    edge = IdentityEdge("A", HUMAN_HGNC, "TEST1", P)
+    reference = catalog(edges=(edge,), coverage=claims)
+    assert len(reference.coverage) == 3
+    assert reference == catalog(edges=(edge,), coverage=tuple(reversed(claims)))
+    assert_catalog_search(reference, HUMAN_HGNC, "test1", "matched", ("A",), True)
+    assert_catalog_search(reference, HUMAN_HGNC, "test2", "unknown", (), False)
+
+
+@pytest.mark.parametrize(
+    ("coverage", "status", "complete"),
+    [
+        ((Coverage(HUMAN_HGNC, True, P, ("TEST1",)),), "matched", True),
+        ((Coverage(HUMAN_HGNC, False, P, ("TEST1",)),), "unknown", False),
+        (
+            (
+                Coverage(HUMAN_HGNC, True, P, ("TEST1",)),
+                Coverage(HUMAN_HGNC, False, P, ("test1",)),
+            ),
+            "unknown",
+            False,
+        ),
+        (
+            (
+                Coverage(HUMAN_HGNC, True, P, ("TEST1",)),
+                Coverage(HUMAN_HGNC, False, P, ("TEST2",)),
+            ),
+            "matched",
+            True,
+        ),
+        (
+            (Coverage(HUMAN_HGNC, False, P), Coverage(HUMAN_HGNC, True, P, ("TEST1",))),
+            "matched",
+            True,
+        ),
+        ((Coverage(HUMAN_HGNC, True, P),), "matched", True),
+        (
+            (Coverage(HUMAN_HGNC, True, P), Coverage(HUMAN_HGNC, False, P, ("TEST1",))),
+            "unknown",
+            False,
+        ),
+        (
+            (
+                Coverage(HUMAN_HGNC, True, P),
+                Coverage(HUMAN_HGNC, False, P),
+                Coverage(HUMAN_HGNC, True, P, ("TEST1",)),
+            ),
+            "unknown",
+            False,
+        ),
+    ],
+)
+def test_limited_and_global_coverage_contradictions(coverage, status, complete):
+    reference = catalog(
+        edges=(IdentityEdge("A", HUMAN_HGNC, "TEST1", P),), coverage=coverage
+    )
+    assert_catalog_search(reference, HUMAN_HGNC, "test1", status, ("A",), complete)
+
+
+def test_global_coverage_preserves_no_hit_and_scoped_conflicts_are_local():
+    reference = catalog(
+        coverage=(
+            Coverage(HUMAN_HGNC, True, P),
+            Coverage(HUMAN_HGNC, False, P, ("TEST1",)),
+            Coverage(HUMAN_HGNC, True, P, ("TEST3",)),
+        )
+    )
+    assert_catalog_search(reference, HUMAN_HGNC, "test1", "unknown", (), False)
+    assert_catalog_search(reference, HUMAN_HGNC, "test2", "no_hit", (), True)
+    assert_catalog_search(reference, HUMAN_HGNC, "test3", "no_hit", (), True)
+    conflicting_globals = catalog(
+        coverage=(Coverage(HUMAN_HGNC, True, P), Coverage(HUMAN_HGNC, False, P))
+    )
+    assert_catalog_search(
+        conflicting_globals, HUMAN_HGNC, "test2", "unknown", (), False
+    )
+
+
+@pytest.mark.parametrize(
+    ("edges", "decisions", "status", "candidates", "complete"),
+    [
+        (("A",), (("A", "unresolved"),), "unknown", ("A",), True),
+        (("A",), (("B", "unresolved"),), "ambiguous", ("A", "B"), True),
+        (("A",), (("A", "rejected_with_proof"),), "unknown", ("A",), True),
+        (("A",), (("B", "rejected_with_proof"),), "matched", ("A",), True),
+        (("A",), (("A", "accepted"),), "matched", ("A",), True),
+        (("A",), (("B", "accepted"),), "ambiguous", ("A", "B"), True),
+        (("A", "B"), (), "ambiguous", ("A", "B"), True),
+        ((), (("A", "accepted"),), "unknown", ("A",), False),
+        ((), (("A", "unresolved"),), "unknown", ("A",), False),
+        ((), (("A", "rejected_with_proof"),), "incompatible", (), False),
+    ],
+)
+def test_limited_coverage_retains_edge_and_ledger_conflicts(
+    edges, decisions, status, candidates, complete
+):
+    reference = catalog(
+        edges=tuple(IdentityEdge(target, HUMAN_HGNC, "TEST1", P) for target in edges),
+        ledger=tuple(
+            LedgerEntry(HUMAN_HGNC, "test1", target, decision, P, "review")
+            for target, decision in decisions
+        ),
+        coverage=(Coverage(HUMAN_HGNC, True, P, ("TEST1",)),),
+    )
+    result = assert_catalog_search(
+        reference, HUMAN_HGNC, "test1", status, candidates, complete
+    )
+    assert len(result.ledger) == len(decisions)
+    if status == "unknown" and edges:
+        assert_catalog_search(
+            reference,
+            HUMAN_HGNC,
+            "test1",
+            status,
+            candidates,
+            complete,
+            stable_id=True,
+        )
+
+
+def test_uncovered_multiple_edges_remain_ambiguous():
+    reference = catalog(
+        edges=(
+            IdentityEdge("A", HUMAN_HGNC, "TEST2", P),
+            IdentityEdge("B", HUMAN_HGNC, "TEST2", P),
+        ),
+        coverage=(Coverage(HUMAN_HGNC, True, P, ("TEST1",)),),
+    )
+    assert_catalog_search(
+        reference, HUMAN_HGNC, "TEST2", "ambiguous", ("A", "B"), False
+    )
+
+
+@pytest.mark.parametrize("limits", (Limits(1, 20), Limits(20, 1)))
+def test_limited_coverage_still_enforces_record_and_candidate_limits(limits):
+    reference = catalog(
+        edges=(IdentityEdge("A", HUMAN_HGNC, "TEST1", P),),
+        ledger=(LedgerEntry(HUMAN_HGNC, "TEST1", "B", "unresolved", P, "review"),),
+        coverage=(Coverage(HUMAN_HGNC, True, P, ("TEST1",)),),
+        limits=limits,
+    )
+    for stable_id in (False, True):
+        assert_catalog_search(
+            reference,
+            HUMAN_HGNC,
+            "test1",
+            "resource_limit",
+            ("A", "B"),
+            True,
+            stable_id=stable_id,
+        )
 
 
 def test_dedup_immutability_and_separate_annotation_facts():

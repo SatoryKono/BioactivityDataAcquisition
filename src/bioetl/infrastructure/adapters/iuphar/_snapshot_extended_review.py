@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from iuphar_target_class.reference_annotations import FamilyDefinition
 from iuphar_target_class.reference_catalog import (
@@ -22,6 +23,17 @@ from iuphar_target_class.reference_catalog import (
 from ._manifest import header, object_document, require_sha256, text
 from ._snapshot_review_validation import _decision, _pinned_sources
 
+if TYPE_CHECKING:
+    from .snapshot_evidence import SourceEvidence
+
+_MAX_REVIEW_BYTES = 32 * 1024 * 1024
+
+
+def _validate_review_input_size(raw: bytes) -> None:
+    # Schema is inside JSON, so bound the shared envelope before decoding it.
+    if len(raw) > _MAX_REVIEW_BYTES:
+        raise ValueError("review input resource_limit")
+
 
 @dataclass(frozen=True, slots=True)
 class ReviewedTypePair:
@@ -34,7 +46,7 @@ class ReviewedTypePair:
 
 @dataclass(frozen=True, slots=True)
 class ReviewedReferenceCatalog(ReferenceCatalog):
-    """Schema 3 catalog carrying facts for offline qualification only."""
+    """Schema 3/4 catalog carrying facts for offline qualification only."""
 
     family_definitions: tuple[FamilyDefinition, ...]
     type_pairs: tuple[ReviewedTypePair, ...]
@@ -166,12 +178,23 @@ def _coverage_and_ledger(
     doc: dict[str, object], hashes: Mapping[str, str]
 ) -> tuple[tuple[Coverage, ...], tuple[LedgerEntry, ...]]:
     coverage = []
-    for r in _records(doc, "coverage", {"scope", "complete"}):
+    version = doc["schema_version"]
+    fields = {"scope", "complete"} | ({"covered_values"} if version == 4 else set())
+    for r in _records(doc, "coverage", fields):
         if type(r["complete"]) is not bool:
             raise ValueError("coverage completeness must be boolean")
+        values = r.get("covered_values")
+        if values is not None and (
+            not isinstance(values, list)
+            or any(not isinstance(value, str) for value in values)
+        ):
+            raise ValueError("covered values must be a list of strings or null")
         coverage.append(
             Coverage(
-                _scope(r["scope"]), r["complete"], _provenance(r["provenance"], hashes)
+                _scope(r["scope"]),
+                r["complete"],
+                _provenance(r["provenance"], hashes),
+                tuple(values) if values is not None else None,
             )
         )
     ledger = tuple(
@@ -191,16 +214,27 @@ def _coverage_and_ledger(
 
 
 def parse_extended_reviewed_inputs(
-    raw: bytes, *, sources: Mapping[str, bytes]
+    raw: bytes,
+    *,
+    sources: Mapping[str, bytes],
+    source_evidence: SourceEvidence | None = None,
 ) -> ReferenceCatalog:
-    """Parse explicit v2/v3 facts; source bytes prove provenance, never approval.
+    """Parse v2/v3 facts or source-verified v4 value claims, never admission.
 
     Unknown fields are rejected; provenance must refer to a pinned source.
-    Identity edges are reviewed assertions, not inferred from other records.
+    V4 additionally requires the complete acquisition and selection evidence;
+    it never exposes an unverified value-completeness assertion to callers.
     """
+    _validate_review_input_size(raw)
     doc = object_document(raw)
-    header(doc, "bioetl_iuphar_reviewed_inputs", versions=(2, 3))
+    header(doc, "bioetl_iuphar_reviewed_inputs", versions=(2, 3, 4))
     version = doc["schema_version"]
+    if version == 4:
+        if len(raw) > 8 * 1024 * 1024:
+            raise ValueError("schema 4 review resource_limit")
+        from ._snapshot_value_coverage import validate_value_coverage_bounds
+
+        validate_value_coverage_bounds(doc, sources)
     _fields(
         doc,
         {
@@ -215,14 +249,14 @@ def parse_extended_reviewed_inputs(
             "coverage",
             "ledger",
         }
-        | ({"family_definitions", "type_pairs"} if version == 3 else set()),
+        | ({"family_definitions", "type_pairs"} if version in (3, 4) else set()),
     )
     hashes = _pinned_sources(doc, sources)
     limits = _limits(doc)
     edges, memberships = _identity_and_memberships(doc, hashes)
     graph, types = _graph_and_types(doc, hashes)
     coverage, ledger = _coverage_and_ledger(doc, hashes)
-    if version == 3:
+    if version in (3, 4):
         families = tuple(
             FamilyDefinition(
                 text(r, "family_id"),
@@ -240,8 +274,19 @@ def parse_extended_reviewed_inputs(
             for r in _records(doc, "type_pairs", {"type_name", "type_index"})
         )
         if any(not item.type_index or not item.type_index.strip() for item in types):
-            raise ValueError("schema 3 type assertions require an atomic type pair")
-        return ReviewedReferenceCatalog(
+            raise ValueError(
+                f"schema {version} type assertions require an atomic type pair"
+            )
+        catalog = ReviewedReferenceCatalog(
             edges, memberships, graph, types, coverage, ledger, limits, families, pairs
         )
+        if version == 4:
+            if source_evidence is None:
+                raise ValueError(
+                    "schema 4 requires verified acquisition and scope evidence"
+                )
+            from ._snapshot_value_coverage import validate_value_coverage
+
+            validate_value_coverage(doc, catalog, sources, source_evidence)
+        return catalog
     return ReferenceCatalog(edges, memberships, graph, types, coverage, ledger, limits)

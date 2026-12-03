@@ -91,12 +91,25 @@ def compile_extended_snapshot_bundle(
     sources = dict(supplemental_csvs)
     if set(sources) != _EXTENDED_SOURCES:
         raise ValueError("extended candidate requires the two supported source names")
-    for name, raw in sources.items():
-        parse_supplemental_csv(raw, name)
     review_sources = candidate_review_sources(
         reviewed_inputs, sources, evidence.raw_artifacts
     )
-    validate_candidate_review(reviewed_inputs, admission_policy, review_sources)
+    review_doc = object_document(reviewed_inputs)
+    if review_doc.get("schema_version") == 4:
+        from ._snapshot_value_coverage import validate_value_coverage_bounds
+
+        validate_value_coverage_bounds(review_doc, review_sources)
+    for name, raw in sources.items():
+        parse_supplemental_csv(raw, name)
+    validate_candidate_review(
+        reviewed_inputs, admission_policy, review_sources, source_evidence=evidence
+    )
+    if review_doc.get("schema_version") == 4:
+        from .snapshot_candidate_source_verification import (
+            validate_value_candidate_other_rows,
+        )
+
+        validate_value_candidate_other_rows(review_doc, review_sources, evidence)
     base = compile_snapshot_bundle(evidence)
     files = dict(base.files)
     files[_BASE_SNAPSHOT_JSON] = files.pop(_SNAPSHOT_JSON)

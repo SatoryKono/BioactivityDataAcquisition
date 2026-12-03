@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from ._manifest import checked_bytes, object_document, referenced_path, sha256
 from ._official_target_projection import project_official_export
-from ._official_targets_csv import OfficialProjection, _read_export
+from ._official_targets_csv import OfficialProjection, _official_record, _read_export
 from ._snapshot_family_names import _load_family_names
 from ._snapshot_review_validation import (
     _FAMILY_CSV,
@@ -20,7 +20,6 @@ from .snapshot_candidate_review import (
     ACQUISITION_TARGETS_SOURCE,
     _official_identity_valid,
     _official_membership_valid,
-    _official_record,
 )
 from .snapshot_evidence import SourceEvidence, load_source_evidence
 from .snapshot_reviewed_inputs import parse_reviewed_inputs
@@ -118,6 +117,34 @@ def _validate_candidate_reference_rows(
         raise ValueError("candidate acquisition targets are missing")
     official = _read_export(raw, evidence.provider_release)
     _validate_candidate_assertions(review, parsed, official)
+    _validate_candidate_family_names(review, parsed, official)
+    _validate_candidate_type_pairs(review, parsed)
+
+
+def validate_value_candidate_other_rows(
+    review: dict[str, object], sources: Mapping[str, bytes], evidence: SourceEvidence
+) -> None:
+    """Recheck non-HGNC relations in a v4 candidate after value verification."""
+    official = _read_export(
+        sources[ACQUISITION_TARGETS_SOURCE], evidence.provider_release
+    )
+    parsed = {
+        name: parse_supplemental_csv(sources[name], name)
+        for name in (_TARGET_CSV, _FAMILY_CSV)
+    }
+    identities = cast("list[dict[str, object]]", review["identity_edges"])
+    hgnc_scope = {
+        "namespace": "hgnc",
+        "field": "name",
+        "taxon": "9606",
+        "entity": "target",
+        "component": None,
+    }
+    other = {
+        **review,
+        "identity_edges": [r for r in identities if r["scope"] != hgnc_scope],
+    }
+    _validate_candidate_assertions(other, parsed, official)
     _validate_candidate_family_names(review, parsed, official)
     _validate_candidate_type_pairs(review, parsed)
 

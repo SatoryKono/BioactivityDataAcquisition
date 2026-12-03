@@ -189,7 +189,11 @@ def load_profile(
         snapshot = replace(
             snapshot,
             snapshot=snapshot.snapshot.with_reviewed_stable_identifiers(
-                reference.catalog
+                reference.catalog,
+                include_value_coverage=any(
+                    claim.covered_values is not None
+                    for claim in reference.catalog.coverage
+                ),
             ),
         )
     loaded_acceptance = _load_acceptance(

@@ -86,9 +86,30 @@ class TypeAssertion:
 
 @dataclass(frozen=True, slots=True)
 class Coverage:
+    """Completeness for a whole scope or the explicitly listed lookup values.
+
+    A limited, complete claim asserts enough review to resolve alternatives for
+    each listed value. It supports positive edges only; it cannot establish
+    absence outside the sources reviewed. An incomplete claim applies only
+    within its listed scope or values. None denotes the entire scope; an empty
+    tuple covers no values.
+    """
+
     scope: Scope
     complete: bool
     provenance: Provenance
+    covered_values: tuple[str, ...] | None = None
+
+    def __post_init__(self) -> None:
+        if self.covered_values is not None and (
+            not isinstance(self.covered_values, tuple)
+            or any(
+                not isinstance(value, str)
+                or not _lookup_value(self.scope, value).strip()
+                for value in self.covered_values
+            )
+        ):
+            raise ValueError("covered values must be a tuple of non-empty strings")
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +149,8 @@ class Limits:
 
 @dataclass(frozen=True, slots=True)
 class SearchResult:
+    """Search outcome; completeness is for this lookup, not the entire scope."""
+
     status: SearchStatus
     candidates: tuple[str, ...]
     ledger: tuple[LedgerEntry, ...]
@@ -153,6 +176,9 @@ class ReferenceCatalog:
     _coverage_index: Mapping[Scope, tuple[Coverage, ...]] = field(
         init=False, repr=False, compare=False
     )
+    _value_coverage_index: Mapping[tuple[Scope, str], tuple[Coverage, ...]] = field(
+        init=False, repr=False, compare=False
+    )
 
     def __post_init__(self) -> None:
         # Copy input iterables and retain distinct provenance; never modify input.
@@ -170,12 +196,19 @@ class ReferenceCatalog:
         edges: dict[tuple[Scope, str], list[IdentityEdge]] = defaultdict(list)
         entries: dict[tuple[Scope, str], list[LedgerEntry]] = defaultdict(list)
         coverage: dict[Scope, list[Coverage]] = defaultdict(list)
+        value_coverage: dict[tuple[Scope, str], list[Coverage]] = defaultdict(list)
         for edge in self.identity_edges:
             edges[edge.scope, _lookup_value(edge.scope, edge.value)].append(edge)
         for entry in self.ledger:
             entries[entry.scope, _lookup_value(entry.scope, entry.value)].append(entry)
         for item in self.coverage:
-            coverage[item.scope].append(item)
+            if item.covered_values is None:
+                coverage[item.scope].append(item)
+            else:
+                for value in {
+                    _lookup_value(item.scope, value) for value in item.covered_values
+                }:
+                    value_coverage[item.scope, value].append(item)
         object.__setattr__(
             self,
             "_edge_index",
@@ -191,6 +224,11 @@ class ReferenceCatalog:
             "_coverage_index",
             MappingProxyType({k: tuple(v) for k, v in coverage.items()}),
         )
+        object.__setattr__(
+            self,
+            "_value_coverage_index",
+            MappingProxyType({k: tuple(v) for k, v in value_coverage.items()}),
+        )
 
     def search(
         self, scope: Scope, value: str, *, stable_id: bool = False, indexed: bool = True
@@ -201,6 +239,7 @@ class ReferenceCatalog:
             edges = self._edge_index.get((scope, value), ())
             entries = self._ledger_index.get((scope, value), ())
             coverage = self._coverage_index.get(scope, ())
+            value_coverage = self._value_coverage_index.get((scope, value), ())
         else:
             edges = tuple(
                 e
@@ -212,8 +251,30 @@ class ReferenceCatalog:
                 for e in self.ledger
                 if e.scope == scope and _lookup_value(scope, e.value) == value
             )
-            coverage = tuple(c for c in self.coverage if c.scope == scope)
-        complete = bool(coverage) and all(c.complete for c in coverage)
+            coverage = tuple(
+                c
+                for c in self.coverage
+                if c.scope == scope and c.covered_values is None
+            )
+            value_coverage = tuple(
+                c
+                for c in self.coverage
+                if c.scope == scope
+                and c.covered_values is not None
+                and any(_lookup_value(scope, key) == value for key in c.covered_values)
+            )
+        global_complete = bool(coverage) and all(c.complete for c in coverage)
+        global_conflict = any(c.complete for c in coverage) and not global_complete
+        values_complete = bool(value_coverage) and all(
+            c.complete for c in value_coverage
+        )
+        # A scope can be incomplete while a specific value is reviewed. A mixed
+        # global claim or an explicit incomplete value claim still blocks it.
+        complete = (
+            not global_conflict
+            and all(c.complete for c in value_coverage)
+            and (global_complete or (bool(edges) and values_complete))
+        )
         fingerprint = self.limits.fingerprint
         candidates = tuple(
             sorted(
