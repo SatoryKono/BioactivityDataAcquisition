@@ -656,6 +656,37 @@ The reporter continues to mark `full_ex012_qualification` as
 of all 158 observations nor a method-admission or production qualification.
 An artifact from a later PR-head run must be inspected for its own outcome.
 
+#### Reporter and oracle controls
+
+The bounded reporter now rejects a missing T01–T80 entry and an empty oracle
+or case list. Its previous overall result could be PASS despite missing IDs or
+an empty case list. The regression control exercises both failures and an
+empty oracle; it does not turn a candidate mapping into an original oracle.
+The T58 candidate combines configuration defaults and waiver metadata with a
+real Composite Gold 1.2 writer control: each of the four half-pair inputs is
+rejected before a Delta commit, and the complete source-backed projection is
+written afterward. The classifier is disabled, so this is not an end-to-end
+production run or an admission receipt. Bypassing the Gold writer's record
+validator caused this control to fail.
+
+Further controls exercise a wrong-namespace token in the actual T11 query,
+reversed evidence and catalog order for T28, distinct family/type agreement
+for T40, four identifiers after classification for T65, and a prior derived
+family value for T73. T76 pins retained target 3.1 and 3.2 hashes to the
+pre-EX-012 baseline, and T77 separately removes every required classification
+column from each schema. Mutation probes demonstrated that the former T11,
+T28, T73 and T76 checks missed the respective planted regressions, whereas
+the updated checks detected them. These controls do not qualify all candidate
+oracles or adjudicate the ledger.
+
+The local selection produced by the bounded reporter completed **220 passed**
+with eight Delta pyarrow deprecation warnings; the generated-contract check
+passed and all 85 bounded/additional rows were PASS. The local reporter run
+used simulated run identity and is not a CI receipt. A broader focused selection
+of the changed test modules and the related architecture test completed
+**365 passed**, with three Delta pyarrow deprecation warnings. The reporter
+still marks full qualification as `NOT_ESTABLISHED`.
+
 ### Source-bound projection written to Gold 1.2
 
 `test_target_v120_persists_source_backed_projection` verifies the two source

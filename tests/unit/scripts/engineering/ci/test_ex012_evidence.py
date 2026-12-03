@@ -23,13 +23,14 @@ def small_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
         evidence,
         "MATRIX",
         {
-            "T42": (
+            f"T{number:02d}": (
                 "example oracle",
                 (
                     "tests/example.py::test_case[first]",
                     "tests/example.py::test_case[second]",
                 ),
             )
+            for number in range(1, 81)
         },
     )
 
@@ -77,8 +78,7 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     report = _report(path)
     assert report["status"] == "PASS"
     assert report["full_ex012_qualification"] == "NOT_ESTABLISHED"
-    assert "T01" in report["unmapped_t_ids"]
-    assert "T42" not in report["unmapped_t_ids"]
+    assert report["unmapped_t_ids"] == []
     assert report["head_sha"] == report["tested_sha"] == SHA
     assert report["junit_sha256"] and len(report["junit_sha256"]) == 64
     assert report["traceability_baseline_sha256"] == evidence.BASELINE_SHA256
@@ -91,6 +91,29 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     assert _report(path, outcome="failure")["status"] == "NOT_PASS"
     assert _report(path, generation="failure")["status"] == "NOT_PASS"
     assert _report(path, checkout="failure")["status"] == "NOT_PASS"
+
+
+@pytest.mark.usefixtures("small_matrix")
+def test_missing_tid_or_empty_mapping_fails_closed(tmp_path: Path) -> None:
+    path = tmp_path / "report.xml"
+    _write_xml(path, _case("first"), _case("second"))
+
+    oracle, nodes = evidence.MATRIX.pop("T42")
+    missing = _report(path)
+    assert missing["unmapped_t_ids"] == ["T42"]
+    assert missing["status"] == "NOT_PASS"
+
+    evidence.MATRIX["T42"] = (oracle, ())
+    empty_cases = _report(path)
+    assert empty_cases["status"] == "NOT_PASS"
+    assert (
+        next(row for row in empty_cases["criteria"] if row["id"] == "T42")["status"]
+        == "NOT_PASS"
+    )
+
+    evidence.MATRIX["T42"] = ("", nodes)
+    empty_oracle = _report(path)
+    assert empty_oracle["status"] == "NOT_PASS"
 
 
 @pytest.mark.usefixtures("small_matrix")

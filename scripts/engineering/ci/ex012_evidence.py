@@ -329,7 +329,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T28": (
-        "Independent conflicting text remains ambiguous regardless of channel order.",
+        "Independent conflicting text stays ambiguous when catalog and evidence order are reversed.",
         (
             _node(
                 TEXT_MATCH,
@@ -558,14 +558,15 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         (_node(POST_JOIN, "test_persistence_failure_does_not_publish_completion"),),
     ),
     "T58": (
-        "Runtime Gold strictness remains enabled and separate from DQ defaults; waiver governance remains explicit.",
+        "Gold 1.2 rejects half-pairs before a Delta write; strict defaults and DQ waiver metadata are checked separately.",
         tuple(
             _node(STRICT, name)
             for name in (
                 "test_runtime_gold_strictness_stays_separate_from_dq_strict_defaults",
                 "test_composite_dq_strict_false_contracts_require_explicit_waiver_metadata",
             )
-        ),
+        )
+        + (_node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),),
     ),
     "T59": (
         "After a real Gold write, failed evidence publication is repaired without a second Gold commit.",
@@ -621,7 +622,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T66": (
-        "Historical inputs retain byte parity and derived classification fields do not become identity anchors.",
+        "One synthetic legacy export repeats identically; extended Arrow/CSV agree and derived fields are rejected.",
         (
             _node(
                 IDENTITY,
@@ -630,7 +631,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T67": (
-        "Unknown classification contracts fail before classification and unaccepted candidates stay shadow-only.",
+        "An unknown contract fails before classification; a synthetic unaccepted profile requires admission unless explicitly disabled.",
         (
             _node(
                 POST_JOIN,
@@ -643,7 +644,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T68": (
-        "An exact-scope overlay without a production acceptance contract is rejected in enrich mode.",
+        "The loader rejects a synthetic exact-scope overlay when acceptance is required and permits it otherwise.",
         (
             _node(
                 TARGET_ADAPTER,
@@ -704,7 +705,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T76": (
-        "Retained and new versioned schemas match snapshots and published version/hash contracts; removing entries fails.",
+        "New versioned schemas match snapshots; retained 3.1 and 3.2 hashes match pre-EX-012 pins and removed entries fail.",
         (
             _node(
                 REGISTRY,
@@ -734,7 +735,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T77": (
-        "Classification fields are nullable strings with strict extras; Composite rejects standalone details.",
+        "Both schemas require physical classification columns with nullable strings; strict extras and Composite details are rejected.",
         _parameterized(
             CONTRACT,
             "test_nullable_string_fields_and_strict_extras",
@@ -939,6 +940,12 @@ def build_report(
     except OSError as exc:
         problems.append(f"unreadable traceability baseline: {exc}")
 
+    unmapped_t_ids = [
+        f"T{number:02d}" for number in range(1, 81) if f"T{number:02d}" not in MATRIX
+    ]
+    if unmapped_t_ids:
+        problems.append("required T-ID mappings are missing")
+
     observed: dict[tuple[str, str], list[str]] = {}
     digest = None
     try:
@@ -973,6 +980,8 @@ def build_report(
     if unexpected_failures:
         problems.append("JUnit contains failures outside the expected cases")
     for criterion, (oracle, nodes) in MATRIX.items():
+        if not oracle.strip() or not nodes:
+            problems.append(f"empty oracle or case list for {criterion}")
         cases = []
         for node in nodes:
             outcomes = observed.get(_case_key(node), [])
@@ -990,7 +999,9 @@ def build_report(
                 else "bounded criterion mapping",
                 "oracle": oracle,
                 "status": "PASS"
-                if all(case["status"] == "PASS" for case in cases)
+                if oracle.strip()
+                and nodes
+                and all(case["status"] == "PASS" for case in cases)
                 else "NOT_PASS",
                 "cases": cases,
             }
@@ -999,11 +1010,7 @@ def build_report(
         "schema_version": 1,
         "scope": "bounded candidate T01-T80 engineering execution; not full EX-012 or production qualification",
         "full_ex012_qualification": "NOT_ESTABLISHED",
-        "unmapped_t_ids": [
-            f"T{number:02d}"
-            for number in range(1, 81)
-            if f"T{number:02d}" not in MATRIX
-        ],
+        "unmapped_t_ids": unmapped_t_ids,
         "head_sha": head_sha,
         "tested_sha": tested_sha,
         "run_id": run_id,

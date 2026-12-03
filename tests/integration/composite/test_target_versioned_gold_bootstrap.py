@@ -21,6 +21,7 @@ from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_V12_FIELDS,
 )
+from bioetl.domain.types import GoldContractValidationError
 from bioetl.infrastructure.config.composite_config_api import (
     load_composite_config,
     resolve_composite_gold_schema,
@@ -263,6 +264,16 @@ async def test_target_v120_persists_source_backed_projection(
         "iuphar_type_name": projection.iuphar_type_name,
         "iuphar_type_index": projection.iuphar_type_index,
     }
+    for missing in (
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+    ):
+        with pytest.raises(GoldContractValidationError):
+            await merger._write_merged_gold(pl.DataFrame([{**row, missing: None}]))
+        assert not (tmp_path / "composite/target/_delta_log").exists()
+
     await merger._write_merged_gold(pl.DataFrame([row]))
     stored = (
         DeltaTable(str(tmp_path / "composite/target"))

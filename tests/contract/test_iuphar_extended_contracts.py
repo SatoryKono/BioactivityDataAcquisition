@@ -90,6 +90,9 @@ def test_nullable_string_fields_and_strict_extras(schema_cls, fields) -> None:
         assert str(schema.columns[name].dtype) in {"str", "string[pyarrow]"}
     frame = _frame(schema_cls)
     schema_cls.validate(frame)
+    for name in fields:
+        with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors)):
+            schema_cls.validate(frame.drop(columns=[name]))
     frame["unexpected_field"] = "extra"
     with pytest.raises(
         (pa.errors.SchemaError, pa.errors.SchemaErrors), match="unexpected_field"
