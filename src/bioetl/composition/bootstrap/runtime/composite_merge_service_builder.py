@@ -25,6 +25,9 @@ from bioetl.infrastructure.config.dq_contract_config_loader import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetReplayCapture,
+    )
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
     from bioetl.domain.composite.result import MergeResult
 
@@ -100,6 +103,7 @@ def build_composite_merge_service(
     normalization_policies: Mapping[str, JoinKeyNormalizationPolicy],
     clock: ClockPort | None = None,
     classification_settings: Settings | None = None,
+    classification_capture: CompositeTargetReplayCapture | None = None,
     execution_hook: Callable[
         [
             MergeExecutionRequest,
@@ -160,11 +164,14 @@ def build_composite_merge_service(
             join_planner=merge_dependencies.join_planner,
         ),
     )
-    service.bind_post_join_target_classification(
-        build_composite_target_classification_stage(
-            config, settings=classification_settings
-        )
+    stage = build_composite_target_classification_stage(
+        config,
+        settings=classification_settings,
+        replay_capture=classification_capture,
     )
+    if classification_capture is not None and stage is None:
+        raise ValueError("target replay capture requires a classification stage")
+    service.bind_post_join_target_classification(stage)
     return service
 
 

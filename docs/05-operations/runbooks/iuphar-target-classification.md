@@ -42,6 +42,13 @@ whose files were already removed or authenticate the source.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage, but does not yet establish post-join classifier replay,
 Composite hashes, the full descriptor and evidence closure, or live admission.
+For row-limited development diagnostics, the Composite merge builder can accept a
+single-use `CompositeTargetReplayCapture` with an explicit row limit. After a
+successful data and evidence commit it exposes the observed classifier inputs
+and pre-classification and pre-hash frames for separate replay and hash checks.
+The capture retains those values in memory and does not impose a byte limit.
+These in-memory observations do not authenticate the input snapshot, profile,
+implementation or persisted outputs and do not change migration admission.
 Use only a binding resolved by `bind_target_rehearsal` against the actual active
 configuration and settings; the storage API cannot authenticate a manually
 constructed binding. A dedicated path alone does not prove it is inactive.

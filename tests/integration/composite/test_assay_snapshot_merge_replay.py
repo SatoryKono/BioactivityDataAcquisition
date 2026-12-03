@@ -1055,6 +1055,9 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         output_table_name,
         required_replay_tables,
     )
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetReplayCapture,
+    )
     from bioetl.application.services.target_runtime.scope import (
         bind_target_classification_dependency,
         reset_target_classification_dependency,
@@ -1069,9 +1072,6 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         composite_classification_run_id,
     )
     from bioetl.domain.composite.result import DependencyResult, DependencyStatus
-    from bioetl.domain.entities.target_classification_boundary import (
-        TargetClassificationInput,
-    )
     from bioetl.domain.mapping import protein_class_target_type as mapping
     from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
     from bioetl.domain.types import RunID, RunType
@@ -1203,12 +1203,16 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         tracing=NoOpTracing(),
         settings=settings,
     )
+    capture = CompositeTargetReplayCapture(max_rows=1)
+    with pytest.raises(ValueError, match="capture is incomplete"):
+        capture.snapshot()
     merger = build_composite_merge_service(
         config=config,
         storage=storage,
         resolve_gold_schema=resolve_composite_gold_schema,
         delta_reader=reader,
         classification_settings=settings,
+        classification_capture=capture,
         field_group_registry=_load_field_group_registry(config.name, logger),
         cross_validator=None,
         logger=logger,
@@ -1218,43 +1222,10 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     )
     stage = merger._target_classification_stage
     assert stage is not None
-    classifier = stage._session.classifier
-    captured_inputs = []
-    pre_classification = []
-    sealed_before_hash = []
-    apply = stage.apply
-    classify = classifier.classify_record
-    refresh = stage.refresh_content_hash
-
-    def capture_apply(frame, **kwargs):
-        pre_classification.append(frame.clone())
-        return apply(frame, **kwargs)
-
-    def capture_classify(business_data, *, input_row_id, run_id, run_started_at):
-        captured_inputs.append(
-            (
-                TargetClassificationInput(input_row_id, business_data),
-                run_id,
-                run_started_at,
-            )
-        )
-        return classify(
-            business_data,
-            input_row_id=input_row_id,
-            run_id=run_id,
-            run_started_at=run_started_at,
-        )
-
-    def capture_hash(frame):
-        sealed_before_hash.append(frame.clone())
-        return refresh(frame)
-
-    monkeypatch.setattr(stage, "apply", capture_apply)
-    monkeypatch.setattr(classifier, "classify_record", capture_classify)
-    monkeypatch.setattr(stage, "refresh_content_hash", capture_hash)
     try:
         result = await merger.execute_request(merge_request)
         assert result.records_merged == 1
+        trace = capture.snapshot()
         silver_path = storage.get_table_path(
             output_table_name(config.merge.output_silver_path, "silver"), layer="silver"
         )
@@ -1263,10 +1234,10 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         )
         silver = DeltaTable(str(silver_path)).to_pyarrow_table().to_pylist()
         gold = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
-        assert len(silver) == len(gold) == len(captured_inputs) == 1
-        item, occurrence, started_at = captured_inputs[0]
-        assert occurrence == composite_classification_run_id(run_id)
-        assert started_at == timestamp.isoformat()
+        assert len(silver) == len(gold) == len(trace.classifier_inputs) == 1
+        item = trace.classifier_inputs[0]
+        assert trace.run_id == run_id
+        assert trace.started_at == timestamp.isoformat()
         assert json.loads(item.business_data["target_ec_numbers"]) == ["3.4.21.5"]
         assert any(
             origin["feature_id"] == "ec"
@@ -1281,10 +1252,16 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         )
         assert profile.classification_schema_version == "3.3.0"
         validate_composite_target_v33_classifier_replay(
-            silver, [item], profile=profile, run_id=run_id, run_started_at=started_at
+            silver,
+            trace.classifier_inputs,
+            profile=profile,
+            run_id=trace.run_id,
+            run_started_at=trace.started_at,
         )
         validate_composite_target_v33_silver_hashes(
-            pre_classification[0].to_dicts(), sealed_before_hash[0].to_dicts(), silver
+            trace.pre_classification.to_dicts(),
+            trace.sealed_before_hash.to_dicts(),
+            silver,
         )
         assert silver[0]["iuphar_family_id"] == gold[0]["iuphar_family_id"] == "1"
         assert (
@@ -1302,15 +1279,18 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
                 [item],
                 profile=profile,
                 run_id=run_id,
-                run_started_at=started_at,
+                run_started_at=trace.started_at,
             )
         with pytest.raises(ValueError, match="source hash binding differs"):
             validate_composite_target_v33_silver_hashes(
-                pre_classification[0].to_dicts(),
-                sealed_before_hash[0].to_dicts(),
+                trace.pre_classification.to_dicts(),
+                trace.sealed_before_hash.to_dicts(),
                 [{**silver[0], "_target_classification_source_hash": "b" * 64}],
             )
-        manifest = stage._session.evidence._run_root(occurrence) / "manifest.json"
+        manifest = (
+            stage._session.evidence._run_root(composite_classification_run_id(run_id))
+            / "manifest.json"
+        )
         assert json.loads(manifest.read_bytes())["status"] == "complete"
     finally:
         await storage.aclose()
