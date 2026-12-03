@@ -36,12 +36,21 @@ For standalone V31/V32 sources, the candidate builder copies the original
 Delta table and appends the V33 version, retaining its table identity and the
 older log and data files present in the source. For all four tables,
 validation requires the same table identity, the next Delta version and
-matching hashes for every source file. Composite candidates are still supplied
-by the caller and must retain those files; this does not restore versions
-whose files were already removed or authenticate the source.
+matching hashes for every source file. The Python function
+`build_target_rehearsal_from_replay` in the offline replay composition module
+can also build Composite candidates from an integrity-pinned replay: it repeats
+the merge, compares both outputs, validates the captured classifier decisions
+and Silver hashes, then copies and extends the Composite Delta tables. It
+preserves closed Gold rows and checks the resulting physical history. Supply a
+real rehearsal binding, a fresh disjoint destination inside the occurrence and
+an explicit row limit. A failed build leaves its partial occurrence for
+inspection; do not reuse it. The caller must independently establish the input
+cohort, source, profile and implementation provenance. This does not restore
+versions whose files were already removed or authenticate the source.
 The rehearsal checks Composite row/history preservation, current profile and
-Silver/Gold linkage, but does not yet establish post-join classifier replay,
-Composite hashes, the full descriptor and evidence closure, or live admission.
+Silver/Gold linkage. Its preparation and promotion steps do not authenticate
+or revalidate the builder's replay and hashes, the full descriptor and evidence
+closure, or live admission; using the builder does not change those limits.
 For row-limited development diagnostics, the Composite merge builder can accept a
 single-use `CompositeTargetReplayCapture` with an explicit row limit. After a
 successful data and evidence commit it exposes the observed classifier inputs
