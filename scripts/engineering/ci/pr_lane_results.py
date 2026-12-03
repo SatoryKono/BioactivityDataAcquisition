@@ -270,6 +270,12 @@ IUPHAR_ADAPTER_CLASSIFICATION_TEST = (
 IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST = (
     "tests/unit/iuphar_target_class/test_extended_identity_inputs.py"
 )
+IUPHAR_EX004_CLOSING_EVIDENCE_TEST = (
+    "tests/unit/iuphar_target_class/test_ex004_closing_evidence.py"
+)
+IUPHAR_EX004_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex004_closing_passport.py"
+)
 IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
     "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
 )
@@ -1003,6 +1009,22 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_EXTENDED_IDENTITY_INPUTS_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
         IUPHAR_HGNC_NAME_CASEFOLD_TEST,
+        IUPHAR_EX004_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex004_closing_evidence.py": (
+        IUPHAR_EX004_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex004_closing_passport.py": (
+        IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "tests/fixtures/iuphar/ex004/chembl204_p00734_normalized_silver.json",
+            "tests/fixtures/iuphar/ex004/iuphar_target_2362_p00734.csv",
+        ),
+        (IUPHAR_EX004_CLOSING_EVIDENCE_TEST, IUPHAR_EX004_CLOSING_PASSPORT_TEST),
     ),
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
