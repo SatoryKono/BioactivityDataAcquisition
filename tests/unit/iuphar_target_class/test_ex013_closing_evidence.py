@@ -120,9 +120,10 @@ def test_receipt_candidate_final_have_separate_hashes() -> None:
     assert final["final_profile_sealed"] is True
     # Final acceptance must not depend on its own profile SHA (acyclic).
     assert "profile_sha256" not in final
-    assert final.get("snapshot_manifest_sha256") == json.loads(
-        PROFILE.read_text(encoding="utf-8")
-    )["snapshot"]["sha256"]
+    assert (
+        final.get("snapshot_manifest_sha256")
+        == json.loads(PROFILE.read_text(encoding="utf-8"))["snapshot"]["sha256"]
+    )
 
 
 def test_final_acceptance_does_not_claim_biological_pass() -> None:
@@ -130,9 +131,7 @@ def test_final_acceptance_does_not_claim_biological_pass() -> None:
     assert acceptance["biological_accuracy_accepted"] is False
     assert acceptance["scientific_status"] == "bounded_reference_cases_only"
     note = acceptance.get("scope_note", "")
-    assert "biological_accuracy_accepted=false" in note.lower() or (
-        "п.312" in note
-    )
+    assert "biological_accuracy_accepted=false" in note.lower() or ("п.312" in note)
     limitations = acceptance["scope_declaration"]["limitations"]
     joined = " ".join(limitations)
     assert "biological_accuracy_accepted remains false" in joined
