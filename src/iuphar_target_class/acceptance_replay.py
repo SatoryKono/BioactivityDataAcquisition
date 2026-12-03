@@ -17,6 +17,7 @@ from .integration_acceptance import (
     _require_extended_capability_coverage,
     _require_reviewed_cases_eligible,
     _require_reviewed_overlay_coverage,
+    _require_snapshot_species_scope,
     _unique_pairs,
     _verified_labels,
     _verify_batch_outputs,
@@ -223,6 +224,7 @@ def verify_extended_receipt_bindings(
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
 ) -> None:
     """Verify actual evidence bytes and replay the bounded qualification."""
+    _require_snapshot_species_scope(reference, snapshot)
     shadow_raw = _verify_shadow_profile(profile, receipt)
     request = _request(
         receipt,

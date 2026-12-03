@@ -521,6 +521,30 @@ def _record_shadow_receipt_pin(
         receipt["reference_pins"] = {"reference_receipt": reference_receipt["sha256"]}
 
 
+def _require_snapshot_species_scope(
+    reference: ExactScopeReference, snapshot: IndexedSnapshot
+) -> None:
+    """Reject scoped facts whose target/taxon pair is absent from the snapshot.
+
+    Presence is necessary, not proof that a supplemental relationship is true.
+    """
+    pairs = {
+        (target.target_id, target.species)
+        for target in snapshot.catalog
+        if target.species is not None
+    }
+    facts = (
+        *(
+            (edge.target_id, edge.scope.taxon)
+            for edge in reference.catalog.identity_edges
+        ),
+        *((item.target_id, item.taxon) for item in reference.catalog.memberships),
+        *((item.target_id, item.taxon) for item in reference.catalog.type_assertions),
+    )
+    if any(taxon is None or (target, taxon) not in pairs for target, taxon in facts):
+        raise ValueError("reference target/taxon is absent from the pinned snapshot")
+
+
 def _verify_executing_bundle(
     request: IntegrationAcceptanceRequest,
     snapshot: IndexedSnapshot,
@@ -536,6 +560,7 @@ def _verify_executing_bundle(
         or snapshot.reference_catalog != reference.catalog
     ):
         raise ValueError("reference bundle differs from the executing profile")
+    _require_snapshot_species_scope(reference, snapshot)
     if any((reference.catalog.coverage, reference.catalog.ledger)):
         raise ValueError("reference bundle contains facts outside reviewed scope")
     for case in spec.get("cases", []):

@@ -383,8 +383,11 @@ For a schema-3 reference bundle, the CLI loads the source-verified bundle and
 its pinned reviewed inputs before acceptance. The producer checks that the
 executed reference facts match those pinned bytes and preserves
 `reference-bundle.json` and `reference-review.json` alongside the shadow
-profile. A receipt qualifies only the cases and scope it declares; the files
-do not turn an unreviewed candidate into an accepted reference.
+profile. Both production receipt replay and the producer require each identity
+edge, membership and type assertion to name a target/taxon pair present in the
+pinned snapshot. That check does not prove the supplemental relationship or
+turn an unreviewed candidate into an accepted reference. A receipt qualifies
+only the cases and scope it declares.
 
 Under the extended matching policy, a reviewed class is a fallback only for
 the same ChEMBL target, taxon and single UniProt accession; it does not replace

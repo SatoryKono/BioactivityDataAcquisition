@@ -417,6 +417,69 @@ def test_executing_snapshot_must_match_loaded_catalog(
     assert receipt["reason"] == "reference bundle differs from the executing profile"
 
 
+@pytest.mark.parametrize("kind", ["identity_edges", "memberships", "type_assertions"])
+@pytest.mark.parametrize("taxon", ["10090", None])
+def test_acceptance_rejects_bundle_taxon_not_in_pinned_snapshot(
+    tmp_path: Path, loaded_bundle, kind: str, taxon: str | None
+) -> None:
+    """Re-pinning CSV-backed facts cannot establish an absent target/taxon pair."""
+    root, bundle, review, profile, _, request = loaded_bundle
+    target_source = review["identity_edges"][0]["provenance"]
+    review["type_assertions"] = [
+        {
+            "target_id": "1",
+            "type_name": "enzyme",
+            "type_index": "2",
+            "taxon": "9606",
+            "entity": "protein",
+            "component": None,
+            "provenance": target_source,
+        }
+    ]
+    record = review[kind][0]
+    if kind == "identity_edges":
+        record["scope"]["taxon"] = taxon
+    else:
+        record["taxon"] = taxon
+    bundle["reviewed_inputs"]["sha256"] = write_fixture_json(
+        root / "extended-review.json", review
+    )
+    bundle_hash = write_fixture_json(root / "reference.json", bundle)
+    profile["reference_bundle"]["sha256"] = bundle_hash
+    shadow = root / "candidate.json"
+    loaded = load_profile(
+        shadow, write_fixture_json(shadow, profile), require_acceptance=False
+    )
+    assert loaded.extended_reference is not None
+    request = replace(
+        request,
+        shadow_profile_bytes=shadow.read_bytes(),
+        reference_bundle_bytes=(root / "reference.json").read_bytes(),
+        bundle_review_bytes=(root / "extended-review.json").read_bytes(),
+        bundle_reference=loaded.extended_reference,
+    )
+    receipt = run_integration_acceptance(
+        request, snapshot=loaded.snapshot.snapshot, output_dir=tmp_path / "bad-scope"
+    )
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert (
+        receipt["reason"] == "reference target/taxon is absent from the pinned snapshot"
+    )
+
+    stored_receipt = json.loads((root / "v33-receipt.json").read_bytes())
+    stored_receipt["reference_bundle_sha256"] = bundle_hash
+    for item in stored_receipt["artifact_references"]:
+        if item["kind"] == "reference_bundle":
+            item["sha256"] = bundle_hash
+    profile["acceptance"] = {
+        "path": "v33-receipt.json",
+        "sha256": write_fixture_json(root / "v33-receipt.json", stored_receipt),
+    }
+    final = root / "final-profile.json"
+    with pytest.raises(ValueError, match="target/taxon is absent"):
+        load_profile(final, write_fixture_json(final, profile), require_acceptance=True)
+
+
 @pytest.mark.parametrize("kind", ["identity_edges", "family_graph"])
 def test_unpinned_in_memory_relation_is_rejected(loaded_bundle, kind: str) -> None:
     _, _, _, _, _, request = loaded_bundle
