@@ -1,8 +1,8 @@
 """Build the bounded EX-012 execution matrix from pytest JUnit results.
 
-The T39/T42--T50/T78 assignments are reviewer-authored candidates, not
-individual oracles recovered from the grouped issue baseline. The remaining
-rows are bounded checks of named criteria, not full EX-012 qualification.
+Most T-ID assignments are reviewer-authored candidates, not individual
+oracles recovered from the grouped issue baseline. All rows are bounded
+engineering checks, not full EX-012 or biological qualification.
 """
 
 from __future__ import annotations
@@ -12,14 +12,39 @@ import hashlib
 import json
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Generator
 from pathlib import Path
 from typing import Any
 
 import pytest
+from pluggy import Result
 
 CONTRACT = "tests/contract/test_iuphar_extended_contracts.py"
 REGISTRY = "tests/contract/test_gold_schema_snapshot_registry.py"
 REFERENCE = "tests/unit/iuphar_target_class/test_extended_reference_resolution.py"
+TEXT_MATCH = "tests/unit/iuphar_target_class/test_extended_text_matching.py"
+INPUT_ISOLATION = "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
+PIPELINE_REGRESSIONS = (
+    "tests/unit/iuphar_target_class/test_pipeline_extended_regressions.py"
+)
+HIERARCHY = "tests/unit/iuphar_target_class/test_hierarchy.py"
+PIPELINE = "tests/unit/iuphar_target_class/test_pipeline.py"
+CATALOG = "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
+IDENTITY = "tests/unit/iuphar_target_class/test_extended_identity_inputs.py"
+SERIALIZATION = "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py"
+TARGET_ADAPTER = (
+    "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py"
+)
+CANDIDATE = (
+    "tests/unit/infrastructure/adapters/iuphar/test_extended_snapshot_candidate.py"
+)
+FINAL_BOUNDARY = (
+    "tests/unit/infrastructure/adapters/iuphar/test_snapshot_final_boundary.py"
+)
+REFERENCE_ACCEPTANCE = "tests/unit/iuphar_target_class/test_integration_acceptance.py"
+REFERENCE_COVERAGE = "tests/unit/iuphar_target_class/test_reference_coverage_v2.py"
+POST_JOIN = "tests/integration/composite/test_target_classification_post_join.py"
+REPLAY = "tests/integration/composite/test_assay_snapshot_merge_replay.py"
 ACTIVE = "tests/integration/config/test_contract_registry_active_surface_coverage.py"
 BOOTSTRAP = "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
 STRICT = "tests/architecture/test_gold_strict_validation_policy.py"
@@ -110,10 +135,315 @@ def _parameterized(
 # Every row records the expected behavior and the exact cases required to prove
 # this bounded allocation. An upstream, wider T-ID oracle is not implied.
 MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
+    "T01": (
+        "Four scoped identifier channels fail closed without extended reference evidence.",
+        _parameterized(
+            TEXT_MATCH,
+            "test_t01_scoped_candidate_channels_fail_closed_without_extended",
+            (
+                "ensembl_gene_ids-ensembl_gene-ENSG1",
+                "entrez_gene_ids-entrez_gene-123",
+                "approved_hgnc_symbols-hgnc_name-GENE1",
+                "gene_names-gene_name-gene one",
+            ),
+        ),
+    ),
+    "T02": (
+        "An Ensembl query does not match a value solely in the Entrez namespace.",
+        (_node(TEXT_MATCH, "test_t02_namespaces_are_not_interchangeable"),),
+    ),
+    "T03": (
+        "A mouse target is not a candidate for a human HGNC symbol.",
+        (_node(TEXT_MATCH, "test_t03_hgnc_symbol_requires_human_taxon"),),
+    ),
+    "T04": (
+        "Conflicting independent primary UniProt channels do not choose a target.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t04_extended_primary_uniprot_accessions_are_independent_channels",
+            ),
+        ),
+    ),
+    "T05": (
+        "An explicit target does not hide a conflicting extended gene identifier.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t05_extended_gene_id_conflict_is_not_hidden_by_explicit_target",
+            ),
+        ),
+    ),
+    "T06": (
+        "Legacy HGNC names fail closed without reference evidence, even with an explicit target.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t06_legacy_hgnc_names_fail_closed_even_with_explicit_target",
+            ),
+        ),
+    ),
+    "T07": (
+        "A conflicting UniProt identifier is not silently removed by species filtering.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t07_extended_conflicting_uniprot_is_not_hidden_by_species_filter",
+            ),
+        ),
+    ),
+    "T08": (
+        "An HGNC symbol without scoped evidence remains source-unavailable.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t08_approved_hgnc_symbols_require_scoped_evidence_under_extended_policy",
+            ),
+        ),
+    ),
+    "T09": (
+        "Covered HGNC name and approved symbol channels resolve the same target.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t09_extended_hgnc_name_unify_approved_and_hgnc_name_fields",
+            ),
+        ),
+    ),
+    "T10": (
+        "Stable-channel intersection is independent of catalog order.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t10_stable_intersection_and_permutation_are_deterministic",
+            ),
+        ),
+    ),
+    "T11": (
+        "An Ensembl token in the Entrez channel does not match as Entrez.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t11_ensembl_token_in_entrez_channel_does_not_match_as_entrez",
+            ),
+        ),
+    ),
+    "T12": (
+        "Ensembl versions are removed from the canonical match key.",
+        (_node(TEXT_MATCH, "test_t12_ensembl_version_is_stripped_before_match_key"),),
+    ),
+    "T13": (
+        "A UniProt isoform is not silently equated with its base accession.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t13_uniprot_isoform_does_not_silently_equal_base_accession",
+            ),
+        ),
+    ),
+    "T14": (
+        "Alternative aliases of a single target are OR alternatives.",
+        (_node(TEXT_MATCH, "test_t14_alias_multiplicity_within_one_target_is_or"),),
+    ),
+    "T15": (
+        "Independent required channels resolving different targets conflict.",
+        (_node(TEXT_MATCH, "test_t15_independent_required_channels_remain_and"),),
+    ),
+    "T16": (
+        "Component-scoped candidates do not select a separate complex candidate.",
+        (
+            _node(
+                TEXT_MATCH, "test_t16_component_scope_does_not_promote_complex_identity"
+            ),
+        ),
+    ),
+    "T17": (
+        "Alternative accessions belonging to one target are OR alternatives.",
+        (_node(TEXT_MATCH, "test_t17_alternative_accessions_of_one_target_are_or"),),
+    ),
+    "T18": (
+        "A component identifier selects the component rather than a distinct complex candidate.",
+        (_node(TEXT_MATCH, "test_t18_component_ids_do_not_identify_the_complex"),),
+    ),
+    "T19": (
+        "Disjoint stable-identifier candidate sets produce an identity conflict.",
+        (_node(TEXT_MATCH, "test_t19_disjoint_stable_sets_are_identity_conflict"),),
+    ),
+    "T20": (
+        "An empty channel hit is distinguished from conflicting nonempty hits.",
+        (_node(TEXT_MATCH, "test_t20_empty_index_hit_is_not_identity_conflict"),),
+    ),
+    "T21": (
+        "A covered gene name can identify a target without a second identifier.",
+        (_node(TEXT_MATCH, "test_t21_gene_only_matches_without_second_identifier"),),
+    ),
+    "T22": (
+        "Gene-only matching remains possible when synonym matching is disabled.",
+        (_node(TEXT_MATCH, "test_t22_valid_ec_does_not_block_gene_only"),),
+    ),
+    "T23": (
+        "A sole synonym match needs a complete source.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t23_synonym_only_accepted_when_ec_absent_and_no_other_option",
+            ),
+        ),
+    ),
+    "T24": (
+        "A synonym cannot match when that channel is disabled.",
+        (
+            _node(
+                TEXT_MATCH, "test_t24_synonym_blocked_when_use_synonyms_false_valid_ec"
+            ),
+        ),
+    ),
+    "T25": (
+        "A ranked exact name can match only with a complete source.",
+        (_node(TEXT_MATCH, "test_t25_exact_name_alone_is_admissible_text_match"),),
+    ),
+    "T26": (
+        "The synonym flag and pipeline EC state preserve absent, invalid, unavailable and valid distinctions.",
+        (_node(TEXT_MATCH, "test_t26_unavailable_ec_is_not_absent_for_synonym_gate"),)
+        + _parameterized(
+            PIPELINE_REGRESSIONS,
+            "test_extended_ec_availability_distinguishes_invalid_from_absent",
+            (
+                "None-matched",
+                "-matched",
+                "N/A-matched",
+                "invalid-matched",
+                "unavailable-source_unavailable",
+                "3.1.26.n2-source_unavailable",
+            ),
+        ),
+    ),
+    "T27": (
+        "Same-origin text is not an independent narrowing of a strong multiset.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t27_same_origin_hgnc_name_and_gene_name_are_one_evidence_unit",
+            ),
+            _node(TEXT_MATCH, "test_same_origin_text_does_not_narrow_strong_multi_set"),
+        ),
+    ),
+    "T28": (
+        "Independent conflicting text remains ambiguous regardless of channel order.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t28_independent_text_conflict_is_not_hidden_by_channel_order",
+            ),
+        ),
+    ),
+    "T29": (
+        "Foreign text does not replace a strong target candidate.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t29_strong_set_is_not_replaced_by_foreign_text_candidate",
+            ),
+        ),
+    ),
+    "T30": (
+        "An unresolved alternative blocks a unique match.",
+        (_node(TEXT_MATCH, "test_t30_unresolved_exclusion_blocks_unique_match"),),
+    ),
+    "T31": (
+        "An alternative rejected with proof does not block a unique match.",
+        (_node(TEXT_MATCH, "test_t31_rejected_with_proof_alternative_does_not_block"),),
+    ),
+    "T32": (
+        "Independent text narrows a strong multi-set without first-hit ordering.",
+        (
+            _node(
+                TEXT_MATCH, "test_t32_text_narrows_strong_multi_set_without_first_hit"
+            ),
+        ),
+    ),
+    "T33": (
+        "An empty identity query cannot match and classifier output is excluded from business evidence.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t33_circular_family_assertion_is_not_identity_evidence",
+            ),
+            _node(
+                INPUT_ISOLATION,
+                "test_qualified_classifier_outputs_are_not_business_evidence",
+            ),
+        ),
+    ),
+    "T34": (
+        "Duplicating a value from the same origin does not duplicate its match method.",
+        (
+            _node(
+                TEXT_MATCH, "test_t34_duplicate_same_origin_value_is_one_evidence_unit"
+            ),
+        ),
+    ),
+    "T35": (
+        "An escaped delimiter remains part of one identifier rather than two values.",
+        (
+            _node(
+                TEXT_MATCH, "test_t35_escaped_delimiter_does_not_split_into_false_ids"
+            ),
+        ),
+    ),
+    "T36": (
+        "A synthetic hierarchy with two parents has two paths and fails when multiple parents are prohibited.",
+        (
+            _node(
+                HIERARCHY, "test_two_parents_make_two_paths_when_the_schema_allows_them"
+            ),
+        ),
+    ),
+    "T37": (
+        "The bounded self-reviewed target 1 and family 0001 projection rejects substitutions and survives a Gold write.",
+        (
+            _node(CONTRACT, "test_source_backed_self_reviewed_membership_projection"),
+            _node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),
+        ),
+    ),
+    "T38": (
+        "Same-class families allow partial classification; differing classes conflict, and a partial subclass survives serialization.",
+        (
+            _node(
+                HIERARCHY,
+                "test_same_class_families_stay_and_different_classes_conflict",
+            ),
+            _node(
+                PIPELINE,
+                "test_family_only_partial_serializes_confirmed_and_effective_subclasses",
+            ),
+        ),
+    ),
     "T39": (
         "Both schemas reject partial/matched annotations without a target and retain a supplied string ID.",
         _parameterized(
             CONTRACT, "test_partial_annotation_requires_a_matched_target", SCHEMAS
+        ),
+    ),
+    "T40": (
+        "Ambiguous candidate projections require covered and exactly agreeing family and type assertions.",
+        (
+            _node(
+                PIPELINE_REGRESSIONS,
+                "test_reference_projection_requires_covered_ambiguous_candidates",
+            ),
+            _node(
+                REFERENCE,
+                "test_ambiguous_candidates_require_exact_family_and_type_consensus",
+            ),
+        ),
+    ),
+    "T41": (
+        "An incomplete type assertion blocks type-name consensus.",
+        _parameterized(
+            REFERENCE,
+            "test_incomplete_type_blocks_consensus",
+            (" -3", "name- ", "-3", "name-None"),
         ),
     ),
     "T42": (
@@ -182,11 +512,50 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
             ),
         ),
     ),
+    "T51": (
+        "Identical synthetic family names do not equate distinct memberships.",
+        (
+            _node(
+                REFERENCE, "test_same_family_name_does_not_resolve_distinct_memberships"
+            ),
+        ),
+    ),
+    "T52": (
+        "An unresolved CALM alternative blocks matching; a bounded source review rejects CALM identity for target 2351.",
+        (
+            _node(
+                TEXT_MATCH, "test_t52_calm_symbols_are_not_accepted_when_ledger_blocks"
+            ),
+            _node(
+                CATALOG, "test_self_reviewed_calm_identity_rejections_are_source_bound"
+            ),
+        ),
+    ),
+    "T53": (
+        "Joined EC and source provenance reach the post-join classifier input.",
+        (_node(POST_JOIN, "test_joined_feature_is_used_and_survives_seed_priority"),),
+    ),
+    "T54": (
+        "V33 sealing removes stale fields before legacy Gold projection.",
+        (
+            _node(
+                POST_JOIN, "test_enrich_v33_seals_new_fields_and_legacy_gold_hides_them"
+            ),
+        ),
+    ),
     "T55": (
         "Retained Gold entity snapshots match their expected semantic schemas.",
         _parameterized(
             REGISTRY, "test_gold_schema_entity_matches_snapshot", SNAPSHOT_ENTITIES
         ),
+    ),
+    "T56": (
+        "Repeating the synthetic post-join run produces identical rows.",
+        (_node(POST_JOIN, "test_repeat_run_is_deterministic"),),
+    ),
+    "T57": (
+        "A failed persistence operation does not publish completion.",
+        (_node(POST_JOIN, "test_persistence_failure_does_not_publish_completion"),),
     ),
     "T58": (
         "Runtime Gold strictness remains enabled and separate from DQ defaults; waiver governance remains explicit.",
@@ -198,9 +567,141 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
             )
         ),
     ),
+    "T59": (
+        "After a real Gold write, failed evidence publication is repaired without a second Gold commit.",
+        (_node(POST_JOIN, "test_gold_write_survives_evidence_failure_and_repair"),),
+    ),
+    "T60": (
+        "Candidate limits fail closed while retaining candidates and recording a limits fingerprint.",
+        (_node(CATALOG, "test_limits_preserve_candidates_and_fingerprint"),),
+    ),
+    "T61": (
+        "Incomplete coverage remains source-unavailable, and indexed and exhaustive text searches agree for two synthetic methods.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t61_incomplete_coverage_is_source_unavailable_not_not_found",
+            ),
+        )
+        + _parameterized(
+            TEXT_MATCH,
+            "test_scoped_text_indexed_and_exhaustive",
+            ("exact_name", "exact_synonym"),
+        ),
+    ),
+    "T62": (
+        "Merging reviewed annotation does not create a new identity anchor.",
+        (
+            _node(
+                CATALOG,
+                "test_projection_preserves_annotation_without_new_identity_anchor",
+            ),
+        ),
+    ),
     "T63": (
         "Standalone and Composite schemas have 24 and 13 classification fields respectively.",
         (_node(CONTRACT, "test_classification_field_sets"),),
+    ),
+    "T64": (
+        "Six historical output artifacts remain byte-identical to their pinned baselines.",
+        (
+            _node(
+                SERIALIZATION,
+                "test_t64_historical_six_outputs_are_byte_identical_to_pinned_baselines",
+            ),
+        ),
+    ),
+    "T65": (
+        "Synthetic CSV and Arrow inputs export identical canonical bytes and retain identifiers through classification.",
+        (
+            _node(
+                SERIALIZATION,
+                "test_t65_runtime_silver_csv_arrow_to_classify_render_preserves_extended_ids",
+            ),
+        ),
+    ),
+    "T66": (
+        "Historical inputs retain byte parity and derived classification fields do not become identity anchors.",
+        (
+            _node(
+                IDENTITY,
+                "test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anchors",
+            ),
+        ),
+    ),
+    "T67": (
+        "Unknown classification contracts fail before classification and unaccepted candidates stay shadow-only.",
+        (
+            _node(
+                POST_JOIN,
+                "test_unknown_classification_contract_fails_before_classification",
+            ),
+            _node(
+                TARGET_ADAPTER,
+                "test_unaccepted_source_verified_candidate_is_shadow_only",
+            ),
+        ),
+    ),
+    "T68": (
+        "An exact-scope overlay without a production acceptance contract is rejected in enrich mode.",
+        (
+            _node(
+                TARGET_ADAPTER,
+                "test_load_profile_rejects_exact_scope_overlay_for_production_enrich",
+            ),
+        ),
+    ),
+    "T69": (
+        "Tampering with any file in a synthetic candidate closure prevents reload.",
+        (_node(CANDIDATE, "test_reload_rejects_tampered_closure"),),
+    ),
+    "T70": (
+        "A synthetic candidate/receipt/final structural boundary is hash-bound but is not production admission.",
+        (
+            _node(
+                FINAL_BOUNDARY,
+                "test_extended_final_structural_boundary_is_not_admission",
+            ),
+        ),
+    ),
+    "T71": (
+        "Synthetic target replay retains the same Silver hash across Gold 1.1 and 1.2 projections.",
+        (_node(REPLAY, "test_target_replay_across_gold_contract_projections"),),
+    ),
+    "T72": (
+        "After an evidence publication failure, pending rows remain recoverable and finalization waits.",
+        (
+            _node(
+                POST_JOIN,
+                "test_evidence_publication_failure_keeps_failed_and_pending_rows",
+            ),
+        ),
+    ),
+    "T73": (
+        "A prior derived family scalar is not accepted as an independent family assertion.",
+        (
+            _node(
+                IDENTITY,
+                "test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anchors",
+            ),
+        ),
+    ),
+    "T74": (
+        "A strong identity match is retained while an independent symbol conflict is reported.",
+        (
+            _node(
+                TEXT_MATCH, "test_t74_strong_match_keeps_identity_with_symbol_conflict"
+            ),
+        ),
+    ),
+    "T75": (
+        "Rejected and unresolved ledger alternatives have different matching outcomes.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t75_rejected_and_unresolved_alternatives_are_distinguished",
+            ),
+        ),
     ),
     "T76": (
         "Retained and new versioned schemas match snapshots and published version/hash contracts; removing entries fails.",
@@ -263,6 +764,29 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
             ),
         ),
     ),
+    "T79": (
+        "Mutating each expected scalar, scope or method in a synthetic reference case is detected; bounded coverage does not claim biological accuracy.",
+        (
+            _node(
+                REFERENCE_ACCEPTANCE,
+                "test_extended_reference_checks_result_fields_and_row_methods",
+            ),
+            _node(
+                REFERENCE_COVERAGE,
+                "test_bounded_scope_declares_every_category_without_accepting_accuracy",
+            ),
+        ),
+    ),
+    "T80": (
+        "Gene-only matching needs no second identifier; EC absent, present and unavailable inputs remain distinct.",
+        (
+            _node(
+                TEXT_MATCH,
+                "test_t80_gene_only_does_not_require_second_id_or_manual_review_flag",
+            ),
+            _node(IDENTITY, "test_t73_t80_ec_states_and_gene_name_without_second_id"),
+        ),
+    ),
     "additional-source-enzyme": (
         "Two human proteins have source-bound identity and broad EC-class comparisons; no whole-record acceptance is implied.",
         _parameterized(
@@ -296,13 +820,31 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
 }
 
-_CANDIDATE_IDS = frozenset({"T39", *(f"T{number}" for number in range(42, 51)), "T78"})
+_CANDIDATE_IDS = frozenset(
+    {
+        *(f"T{number:02d}" for number in range(1, 53)),
+        "T53",
+        "T54",
+        "T56",
+        "T57",
+        "T59",
+        "T60",
+        "T61",
+        "T62",
+        *(f"T{number}" for number in range(64, 76)),
+        "T78",
+        "T79",
+        "T80",
+    }
+)
 _XPASS_PROPERTY = "ex012_unexpected_pass"
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
 @pytest.hookimpl(hookwrapper=True)
-def pytest_runtest_makereport(item: pytest.Item):
+def pytest_runtest_makereport(
+    item: pytest.Item,
+) -> Generator[None, Result[pytest.TestReport], None]:
     """Make non-strict XPASS visible in JUnit, which otherwise reports PASS."""
     outcome = yield
     report = outcome.get_result()
@@ -428,7 +970,7 @@ def build_report(
         )
     return {
         "schema_version": 1,
-        "scope": "bounded EX-012 execution; not full T01-T80 or production qualification",
+        "scope": "bounded candidate T01-T80 engineering execution; not full EX-012 or production qualification",
         "full_ex012_qualification": "NOT_ESTABLISHED",
         "unmapped_t_ids": [
             f"T{number:02d}"

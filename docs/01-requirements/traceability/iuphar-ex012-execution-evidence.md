@@ -623,14 +623,29 @@ changing that baseline selects the lane and requires the matrix to be reviewed
 before the pinned digest is updated. The digest identifies the grouped source,
 not an independent individual oracle.
 
-The matrix covers 16 named T-IDs and four additional bounded checks; its
-T39/T42–T50/T78 allocations remain reviewer-authored candidates. It explicitly
-marks the remaining 64 IDs unmapped and `full_ex012_qualification` as
-`NOT_ESTABLISHED`. Local rehearsal of the selected nodes yielded **122 passed**
-and three Delta pyarrow deprecation warnings. The parser accepted that local
-JUnit using **simulated** run and SHA inputs; this verifies the mechanism, not
-the identity or result of an actual CI run. A later PR-head artifact must be
-inspected before reporting its results.
+The first lane revision covered 16 T-IDs and four additional bounded checks.
+For PR #13726 head `cd597cded9a2c77fde4f809d17230615e483c87f`, the actual
+PR Gate run `47166640701` uploaded an exact-head matrix: all 16 bounded T-ID
+rows and the four additional checks passed, with 64 IDs explicitly unmapped.
+The uploaded JUnit SHA-256 was
+`764c61d106c68f328958b7f1120e3d2d4c10e49f62dfa37802a60c4ad5a013bd`.
+This reports the evidence lane only, not the final aggregate gate outcome.
+
+The expanded matrix supplies a bounded engineering oracle and exact test cases
+for each T01–T80 ID, plus the same four additional checks. Most assignments
+are reviewer-authored candidates derived from grouped issue descriptions, not
+recovered original individual oracles. Tests include synthetic identity,
+hierarchy, replay and admission-boundary controls; the CALM and membership
+checks remain limited source-backed reviews. A local run of the expanded
+selection yielded **207 passed**, with eight Delta pyarrow deprecation warnings.
+The JSON reporter marked all 80 bounded rows PASS and no IDs unmapped. Its
+local run identity and SHA were **simulated**, so this is not an exact-head CI
+receipt. As a negative control, removing the T02 testcase from that local JUnit
+made the reporter return exit 1 and mark T02 `MISSING` / `NOT_PASS`.
+The reporter continues to mark `full_ex012_qualification` as
+`NOT_ESTABLISHED`: an engineering test PASS is neither a source-backed review
+of all 158 observations nor a method-admission or production qualification.
+An artifact from a later PR-head run must be inspected for its own outcome.
 
 ### Source-bound projection written to Gold 1.2
 

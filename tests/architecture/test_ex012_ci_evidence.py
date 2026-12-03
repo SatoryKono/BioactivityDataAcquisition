@@ -104,6 +104,21 @@ def test_aggregate_gate_fails_closed_only_for_scoped_job(
     [
         ("configs/reference/iuphar/extended-v1/fixture.tsv", "required"),
         ("tests/contract/test_iuphar_extended_contracts.py", "required"),
+        ("tests/conftest.py", "required"),
+        ("tests/helpers/iuphar_snapshot.py", "required"),
+        ("tests/helpers/clock.py", "required"),
+        ("tests/integration/conftest.py", "required"),
+        (
+            "tests/integration/composite/test_target_classification_post_join.py",
+            "required",
+        ),
+        ("tests/integration/composite/test_assay_snapshot_merge_replay.py", "required"),
+        ("tests/unit/conftest.py", "required"),
+        ("tests/unit/iuphar_target_class/test_extended_text_matching.py", "required"),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_snapshot_final_boundary.py",
+            "required",
+        ),
         (
             "docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv",
             "required",

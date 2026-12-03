@@ -217,6 +217,35 @@ def test_candidate_mapping_and_static_parameter_inventory() -> None:
     )
 
 
+def test_identity_candidates_are_required_with_ec_and_origin_controls() -> None:
+    for number in range(1, 36):
+        identifier = f"T{number:02d}"
+        oracle, nodes = evidence.MATRIX[identifier]
+        assert oracle and nodes
+        assert identifier in evidence._CANDIDATE_IDS
+    assert len(evidence.MATRIX["T01"][1]) == 4
+    assert any(
+        "test_extended_ec_availability" in node for node in evidence.MATRIX["T26"][1]
+    )
+    assert any("test_same_origin_text" in node for node in evidence.MATRIX["T27"][1])
+    assert any(
+        "test_qualified_classifier_outputs" in node
+        for node in evidence.MATRIX["T33"][1]
+    )
+
+
+def test_every_tid_has_a_bounded_candidate_or_criterion_mapping() -> None:
+    identifiers = {f"T{number:02d}" for number in range(1, 81)}
+    assert identifiers.issubset(evidence.MATRIX)
+    assert all(
+        evidence.MATRIX[identifier][0] and evidence.MATRIX[identifier][1]
+        for identifier in identifiers
+    )
+    assert len(evidence.MATRIX["T41"][1]) == 4
+    assert "T70" in evidence._CANDIDATE_IDS
+    assert "T79" in evidence._CANDIDATE_IDS
+
+
 def test_real_pytest_junit_distinguishes_xfail_xpass_and_errors(tmp_path: Path) -> None:
     source = tmp_path / "test_actual_junit.py"
     source.write_text(

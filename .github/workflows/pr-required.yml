@@ -162,11 +162,18 @@ jobs:
               src/bioetl/infrastructure/storage/gold_writer.py \
               tests/architecture/test_ex012_ci_evidence.py \
               tests/architecture/test_gold_strict_validation_policy.py \
+              tests/conftest.py \
               tests/contract \
               tests/fixtures/golden/gold \
+              tests/helpers \
+              tests/integration/conftest.py \
+              tests/integration/composite/test_assay_snapshot_merge_replay.py \
+              tests/integration/composite/test_target_classification_post_join.py \
               tests/integration/composite/test_target_versioned_gold_bootstrap.py \
               tests/integration/config/test_contract_registry_active_surface_coverage.py \
-              tests/unit/iuphar_target_class/test_extended_reference_resolution.py \
+              tests/unit/conftest.py \
+              tests/unit/infrastructure/adapters/iuphar \
+              tests/unit/iuphar_target_class \
               tests/unit/scripts/engineering/ci/test_ex012_evidence.py \
               uv.lock; then
             echo "decision=not_applicable" >> "$GITHUB_OUTPUT"
