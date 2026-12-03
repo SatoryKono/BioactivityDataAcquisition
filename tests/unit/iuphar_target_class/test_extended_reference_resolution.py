@@ -347,3 +347,25 @@ def test_ambiguous_candidates_require_exact_family_and_type_consensus():
     result = resolve(ref, "a", "b")
     assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
     assert (result.iuphar_type_name, result.iuphar_type_index) == (None, None)
+
+    memberships = ref.catalog.memberships
+    types = ref.catalog.type_assertions
+    family_agreement = reference(
+        (memberships[0], replace(memberships[1], family_id="1")),
+        ref.catalog.family_graph,
+        types,
+        ref.families,
+    )
+    result = resolve(family_agreement, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == ("1", "parent")
+    assert (result.iuphar_type_name, result.iuphar_type_index) == (None, None)
+
+    type_agreement = reference(
+        memberships,
+        ref.catalog.family_graph,
+        (types[0], replace(types[1], type_name="first")),
+        ref.families,
+    )
+    result = resolve(type_agreement, "a", "b")
+    assert (result.iuphar_family_id, result.iuphar_family_name) == (None, None)
+    assert (result.iuphar_type_name, result.iuphar_type_index) == ("first", "3-02")

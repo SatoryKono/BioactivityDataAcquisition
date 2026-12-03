@@ -516,6 +516,15 @@ def test_t64_t66_legacy_bytes_stable_and_extended_parity_rejects_classifier_anch
     with pytest.raises(ValueError, match="classification outputs"):
         render_canonical_target_rows([poisoned], request=extended_request)
     # Past family scalar is not an independent family assertion.
+    stripped = project_target_fields(
+        poisoned,
+        "9606",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        source_record="1",
+        source_hash="f" * 64,
+    )
+    assert "independent_family_assertion" not in stripped
+    assert "iuphar_family_id" not in stripped
     asserted = project_target_fields(
         {**business, "independent_family_assertion": "Family-A"},
         "9606",
