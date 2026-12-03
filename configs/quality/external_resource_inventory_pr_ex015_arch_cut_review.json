@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3baf83bed2f5a28066c365dd268db0967dc66ad6",
+  "source_ref": "7e9f360a8973b664db4d4e1e02d868b59adf6c54",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_replay.py": "Import TargetClassificationInput through domain.ports to avoid a new application.composite→domain.entities group edge. In-memory recorder behavior and resource ownership are unchanged.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "Facade now wires infrastructure binding/rehearsal modules and exposes build_target_rehearsal_from_replay with composition-owned replay/capture injection. No new external resource acquisition.",
+    "src/bioetl/composition/bootstrap/cli/target_migration.py": "Removed after relocation into infrastructure.storage.target_migration_binding; acquisition census follows the destination module.",
+    "src/bioetl/composition/bootstrap/cli/target_rehearsal.py": "Removed after relocation into infrastructure.storage.target_rehearsal_binding; acquisition census follows the destination module.",
+    "src/bioetl/composition/bootstrap/cli/target_rehearsal_recovery.py": "Removed after relocation into infrastructure.storage.target_rehearsal_recovery; acquisition census follows the destination module.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Folds the former assay_replay_storage helper into this owner. Existing lockfile read, storage bootstrap, and aclose cleanup remain owned here; no new external endpoint.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_storage.py": "Deleted after folding bootstrap_replay_storage into assay_replay.py; no independent acquisition remains.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Re-exports composite classification feature helpers from domain.config.composite_classification_features. Pure in-memory constants/helpers; no external resource acquisition.",
+    "src/bioetl/domain/config/composite_classification_features.py": "New pure domain.config helpers for composite classification owner/fields/ids. No file, network, or Delta acquisition.",
+    "src/bioetl/domain/ports/target_classification.py": "Exports TargetClassificationInput from the public ports facade. No executable resource acquisition.",
+    "src/bioetl/infrastructure/config/composite_config_api.py": "Publicly re-exports merge_external_dq_overrides and merge_external_shared_policy. Existing config_path.open ownership and cleanup are unchanged.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py": "Removed by rename to target_composite_rehearsal_candidates.py for non-composition Builder naming; acquisition census follows the destination module.",
+    "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py": "Renamed rehearsal-only candidate writer. Local DeltaTable open, shutil.copytree, and write_deltalake remain synchronous library-owned operations without runtime-qualified native close.",
+    "src/bioetl/infrastructure/storage/target_migration_binding.py": "Infrastructure owner for deployment binding and isolated candidate replay assembly. Path.read_bytes and confined expected Arrow reads remain transient local streams; composition injects replay/capture callables so infrastructure does not import composition.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Imports classification helpers through domain.config/ports instead of domain.composite/entities. In-memory checks only; no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Writer-quiescence helpers moved to target_migration_writer_arguments; remaining candidate validation and refresh-history DeltaTable reads keep prior local ownership claims.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "Absorbs managed-writer process inspection (psutil.process_iter). Process enumeration stays local; no network acquisition.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_binding.py": "Infrastructure owner for isolated rehearsal binding and Composite YAML validation reads. Path.read_bytes streams remain transient; public composite_config_api merge helpers replace private imports.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Infrastructure owner for interrupted rehearsal recovery. Journal Path.read_bytes remains a transient local stream; profile/table resolvers are injected from composition."
+  },
+  "reference_moves": [
+    {
+      "identity": "composition.bootstrap.runtime.assay_replay.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_migration.py",
+        "line": 231,
+        "expression": "confined_path(root, name).read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+        "scope": "build_target_rehearsal_from_replay",
+        "call": "confined_path(root, name).read_bytes",
+        "expression": "confined_path(root, name).read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_migration.py",
+        "line": 57,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+        "scope": "_entity_document",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_rehearsal.py",
+        "line": 151,
+        "expression": "original.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_rehearsal_binding.py",
+        "scope": "_validate_rehearsal_composite",
+        "call": "original.read_bytes",
+        "expression": "original.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_rehearsal.py",
+        "line": 152,
+        "expression": "candidate.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_rehearsal_binding.py",
+        "scope": "_validate_rehearsal_composite",
+        "call": "candidate.read_bytes",
+        "expression": "candidate.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_rehearsal_recovery.py",
+        "line": 83,
+        "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py",
+        "scope": "_load_recovery_journal",
+        "call": "(checked['backup'] / 'journal.json').read_bytes",
+        "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidate_builder.delta",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py",
+        "line": 110,
+        "expression": "DeltaTable(str(source))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+        "scope": "_write_candidate",
+        "call": "DeltaTable",
+        "expression": "DeltaTable(str(source))"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidate_builder.delta",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py",
+        "line": 118,
+        "expression": "write_deltalake(str(destination), output, mode='overwrite', schema_mode='merge' if additions else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+        "scope": "_write_candidate",
+        "call": "write_deltalake",
+        "expression": "write_deltalake(str(destination), output, mode='overwrite', schema_mode='merge' if additions else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))"
+      }
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py",
+        "line": 117,
+        "expression": "shutil.copytree(source, destination)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+        "scope": "_write_candidate",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(source, destination)",
+        "reason": "Synchronous local copy of the source Delta tree into a fresh isolated rehearsal destination; individual filesystem handles are owned by shutil."
+      }
+    }
+  ],
+  "segment_updates": {
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": {
+      "async def replay_assay(": "async def replay_assay(",
+      "if digest_bytes(Path(\"uv.lock\").read_bytes()) != objects[\"uv.lock\"]:": "if digest_bytes(Path(\"uv.lock\").read_bytes()) != objects[\"uv.lock\"]:"
+    }
+  },
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": {
+      "180": 124
+    },
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": {
+      "155": 183,
+      "226": 254,
+      "131": 159
+    }
+  }
+}
