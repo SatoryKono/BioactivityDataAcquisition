@@ -17,7 +17,7 @@ from bioetl.infrastructure.control_plane.evidence_location_publish import (
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
-from ._evidence_attempt_intents import load_intents as _intents
+from ._evidence_attempt_intents import load_intents
 from ._evidence_row_io import object_document, row_root, segment
 from ._evidence_validation import validate_row_artifacts
 from ._manifest import sha256
@@ -25,6 +25,8 @@ from ._manifest import sha256
 if TYPE_CHECKING:
     from .evidence_store import LocalTargetClassificationEvidenceStore
 
+# Explicit module binding so mypy exports the facade used by evidence_store.
+_intents = load_intents
 _segment = segment
 _row_root = row_root
 _RUN_MANIFEST_NAME = "manifest.json"

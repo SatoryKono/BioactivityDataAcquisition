@@ -17,7 +17,6 @@ from . import _evidence_attempts as _attempts
 from . import _evidence_publication as _publication
 from . import _evidence_recovery as _recovery
 from . import _evidence_row_io as _row_io
-from ._evidence_attempt_intents import load_intents
 from ._evidence_row_io import segment
 from ._evidence_status import (
     EvidenceFailureStage,
@@ -106,7 +105,7 @@ class LocalTargetClassificationEvidenceStore:
     def _intents(
         self, run_id: str, attempt_id: str
     ) -> list[tuple[str, TargetClassificationResult]]:
-        return load_intents(self, run_id, attempt_id)
+        return _attempts._intents(self, run_id, attempt_id)
 
     def seal_attempt(
         self,
