@@ -154,6 +154,57 @@ def build(raw):
     }
 
 
+def build_hgnc_cohort(raw):
+    """Select source-bound candidates, without asserting labels or acceptance."""
+    package = build(raw)
+    seed = "b0ff83a023a2a6b70c2af40851fbc5fb5898de6162967db71f8347175edf975d"
+    population = [
+        row
+        for row in package["labels"]
+        if row["species"] == "human" and row["method_candidate"] == "gene_id"
+    ]
+    if (
+        len(population) < 400
+        or len({row["target_id"] for row in population}) != len(population)
+        or len({row["input_value"] for row in population}) != len(population)
+    ):
+        raise ValueError("unexpected human HGNC candidate population")
+
+    def rank(row):
+        key = f"{seed}|{row['target_id']}|{row['input_value']}".encode()
+        return hashlib.sha256(key).digest(), row["target_id"], row["input_value"]
+
+    return {
+        "artifact": "ex005_human_hgnc_candidate_cohort",
+        "status": "SELECTED_NOT_ADJUDICATED",
+        "source_path": package["source_path"],
+        "source_sha256": package["source_sha256"],
+        "source_commit": package["source_commit"],
+        "population_count": len(population),
+        "sample_size": 400,
+        "selection_seed_hex": seed,
+        "selection_rule": (
+            "From the source-only human HGNC id candidate population, sort by "
+            "SHA-256 of UTF-8 '<seed>|<target_id>|<input_value>' and take the "
+            "first 400; ties sort by target_id then input_value."
+        ),
+        "limitations": [
+            "These are proposed inputs and source associations, not reviewed labels, "
+            "classifier results, negative controls, a qualified method, or acceptance.",
+            "The population excludes ambiguous or multi-valued identifiers and source "
+            "rows with subunit fields; absence of subunit fields does not establish "
+            "a single-protein target.",
+            "Distinct identifiers and targets alone do not establish independent "
+            "biological evidence or representativeness of any wider population.",
+            "Candidate channel gene_id uses the raw HGNC id field; mapping it to "
+            "a classifier method and an approved scope remains to be verified.",
+            "Independent source-backed adjudication, negative controls, measured "
+            "outcomes and the policy's statistical requirements remain necessary.",
+        ],
+        "candidates": sorted(population, key=rank)[:400],
+    }
+
+
 def export_csv(data, destination):
     """Export source candidates with provenance, without asserting review.
 
@@ -196,8 +247,23 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export-csv", type=Path)
     parser.add_argument("--candidate-labels", type=Path)
+    parser.add_argument("--export-hgnc-cohort", type=Path)
     args = parser.parse_args()
     raw = (ROOT / SOURCE).read_bytes()
+    if args.export_hgnc_cohort is not None:
+        if args.export_csv is not None or args.candidate_labels is not None:
+            parser.error("--export-hgnc-cohort cannot be combined with export options")
+        destination = args.export_hgnc_cohort
+        tmp = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+        try:
+            with tmp.open("x", encoding="utf-8") as stream:
+                json.dump(build_hgnc_cohort(raw), stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+            os.link(tmp, destination)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+        raise SystemExit(0)
     if args.candidate_labels is not None:
         if args.export_csv is None:
             parser.error("--candidate-labels requires --export-csv")

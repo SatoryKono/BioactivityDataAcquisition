@@ -126,3 +126,22 @@ def test_report_counts_match_candidates():
     assert {
         (x["family_id"], x["family_name"]): x["count"] for x in counts["by_family"]
     } == Counter((row["family_id"], row["family_name"]) for row in rows)
+
+
+def test_human_hgnc_candidate_cohort_is_reproducible_and_source_bound():
+    raw = (ROOT / builder.SOURCE).read_bytes()
+    cohort = json.loads(
+        (DIRECTORY / "self-qualification-hgnc-cohort.json").read_text(encoding="utf-8")
+    )
+    assert cohort == builder.build_hgnc_cohort(raw)
+    assert cohort["status"] == "SELECTED_NOT_ADJUDICATED"
+    assert len(cohort["candidates"]) == 400
+    assert len({row["target_id"] for row in cohort["candidates"]}) == 400
+    assert len({row["input_value"] for row in cohort["candidates"]}) == 400
+    assert all(
+        row["species"] == "human"
+        and row["taxon_id"] == "9606"
+        and row["input_field"] == "HGNC id"
+        and "expected" not in row
+        for row in cohort["candidates"]
+    )
