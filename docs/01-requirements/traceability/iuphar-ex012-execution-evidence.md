@@ -109,6 +109,24 @@ Oxidoreductase supplemental records. This is a bounded consistency review,
 not independent biological adjudication: no subtype, ledger rejection or
 production admission follows from matching the raw family label.
 
+#### Human protein negative controls
+
+On 2026-12-03, two reviewed UniProtKB entries were checked independently of
+the supplemental CSV. These decisions are limited to the named human protein
+accessions; they do not adjudicate the other species or the entire family.
+
+| Ledger data records | Reviewed source | Self-review under p.312 |
+| --- | --- | --- |
+| 2456, 10146, 20411 | [P04035](https://rest.uniprot.org/uniprotkb/P04035.txt): human HMGCR, EC 1.1.1.34 | The Oxidoreductase assertion agrees with the cited human protein. |
+| 2459, 10149, 20414 | P04035: human HMGCR, EC 1.1.1.34 | Reject the Transferase assertion for this human protein; the same records also carry KNG1, not HMGCR. |
+| 5479, 13284, 23648 | [P48449](https://rest.uniprot.org/uniprotkb/P48449.txt): human LSS, EC 5.4.99.7 | Reject the Transferase assertion for this human protein; EC class 5 is an isomerase. |
+
+The human accessions above provide a counterexample to copying a single
+family-level enzyme type onto every member. UniProtKB entries are live
+references, not pinned release artifacts; these decisions do not mutate the
+draft ledger, constitute a production acceptance receipt, or resolve records
+with other accessions.
+
 At branch head `cc6b70b732acfd73ebcde394bb8787e8c04e4d11`, rerunning the
 five-module command in the local execution section above completed with exit
 code 0: 159 tests passed, including three Delta-engine deprecation warnings.
