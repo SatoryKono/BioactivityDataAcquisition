@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import hashlib
 import os
+import secrets
 import stat
 import sys
 import tempfile
@@ -20,6 +21,11 @@ else:
     import fcntl
 
 _JOURNAL_JSON = "journal.json"
+
+
+def _journal_temporary_name(digest: str) -> str:
+    """Exclusive write-ahead name; unique per attempt so crash leftovers retry."""
+    return f".journal-{digest[:16]}-{secrets.token_hex(8)}.tmp"
 
 
 @contextmanager
@@ -47,7 +53,7 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
     if os.name != "nt":
         # Make the write-ahead record durable before its corresponding rename.
         with _open_directory(backup) as directory:
-            name = f".journal-{digest[:16]}.tmp"
+            name = _journal_temporary_name(digest)
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
             try:

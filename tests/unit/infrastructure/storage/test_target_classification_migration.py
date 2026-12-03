@@ -22,6 +22,7 @@ from bioetl.infrastructure.storage import target_classification_migration as mig
 from bioetl.infrastructure.storage import (
     target_classification_migration_bundle as bundle,
 )
+from bioetl.infrastructure.storage import target_migration_restore_pairs as restore_pairs
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
 )
@@ -101,7 +102,10 @@ def paths(tmp_path, monkeypatch):
                 }
             )
         )
-    monkeypatch.setattr(migration, "assert_no_managed_writers", lambda: None)
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        lambda: None,
+    )
     # These tests isolate filesystem recovery; actual deployment policy has
     # independent loader/resolver regressions.
     monkeypatch.setattr(migration, "validate_deployment_binding", lambda *_: None)
@@ -683,7 +687,10 @@ def test_live_writer_blocks_even_preparation(paths, monkeypatch):
     def busy():
         raise RuntimeError("managed writer active")
 
-    monkeypatch.setattr(migration, "assert_no_managed_writers", busy)
+    monkeypatch.setattr(
+        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        busy,
+    )
     with pytest.raises(RuntimeError, match="managed writer"):
         migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
     assert not paths.backup.exists()
@@ -694,7 +701,7 @@ def test_interrupted_rollback_can_resume_after_other_pairs_were_restored(
 ):
     migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
     migration.promote_target_migration(paths)
-    rename = bundle._rename_no_replace
+    rename = restore_pairs._rename_no_replace
 
     def interrupted(source, destination):
         if source == paths.backup / "original-silver":
@@ -702,7 +709,7 @@ def test_interrupted_rollback_can_resume_after_other_pairs_were_restored(
         return rename(source, destination)
 
     with monkeypatch.context() as patch:
-        patch.setattr(bundle, "_rename_no_replace", interrupted)
+        patch.setattr(restore_pairs, "_rename_no_replace", interrupted)
         with pytest.raises(PermissionError, match="interrupted rollback"):
             migration.rollback_target_migration(paths)
     assert yaml.safe_load(paths.config.read_bytes())["fixture"] == "config"
@@ -849,23 +856,23 @@ def test_rollback_retries_interrupted_copy_restore(paths, monkeypatch, name, fai
 
             patch.setattr(shutil, "copytree", interrupted_tree)
         elif failure == "publish":
-            move = bundle._rename_no_replace
+            move = restore_pairs._rename_no_replace
 
             def interrupted_publish(source, destination):
                 if destination == live:
                     raise OSError("interrupted copy restore")
                 return move(source, destination)
 
-            patch.setattr(bundle, "_rename_no_replace", interrupted_publish)
+            patch.setattr(restore_pairs, "_rename_no_replace", interrupted_publish)
         else:
-            save = bundle._save
+            save = restore_pairs._save
 
             def interrupted_journal(backup, state):
                 if name in state.get("restored", []):
                     raise OSError("interrupted copy restore")
                 save(backup, state)
 
-            patch.setattr(bundle, "_save", interrupted_journal)
+            patch.setattr(restore_pairs, "_save", interrupted_journal)
         with pytest.raises(OSError, match="interrupted copy restore"):
             migration.rollback_target_migration(paths)
 
@@ -1073,7 +1080,7 @@ def test_rollback_does_not_overwrite_a_concurrent_live_path(paths, monkeypatch):
     migration.promote_target_migration(paths)
     candidate = paths.config.read_bytes()
     (paths.backup / "original-config").unlink()
-    rename = bundle._rename_no_replace
+    rename = restore_pairs._rename_no_replace
 
     def concurrent_replacement(source, destination):
         if destination == paths.config:
@@ -1081,7 +1088,7 @@ def test_rollback_does_not_overwrite_a_concurrent_live_path(paths, monkeypatch):
         return rename(source, destination)
 
     with monkeypatch.context() as patch:
-        patch.setattr(bundle, "_rename_no_replace", concurrent_replacement)
+        patch.setattr(restore_pairs, "_rename_no_replace", concurrent_replacement)
         with pytest.raises(FileExistsError):
             migration.rollback_target_migration(paths)
 
