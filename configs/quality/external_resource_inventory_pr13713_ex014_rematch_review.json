@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "f11bae083e81cfeb32a66c175f3cc4dab7cf9078",
+  "source_ref": "40834c19540c0aef4712bc3cee2788f610778443",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_contract_transition.py": "EX-014 #13713 rematch after #13642: refuse live promotion on mismatched destination/table contracts; no new acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
