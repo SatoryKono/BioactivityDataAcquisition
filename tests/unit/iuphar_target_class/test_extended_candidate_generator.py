@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from collections import Counter
 
 import pytest
@@ -28,7 +29,14 @@ def test_checked_in_candidate_reproduces_all_source_records():
     snapshot, profile = build(SOURCE)
     assert (OUTPUT / "snapshot.json").read_bytes() == encoded(snapshot)
     assert (OUTPUT / "candidate-profile.json").read_bytes() == encoded(profile)
-    assert not (OUTPUT / "profile.json").exists()
+    # The candidate generator never writes profile.json. EX-013 may seal a
+    # separate bioetl_iuphar_profile beside the candidate after qualification.
+    sealed_path = OUTPUT / "profile.json"
+    if sealed_path.exists():
+        sealed = json.loads(sealed_path.read_bytes())
+        assert sealed["artifact"] == "bioetl_iuphar_profile"
+        assert sealed["acceptance"] is not None
+        assert sealed["acceptance"]["path"] == "acceptance.json"
     assert profile["snapshot"]["sha256"] == digest(encoded(snapshot))
     for artifact in (profile, snapshot):
         assert artifact["acceptance"] is None

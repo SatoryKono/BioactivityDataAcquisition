@@ -1,0 +1,562 @@
+[
+  {
+    "candidate_target_ids": [
+      "1797"
+    ],
+    "component_ids": [],
+    "conflict_codes": [
+      "partial_annotation"
+    ],
+    "decision_status": "resolved",
+    "diagnostics": [
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": "Receptor",
+    "effective_source": "iuphar_normalized",
+    "effective_subclasses": [
+      "Catalytic receptors"
+    ],
+    "input_errors": [],
+    "input_row_id": "chembl.target:CHEMBL203",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": "family_only",
+    "iuphar_annotation_status": "partial",
+    "iuphar_class": "Receptor",
+    "iuphar_class_candidates": [
+      "Receptor"
+    ],
+    "iuphar_family_ids": [
+      "320"
+    ],
+    "iuphar_family_paths": [
+      {
+        "family_id": "320",
+        "leaf_to_root": "320 → 304 → 686 → 699 → 862 → 688",
+        "root_to_leaf": [
+          "688",
+          "862",
+          "699",
+          "686",
+          "304",
+          "320"
+        ]
+      },
+      {
+        "family_id": "320",
+        "leaf_to_root": "320 → 304 → 686 → 698 → 690",
+        "root_to_leaf": [
+          "690",
+          "698",
+          "686",
+          "304",
+          "320"
+        ]
+      }
+    ],
+    "iuphar_mapping_rule_id": "iuphar_family:Receptor",
+    "iuphar_mapping_version": "2026.3.1",
+    "iuphar_subclass": "Catalytic receptors",
+    "iuphar_subclasses": [
+      "Catalytic receptors"
+    ],
+    "iuphar_type_raw": null,
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [
+      "chembl.target:CHEMBL203/iuphar_mapping/1797/0005",
+      "chembl.target:CHEMBL203/iuphar_raw/1797/0004",
+      "chembl.target:CHEMBL203/match/1797/0001",
+      "chembl.target:CHEMBL203/match/1797/0002",
+      "chembl.target:CHEMBL203/match/primary_uniprot/0003"
+    ],
+    "match_method": [
+      "uniprot_xref"
+    ],
+    "match_status": "matched",
+    "matched_target_id": "1797",
+    "multiple_ec_categories": false,
+    "name": "EGFR",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "EGFR",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": "P00533",
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": "7d32b46c4b6eda3558b6b34548a3cf9528b4f547326faf047eae7468bb82b5a8",
+    "provenance": {
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
+      "rules_version": "local-rules-2026.11.23",
+      "run_started_at": "2026-12-03T13:30:00Z",
+      "schema_version": "3.1.0",
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
+    },
+    "provider_release": "2026.3.1",
+    "raw_fields": {
+      "ec": "",
+      "gene_id": "",
+      "gene_symbol": "",
+      "import_profile": "bioetl_target_kernel_csv_v1",
+      "name": "EGFR",
+      "organism": "9606",
+      "source_business_data": "{\n  \"component_accessions\": \"[\\\"P00533\\\"]\",\n  \"component_descriptions\": \"[\\\"EGFR\\\"]\",\n  \"component_ids\": \"[1]\",\n  \"component_relationships\": \"[\\\"SINGLE PROTEIN\\\"]\",\n  \"component_types\": \"[\\\"PROTEIN\\\"]\",\n  \"organism\": \"Homo sapiens\",\n  \"organism_class\": \"multicellular\",\n  \"pref_name\": \"EGFR\",\n  \"primary_component_id\": 1.0,\n  \"species_group_flag\": false,\n  \"target_components\": \"{\\\"accession\\\":\\\"P00533\\\",\\\"component_description\\\":\\\"EGFR\\\",\\\"component_id\\\":1,\\\"component_type\\\":\\\"PROTEIN\\\",\\\"relationship\\\":\\\"SINGLE PROTEIN\\\",\\\"target_component_synonyms\\\":[],\\\"target_component_xrefs\\\":[]}\",\n  \"target_ec_numbers\": \"unknown\",\n  \"target_gene_synonyms\": \"unknown\",\n  \"target_id\": \"CHEMBL203\",\n  \"target_protein_synonyms\": \"unknown\",\n  \"target_type\": \"SINGLE PROTEIN\",\n  \"target_xref_go_component\": \"unknown\",\n  \"target_xref_go_function\": \"unknown\",\n  \"target_xref_go_process\": \"unknown\",\n  \"target_xref_hgnc_ids\": \"unknown\",\n  \"target_xref_pdb_ids\": \"unknown\",\n  \"target_xref_reactome_ids\": \"unknown\",\n  \"target_xref_uniprot_ids\": \"unknown\",\n  \"taxonomy_id\": 9606\n}\n",
+      "source_organism": "Homo sapiens",
+      "source_path": "export/cohort.csv",
+      "source_record": "1",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "synonyms": "",
+      "target_chembl_id": "CHEMBL203",
+      "target_id": "",
+      "uniprot": "P00533",
+      "uniprot_equivalent": "",
+      "uniprot_xref": ""
+    },
+    "row_sha256": "c813b7385e563f764eaea37de96f0d68011e0fbd10bda7e389ad66c9b5b18b27",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
+    "target_chembl_id": "CHEMBL203",
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [
+      "P00533"
+    ],
+    "upstream_confidence": null
+  },
+  {
+    "candidate_target_ids": [
+      "2351"
+    ],
+    "component_ids": [],
+    "conflict_codes": [
+      "partial_annotation"
+    ],
+    "decision_status": "resolved",
+    "diagnostics": [
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": "Enzyme",
+    "effective_source": "iuphar_normalized",
+    "effective_subclasses": [
+      "Enzymes"
+    ],
+    "input_errors": [],
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": "family_only",
+    "iuphar_annotation_status": "partial",
+    "iuphar_class": "Enzyme",
+    "iuphar_class_candidates": [
+      "Enzyme"
+    ],
+    "iuphar_family_ids": [
+      "728"
+    ],
+    "iuphar_family_paths": [
+      {
+        "family_id": "728",
+        "leaf_to_root": "728 → 709 → 759 → 690",
+        "root_to_leaf": [
+          "690",
+          "759",
+          "709",
+          "728"
+        ]
+      }
+    ],
+    "iuphar_mapping_rule_id": "iuphar_family:Enzyme",
+    "iuphar_mapping_version": "2026.3.1",
+    "iuphar_subclass": "Enzymes",
+    "iuphar_subclasses": [
+      "Enzymes"
+    ],
+    "iuphar_type_raw": null,
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [
+      "chembl.target:CHEMBL3891/iuphar_mapping/2351/0004",
+      "chembl.target:CHEMBL3891/iuphar_raw/2351/0003",
+      "chembl.target:CHEMBL3891/match/2351/0001",
+      "chembl.target:CHEMBL3891/match/primary_uniprot/0002"
+    ],
+    "match_method": [
+      "uniprot_xref"
+    ],
+    "match_status": "matched",
+    "matched_target_id": "2351",
+    "multiple_ec_categories": false,
+    "name": "CTSL",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "CTSL",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": "P07711",
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": "40fa71acc6a5c72d7deecea1f867bca3e8e70f8ef190e8d57fd19894b9216dd8",
+    "provenance": {
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
+      "rules_version": "local-rules-2026.11.23",
+      "run_started_at": "2026-12-03T13:30:00Z",
+      "schema_version": "3.1.0",
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
+    },
+    "provider_release": "2026.3.1",
+    "raw_fields": {
+      "ec": "",
+      "gene_id": "",
+      "gene_symbol": "",
+      "import_profile": "bioetl_target_kernel_csv_v1",
+      "name": "CTSL",
+      "organism": "9606",
+      "source_business_data": "{\n  \"component_accessions\": \"[\\\"P07711\\\"]\",\n  \"component_descriptions\": \"[\\\"CTSL\\\"]\",\n  \"component_ids\": \"[2]\",\n  \"component_relationships\": \"[\\\"SINGLE PROTEIN\\\"]\",\n  \"component_types\": \"[\\\"PROTEIN\\\"]\",\n  \"organism\": \"Homo sapiens\",\n  \"organism_class\": \"multicellular\",\n  \"pref_name\": \"CTSL\",\n  \"primary_component_id\": 2.0,\n  \"species_group_flag\": false,\n  \"target_components\": \"{\\\"accession\\\":\\\"P07711\\\",\\\"component_description\\\":\\\"CTSL\\\",\\\"component_id\\\":2,\\\"component_type\\\":\\\"PROTEIN\\\",\\\"relationship\\\":\\\"SINGLE PROTEIN\\\",\\\"target_component_synonyms\\\":[],\\\"target_component_xrefs\\\":[]}\",\n  \"target_ec_numbers\": \"unknown\",\n  \"target_gene_synonyms\": \"unknown\",\n  \"target_id\": \"CHEMBL3891\",\n  \"target_protein_synonyms\": \"unknown\",\n  \"target_type\": \"SINGLE PROTEIN\",\n  \"target_xref_go_component\": \"unknown\",\n  \"target_xref_go_function\": \"unknown\",\n  \"target_xref_go_process\": \"unknown\",\n  \"target_xref_hgnc_ids\": \"unknown\",\n  \"target_xref_pdb_ids\": \"unknown\",\n  \"target_xref_reactome_ids\": \"unknown\",\n  \"target_xref_uniprot_ids\": \"unknown\",\n  \"taxonomy_id\": 9606\n}\n",
+      "source_organism": "Homo sapiens",
+      "source_path": "export/cohort.csv",
+      "source_record": "2",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "synonyms": "",
+      "target_chembl_id": "CHEMBL3891",
+      "target_id": "",
+      "uniprot": "P07711",
+      "uniprot_equivalent": "",
+      "uniprot_xref": ""
+    },
+    "row_sha256": "3a571daa740eee067c4edefefc7170247faa6fb72d6f5bf79bc571b6548cc057",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
+    "target_chembl_id": "CHEMBL3891",
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [
+      "P07711"
+    ],
+    "upstream_confidence": null
+  },
+  {
+    "candidate_target_ids": [
+      "2435"
+    ],
+    "component_ids": [],
+    "conflict_codes": [
+      "partial_annotation"
+    ],
+    "decision_status": "resolved",
+    "diagnostics": [
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": "Enzyme",
+    "effective_source": "iuphar_normalized",
+    "effective_subclasses": [
+      "Enzymes"
+    ],
+    "input_errors": [],
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": "family_only",
+    "iuphar_annotation_status": "partial",
+    "iuphar_class": "Enzyme",
+    "iuphar_class_candidates": [
+      "Enzyme"
+    ],
+    "iuphar_family_ids": [
+      "104"
+    ],
+    "iuphar_family_paths": [
+      {
+        "family_id": "104",
+        "leaf_to_root": "104 → 690",
+        "root_to_leaf": [
+          "690",
+          "104"
+        ]
+      }
+    ],
+    "iuphar_mapping_rule_id": "iuphar_family:Enzyme",
+    "iuphar_mapping_version": "2026.3.1",
+    "iuphar_subclass": "Enzymes",
+    "iuphar_subclasses": [
+      "Enzymes"
+    ],
+    "iuphar_type_raw": null,
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [
+      "chembl.target:CHEMBL4155/iuphar_mapping/2435/0004",
+      "chembl.target:CHEMBL4155/iuphar_raw/2435/0003",
+      "chembl.target:CHEMBL4155/match/2435/0001",
+      "chembl.target:CHEMBL4155/match/primary_uniprot/0002"
+    ],
+    "match_method": [
+      "uniprot_xref"
+    ],
+    "match_status": "matched",
+    "matched_target_id": "2435",
+    "multiple_ec_categories": false,
+    "name": "ACAT1",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "ACAT1",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": "P24752",
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": "8c6bc429df3156618880786a242e3dec610a9e51406fa2f353b5f780782f8ebe",
+    "provenance": {
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
+      "rules_version": "local-rules-2026.11.23",
+      "run_started_at": "2026-12-03T13:30:00Z",
+      "schema_version": "3.1.0",
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
+    },
+    "provider_release": "2026.3.1",
+    "raw_fields": {
+      "ec": "",
+      "gene_id": "",
+      "gene_symbol": "",
+      "import_profile": "bioetl_target_kernel_csv_v1",
+      "name": "ACAT1",
+      "organism": "9606",
+      "source_business_data": "{\n  \"component_accessions\": \"[\\\"P24752\\\"]\",\n  \"component_descriptions\": \"[\\\"ACAT1\\\"]\",\n  \"component_ids\": \"[3]\",\n  \"component_relationships\": \"[\\\"SINGLE PROTEIN\\\"]\",\n  \"component_types\": \"[\\\"PROTEIN\\\"]\",\n  \"organism\": \"Homo sapiens\",\n  \"organism_class\": \"multicellular\",\n  \"pref_name\": \"ACAT1\",\n  \"primary_component_id\": 3.0,\n  \"species_group_flag\": false,\n  \"target_components\": \"{\\\"accession\\\":\\\"P24752\\\",\\\"component_description\\\":\\\"ACAT1\\\",\\\"component_id\\\":3,\\\"component_type\\\":\\\"PROTEIN\\\",\\\"relationship\\\":\\\"SINGLE PROTEIN\\\",\\\"target_component_synonyms\\\":[],\\\"target_component_xrefs\\\":[]}\",\n  \"target_ec_numbers\": \"unknown\",\n  \"target_gene_synonyms\": \"unknown\",\n  \"target_id\": \"CHEMBL4155\",\n  \"target_protein_synonyms\": \"unknown\",\n  \"target_type\": \"SINGLE PROTEIN\",\n  \"target_xref_go_component\": \"unknown\",\n  \"target_xref_go_function\": \"unknown\",\n  \"target_xref_go_process\": \"unknown\",\n  \"target_xref_hgnc_ids\": \"unknown\",\n  \"target_xref_pdb_ids\": \"unknown\",\n  \"target_xref_reactome_ids\": \"unknown\",\n  \"target_xref_uniprot_ids\": \"unknown\",\n  \"taxonomy_id\": 9606\n}\n",
+      "source_organism": "Homo sapiens",
+      "source_path": "export/cohort.csv",
+      "source_record": "3",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "synonyms": "",
+      "target_chembl_id": "CHEMBL4155",
+      "target_id": "",
+      "uniprot": "P24752",
+      "uniprot_equivalent": "",
+      "uniprot_xref": ""
+    },
+    "row_sha256": "7d09ba876d9b9a14cc93d0c129ea2938020ad4ebbf1cd4aac594ec91a76874dd",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
+    "target_chembl_id": "CHEMBL4155",
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [
+      "P24752"
+    ],
+    "upstream_confidence": null
+  },
+  {
+    "candidate_target_ids": [],
+    "component_ids": [],
+    "conflict_codes": [
+      "source_unavailable"
+    ],
+    "decision_status": "unresolved",
+    "diagnostics": [
+      {
+        "code": "source_unavailable",
+        "evidence_id": null,
+        "level": "warning",
+        "message": "source_unavailable"
+      },
+      {
+        "code": "free_text_manual_review",
+        "evidence_id": null,
+        "level": "info",
+        "message": "free text is a manual-review candidate"
+      },
+      {
+        "code": "organism_not_a_class_filter",
+        "evidence_id": null,
+        "level": "info",
+        "message": "organism does not add or remove an EC category"
+      }
+    ],
+    "ec_categories": [],
+    "ec_numbers": [],
+    "effective_class": null,
+    "effective_source": "none",
+    "effective_subclasses": [],
+    "input_errors": [],
+    "input_row_id": "chembl.target:CHEMBL9999999",
+    "input_validation_status": "valid",
+    "isoform_id": null,
+    "isoform_suffix": null,
+    "iuphar_annotation_capability": null,
+    "iuphar_annotation_status": null,
+    "iuphar_class": null,
+    "iuphar_class_candidates": [],
+    "iuphar_family_ids": [],
+    "iuphar_family_paths": [],
+    "iuphar_mapping_rule_id": null,
+    "iuphar_mapping_version": null,
+    "iuphar_subclass": null,
+    "iuphar_subclasses": [],
+    "iuphar_type_raw": null,
+    "legacy_iuphar_class": null,
+    "legacy_source_status": null,
+    "local_candidates": [
+      "free_text"
+    ],
+    "local_class": null,
+    "local_evidence_ids": [],
+    "local_rule_ids": [],
+    "local_status": "not_supported",
+    "local_subclasses": [],
+    "match_evidence_ids": [],
+    "match_method": [],
+    "match_status": "source_unavailable",
+    "matched_target_id": null,
+    "multiple_ec_categories": false,
+    "name": "CALM1",
+    "normalized_fields": {
+      "ec": null,
+      "gene_id": null,
+      "gene_symbol": null,
+      "isoform_id": null,
+      "isoform_suffix": null,
+      "keywords": null,
+      "name": "CALM1",
+      "organism": "9606",
+      "predicted_l1": null,
+      "predicted_l2": null,
+      "synonyms": null,
+      "target_id": null,
+      "uniprot": null,
+      "uniprot_equivalent": null,
+      "uniprot_xref": null
+    },
+    "payload_sha256": null,
+    "provenance": {
+      "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+      "normalization_version": "bioetl-iuphar-input-v1",
+      "retrieved_at": "2026-11-16T16:48:57.114983+00:00",
+      "rules_version": "local-rules-2026.11.23",
+      "run_started_at": "2026-12-03T13:30:00Z",
+      "schema_version": "3.1.0",
+      "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9"
+    },
+    "provider_release": "2026.3.1",
+    "raw_fields": {
+      "ec": "",
+      "gene_id": "",
+      "gene_symbol": "",
+      "import_profile": "bioetl_target_kernel_csv_v1",
+      "name": "CALM1",
+      "organism": "9606",
+      "source_business_data": "{\n  \"organism\": \"Homo sapiens\",\n  \"organism_class\": \"multicellular\",\n  \"pref_name\": \"CALM1\",\n  \"species_group_flag\": false,\n  \"target_ec_numbers\": \"unknown\",\n  \"target_gene_synonyms\": \"unknown\",\n  \"target_id\": \"CHEMBL9999999\",\n  \"target_protein_synonyms\": \"unknown\",\n  \"target_type\": \"SINGLE PROTEIN\",\n  \"target_xref_go_component\": \"unknown\",\n  \"target_xref_go_function\": \"unknown\",\n  \"target_xref_go_process\": \"unknown\",\n  \"target_xref_hgnc_ids\": \"unknown\",\n  \"target_xref_pdb_ids\": \"unknown\",\n  \"target_xref_reactome_ids\": \"unknown\",\n  \"target_xref_uniprot_ids\": \"unknown\",\n  \"taxonomy_id\": 9606\n}\n",
+      "source_organism": "Homo sapiens",
+      "source_path": "export/cohort.csv",
+      "source_record": "4",
+      "source_sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53",
+      "synonyms": "",
+      "target_chembl_id": "CHEMBL9999999",
+      "target_id": "",
+      "uniprot": "",
+      "uniprot_equivalent": "",
+      "uniprot_xref": ""
+    },
+    "row_sha256": "7003b32766840caaa4ea385d969f9e195f222cb0d0c3826f0e74612690590503",
+    "snapshot_id": "gtopdb:2026.3.1:4af06ea70c2555dbab08f0cd125857a752b050924d48a40443087bb2885aa8a9",
+    "target_chembl_id": "CHEMBL9999999",
+    "target_kind": "protein",
+    "taxon_id": "9606",
+    "uniprot_accessions": [],
+    "upstream_confidence": null
+  }
+]

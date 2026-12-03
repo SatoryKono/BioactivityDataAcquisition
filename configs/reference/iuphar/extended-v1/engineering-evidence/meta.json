@@ -1,0 +1,20 @@
+{
+  "acceptance_sha256": "ab719bf5d3fb35142a6ca8ae7e518d640930352f3137370c2ef5914d897488c3",
+  "approval_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7345175295",
+  "artifact": "bioetl_iuphar_ex013_engineering_evidence",
+  "biological_accuracy_accepted": false,
+  "engineering_evidence_only": true,
+  "final_profile_sealed": false,
+  "limitations": [
+    "Four seed rows for biological reference cases; biological_accuracy_accepted remains false",
+    "T01–T80 covered as EXECUTED engineering passport nodes (importability evidence; not pytest execution PASS)",
+    "Method admission / min_support strata not claimed as biological PASS",
+    "Live enrich activation deferred to EX-014/EX-015"
+  ],
+  "passport_evidence_path": "engineering-passport-evidence.json",
+  "passport_evidence_sha256": "34297b7f717da3e6a29c5f7b8d39ed7b6dbd462ec7683afb3bc07a6df49804f4",
+  "passport_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7317278832",
+  "pipeline_run_id": "5d939f28-387b-5f9f-ae46-57d7325581db",
+  "schema_version": 1,
+  "snapshot_sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9"
+}

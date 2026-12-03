@@ -1,0 +1,65 @@
+[
+  {
+    "code": "free_text_manual_review",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL203",
+    "level": "info",
+    "message": "free text is a manual-review candidate"
+  },
+  {
+    "code": "organism_not_a_class_filter",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL203",
+    "level": "info",
+    "message": "organism does not add or remove an EC category"
+  },
+  {
+    "code": "free_text_manual_review",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "level": "info",
+    "message": "free text is a manual-review candidate"
+  },
+  {
+    "code": "organism_not_a_class_filter",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL3891",
+    "level": "info",
+    "message": "organism does not add or remove an EC category"
+  },
+  {
+    "code": "free_text_manual_review",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "level": "info",
+    "message": "free text is a manual-review candidate"
+  },
+  {
+    "code": "organism_not_a_class_filter",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL4155",
+    "level": "info",
+    "message": "organism does not add or remove an EC category"
+  },
+  {
+    "code": "source_unavailable",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL9999999",
+    "level": "warning",
+    "message": "source_unavailable"
+  },
+  {
+    "code": "free_text_manual_review",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL9999999",
+    "level": "info",
+    "message": "free text is a manual-review candidate"
+  },
+  {
+    "code": "organism_not_a_class_filter",
+    "evidence_id": null,
+    "input_row_id": "chembl.target:CHEMBL9999999",
+    "level": "info",
+    "message": "organism does not add or remove an EC category"
+  }
+]
