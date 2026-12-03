@@ -989,6 +989,13 @@ For an isolated synthetic V33 occurrence, participating readers may hold
 tables and the copied config. The context uses the migration lock and refuses
 an interrupted or byte-inconsistent bundle until recovery completes. Do not move,
 remove, or replace the shared `reports/local` lock root during the rehearsal.
+To load the old classification profile after rollback without depending on its
+original location, use `read_synthetic_v33_old_profile(paths, deployment=binding)`
+from `bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding` and
+perform the read inside that context. It remaps the original profile reference
+in memory to the checked, restored closure and leaves the old YAML unchanged.
+It refuses the promoted configuration; it does not by itself replay the rest of
+the pipeline or verify that nonparticipating readers are stopped.
 The lock does not fence readers or writers that ignore it, qualify the synthetic
 profile, or authorize a live cutover; those remain separate requirements.
 

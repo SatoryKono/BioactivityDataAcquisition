@@ -256,8 +256,26 @@ def test_cannot_reintroduce_old_source_as_rehearsal_evidence(external_old_profil
 def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
     rehearsal, monkeypatch
 ):
-    from bioetl.composition.bootstrap.cli import target_rehearsal_protection
+    from bioetl.composition.bootstrap.assembly.storage import (
+        load_target_runtime_profile,
+    )
+    from bioetl.composition.bootstrap.cli import (
+        target_rehearsal_protection,
+        target_synthetic_rehearsal_binding,
+    )
+    from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
+        read_synthetic_v33_old_profile,
+    )
+    from bioetl.infrastructure.adapters.iuphar.adapter import (
+        IupharTargetClassificationAdapter,
+    )
+    from bioetl.infrastructure.config.pipeline_config_api import (
+        load_pipeline_config_uncached,
+    )
     from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.schemas.target_classification_config import (
+        TargetClassificationYamlConfig,
+    )
     from bioetl.infrastructure.storage.target_classification_migration import (
         prepare_target_migration,
         promote_target_migration,
@@ -327,6 +345,9 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
         )["phase"]
         == "promoted"
     )
+    with pytest.raises(ValueError, match="requires the original configuration"):
+        with read_synthetic_v33_old_profile(paths, deployment=binding):
+            pytest.fail("a promoted configuration must not be used for old replay")
     source_profile = next(
         name
         for name in active_bytes
@@ -343,3 +364,53 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
         for name, value in active_bytes.items()
     )
     assert sentinel.read_bytes() == b"active data must not change"
+
+    # An old configuration keeps its original profile path.  Replaying it must
+    # use the independently restored closure even if the original disappears.
+    config = load_pipeline_config_uncached(
+        "chembl_target", configs_root=occurrence / "configs"
+    )
+    original = load_target_runtime_profile(config, dependency_root=paths.workspace)
+    assert original is not None
+    row = {
+        "target_id": "CHEMBL1",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "organism": "Homo sapiens",
+        "component_accessions": '["P12345"]',
+        "pref_name": "known enzyme",
+    }
+    args = {
+        "input_row_id": "row-1",
+        "run_id": "replay-1",
+        "run_started_at": "2026-01-01T00:00:00Z",
+    }
+    expected = IupharTargetClassificationAdapter(original).classify_record(row, **args)
+    assert expected.projection["iuphar_match_status"] == "matched"
+    assert expected.projection["iuphar_target_id"] == "1"
+    (paths.workspace / source_profile).unlink()
+    with pytest.raises(FileNotFoundError):
+        load_target_runtime_profile(config, dependency_root=paths.workspace)
+    with read_synthetic_v33_old_profile(paths, deployment=binding) as (_, profile):
+        assert profile is not None
+        assert profile.profile_uri == copy.as_uri()
+        assert (
+            IupharTargetClassificationAdapter(profile).classify_record(row, **args)
+            == expected
+        )
+    unbound = config.model_copy(
+        update={"target_classification": TargetClassificationYamlConfig(mode="off")}
+    )
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            target_synthetic_rehearsal_binding,
+            "load_pipeline_config_uncached",
+            lambda *args, **kwargs: unbound,
+        )
+        with pytest.raises(ValueError, match="classification is not bound by YAML"):
+            with read_synthetic_v33_old_profile(paths, deployment=binding):
+                pytest.fail("an unbound inherited classification must not be used")
+    copy.write_bytes(b"tampered historical profile")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        with read_synthetic_v33_old_profile(paths, deployment=binding):
+            pytest.fail("a changed copied closure must not be readable")

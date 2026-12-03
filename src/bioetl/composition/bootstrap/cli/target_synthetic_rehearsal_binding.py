@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -36,6 +38,9 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     collect_target_profile_runtime_files,
     isolate_synthetic_old_dependencies,
 )
+from bioetl.infrastructure.storage.target_migration_rehearsal_access import (
+    read_synthetic_v33_rehearsal,
+)
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,
     sha256_bytes,
@@ -43,6 +48,9 @@ from iuphar_target_class.stage0.io import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.infrastructure.adapters.iuphar.snapshot_loader import (
+        LoadedIupharProfile,
+    )
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.storage.target_classification_migration import (
@@ -263,4 +271,62 @@ def _bind_synthetic_v33(
     )
 
 
-__all__ = ["bind_target_synthetic_v33_recovery", "bind_target_synthetic_v33_rehearsal"]
+@contextmanager
+def read_synthetic_v33_old_profile(
+    paths: TargetMigrationPaths, *, deployment: TargetDeploymentBinding
+) -> Iterator[tuple[Mapping[str, Path], LoadedIupharProfile | None]]:
+    """Load the old profile from the restored closure while holding the reader lock.
+
+    This is only for an isolated synthetic occurrence, not a live deployment or
+    a claim that the rest of an old pipeline configuration has been replayed.
+    """
+    with read_synthetic_v33_rehearsal(paths, deployment=deployment) as visible:
+        config_path = visible["config"]
+        if sha256_file(config_path) != deployment.original_config_sha256:
+            raise ValueError("old-profile replay requires the original configuration")
+        configs_root = config_path.parents[2]
+        if config_path != configs_root / "entities/chembl/target.yaml":
+            raise ValueError("old-profile replay requires the bound target config")
+        config = load_pipeline_config_uncached(
+            "chembl_target", configs_root=configs_root
+        )
+        classification = config.target_classification
+        pipeline = cast(EntityDocument, _entity_document(config_path)["pipeline"])
+        declared = TargetClassificationYamlConfig.model_validate(
+            pipeline.get("target_classification", {})
+        )
+        if classification != declared:
+            raise ValueError("old-profile replay classification is not bound by YAML")
+        if classification.mode == "off":
+            yield visible, None
+            return
+        workspace = paths.workspace.resolve(strict=True)
+        source = _local_path(
+            workspace, classification.snapshot_manifest or "", base=workspace
+        )
+        copied = _local_path(
+            workspace,
+            str(
+                Path(deployment.rehearsal_root)
+                / ".synthetic-old-profile-closure"
+                / source.relative_to(workspace)
+            ),
+            base=workspace,
+        )
+        # Keep the saved YAML byte-identical: remap only the in-memory loader
+        # input, after the journal has checked the copied dependency closure.
+        restored = config.model_copy(
+            update={
+                "target_classification": classification.model_copy(
+                    update={"snapshot_manifest": str(copied)}
+                )
+            }
+        )
+        yield visible, load_target_runtime_profile(restored, dependency_root=workspace)
+
+
+__all__ = [
+    "bind_target_synthetic_v33_recovery",
+    "bind_target_synthetic_v33_rehearsal",
+    "read_synthetic_v33_old_profile",
+]

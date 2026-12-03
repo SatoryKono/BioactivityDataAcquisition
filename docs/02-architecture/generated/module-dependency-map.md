@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2733`
-- Internal import edges (raw): `9203`
+- Internal import edges (raw): `9204`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `349`
@@ -26,7 +26,7 @@ flowchart LR
     composition -->|268 OK| application
     composition -->|706 OK| composition
     composition -->|347 OK| domain
-    composition -->|396 OK| infrastructure
+    composition -->|397 OK| infrastructure
     domain -->|1346 OK| domain
     infrastructure -->|863 OK| domain
     infrastructure -->|1622 OK| infrastructure
@@ -45,7 +45,7 @@ flowchart LR
 | `composition`    | `application`    |     268 | allowed |
 | `composition`    | `composition`    |     706 | allowed |
 | `composition`    | `domain`         |     347 | allowed |
-| `composition`    | `infrastructure` |     396 | allowed |
+| `composition`    | `infrastructure` |     397 | allowed |
 | `domain`         | `domain`         |    1346 | allowed |
 | `infrastructure` | `domain`         |     863 | allowed |
 | `infrastructure` | `infrastructure` |    1622 | allowed |
@@ -75,8 +75,8 @@ flowchart LR
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
 | `application.composite`        | `domain.exceptions`            |      39 |
 | `composition.bootstrap`        | `domain.ports`                 |      37 |
+| `composition.bootstrap`        | `infrastructure.storage`       |      37 |
 | `composition.factories`        | `domain.ports`                 |      37 |
-| `composition.bootstrap`        | `infrastructure.storage`       |      36 |
 | `infrastructure.storage`       | `domain.models`                |      36 |
 | `composition.factories`        | `infrastructure.config`        |      35 |
 | `infrastructure.control_plane` | `domain.control_plane`         |      35 |

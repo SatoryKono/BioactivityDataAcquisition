@@ -63,15 +63,18 @@ def rehearsal(tmp_path, monkeypatch):
     )
     repository = Path(__file__).resolve().parents[3]
     active = workspace / "configs"
+
+    def ignore_unused_configs(directory, names):
+        ignored = set(ignore_patterns(".env*", "*.env", "reference")(directory, names))
+        if Path(directory) == repository / "configs/quality":
+            # Composite target loads its DQ YAML; QA inventories are unrelated.
+            ignored.update(set(names) - {"entities"})
+        return ignored
+
     copytree(
         repository / "configs",
         active,
-        ignore=ignore_patterns(
-            ".env*",
-            "*.env",
-            "reference",
-            "external_resource_inventory_ex014_remainder_review.json",
-        ),
+        ignore=ignore_unused_configs,
     )
     # This occurrence starts with a historical V30 config and physical V30 tables.
     active_target = active / "entities/chembl/target.yaml"
