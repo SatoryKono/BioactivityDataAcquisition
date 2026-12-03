@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "78f184172bfa825c9737d3fe5facc0ba57b2cf15",
+  "source_ref": "78f184172bfa825c9737d3fe5facc0ba57b2cf15",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690 Architecture follow-up on owner tip: keep delta-rs 0.25 raw Json-error fail-closed via BaseException with exact Exception-type guard so bare except Exception stays off the allowlist; DeltaTable ownership unchanged in _latest_commit_matches."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
