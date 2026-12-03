@@ -26,6 +26,7 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
     add_candidate_qualification,
     qualification_from_record,
     verify_candidate_qualification,
+    verify_qualification_silver_binding,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
@@ -189,6 +190,23 @@ def _add_offline_candidate_dependencies(
     return dict(sorted(dependencies.items()))
 
 
+def _backup_canonical_tables(
+    checked: dict[str, Path], before: dict[str, dict[str, str]]
+) -> None:
+    """Preserve and verify every original before creating the journal."""
+    for name in before:
+        source = checked[name]
+        target = checked["backup"] / ("copy-" + name)
+        if source.is_dir():
+            shutil.copytree(source, target)
+        else:
+            shutil.copyfile(source, target)
+        if _tree_hashes(target) != before[name]:
+            raise ValueError("physical migration backup hash mismatch")
+    if any(_tree_hashes(checked[name]) != hashes for name, hashes in before.items()):
+        raise ValueError("canonical target changed during backup; refuse promotion")
+
+
 def prepare_target_migration(
     paths: TargetMigrationPaths,
     *,
@@ -235,6 +253,12 @@ def prepare_target_migration(
         qualification = add_candidate_qualification(
             paths.workspace, dependencies, candidate_qualification
         )
+        bound_silver_hashes = None
+        if candidate_qualification is not None:
+            bound_silver_hashes = _tree_hashes(checked["silver"])
+            verify_qualification_silver_binding(
+                paths.workspace, checked["silver"], candidate_qualification
+            )
         checked["backup"].mkdir(parents=True, exist_ok=False)
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
@@ -244,19 +268,9 @@ def prepare_target_migration(
         before = {
             name: _tree_hashes(checked[name]) for name in ("silver", "gold", "config")
         }
-        for name in before:
-            source = checked[name]
-            target = checked["backup"] / ("copy-" + name)
-            if source.is_dir():
-                shutil.copytree(source, target)
-            else:
-                shutil.copyfile(source, target)
-            if _tree_hashes(target) != before[name]:
-                raise ValueError("physical migration backup hash mismatch")
-        if any(
-            _tree_hashes(checked[name]) != hashes for name, hashes in before.items()
-        ):
-            raise ValueError("canonical target changed during backup; refuse promotion")
+        if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
+            raise ValueError("physical Silver changed during qualification binding")
+        _backup_canonical_tables(checked, before)
         state = _build_prepared_state(
             paths,
             checked,
@@ -322,6 +336,11 @@ def promote_target_migration(
             )
             if replayed != qualification:
                 raise ValueError("candidate qualification journal changed")
+            verify_qualification_silver_binding(
+                paths.workspace,
+                checked["silver"],
+                qualification_from_record(qualification),
+            )
         _verify_prepared_bytes(checked, state)
         if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
             raise ValueError("assay reference cohort changed since preparation")

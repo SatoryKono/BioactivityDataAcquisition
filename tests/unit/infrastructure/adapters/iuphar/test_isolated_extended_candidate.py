@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import csv
 import hashlib
 import io
@@ -18,6 +19,9 @@ from bioetl.infrastructure.adapters.iuphar import (
 )
 from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
     load_isolated_extended_candidate,
+)
+from bioetl.infrastructure.adapters.iuphar._extended_candidate_rebuild import (
+    _rebuild_extended_candidate,
 )
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
@@ -111,6 +115,21 @@ def _load(path, usage="isolated_qualification"):
     )
 
 
+def test_pinned_v2_profile_loads_with_byte_exact_rebuild():
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    path = root / "candidate-profile.json"
+    profile = json.loads(path.read_bytes())
+    assert profile["schema_version"] == 2
+    loaded = load_isolated_extended_candidate(
+        path,
+        _digest(path.read_bytes()),
+        usage="isolated_qualification",
+        limits=Limits(max_records=100000, max_candidates=10000),
+    )
+    assert loaded.snapshot_bytes == (root / "snapshot.json").read_bytes()
+    assert "source_identity_facts" not in json.loads(loaded.snapshot_bytes)
+
+
 def test_candidate_verifies_and_cannot_be_loaded_as_production(candidate):
     path, _ = candidate
     loaded = _load(path)
@@ -165,8 +184,19 @@ def test_qualification_requires_explicit_isolation(candidate):
         )
 
 
-def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path):
-    path, _ = candidate
+@pytest.mark.parametrize("version", [2, 3])
+def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path, version):
+    path, source = candidate
+    if version == 2:
+        profile = json.loads(path.read_bytes())
+        profile.update(schema_version=2, rule_version="ex-007-csv-literal-v2")
+        raw_sources = {name: (source / name).read_bytes() for name in HEADERS}
+        snapshot = _rebuild_extended_candidate(
+            raw_sources, profile["sources"], version=2
+        )
+        (path.parent / "snapshot.json").write_bytes(snapshot)
+        profile["snapshot"]["sha256"] = _digest(snapshot)
+        path.write_bytes(encoded(profile))
     limits = Limits(100, 10)
     destination = tmp_path / "candidate.bundle.json"
     bundle_hash = write_isolated_candidate_bundle(
@@ -195,6 +225,47 @@ def test_bundle_roundtrip_and_rehashed_tampering(candidate, tmp_path):
     original["sources"][next(iter(original["sources"]))] = "dGFtcGVyZWQ="
     destination.write_bytes(encoded(original))
     with pytest.raises(ValueError, match="source digest mismatch"):
+        load_isolated_candidate_bundle(
+            destination,
+            _digest(destination.read_bytes()),
+            usage="isolated_qualification",
+            limits=limits,
+        )
+
+
+@pytest.mark.parametrize("tamper", ["remove_facts", "value", "downgrade"])
+def test_v3_bundle_rejects_rehashed_tampering(candidate, tmp_path, tamper):
+    path, _ = candidate
+    destination = tmp_path / "candidate.bundle.json"
+    limits = Limits(100, 10)
+    write_isolated_candidate_bundle(
+        path, _digest(path.read_bytes()), destination, limits=limits
+    )
+    document = json.loads(destination.read_bytes())
+    profile = json.loads(base64.b64decode(document["profile"]))
+    snapshot = json.loads(base64.b64decode(document["snapshot"]))
+    if tamper == "remove_facts":
+        del snapshot["source_identity_facts"]
+    elif tamper == "value":
+        snapshot["source_identity_facts"][0]["values"]["HGNC_ID"] = "invented"
+    else:
+        raw = {
+            name: base64.b64decode(value) for name, value in document["sources"].items()
+        }
+        snapshot = json.loads(
+            _rebuild_extended_candidate(raw, profile["sources"], version=2)
+        )
+    snapshot_raw = encoded(snapshot)
+    profile["snapshot"]["sha256"] = _digest(snapshot_raw)
+    profile_raw = encoded(profile)
+    document.update(
+        snapshot=base64.b64encode(snapshot_raw).decode(),
+        snapshot_sha256=_digest(snapshot_raw),
+        profile=base64.b64encode(profile_raw).decode(),
+        profile_sha256=_digest(profile_raw),
+    )
+    destination.write_bytes(encoded(document))
+    with pytest.raises(ValueError, match="candidate digest mismatch"):
         load_isolated_candidate_bundle(
             destination,
             _digest(destination.read_bytes()),
@@ -253,6 +324,76 @@ def test_source_tampering_rejected(candidate):
         _load(path)
 
 
+def test_literal_identity_multivalue_provenance_and_unresolved(candidate):
+    path, source = candidate
+    target = source / "_IUPHAR_target.csv"
+    with target.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    rows[0].update(
+        target_id="3|4", ensembl_gene=" ENS1|ENS2 ", swissprot="P1|P2", HGNC_ID="HGNC:1"
+    )
+    with target.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=HEADERS[target.name])
+        writer.writeheader()
+        writer.writerows(rows)
+    snapshot, profile = build(source)
+    (path.parent / "snapshot.json").write_bytes(encoded(snapshot))
+    path.write_bytes(encoded(profile))
+    fact = snapshot["source_identity_facts"][0]
+    assert fact["values"]["target_id"] == "3|4"
+    assert fact["values"]["ensembl_gene"] == " ENS1|ENS2 "
+    assert fact["values"]["swissprot"] == "P1|P2"
+    assert fact["values"]["HGNC_ID"] == "HGNC:1"
+    assert fact["status"] == "unresolved"
+    assert fact["provenance"]["source_records"] == [2]
+    assert fact["provenance"]["source_sha256"] == _digest(target.read_bytes())
+    assert fact["provenance"]["source"].endswith(target.name)
+    assert snapshot["identity_edges"] == []
+    result = _load(path)
+    assert result.reference.catalog.identity_edges == ()
+    assert (
+        result.reference.catalog.search(
+            Scope("gene", "symbol", "9606", "target"), "HGNC:1"
+        ).status
+        == "unknown"
+    )
+
+
+@pytest.mark.parametrize("tamper", ["value", "remove_fact", "remove_field", "schema"])
+def test_rehashed_identity_tampering_rejected(candidate, tamper):
+    path, _ = candidate
+    snapshot_path = path.parent / "snapshot.json"
+    snapshot = json.loads(snapshot_path.read_bytes())
+    if tamper == "value":
+        snapshot["source_identity_facts"][0]["values"]["HGNC_ID"] = "invented"
+    elif tamper == "remove_fact":
+        snapshot["source_identity_facts"].clear()
+    elif tamper == "remove_field":
+        del snapshot["source_identity_facts"]
+    else:
+        snapshot["schema_version"] = 2
+    snapshot_path.write_bytes(encoded(snapshot))
+    profile = json.loads(path.read_bytes())
+    profile["snapshot"]["sha256"] = _digest(snapshot_path.read_bytes())
+    path.write_bytes(encoded(profile))
+    with pytest.raises(ValueError, match="deterministic CSV rebuild"):
+        _load(path)
+
+
+def test_v3_profile_rejects_valid_v2_snapshot(candidate):
+    path, source = candidate
+    profile = json.loads(path.read_bytes())
+    raw_sources = {name: (source / name).read_bytes() for name in HEADERS}
+    v2_snapshot = _rebuild_extended_candidate(
+        raw_sources, profile["sources"], version=2
+    )
+    (path.parent / "snapshot.json").write_bytes(v2_snapshot)
+    profile["snapshot"]["sha256"] = _digest(v2_snapshot)
+    path.write_bytes(encoded(profile))
+    with pytest.raises(ValueError, match="deterministic CSV rebuild"):
+        _load(path)
+
+
 def test_rehashed_snapshot_tampering_still_rejected(candidate):
     path, _ = candidate
     snapshot_path = path.parent / "snapshot.json"
@@ -268,7 +409,13 @@ def test_rehashed_snapshot_tampering_still_rejected(candidate):
 
 @pytest.mark.parametrize(
     "field,value",
-    [("acceptance", {}), ("curator_reviewed", True), ("schema_version", 3)],
+    [
+        ("acceptance", {}),
+        ("curator_reviewed", True),
+        ("schema_version", 4),
+        ("schema_version", 2),
+        ("rule_version", "ex-007-csv-literal-v2"),
+    ],
 )
 def test_invalid_profile_rejected(candidate, field, value):
     path, _ = candidate

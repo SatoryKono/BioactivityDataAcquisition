@@ -38,8 +38,8 @@ class CandidateDependencyHandlers:
         raise NotImplementedError
 
     def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2))
-        if document["schema_version"] == 2:
+        _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2, 3))
+        if document["schema_version"] in (2, 3):
             self.literal_candidate_profile(path, document)
             return
         if (

@@ -544,8 +544,13 @@ def render_isolated_candidate_qualification(
         not isinstance(source_document, dict)
         or source_document.get("artifact")
         != "bioetl_iuphar_extended_candidate_snapshot"
-        or source_document.get("schema_version") != 2
+        or type(source_document.get("schema_version")) is not int
+        or source_document.get("schema_version") not in (2, 3)
         or not isinstance(source_document.get("type_ledger"), list)
+        or (
+            source_document.get("schema_version") == 3
+            and not isinstance(source_document.get("source_identity_facts"), list)
+        )
     ):
         raise ValueError("invalid isolated candidate source snapshot")
     result = classify_batch(

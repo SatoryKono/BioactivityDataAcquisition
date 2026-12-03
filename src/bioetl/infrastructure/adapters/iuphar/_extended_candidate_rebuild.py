@@ -101,9 +101,11 @@ def _collect_extended_candidate_facts(
 
 
 def _rebuild_extended_candidate(
-    raw_sources: Mapping[str, bytes], sources: Mapping[str, object]
+    raw_sources: Mapping[str, bytes], sources: Mapping[str, object], *, version: int = 2
 ) -> bytes:
     """Independently reproduce the explicitly versioned literal CSV projection."""
+    if type(version) is not int or version not in (2, 3):
+        raise ValueError("unsupported extended candidate rebuild version")
     facts, ledger = _collect_extended_candidate_facts(raw_sources)
     fields = {
         "family": ("family_id", "name"),
@@ -118,7 +120,7 @@ def _rebuild_extended_candidate(
             "source": source["path"],
             "source_sha256": source["sha256"],
             "source_records": rows,
-            "rule_version": "ex-007-csv-literal-v2",
+            "rule_version": f"ex-007-csv-literal-v{version}",
             "data_version": "extended-v1",
         }
 
@@ -154,7 +156,7 @@ def _rebuild_extended_candidate(
     ]
     snapshot = {
         "artifact": "bioetl_iuphar_extended_candidate_snapshot",
-        "schema_version": 2,
+        "schema_version": version,
         "data_version": "extended-v1",
         "acceptance": None,
         "deterministic": True,
@@ -166,6 +168,34 @@ def _rebuild_extended_candidate(
         "relations": relations,
         "type_ledger": type_ledger,
     }
+    if version == 3:
+        target_rows = csv.DictReader(
+            io.StringIO(
+                raw_sources[_EXTENDED_TARGET_CSV].decode("utf-8-sig"), newline=""
+            ),
+            strict=True,
+        )
+        identity_fields = (
+            "target_id",
+            "ensembl_gene",
+            "entrez_gene",
+            "swissprot",
+            "subunit_id",
+            "HGNC_NAME",
+            "HGNC_ID",
+            "gene_name",
+            "name",
+            "target_name",
+            "synonyms",
+        )
+        snapshot["source_identity_facts"] = [
+            {
+                "values": {field: row[field] for field in identity_fields},
+                "status": "unresolved",
+                "provenance": provenance(_EXTENDED_TARGET_CSV, [number]),
+            }
+            for number, row in enumerate(target_rows, 2)
+        ]
     return (
         json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     ).encode()
