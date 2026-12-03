@@ -286,7 +286,6 @@ def validate_target_candidate(
             paths,
             profile.profile_sha256,
             legacy_include_fields,
-            include_fields,
             contract,
             additions[name],
             refresh_v31=refresh_v31,
@@ -295,6 +294,14 @@ def validate_target_candidate(
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
+    for name in ("silver", "gold"):
+        _verify_layer_candidate_hashes(
+            name,
+            layers[name],
+            include_fields,
+            contract,
+            preserve_closed_gold=migrate_v33,
+        )
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256
@@ -362,7 +369,6 @@ def _validate_candidate_layer(
     paths: dict[str, Path],
     profile_sha256: str,
     legacy_include_fields: tuple[str, ...],
-    include_fields: tuple[str, ...],
     contract: str,
     additions: Mapping[tuple[str, int | None], Mapping[str, object]],
     *,
@@ -403,6 +409,18 @@ def _validate_candidate_layer(
         profile_sha256,
         preserve_closed=refresh_v31 or (source_profile is not None and name == "gold"),
     )
+    return result, new
+
+
+def _verify_layer_candidate_hashes(
+    name: str,
+    rows: list[dict[str, object]],
+    include_fields: tuple[str, ...],
+    contract: str,
+    *,
+    preserve_closed_gold: bool,
+) -> None:
+    """Verify candidate hashes after classification has been validated."""
     if contract == "3.3.0":
         hash_profile = target_v33_normalization_profile()
     elif contract == "3.2.0":
@@ -410,12 +428,11 @@ def _validate_candidate_layer(
     else:
         hash_profile = target_v31_normalization_profile()
     hash_rows = (
-        [row for row in new if row.get("_is_current") is not False]
-        if source_profile is not None and name == "gold"
-        else new
+        [row for row in rows if row.get("_is_current") is not False]
+        if preserve_closed_gold and name == "gold"
+        else rows
     )
     _verify_candidate_hashes(hash_rows, include_fields, hash_profile)
-    return result, new
 
 
 def _validate_refresh_history(source: Path, candidate: Path) -> None:

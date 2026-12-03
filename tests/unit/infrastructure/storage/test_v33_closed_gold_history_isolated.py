@@ -104,17 +104,20 @@ def test_layer_validates_source_and_destination_hashes(
     )
 
     def run():
-        return validation._validate_candidate_layer(
+        result, candidate = validation._validate_candidate_layer(
             "gold",
             None,
             {"gold": "old", "candidate_gold": "new"},
             "new",
             ("target_id",),
-            destination_fields,
             "3.3.0",
             {},
             source_profile=version,
         )
+        validation._verify_layer_candidate_hashes(
+            "gold", candidate, destination_fields, "3.3.0", preserve_closed_gold=True
+        )
+        return result, candidate
 
     run()
     new_current["content_hash"] = "invalid"
