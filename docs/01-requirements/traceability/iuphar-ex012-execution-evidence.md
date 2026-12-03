@@ -127,6 +127,27 @@ references, not pinned release artifacts; these decisions do not mutate the
 draft ledger, constitute a production acceptance receipt, or resolve records
 with other accessions.
 
+The following additional human protein records were checked against UniProtKB
+on 2026-12-03. The table compares only the broad EC class with the supplemental
+type; `agrees` is not an independent acceptance of family membership, gene
+identity, or the complete record. `Differs` rejects that broad type for the
+named human protein only. Links are UniProtKB entry text endpoints of the form
+`https://rest.uniprot.org/uniprotkb/{accession}.txt`.
+
+| Human accession | Ledger data records | UniProtKB EC | Supplemental type | Result |
+| --- | --- | --- | --- | --- |
+| P24752 | 1121, 13016, 18291 | 2.3.1.9 | Transferase | Agrees |
+| Q9BWD1 | 2932, 10629, 21280 | 2.3.1.9 | Transferase | Agrees |
+| Q01581 | 2445, 16317, 20544 | 2.3.3.10 | Oxidoreductase | Differs: EC class 2 |
+| P54868 | 3706, 11822, 21258 | 2.3.3.10 | Oxidoreductase | Differs: EC class 2 |
+| Q03426 | 2299, 14458, 23370 | 2.7.1.36 | Transferase | Agrees |
+| Q15126 | 5666, 11849, 21684 | 2.7.4.2 | Transferase | Agrees |
+| P53602 | 6150, 9035, 19690 | 4.1.1.33 | Oxidoreductase | Differs: EC class 4 |
+| O95749 | 5110, 10047, 20620 | 2.5.1.- | Transferase | Agrees at EC class level only |
+| P14324 | 5520, 15686, 23122 | 2.5.1.10 | Transferase | Agrees |
+| P37268 | 1225, 10038, 21881 | 2.5.1.21 | Transferase | Agrees |
+| Q14534 | 1896, 10343, 18734 | 1.14.14.17 | Oxidoreductase | Agrees |
+
 At branch head `cc6b70b732acfd73ebcde394bb8787e8c04e4d11`, rerunning the
 five-module command in the local execution section above completed with exit
 code 0: 159 tests passed, including three Delta-engine deprecation warnings.
