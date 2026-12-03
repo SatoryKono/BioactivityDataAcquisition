@@ -261,16 +261,19 @@ def _write_layer(
         old_schema, destination, original, columns, refresh_v31, source_profile
     )
     output = pa.Table.from_pylist(rows, schema=schema)
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    preserve_history = refresh_v31 or migrate_v33
     write_deltalake(
         str(destination),
         output,
-        mode="overwrite" if refresh_v31 else "error",
+        mode="overwrite" if preserve_history else "error",
+        schema_mode="merge" if migrate_v33 else None,
         partition_by=table.metadata().partition_columns or None,
         post_commithook_properties=(
             PostCommitHookProperties(
                 create_checkpoint=False, cleanup_expired_logs=False
             )
-            if refresh_v31
+            if preserve_history
             else None
         ),
     )
@@ -303,9 +306,6 @@ def _candidate_layer_schema(
     elif refresh_v31:
         if not set(columns).issubset(names):
             raise ValueError("V31 refresh requires all existing classification columns")
-        if destination.exists() and any(destination.iterdir()):
-            raise ValueError("target refresh destination is not empty")
-        shutil.copytree(original, destination, dirs_exist_ok=True)
         schema = old_schema
     else:
         if names.intersection(columns):
@@ -313,6 +313,12 @@ def _candidate_layer_schema(
         schema = pa.schema(
             [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
         )
+    if migrate_v33 or refresh_v31:
+        if destination.exists() and any(destination.iterdir()):
+            operation = "refresh" if refresh_v31 else "migration"
+            raise ValueError(f"target {operation} destination is not empty")
+        # Keep the original Delta log and data files for pre-migration versions.
+        shutil.copytree(original, destination, dirs_exist_ok=True)
     return schema
 
 

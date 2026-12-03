@@ -216,6 +216,12 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
     freeze_target_inputs(
         standalone, legacy_include_fields=fields, output=frozen, source_profile="V31"
     )
+    prior_tables = {
+        name: DeltaTable(str(getattr(full, name))) for name in ("silver", "gold")
+    }
+    prior_snapshots = {
+        name: table.to_pyarrow_table() for name, table in prior_tables.items()
+    }
     built = build_target_candidates(
         TargetCandidateBuildRequest(
             standalone,
@@ -230,6 +236,13 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         )
     )
     assert built["status"] == "complete"
+    for name, original in prior_tables.items():
+        path = getattr(full, "candidate_" + name)
+        candidate_table = DeltaTable(str(path))
+        assert candidate_table.metadata().id == original.metadata().id
+        assert candidate_table.version() == original.version() + 1
+        historical = DeltaTable(str(path), version=original.version())
+        assert historical.to_pyarrow_table().equals(prior_snapshots[name])
     target = next(
         row
         for row in read_delta(full.candidate_silver)
@@ -272,6 +285,9 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         in prepared["validation"]["composite_binding"]["scope"]
     )
     assert promote_target_migration(full, deployment=binding)["phase"] == "promoted"
+    for name, original in prior_tables.items():
+        historical = DeltaTable(str(getattr(full, name)), version=original.version())
+        assert historical.to_pyarrow_table().equals(prior_snapshots[name])
     assert rollback_target_migration(full, deployment=binding)["phase"] == "rolled_back"
     assert all(
         _tree_hashes(getattr(full, name)) == hashes
