@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Final, cast
 
 import polars as pl
@@ -86,6 +86,7 @@ def project_row(
     occurrence: str,
     started_at: str,
     seen: set[str],
+    capture_input: Callable[[str, JsonDict], None] | None = None,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(row, source_hashes_index)
@@ -108,6 +109,7 @@ def project_row(
         seen,
         target_id,
         classification_fields,
+        capture_input,
     )
     return output
 
@@ -132,11 +134,14 @@ def _classify(
     seen: set[str],
     target_id: str,
     classification_fields: tuple[str, ...],
+    capture_input: Callable[[str, JsonDict], None] | None,
 ) -> None:
     row_id = composite_classification_row_id(target_id)
     if row_id in seen:
         raise ValueError("duplicate composite classification target id")
     seen.add(row_id)
+    if capture_input is not None:
+        capture_input(row_id, business)
     result = session.classify_detached(
         run_id=occurrence,
         batch_id=COMPOSITE_CLASSIFICATION_BATCH_ID,

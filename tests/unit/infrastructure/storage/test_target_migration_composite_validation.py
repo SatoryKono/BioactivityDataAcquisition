@@ -281,7 +281,7 @@ _V33 = target_classification_fields_for_version("3.3.0")
 
 def _writer_hash(record: dict[str, object]) -> dict[str, object]:
     """Use the real writer-stage hash, not a duplicated test formula."""
-    stage = object.__new__(CompositeTargetClassification)
+    stage = CompositeTargetClassification(SimpleNamespace(mode="enrich"))
     return stage.refresh_content_hash(pl.DataFrame([record])).to_dicts()[0]
 
 

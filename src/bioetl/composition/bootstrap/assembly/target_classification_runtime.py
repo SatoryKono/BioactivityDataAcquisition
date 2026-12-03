@@ -14,6 +14,7 @@ from bioetl.application.core.wiring.registry import (
 from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
+    CompositeTargetReplayCapture,
 )
 from bioetl.application.services.target_runtime.scope import (
     get_target_classification_dependency,
@@ -224,6 +225,7 @@ def build_composite_target_classification_stage(
     config: object,
     *,
     settings: Settings | None = None,
+    replay_capture: CompositeTargetReplayCapture | None = None,
 ) -> CompositeTargetClassification | None:
     """Wire post-join classification only for an enabled composite target."""
     if getattr(config, "name", None) != "composite_target":
@@ -255,6 +257,7 @@ def build_composite_target_classification_stage(
     return CompositeTargetClassification(
         session,
         table_contract=versions.composite_physical,
+        replay_capture=replay_capture,
     )
 
 
