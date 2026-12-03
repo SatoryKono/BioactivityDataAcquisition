@@ -11,7 +11,7 @@ import orjson
 import pyarrow as pa
 import pytest
 import yaml
-from deltalake import DeltaTable, write_deltalake
+from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 
 from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
@@ -284,14 +284,55 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         if name
         not in set(classification_fields("3.3.0")) - set(classification_fields("3.2.0"))
     }
-    for destination, row in (
-        (full.composite_silver, old),
-        (full.composite_gold, old),
-        (full.candidate_composite_silver, candidate),
-        (full.candidate_composite_gold, candidate),
-    ):
+    for name in ("composite_silver", "composite_gold"):
+        destination = getattr(full, name)
+        candidate_path = getattr(full, "candidate_" + name)
+        old_rows = coerce_null_types_for_delta(pa.Table.from_pylist([old]))
+        write_deltalake(destination, old_rows)
+        write_deltalake(destination, old_rows, mode="overwrite")
+        prior_tables[name] = DeltaTable(str(destination))
+        prior_snapshots[name] = prior_tables[name].to_pyarrow_table()
+        copytree(destination, candidate_path)
         write_deltalake(
-            destination, coerce_null_types_for_delta(pa.Table.from_pylist([row]))
+            candidate_path,
+            coerce_null_types_for_delta(pa.Table.from_pylist([candidate])),
+            mode="overwrite",
+            schema_mode="merge",
+            post_commithook_properties=PostCommitHookProperties(
+                create_checkpoint=False, cleanup_expired_logs=False
+            ),
+        )
+    for name in ("composite_silver", "composite_gold"):
+        destination = getattr(full, name)
+        candidate_path = getattr(full, "candidate_" + name)
+        historical_data = next(destination.rglob("*.parquet"))
+        candidate_history = candidate_path / historical_data.relative_to(destination)
+        history_bytes = candidate_history.read_bytes()
+        try:
+            candidate_history.write_bytes(history_bytes + b"corrupt historical data")
+            with pytest.raises(ValueError, match="changed an original Delta file"):
+                target_migration_validation.validate_target_candidate(
+                    full.checked(isolated_rehearsal=True),
+                    fields,
+                    workspace=paths.workspace,
+                    source_profile="V31",
+                )
+        finally:
+            candidate_history.write_bytes(history_bytes)
+    impostor_composite = occurrence / "different-composite-gold-table"
+    write_deltalake(
+        impostor_composite,
+        DeltaTable(str(full.candidate_composite_gold)).to_pyarrow_table(),
+    )
+    with pytest.raises(ValueError, match="must append one version"):
+        target_migration_validation.validate_target_candidate(
+            {
+                **full.checked(isolated_rehearsal=True),
+                "candidate_composite_gold": impostor_composite,
+            },
+            fields,
+            workspace=paths.workspace,
+            source_profile="V31",
         )
     names = ("silver", "gold", "composite_silver", "composite_gold", "config")
     originals = {name: _tree_hashes(getattr(full, name)) for name in names}
@@ -309,6 +350,9 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
     )
     assert promote_target_migration(full, deployment=binding)["phase"] == "promoted"
     for name, original in prior_tables.items():
+        promoted = DeltaTable(str(getattr(full, name)))
+        assert promoted.metadata().id == original.metadata().id
+        assert promoted.version() == original.version() + 1
         historical = DeltaTable(str(getattr(full, name)), version=original.version())
         assert historical.to_pyarrow_table().equals(prior_snapshots[name])
     assert rollback_target_migration(full, deployment=binding)["phase"] == "rolled_back"

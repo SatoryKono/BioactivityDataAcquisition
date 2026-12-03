@@ -279,7 +279,10 @@ def validate_target_candidate(
         source_profile, contract, restoration_manifest
     )
     if migrate_v33:
-        for name in ("silver", "gold"):
+        names: tuple[str, ...] = ("silver", "gold")
+        if has_composite:
+            names += ("composite_silver", "composite_gold")
+        for name in names:
             _validate_refresh_history(
                 paths[name], paths["candidate_" + name], allow_schema_change=True
             )

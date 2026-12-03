@@ -34,10 +34,11 @@ journals the four table replacements with the target configuration last. It
 can restore the original bytes after promotion or an interrupted replacement.
 For standalone V31/V32 sources, the candidate builder copies the original
 Delta table and appends the V33 version, retaining its table identity and the
-older log and data files present in the source. Validation requires the same
-table identity, the next Delta version and matching hashes for every source
-file. This does not restore versions whose files were already removed, or
-establish Composite Delta version history.
+older log and data files present in the source. For all four tables,
+validation requires the same table identity, the next Delta version and
+matching hashes for every source file. Composite candidates are still supplied
+by the caller and must retain those files; this does not restore versions
+whose files were already removed or authenticate the source.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage, but does not yet establish post-join classifier replay,
 Composite hashes, the full descriptor and evidence closure, or live admission.
