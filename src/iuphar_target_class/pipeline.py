@@ -1447,31 +1447,42 @@ def _effective_policy(
     reviewed: ReviewedClass | None,
 ) -> tuple[Resolution, EvidenceDraft | None]:
     policy = row.provenance.matching_policy_version
-    if (
-        policy not in EC_EFFECTIVE_POLICIES
-        or row.target_kind != "protein"
-        or "contract_error" in outcome.conflict_codes
-    ):
+    if row.target_kind != "protein" or "contract_error" in outcome.conflict_codes:
         return outcome, None
-    selected = select_channel_priority(outcome)
-    if selected.rule_id == CHANNEL_PRIORITY_RULE:
-        content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
-    else:
-        fallback = _fallback_effective_class(
-            row, snapshot, match, outcome, local, ranked=policy in RANKED_CLASS_POLICIES
-        )
-        if (
-            fallback is None
-            and reviewed is not None
-            and outcome.effective_class is None
-        ):
-            fallback = (
-                select_reviewed_class(outcome, reviewed.effective_class),
-                _review_content(reviewed),
-            )
-        if fallback is None:
+    if policy == EXTENDED_POLICY_VERSION:
+        if reviewed is None or outcome.effective_class is not None:
             return outcome, None
-        selected, content = fallback
+        selected, content = (
+            select_reviewed_class(outcome, reviewed.effective_class),
+            _review_content(reviewed),
+        )
+    else:
+        if policy not in EC_EFFECTIVE_POLICIES:
+            return outcome, None
+        selected = select_channel_priority(outcome)
+        if selected.rule_id == CHANNEL_PRIORITY_RULE:
+            content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
+        else:
+            fallback = _fallback_effective_class(
+                row,
+                snapshot,
+                match,
+                outcome,
+                local,
+                ranked=policy in RANKED_CLASS_POLICIES,
+            )
+            if (
+                fallback is None
+                and reviewed is not None
+                and outcome.effective_class is None
+            ):
+                fallback = (
+                    select_reviewed_class(outcome, reviewed.effective_class),
+                    _review_content(reviewed),
+                )
+            if fallback is None:
+                return outcome, None
+            selected, content = fallback
     witness = EvidenceDraft(
         row.input_row_id,
         "local_rule",
@@ -1489,7 +1500,8 @@ def _reviewed_decision(
 ) -> ReviewedClass | None:
     chembl_id = row.raw_fields.get("target_chembl_id")
     if (
-        row.provenance.matching_policy_version != REVIEWED_CLASS_POLICY_VERSION
+        row.provenance.matching_policy_version
+        not in {REVIEWED_CLASS_POLICY_VERSION, EXTENDED_POLICY_VERSION}
         or match.match_status == "identity_conflict"
         or not chembl_id
         or not row.taxon

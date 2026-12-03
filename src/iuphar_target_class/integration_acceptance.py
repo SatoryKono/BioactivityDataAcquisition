@@ -8,13 +8,24 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import target_input_eligibility
+from .effective_policy import REVIEWED_CLASS_RULE
 from .exact_scope_reference import parse_exact_scope_reference
+from .identifier_roles import EXTENDED_POLICY_CAPABILITIES, EXTENDED_POLICY_VERSION
+from .matching import (
+    ENSEMBL_GENE,
+    ENTREZ_GENE,
+    EXACT_NAME,
+    EXACT_SYNONYM,
+    GENE_NAME,
+    HGNC,
+    HGNC_NAME,
+)
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -107,9 +118,23 @@ class _ReferenceSpecification(TypedDict):
     taxonomy_scope: NotRequired[list[str]]
 
 
+def _unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
 @dataclass(frozen=True, slots=True)
 class IntegrationAcceptanceRequest:
-    """Explicit pinned inputs; no current/latest fallback is permitted."""
+    """Explicit pinned inputs; no current/latest fallback is permitted.
+
+    For bundles, the reference and executing snapshot must come from the
+    source-verifying public loader. Their matching bytes alone cannot prove that
+    a reviewed assertion matches its cited supplemental CSV record.
+    """
 
     stage0_manifest: Path
     expected_labels: Path
@@ -123,29 +148,142 @@ class IntegrationAcceptanceRequest:
     extended_reference_bytes: bytes | None = None
     require_extended_reference: bool = False
     shadow_profile_bytes: bytes | None = None
+    reference_bundle_bytes: bytes | None = None
+    bundle_review_bytes: bytes | None = None
+    bundle_reference: ExactScopeReference | None = None
 
     @property
     def extended_reference(self) -> ExactScopeReference | None:
-        """Parse the actual immutable bytes used by every classification pass."""
+        """Resolve either a loaded V33 bundle or an immutable legacy overlay."""
+        if self.bundle_reference is not None:
+            if self.extended_reference_bytes is not None:
+                raise ValueError("profile cannot mix a reference bundle and an overlay")
+            return self.bundle_reference
         if self.extended_reference_bytes is None:
             return None
         if not isinstance(self.extended_reference_bytes, bytes):
             raise ValueError("exact-scope reference must be immutable bytes")
 
-        def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
-            result: dict[str, object] = {}
-            for key, value in pairs:
-                if key in result:
-                    raise ValueError("duplicate JSON key")
-                result[key] = value
-            return result
-
         document = json.loads(
-            self.extended_reference_bytes, object_pairs_hook=unique_pairs
+            self.extended_reference_bytes, object_pairs_hook=_unique_pairs
         )
         if not isinstance(document, dict):
             raise ValueError("exact-scope reference must be an object")
         return parse_exact_scope_reference(document)
+
+
+def _verify_bundle_facts(request: IntegrationAcceptanceRequest) -> None:
+    """Bind loaded facts to pinned documents; the loader verifies source rows."""
+    if not isinstance(request.reference_bundle_bytes, bytes) or not isinstance(
+        request.bundle_review_bytes, bytes
+    ):
+        raise ValueError("reference bundle requires immutable reviewed-input bytes")
+    bundle = json.loads(request.reference_bundle_bytes, object_pairs_hook=_unique_pairs)
+    review = json.loads(request.bundle_review_bytes, object_pairs_hook=_unique_pairs)
+    if not isinstance(bundle, dict) or not isinstance(review, dict):
+        raise ValueError("reference bundle and review must be objects")
+    review_pin = bundle.get("reviewed_inputs")
+    if (
+        not isinstance(review_pin, dict)
+        or review_pin.get("sha256") != sha256_bytes(request.bundle_review_bytes)
+        or bundle.get("snapshot_manifest_sha256") != request.snapshot_manifest_sha256
+        or review.get("artifact") != "bioetl_iuphar_reviewed_inputs"
+        or type(review.get("schema_version")) is not int
+        or review.get("schema_version") != 2
+    ):
+        raise ValueError("reference bundle review or snapshot digest mismatch")
+    reference = request.bundle_reference
+    if (
+        any(review.get(key) != [] for key in ("coverage", "ledger"))
+        or reference is None
+        or reference.catalog.coverage
+        or reference.catalog.ledger
+    ):
+        raise ValueError("reference bundle contains facts outside reviewed scope")
+    projected = parse_exact_scope_reference(
+        {
+            "artifact": bundle.get("artifact"),
+            "schema_version": bundle.get("schema_version"),
+            "snapshot_id": bundle.get("snapshot_id"),
+            "dictionary_version": bundle.get("dictionary_version"),
+            "family_names": bundle.get("family_names"),
+            "memberships": review.get("memberships"),
+            "type_assertions": review.get("type_assertions"),
+            "limits": review.get("limits"),
+        }
+    )
+    without_relations = replace(
+        reference,
+        catalog=replace(reference.catalog, identity_edges=(), family_graph=()),
+    )
+    if projected != without_relations:
+        raise ValueError("reference bundle differs from its pinned facts")
+    _verify_bundle_relations(bundle, review, reference)
+
+
+def _verify_bundle_relations(
+    bundle: dict[str, object], review: dict[str, object], reference: ExactScopeReference
+) -> None:
+    """Compare all relation fields, including provenance, with the loaded catalog.
+
+    The request does not carry supplemental CSV bytes. Source-row validation is
+    therefore the public loader's responsibility, not a consequence of hashes.
+    """
+    target_source, family_source = "_IUPHAR_target.csv", "_IUPHAR_family.csv"
+    sources, pins = bundle.get("sources"), review.get("source_sha256")
+    if (
+        not isinstance(sources, dict)
+        or set(sources) != {target_source, family_source}
+        or not isinstance(pins, dict)
+        or set(pins) != set(sources)
+    ):
+        raise ValueError("reference bundle source pins differ from reviewed inputs")
+    for name, pin in pins.items():
+        source = sources[name]
+        if (
+            not isinstance(source, dict)
+            or not isinstance(pin, str)
+            or len(pin) != 64
+            or any(char not in "0123456789abcdef" for char in pin)
+            or source.get("sha256") != pin
+        ):
+            raise ValueError("reference bundle source pins differ from reviewed inputs")
+
+    for kind, source_name in (
+        ("identity_edges", target_source),
+        ("family_graph", family_source),
+    ):
+        rows = review.get(kind)
+        if not isinstance(rows, list):
+            raise ValueError("reviewed relations must be a list")
+        pinned = set()
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("provenance"), dict):
+                raise ValueError("reviewed relation provenance must be an object")
+            provenance = row["provenance"]
+            if (
+                provenance.get("source") != source_name
+                or provenance.get("source_hash") != pins[source_name]
+            ):
+                raise ValueError("reviewed relation references an unpinned source")
+            pinned.add(
+                canonical_json_bytes(
+                    {
+                        **row,
+                        "provenance": {
+                            key: value
+                            for key, value in provenance.items()
+                            if key != "source"
+                        },
+                    }
+                )
+            )
+        loaded = {
+            canonical_json_bytes(asdict(item))
+            for item in getattr(reference.catalog, kind)
+        }
+        if pinned != loaded:
+            raise ValueError("reference bundle differs from its pinned facts")
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -343,7 +481,17 @@ def _execute_acceptance(
         raise ValueError(
             "schema 3 acceptance requires an extended reference for the snapshot"
         )
-    if request.extended_reference_bytes is not None:
+    if (request.reference_bundle_bytes is None) != (request.bundle_reference is None):
+        raise ValueError(
+            "reference bundle bytes and loaded reference are both required"
+        )
+    reference_bytes = (
+        request.reference_bundle_bytes
+        if request.reference_bundle_bytes is not None
+        else request.extended_reference_bytes
+    )
+    is_bundle = request.reference_bundle_bytes is not None
+    if reference_bytes is not None:
         if spec["schema_version"] != 3:
             raise ValueError("exact-scope overlay requires schema 3 reference cases")
         if not isinstance(request.shadow_profile_bytes, bytes):
@@ -351,38 +499,58 @@ def _execute_acceptance(
                 "exact-scope acceptance requires immutable shadow profile bytes"
             )
 
-        def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
-            result: dict[str, object] = {}
-            for key, value in pairs:
-                if key in result:
-                    raise ValueError("duplicate JSON key")
-                result[key] = value
-            return result
-
         shadow = json.loads(
-            request.shadow_profile_bytes, object_pairs_hook=unique_pairs
+            request.shadow_profile_bytes, object_pairs_hook=_unique_pairs
         )
-        overlay_pin = (
-            shadow.get("extended_reference") if isinstance(shadow, dict) else None
-        )
-        if not isinstance(overlay_pin, dict) or overlay_pin.get(
+        reference_key = "reference_bundle" if is_bundle else "extended_reference"
+        reference_pin = shadow.get(reference_key) if isinstance(shadow, dict) else None
+        if not isinstance(reference_pin, dict) or reference_pin.get(
             "sha256"
-        ) != sha256_bytes(request.extended_reference_bytes):
+        ) != sha256_bytes(reference_bytes):
             raise ValueError("shadow profile overlay digest mismatch")
         reference = request.extended_reference
         if reference is None or reference.snapshot_id != snapshot.snapshot_id:
             raise ValueError("exact-scope reference belongs to a different snapshot")
+        if is_bundle:
+            _verify_bundle_facts(request)
+            if (
+                request.provenance.schema_version != "3.3.0"
+                or request.provenance.matching_policy_version != EXTENDED_POLICY_VERSION
+                or snapshot.reference_catalog != reference.catalog
+            ):
+                raise ValueError("reference bundle differs from the executing profile")
+            if any(
+                (
+                    reference.catalog.coverage,
+                    reference.catalog.ledger,
+                )
+            ):
+                raise ValueError(
+                    "reference bundle contains facts outside reviewed scope"
+                )
+            for case in spec.get("cases", []):
+                if case.get("reference_status") == "real_reference" and not isinstance(
+                    case.get("expected", {}).get("match_methods"), list
+                ):
+                    raise ValueError("extended reference cases require match methods")
+            reference_receipt = shadow.get("reference_receipt")
+            if reference_receipt is not None:
+                if not isinstance(reference_receipt, dict) or not isinstance(
+                    reference_receipt.get("sha256"), str
+                ):
+                    raise ValueError("invalid shadow profile reference receipt pin")
+                receipt["reference_pins"] = {
+                    "reference_receipt": reference_receipt["sha256"]
+                }
         if not _has_reviewed_overlay_outcome(spec.get("cases", [])):
             raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
-        receipt["extended_reference_sha256"] = sha256_bytes(
-            request.extended_reference_bytes
-        )
+        receipt[reference_key + "_sha256"] = sha256_bytes(reference_bytes)
         receipt["shadow_profile_sha256"] = sha256_bytes(request.shadow_profile_bytes)
         receipt["reference_cases_schema_version"] = 3
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
-    if request.extended_reference_bytes is not None:
+    if reference_bytes is not None:
         reference = request.extended_reference
         if reference is None:
             raise ValueError("exact-scope reference is missing")
@@ -397,6 +565,13 @@ def _execute_acceptance(
     rendered = _verify_batch_outputs(
         request, snapshot, cohort.rows, batch, spec, checks
     )
+    if is_bundle:
+        _require_reviewed_cases_eligible(request, cohort, batch, spec)
+        try:
+            _require_extended_capability_coverage(batch, spec)
+        except ValueError:
+            checks["method_specific_scope"] = "FAIL"
+            raise
     receipt.update(
         output_sha256={name: sha256_bytes(raw) for name, raw in rendered.items()},
         elapsed_seconds=elapsed,
@@ -412,7 +587,97 @@ def _execute_acceptance(
         )
         validate_reference_coverage_receipt(receipt)
     checks["pipeline_integration"] = "PASS"
+    if is_bundle:
+        checks.update(
+            coverage_exclusions="PASS",
+            method_specific_scope="PASS",
+            reference_semantic_schema="PASS",
+            extended_reference="PASS",
+        )
+        receipt["capabilities"] = sorted(EXTENDED_POLICY_CAPABILITIES)
     receipt["status"] = "PASS"
+
+
+def _require_extended_capability_coverage(
+    batch: BatchResult, spec: _ReferenceSpecification
+) -> None:
+    """Qualify the full V33 capability set only from compared real cases.
+
+    The caller has already verified the reviewed scope, case expectations,
+    executed scenarios and evidence integrity. Unreviewed rows and merely
+    present methods cannot establish these capabilities.
+    """
+    rows = {row.result.input_row_id: row for row in batch.rows}
+    reviewed_ids = spec.get("scope_declaration", {}).get("reviewed_row_ids", [])
+    if not isinstance(reviewed_ids, list) or any(
+        not isinstance(row_id, str) for row_id in reviewed_ids
+    ):
+        raise ValueError("extended capabilities require reviewed row identities")
+    reviewed = set(reviewed_ids)
+    methods: set[str] = set()
+    text_only_methods: set[str] = set()
+    reviewed_class = False
+    text_methods = {EXACT_NAME, EXACT_SYNONYM, GENE_NAME}
+    for case in spec.get("cases", []):
+        row_id = case["input_row_id"]
+        if case.get("reference_status") != "real_reference" or row_id not in reviewed:
+            continue
+        row = rows[row_id]
+        expected = case["expected"]
+        if expected.get("match_methods") != list(row.match_methods):
+            continue
+        if (
+            expected.get("match_status") == row.result.match_status == "matched"
+            and expected.get("matched_target_id") == row.result.matched_target_id
+            and row.result.matched_target_id
+        ):
+            observed = set(row.match_methods)
+            if len(observed) == 1:
+                methods.update(observed)
+            inputs = row.validated
+            anchors = (
+                inputs.target_id,
+                inputs.uniprot_accessions,
+                inputs.auxiliary_uniprot_accessions,
+                inputs.gene_id,
+                inputs.gene_symbol,
+                inputs.ensembl_gene_ids,
+                inputs.entrez_gene_ids,
+                inputs.approved_hgnc_symbols,
+                inputs.raw_fields.get("hgnc"),
+                inputs.raw_fields.get("ensembl_gene_id"),
+                inputs.raw_fields.get("entrez_gene_id"),
+            )
+            if len(observed) == 1 and observed <= text_methods and not any(anchors):
+                text_only_methods.update(observed)
+        if (
+            isinstance(expected.get("effective_class"), str)
+            and bool(expected["effective_class"])
+            and expected["effective_class"] == row.result.effective_class
+            and expected.get("effective_source") == row.result.effective_source
+            and row.result.effective_source == "local_rule"
+            and any(
+                item.evidence_id in row.result.local_evidence_ids
+                and item.source_id == REVIEWED_CLASS_RULE
+                for item in row.evidence.records
+            )
+        ):
+            reviewed_class = True
+    covered: set[str] = set()
+    if {HGNC, ENSEMBL_GENE, ENTREZ_GENE} <= methods:
+        covered.add("stable_gene_ids")
+    if HGNC_NAME in methods:
+        covered.add("approved_symbol")
+    if text_methods <= text_only_methods:
+        covered.add("text_only")
+    if reviewed_class:
+        covered.add("reviewed_class")
+    missing = EXTENDED_POLICY_CAPABILITIES - covered
+    if missing:
+        raise ValueError(
+            "extended capabilities lack reviewed execution: "
+            + ", ".join(sorted(missing))
+        )
 
 
 def _has_reviewed_overlay_outcome(cases: object) -> bool:
@@ -631,16 +896,30 @@ def _write_execution_config(
             else None
         ),
     }
-    if request.extended_reference_bytes is not None:
+    reference_bytes = (
+        request.reference_bundle_bytes
+        if request.reference_bundle_bytes is not None
+        else request.extended_reference_bytes
+    )
+    if reference_bytes is not None:
         if not isinstance(request.shadow_profile_bytes, bytes):
             raise ValueError("exact-scope acceptance requires shadow profile bytes")
-        config["extended_reference_sha256"] = sha256_bytes(
-            request.extended_reference_bytes
+        reference_key = (
+            "reference_bundle"
+            if request.reference_bundle_bytes is not None
+            else "extended_reference"
         )
+        config[reference_key + "_sha256"] = sha256_bytes(reference_bytes)
         config["shadow_profile_sha256"] = sha256_bytes(request.shadow_profile_bytes)
-        (output_dir / "extended-reference.json").write_bytes(
-            request.extended_reference_bytes
+        (output_dir / (reference_key.replace("_", "-") + ".json")).write_bytes(
+            reference_bytes
         )
+        if request.reference_bundle_bytes is not None:
+            if not isinstance(request.bundle_review_bytes, bytes):
+                raise ValueError("reference bundle requires reviewed-input bytes")
+            (output_dir / "reference-review.json").write_bytes(
+                request.bundle_review_bytes
+            )
         (output_dir / "shadow-profile.json").write_bytes(request.shadow_profile_bytes)
     (output_dir / "execution-config.json").write_bytes(canonical_json_bytes(config))
 
@@ -773,6 +1052,30 @@ def _execution_bindings(
     return tuple(bindings)
 
 
+def _require_reviewed_cases_eligible(
+    request: IntegrationAcceptanceRequest,
+    cohort: AdmittedCohort,
+    batch: BatchResult,
+    spec: _ReferenceSpecification,
+) -> None:
+    """Do not qualify a positive result excluded by the production pipeline."""
+    bindings = _execution_bindings(
+        cohort, batch, request.species_taxon_ids, extended=True
+    )
+    ineligible = {
+        item.input_row_id
+        for item in bindings
+        if item.semantic.get("status") == "not_applicable"
+    }
+    if any(
+        case.get("reference_status") == "real_reference"
+        and case.get("expected", {}).get("match_status") == "matched"
+        and case.get("input_row_id") in ineligible
+        for case in spec["cases"]
+    ):
+        raise ValueError("positive reference case was not eligible in the pipeline")
+
+
 def _record_pipeline_acceptance(
     request: IntegrationAcceptanceRequest,
     receipt: dict[str, object],
@@ -783,7 +1086,10 @@ def _record_pipeline_acceptance(
     if request.pipeline_proof is None:
         raise ValueError("actual target pipeline integration proof is missing")
     expected_profile_sha256 = None
-    if request.extended_reference_bytes is not None:
+    if (
+        request.extended_reference_bytes is not None
+        or request.reference_bundle_bytes is not None
+    ):
         if not isinstance(request.shadow_profile_bytes, bytes):
             raise ValueError("exact-scope pipeline proof requires shadow profile bytes")
         expected_profile_sha256 = sha256_bytes(request.shadow_profile_bytes)
@@ -819,14 +1125,24 @@ def _publication_references(
             "expected_labels", request.expected_labels, request.expected_labels_sha256
         ),
     ]
-    if request.extended_reference_bytes is not None:
+    reference_bytes = (
+        request.reference_bundle_bytes
+        if request.reference_bundle_bytes is not None
+        else request.extended_reference_bytes
+    )
+    if reference_bytes is not None:
         if not isinstance(request.shadow_profile_bytes, bytes):
             raise ValueError("exact-scope acceptance requires shadow profile bytes")
+        reference_key = (
+            "reference_bundle"
+            if request.reference_bundle_bytes is not None
+            else "extended_reference"
+        )
         references.append(
             _artifact_reference(
-                "extended_reference",
-                output_dir / "extended-reference.json",
-                sha256_bytes(request.extended_reference_bytes),
+                reference_key,
+                output_dir / (reference_key.replace("_", "-") + ".json"),
+                sha256_bytes(reference_bytes),
             )
         )
         references.append(
@@ -836,6 +1152,16 @@ def _publication_references(
                 sha256_bytes(request.shadow_profile_bytes),
             )
         )
+        if request.reference_bundle_bytes is not None:
+            if not isinstance(request.bundle_review_bytes, bytes):
+                raise ValueError("reference bundle requires reviewed-input bytes")
+            references.append(
+                _artifact_reference(
+                    "reference_reviewed_inputs",
+                    output_dir / "reference-review.json",
+                    sha256_bytes(request.bundle_review_bytes),
+                )
+            )
     for kind, path in (
         ("pipeline_proof", request.pipeline_proof),
         ("pipeline_report", request.pipeline_report),

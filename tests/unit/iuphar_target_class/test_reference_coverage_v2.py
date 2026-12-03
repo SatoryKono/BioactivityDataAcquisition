@@ -743,10 +743,10 @@ def test_full_v3_producer_binds_overlay_bytes(
         assert "unreviewed exact-scope" in rejected["reason"]
 
 
-def test_produced_exact_scope_receipt_admits_v33_profile(
+def test_produced_legacy_overlay_receipt_is_rejected_for_production(
     tmp_path: Path, acceptance_inputs, reference_inputs
 ):
-    """Exercise receipt production through the actual V33 loader and adapter.
+    """A legacy overlay can run in shadow but cannot qualify production enrich.
 
     Every source, review and pipeline proof in this test is synthetic; this is
     not an acceptance of a biological dataset.
@@ -866,8 +866,18 @@ def test_produced_exact_scope_receipt_admits_v33_profile(
     }
     final_profile = canonical_json_bytes(profile)
     (root / "enrich-profile.json").write_bytes(final_profile)
-    admitted = load_profile(root / "enrich-profile.json", sha256_bytes(final_profile))
-    adapter = IupharTargetClassificationAdapter(admitted, table_contract="3.3.0")
+    with pytest.raises(ValueError, match="no source-verified production acceptance"):
+        load_profile(
+            root / "enrich-profile.json",
+            sha256_bytes(final_profile),
+            require_acceptance=True,
+        )
+    shadow = load_profile(
+        root / "enrich-profile.json",
+        sha256_bytes(final_profile),
+        require_acceptance=False,
+    )
+    adapter = IupharTargetClassificationAdapter(shadow, table_contract="3.3.0")
     result = adapter.classify_record(
         {
             "target_id": "CHEMBL1",
@@ -887,4 +897,379 @@ def test_produced_exact_scope_receipt_admits_v33_profile(
     overlay["memberships"][0]["family_id"] = "321"
     (root / "overlay.json").write_bytes(canonical_json_bytes(overlay))
     with pytest.raises(ValueError, match="digest"):
-        load_profile(root / "enrich-profile.json", sha256_bytes(final_profile))
+        load_profile(
+            root / "enrich-profile.json",
+            sha256_bytes(final_profile),
+            require_acceptance=False,
+        )
+
+
+def test_bundle_receipt_does_not_qualify_untested_v33_capabilities(
+    tmp_path: Path, acceptance_inputs, reference_inputs
+):
+    """A UniProt-only synthetic case cannot qualify the extended policy."""
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import (
+        _fixture,
+    )
+
+    old_request, _ = acceptance_inputs
+    cohort, _, spec = reference_inputs
+    root, _, profile, _ = _fixture(tmp_path / "provider")
+    profile["acceptance"] = None
+    profile_path = root / "candidate.json"
+    profile_hash = write_fixture_json(profile_path, profile)
+    loaded = load_profile(profile_path, profile_hash, require_acceptance=False)
+    reference = loaded.extended_reference
+    assert reference is not None
+    provenance = replace(
+        old_request.provenance,
+        snapshot_id=loaded.snapshot.snapshot.snapshot_id,
+        schema_version="3.3.0",
+        matching_policy_version=EXTENDED_POLICY_VERSION,
+    )
+    source = tmp_path / "family-source.csv"
+    source.write_bytes((root / "_IUPHAR_family.csv").read_bytes())
+    source_ref = {"path": source.name, "sha256": sha256_file(source)}
+    spec.update(
+        schema_version=3,
+        snapshot_manifest_sha256=loaded.snapshot.snapshot_manifest_sha256,
+        classification_schema_version=provenance.schema_version,
+        matching_policy_version=provenance.matching_policy_version,
+    )
+    matrix = spec["reference_matrix"]
+    matrix["direct_family"], matrix["direct_type"] = (
+        matrix["direct_type"],
+        matrix["direct_family"],
+    )
+    spec["cases"][0]["categories"] = ["direct_family"]
+    spec["cases"][0]["source_references"] = [source_ref]
+    spec["cases"][0]["expected"].update(
+        iuphar_annotation_status="partial",
+        iuphar_family_id="1",
+        iuphar_family_name="synthetic family",
+        family_scope="9606:protein",
+        accepted_annotation_ids=["synthetic-test-only"],
+        match_methods=["uniprot_xref"],
+    )
+    labels = tmp_path / "bundle-labels.json"
+    labels.write_bytes(canonical_json_bytes(spec))
+    proof = _stored_proof(
+        tmp_path / "bundle-proof",
+        loaded.snapshot.snapshot,
+        provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+        extended_reference=reference,
+        profile_sha256=profile_hash,
+        snapshot_manifest_sha256=loaded.snapshot.snapshot_manifest_sha256,
+    )
+    report = json.loads(old_request.pipeline_report.read_bytes())
+    report["observations"]["Target Classification"]["facts"].update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+        snapshot_manifest_sha256=loaded.snapshot.snapshot_manifest_sha256,
+        profile_sha256=profile_hash,
+        classification_schema_version=provenance.schema_version,
+        matching_policy_version=provenance.matching_policy_version,
+    )
+    report_path = tmp_path / "bundle-report.json"
+    report_path.write_bytes(canonical_json_bytes(report))
+    request = replace(
+        old_request,
+        stage0_manifest=tmp_path / "stage0/manifest.json",
+        expected_labels=labels,
+        expected_labels_sha256=sha256_file(labels),
+        snapshot_manifest_sha256=loaded.snapshot.snapshot_manifest_sha256,
+        provenance=provenance,
+        pipeline_proof=proof,
+        pipeline_report=report_path,
+        reference_bundle_bytes=(root / "reference.json").read_bytes(),
+        bundle_review_bytes=(root / "extended-review.json").read_bytes(),
+        bundle_reference=reference,
+        shadow_profile_bytes=profile_path.read_bytes(),
+    )
+    receipt = run_integration_acceptance(
+        request,
+        snapshot=loaded.snapshot.snapshot,
+        output_dir=tmp_path / "bundle-output",
+    )
+    assert receipt["status"] == "BLOCKED_INPUT", receipt
+    assert "extended capabilities lack reviewed execution" in receipt["reason"]
+    for capability in (
+        "approved_symbol",
+        "reviewed_class",
+        "stable_gene_ids",
+        "text_only",
+    ):
+        assert capability in receipt["reason"]
+    assert not receipt.get("capabilities")
+    assert receipt["reference_cases_accepted"] is False
+    assert receipt["checks"]["reference_cases"] == "PASS"
+    assert receipt["checks"]["method_specific_scope"] == "FAIL"
+    receipt_hash = write_fixture_json(root / "produced-receipt.json", receipt)
+    profile["acceptance"] = {"path": "produced-receipt.json", "sha256": receipt_hash}
+    final_path = root / "accepted-profile.json"
+    final_hash = write_fixture_json(final_path, profile)
+    with pytest.raises(ValueError, match="acceptance has not passed"):
+        load_profile(final_path, final_hash, require_acceptance=True)
+
+    # A caller cannot qualify a different in-memory reference while retaining
+    # the genuine bundle digest and an otherwise identical projection.
+    original_name = reference.family_names[0]
+    forged = replace(
+        reference,
+        family_names=(
+            replace(
+                original_name,
+                provenance=replace(original_name.provenance, source_row="999"),
+            ),
+        ),
+    )
+    rejected = run_integration_acceptance(
+        replace(request, bundle_reference=forged),
+        snapshot=loaded.snapshot.snapshot,
+        output_dir=tmp_path / "bundle-forged-object",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "bundle differs from its pinned facts" in rejected["reason"]
+
+    rejected = run_integration_acceptance(
+        replace(request, bundle_review_bytes=b"{}"),
+        snapshot=loaded.snapshot.snapshot,
+        output_dir=tmp_path / "bundle-forged-review",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "review or snapshot digest mismatch" in rejected["reason"]
+
+    rejected = run_integration_acceptance(
+        replace(request, reference_bundle_bytes=b"{}"),
+        snapshot=loaded.snapshot.snapshot,
+        output_dir=tmp_path / "bundle-mismatch",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "digest mismatch" in rejected["reason"]
+
+    # Listing extra methods in the reviewed expectation does not make them run.
+    spec["cases"][0]["expected"]["match_methods"] = [
+        "uniprot_xref",
+        "ensembl_gene",
+        "hgnc_name",
+        "gene_name",
+    ]
+    claimed_labels = tmp_path / "bundle-claimed-methods.json"
+    claimed_labels.write_bytes(canonical_json_bytes(spec))
+    rejected = run_integration_acceptance(
+        replace(
+            request,
+            expected_labels=claimed_labels,
+            expected_labels_sha256=sha256_file(claimed_labels),
+        ),
+        snapshot=loaded.snapshot.snapshot,
+        output_dir=tmp_path / "bundle-claimed-methods",
+    )
+    assert rejected["status"] == "FAIL"
+    assert "reference mismatch" in rejected["reason"]
+    assert not rejected.get("capabilities")
+
+
+def test_capability_gate_accepts_only_compared_reviewed_executions(tmp_path: Path):
+    """Synthetic classifier results exercise every capability without mocks."""
+    from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+    from iuphar_target_class.integration_acceptance import (
+        _check_cases,
+        _require_extended_capability_coverage,
+    )
+    from iuphar_target_class.models import RawTargetRow
+    from iuphar_target_class.reference_annotations import ExactScopeReference
+    from iuphar_target_class.reference_catalog import (
+        Coverage,
+        IdentityEdge,
+        Limits,
+        Provenance,
+        ReferenceCatalog,
+        Scope,
+    )
+    from iuphar_target_class.reviewed_classes import ReviewedClass
+
+    provenance = Provenance("synthetic", "1", "a" * 64, "synthetic-only")
+    values = (
+        (Scope("ensembl", "gene_id", "9606", "target"), "ENSG00000000001"),
+        (Scope("entrez", "gene_id", "9606", "target"), "456"),
+        (Scope("hgnc", "name", "9606", "target"), "GENE1"),
+        (Scope("gene", "gene_name", "9606", "target"), "unique gene"),
+        (Scope("text", "full_name", "9606", "target"), "unique full name"),
+        (Scope("text", "synonym", "9606", "target"), "unique alias"),
+    )
+    catalog = ReferenceCatalog(
+        tuple(IdentityEdge("1", scope, value, provenance) for scope, value in values),
+        (),
+        (),
+        (),
+        tuple(Coverage(scope, True, provenance) for scope, _ in values),
+        (),
+        Limits(100, 10),
+    )
+    target = CatalogTarget(
+        "1",
+        ("P12345",),
+        None,
+        None,
+        "9606",
+        ("unique full name",),
+        ("unique alias",),
+        hgnc_ids=("123",),
+        full_names=("unique full name",),
+        ensembl_gene_ids=("ENSG00000000001",),
+        entrez_gene_ids=("456",),
+        hgnc_names=("GENE1",),
+        gene_names=("unique gene",),
+    )
+    decision = ReviewedClass(
+        "CHEMBL1", "9606", "P12345", "Receptor", "manual_review", "synthetic-only"
+    )
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="synthetic",
+        mapping_version="synthetic",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(
+        snapshot, reference_catalog=catalog, reviewed_classes={decision.key: decision}
+    )
+    run = RunProvenance(
+        "synthetic",
+        "bioetl-iuphar-input-v1",
+        LOCAL_CATALOG_VERSION,
+        "3.3.0",
+        "2026-11-16T00:00:00Z",
+        "2026-11-16T00:01:00Z",
+        matching_policy_version=EXTENDED_POLICY_VERSION,
+    )
+    inputs = (
+        ("hgnc", {"hgnc": "123"}, "hgnc"),
+        ("ensembl", {"ensembl_gene_id": "ENSG00000000001"}, "ensembl_gene"),
+        ("entrez", {"entrez_gene_id": "456"}, "entrez_gene"),
+        ("symbol", {"hgnc_name": "GENE1"}, "hgnc_name"),
+        ("text", {"gene_name": "unique gene"}, "gene_name"),
+        ("name", {"name": "unique full name"}, "exact_name"),
+        ("synonym", {"synonyms": "unique alias"}, "exact_synonym"),
+        (
+            "reviewed",
+            {"target_chembl_id": "CHEMBL1", "uniprot": "P12345"},
+            "uniprot_xref",
+        ),
+    )
+    batch = classify_batch(
+        tuple(
+            RawTargetRow(name, {**fields, "organism": "9606"}, "protein")
+            for name, fields, _ in inputs
+        ),
+        snapshot=snapshot,
+        provenance=run,
+        run_id="synthetic",
+        extended_reference=ExactScopeReference("synthetic", "synthetic", catalog, ()),
+    )
+    source = tmp_path / "independent-source.txt"
+    source.write_bytes(b"synthetic software reference only")
+    reference = {"path": source.name, "sha256": sha256_file(source)}
+    cases = [
+        {
+            "input_row_id": name,
+            "reference_status": "real_reference",
+            "source_references": [reference],
+            "expected": {
+                "match_status": "matched",
+                "matched_target_id": "1",
+                "match_methods": [method],
+                **(
+                    {"effective_class": "Receptor", "effective_source": "local_rule"}
+                    if name == "reviewed"
+                    else {}
+                ),
+            },
+        }
+        for name, _, method in inputs
+    ]
+    spec = {
+        "schema_version": 3,
+        "scope_declaration": {"reviewed_row_ids": [name for name, _, _ in inputs]},
+        "cases": cases,
+    }
+    _check_cases(batch, spec, tmp_path)
+    _require_extended_capability_coverage(batch, spec)
+
+    for name, capability in (
+        ("hgnc", "stable_gene_ids"),
+        ("ensembl", "stable_gene_ids"),
+        ("entrez", "stable_gene_ids"),
+        ("symbol", "approved_symbol"),
+        ("text", "text_only"),
+        ("name", "text_only"),
+        ("synonym", "text_only"),
+        ("reviewed", "reviewed_class"),
+    ):
+        limited = copy.deepcopy(spec)
+        next(case for case in limited["cases"] if case["input_row_id"] == name)[
+            "reference_status"
+        ] = "engineering_only"
+        with pytest.raises(ValueError, match=capability):
+            _require_extended_capability_coverage(batch, limited)
+
+    unreviewed = copy.deepcopy(spec)
+    unreviewed["scope_declaration"]["reviewed_row_ids"].remove("symbol")
+    with pytest.raises(ValueError, match="approved_symbol"):
+        _require_extended_capability_coverage(batch, unreviewed)
+
+    unasserted_method = copy.deepcopy(spec)
+    unasserted_method["cases"][1]["expected"].pop("match_methods")
+    _check_cases(batch, unasserted_method, tmp_path)
+    with pytest.raises(ValueError, match="stable_gene_ids"):
+        _require_extended_capability_coverage(batch, unasserted_method)
+
+    claimed = copy.deepcopy(spec)
+    claimed["cases"][0]["expected"]["match_methods"] = ["ensembl_gene"]
+    with pytest.raises(AssertionError, match="reference mismatch"):
+        _check_cases(batch, claimed, tmp_path)
+
+    unasserted_class = copy.deepcopy(spec)
+    unasserted_class["cases"][-1]["expected"].pop("effective_class")
+    _check_cases(batch, unasserted_class, tmp_path)
+    with pytest.raises(ValueError, match="reviewed_class"):
+        _require_extended_capability_coverage(batch, unasserted_class)
+
+    with_anchor = classify_batch(
+        (
+            RawTargetRow(
+                "text",
+                {"gene_name": "unique gene", "uniprot": "P12345", "organism": "9606"},
+                "protein",
+            ),
+        ),
+        snapshot=snapshot,
+        provenance=run,
+        run_id="synthetic",
+        extended_reference=ExactScopeReference("synthetic", "synthetic", catalog, ()),
+    ).rows[0]
+    anchored_batch = replace(
+        batch,
+        rows=tuple(
+            with_anchor if row.result.input_row_id == "text" else row
+            for row in batch.rows
+        ),
+    )
+    anchored_spec = copy.deepcopy(spec)
+    anchored_spec["cases"][4]["expected"]["match_methods"] = [
+        "uniprot_xref",
+        "gene_name",
+    ]
+    _check_cases(anchored_batch, anchored_spec, tmp_path)
+    with pytest.raises(ValueError, match="text_only"):
+        _require_extended_capability_coverage(anchored_batch, anchored_spec)

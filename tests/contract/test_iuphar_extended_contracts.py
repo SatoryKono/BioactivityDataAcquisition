@@ -716,6 +716,14 @@ def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
     assert validated.loc[0, "iuphar_target_id"] == "synthetic-0104"
 
 
+@pytest.mark.parametrize("missing", STANDALONE)
+def test_t63_standalone_requires_each_classification_column(missing: str) -> None:
+    frame = _frame(ChEMBLTargetGoldSchemaV33)
+    ChEMBLTargetGoldSchemaV33.validate(frame)
+    with pytest.raises((pa.errors.SchemaError, pa.errors.SchemaErrors), match=missing):
+        ChEMBLTargetGoldSchemaV33.validate(frame.drop(columns=[missing]))
+
+
 @pytest.mark.parametrize("missing", COMPOSITE)
 def test_t63_composite_requires_each_classification_column(missing: str) -> None:
     frame = _frame(CompositeTargetGoldSchemaV120)

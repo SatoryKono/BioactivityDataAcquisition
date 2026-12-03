@@ -374,9 +374,21 @@ its provenance source hash and decision reference to that case's verified source
 references and expected `accepted_annotation_ids`. The expected annotation IDs
 are also compared with the executed classification. The hash check alone does
 not establish that a particular source row supports the fact. Unreviewed extra
-facts, missing taxon and component scopes are rejected. An enrich profile may
-use the overlay only with that matching acceptance receipt. This is a bounded
+facts, missing taxa and component-specific assertions are rejected. A legacy
+overlay alone cannot be used for enrich: it does not verify the cited source
+rows. Use a source-verified schema-3 reference bundle instead. This is a bounded
 reference check, not a claim of broad biological accuracy.
+
+For a schema-3 reference bundle, the CLI loads the source-verified bundle and
+its pinned reviewed inputs before acceptance. The producer checks that the
+executed reference facts match those pinned bytes and preserves
+`reference-bundle.json` and `reference-review.json` alongside the shadow
+profile. A receipt qualifies only the cases and scope it declares; the files
+do not turn an unreviewed candidate into an accepted reference.
+
+Under the extended matching policy, a reviewed class is a fallback only for
+the same ChEMBL target, taxon and single UniProt accession; it does not replace
+an already selected effective class or resolve an identity conflict.
 
 ## Preconditions
 

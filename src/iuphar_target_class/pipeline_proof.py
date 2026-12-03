@@ -19,6 +19,7 @@ from ._pipeline_proof_rows import (
     validate_row_outputs,
     version_identity,
 )
+from .bioetl_input import KERNEL_EXTENDED_V1, project_target_fields
 from .models import EXTENDED_RESULT_FIELDS, ClassificationResult, RunProvenance
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
@@ -85,6 +86,81 @@ def _classification_input_projection(
             continue
         projected[name] = value
     return projected
+
+
+def _runtime_projection_from_admitted_row(
+    row_id: str, fields: Mapping[str, object]
+) -> dict[str, object]:
+    """Rebuild runtime provenance after verifying the frozen V2 projection.
+
+    Stage-0 channels cite the original source file and record; the adapter
+    instead cites the digest of the business payload. Both are reconstructed,
+    rather than ignoring the provenance fields when comparing the two paths.
+    """
+    if (
+        fields.get("import_profile") != "bioetl_target_kernel_csv_v2"
+        or fields.get("input_contract_version") != KERNEL_EXTENDED_V1
+    ):
+        return _classification_input_projection(fields)
+    try:
+        business = json.loads(str(fields[_SOURCE_BUSINESS_DATA]))
+        channels = json.loads(str(fields["identity_channels"]))
+        record = fields["source_record"]
+        taxon = fields["organism"]
+        if (
+            not isinstance(business, dict)
+            or not isinstance(business.get("target_id"), str)
+            or row_id != f"chembl.target:{business['target_id']}"
+            or not isinstance(channels, list)
+            or not channels
+            or not isinstance(channels[0], dict)
+            or not isinstance(record, str)
+            or not isinstance(taxon, str)
+        ):
+            raise ValueError
+        source_hash = channels[0].get("source_hash")
+        if (
+            not isinstance(source_hash, str)
+            or re.fullmatch(r"[0-9a-f]{64}", source_hash) is None
+            or any(
+                not isinstance(channel, dict)
+                or channel.get("source_hash") != source_hash
+                or channel.get("source_record") != record
+                for channel in channels
+            )
+        ):
+            raise ValueError
+        canonical = project_target_fields(
+            business,
+            taxon or None,
+            input_contract_version="chembl_target_kernel_extended_v1",
+            source_record=record,
+            source_hash=source_hash,
+        )
+        actual = _classification_input_projection(fields)
+        for alias, field in (
+            ("ensembl_gene_id", "ensembl_gene"),
+            ("entrez_gene_id", "entrez_gene"),
+        ):
+            if actual.pop(alias, None) != canonical.get(field):
+                raise ValueError
+        actual = {key: value for key, value in actual.items() if value is not None}
+        projected = _classification_input_projection(canonical)
+        projected = {
+            key: value for key, value in projected.items() if value is not None
+        }
+        if actual != projected:
+            raise ValueError
+        runtime = project_target_fields(
+            business,
+            taxon or None,
+            input_contract_version="chembl_target_kernel_extended_v1",
+        )
+        return _classification_input_projection(runtime)
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError(
+            "pipeline proof input differs from the admitted cohort"
+        ) from error
 
 
 @dataclass(frozen=True, slots=True)
@@ -271,7 +347,9 @@ def _bind_executed_cohort(
             )
         if canonical_json_bytes(
             _classification_input_projection(row.get("raw_fields"))
-        ) != canonical_json_bytes(_classification_input_projection(item.raw_fields)):
+        ) != canonical_json_bytes(
+            _runtime_projection_from_admitted_row(row_id, item.raw_fields)
+        ):
             raise ValueError("pipeline proof input differs from the admitted cohort")
         _bind_semantics(row, item.semantic)
 

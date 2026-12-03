@@ -55,38 +55,44 @@ def validate_acceptance_receipt(
         )
 
         validate_reference_coverage_receipt(document)
-    if (
+    _validate_exact_scope(
+        document, receipt_version, versions == EXTENDED_PROFILE_VERSIONS
+    )
+    text(document, "run_id")
+    text(document, "reviewer_reference")
+
+
+def _validate_exact_scope(
+    document: Mapping[str, object], receipt_version: int, is_extended: bool
+) -> None:
+    if not is_extended and not (
         "extended_reference_sha256" in document
         or "reference_cases_schema_version" in document
         or "shadow_profile_sha256" in document
     ):
-        if (
-            receipt_version != 2
-            or type(document.get("reference_cases_schema_version")) is not int
-            or document.get("reference_cases_schema_version") != 3
-        ):
-            raise ValueError("invalid exact-scope acceptance contract")
-        digests = {
-            "extended_reference": require_sha256(
-                document.get("extended_reference_sha256")
-            ),
-            "shadow_profile": require_sha256(document.get("shadow_profile_sha256")),
-        }
-        references = document.get("artifact_references")
-        if not isinstance(references, list) or any(
-            [
-                item.get("sha256")
-                for item in references
-                if isinstance(item, dict) and item.get("kind") == kind
-            ]
-            != [digest]
-            for kind, digest in digests.items()
-        ):
-            raise ValueError(
-                "exact-scope acceptance artifact does not match its digest"
-            )
-    text(document, "run_id")
-    text(document, "reviewer_reference")
+        return
+    if (
+        receipt_version != 2
+        or type(document.get("reference_cases_schema_version")) is not int
+        or document.get("reference_cases_schema_version") != 3
+    ):
+        raise ValueError("invalid exact-scope acceptance contract")
+    reference_kind = "reference_bundle" if is_extended else "extended_reference"
+    digests = {
+        reference_kind: require_sha256(document.get(reference_kind + "_sha256")),
+        "shadow_profile": require_sha256(document.get("shadow_profile_sha256")),
+    }
+    references = document.get("artifact_references")
+    if not isinstance(references, list) or any(
+        [
+            item.get("sha256")
+            for item in references
+            if isinstance(item, dict) and item.get("kind") == kind
+        ]
+        != [digest]
+        for kind, digest in digests.items()
+    ):
+        raise ValueError("exact-scope acceptance artifact does not match its digest")
 
 
 def _validate_reference_pins(
@@ -100,7 +106,7 @@ def _validate_reference_pins(
     other_pins = {
         key: value for key, value in pins.items() if key != "reference_bundle"
     }
-    if other_pins and document.get("reference_pins") != other_pins:
+    if document.get("reference_pins", {}) != other_pins:
         raise ValueError("acceptance belongs to different reference pins")
 
 

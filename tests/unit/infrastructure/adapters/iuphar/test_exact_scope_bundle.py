@@ -112,6 +112,23 @@ def _fixture(tmp_path):
     )
     receipt.update(dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)))
     receipt["reference_bundle_sha256"] = bundle_hash
+    shadow_hash = write_fixture_json(root / "shadow-profile.json", {"synthetic": True})
+    receipt["shadow_profile_sha256"] = shadow_hash
+    receipt["reference_cases_schema_version"] = 3
+    receipt["artifact_references"].extend(
+        [
+            {
+                "kind": "reference_bundle",
+                "immutable_uri": (root / "reference.json").as_uri(),
+                "sha256": bundle_hash,
+            },
+            {
+                "kind": "shadow_profile",
+                "immutable_uri": (root / "shadow-profile.json").as_uri(),
+                "sha256": shadow_hash,
+            },
+        ]
+    )
     contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
     receipt["checks"].update(dict.fromkeys(contract.required_checks, "PASS"))
     receipt["capabilities"] = sorted(contract.capabilities)
@@ -130,6 +147,45 @@ def _fixture(tmp_path):
 def _load(root, profile, *, required=True):
     digest = write_fixture_json(root / "v33-profile.json", profile)
     return load_profile(root / "v33-profile.json", digest, require_acceptance=required)
+
+
+def test_enrich_rejects_receipt_without_executed_bundle_evidence(tmp_path):
+    root, _, profile, _ = _fixture(tmp_path)
+    # A syntactically valid receipt with PASS and matching bundle hashes is not
+    # execution evidence: this fixture's shadow profile does not pin the bundle.
+    with pytest.raises(ValueError, match="shadow profile"):
+        _load(root, profile, required=True)
+
+
+def test_enrich_rejects_rebound_shadow_without_reviewed_evidence(tmp_path):
+    root, _, profile, receipt = _fixture(tmp_path)
+    shadow = {**profile, "acceptance": None}
+    shadow_hash = write_fixture_json(root / "shadow-profile.json", shadow)
+    receipt["shadow_profile_sha256"] = shadow_hash
+    references = {item["kind"]: item for item in receipt["artifact_references"]}
+    references["shadow_profile"]["sha256"] = shadow_hash
+    proof = {
+        "profile_sha256": shadow_hash,
+        "snapshot_manifest_sha256": receipt["snapshot_manifest_sha256"],
+        **{
+            key: receipt[key]
+            for key in (
+                "normalization_version",
+                "rules_version",
+                "classification_schema_version",
+                "matching_policy_version",
+            )
+        },
+    }
+    proof_hash = write_fixture_json(root / "pipeline_proof.json", proof)
+    references["pipeline_proof"]["sha256"] = proof_hash
+    receipt["pipeline_proof_sha256"] = proof_hash
+    profile["acceptance"]["sha256"] = write_fixture_json(
+        root / "v33-receipt.json", receipt
+    )
+    # Rewriting hashes and the proof identity cannot create reviewed inputs.
+    with pytest.raises(ValueError, match="reference_reviewed_inputs"):
+        _load(root, profile, required=True)
 
 
 def test_runtime_selector_accepts_only_compatible_extended_profile(tmp_path):
@@ -173,17 +229,20 @@ def test_extended_receipt_binds_additional_reference_pin(tmp_path):
     profile["acceptance"]["sha256"] = write_fixture_json(
         root / "v33-receipt.json", receipt
     )
-    loaded = _load(root, profile)
+    loaded = _load(root, profile, required=False)
     assert loaded.reference_pins["reference_receipt"] == digest
     assert (
         loaded.reference_pins["reference_bundle"]
         == profile["reference_bundle"]["sha256"]
     )
+    del profile["reference_receipt"]
+    with pytest.raises(ValueError, match="different reference pins"):
+        _load(root, profile)
 
 
 def test_pinned_synthetic_bundle_resolves_and_admission_requires_receipt(tmp_path):
     root, _, profile, _ = _fixture(tmp_path)
-    loaded = _load(root, profile)
+    loaded = _load(root, profile, required=False)
     reference = loaded.extended_reference
     assert reference is not None
     assert loaded.snapshot.snapshot.reference_catalog is reference.catalog
@@ -205,6 +264,51 @@ def test_pinned_synthetic_bundle_resolves_and_admission_requires_receipt(tmp_pat
         _load(root, profile)
 
 
+def test_acceptance_cli_uses_the_loaded_v33_bundle(tmp_path, monkeypatch):
+    from scripts.engineering.qa import iuphar_target_acceptance
+
+    root, _, profile, _ = _fixture(tmp_path)
+    profile["acceptance"] = None
+    digest = write_fixture_json(root / "candidate.json", profile)
+    requests = []
+
+    def capture(request, **_kwargs):
+        requests.append(request)
+        return {"status": "PASS"}
+
+    monkeypatch.setattr(iuphar_target_acceptance, "run_integration_acceptance", capture)
+    monkeypatch.setattr(
+        iuphar_target_acceptance, "publish_acceptance_reports", lambda *_a, **_kw: None
+    )
+    result = iuphar_target_acceptance.main(
+        [
+            "--profile",
+            str(root / "candidate.json"),
+            "--profile-sha256",
+            digest,
+            "--stage0-manifest",
+            "stage0.json",
+            "--expected-labels",
+            "labels.json",
+            "--expected-labels-sha256",
+            "b" * 64,
+            "--run-id",
+            "synthetic",
+            "--run-started-at",
+            "2026-11-16T00:00:00Z",
+            "--output-dir",
+            "unused",
+        ]
+    )
+    assert result == 0
+    reference = requests[0].extended_reference
+    assert reference is not None
+    projection = resolve_reference_projection(
+        reference, target_id="1", taxon="9606", entity="protein"
+    )
+    assert (projection.family_id, projection.family_name) == ("1", "synthetic family")
+
+
 @pytest.mark.asyncio
 async def test_loaded_profile_drives_adapter_projection_and_evidence(tmp_path):
     from deltalake import DeltaTable
@@ -224,7 +328,7 @@ async def test_loaded_profile_drives_adapter_projection_and_evidence(tmp_path):
     from tests.helpers.clock import fixed_test_clock
 
     root, _, profile, _ = _fixture(tmp_path)
-    loaded = _load(root, profile)
+    loaded = _load(root, profile, required=False)
     adapter = IupharTargetClassificationAdapter(loaded, table_contract="3.3.0")
     result = adapter.classify_record(
         {

@@ -791,3 +791,212 @@ def test_v2_publisher_never_overwrites_occurrence(tmp_path: Path):
     with pytest.raises(FileExistsError):
         _bundle(tmp_path)
     assert manifest.read_bytes() == before
+
+
+def test_v2_pipeline_proof_binds_runtime_projection_to_admitted_source(tmp_path: Path):
+    """Exercise a persisted adapter result, not a manually assembled proof."""
+    from bioetl.infrastructure.adapters.iuphar import (
+        IupharTargetClassificationAdapter,
+        LocalTargetClassificationEvidenceStore,
+        load_profile,
+    )
+    from iuphar_target_class.integration_acceptance import _execution_bindings
+    from iuphar_target_class.models import RunProvenance
+    from iuphar_target_class.pipeline import classify_batch
+    from iuphar_target_class.pipeline_proof import verify_stored_pipeline_proof
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import (
+        _fixture,
+    )
+
+    provider, _, profile, _ = _fixture(tmp_path / "provider")
+    profile["acceptance"] = None
+    profile_path = provider / "candidate.json"
+    loaded = load_profile(
+        profile_path,
+        write_fixture_json(profile_path, profile),
+        require_acceptance=False,
+    )
+    manifest, plan, _ = _bundle(
+        tmp_path,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+        input_contract_version=KERNEL_EXTENDED_V1,
+        ensembl_gene_id="ENSG00000000001",
+    )
+    cohort = load_admitted_cohort(manifest, plan)
+    row = cohort.rows[0]
+    business = json.loads(row.fields["source_business_data"])
+    run_id, started = "actual-adapter", "2026-11-16T00:01:00Z"
+    adapter = IupharTargetClassificationAdapter(loaded, table_contract="3.3.0")
+    result = adapter.classify_record(
+        business, input_row_id=row.input_row_id, run_id=run_id, run_started_at=started
+    )
+    store = LocalTargetClassificationEvidenceStore(
+        tmp_path / "store",
+        mode="shadow",
+        snapshot_manifest_sha256=loaded.snapshot.snapshot_manifest_sha256,
+        profile_sha256=loaded.profile_sha256,
+        normalization_version=loaded.normalization_version,
+        rules_version=loaded.rules_version,
+        classification_schema_version=loaded.classification_schema_version,
+        matching_policy_version=loaded.matching_policy_version,
+    )
+    store.publish_result(result, run_id=run_id, batch_id="batch-0")
+    store.finalize_run(run_id=run_id, expected_row_ids=(row.input_row_id,))
+    proof = tmp_path / "store" / run_id / "manifest.json"
+    proof_document = json.loads(proof.read_bytes())
+    facts = {
+        key: proof_document[key]
+        for key in (
+            "run_id",
+            "mode",
+            "snapshot_manifest_sha256",
+            "profile_sha256",
+            "normalization_version",
+            "rules_version",
+            "classification_schema_version",
+            "matching_policy_version",
+            "row_count",
+        )
+    }
+    facts.update(
+        evidence_manifest_uri=proof.resolve().as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+    )
+    report = tmp_path / "report.json"
+    report.write_bytes(
+        canonical_json_bytes(
+            {
+                "schema_version": "pipeline_run_report_v2",
+                "identity": {
+                    "pipeline": "chembl_target",
+                    "run_id": run_id,
+                    "status": "success",
+                },
+                "observations": {
+                    "Target Classification": {
+                        "verdict": "OK",
+                        "reason": "verified_target_classification_evidence",
+                        "facts": facts,
+                    }
+                },
+            }
+        )
+    )
+    provenance = RunProvenance(
+        loaded.snapshot.snapshot.snapshot_id,
+        loaded.normalization_version,
+        loaded.rules_version,
+        loaded.classification_schema_version,
+        loaded.snapshot.retrieved_at,
+        started,
+        matching_policy_version=loaded.matching_policy_version,
+    )
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=loaded.snapshot.snapshot,
+        provenance=provenance,
+        run_id=run_id,
+        extended_reference=loaded.extended_reference,
+        require_extended_reference=True,
+    )
+    bindings = _execution_bindings(
+        cohort, batch, loaded.snapshot.species_taxon_ids, extended=True
+    )
+
+    def verify(expected):
+        return verify_stored_pipeline_proof(
+            proof,
+            loaded.snapshot.snapshot_manifest_sha256,
+            report,
+            provenance,
+            expected_execution=expected,
+            expected_profile_sha256=loaded.profile_sha256,
+        )
+
+    assert verify(bindings) == sha256_file(proof)
+    altered = dict(bindings[0].raw_fields)
+    altered["ensembl_gene"] = "ENSG00000000002"
+    with pytest.raises(ValueError, match="input differs"):
+        verify((replace(bindings[0], raw_fields=altered),))
+    altered = dict(bindings[0].raw_fields)
+    channels = json.loads(altered["identity_channels"])
+    channels[0]["source_hash"] = "0" * 64
+    altered["identity_channels"] = canonical_json_bytes(channels).decode("utf-8")
+    with pytest.raises(ValueError, match="input differs"):
+        verify((replace(bindings[0], raw_fields=altered),))
+
+
+def test_stage0_conversion_replay_rejects_self_consistent_forged_cohort(tmp_path: Path):
+    from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import (
+        verify_stage0_canonical_conversion,
+    )
+    from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
+        render_canonical_target_rows,
+    )
+
+    good = tmp_path / "good"
+    good.mkdir()
+    manifest, plan, _ = _bundle(
+        good,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+        input_contract_version=KERNEL_EXTENDED_V1,
+        ensembl_gene_id="ENSG00000000001",
+    )
+    verify_stage0_canonical_conversion(
+        manifest, plan.manifest_sha256, plan.selected_source_paths
+    )
+
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    export, request, row = _export(
+        bad,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+        input_contract_version=KERNEL_EXTENDED_V1,
+        ensembl_gene_id="ENSG00000000001",
+    )
+    forged, row_ids, records = render_canonical_target_rows(
+        ({**row, "ensembl_gene_id": "ENSG00000000002"},), request=request
+    )
+    export.canonical_path.write_bytes(forged)
+    ledger = json.loads(export.conversion_ledger_path.read_bytes())
+    ledger["canonical"].update(
+        sha256=sha256_bytes(forged),
+        byte_count=len(forged),
+        row_count=len(row_ids),
+        row_ids=list(row_ids),
+    )
+    ledger["records"] = records
+    export.conversion_ledger_path.write_bytes(canonical_json_bytes(ledger))
+    materials = (
+        Stage0MaterialV2(
+            "export/cohort.csv",
+            sha256_file(export.canonical_path),
+            "cohort",
+            BIOETL_TARGET_KERNEL_CSV_V2,
+            "protein",
+            "export/conversion-ledger.json",
+        ),
+        Stage0MaterialV2(
+            "export/raw-source.bin",
+            sha256_file(export.raw_copy_path),
+            "evidence",
+            CSV_SOURCE_FORMAT,
+        ),
+        Stage0MaterialV2(
+            "export/conversion-ledger.json",
+            sha256_file(export.conversion_ledger_path),
+            "evidence",
+            "bioetl_target_cohort_conversion_v2",
+        ),
+    )
+    forged_manifest = publish_stage0_v2(
+        Stage0V2Request("forged", "synthetic mapping", "unit-test", materials),
+        repo_root=bad,
+        output_dir=bad / "stage0",
+    )
+    selected = ("export/cohort.csv",)
+    digest = sha256_file(forged_manifest)
+    assert verify_stage0_v2(forged_manifest, digest, selected)
+    with pytest.raises(ValueError, match="conversion differs from its raw source"):
+        verify_stage0_canonical_conversion(forged_manifest, digest, selected)

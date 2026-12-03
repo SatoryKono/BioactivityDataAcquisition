@@ -470,7 +470,10 @@ def test_production_overlay_requires_matching_receipt_and_bytes(tmp_path):
     )
     document["acceptance"] = _write(root, "bound-acceptance.json", receipt)
     pin = _write(root, "bound-profile.json", document)
-    loaded = load_profile(root / pin["path"], pin["sha256"])
+    # An overlay and a shadow digest do not prove that source rows exist.
+    with pytest.raises(ValueError, match="source-verified production"):
+        load_profile(root / pin["path"], pin["sha256"])
+    loaded = load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
     assert loaded.extended_reference is not None
 
     shadow_ref = receipt["artifact_references"][-2]
@@ -501,7 +504,7 @@ def test_production_overlay_requires_matching_receipt_and_bytes(tmp_path):
 
     (root / overlay["path"]).write_bytes((root / overlay["path"]).read_bytes() + b" ")
     with pytest.raises(ValueError, match="digest mismatch"):
-        load_profile(root / pin["path"], pin["sha256"])
+        load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
     overlay["sha256"] = hashlib.sha256(
         (root / overlay["path"]).read_bytes()
     ).hexdigest()
@@ -789,6 +792,22 @@ def test_extended_receipt_requires_policy_specific_checks_and_capabilities(tmp_p
     contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
     receipt["capabilities"] = sorted(contract.capabilities)
     receipt["reference_bundle_sha256"] = "b" * 64
+    receipt["shadow_profile_sha256"] = "c" * 64
+    receipt["reference_cases_schema_version"] = 3
+    receipt["artifact_references"].extend(
+        [
+            {
+                "kind": "reference_bundle",
+                "immutable_uri": (tmp_path / "bundle.json").as_uri(),
+                "sha256": "b" * 64,
+            },
+            {
+                "kind": "shadow_profile",
+                "immutable_uri": (tmp_path / "shadow.json").as_uri(),
+                "sha256": "c" * 64,
+            },
+        ]
+    )
     pins = {"reference_bundle": "b" * 64}
     with pytest.raises(ValueError, match="missing executed"):
         validate_acceptance_receipt(

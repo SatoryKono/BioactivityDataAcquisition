@@ -37,11 +37,23 @@ def main(argv: list[str] | None = None) -> int:
     profile_bytes = checked_bytes(args.profile, args.profile_sha256)
     profile_document = object_document(profile_bytes)
     overlay_bytes = None
+    bundle_bytes = None
+    bundle_review_bytes = None
     if profile_document.get("extended_reference") is not None:
         overlay_path, overlay_digest = referenced_path(
             args.profile.resolve().parent, profile_document["extended_reference"]
         )
         overlay_bytes = checked_bytes(overlay_path, overlay_digest)
+    if profile_document.get("schema_version") == 3:
+        bundle_path, bundle_digest = referenced_path(
+            args.profile.resolve().parent, profile_document.get("reference_bundle")
+        )
+        bundle_bytes = checked_bytes(bundle_path, bundle_digest)
+        bundle_document = object_document(bundle_bytes)
+        review_path, review_digest = referenced_path(
+            bundle_path.parent, bundle_document.get("reviewed_inputs")
+        )
+        bundle_review_bytes = checked_bytes(review_path, review_digest)
     if not profile.snapshot.completeness.publishable:
         parser.error("reference acceptance requires a publishable snapshot")
     provenance = RunProvenance(
@@ -65,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         species_taxon_ids=profile.snapshot.species_taxon_ids,
         extended_reference_bytes=overlay_bytes,
         shadow_profile_bytes=profile_bytes,
+        reference_bundle_bytes=bundle_bytes,
+        bundle_review_bytes=bundle_review_bytes,
+        bundle_reference=profile.extended_reference
+        if bundle_bytes is not None
+        else None,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

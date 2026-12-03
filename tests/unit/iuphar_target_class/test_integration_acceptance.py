@@ -193,6 +193,50 @@ def test_extended_pipeline_proof_accepts_not_applicable_without_extended_fields(
         _bind_executed_cohort(found, (PipelineExecutionBinding("r1", raw, semantic),))
 
 
+@pytest.mark.parametrize(
+    ("organism", "expected_status", "rejected"),
+    [
+        ("Mus musculus", "matched", True),
+        ("Homo sapiens", "matched", False),
+        ("Mus musculus", "unmatched", False),
+    ],
+)
+def test_positive_reviewed_case_must_be_eligible_in_pipeline(
+    tmp_path, acceptance_inputs, organism, expected_status, rejected
+):
+    from iuphar_target_class.integration_acceptance import (
+        _execution_bindings,
+        _require_reviewed_cases_eligible,
+    )
+    from iuphar_target_class.pipeline_acceptance import load_admitted_cohort
+    from tests.unit.iuphar_target_class.test_stage0_v2 import _bundle
+
+    request, snapshot = acceptance_inputs
+    manifest, plan, _ = _bundle(tmp_path, organism=organism)
+    cohort = load_admitted_cohort(manifest, plan)
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id=request.run_id,
+    )
+    assert batch.rows[0].result.match_status == "matched"
+    case = {
+        "input_row_id": cohort.rows[0].input_row_id,
+        "reference_status": "real_reference",
+        "expected": {"match_status": expected_status},
+    }
+    spec = {"cases": [case]}
+    binding = _execution_bindings(cohort, batch, request.species_taxon_ids)[0]
+    if organism == "Mus musculus":
+        assert binding.semantic["reason"] == "taxonomy_name_conflict"
+    if rejected:
+        with pytest.raises(ValueError, match="not eligible in the pipeline"):
+            _require_reviewed_cases_eligible(request, cohort, batch, spec)
+    else:
+        _require_reviewed_cases_eligible(request, cohort, batch, spec)
+
+
 def test_stale_pipeline_proof_rejects_changed_cohort_semantics(acceptance_inputs):
     request, snapshot = acceptance_inputs
     changed = RawTargetRow(
