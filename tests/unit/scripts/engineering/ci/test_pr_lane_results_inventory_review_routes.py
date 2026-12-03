@@ -129,3 +129,21 @@ def test_effective_class_policy_keeps_classifier_and_pipeline_owners() -> None:
     }
     assert owners.issubset(affected_pytest_targets([path], repo_root=ROOT))
     assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    ("path", "owner"),
+    [
+        (
+            "src/iuphar_target_class/candidate_projection_validation.py",
+            "tests/unit/infrastructure/storage/test_target_classification_migration.py",
+        ),
+        (
+            "reports/quality/ex007-candidate-coverage.xml",
+            "tests/architecture/test_module_coverage_inventory_freshness.py",
+        ),
+    ],
+)
+def test_ex007_files_route_to_their_validation(path: str, owner: str) -> None:
+    assert owner in affected_pytest_targets([path], repo_root=ROOT)
+    assert build_shadow_compare([path], repo_root=ROOT)["covers_full_suite"] is False

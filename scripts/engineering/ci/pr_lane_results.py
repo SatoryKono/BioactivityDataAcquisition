@@ -1043,6 +1043,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/rf008_qualification.py": (
         "tests/unit/iuphar_target_class/test_rf008_qualification.py",
     ),
+    "src/iuphar_target_class/candidate_projection_validation.py": (
+        "tests/unit/infrastructure/storage/test_target_classification_migration.py",
+        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/enablement.py",
@@ -1967,6 +1971,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "reports/coverage/pr13624-reviewed-candidate-modules.xml",
             "reports/coverage/pr13591-iuphar-candidate-modules.xml",
             "reports/coverage/runtime-basics-targeted-5795.xml",
+            "reports/quality/ex007-candidate-coverage.xml",
         ),
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
     ),
