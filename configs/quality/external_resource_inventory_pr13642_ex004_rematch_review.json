@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "bd2493eb9d8c47b1740232a818f9a80cec7bb6f4",
+  "source_ref": "d44af0b72466f6ab623466918b1fcbf22feba1cb",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/adapter.py": "EX-004 rematch after #13694: keep input_contract_for_policy + request_classification_identities; no new acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_models.py": "EX-004 rematch after #13694: keep request_classification_identities helper; no external resource acquisition changes."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
