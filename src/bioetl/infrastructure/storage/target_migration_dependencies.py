@@ -163,10 +163,9 @@ class _DependencyCollector(CandidateDependencyHandlers):
     def profile(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_profile", (1, 2, 3))
         self.reference(path.parent, document.get("snapshot"), "snapshot")
-        if document["schema_version"] == 3:
-            self.reference(
-                path.parent, document.get("reference_bundle"), "reference_bundle"
-            )
+        bundle = document.get("reference_bundle")
+        if document["schema_version"] == 3 or bundle is not None:
+            self.reference(path.parent, bundle, "reference_bundle")
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
         if document.get("reference_receipt") is not None:

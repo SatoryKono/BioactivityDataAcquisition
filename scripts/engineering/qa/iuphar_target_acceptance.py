@@ -12,6 +12,9 @@ from bioetl.infrastructure.adapters.iuphar._manifest import (
     object_document,
     referenced_path,
 )
+from bioetl.infrastructure.adapters.iuphar._profile_acceptance import (
+    load_source_verified_overlay,
+)
 from iuphar_target_class.delivery_verification import publish_acceptance_reports
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
@@ -44,6 +47,10 @@ def main(argv: list[str] | None = None) -> int:
             args.profile.resolve().parent, profile_document["extended_reference"]
         )
         overlay_bytes = checked_bytes(overlay_path, overlay_digest)
+        if profile_document.get("reference_bundle") is not None:
+            load_source_verified_overlay(
+                profile_document, args.profile.resolve().parent, profile.snapshot
+            )
     if profile_document.get("schema_version") == 3:
         bundle_path, bundle_digest = referenced_path(
             args.profile.resolve().parent, profile_document.get("reference_bundle")

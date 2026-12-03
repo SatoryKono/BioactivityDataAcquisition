@@ -5,11 +5,45 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
-from iuphar_target_class.acceptance_replay import verify_extended_receipt_bindings
+from iuphar_target_class.acceptance_replay import (
+    verify_extended_receipt_bindings,
+    verify_legacy_overlay_receipt_bindings,
+)
 from iuphar_target_class.reference_annotations import ExactScopeReference
 
+from ._manifest import referenced_path
 from ._stage0_conversion_replay import verify_stage0_canonical_conversion
+from .snapshot_loader import load_reference_bundle
 from .snapshot_models import LoadedIupharSnapshot
+from .snapshot_reviewed_inputs import load_exact_scope_reference
+
+
+def load_source_verified_overlay(
+    document: Mapping[str, object], root: Path, snapshot: LoadedIupharSnapshot
+) -> tuple[ExactScopeReference, tuple[Path, str]]:
+    """Bind the entire legacy overlay to the same source-verified facts.
+
+    This checks source rows, not the biological correctness of a reviewer’s
+    species or entity decision. The subsequent acceptance replay must check
+    the reviewed cases and execute the pinned overlay.
+    """
+    if document.get("reference_bundle") is None:
+        raise ValueError(
+            "exact-scope overlay has no source-verified production acceptance contract"
+        )
+    overlay_path, overlay_hash = referenced_path(
+        root, document.get("extended_reference")
+    )
+    overlay = load_exact_scope_reference(
+        root,
+        document.get("extended_reference"),
+        snapshot_id=snapshot.snapshot.snapshot_id,
+    )
+    bundle_path, bundle_hash = referenced_path(root, document.get("reference_bundle"))
+    source_verified = load_reference_bundle(bundle_path, bundle_hash, snapshot=snapshot)
+    if overlay != source_verified:
+        raise ValueError("exact-scope overlay differs from the source-verified bundle")
+    return overlay, (overlay_path, overlay_hash)
 
 
 def validate_profile_snapshot(
@@ -46,36 +80,32 @@ def validate_profile_acceptance(
     if receipt_versions != versions:
         raise ValueError("acceptance versions differ from the selected IUPHAR profile")
     if require_acceptance:
-        _validate_required_acceptance_overlay(document, receipt)
-        if is_extended:
-            _verify_extended_profile_acceptance(
-                document, snapshot, receipt, reference, reference_pin
+        if is_extended or document.get("extended_reference") is not None:
+            _verify_profile_reference_acceptance(
+                document, snapshot, receipt, reference, reference_pin, is_extended
             )
+        elif receipt.get("extended_reference_sha256") is not None:
+            raise ValueError("accepted exact-scope overlay is missing from profile")
     return acceptance_hash, acceptance_uri
 
 
-def _validate_required_acceptance_overlay(
-    document: Mapping[str, object], receipt: Mapping[str, object]
-) -> None:
-    if document.get("extended_reference") is not None:
-        raise ValueError(
-            "exact-scope overlay has no source-verified production acceptance contract"
-        )
-    if receipt.get("extended_reference_sha256") is not None:
-        raise ValueError("accepted exact-scope overlay is missing from profile")
-
-
-def _verify_extended_profile_acceptance(
+def _verify_profile_reference_acceptance(
     document: Mapping[str, object],
     snapshot: LoadedIupharSnapshot,
     receipt: Mapping[str, object],
     reference: ExactScopeReference | None,
     reference_pin: tuple[Path, str] | None,
+    is_extended: bool,
 ) -> None:
     if reference is None or reference_pin is None:
         raise ValueError("extended acceptance requires a reference bundle")
     reference_path, reference_hash = reference_pin
-    verify_extended_receipt_bindings(
+    verify_receipt = (
+        verify_extended_receipt_bindings
+        if is_extended
+        else verify_legacy_overlay_receipt_bindings
+    )
+    verify_receipt(
         document,
         receipt,
         snapshot=snapshot.snapshot,

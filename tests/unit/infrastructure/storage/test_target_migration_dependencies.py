@@ -58,6 +58,44 @@ def test_schema3_closure_backup_and_runtime_replay(tmp_path):
     )
 
 
+def test_legacy_overlay_preserves_source_verified_bundle_for_replay(tmp_path):
+    root, bundle, profile, _ = _fixture(tmp_path / "inputs")
+    review = json.loads((root / "extended-review.json").read_bytes())
+    overlay = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": bundle["snapshot_id"],
+        "dictionary_version": bundle["dictionary_version"],
+        "memberships": review["memberships"],
+        "type_assertions": review["type_assertions"],
+        "family_names": bundle["family_names"],
+        "limits": review["limits"],
+    }
+    overlay_path = root / "overlay.json"
+    profile.update(
+        schema_version=2,
+        acceptance=None,
+        extended_reference={
+            "path": overlay_path.name,
+            "sha256": write_fixture_json(overlay_path, overlay),
+        },
+    )
+    profile_path = root / "legacy-profile.json"
+    digest = write_fixture_json(profile_path, profile)
+    runtime = collect_target_profile_runtime_files(profile_path, digest)
+    for name in (
+        "overlay.json",
+        "reference.json",
+        "extended-review.json",
+        "_IUPHAR_target.csv",
+        "_IUPHAR_family.csv",
+    ):
+        assert runtime[name] == _sha(root / name)
+    (root / "_IUPHAR_family.csv").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_profile_runtime_files(profile_path, digest)
+
+
 @pytest.mark.parametrize(
     "name",
     [

@@ -669,3 +669,75 @@ def test_source_backed_membership_reaches_only_its_shadow_scope(tmp_path):
     )
     with pytest.raises(ValueError, match="differs from its pinned source row"):
         _load(root, profile, required=False)
+
+
+@pytest.mark.parametrize(
+    "changed", ["taxon", "family_name", "decision", "limits", "family_graph"]
+)
+def test_legacy_overlay_must_equal_source_verified_bundle_before_acceptance(
+    tmp_path, changed
+):
+    """A repinned overlay cannot silently broaden the source-verified scope."""
+    root, bundle, profile, _ = _fixture(tmp_path)
+    review = json.loads((root / "extended-review.json").read_bytes())
+    overlay = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": bundle["snapshot_id"],
+        "dictionary_version": bundle["dictionary_version"],
+        "memberships": review["memberships"],
+        "type_assertions": review["type_assertions"],
+        "family_names": bundle["family_names"],
+        "limits": review["limits"],
+    }
+    legacy_receipt = synthetic_reference_receipt(
+        profile["snapshot"]["sha256"], root=root
+    )
+    for key in (
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+    ):
+        profile[key] = legacy_receipt[key]
+    profile.update(schema_version=2, acceptance=None)
+    profile["extended_reference"] = {
+        "path": "overlay.json",
+        "sha256": write_fixture_json(root / "overlay.json", overlay),
+    }
+
+    with pytest.raises(
+        ValueError, match="requires executed IUPHAR reference acceptance"
+    ):
+        _load(root, profile)
+    shadow = _load(root, profile, required=False)
+    assert shadow.extended_reference is not None
+    assert shadow.snapshot.snapshot.reference_catalog is None
+
+    if changed == "taxon":
+        overlay["memberships"][0]["taxon"] = "10090"
+    elif changed == "family_name":
+        overlay["family_names"][0]["name"] = "different family"
+    elif changed == "decision":
+        overlay["memberships"][0]["provenance"]["decision_ref"] = "different-review"
+    elif changed == "limits":
+        overlay["limits"]["max_records"] += 1
+    else:
+        review["family_graph"].append(
+            {
+                "child_family_id": "1",
+                "parent_family_id": "2",
+                "provenance": review["memberships"][0]["provenance"],
+            }
+        )
+        bundle["reviewed_inputs"]["sha256"] = write_fixture_json(
+            root / "extended-review.json", review
+        )
+        profile["reference_bundle"]["sha256"] = write_fixture_json(
+            root / "reference.json", bundle
+        )
+    profile["extended_reference"]["sha256"] = write_fixture_json(
+        root / "overlay.json", overlay
+    )
+    with pytest.raises(ValueError, match="differs from the source-verified bundle"):
+        _load(root, profile)

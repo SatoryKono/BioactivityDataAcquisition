@@ -91,3 +91,53 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert requests[0].provenance.matching_policy_version == matching_policy
     assert requests[0].extended_reference_bytes == overlay
     assert requests[0].shadow_profile_bytes == profile_bytes
+
+
+def test_iuphar_target_acceptance_rejects_overlay_outside_pinned_bundle(tmp_path):
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.infrastructure.adapters.iuphar.test_exact_scope_bundle import (
+        _fixture,
+    )
+
+    root, bundle, profile, _ = _fixture(tmp_path)
+    review = json.loads((root / "extended-review.json").read_bytes())
+    overlay = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": bundle["snapshot_id"],
+        "dictionary_version": bundle["dictionary_version"],
+        "memberships": review["memberships"],
+        "type_assertions": review["type_assertions"],
+        "family_names": bundle["family_names"],
+        "limits": {"max_records": 99, "max_candidates": 10},
+    }
+    legacy = json.loads((root / "profile.json").read_bytes())
+    legacy["reference_bundle"] = profile["reference_bundle"]
+    legacy["extended_reference"] = {
+        "path": "overlay.json",
+        "sha256": write_fixture_json(root / "overlay.json", overlay),
+    }
+    profile_path = root / "shadow.json"
+    digest = write_fixture_json(profile_path, legacy)
+    with pytest.raises(ValueError, match="differs from the source-verified bundle"):
+        main(
+            [
+                "--profile",
+                str(profile_path),
+                "--profile-sha256",
+                digest,
+                "--stage0-manifest",
+                "stage0.json",
+                "--expected-labels",
+                "labels.json",
+                "--expected-labels-sha256",
+                "b" * 64,
+                "--run-id",
+                "test-run",
+                "--run-started-at",
+                "2026-11-23T00:00:00Z",
+                "--output-dir",
+                str(root / "unwritten"),
+            ]
+        )
+    assert not (root / "unwritten").exists()

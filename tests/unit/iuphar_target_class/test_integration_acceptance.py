@@ -237,6 +237,42 @@ def test_positive_reviewed_case_must_be_eligible_in_pipeline(
         _require_reviewed_cases_eligible(request, cohort, batch, spec)
 
 
+def test_positive_reviewed_case_requires_source_business_data(
+    tmp_path, acceptance_inputs
+):
+    from iuphar_target_class.integration_acceptance import (
+        _require_reviewed_cases_eligible,
+    )
+    from iuphar_target_class.pipeline_acceptance import load_admitted_cohort
+    from tests.unit.iuphar_target_class.test_stage0_v2 import _bundle
+
+    request, snapshot = acceptance_inputs
+    manifest, plan, _ = _bundle(tmp_path)
+    cohort = load_admitted_cohort(manifest, plan)
+    row = cohort.rows[0]
+    fields = {
+        key: value for key, value in row.fields.items() if key != "source_business_data"
+    }
+    cohort = replace(cohort, rows=(replace(row, fields=fields),))
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id=request.run_id,
+    )
+    spec = {
+        "cases": [
+            {
+                "input_row_id": row.input_row_id,
+                "reference_status": "real_reference",
+                "expected": {"match_status": "matched"},
+            }
+        ]
+    }
+    with pytest.raises(ValueError, match="lacks source business data"):
+        _require_reviewed_cases_eligible(request, cohort, batch, spec)
+
+
 def test_stale_pipeline_proof_rejects_changed_cohort_semantics(acceptance_inputs):
     request, snapshot = acceptance_inputs
     changed = RawTargetRow(

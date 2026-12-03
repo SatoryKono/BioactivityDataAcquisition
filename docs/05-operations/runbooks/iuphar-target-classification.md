@@ -376,8 +376,13 @@ are also compared with the executed classification. The hash check alone does
 not establish that a particular source row supports the fact. Unreviewed extra
 facts, missing taxa and component-specific assertions are rejected. A legacy
 overlay alone cannot be used for enrich: it does not verify the cited source
-rows. Use a source-verified schema-3 reference bundle instead. This is a bounded
-reference check, not a claim of broad biological accuracy.
+rows. A legacy profile may pin both the overlay and a source-verified reference
+bundle containing exactly the same facts and limits. Before production use,
+the loader verifies that equality and replays the pinned acceptance, including
+the conversion, reviewed cases, eligible pipeline rows, six outputs and stored
+pipeline proof. The matching policy remains the legacy policy; adding this bundle
+does not activate extended identity matching. The checks qualify only the
+declared scope and do not establish broad biological accuracy.
 
 For a schema-3 reference bundle, the CLI loads the source-verified bundle and
 its pinned reviewed inputs before acceptance. The producer checks that the

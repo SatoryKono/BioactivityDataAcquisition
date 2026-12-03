@@ -25,7 +25,11 @@ from ._manifest import (
     require_sha256,
     text,
 )
-from ._profile_acceptance import validate_profile_acceptance, validate_profile_snapshot
+from ._profile_acceptance import (
+    load_source_verified_overlay,
+    validate_profile_acceptance,
+    validate_profile_snapshot,
+)
 from ._receipt_validation import (
     validate_acceptance_receipt as validate_acceptance_receipt,
 )
@@ -183,6 +187,10 @@ def load_profile(
             snapshot,
             snapshot=replace(snapshot.snapshot, reference_catalog=reference.catalog),
         )
+    elif require_acceptance and document.get("extended_reference") is not None:
+        reference, reference_pin = load_source_verified_overlay(
+            document, path.parent, snapshot
+        )
     loaded_acceptance = _load_acceptance(
         document, path.parent, snapshot, require_acceptance, pins
     )
@@ -221,7 +229,7 @@ def load_profile(
         reference_uris=uris,
         acceptance_uri=acceptance_uri,
         extended_reference=reference
-        if is_extended
+        if reference is not None
         else optional_exact_scope_overlay(
             document,
             root=path.parent,

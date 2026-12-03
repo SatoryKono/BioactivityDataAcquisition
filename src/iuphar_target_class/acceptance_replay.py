@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
 from ._pipeline_proof_rows import document
+from .identifier_roles import EXTENDED_POLICY_VERSION
 from .integration_acceptance import (
     IntegrationAcceptanceRequest,
     _admit_acceptance_cohort,
+    _bind_acceptance_reference,
     _prepare_reference_scope,
     _record_pipeline_acceptance,
     _require_extended_capability_coverage,
@@ -128,6 +131,23 @@ def _execution_provenance(
     return row_provenance
 
 
+def _receipt_reference(
+    receipt: Mapping[str, object], path: Path, digest: str, legacy: bool
+) -> tuple[bytes, bytes | None]:
+    kind = "extended_reference" if legacy else "reference_bundle"
+    _, raw = _receipt_artifact(receipt, kind)
+    if raw != _checked_file(path, digest):
+        name = "overlay" if legacy else "reference bundle"
+        raise ValueError(f"acceptance {name} differs from the profile")
+    if legacy:
+        return raw, None
+    reviewed = _reviewed_bytes(path, raw)
+    _, recorded = _receipt_artifact(receipt, "reference_reviewed_inputs")
+    if reviewed != recorded:
+        raise ValueError("acceptance reviewed inputs differ from the reference bundle")
+    return raw, reviewed
+
+
 def _request(
     receipt: Mapping[str, object],
     *,
@@ -139,19 +159,16 @@ def _request(
     reference_path: Path,
     reference_digest: str,
     shadow_raw: bytes,
+    legacy_overlay: bool,
 ) -> IntegrationAcceptanceRequest:
     proof_path, proof_raw = _receipt_artifact(receipt, "pipeline_proof")
     _verify_pipeline_proof(receipt, proof_raw, snapshot_sha256)
     stage0_path, _ = _receipt_artifact(receipt, "stage0_manifest")
     labels_path, _ = _receipt_artifact(receipt, "expected_labels")
     report_path, _ = _receipt_artifact(receipt, "pipeline_report")
-    _, reference_raw = _receipt_artifact(receipt, "reference_bundle")
-    if reference_raw != _checked_file(reference_path, reference_digest):
-        raise ValueError("acceptance reference bundle differs from the profile")
-    review_raw = _reviewed_bytes(reference_path, reference_raw)
-    _, recorded_review = _receipt_artifact(receipt, "reference_reviewed_inputs")
-    if review_raw != recorded_review:
-        raise ValueError("acceptance reviewed inputs differ from the reference bundle")
+    reference_raw, review_raw = _receipt_reference(
+        receipt, reference_path, reference_digest, legacy_overlay
+    )
     row_provenance = _execution_provenance(receipt, retrieved_at)
     provenance = RunProvenance(
         snapshot_id=snapshot.snapshot_id,
@@ -162,7 +179,7 @@ def _request(
         run_started_at=_text(row_provenance, "run_started_at"),
         matching_policy_version=_text(receipt, "matching_policy_version"),
     )
-    return IntegrationAcceptanceRequest(
+    request = IntegrationAcceptanceRequest(
         stage0_manifest=stage0_path,
         expected_labels=labels_path,
         expected_labels_sha256=_text(receipt, "expected_labels_sha256"),
@@ -172,11 +189,15 @@ def _request(
         pipeline_proof=proof_path,
         pipeline_report=report_path,
         species_taxon_ids=species_taxon_ids,
-        reference_bundle_bytes=reference_raw,
+        extended_reference_bytes=reference_raw if legacy_overlay else None,
+        reference_bundle_bytes=None if legacy_overlay else reference_raw,
         bundle_review_bytes=review_raw,
-        bundle_reference=reference,
+        bundle_reference=None if legacy_overlay else reference,
         shadow_profile_bytes=shadow_raw,
     )
+    if legacy_overlay and request.extended_reference != reference:
+        raise ValueError("acceptance overlay differs from the verified reference")
+    return request
 
 
 def _verify_shadow_profile(
@@ -195,7 +216,7 @@ def _verify_replayed_outputs(
     receipt: Mapping[str, object], rendered: Mapping[str, bytes]
 ) -> None:
     outputs = receipt.get("output_sha256")
-    if not isinstance(outputs, dict):
+    if not isinstance(outputs, dict) or set(outputs) != set(rendered):
         raise ValueError("acceptance outputs are missing")
     for name, raw in rendered.items():
         _, recorded = _receipt_artifact(receipt, name)
@@ -224,6 +245,85 @@ def verify_extended_receipt_bindings(
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
 ) -> None:
     """Verify actual evidence bytes and replay the bounded qualification."""
+    _verify_receipt_bindings(
+        profile,
+        receipt,
+        snapshot=snapshot,
+        snapshot_sha256=snapshot_sha256,
+        retrieved_at=retrieved_at,
+        species_taxon_ids=species_taxon_ids,
+        reference=reference,
+        reference_path=reference_path,
+        reference_digest=reference_digest,
+        verify_conversion=verify_conversion,
+        legacy_overlay=False,
+    )
+
+
+def verify_legacy_overlay_receipt_bindings(
+    profile: Mapping[str, object],
+    receipt: Mapping[str, object],
+    *,
+    snapshot: IndexedSnapshot,
+    snapshot_sha256: str,
+    retrieved_at: str,
+    species_taxon_ids: frozenset[str],
+    reference: ExactScopeReference,
+    reference_path: Path,
+    reference_digest: str,
+    verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
+) -> None:
+    """Replay a flat overlay after its caller has verified its source bundle.
+
+    This is not production admission on its own: the caller must establish that
+    the overlay equals a source-verified bundle and both are pinned by the
+    selected shadow profile, as well as validate the receipt and profile.
+    """
+    _verify_receipt_bindings(
+        profile,
+        receipt,
+        snapshot=snapshot,
+        snapshot_sha256=snapshot_sha256,
+        retrieved_at=retrieved_at,
+        species_taxon_ids=species_taxon_ids,
+        reference=reference,
+        reference_path=reference_path,
+        reference_digest=reference_digest,
+        verify_conversion=verify_conversion,
+        legacy_overlay=True,
+    )
+
+
+def _legacy_snapshot(
+    profile: Mapping[str, object],
+    receipt: Mapping[str, object],
+    snapshot: IndexedSnapshot,
+) -> IndexedSnapshot:
+    policy = _text(receipt, "matching_policy_version")
+    if (
+        policy == EXTENDED_POLICY_VERSION
+        or profile.get("matching_policy_version") != policy
+    ):
+        raise ValueError("acceptance requires the selected legacy matching policy")
+    return replace(snapshot, reference_catalog=None)
+
+
+def _verify_receipt_bindings(
+    profile: Mapping[str, object],
+    receipt: Mapping[str, object],
+    *,
+    snapshot: IndexedSnapshot,
+    snapshot_sha256: str,
+    retrieved_at: str,
+    species_taxon_ids: frozenset[str],
+    reference: ExactScopeReference,
+    reference_path: Path,
+    reference_digest: str,
+    verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
+    legacy_overlay: bool,
+) -> None:
+    if legacy_overlay:
+        snapshot = _legacy_snapshot(profile, receipt, snapshot)
     _require_snapshot_species_scope(reference, snapshot)
     shadow_raw = _verify_shadow_profile(profile, receipt)
     request = _request(
@@ -236,10 +336,19 @@ def verify_extended_receipt_bindings(
         reference_path=reference_path,
         reference_digest=reference_digest,
         shadow_raw=shadow_raw,
+        legacy_overlay=legacy_overlay,
     )
     spec = _verified_labels(request)
     if spec["schema_version"] != 3:
         raise ValueError("extended acceptance requires schema-3 reference cases")
+    if legacy_overlay:
+        reference_fields: dict[str, object] = {}
+        _bind_acceptance_reference(request, snapshot, spec, reference_fields)
+        _require_receipt_fields(
+            receipt,
+            reference_fields,
+            "acceptance overlay differs from its shadow profile",
+        )
     verify_conversion(
         request.stage0_manifest,
         _text(receipt, "stage0_manifest_sha256"),
@@ -260,12 +369,15 @@ def verify_extended_receipt_bindings(
         extended_reference=reference,
         require_extended_reference=True,
     )
+    if legacy_overlay and batch.status != "processed":
+        raise ValueError("acceptance cohort execution did not complete")
     try:
         rendered = _verify_batch_outputs(
             request, snapshot, cohort.rows, batch, spec, {}
         )
         _require_reviewed_cases_eligible(request, cohort, batch, spec)
-        _require_extended_capability_coverage(batch, spec)
+        if not legacy_overlay:
+            _require_extended_capability_coverage(batch, spec)
     except AssertionError as exc:
         raise ValueError("acceptance cases do not replay successfully") from exc
     _verify_replayed_outputs(receipt, rendered)

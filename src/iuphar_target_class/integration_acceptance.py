@@ -627,12 +627,24 @@ def _bind_acceptance_reference(
         raise ValueError("exact-scope reference belongs to a different snapshot")
     if request.reference_bundle_bytes is not None:
         _verify_executing_bundle(request, snapshot, spec, reference, shadow, receipt)
+    elif shadow.get("reference_bundle") is not None:
+        _require_snapshot_species_scope(reference, snapshot)
     if not _has_reviewed_overlay_outcome(spec.get("cases", [])):
         raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
     receipt[reference_key + "_sha256"] = sha256_bytes(reference_bytes)
     receipt["shadow_profile_sha256"] = sha256_bytes(shadow_bytes)
     receipt["reference_cases_schema_version"] = 3
     return reference_bytes
+
+
+def _check_bundle_capabilities(
+    batch: BatchResult, spec: _ReferenceSpecification, checks: dict[str, str]
+) -> None:
+    try:
+        _require_extended_capability_coverage(batch, spec)
+    except ValueError:
+        checks["method_specific_scope"] = "FAIL"
+        raise
 
 
 def _execute_acceptance(
@@ -664,13 +676,10 @@ def _execute_acceptance(
     rendered = _verify_batch_outputs(
         request, snapshot, cohort.rows, batch, spec, checks
     )
-    if is_bundle:
+    if reference_bytes is not None:
         _require_reviewed_cases_eligible(request, cohort, batch, spec)
-        try:
-            _require_extended_capability_coverage(batch, spec)
-        except ValueError:
-            checks["method_specific_scope"] = "FAIL"
-            raise
+    if is_bundle:
+        _check_bundle_capabilities(batch, spec, checks)
     receipt.update(
         output_sha256={name: sha256_bytes(raw) for name, raw in rendered.items()},
         elapsed_seconds=elapsed,
@@ -1233,6 +1242,17 @@ def _require_reviewed_cases_eligible(
     spec: _ReferenceSpecification,
 ) -> None:
     """Do not qualify a positive result excluded by the production pipeline."""
+    positive = {
+        case["input_row_id"]
+        for case in spec["cases"]
+        if case.get("reference_status") == "real_reference"
+        and case.get("expected", {}).get("match_status") == "matched"
+    }
+    if any(
+        row.input_row_id in positive and not row.fields.get("source_business_data")
+        for row in cohort.rows
+    ):
+        raise ValueError("positive reference case lacks source business data")
     bindings = _execution_bindings(
         cohort, batch, request.species_taxon_ids, extended=True
     )
@@ -1241,12 +1261,7 @@ def _require_reviewed_cases_eligible(
         for item in bindings
         if item.semantic.get("status") == "not_applicable"
     }
-    if any(
-        case.get("reference_status") == "real_reference"
-        and case.get("expected", {}).get("match_status") == "matched"
-        and case.get("input_row_id") in ineligible
-        for case in spec["cases"]
-    ):
+    if positive & ineligible:
         raise ValueError("positive reference case was not eligible in the pipeline")
 
 
