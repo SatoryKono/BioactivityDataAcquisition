@@ -146,6 +146,13 @@ def _build_rehearsal_candidates(paths, fields, binding, source_profile="V30"):
     )
 
 
+def test_legacy_rehearsal_can_bind_a_separate_assay_copy(rehearsal):
+    paths, occurrence, copied, active, settings, fields, profile = rehearsal
+    copy = replace(paths, assay=occurrence / "separate-assay-copy")
+    binding = _bind((copy, occurrence, copied, active, settings, fields, profile))
+    assert binding.role == "rehearsal"
+
+
 def test_v33_rehearsal_binding_resolves_composite_outputs(rehearsal):
     paths, occurrence, copied, active, settings, fields, profile = rehearsal
     document = yaml.safe_load(paths.candidate_config.read_bytes())

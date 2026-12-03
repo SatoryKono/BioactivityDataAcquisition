@@ -32,10 +32,17 @@ caller-supplied standalone and Composite candidates, binds the copied
 configuration and table paths, pins their Delta identities and versions, and
 journals the four table replacements with the target configuration last. It
 can restore the original bytes after promotion or an interrupted replacement.
-The rehearsal checks current Composite profile and Silver/Gold linkage, but
-does not yet establish post-join classifier replay, Composite hashes, the full
-descriptor and evidence closure, or live admission. It is not an activation
-receipt, an operator CLI procedure, or permission to promote canonical tables.
+The rehearsal checks Composite row/history preservation, current profile and
+Silver/Gold linkage, but does not yet establish post-join classifier replay,
+Composite hashes, the full descriptor and evidence closure, or live admission.
+Use only a binding resolved by `bind_target_rehearsal` against the actual active
+configuration and settings; the storage API cannot authenticate a manually
+constructed binding. A dedicated path alone does not prove it is inactive.
+Keep the occurrence quiescent: filesystem checks do not prevent a concurrent
+process from replacing paths after validation. External dependencies are
+read-only during four-table rollback; a missing dependency stops recovery rather
+than being rewritten. This rehearsal is not an activation receipt, an operator
+CLI procedure, or permission to promote canonical tables.
 
 The intended release closure is accepted source and admission policy → snapshot
 → candidate profile (without an acceptance receipt) → independent qualification

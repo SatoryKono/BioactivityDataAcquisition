@@ -4,6 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 from shutil import copyfile
 
+import orjson
 import pyarrow as pa
 import pytest
 import yaml
@@ -13,6 +14,7 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
 )
 from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage import target_classification_migration_pins as pins
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -74,7 +76,7 @@ def bundle(tmp_path, monkeypatch):
         row.update(
             entity_id="chembl:CHEMBL1",
             target_id="CHEMBL1",
-            marker=name,
+            marker=name.removeprefix("candidate_"),
             target_class_profile_sha256=_PROFILE,
             target_classification_owner=COMPOSITE_CLASSIFICATION_OWNER,
         )
@@ -265,6 +267,50 @@ def test_interrupted_rename_is_recoverable_from_persisted_journal(bundle, monkey
         assert migration._tree_hashes(getattr(paths, name)) == originals[name]
 
 
+def test_rollback_refuses_incomplete_promoted_journal(bundle):
+    paths, binding = bundle
+    _prepare(paths, binding)
+    state = migration.promote_target_migration(paths, deployment=binding)
+    state["moved"] = []
+    state["activated"] = []
+    migration._save(paths.backup, state)
+
+    with pytest.raises(ValueError, match="journal"):
+        migration.rollback_target_migration(paths, deployment=binding)
+    saved = orjson.loads((paths.backup / "journal.json").read_bytes())
+    assert saved["phase"] == "promoted"
+
+
+def test_rehearsal_rollback_does_not_restore_external_dependencies(bundle, monkeypatch):
+    paths, binding = bundle
+    external = paths.workspace / "external-profile.json"
+    external.write_text("{}", encoding="utf-8")
+    digest = migration.sha256_file(external)
+    collect = migration.collect_target_dependencies
+
+    def dependencies(*args, **kwargs):
+        return {**collect(*args, **kwargs), external.name: digest}
+
+    monkeypatch.setattr(migration, "collect_target_dependencies", dependencies)
+    _prepare(paths, binding)
+    migration.promote_target_migration(paths, deployment=binding)
+    external.unlink()
+    with pytest.raises(ValueError, match="dependency"):
+        migration.rollback_target_migration(paths, deployment=binding)
+    assert not external.exists()
+
+
+def test_migration_lock_refuses_symlink(bundle):
+    paths, binding = bundle
+    victim = paths.workspace / "lock-victim"
+    victim.write_bytes(b"")
+    (paths.workspace / ".bioetl-target-migration.lock").symlink_to(victim)
+    with pytest.raises((OSError, ValueError), match="lock|symbolic"):
+        _prepare(paths, binding)
+    assert victim.read_bytes() == b""
+    assert not paths.backup.exists()
+
+
 def test_rehearsal_rejects_changed_composite_version_before_promotion(bundle):
     paths, binding = bundle
     _prepare(paths, binding)
@@ -304,8 +350,32 @@ def test_rehearsal_rejects_disagreeing_composite_gold_projection(bundle):
     assert not paths.backup.exists()
 
 
-def test_rehearsal_refuses_linked_delta_data(bundle):
+def test_rehearsal_rejects_changed_composite_nonclassification_data(bundle):
     paths, binding = bundle
+    rows = (
+        DeltaTable(str(paths.candidate_composite_silver)).to_pyarrow_table().to_pylist()
+    )
+    rows[0]["marker"] = "changed"
+    write_deltalake(
+        str(paths.candidate_composite_silver),
+        pa.Table.from_pylist(rows),
+        mode="overwrite",
+    )
+    with pytest.raises(ValueError, match="composite target value changed"):
+        _prepare(paths, binding)
+    assert not paths.backup.exists()
+
+
+def test_rehearsal_refuses_linked_delta_data(bundle, monkeypatch):
+    paths, binding = bundle
+    read_pin = pins._delta_pin
+    visited = []
+
+    def track_pin(path, **kwargs):
+        visited.append(path)
+        return read_pin(path, **kwargs)
+
+    monkeypatch.setattr(pins, "_delta_pin", track_pin)
     source_file = next(paths.composite_silver.glob("*.parquet"))
     outside = paths.workspace / "outside.parquet"
     copyfile(source_file, outside)
@@ -313,6 +383,7 @@ def test_rehearsal_refuses_linked_delta_data(bundle):
     source_file.symlink_to(outside)
     with pytest.raises(ValueError, match="external or missing data files"):
         _prepare(paths, binding)
+    assert paths.composite_silver not in visited
     assert not paths.backup.exists()
 
 
