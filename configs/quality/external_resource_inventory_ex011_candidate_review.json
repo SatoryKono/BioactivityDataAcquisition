@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "ab7c0367b233fc5ca5e69d88bca579a0c35493c2",
+  "catalog_ref": "c84ccfc05aed8d272bd4f2871d204c875cfa0531",
+  "source_ref": "d4cee6f8455ef2a5fcc51b30bf0878a750a2a605",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_snapshot_review_validation.py": "EX-011: move pure source-row validation into an existing adapter module; no resource acquisition changes.",
     "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-011: attach the already verified reference catalog to the indexed snapshot; no resource acquisition changes.",
