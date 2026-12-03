@@ -21,6 +21,8 @@ from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
 
+pytestmark = pytest.mark.integration
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "configs/reference/iuphar/extended-v1"
 SOURCES = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"

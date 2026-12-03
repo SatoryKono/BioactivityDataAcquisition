@@ -11,9 +11,13 @@ from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 
+import pytest
+
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
+
+pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "configs/reference/iuphar/extended-v1"
