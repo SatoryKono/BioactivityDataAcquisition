@@ -416,6 +416,7 @@ def _iter_layer_python_files(
 def _allowed_env_var_files(src_dir: Path) -> set[Path]:
     return {
         src_dir / "bioetl" / "infrastructure" / "config.py",
+        src_dir / "bioetl" / "infrastructure" / "config" / "config_root.py",
         src_dir / "bioetl" / "infrastructure" / "serialization" / "encoders.py",
         src_dir / "bioetl" / "infrastructure" / "security" / "pii_hasher.py",
         src_dir / "bioetl" / "infrastructure" / "config" / "dq_config_loader.py",
