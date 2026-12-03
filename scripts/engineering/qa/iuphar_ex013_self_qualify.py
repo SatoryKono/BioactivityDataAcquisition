@@ -371,8 +371,19 @@ def _shadow_yaml_block(profile: Path, profile_sha: str) -> str:
     snapshot_manifest_sha256: "{profile_sha}\""""
 
 
-def _symlink_or_raise(source: Path, dest: Path) -> None:
-    dest.symlink_to(source.resolve())
+def _copy_or_link_config(source: Path, dest: Path) -> None:
+    """Build an isolated overlay even on Windows without symlink privilege."""
+    source = source.resolve()
+    is_dir = source.is_dir()
+    try:
+        dest.symlink_to(source, target_is_directory=is_dir)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        if is_dir:
+            shutil.copytree(source, dest)
+        else:
+            shutil.copy2(source, dest)
 
 
 def _write_shadow_target_yaml(
@@ -398,7 +409,7 @@ def _link_chembl_provider(
                 entity, entity_dest, profile=profile, profile_sha=profile_sha
             )
             continue
-        _symlink_or_raise(entity, entity_dest)
+        _copy_or_link_config(entity, entity_dest)
 
 
 def _link_entities_tree(
@@ -412,7 +423,7 @@ def _link_entities_tree(
                 provider, provider_dest, profile=profile, profile_sha=profile_sha
             )
             continue
-        _symlink_or_raise(provider, provider_dest)
+        _copy_or_link_config(provider, provider_dest)
 
 
 def _build_shadow_configs_root(work: Path, *, profile: Path, profile_sha: str) -> Path:
@@ -428,7 +439,7 @@ def _build_shadow_configs_root(work: Path, *, profile: Path, profile_sha: str) -
         if child.name == "entities":
             _link_entities_tree(child, dest, profile=profile, profile_sha=profile_sha)
             continue
-        _symlink_or_raise(child, dest)
+        _copy_or_link_config(child, dest)
     return overlay
 
 

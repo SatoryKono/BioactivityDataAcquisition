@@ -80,3 +80,22 @@ def test_publish_engineering_evidence_does_not_seal_or_replace(
     with pytest.raises(FileExistsError, match="refusing to overwrite"):
         publish()
     assert (final / "acceptance.json").read_bytes() == raw
+
+
+def test_windows_overlay_falls_back_without_symlink_privilege(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class MissingSymlinkPrivilege(OSError):
+        winerror = 1314
+
+    def missing_privilege(*_args: object, **_kwargs: object) -> None:
+        raise MissingSymlinkPrivilege("missing symlink privilege")
+
+    monkeypatch.setattr(Path, "symlink_to", missing_privilege)
+    config = tmp_path / "config"
+    config.mkdir()
+    (config / "entity.yaml").write_bytes(b"mode: shadow")
+    producer._copy_or_link_config(config, tmp_path / "overlay")
+    assert (tmp_path / "overlay/entity.yaml").read_bytes() == b"mode: shadow"
+    producer._copy_or_link_config(config / "entity.yaml", tmp_path / "entity.yaml")
+    assert (tmp_path / "entity.yaml").read_bytes() == b"mode: shadow"
