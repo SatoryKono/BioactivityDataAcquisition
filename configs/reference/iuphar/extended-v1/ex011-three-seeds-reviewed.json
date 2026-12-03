@@ -1,0 +1,25 @@
+{
+  "artifact": "bioetl_iuphar_reviewed_inputs",
+  "schema_version": 3,
+  "source_sha256": {
+    "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    "_IUPHAR_target.csv": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440"
+  },
+  "limits": {"max_records": 100, "max_candidates": 5},
+  "identity_edges": [],
+  "memberships": [
+    {"target_id": "1797", "family_id": "0320", "taxon": null, "entity": "target", "component": null, "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "293", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-egfr"}},
+    {"target_id": "2351", "family_id": "0728", "taxon": null, "entity": "target", "component": null, "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "555", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-ctsl"}},
+    {"target_id": "2435", "family_id": "0104", "taxon": null, "entity": "target", "component": null, "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "101", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-acat1"}}
+  ],
+  "family_graph": [],
+  "type_assertions": [],
+  "coverage": [],
+  "ledger": [],
+  "family_definitions": [
+    {"family_id": "0320", "name": "Type I RTKs: ErbB receptor family", "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "293", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-egfr"}},
+    {"family_id": "0728", "name": "C1: Papain", "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "555", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-ctsl"}},
+    {"family_id": "0104", "name": "Lanosterol biosynthesis pathway", "provenance": {"source": "_IUPHAR_family.csv", "origin_group": "reviewed", "source_row": "101", "source_hash": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3", "decision_ref": "owner-p312-self-review-ex011-acat1"}}
+  ],
+  "type_pairs": []
+}
