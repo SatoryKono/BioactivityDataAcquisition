@@ -1,12 +1,15 @@
-"""Synthetic bundle contract fixtures; these are not biological acceptance evidence."""
+"""Bundle contracts and a bounded source-backed shadow qualification."""
 
 import csv
 import io
 import json
+import shutil
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
+from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdapter
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
@@ -527,3 +530,142 @@ def test_bundle_and_receipt_fail_closed(tmp_path, mutation):
         )
     with pytest.raises(ValueError):
         _load(root, profile)
+
+
+def test_source_backed_membership_reaches_only_its_shadow_scope(tmp_path):
+    """Exercise one self-reviewed relation without asserting production admission."""
+    source = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/2026.3.1"
+    root = tmp_path / "snapshot"
+    shutil.copytree(source, root)
+    names = ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
+    hashes = {
+        name: sha256((root / "sources/reviewed" / name).read_bytes()) for name in names
+    }
+    assert hashes == {
+        "_IUPHAR_target.csv": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+        "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+    }
+    decision = "self-review-p312-test-only-3134-human"
+
+    def provenance(name, source_row):
+        return {
+            "source": name,
+            "origin_group": "source-self-review",
+            "source_row": source_row,
+            "source_hash": hashes[name],
+            "decision_ref": decision,
+        }
+
+    review = {
+        "artifact": "bioetl_iuphar_reviewed_inputs",
+        "schema_version": 2,
+        "source_sha256": hashes,
+        "limits": {"max_records": 100, "max_candidates": 5},
+        "identity_edges": [],
+        "family_graph": [],
+        "coverage": [],
+        "ledger": [],
+        "memberships": [
+            {
+                "target_id": "3134",
+                "family_id": "1041",
+                "taxon": "9606",
+                "entity": "protein",
+                "component": None,
+                "provenance": provenance(names[0], "40"),
+            }
+        ],
+        "type_assertions": [],
+    }
+    review_pin = {
+        "path": "self-review.json",
+        "sha256": write_fixture_json(root / "self-review.json", review),
+    }
+    snapshot_hash = sha256((root / "snapshot.json").read_bytes())
+    snapshot = json.loads((root / "snapshot.json").read_bytes())
+    bundle = {
+        "artifact": "bioetl_iuphar_exact_scope_reference",
+        "schema_version": 1,
+        "snapshot_id": snapshot["snapshot_id"],
+        "snapshot_manifest_sha256": snapshot_hash,
+        "dictionary_version": "self-review-p312-test-only",
+        "sources": {
+            name: {"path": f"sources/reviewed/{name}", "sha256": hashes[name]}
+            for name in names
+        },
+        "reviewed_inputs": review_pin,
+        "family_names": [
+            {
+                "family_id": "1041",
+                "name": "Metal-dependent protein phosphatase family",
+                "provenance": provenance(names[1], "793"),
+            }
+        ],
+    }
+    bundle_hash = write_fixture_json(root / "self-review-bundle.json", bundle)
+    keys = (
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+    )
+    profile = {
+        "artifact": "bioetl_iuphar_profile",
+        "schema_version": 3,
+        "snapshot": {"path": "snapshot.json", "sha256": snapshot_hash},
+        "reference_bundle": {
+            "path": "self-review-bundle.json",
+            "sha256": bundle_hash,
+        },
+        "acceptance": None,
+        **dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)),
+    }
+    loaded = _load(root, profile, required=False)
+    adapter = IupharTargetClassificationAdapter(loaded, table_contract="3.3.0")
+    result = adapter.classify_record(
+        {
+            "target_id": "self-review-3134",
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+            "component_accessions": '["O15297"]',
+        },
+        input_row_id="self-review:3134",
+        run_id="self-review",
+        run_started_at="2026-12-03T00:00:00Z",
+    )
+    assert result.projection["iuphar_target_id"] == "3134"
+    assert result.projection["iuphar_family_id"] == "1041"
+    assert (
+        result.projection["iuphar_family_name"]
+        == "Metal-dependent protein phosphatase family"
+    )
+    assert result.projection["iuphar_type_name"] is None
+    assert result.projection["iuphar_type_index"] is None
+    reference = loaded.extended_reference
+    assert reference is not None
+    qualified = resolve_reference_projection(
+        reference, target_id="3134", taxon="9606", entity="protein"
+    )
+    assert qualified.family_scope == "9606:protein"
+    assert qualified.accepted_annotation_ids == (decision,)
+    assert (
+        resolve_reference_projection(
+            reference, target_id="3134", taxon="10090", entity="protein"
+        ).family_id
+        is None
+    )
+    with pytest.raises(
+        ValueError, match="requires executed IUPHAR reference acceptance"
+    ):
+        _load(root, profile, required=True)
+
+    # Repinning cannot turn a different source record into this membership.
+    review["memberships"][0]["provenance"]["source_row"] = "41"
+    bundle["reviewed_inputs"]["sha256"] = write_fixture_json(
+        root / "self-review.json", review
+    )
+    profile["reference_bundle"]["sha256"] = write_fixture_json(
+        root / "self-review-bundle.json", bundle
+    )
+    with pytest.raises(ValueError, match="differs from its pinned source row"):
+        _load(root, profile, required=False)
