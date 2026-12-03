@@ -114,8 +114,10 @@ def test_layer_validates_source_and_destination_hashes(
             {},
             source_profile=version,
         )
-        validation._verify_layer_candidate_hashes(
-            "gold", candidate, destination_fields, "3.3.0", preserve_closed_gold=True
+        validation._verify_candidate_hashes(
+            [row for row in candidate if row.get("_is_current") is not False],
+            destination_fields,
+            target_v33_normalization_profile(),
         )
         return result, candidate
 
