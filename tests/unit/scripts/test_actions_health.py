@@ -217,3 +217,20 @@ def test_api_error_returns_error_status(capsys):
     ):
         assert check_actions_health.main() == 2
     assert "API unavailable" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("recoverable", [True, False])
+def test_api_read_retries_only_the_observed_tls_timeout(monkeypatch, recoverable):
+    monkeypatch.setattr(check_actions_health.time, "sleep", lambda _: None)
+    error = subprocess.CalledProcessError(
+        1, "gh", stderr="TLS handshake timeout" if recoverable else "HTTP 403"
+    )
+    success = subprocess.CompletedProcess("gh", 0, stdout="[]")
+    with patch.object(subprocess, "run", side_effect=[error, success]) as run:
+        if recoverable:
+            assert check_actions_health.api_pages("repos/o/r/actions/runs") == []
+            assert run.call_count == 2
+        else:
+            with pytest.raises(subprocess.CalledProcessError):
+                check_actions_health.api_pages("repos/o/r/actions/runs")
+            assert run.call_count == 1

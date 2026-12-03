@@ -8,14 +8,17 @@ import json
 import os
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from itertools import batched
+from threading import Lock
 from urllib.parse import urlencode
 
 _RUN_SEARCH_LIMIT = 1000
-_API_WORKERS = 4
+_API_WORKERS = 8
+_API_START = Lock()
 _FAILED_SUITES_QUERY = """
 query($ids: [ID!]!) {
   nodes(ids: $ids) {
@@ -30,14 +33,27 @@ query($ids: [ID!]!) {
 """
 
 
+def github_read(args: list[str], body: str | None = None) -> str:
+    for attempt in range(2):
+        # Space request starts even when multiple workers are available.
+        with _API_START:
+            time.sleep(0.12)
+        try:
+            return subprocess.run(
+                ["gh", "api", *args],
+                input=body,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+        except subprocess.CalledProcessError as error:
+            if attempt or "TLS handshake timeout" not in (error.stderr or ""):
+                raise
+    raise AssertionError("GitHub read attempts exhausted")
+
+
 def api_pages(endpoint: str) -> list[dict]:
-    result = subprocess.run(
-        ["gh", "api", "--paginate", "--slurp", endpoint],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return json.loads(result.stdout)
+    return json.loads(github_read(["--paginate", "--slurp", endpoint]))
 
 
 def parse_time(value: str) -> datetime:
@@ -87,14 +103,7 @@ def suites_without_failed_checks(suite_ids: tuple[str, ...]) -> set[str]:
     payload = json.dumps(
         {"query": _FAILED_SUITES_QUERY, "variables": {"ids": suite_ids}}
     )
-    result = subprocess.run(
-        ["gh", "api", "graphql", "--input", "-"],
-        input=payload,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    response = json.loads(result.stdout)
+    response = json.loads(github_read(["graphql", "--input", "-"], payload))
     if response.get("errors"):
         raise ValueError("GitHub Actions check-suite query returned errors")
     return {
@@ -126,7 +135,7 @@ def failed_runs(
     )
     with ThreadPoolExecutor(max_workers=_API_WORKERS) as pool:
         healthy = set().union(
-            *pool.map(suites_without_failed_checks, batched(suite_ids, 25))
+            *pool.map(suites_without_failed_checks, batched(suite_ids, 100))
         )
         candidates = [
             run for run in runs if run.get("check_suite_node_id") not in healthy
@@ -136,13 +145,14 @@ def failed_runs(
             flush=True,
         )
         check_run = partial(run_has_failed_job, repo, start, end)
-        return {
-            run["id"]
-            for run, failed in zip(
-                candidates, pool.map(check_run, candidates), strict=True
+        failures = set()
+        for batch in batched(candidates, _API_WORKERS):
+            failures.update(
+                run["id"]
+                for run, failed in zip(batch, pool.map(check_run, batch), strict=True)
+                if failed
             )
-            if failed
-        }
+        return failures
 
 
 def main(argv: list[str] | None = None) -> int:
