@@ -462,6 +462,18 @@ entries:
     vcr_related: false
     review_date: "2026-10-13"
     rationale: Pinned writer and lock race tests require verified POSIX anchored handle capability; unsupported platforms remain NOT_VERIFIED.
+  - path: tests/integration/infrastructure/storage/test_iuphar_v33_rehearsal.py
+    suite: integration
+    category: conditional_environment_guard
+    owner: "@bioetl-storage"
+    linked_issue: "#13527"
+    lifecycle: permanent_policy
+    reviewed_skip_calls: 1
+    vcr_related: false
+    review_date: "2026-12-03"
+    rationale: >
+      One win32 skipif guards the POSIX symlink traversal refusal for the
+      migration lock root. Linux CI remains merge-truth for that contract.
   - path: tests/integration/test_docker_compose_smoke.py
     suite: integration
     category: conditional_environment_guard
