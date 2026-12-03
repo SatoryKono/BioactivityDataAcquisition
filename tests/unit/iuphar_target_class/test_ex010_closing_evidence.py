@@ -451,9 +451,7 @@ def test_t72_entrypoint_reconcile_after_physical_write(
             run_id="run-ex010", expected_row_ids=recovered
         )
         assert (evidence_root / "run-ex010/manifest.json").is_file()
-        completed = json.loads(
-            (evidence_root / "run-ex010/manifest.json").read_bytes()
-        )
+        completed = json.loads((evidence_root / "run-ex010/manifest.json").read_bytes())
         assert completed["status"] == "complete"
         assert reference.sha256
         with pytest.raises(ValueError, match="targets mismatch"):
