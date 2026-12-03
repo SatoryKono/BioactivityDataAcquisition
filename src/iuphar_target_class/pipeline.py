@@ -179,6 +179,12 @@ class IndexedSnapshot:
             return None
         return self.reference_catalog.search(scope, value, stable_id=stable_id)
 
+    def with_isolated_reference(self, catalog: ReferenceCatalog) -> IndexedSnapshot:
+        """Attach a raw reference without treating its species as approved."""
+        if self.complete or self.admission_complete is not False:
+            raise ValueError("raw references require an incomplete isolated snapshot")
+        return replace(self, official_species=frozenset(), reference_catalog=catalog)
+
     @classmethod
     def from_approved_gtopdb(
         cls,
@@ -248,8 +254,6 @@ class IndexedSnapshot:
         complex_ids: frozenset[str] = frozenset(),
         species_annotations: Mapping[tuple[str, str], ProviderAnnotation] | None = None,
         admission_complete: bool | None = None,
-        official_species: frozenset[str] | None = None,
-        reference_catalog: ReferenceCatalog | None = None,
     ) -> IndexedSnapshot:
         """Index all channels once and verify recorded provider payload hashes."""
         lookup, families = _snapshot_indexes(catalog, family_nodes)
@@ -283,8 +287,6 @@ class IndexedSnapshot:
             MappingProxyType(dict(type_to_subclass or {})),
             MappingProxyType(dict(family_to_subclass or {})),
             admission,
-            official_species=official_species,
-            reference_catalog=reference_catalog,
         )
 
 

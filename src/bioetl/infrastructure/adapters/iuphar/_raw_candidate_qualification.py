@@ -11,6 +11,7 @@ import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from iuphar_target_class.gtopdb_2026_3_1 import TARGETS_CSV_SHA256 as RAW_SHA256
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
 from iuphar_target_class.reference_catalog import IdentityEdge, Limits, ReferenceCatalog
@@ -20,7 +21,6 @@ from ._raw_candidate_edges import SOURCE as _SOURCE
 from ._raw_candidate_edges import raw_edges, source_rows
 from ._raw_candidate_text import raw_text_edges
 
-RAW_SHA256 = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
 _SNAPSHOT_FILE = "snapshot.json"
 
 
@@ -90,9 +90,7 @@ def _raw_snapshot(
         family_nodes=(),
         type_to_class={},
         family_to_class={},
-        reference_catalog=catalog,
-        official_species=frozenset(),
-    )
+    ).with_isolated_reference(catalog)
 
 
 def load_raw_candidate_qualification(

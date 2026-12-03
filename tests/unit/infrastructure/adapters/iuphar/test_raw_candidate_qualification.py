@@ -50,6 +50,7 @@ from iuphar_target_class.matching import (
     validate_identity,
 )
 from iuphar_target_class.pipeline import (
+    IndexedSnapshot,
     _conflict_catalog,
     _extended_reference_results,
     _shortlist,
@@ -77,6 +78,34 @@ CHANNEL_FIELDS = {
     ("hgnc", "name"): "hgnc_names",
 }
 MISSING = "__RAW_CANDIDATE_MISSING__"
+
+
+def test_raw_reference_requires_explicitly_incomplete_isolated_snapshot():
+    ref = ReferenceCatalog((), (), (), (), (), (), Limits(100, 10))
+    original = IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=False,
+        admission_complete=False,
+        catalog=(),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    isolated = original.with_isolated_reference(ref)
+
+    assert isolated.reference_catalog is ref
+    assert isolated.official_species == frozenset()
+    assert isolated.complete is False and isolated.admission_complete is False
+    assert original.reference_catalog is None and original.official_species is None
+    for invalid in (
+        replace(original, complete=True),
+        replace(original, admission_complete=True),
+        replace(original, admission_complete=None),
+    ):
+        with pytest.raises(ValueError, match="incomplete isolated snapshot"):
+            invalid.with_isolated_reference(ref)
 
 
 def _query_key(channel, value):
