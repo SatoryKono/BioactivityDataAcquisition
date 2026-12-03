@@ -104,17 +104,22 @@ def test_layer_validates_source_and_destination_hashes(
     )
 
     def run():
-        return validation._validate_candidate_layer(
+        result, candidate = validation._validate_candidate_layer(
             "gold",
             None,
             {"gold": "old", "candidate_gold": "new"},
             "new",
             ("target_id",),
-            destination_fields,
             "3.3.0",
             {},
             source_profile=version,
         )
+        validation._verify_candidate_hashes(
+            [row for row in candidate if row.get("_is_current") is not False],
+            destination_fields,
+            target_v33_normalization_profile(),
+        )
+        return result, candidate
 
     run()
     new_current["content_hash"] = "invalid"

@@ -399,6 +399,16 @@ def test_silver_superset_preserves_each_complete_layer_and_final_gold_closure(
     assert report["fk_closure"] == "PASS"
 
 
+def test_candidate_classification_is_verified_before_candidate_hashes(
+    admitted_candidate,
+):
+    paths, fields, tables = admitted_candidate
+    tables[paths["candidate_silver"]][0]["content_hash"] = "f" * 64
+    tables[paths["candidate_silver"]][0]["effective_class"] = "forged"
+    with pytest.raises(ValueError, match="candidate classification differs"):
+        validation.validate_target_candidate(paths, fields)
+
+
 @pytest.mark.parametrize(
     "organism",
     [
