@@ -153,21 +153,35 @@ def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> Non
             original.rename(live)
         restored.append(name)
         _save(backup, state)
+    for name, hashes in state["original_hashes"].items():
+        if not paths[name].exists() or _tree_hashes(paths[name]) != hashes:
+            raise ValueError("original rollback bytes changed")
     state["phase"] = "rolled_back"
     _save(backup, state)
 
 
 def _restore_dependencies(
-    paths: TargetMigrationPaths, state: TargetMigrationJournal
+    paths: TargetMigrationPaths,
+    state: TargetMigrationJournal,
+    *,
+    rehearsal_root: Path | None = None,
 ) -> None:
-    """Restore pinned dependency bytes before reactivating their configuration."""
+    """Restore pinned bytes without writing outside a rehearsal occurrence."""
     restored = state.setdefault("restored_dependencies", [])
     workspace = paths.workspace.resolve(strict=True)
+    root = rehearsal_root.resolve(strict=True) if rehearsal_root is not None else None
     for relative, digest in state["dependencies"].items():
         destination = workspace / relative
         if destination == paths.config.resolve():
             # The promoted config legitimately differs; its verified original
             # is restored by the journaled pair operation below.
+            continue
+        if root is not None and not destination.resolve().is_relative_to(root):
+            # External dependencies are read-only even when their backup exists.
+            try:
+                verify_target_dependencies(workspace, {relative: digest})
+            except FileNotFoundError as error:
+                raise ValueError("external rehearsal dependency is missing") from error
             continue
         source = paths.backup / "dependencies" / relative
         if (
@@ -183,7 +197,7 @@ def _restore_dependencies(
         else:
             # Exclusive publication never overwrites a concurrent replacement.
             if not publish_bytes_if_absent(
-                destination, source.read_bytes(), trusted_base=workspace
+                destination, source.read_bytes(), trusted_base=root or workspace
             ):
                 verify_target_dependencies(workspace, {relative: digest})
         if relative not in restored:

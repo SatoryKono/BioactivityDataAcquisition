@@ -101,10 +101,10 @@ def _rehearsal_table_pins(checked: dict[str, Path]) -> dict[str, dict[str, objec
         "candidate_composite_silver",
         "candidate_composite_gold",
     ):
+        _assert_rehearsal_files_local(checked[name])
         pin = _delta_pin(checked[name], classify=False)
         if pin is None:
             raise ValueError(f"rehearsal Delta table is unreadable: {name}")
-        _assert_rehearsal_files_local(checked[name])
         pins[name] = {key: value for key, value in pin.items() if key != "target_ids"}
     _assert_rehearsal_files_local(checked["assay"])
     return pins
@@ -112,6 +112,8 @@ def _rehearsal_table_pins(checked: dict[str, Path]) -> dict[str, dict[str, objec
 
 def _assert_rehearsal_files_local(root: Path) -> None:
     """A physical backup cannot preserve files outside the Delta directory."""
+    if any(item.is_symlink() or item.is_junction() for item in root.rglob("*")):
+        raise ValueError("rehearsal Delta table has external or missing data files")
     table = DeltaTable(str(root))
     for uri in table.file_uris():
         path = Path(resolve_parquet_file_uri(uri))

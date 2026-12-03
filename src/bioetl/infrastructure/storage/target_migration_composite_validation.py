@@ -43,6 +43,7 @@ _MUTABLE = frozenset(_V33_FIELDS) | {
     "content_hash",
     *_METADATA_FIELDS,
     _SOURCE_HASH_FIELD,
+    *(f"chembl.target.{field}" for field in _V33_FIELDS),
 }
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 

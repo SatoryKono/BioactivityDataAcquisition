@@ -7,7 +7,9 @@ tables/configuration. It never promotes an unvalidated limit-1000 subset.
 
 from __future__ import annotations
 
+import os
 import shutil
+import stat
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -99,8 +101,18 @@ def _lock(root: Path) -> Iterator[None]:
     path = root.resolve(strict=True) / ".bioetl-target-migration.lock"
     # Keep the inode stable: closing the descriptor releases the kernel lock,
     # including after process termination. A leftover file is not a live owner.
-    with path.open("a+b") as handle:
-        if not path.stat().st_size:
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags, 0o600), "r+b") as handle:
+        opened, entry = os.fstat(handle.fileno()), path.lstat()
+        if (
+            not stat.S_ISREG(opened.st_mode)
+            or not stat.S_ISREG(entry.st_mode)
+            or opened.st_nlink != 1
+            or (opened.st_dev, opened.st_ino) != (entry.st_dev, entry.st_ino)
+        ):
+            raise ValueError("migration lock must be an unshared regular file")
+        if not opened.st_size:
             handle.write(b"\0")
             handle.flush()
         handle.seek(0)
@@ -517,10 +529,15 @@ def rollback_target_migration(
             or state.get("deployment_binding") != deployment.document()
         ):
             raise ValueError("rollback binding differs from the prepared bundle")
-        if set(state["moved"]) - set(_bundle_names(isolated_rehearsal)):
-            raise ValueError("rollback journal contains unknown bundle paths")
+        _assert_rollback_journal(state, _bundle_names(isolated_rehearsal))
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
-        _restore_dependencies(paths, state)
+        _restore_dependencies(
+            paths,
+            state,
+            rehearsal_root=Path(deployment.rehearsal_root)
+            if isolated_rehearsal and deployment is not None
+            else None,
+        )
         for name in state["moved"]:
             original = checked["backup"] / ("original-" + name)
             if name in state.get("restored", []) or not original.exists():
@@ -537,6 +554,29 @@ def rollback_target_migration(
         return state
 
 
+def _assert_rollback_journal(
+    state: TargetMigrationJournal, names: tuple[str, ...]
+) -> None:
+    moved, activated = state["moved"], state["activated"]
+    restored = state.get("restored", [])
+    if (
+        not isinstance(moved, list)
+        or not isinstance(activated, list)
+        or not isinstance(restored, list)
+        or moved != list(names[: len(moved)])
+        or activated != list(names[: len(activated)])
+        or len(moved) - len(activated) not in (0, 1)
+        or restored != list(reversed(moved))[: len(restored)]
+        or set(state["original_hashes"]) != set(names)
+        or set(state["candidate_hashes"]) != set(names)
+        or (
+            state["phase"] == "promoted"
+            and (tuple(moved) != names or tuple(activated) != names)
+        )
+    ):
+        raise ValueError("rollback journal has an incomplete or invalid bundle")
+
+
 def _bundle_names(isolated_rehearsal: bool) -> tuple[str, ...]:
     if isolated_rehearsal:
         return ("silver", "gold", "composite_silver", "composite_gold", "config")
@@ -549,6 +589,7 @@ def _validate_rehearsal_bindings(
     validation: dict[str, object],
 ) -> None:
     from bioetl.infrastructure.storage.target_migration_composite_validation import (
+        validate_composite_target_comparison,
         validate_composite_target_v33_bindings,
     )
     from bioetl.infrastructure.storage.target_migration_row_ops import read_delta
@@ -558,6 +599,10 @@ def _validate_rehearsal_bindings(
         or validation.get("profile_sha256") != deployment.profile_sha256
     ):
         raise ValueError("rehearsal candidate profile differs from its binding")
+    for name in ("composite_silver", "composite_gold"):
+        validate_composite_target_comparison(
+            read_delta(checked[name]), read_delta(checked["candidate_" + name])
+        )
     validate_composite_target_v33_bindings(
         read_delta(checked["candidate_composite_silver"]),
         read_delta(checked["candidate_composite_gold"]),
@@ -565,7 +610,8 @@ def _validate_rehearsal_bindings(
         profile_sha256=deployment.profile_sha256,
     )
     validation["composite_binding"] = {
-        "scope": "current profile and Silver/Gold linkage; replay and hashes not verified"
+        "scope": "preserved rows, current profile and Silver/Gold linkage; "
+        "replay and hashes not verified"
     }
 
 

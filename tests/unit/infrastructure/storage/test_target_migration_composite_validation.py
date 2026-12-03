@@ -34,8 +34,9 @@ from bioetl.domain.contracts.gold.composite_target_v120 import (
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from bioetl.infrastructure.adapters.iuphar.adapter import (
+from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
+    LocalTargetClassificationEvidenceStore,
 )
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage import (
@@ -167,6 +168,21 @@ def test_current_row_can_change_classification_and_hash() -> None:
         }
     ]
     validate_composite_target_comparison(source, candidate)
+
+
+def test_qualified_seed_fields_can_change_only_on_current_rows() -> None:
+    source = [
+        {**row(), "_version": 1, "_is_current": False},
+        {**row(), "_version": 2, "_is_current": True},
+    ]
+    candidate = [
+        {**source[0], "chembl.target.iuphar_class": None},
+        {**source[1], "chembl.target.iuphar_class": "GPCR"},
+    ]
+    validate_composite_target_comparison(source, candidate)
+    candidate[0]["chembl.target.iuphar_class"] = "GPCR"
+    with pytest.raises(ValueError, match="closed.*non-null"):
+        validate_composite_target_comparison(source, candidate)
 
 
 @pytest.fixture
@@ -490,14 +506,25 @@ def replay_rows(tmp_path, monkeypatch, request):
         )
 
     monkeypatch.setattr(adapter, "classify_record", classify)
+    evidence = LocalTargetClassificationEvidenceStore(
+        tmp_path / "evidence",
+        mode="enrich",
+        snapshot_manifest_sha256=adapter.snapshot_manifest_sha256,
+        profile_sha256=adapter.profile_sha256,
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+    )
     session = TargetClassificationRunState(
         classifier=adapter,
-        evidence=None,  # type: ignore[arg-type]  # no evidence is published
+        evidence=evidence,
         mode="enrich",
         normalization_version=profile.normalization_version,
         rules_version=profile.rules_version,
         classification_schema_version=profile.classification_schema_version,
         matching_policy_version=profile.matching_policy_version,
+        occurrence_id_factory=lambda: "test-attempt",
     )
     stage = CompositeTargetClassification(session, table_contract="3.3.0")
     started = datetime(2026, 11, 16, tzinfo=UTC)

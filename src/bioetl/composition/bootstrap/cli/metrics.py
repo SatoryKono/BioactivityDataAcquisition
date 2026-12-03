@@ -364,15 +364,20 @@ def bind_target_rehearsal(
     silver, gold = resolve_target_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
-    assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
-    assay_gold = resolve_target_table_paths(settings, assay)[1].resolve()
-    if assay_gold != checked["assay"]:
-        raise ValueError("rehearsal resolves a different physical assay destination")
     composite = (
         _composite_target_paths(settings, copied)
         if "composite_silver" in checked
         else ()
     )
+    if composite:
+        assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
+        assay_gold = resolve_target_table_paths(settings, assay)[1].resolve()
+        if assay_gold != checked["assay"]:
+            raise ValueError(
+                "rehearsal resolves a different physical assay destination"
+            )
+    else:
+        assay_gold = None
     if composite and composite != (
         checked["composite_silver"],
         checked["composite_gold"],
@@ -388,6 +393,7 @@ def bind_target_rehearsal(
         "approved_workspace": str(paths.workspace.resolve()),
     }
     if composite:
+        assert assay_gold is not None
         settings_identity["assay"] = str(assay_gold)
         settings_identity["composite"] = [str(path) for path in composite]
     settings_digest = sha256_bytes(canonical_json_bytes(settings_identity))
