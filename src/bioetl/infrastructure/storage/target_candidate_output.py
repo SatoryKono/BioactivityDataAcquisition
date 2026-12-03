@@ -33,13 +33,16 @@ def _input_facts(paths: dict[str, Path]) -> dict[str, object]:
 
 
 def _assert_local_files(table: DeltaTable, root: Path) -> None:
-    """Reject Delta data files outside the preserved table root."""
+    """Reject external or linked Delta data files before resolving paths."""
     from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
 
     for uri in table.file_uris():
-        path = Path(resolve_parquet_file_uri(uri)).resolve()
-        if not path.is_relative_to(root.resolve()) or path.is_symlink():
+        path = Path(resolve_parquet_file_uri(uri))
+        if not path.resolve().is_relative_to(root.resolve()):
             raise ValueError("target bundle has external Delta data-file references")
+        for part in (path, *path.parents):
+            if part.is_symlink() or part.is_junction():
+                raise ValueError("target bundle refuses linked Delta data-file paths")
 
 
 def _safe_output(path: Path, paths: TargetMigrationPaths, *, directory: bool) -> None:
