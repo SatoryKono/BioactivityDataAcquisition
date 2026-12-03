@@ -148,6 +148,12 @@ class CompositeReplayInputReader(DeltaReaderPort):
         required = payload["required_tables"]
         if not required or not set(required).issubset(self._tables):
             raise ValueError("composite_required_input_missing")
+        self._required_tables = frozenset(required)
+
+    def validate_required_tables(self, required: frozenset[str]) -> None:
+        """Bind the captured declaration to the restored merge request."""
+        if required != self._required_tables:
+            raise ValueError("composite_replay_required_tables_mismatch")
 
     def _read_captured_input(self, root: Path, item: dict[str, str]) -> None:
         """Validate a unique confined reference and its digest before loading Arrow."""

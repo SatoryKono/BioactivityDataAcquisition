@@ -274,8 +274,11 @@ fields into it. `"off"` does not bind a classifier.
 With an enabled profile, `composite_target` also classifies after its dependency
 joins, using the pinned workflow configuration when present. Historical replay
 without a saved target classification configuration leaves the post-join
-classifier disabled. A composite target
-record can hold fields the standalone projection never sees. The kernel reads
+classifier disabled. Before creating replay output, the replay checks that the
+captured required-table declaration matches the restored seed and successful
+dependency/enricher selections. This check does not authenticate the capture or
+establish the complete migration cohort. A composite target record can hold
+fields the standalone projection never sees. The kernel reads
 `gene_symbol` and `gene_id` only when they are already on the business row.
 The `chembl_target` extractor leaves these fields and `keywords`, `predicted_l1`,
 and `predicted_l2` unset.
