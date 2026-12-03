@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "46f7159e542939122c28774e9def411ef57259f7",
+  "source_ref": "23c8ffc6a9c7c46b939ff6ccbaa8ae7e3f88b601",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "EX-002: accept an explicit isolated target scope after validating the original source bytes; no new resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate_scope.py": "EX-002: select membership and ancestor relations from already verified in-memory bytes; no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_profile_acceptance.py": "EX-002: extract profile acceptance validation from acceptance_receipt; no resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_stage0_conversion_replay.py": "EX-002: extract Stage-0 conversion replay from acceptance_receipt; delegated data loaders and resource ownership remain unchanged.",
+    "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "EX-002: extract profile validation and Stage-0 replay helpers while retaining verified path and digest inputs; no new resource acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/exact_scope_reference.py": "EX-002: remove the adapter forwarding module after moving the parser to the existing kernel owner; no resource acquisition was present.",
+    "src/bioetl/infrastructure/adapters/iuphar/snapshot_reviewed_inputs.py": "EX-002: import the exact-scope parser directly from the kernel owner; no new resource acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
