@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "1f4e83767bf64ffeedeec017a78ba07c0a9c0710",
+  "catalog_ref": "408c959182289dc13dbfafeeda242a8b490e1a2f",
+  "source_ref": "5df6ace78b5d73f0f9d91c08a2cb5e822ea87024",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "The optional callback is passed to the existing row projector in memory. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "An optional callback observes the business payload immediately before classification. The change introduces no external resource acquisition.",
@@ -14,7 +14,7 @@
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "The isolated candidate replay reads each confined expected Arrow object into bytes and parses an in-memory Arrow buffer after checking its digest; it invokes the existing replay and candidate builder. Path.read_bytes owns the transient file stream. The replay and its caller-supplied digest are not production admission or independently authenticated provenance.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay_storage.py": "The extracted helper invokes the existing storage bootstrap using the replay request identity; the replay owner retains and closes the returned storage bundle.",
     "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "The builder forwards the optional in-memory capture to the target stage and rejects it when no stage is present. Existing schema and configuration resolution keep their resource ownership; no new file or network acquisition is introduced.",
-    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "The replay reader retains the already verified required-table set and compares it with the restored request. This is an in-memory check and adds no resource acquisition; existing input file and Arrow reader lifetimes remain unchanged.",
+    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "The replay reader retains the already verified required-table set and compares it with the restored request. Shared Arrow parsing uses a local reader over bytes already held in memory; native handle lifetime is not runtime-qualified, and local input file ownership remains unchanged.",
     "src/bioetl/infrastructure/storage/target_candidate_schema.py": "The extracted schema helper validates and constructs an in-memory Arrow schema; it acquires no external resource.",
     "src/bioetl/infrastructure/storage/target_candidates.py": "The existing local copytree and directory freshness checks now also apply to V31/V32-to-V33 candidate builds, preserving source Delta history; the existing Delta writer uses schema merge on that copied table and disables automatic log cleanup. The copy and write remain synchronous library-owned operations; native Delta handle reclamation is not runtime-qualified.",
     "src/bioetl/infrastructure/storage/target_classification_migration.py": "Physical copy, journal and rename operations cover a four-table rehearsal under a caller-supplied isolated binding; the production V33 guard remains in force. The migration lock opens a local unshared regular file, closes the raw descriptor if fdopen fails, and otherwise closes the stream on context exit. The API does not authenticate a manually constructed binding.",
@@ -35,6 +35,34 @@
     }
   },
   "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "line": 167,
+        "call": "pa.ipc.open_file"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "scope": "table_from_bytes",
+        "call": "pa.ipc.open_file",
+        "expression": "pa.ipc.open_file(pa.BufferReader(content))",
+        "reason": "Shared Arrow IPC read over an in-memory BufferReader; no external file acquisition."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "line": 64,
+        "call": "pa.ipc.open_file"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "scope": "CompositeInputCapture.read_table",
+        "call": "table_from_bytes",
+        "expression": "table_from_bytes(frozen)",
+        "reason": "Delegates parsing of owned in-memory Arrow bytes to the shared helper; no separate external resource acquisition."
+      }
+    },
     {
       "from": {
         "file": "src/bioetl/infrastructure/storage/target_candidates.py",
@@ -140,13 +168,6 @@
       "call": "shutil.copytree",
       "expression": "shutil.copytree(source, destination)",
       "reason": "Synchronous local copy of the source Delta tree into a fresh isolated rehearsal destination; individual filesystem handles are owned by shutil."
-    },
-    {
-      "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
-      "scope": "build_target_rehearsal_from_replay",
-      "call": "pa.ipc.open_file",
-      "expression": "pa.ipc.open_file(pa.BufferReader(data))",
-      "reason": "Arrow IPC reads a BufferReader over already loaded bytes, not an independently opened external file."
     }
   ],
   "new_resources": [
