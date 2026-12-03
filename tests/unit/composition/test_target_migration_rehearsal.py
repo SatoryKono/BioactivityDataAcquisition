@@ -243,6 +243,29 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         assert candidate_table.version() == original.version() + 1
         historical = DeltaTable(str(path), version=original.version())
         assert historical.to_pyarrow_table().equals(prior_snapshots[name])
+    historical_data = next(full.gold.rglob("*.parquet"))
+    candidate_history = full.candidate_gold / historical_data.relative_to(full.gold)
+    history_bytes = candidate_history.read_bytes()
+    try:
+        candidate_history.write_bytes(history_bytes + b"corrupt historical data")
+        with pytest.raises(ValueError, match="changed an original Delta file"):
+            target_migration_validation.validate_target_candidate(
+                standalone.checked(),
+                fields,
+                workspace=paths.workspace,
+                source_profile="V31",
+            )
+    finally:
+        candidate_history.write_bytes(history_bytes)
+    impostor = occurrence / "different-gold-table"
+    write_deltalake(impostor, DeltaTable(str(full.candidate_gold)).to_pyarrow_table())
+    with pytest.raises(ValueError, match="must append one version"):
+        target_migration_validation.validate_target_candidate(
+            {**standalone.checked(), "candidate_gold": impostor},
+            fields,
+            workspace=paths.workspace,
+            source_profile="V31",
+        )
     target = next(
         row
         for row in read_delta(full.candidate_silver)

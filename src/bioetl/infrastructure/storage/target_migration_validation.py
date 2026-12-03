@@ -278,6 +278,11 @@ def validate_target_candidate(
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
+    if migrate_v33:
+        for name in ("silver", "gold"):
+            _validate_refresh_history(
+                paths[name], paths["candidate_" + name], allow_schema_change=True
+            )
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema: type[DataFrameModel] = TargetSchemaV31
     gold_schema: type[DataFrameModel] = ChEMBLTargetGoldSchemaV31
@@ -438,8 +443,14 @@ def _validate_candidate_layer(
     return result, new
 
 
-def _validate_refresh_history(source: Path, candidate: Path) -> None:
-    """A refresh appends one Delta version and retains all original files."""
+def _validate_refresh_history(
+    source: Path, candidate: Path, *, allow_schema_change: bool = False
+) -> None:
+    """Require one new version and retain the source identity and files.
+
+    Schema expansion is allowed for V33, but not for a V31 refresh. This does
+    not authenticate the source or recover files previously removed from it.
+    """
     from bioetl.infrastructure.storage.target_classification_migration_bundle import (
         _tree_hashes,
     )
@@ -450,10 +461,10 @@ def _validate_refresh_history(source: Path, candidate: Path) -> None:
         or refreshed.version() != previous.version() + 1
     ):
         raise ValueError(
-            "V31 refresh must append one version to the existing Delta table"
+            "candidate must append one version to the existing Delta table"
         )
-    if previous.schema() != refreshed.schema():
+    if not allow_schema_change and previous.schema() != refreshed.schema():
         raise ValueError("V31 refresh changed the Delta schema")
     before, after = _tree_hashes(source), _tree_hashes(candidate)
     if any(after.get(path) != digest for path, digest in before.items()):
-        raise ValueError("V31 refresh changed an original Delta file")
+        raise ValueError("candidate changed an original Delta file")
