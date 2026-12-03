@@ -1,5 +1,5 @@
 {
-  "artifact": "bioetl_iuphar_acceptance",
+  "artifact": "bioetl_iuphar_ex013_bounded_shadow_receipt",
   "artifact_references": [
     {
       "immutable_uri": "file:proofs/0000-stage0_manifest/manifest.json",
@@ -98,6 +98,7 @@
     }
   ],
   "biological_accuracy_accepted": false,
+  "bounded_integration_status": "PASS",
   "checks": {
     "evidence_integrity": "PASS",
     "pipeline_integration": "PASS",
@@ -109,9 +110,9 @@
   "cohort_manifest_sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
   "conversion_ledger_sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
   "elapsed_seconds": 0.004021389000001818,
-  "engineering_evidence_only": false,
+  "engineering_evidence_only": true,
   "expected_labels_sha256": "9be54ae7d954ed83548265494d3b0ed3ac03f13c19f8c36b104c79629f30d86f",
-  "final_profile_sealed": true,
+  "final_profile_sealed": false,
   "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
   "normalization_version": "bioetl-iuphar-input-v1",
   "output_sha256": {
@@ -270,8 +271,8 @@
     "scope_id": "ex013-self-qual-seed-v1",
     "unreviewed_row_ids": []
   },
-  "scope_note": "Owner-approved EX-013 self-qualification (п.312): four seed rows + T01–T80 EXECUTED engineering passport; biological_accuracy_accepted=false",
+  "scope_note": "Bounded shadow engineering evidence only; callable importability is not T01-T80 execution or release acceptance.",
   "snapshot_manifest_sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9",
   "stage0_manifest_sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73",
-  "status": "PASS"
+  "status": "ENGINEERING_ONLY"
 }
