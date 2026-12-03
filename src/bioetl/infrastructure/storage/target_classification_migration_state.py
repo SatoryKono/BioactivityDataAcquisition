@@ -6,6 +6,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
+from bioetl.infrastructure.storage.target_candidate_qualification import (
+    CandidateQualificationRecord,
+)
 from bioetl.infrastructure.storage.target_classification_guard import (
     contract_version_for_profile,
 )
@@ -147,3 +150,4 @@ class TargetMigrationJournal(TypedDict):
     destination_config_contract_version: str
     dependency_schema_versions: dict[str, int]
     fk_restoration: dict[str, object]
+    candidate_qualification: NotRequired[CandidateQualificationRecord]

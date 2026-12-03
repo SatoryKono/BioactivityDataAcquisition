@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
 from iuphar_target_class.reference_annotations import AcceptedReference
 from iuphar_target_class.reference_catalog import Limits
@@ -39,12 +40,16 @@ def load_isolated_extended_qualification(
     )
     reference = candidate.reference
     catalog = reference.catalog
+    target_ids = sorted({item.target_id for item in catalog.memberships})
     snapshot = IndexedSnapshot.build(
         snapshot_id="isolated-candidate:" + candidate.snapshot_sha256,
         mapping_version="extended-v1",
         complete=False,
         admission_complete=False,
-        catalog=(),
+        catalog=tuple(
+            CatalogTarget(target_id, (), None, None, None, (), ())
+            for target_id in target_ids
+        ),
         annotations={},
         family_nodes=(),
         type_to_class={},
