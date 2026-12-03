@@ -45,6 +45,16 @@ def _physical_policy_id(contract: str, *, legacy: bool) -> str:
     return "target_v31_runtime_shape"
 
 
+def _validate_v33_shape(
+    previous: set[str], current: set[str], source_contract: str, added: set[str]
+) -> None:
+    source_fields = set(classification_fields(source_contract))
+    if previous.intersection(added) != source_fields:
+        raise ValueError("source physical columns do not match source contract")
+    if current != previous.union(added - source_fields):
+        raise ValueError("candidate physical columns do not match destination contract")
+
+
 def _validate_v33_projection(
     previous: set[str], current: set[str], added: set[str], *, refresh_v31: bool
 ) -> None:
@@ -64,24 +74,24 @@ def _validate_v33_projection(
         )
 
 
-def validate_physical_projection(
-    layer: str,
-    model: type[DataFrameModel],
-    old: Sequence[Mapping[str, object]],
-    new: Sequence[Mapping[str, object]],
-    contract: str = "3.1.0",
+def _validate_projection_columns(
+    previous: set[str],
+    current: set[str],
+    contract: str,
+    source_contract: str | None,
     *,
-    refresh_v31: bool = False,
-) -> dict[str, object]:
-    """Validate a frozen physical projection without changing runtime schemas.
-
-    Only declared historical technical omissions are permitted. Gold's absent
-    nullable description is represented as unknown in the validation view,
-    never materialized into the preserved rows or used as invented provenance.
-    """
-    previous, current = _physical_columns(old), _physical_columns(new)
+    refresh_v31: bool,
+) -> None:
     added = set(classification_fields(contract))
-    if contract == "3.3.0":
+    if source_contract is not None:
+        if (
+            refresh_v31
+            or contract != "3.3.0"
+            or source_contract not in {"3.1.0", "3.2.0"}
+        ):
+            raise ValueError("unsupported explicit physical transition")
+        _validate_v33_shape(previous, current, source_contract, added)
+    elif contract == "3.3.0":
         _validate_v33_projection(previous, current, added, refresh_v31=refresh_v31)
     elif refresh_v31:
         if not added.issubset(previous) or current != previous:
@@ -95,6 +105,28 @@ def validate_physical_projection(
             else "candidate physical columns must equal old columns plus nine classification fields"
         )
         raise ValueError(message)
+
+
+def validate_physical_projection(
+    layer: str,
+    model: type[DataFrameModel],
+    old: Sequence[Mapping[str, object]],
+    new: Sequence[Mapping[str, object]],
+    contract: str = "3.1.0",
+    *,
+    refresh_v31: bool = False,
+    source_contract: str | None = None,
+) -> dict[str, object]:
+    """Validate a frozen physical projection without changing runtime schemas.
+
+    Only declared historical technical omissions are permitted. Gold's absent
+    nullable description is represented as unknown in the validation view,
+    never materialized into the preserved rows or used as invented provenance.
+    """
+    previous, current = _physical_columns(old), _physical_columns(new)
+    _validate_projection_columns(
+        previous, current, contract, source_contract, refresh_v31=refresh_v31
+    )
     schema = model.to_schema()
     omissions = sorted(
         _OMITTABLE_RUNTIME_COLUMNS[layer].intersection(schema.columns) - previous
@@ -107,13 +139,15 @@ def validate_physical_projection(
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
+    policy_id = _physical_policy_id(
+        contract, legacy=any((omissions, storage, nullable_absences))
+    )
+    if refresh_v31:
+        policy_id = V31_REFRESH_PHYSICAL_POLICY
+    if source_contract is not None:
+        policy_id = f"target_v3{source_contract[2]}_to_v33_physical_v1"
     return {
-        "policy_id": V31_REFRESH_PHYSICAL_POLICY
-        if refresh_v31
-        else _physical_policy_id(
-            contract,
-            legacy=any((omissions, storage, nullable_absences)),
-        ),
+        "policy_id": policy_id,
         "omitted_runtime_columns": omissions,
         "logical_nullable_absences": nullable_absences,
         "storage_envelope_columns": storage,
