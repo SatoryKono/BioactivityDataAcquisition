@@ -2,30 +2,42 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from bioetl.application.composite.helpers.join_planner_identity import (
-    table_path_to_name,
-)
+import yaml
+
 from bioetl.composition.bootstrap.cli.target_migration import (
     _CANONICAL_TARGET_ENTITY,
+    _composite_paths,
     _entity_document,
     _require_enrich_v31,
     _without_classification,
 )
 from bioetl.composition.runtime_builders.config_access import resolve_configs_root
-from bioetl.infrastructure.config.composite_config_api import load_composite_config
+from bioetl.infrastructure.config._composite_dq_externalization import (
+    merge_external_dq_overrides,
+)
+from bioetl.infrastructure.config._composite_shared_policy_externalization import (
+    merge_external_shared_policy,
+)
+from bioetl.infrastructure.config.composite_config_api import (
+    load_composite_config,
+    resolve_composite_gold_schema,
+)
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
 )
+from bioetl.infrastructure.schemas.composite_config import (
+    validate_composite_config_payload,
+)
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
-from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_path
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
@@ -49,6 +61,9 @@ if TYPE_CHECKING:
     from bioetl.infrastructure.storage.target_classification_migration import (
         TargetMigrationPaths,
     )
+
+
+_CANONICAL_TARGET_COMPOSITE = "composites/target.yaml"
 
 
 def _rehearsal_locations(
@@ -77,6 +92,15 @@ def _rehearsal_locations(
         raise ValueError(
             "rehearsal old configuration must equal the active canonical bytes"
         )
+    if "composite_silver" in checked:
+        if checked["composite_config"] != copied / _CANONICAL_TARGET_COMPOSITE:
+            raise ValueError("rehearsal must load its copied composite configuration")
+        if sha256_file(active / _CANONICAL_TARGET_COMPOSITE) != sha256_file(
+            checked["composite_config"]
+        ):
+            raise ValueError(
+                "rehearsal composite configuration must equal active bytes"
+            )
     if not settings.test_mode or not settings.data_dir.resolve().is_relative_to(root):
         raise ValueError(
             "rehearsal requires explicit isolated test_mode storage settings"
@@ -112,20 +136,60 @@ def _composite_target_paths(
     settings: Settings, configs_root: Path
 ) -> tuple[Path, Path]:
     config = load_composite_config("target", configs_root=configs_root)
-    paths = tuple(
-        Path(
-            resolve_delta_table_path(
-                base_path=str(base),
-                table_name=table_path_to_name(output),
-                flat_structure=False,
+    return _composite_paths(settings, config)
+
+
+def _validate_rehearsal_composite(
+    original: Path,
+    candidate: Path,
+    *,
+    configs_root: Path,
+    settings: Settings,
+    loader_root: Path | None = None,
+) -> tuple[Path, Path]:
+    """Validate the two YAML documents and their effective Gold contracts."""
+    old = yaml.safe_load(original.read_bytes())
+    future = yaml.safe_load(candidate.read_bytes())
+    if not isinstance(old, dict) or not isinstance(old.get("composite"), dict):
+        raise ValueError("rehearsal composite configuration must be a complete YAML")
+    if not isinstance(future, dict) or not isinstance(future.get("composite"), dict):
+        raise ValueError("rehearsal composite configuration must be a complete YAML")
+    if future["composite"].get("gold_contract_version") != "1.2.0":
+        raise ValueError("rehearsal composite Gold contract must be 1.2.0")
+    expected = deepcopy(old)
+    expected["composite"]["gold_contract_version"] = "1.2.0"
+    if yaml.safe_dump(expected, sort_keys=True) != yaml.safe_dump(
+        future, sort_keys=True
+    ):
+        raise ValueError("composite YAML may change only gold_contract_version")
+
+    # Resolve external policy relative to the future canonical location, not
+    # the arbitrary candidate/backup file location, just as the loader does.
+    old_config = validate_composite_config_payload(old).to_domain()
+    future_config = validate_composite_config_payload(future).to_domain()
+    merged = []
+    for document in (old, future):
+        payload = deepcopy(document)
+        canonical = configs_root / _CANONICAL_TARGET_COMPOSITE
+        merge_external_shared_policy(payload, canonical)
+        merge_external_dq_overrides(payload, canonical)
+        merged.append(validate_composite_config_payload(payload).to_domain())
+    loaded = load_composite_config("target", configs_root=loader_root or configs_root)
+    for config in (old_config, loaded, future_config, *merged):
+        if (
+            resolve_composite_gold_schema(
+                "target", version=config.gold_contract_version
             )
-        ).resolve()
-        for base, output in (
-            (settings.silver_path, config.merge.output_silver_path),
-            (settings.gold_path, config.merge.output_gold_path),
-        )
-    )
-    return paths[0], paths[1]
+            is None
+        ):
+            raise ValueError("rehearsal composite Gold schema is unavailable")
+    source_paths = _composite_paths(settings, merged[0])
+    if any(
+        _composite_paths(settings, config) != source_paths
+        for config in (loaded, merged[1])
+    ):
+        raise ValueError("rehearsal changes composite target destinations")
+    return source_paths
 
 
 def _protect_active_resources(
@@ -151,6 +215,7 @@ def _protect_active_resources(
         path.resolve()
         for path in (
             active_configs_root / _CANONICAL_TARGET_ENTITY,
+            active_configs_root / _CANONICAL_TARGET_COMPOSITE,
             *resolve_table_paths(settings, target),
             resolve_table_paths(settings, assay)[1],
             *composite,
@@ -209,14 +274,19 @@ def _bind_target_rehearsal(
     )
     protect_active_resources(checked, active)
     future = _rehearsal_future(checked, copied)
-    profile = load_profile(future, dependency_root=paths.workspace)
+    profile = load_profile(future)
     if profile is None:
         raise ValueError("rehearsal has no admitted profile")
     silver, gold = resolve_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
     composite = (
-        _composite_target_paths(settings, copied)
+        _validate_rehearsal_composite(
+            checked["composite_config"],
+            checked["candidate_composite_config"],
+            configs_root=copied,
+            settings=settings,
+        )
         if "composite_silver" in checked
         else ()
     )
@@ -241,7 +311,7 @@ def _bind_target_rehearsal(
         rehearsal_root=rehearsal_root,
         workspace=paths.workspace,
     )
-    composite_config = copied / "composites/target.yaml" if composite else None
+    composite_config = checked["composite_config"] if composite else None
     return TargetDeploymentBinding(
         str(checked["config"]),
         sha256_file(checked["config"]),
@@ -258,5 +328,10 @@ def _bind_target_rehearsal(
         composite_config_path=str(composite_config) if composite_config else "",
         composite_config_sha256=sha256_file(composite_config)
         if composite_config
+        else "",
+        candidate_composite_config_sha256=sha256_file(
+            checked["candidate_composite_config"]
+        )
+        if composite
         else "",
     )

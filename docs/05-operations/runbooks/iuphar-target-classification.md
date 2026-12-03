@@ -29,9 +29,10 @@ as evidence that a four-table V33 transition is supported.
 For development only, the Python migration API can rehearse a V31 or V32 to
 V33 bundle in a dedicated `reports/local/<occurrence>` tree. It requires
 caller-supplied standalone and Composite candidates, binds the copied
-configuration and table paths, pins their Delta identities and versions, and
-journals the four table replacements with the target configuration last. It
-can restore the original bytes after promotion or an interrupted replacement.
+configurations and table paths, pins their Delta identities and versions, and
+journals the four table replacements followed by the Composite configuration
+and finally the target configuration. It can restore the original bytes of
+all six resources after promotion or an interrupted replacement.
 For standalone V31/V32 sources, the candidate builder copies the original
 Delta table and appends the V33 version, retaining its table identity and the
 older log and data files present in the source. For all four tables,
@@ -52,11 +53,12 @@ The same development-only candidate build can be invoked with
 and explicit `--plan`, `--rehearsal-root`, `--rehearsal-configs`,
 `--rehearsal-data`, `--replay-bundle`, `--replay-sha256`, `--max-replay-rows`
 and `--output`. The plan must specify an isolated V31/V32 → V33 transition and
-the four table paths; the configs and data paths must be copied resources under
-the occurrence. This command builds Composite candidates only; it does not
-prepare, promote, roll back or activate the bundle. The digest pins bytes but
-does not authenticate their origin.
-Once all four candidate tables and the candidate config exist, the separate
+the original and candidate paths for all four tables and both configurations;
+the configs and data paths must be copied resources under the occurrence.
+This command builds Composite candidates only; it does not prepare, promote,
+roll back or activate the bundle. The digest pins bytes but does not
+authenticate their origin.
+Once all four candidate tables and both candidate configs exist, the separate
 development-only `rehearsal-cycle` action of
 `python -m scripts.ops.target_classification_migration` accepts `--plan`, `--rehearsal-root`,
 `--rehearsal-configs` and `--rehearsal-data`. The plan also contains the frozen
@@ -71,16 +73,17 @@ run `python -m scripts.ops.target_classification_migration rehearsal-recover`
 with the same `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
 `--rehearsal-data`. Recovery verifies the occurrence and recorded binding,
 restores the original bundle, and checks the four original Delta identities and
-versions. It does not need the moved candidate configuration to remain at its
-old path. A changed binding or missing external dependency stops recovery. This
-procedure addresses a restarted process, not durability after machine or disk
-loss. Failure to restore or verify is not a successful rehearsal.
+versions. It does not need either moved candidate configuration to remain at
+its old path. A changed binding, changed original bytes or missing external
+dependency stops recovery. This procedure addresses a restarted process, not
+durability after machine or disk loss. Failure to restore or verify is not a
+successful rehearsal.
 The rehearsal checks Composite row/history preservation, current profile and
 Silver/Gold linkage. Its preparation and promotion steps do not authenticate
 or revalidate the builder's replay and hashes, the full descriptor and evidence
 closure, or live admission; using the builder does not change those limits.
 For row-limited development diagnostics, the Composite merge builder can accept a
-single-use `CompositeTargetReplayCapture` with an explicit row limit. After a
+single-use `CompositeTargetReplayRecorder` with an explicit row limit. After a
 successful data and evidence commit it exposes the observed classifier inputs
 and pre-classification and pre-hash frames for separate replay and hash checks.
 The offline `replay_assay` Python API also accepts that capture for

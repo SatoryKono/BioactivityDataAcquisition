@@ -49,6 +49,8 @@ class TargetMigrationPaths:
     composite_gold: Path | None = None
     candidate_composite_silver: Path | None = None
     candidate_composite_gold: Path | None = None
+    composite_config: Path | None = None
+    candidate_composite_config: Path | None = None
 
     def checked(self, *, isolated_rehearsal: bool = False) -> dict[str, Path]:
         composite = {
@@ -56,6 +58,8 @@ class TargetMigrationPaths:
             "composite_gold": self.composite_gold,
             "candidate_composite_silver": self.candidate_composite_silver,
             "candidate_composite_gold": self.candidate_composite_gold,
+            "composite_config": self.composite_config,
+            "candidate_composite_config": self.candidate_composite_config,
         }
         _check_composite_paths(composite, isolated_rehearsal=isolated_rehearsal)
         root = self.workspace.resolve(strict=True)
@@ -99,14 +103,18 @@ def _check_composite_paths(
 ) -> None:
     if any(path is not None for path in composite.values()):
         if any(path is None for path in composite.values()):
-            raise ValueError("composite migration requires all four composite paths")
+            raise ValueError(
+                "composite migration requires all four table paths and both configs"
+            )
         if not isolated_rehearsal:
             raise ValueError(
                 "four-table promotion is disabled: composite Delta version, history, "
                 "binding and maintenance authority validation are not integrated"
             )
     elif isolated_rehearsal:
-        raise ValueError("isolated V33 rehearsal requires all four composite paths")
+        raise ValueError(
+            "isolated V33 rehearsal requires all four table paths and both configs"
+        )
 
 
 def _check_path(path: Path, root: Path) -> None:
@@ -188,9 +196,12 @@ def _restore_dependencies(
     root = rehearsal_root.resolve(strict=True) if rehearsal_root is not None else None
     for relative, digest in state["dependencies"].items():
         destination = workspace / relative
-        if destination == paths.config.resolve():
-            # The promoted config legitimately differs; its verified original
-            # is restored by the journaled pair operation below.
+        if destination == paths.config.resolve() or (
+            paths.composite_config is not None
+            and destination == paths.composite_config.resolve()
+        ):
+            # Promoted configs differ; their verified originals are restored
+            # by the journaled pair operation below.
             continue
         if root is not None and not destination.resolve().is_relative_to(root):
             # External dependencies are read-only even when their backup exists.
@@ -377,9 +388,11 @@ def _assert_rollback_journal(
 def _assert_rollback_originals(
     checked: dict[str, Path], state: TargetMigrationJournal
 ) -> None:
-    for name in state["moved"]:
-        original = checked["backup"] / ("original-" + name)
-        if name in state.get("restored", []) or not original.exists():
+    for name in state["original_hashes"]:
+        original = checked[name]
+        if name in state["moved"] and name not in state.get("restored", []):
+            original = checked["backup"] / ("original-" + name)
+        if not original.exists():
             # A retry can follow a completed pair restoration, including a
             # crash before its journal save, or a saved move before rename.
             # Only the verified original bytes at the live path qualify.
@@ -393,5 +406,12 @@ def _assert_rollback_originals(
 
 def _bundle_names(isolated_rehearsal: bool) -> tuple[str, ...]:
     if isolated_rehearsal:
-        return ("silver", "gold", "composite_silver", "composite_gold", "config")
+        return (
+            "silver",
+            "gold",
+            "composite_silver",
+            "composite_gold",
+            "composite_config",
+            "config",
+        )
     return ("silver", "gold", "config")

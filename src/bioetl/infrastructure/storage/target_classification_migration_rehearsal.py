@@ -60,7 +60,7 @@ def _verify_rehearsal_state(
         state["original_hashes"][name] != hashes[name]
         or state["candidate_hashes"][name] != hashes["candidate_" + name]
         for name in names
-        if name != "config"
+        if name not in {"config", "composite_config"}
     ):
         raise ValueError("rehearsal tables changed after candidate validation")
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol, cast
 
@@ -21,23 +20,26 @@ from bioetl.application.composite.helpers.target_classification_features import 
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
 )
+from bioetl.application.composite.helpers.target_classification_features import (
+    row_hash as _row_hash,
+)
+from bioetl.application.composite.helpers.target_classification_features import (
+    write_columns as _write_columns,
+)
+from bioetl.application.composite.helpers.target_classification_replay import (
+    CompositeTargetReplayRecorder,
+)
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
-    text_value,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
-from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
@@ -49,105 +51,6 @@ class SealIdentity(Protocol):
     seal_digest: str
 
 
-@dataclass(frozen=True, slots=True)
-class CompositeTargetReplaySnapshot:
-    """In-memory observations from one completed target merge."""
-
-    run_id: str
-    started_at: str
-    pre_classification: pl.DataFrame
-    sealed_before_hash: pl.DataFrame
-    classifier_inputs: tuple[TargetClassificationInput, ...]
-
-
-class CompositeTargetReplayCapture:
-    """Collect one merge's observations, without proving their origin.
-
-    This opt-in diagnostic is not an authenticated or persisted replay bundle,
-    a candidate admission, or proof of a live run. The caller must separately
-    bind the input snapshot, profile, implementation and persisted outputs.
-    """
-
-    def __init__(self, *, max_rows: int) -> None:
-        if type(max_rows) is not int or max_rows < 1:
-            raise ValueError("target replay capture requires a positive row limit")
-        self._max_rows = max_rows
-        self._begun = False
-        self._committed = False
-        self._deferred = False
-        self._run_id = ""
-        self._started_at = ""
-        self._before: pl.DataFrame | None = None
-        self._sealed: pl.DataFrame | None = None
-        self._inputs: list[TargetClassificationInput] = []
-
-    def _begin(self, frame: pl.DataFrame, run_id: str, started_at: str) -> None:
-        if self._begun:
-            raise ValueError("target replay capture is single-use")
-        self._begun = True
-        if len(frame) > self._max_rows:
-            raise ValueError("target replay capture exceeds its row limit")
-        self._run_id = run_id
-        self._started_at = started_at
-        self._before = frame.clone()
-
-    def _record_input(self, row_id: str, business: JsonDict) -> None:
-        self._inputs.append(TargetClassificationInput(row_id, business))
-
-    def _record_sealed(self, frame: pl.DataFrame) -> None:
-        if self._sealed is not None:
-            raise ValueError("target replay capture already has a sealed frame")
-        self._sealed = frame.clone()
-
-    def _finish(self, run_id: str) -> None:
-        self._committed = (
-            run_id == self._run_id
-            and self._before is not None
-            and self._sealed is not None
-            and bool(self._inputs)
-        )
-
-    def _abort(self) -> None:
-        self._committed = False
-        self._before = None
-        self._sealed = None
-        self._inputs.clear()
-
-    def defer_snapshot(self) -> None:
-        """Hold observations until an enclosing replay finishes its checks."""
-        if self._begun or self._deferred:
-            raise ValueError("target replay capture is single-use")
-        self._deferred = True
-
-    def release_snapshot(self) -> None:
-        """Release a committed capture after the enclosing replay succeeds."""
-        if not self._deferred or not self._committed:
-            raise ValueError("target replay capture is incomplete")
-        self._deferred = False
-
-    def discard(self) -> None:
-        """Permanently discard observations after an unsuccessful replay."""
-        self._begun = True
-        self._abort()
-
-    def snapshot(self) -> CompositeTargetReplaySnapshot:
-        """Return observations only after commit and any deferred release."""
-        if (
-            self._deferred
-            or not self._committed
-            or self._before is None
-            or self._sealed is None
-        ):
-            raise ValueError("target replay capture is incomplete")
-        return CompositeTargetReplaySnapshot(
-            run_id=self._run_id,
-            started_at=self._started_at,
-            pre_classification=self._before.clone(),
-            sealed_before_hash=self._sealed.clone(),
-            classifier_inputs=tuple(self._inputs),
-        )
-
-
 class CompositeTargetClassification:
     """Apply one pure classification pass and retain its evidence until commit."""
 
@@ -156,7 +59,7 @@ class CompositeTargetClassification:
         session: TargetClassificationRunState,
         *,
         table_contract: str = "3.1.0",
-        replay_capture: CompositeTargetReplayCapture | None = None,
+        replay_capture: CompositeTargetReplayRecorder | None = None,
     ) -> None:
         if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError(
@@ -334,33 +237,8 @@ def _started_at(value: datetime | None) -> str:
     return value.isoformat()
 
 
-def _write_columns(
-    df: pl.DataFrame, updates: Mapping[str, list[str | None]]
-) -> pl.DataFrame:
-    result = df
-    for name, values in updates.items():
-        result = result.with_columns(pl.Series(name=name, values=values, dtype=pl.Utf8))
-    return result
-
-
-def _row_hash(row: Mapping[str, object]) -> str | None:
-    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
-        return text_value(row.get("content_hash"))
-    if SOURCE_HASH_FIELD not in row:
-        raise ValueError("classified target row lacks source hash provenance")
-    payload: JsonDict = {
-        name: value
-        for name, value in row.items()
-        if name != "content_hash" and not name.startswith("_")
-    }
-    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
-    return str(generate_content_hash(payload, "composite_target"))
-
-
 __all__ = [
     "CompositeTargetClassification",
-    "CompositeTargetReplayCapture",
-    "CompositeTargetReplaySnapshot",
     "apply_joined_classification",
     "commit_joined_classification",
 ]

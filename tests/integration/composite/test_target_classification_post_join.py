@@ -35,9 +35,11 @@ from bioetl.application.composite.helpers.target_classification_bundle import (
 from bioetl.application.composite.helpers.target_classification_features import (
     project_gold_classification_frame,
 )
+from bioetl.application.composite.helpers.target_classification_replay import (
+    CompositeTargetReplayRecorder,
+)
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
-    CompositeTargetReplayCapture,
     commit_joined_classification,
 )
 from bioetl.application.pipelines.chembl.target_protein_classification_summary import (
@@ -164,7 +166,7 @@ def _stage(
     mode: str = "enrich",
     *,
     table_contract: str = "3.1.0",
-    replay_capture: CompositeTargetReplayCapture | None = None,
+    replay_capture: CompositeTargetReplayRecorder | None = None,
 ) -> tuple[CompositeTargetClassification, _Classifier, _Evidence]:
     classifier = _Classifier()
     evidence = _Evidence()
@@ -370,7 +372,7 @@ def test_repeat_run_is_deterministic() -> None:
 
 @pytest.mark.asyncio
 async def test_persistence_failure_does_not_publish_completion() -> None:
-    capture = CompositeTargetReplayCapture(max_rows=1)
+    capture = CompositeTargetReplayRecorder(max_rows=1)
     stage, _classifier, evidence = _stage(replay_capture=capture)
     host = _host(stage)
     host._write_outputs.side_effect = RuntimeError("disk full")
@@ -403,8 +405,8 @@ async def test_persistence_failure_does_not_publish_completion() -> None:
 
 def test_replay_capture_requires_an_explicit_row_bound() -> None:
     with pytest.raises(ValueError, match="positive row limit"):
-        CompositeTargetReplayCapture(max_rows=0)
-    capture = CompositeTargetReplayCapture(max_rows=1)
+        CompositeTargetReplayRecorder(max_rows=0)
+    capture = CompositeTargetReplayRecorder(max_rows=1)
     stage, _classifier, _evidence = _stage(replay_capture=capture)
     rows = pl.concat([_joined_frame(), _joined_frame()])
     with pytest.raises(ValueError, match="exceeds its row limit"):

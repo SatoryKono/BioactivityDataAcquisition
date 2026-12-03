@@ -18,6 +18,7 @@ from bioetl.application.composite.helpers.target_classification_values import (
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
+from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_BATCH_ID,
     COMPOSITE_CLASSIFICATION_OWNER,
@@ -125,6 +126,31 @@ def empty_output(completeness: str, absent: tuple[str, ...]) -> dict[str, str | 
     return output
 
 
+def write_columns(
+    df: pl.DataFrame, updates: Mapping[str, list[str | None]]
+) -> pl.DataFrame:
+    """Write the classification decisions into a frame."""
+    result = df
+    for name, values in updates.items():
+        result = result.with_columns(pl.Series(name=name, values=values, dtype=pl.Utf8))
+    return result
+
+
+def row_hash(row: Mapping[str, object]) -> str | None:
+    """Bind classification fields and the source digest into the row hash."""
+    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
+        return text_value(row.get("content_hash"))
+    if SOURCE_HASH_FIELD not in row:
+        raise ValueError("classified target row lacks source hash provenance")
+    payload: JsonDict = {
+        name: value
+        for name, value in row.items()
+        if name != "content_hash" and not name.startswith("_")
+    }
+    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
+    return str(generate_content_hash(payload, "composite_target"))
+
+
 def _classify(
     session: TargetClassificationRunState,
     business: JsonDict,
@@ -161,5 +187,7 @@ __all__ = [
     "empty_output",
     "project_gold_classification_frame",
     "project_row",
+    "row_hash",
     "schema_column_names",
+    "write_columns",
 ]

@@ -25,8 +25,8 @@ from bioetl.infrastructure.config.dq_contract_config_loader import (
 )
 
 if TYPE_CHECKING:
-    from bioetl.application.composite.helpers.target_classification_stage import (
-        CompositeTargetReplayCapture,
+    from bioetl.application.composite.helpers.target_classification_replay import (
+        CompositeTargetReplayRecorder,
     )
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
     from bioetl.domain.composite.result import MergeResult
@@ -103,7 +103,7 @@ def build_composite_merge_service(
     normalization_policies: Mapping[str, JoinKeyNormalizationPolicy],
     clock: ClockPort | None = None,
     classification_settings: Settings | None = None,
-    classification_capture: CompositeTargetReplayCapture | None = None,
+    classification_capture: CompositeTargetReplayRecorder | None = None,
     execution_hook: Callable[
         [
             MergeExecutionRequest,
