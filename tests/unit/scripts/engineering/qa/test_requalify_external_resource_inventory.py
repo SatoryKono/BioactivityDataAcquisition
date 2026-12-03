@@ -208,6 +208,83 @@ def test_shutdown_move_preserves_mixed_contract_and_refreshes_labels(
     assert record["closer"] == f"context exits at {SOURCE}:4; delegated close"
 
 
+@pytest.mark.parametrize("order", ["forward", "reverse", "duplicate", "convergent"])
+def test_batch_shutdown_moves_and_closer_labels_use_original_coordinates(
+    candidate: tuple, order: str
+) -> None:
+    root, _, _ = candidate
+    ref = commit_source(
+        root,
+        "# comment\n# comment\n\n"
+        + TEXT
+        + "\n\n\n"
+        + TEXT.replace("read_file", "read_again"),
+    )
+    snapshot = producer._snapshot(root, ref)
+    old_lines, new_lines = [2, 5], [5, 11]
+
+    def label(line: int) -> str:
+        return f"context exits at {SOURCE}:{line}"
+
+    record = {
+        "creation_sites": [
+            {"file": SOURCE, "line": line, "expression": "open('fixture')"}
+            for line in new_lines
+        ],
+        "cleanup_sources": [
+            {"file": SOURCE, "line": new, "cleanup_relation": label(old)}
+            for old, new in zip(old_lines, new_lines, strict=True)
+        ],
+        "closer": "; ".join(map(label, old_lines)),
+        "shutdown_by_site": [
+            {
+                "file": SOURCE,
+                "line": old,
+                "closer": label(old),
+                "contract": f"rule {old}",
+            }
+            for old in old_lines
+        ],
+    }
+    moves = [
+        {
+            "identity": "filesystem",
+            "old_line": old,
+            "target": {"file": SOURCE, "line": new, "scope": scope, "call": "open"},
+        }
+        for old, new, scope in [(2, 5, "read_file"), (5, 11, "read_again")]
+    ]
+    if order in {"duplicate", "convergent"}:
+        original = deepcopy(record)
+        invalid = (
+            [*moves, moves[0]]
+            if order == "duplicate"
+            else [moves[0], {**moves[1], "target": moves[0]["target"]}]
+        )
+        expected = "distinct rows" if order == "duplicate" else "distinct destinations"
+        with pytest.raises(ValueError, match=expected):
+            producer._apply_reviewed_shutdown_moves(
+                {"filesystem": record},
+                {"shutdown_site_moves": invalid},
+                snapshot,
+            )
+        assert record == original
+        return
+    if order == "reverse":
+        moves.reverse()
+        record["cleanup_sources"].reverse()
+    producer._apply_reviewed_shutdown_moves(
+        {"filesystem": record}, {"shutdown_site_moves": moves}, snapshot
+    )
+    assert record["closer"] == "; ".join(map(label, new_lines))
+    assert [
+        (r["line"], r["closer"], r["contract"]) for r in record["shutdown_by_site"]
+    ] == [
+        (new, label(new), f"rule {old}")
+        for old, new in zip(old_lines, new_lines, strict=True)
+    ]
+
+
 @pytest.fixture
 def candidate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

@@ -489,47 +489,75 @@ def _rebind_shutdown_lines(
         shutdown["line"] = site["line"]
 
 
-def _rewrite_cleanup_relation_label(
-    source: dict[str, Any], owners: list[dict[str, Any]]
-) -> None:
-    """Keep cleanup_relation/closer labels aligned with the verified creation line."""
-    old = source["cleanup_relation"]
-    label, _, line = old.rpartition(":")
-    if not label.endswith(" at " + source["file"]) or not line.isdecimal():
-        return
-    updated = f"{label}:{source['line']}"
-    source["cleanup_relation"] = updated
-    for owner in owners:
+def _refresh_cleanup_labels(record: dict[str, Any]) -> None:
+    """Rebind each original closer component once, even when line ranges overlap."""
+    replacements: dict[str, str] = {}
+    for source in record["cleanup_sources"]:
+        old = source["cleanup_relation"]
+        label, _, line = old.rpartition(":")
+        if not label.endswith(" at " + source["file"]) or not line.isdecimal():
+            continue
+        updated = f"{label}:{source['line']}"
+        if replacements.setdefault(old, updated) != updated:
+            raise ValueError("One cleanup label has multiple verified destinations")
+        source["cleanup_relation"] = updated
+    for owner in [record, *record["shutdown_by_site"]]:
         owner["closer"] = "; ".join(
-            updated if label == old else label for label in owner["closer"].split("; ")
+            replacements.get(label, label) for label in owner["closer"].split("; ")
         )
+
+
+def _select_reviewed_shutdown_row(
+    record: dict[str, Any], old_line: int, target: dict[str, Any]
+) -> dict[str, Any]:
+    key = ("file", "line", "expression")
+    if not any(
+        all(site[k] == target[k] for k in key) for site in record["creation_sites"]
+    ):
+        raise ValueError("Shutdown move target must be a verified creation site")
+    rows = [
+        row
+        for row in record["shutdown_by_site"]
+        if row["file"] == target["file"] and row["line"] == old_line
+    ]
+    if len(rows) != 1:
+        raise ValueError("Shutdown move must match one existing row")
+    return rows[0]
 
 
 def _apply_reviewed_shutdown_moves(
     records: dict[str, dict[str, Any]], review: dict[str, Any], new: Snapshot
 ) -> None:
-    """Move individually reviewed shutdown rows without changing their contracts."""
+    """Resolve every move against the same pre-move coordinates."""
+    updates: dict[str, dict[int, tuple[dict[str, Any], int]]] = {}
     for move in review.get("shutdown_site_moves", []):
         if set(move) != {"identity", "old_line", "target"}:
             raise ValueError("Invalid reviewed shutdown move schema")
-        record = records[move["identity"]]
+        identity = move["identity"]
         target = _locate(new, move["target"])
-        key = ("file", "line", "expression")
-        if not any(
-            all(site[k] == target[k] for k in key) for site in record["creation_sites"]
-        ):
-            raise ValueError("Shutdown move target must be a verified creation site")
-        rows = [
-            row
-            for row in record["shutdown_by_site"]
-            if row["file"] == target["file"] and row["line"] == move["old_line"]
-        ]
-        if len(rows) != 1:
-            raise ValueError("Shutdown move must match one existing row")
-        rows[0]["line"] = target["line"]
-        owners = [record, *record["shutdown_by_site"]]
-        for source in record["cleanup_sources"]:
-            _rewrite_cleanup_relation_label(source, owners)
+        row = _select_reviewed_shutdown_row(records[identity], move["old_line"], target)
+        selected = updates.setdefault(identity, {})
+        if id(row) in selected:
+            raise ValueError("Shutdown moves must select distinct rows")
+        selected[id(row)] = (row, target["line"])
+    for identity, selected in updates.items():
+        record = records[identity]
+        _apply_shutdown_batch(record, selected)
+        _refresh_cleanup_labels(record)
+
+
+def _apply_shutdown_batch(
+    record: dict[str, Any], selected: dict[int, tuple[dict[str, Any], int]]
+) -> None:
+    """Reject convergent moves before replacing coordinates for this resource."""
+    locations = [
+        (row["file"], selected.get(id(row), (row, row["line"]))[1])
+        for row in record["shutdown_by_site"]
+    ]
+    if len(locations) != len(set(locations)):
+        raise ValueError("Shutdown moves must retain distinct destinations")
+    for row, line in selected.values():
+        row["line"] = line
 
 
 def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
@@ -538,9 +566,7 @@ def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
     sites = record["creation_sites"]
     _require_homogeneous_shutdown_contract(shutdowns, sites)
     _rebind_shutdown_lines(shutdowns, sites)
-    owners = [record, *shutdowns]
-    for source in record["cleanup_sources"]:
-        _rewrite_cleanup_relation_label(source, owners)
+    _refresh_cleanup_labels(record)
 
 
 def _add_reviewed_creation_sites(
