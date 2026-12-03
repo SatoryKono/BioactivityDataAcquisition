@@ -6,42 +6,22 @@ admission. A source digest authenticates bytes, not biological correctness.
 
 from __future__ import annotations
 
-import csv
 import hashlib
-import io
 import json
-import re
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
-from iuphar_target_class.identifier_normalization import (
-    decode_token_escapes,
-    normalize_text,
-    parse_approved_symbol,
-    parse_ensembl_gene,
-    parse_entrez_gene,
-    parse_uniprot_isoform,
-    split_tokens,
-)
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.pipeline import IndexedSnapshot
-from iuphar_target_class.reference_catalog import (
-    IdentityEdge,
-    Limits,
-    Provenance,
-    ReferenceCatalog,
-    Scope,
-)
+from iuphar_target_class.reference_catalog import IdentityEdge, Limits, ReferenceCatalog
 
 from ._manifest import checked_bytes, object_document, require_sha256
+from ._raw_candidate_edges import SOURCE as _SOURCE
+from ._raw_candidate_edges import raw_edges, source_rows
+from ._raw_candidate_text import raw_text_edges
 
 RAW_SHA256 = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
-_SOURCE = "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
-_COLUMNS = {
-    "9606": ("Human SwissProt", "Human Entrez Gene", "Human Ensembl Gene"),
-    "10116": ("Rat SwissProt", "Rat Entrez Gene", "Rat Ensembl Gene"),
-    "10090": ("Mouse SwissProt", "Mouse Entrez Gene", "Mouse Ensembl Gene"),
-}
+_SNAPSHOT_FILE = "snapshot.json"
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,167 +35,9 @@ class RawCandidateQualification:
     version: int = 1
 
 
-def _source_rows(raw: bytes) -> list[tuple[int, dict[str, str]]]:
-    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
-    version = next(reader, None)
-    if version != ["# GtoPdb Version: 2026.3.1 - published: 2026-10-12"]:
-        raise ValueError("unexpected raw source version")
-    headers = next(reader, None)
-    required = {
-        "Target id",
-        "Family id",
-        "Subunit id",
-        "Subunit name",
-        "HGNC id",
-        "HGNC symbol",
-    }
-    required.update(column for columns in _COLUMNS.values() for column in columns)
-    if (
-        headers is None
-        or len(headers) != len(set(headers))
-        or not required <= set(headers)
-    ):
-        raise ValueError("unexpected raw source headers")
-    rows = []
-    for number, values in enumerate(reader, 3):
-        if len(values) != len(headers):
-            raise ValueError("invalid raw source record")
-        rows.append((number, dict(zip(headers, values, strict=True))))
-    return rows
-
-
-def _complex_ids(rows: list[tuple[int, dict[str, str]]]) -> set[str]:
-    # A target appearing as a complex anywhere cannot be reduced to its components.
-    return {
-        row["Target id"].strip()
-        for _, row in rows
-        if row["Subunit id"].strip() or row["Subunit name"].strip()
-    }
-
-
-def _hgnc_edge(target: str, token: str, number: int) -> IdentityEdge | None:
-    if re.fullmatch(r"[1-9][0-9]*", token, re.ASCII) is None:
-        return None
-    origin = Provenance(
-        _SOURCE + "#HGNC id", str(number), RAW_SHA256, "unreviewed:raw-species-v1"
-    )
-    return IdentityEdge(
-        target, Scope("hgnc", "id", "9606", "target"), "HGNC:" + token, origin
-    )
-
-
-def _eligible_target(target: str, complex_ids: set[str]) -> bool:
-    return (
-        target not in complex_ids
-        and re.fullmatch(r"[1-9][0-9]*", target, re.ASCII) is not None
-    )
-
-
-def _raw_edges(
-    rows: list[tuple[int, dict[str, str]]], limits: Limits
-) -> tuple[list[IdentityEdge], int, int]:
-    complex_ids = _complex_ids(rows)
-    edges: list[IdentityEdge] = []
-    excluded = subunits = 0
-    for number, row in rows:
-        target = row["Target id"].strip()
-        if not _eligible_target(target, complex_ids):
-            subunits += int(target in complex_ids)
-            continue
-        for taxon, columns in _COLUMNS.items():
-            specs = [
-                (columns[0], "uniprot", "accession", parse_uniprot_isoform),
-                (columns[1], "entrez", "gene_id", parse_entrez_gene),
-                (columns[2], "ensembl", "gene_id", parse_ensembl_gene),
-            ]
-            if taxon == "9606":
-                specs.append(("HGNC symbol", "hgnc", "name", parse_approved_symbol))
-            for column, namespace, field, parse in specs:
-                token = row[column].strip()
-                if not token:
-                    continue
-                parsed = parse(token)
-                if not parsed.valid or parsed.isoform_suffix or parsed.version:
-                    excluded += 1
-                    continue
-                assert parsed.value is not None
-                origin = Provenance(
-                    _SOURCE + "#" + column,
-                    str(number),
-                    RAW_SHA256,
-                    "unreviewed:raw-species-v1",
-                )
-                edges.append(
-                    IdentityEdge(
-                        target,
-                        Scope(namespace, field, taxon, "target"),
-                        parsed.value,
-                        origin,
-                    )
-                )
-            if taxon == "9606" and row["HGNC id"].strip():
-                hgnc_edge = _hgnc_edge(target, row["HGNC id"].strip(), number)
-                if hgnc_edge is not None:
-                    edges.append(hgnc_edge)
-                else:
-                    excluded += 1
-            if len(edges) > limits.max_records:
-                raise ValueError("raw candidate resource_limit")
-    return edges, excluded, subunits
-
-
-def _raw_text_edges(
-    rows: list[tuple[int, dict[str, str]]],
-    scoped_edges: list[IdentityEdge],
-    limits: Limits,
-) -> list[IdentityEdge]:
-    """Retain text only in species supported by an identifier on the same row."""
-    gene_columns = {"9606": "HGNC name", "10116": "RGD name", "10090": "MGI name"}
-    required = {*gene_columns.values(), "Target name", "synonyms"}
-    if any(not required <= row.keys() for _, row in rows):
-        raise ValueError("unexpected raw source text headers")
-    witnesses: dict[tuple[str, str, str], set[str]] = {}
-    for edge in scoped_edges:
-        assert edge.scope.taxon is not None
-        key = (edge.provenance.source_row, edge.target_id, edge.scope.taxon)
-        witnesses.setdefault(key, set()).add(
-            edge.provenance.origin_group.rsplit("#", 1)[1]
-        )
-    result: list[IdentityEdge] = []
-    for number, row in rows:
-        target = row["Target id"].strip()
-        for taxon, gene_column in gene_columns.items():
-            columns = witnesses.get((str(number), target, taxon))
-            if not columns:
-                continue
-            scope_witness = min(columns)
-            for column, namespace, field in (
-                (gene_column, "gene", "gene_name"),
-                ("Target name", "text", "full_name"),
-                ("synonyms", "text", "synonym"),
-            ):
-                raw = row[column].strip()
-                tokens = split_tokens(raw) if column == "synonyms" else (raw,)
-                origin = Provenance(
-                    _SOURCE + "#" + column,
-                    str(number),
-                    RAW_SHA256,
-                    "unreviewed:raw-species-v2:scope=" + scope_witness,
-                )
-                for token in tokens:
-                    value = normalize_text(decode_token_escapes(token))
-                    if value:
-                        result.append(
-                            IdentityEdge(
-                                target,
-                                Scope(namespace, field, taxon, "target"),
-                                value,
-                                origin,
-                            )
-                        )
-                        if len(scoped_edges) + len(result) > limits.max_records:
-                            raise ValueError("raw candidate resource_limit")
-    return result
+def read_pinned_raw_rows(path: Path, digest: str) -> list[tuple[int, dict[str, str]]]:
+    """Read and parse the raw export only after checking its supplied digest."""
+    return source_rows(checked_bytes(path, digest))
 
 
 def _raw_snapshot(
@@ -269,7 +91,10 @@ def _raw_snapshot(
         type_to_class={},
         family_to_class={},
     )
-    return replace(snapshot, reference_catalog=catalog, official_species=frozenset())
+    qualified: IndexedSnapshot = replace(
+        snapshot, reference_catalog=catalog, official_species=frozenset()
+    )
+    return qualified
 
 
 def load_raw_candidate_qualification(
@@ -280,10 +105,10 @@ def load_raw_candidate_qualification(
         raise ValueError("raw candidate requires isolated_qualification usage")
     if type(version) is not int or version not in (1, 2):
         raise ValueError("unsupported raw candidate version")
-    rows = _source_rows(checked_bytes(path, RAW_SHA256))
-    edges, excluded, subunits = _raw_edges(rows, limits)
+    rows = read_pinned_raw_rows(path, RAW_SHA256)
+    edges, excluded, subunits = raw_edges(rows, limits, RAW_SHA256)
     if version == 2:
-        edges.extend(_raw_text_edges(rows, edges, limits))
+        edges.extend(raw_text_edges(rows, edges, limits, RAW_SHA256))
     snapshot = _raw_snapshot(edges, limits, version=version)
     return RawCandidateQualification(RAW_SHA256, snapshot, excluded, subunits, version)
 
@@ -321,7 +146,7 @@ def _profile_document(snapshot_bytes: bytes, version: int) -> dict[str, object]:
         "complete": False,
         "source": {"path": "../" + _SOURCE, "sha256": RAW_SHA256},
         "snapshot": {
-            "path": "snapshot.json",
+            "path": _SNAPSHOT_FILE,
             "sha256": hashlib.sha256(snapshot_bytes).hexdigest(),
         },
     }
@@ -363,11 +188,11 @@ def load_raw_candidate_companion(
     if (
         not isinstance(reference, dict)
         or set(reference) != {"path", "sha256"}
-        or reference.get("path") != "snapshot.json"
+        or reference.get("path") != _SNAPSHOT_FILE
     ):
         raise ValueError("invalid raw candidate snapshot reference")
     snapshot_bytes = checked_bytes(
-        profile_path.parent / "snapshot.json", require_sha256(reference.get("sha256"))
+        profile_path.parent / _SNAPSHOT_FILE, require_sha256(reference.get("sha256"))
     )
     if profile_bytes != _encoded(_profile_document(snapshot_bytes, version)):
         raise ValueError("invalid raw candidate profile")

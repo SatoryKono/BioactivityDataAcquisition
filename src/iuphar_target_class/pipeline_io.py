@@ -524,6 +524,31 @@ def isolated_candidate_snapshot_id(
     return identity
 
 
+def _validated_raw_candidate_source(
+    raw_source_snapshot: bytes | None, reference: AcceptedReference
+) -> dict[str, object] | None:
+    """Require candidate identity edges to match their retained source bytes."""
+    if raw_source_snapshot is None:
+        if reference.catalog.identity_edges:
+            raise ValueError(
+                "isolated candidate identity edges require their source snapshot"
+            )
+        return None
+    document = json.loads(raw_source_snapshot)
+    if (
+        not isinstance(document, dict)
+        or document.get("artifact") != "bioetl_iuphar_raw_species_candidate_snapshot"
+        or type(document.get("schema_version")) is not int
+        or document.get("schema_version") not in (1, 2)
+        or document.get("acceptance", False) is not None
+        or document.get("complete") is not False
+        or document.get("identity_edges")
+        != [asdict(edge) for edge in reference.catalog.identity_edges]
+    ):
+        raise ValueError("invalid isolated raw candidate source snapshot")
+    return document
+
+
 def render_isolated_candidate_qualification(
     rows: tuple[RawTargetRow, ...],
     *,
@@ -564,25 +589,7 @@ def render_isolated_candidate_qualification(
         )
     ):
         raise ValueError("invalid isolated candidate source snapshot")
-    raw_document = None
-    if raw_source_snapshot is not None:
-        raw_document = json.loads(raw_source_snapshot)
-        if (
-            not isinstance(raw_document, dict)
-            or raw_document.get("artifact")
-            != "bioetl_iuphar_raw_species_candidate_snapshot"
-            or type(raw_document.get("schema_version")) is not int
-            or raw_document.get("schema_version") not in (1, 2)
-            or raw_document.get("acceptance", False) is not None
-            or raw_document.get("complete") is not False
-            or raw_document.get("identity_edges")
-            != [asdict(edge) for edge in reference.catalog.identity_edges]
-        ):
-            raise ValueError("invalid isolated raw candidate source snapshot")
-    elif reference.catalog.identity_edges:
-        raise ValueError(
-            "isolated candidate identity edges require their source snapshot"
-        )
+    raw_document = _validated_raw_candidate_source(raw_source_snapshot, reference)
     result = classify_batch(
         rows, snapshot=snapshot, provenance=provenance, run_id=run_id
     )

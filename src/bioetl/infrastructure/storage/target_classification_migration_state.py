@@ -6,14 +6,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
-from bioetl.infrastructure.storage.target_candidate_qualification import (
-    CandidateQualificationRecord,
-)
 from bioetl.infrastructure.storage.target_classification_guard import (
     contract_version_for_profile,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+)
+from bioetl.infrastructure.storage.target_qualification_models import (
+    CandidateQualificationRecord,
 )
 from iuphar_target_class.stage0.io import sha256_bytes
 

@@ -298,6 +298,27 @@ def _full_names(query: MatchQuery, target: CatalogTarget) -> tuple[str, ...]:
     return target.full_names
 
 
+def _matches_synonym(
+    query: MatchQuery,
+    wanted: set[str],
+    synonyms: set[str],
+    names: set[str],
+    recorded_synonyms: tuple[str, ...],
+    name: str | None,
+    exact_name: bool,
+) -> bool:
+    """Apply the EC gate before matching synonym and ranked-name channels."""
+    if not query.use_synonyms or (query.extended_policy and query.ec_state != "absent"):
+        return False
+    return bool(
+        set(recorded_synonyms) & wanted
+        or (
+            query.ranked_text
+            and (names.intersection(synonyms) or (name in names and not exact_name))
+        )
+    )
+
+
 def _name_candidates(
     query: MatchQuery, catalog: tuple[CatalogTarget, ...]
 ) -> tuple[Candidate, ...]:
@@ -331,19 +352,8 @@ def _name_candidates(
         )
         if exact_name:
             found.append(Candidate(target.target_id, EXACT_NAME))
-        if (
-            query.use_synonyms
-            and (not query.extended_policy or query.ec_state == "absent")
-            and (
-                set(recorded_synonyms) & wanted
-                or (
-                    query.ranked_text
-                    and (
-                        names.intersection(synonyms)
-                        or (name in names and not exact_name)
-                    )
-                )
-            )
+        if _matches_synonym(
+            query, wanted, synonyms, names, recorded_synonyms, name, exact_name
         ):
             found.append(Candidate(target.target_id, EXACT_SYNONYM))
     return tuple(found)

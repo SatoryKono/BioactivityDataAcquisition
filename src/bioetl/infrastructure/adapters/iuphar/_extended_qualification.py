@@ -16,18 +16,17 @@ from iuphar_target_class.reference_catalog import (
     Membership,
     Provenance,
     ReferenceCatalog,
-    TypeAssertion,
 )
 
 from ._extended_candidate import (
     IsolatedExtendedCandidate,
     load_isolated_extended_candidate,
 )
-from ._manifest import checked_bytes
+from ._extended_scope_types import scoped_type_assertions
+from ._raw_candidate_edges import SOURCE
 from ._raw_candidate_qualification import (
-    _SOURCE,
-    _source_rows,
     load_raw_candidate_companion,
+    read_pinned_raw_rows,
 )
 
 
@@ -90,40 +89,6 @@ def _matching_family(
     return (next(iter(ids)), candidates) if len(ids) == 1 else None
 
 
-def _scoped_type_assertions(
-    target: str,
-    taxon: str,
-    ledger: list[dict],
-    species_origins: set[Provenance],
-) -> list[TypeAssertion]:
-    pairs = {
-        (item["type"].strip(), item["Type_name"].strip(), item["type_index"].strip())
-        for item in ledger
-    }
-    if len(pairs) != 1 or not all(next(iter(pairs))):
-        return []
-    _, type_name, type_index = next(iter(pairs))
-    assertions = [
-        TypeAssertion(target, type_name, type_index, taxon, "target", None, origin)
-        for origin in species_origins
-    ]
-    for item in ledger:
-        provenance = item["provenance"]
-        for source_row in provenance["source_records"]:
-            origin = Provenance(
-                provenance["source"],
-                str(source_row),
-                provenance["source_sha256"],
-                "self-qualification:target-type-consensus-v1",
-            )
-            assertions.append(
-                TypeAssertion(
-                    target, type_name, type_index, taxon, "target", None, origin
-                )
-            )
-    return assertions
-
-
 def _scoped_reference(
     candidate: IsolatedExtendedCandidate,
     raw_catalog: ReferenceCatalog,
@@ -145,7 +110,7 @@ def _scoped_reference(
         + len(candidate.reference.families)
         + len(candidate.reference.family_aliases)
     )
-    for number, row in _source_rows(checked_bytes(raw_source, source_sha256)):
+    for number, row in read_pinned_raw_rows(raw_source, source_sha256):
         target, family = row["Target id"].strip(), row["Family id"].strip()
         matched = _matching_family(family, memberships_by_target[target])
         if matched is None:
@@ -154,7 +119,7 @@ def _scoped_reference(
         species_evidence = taxa_by_record[str(number), target]
         for taxon in sorted(species_evidence):
             raw_origin = Provenance(
-                _SOURCE + "#Family id",
+                SOURCE + "#Family id",
                 str(number),
                 source_sha256,
                 "self-qualification:family-id-roundtrip-v1",
@@ -168,7 +133,7 @@ def _scoped_reference(
             )
             scoped_memberships.update(replace(item, taxon=taxon) for item in candidates)
             scoped_types.update(
-                _scoped_type_assertions(
+                scoped_type_assertions(
                     target, taxon, ledger_by_target[target], species_evidence[taxon]
                 )
             )
@@ -180,12 +145,13 @@ def _scoped_reference(
                 > base.limits.max_records
             ):
                 raise ValueError("extended qualification reference resource_limit")
-    return replace(
+    qualified: ReferenceCatalog = replace(
         base,
         identity_edges=raw_catalog.identity_edges,
         memberships=tuple(scoped_memberships),
         type_assertions=tuple(scoped_types),
     )
+    return qualified
 
 
 def load_isolated_extended_qualification(
@@ -223,7 +189,7 @@ def load_isolated_extended_qualification(
         catalog = _scoped_reference(
             candidate,
             raw_catalog,
-            raw_profile.resolve().parent.parent / _SOURCE,
+            raw_profile.resolve().parent.parent / SOURCE,
             raw.candidate.source_sha256,
         )
         reference = replace(reference, catalog=catalog)

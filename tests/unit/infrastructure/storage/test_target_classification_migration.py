@@ -217,10 +217,9 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
         migration.promote_target_migration(paths)
 
 
-@pytest.mark.parametrize("include_raw", [0, 1, 2])
-def test_migration_replays_saved_candidate_qualification(
-    paths, monkeypatch, include_raw
-):
+@pytest.fixture
+def qualification_candidate_sources(paths, monkeypatch, include_raw):
+    """Build the Silver row and reviewed/raw candidate profiles for replay."""
     binding_calls = []
     verify_binding = migration.verify_qualification_silver_binding
 
@@ -288,6 +287,7 @@ def test_migration_replays_saved_candidate_qualification(
     pin = migration.sha256_file(profile_path)
     raw_profile = None
     raw_pin = None
+    raw_source = None
     if include_raw:
         raw_source = root / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
         raw_source.parent.mkdir(parents=True)
@@ -317,6 +317,35 @@ def test_migration_replays_saved_candidate_qualification(
         raw_profile.write_bytes(raw_bytes)
         (raw_directory / "snapshot.json").write_bytes(raw_snapshot)
         raw_pin = migration.sha256_file(raw_profile)
+    return (
+        binding_calls,
+        business,
+        silver_row,
+        root,
+        profile_path,
+        pin,
+        limits,
+        raw_profile,
+        raw_pin,
+        raw_source,
+    )
+
+
+@pytest.fixture
+def saved_candidate_qualification(paths, include_raw, qualification_candidate_sources):
+    """Freeze the cohort and persist the candidate qualification to replay."""
+    (
+        binding_calls,
+        business,
+        silver_row,
+        root,
+        profile_path,
+        pin,
+        limits,
+        raw_profile,
+        raw_pin,
+        raw_source,
+    ) = qualification_candidate_sources
     qualification = load_isolated_extended_qualification(
         profile_path,
         pin,
@@ -470,6 +499,39 @@ def test_migration_replays_saved_candidate_qualification(
         raw_profile=raw_profile,
         raw_profile_sha256=raw_pin,
     )
+    return (
+        binding_calls,
+        business,
+        silver_row,
+        export,
+        conversion,
+        canonical,
+        raw_source,
+        request,
+    )
+
+
+@pytest.mark.parametrize("include_raw", [0, 1, 2])
+def test_migration_replays_saved_candidate_qualification(
+    paths, include_raw, saved_candidate_qualification
+):
+    (
+        binding_calls,
+        business,
+        silver_row,
+        export,
+        conversion,
+        canonical,
+        raw_source,
+        request,
+    ) = saved_candidate_qualification
+    root = paths.workspace / "iuphar"
+    cohort = request.cohort
+    output = request.output
+    frozen = request.frozen_inputs
+    stage = request.stage0_manifest
+    raw_profile = request.raw_profile
+    raw_pin = request.raw_profile_sha256
     original = output.read_bytes()
     altered_projection = json.loads(original)
     altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = (

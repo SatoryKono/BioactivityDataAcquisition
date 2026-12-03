@@ -13,6 +13,7 @@ SOURCE = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"
 OUTPUT = ROOT / "configs/reference/iuphar/extended-v3"
 VERSION = "extended-v1"
 RULE = "ex-007-csv-literal-v3"
+TARGET_CSV = "_IUPHAR_target.csv"
 HEADERS = {
     "_IUPHAR_family.csv": (
         "family_id",
@@ -25,7 +26,7 @@ HEADERS = {
         "type_index",
         "Type_name",
     ),
-    "_IUPHAR_target.csv": (
+    TARGET_CSV: (
         "ensembl_gene",
         "entrez_gene",
         "Type_name",
@@ -115,7 +116,7 @@ def _collect_facts(content: dict[str, bytes]) -> tuple[dict, dict]:
 
 
 def _identity_facts(content: bytes, source_hash: str) -> list[dict]:
-    filename = "_IUPHAR_target.csv"
+    filename = TARGET_CSV
     reader = csv.DictReader(
         io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True
     )
@@ -216,7 +217,7 @@ def build(source: Path) -> tuple[dict, dict]:
         "source_record_numbering": "one-based CSV record number; header is record 1",
         "identity_edges": [],
         "source_identity_facts": _identity_facts(
-            content["_IUPHAR_target.csv"], hashes["_IUPHAR_target.csv"]
+            content[TARGET_CSV], hashes[TARGET_CSV]
         ),
         "coverage": [],
         "relations": relations,
