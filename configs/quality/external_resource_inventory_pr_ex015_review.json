@@ -1,25 +1,33 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "91e86d88f7707efd243b3ec88056c5aca21a890b",
+  "source_ref": "4d83e8c0b3b58a8f16a5d4339a16014336ecf7e3",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "The optional callback is passed to the existing row projector in memory. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "An optional callback observes the business payload immediately before classification. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_stage.py": "The opt-in single-use capture retains row-limited classifier inputs and cloned Polars frames in memory and can defer their release until the enclosing replay finishes; errors discard the observations. It is not authenticated evidence or admission. The existing classifier session still owns its detached evidence lifecycle; no new file or network acquisition is introduced.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "The existing target classification session and configuration resolution receive an optional in-memory replay capture. Their resource ownership and cleanup remain unchanged.",
-    "src/bioetl/composition/bootstrap/cli/metrics.py": "The rehearsal binder resolves the copied Composite configuration and table destinations and hashes its copied config. Existing entity YAML reads retain their scope; the added reads use the confined rehearsal tree.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "The facade delegates deployment and rehearsal binding to their extracted modules; it no longer reads entity YAML directly.",
+    "src/bioetl/composition/bootstrap/cli/target_migration.py": "The deployment binder and entity YAML read moved from metrics. Path.read_bytes closes its transient stream on return or exception.",
+    "src/bioetl/composition/bootstrap/cli/target_rehearsal.py": "The extracted rehearsal binder resolves copied configuration and table destinations and hashes their files through existing helpers; paths remain confined and protected from active resources.",
+    "src/bioetl/composition/bootstrap/cli/target_rehearsal_recovery.py": "The isolated recovery binder reads the occurrence journal with Path.read_bytes and verifies the recorded binding and table pins. The read closes its transient file stream; the journal is not production admission evidence.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "The isolated candidate replay reads each confined expected Arrow object into bytes and parses an in-memory Arrow buffer after checking its digest; it invokes the existing replay and candidate builder. Path.read_bytes owns the transient file stream. The replay and its caller-supplied digest are not production admission or independently authenticated provenance.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay_storage.py": "The extracted helper invokes the existing storage bootstrap using the replay request identity; the replay owner retains and closes the returned storage bundle.",
     "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "The builder forwards the optional in-memory capture to the target stage and rejects it when no stage is present. Existing schema and configuration resolution keep their resource ownership; no new file or network acquisition is introduced.",
     "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "The replay reader retains the already verified required-table set and compares it with the restored request. This is an in-memory check and adds no resource acquisition; existing input file and Arrow reader lifetimes remain unchanged.",
+    "src/bioetl/infrastructure/storage/target_candidate_schema.py": "The extracted schema helper validates and constructs an in-memory Arrow schema; it acquires no external resource.",
     "src/bioetl/infrastructure/storage/target_candidates.py": "The existing local copytree and directory freshness checks now also apply to V31/V32-to-V33 candidate builds, preserving source Delta history; the existing Delta writer uses schema merge on that copied table and disables automatic log cleanup. The copy and write remain synchronous library-owned operations; native Delta handle reclamation is not runtime-qualified.",
     "src/bioetl/infrastructure/storage/target_classification_migration.py": "Physical copy, journal and rename operations cover a four-table rehearsal under a caller-supplied isolated binding; the production V33 guard remains in force. The migration lock opens a local unshared regular file, closes the raw descriptor if fdopen fails, and otherwise closes the stream on context exit. The API does not authenticate a manually constructed binding.",
-    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "The existing disjoint, unredirected path checks accept Composite paths only for isolated rehearsal. Rollback verifies original bytes, restores dependencies inside the occurrence only and leaves external dependencies read-only.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "The existing disjoint, unredirected path checks accept Composite paths only for isolated rehearsal. The physical copy operations moved from preparation into _backup_bundle, preserving synchronous shutil ownership. Rollback verifies original bytes, restores dependencies inside the occurrence only and leaves external dependencies read-only.",
     "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "The rehearsal rejects linked local table entries and checks Delta file URIs before reading target IDs, then pins identities and versions for eight supplied tables; these checks assume a quiescent filesystem.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "Extracted rehearsal checks delegate Delta reads and dependency verification to existing helpers, without independently acquiring external resources.",
     "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds explicit V31/V32 to V33 transitions only for isolated rehearsal and a typed journal field. No external resources are acquired.",
     "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py": "The rehearsal-only builder opens a local DeltaTable wrapper, makes a synchronous local copy, and writes one Delta version to the copy. A failed occurrence remains on disk. No explicit native Delta close or runtime lifecycle qualification is established.",
     "src/bioetl/infrastructure/storage/target_deployment_binding.py": "The binding verifies the copied Composite config path, hash and local rehearsal containment. It does not acquire a network resource.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_replay.py": "Extracted replay checks compare in-memory classifier values and acquire no external resources.",
     "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Checks caller-provided Composite rows, pinned profile linkage and optional in-memory replay and writer hashes. It performs no external resource acquisition and does not establish complete admission.",
-    "src/bioetl/infrastructure/storage/target_migration_validation.py": "The partial comparison reads four supplied Composite Delta paths through the existing read_delta helper and does not authorize promotion. For V33 the existing history check is called for each supplied standalone and Composite layer, permitting schema expansion while checking identity, version and retained files; it reuses its two local DeltaTable acquisitions and tree-hash reads for each layer. No native handle lifetime or runtime qualification is claimed."
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "The partial comparison reads four supplied Composite Delta paths through the existing read_delta helper and does not authorize promotion. For V33 the existing history check is called for each supplied standalone and Composite layer, permitting schema expansion while checking identity, version and retained files; it reuses its two local DeltaTable acquisitions and tree-hash reads for each layer. No native handle lifetime or runtime qualification is claimed.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "Extracted process argument parsing uses in-memory strings and acquires no external resource."
   },
   "expression_updates": {
     "src/bioetl/infrastructure/storage/target_candidates.py": {
@@ -57,6 +65,51 @@
     }
   ],
   "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/metrics.py",
+        "line": 150,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/composition/bootstrap/cli/target_migration.py",
+        "scope": "_entity_document",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 251,
+        "expression": "shutil.copytree(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 253,
+        "expression": "shutil.copyfile(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copyfile",
+        "expression": "shutil.copyfile(source, target)"
+      }
+    },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
       "fields": ["creation_sites", "production_binding"],
@@ -135,6 +188,18 @@
     }
   ],
   "resource_updates": {
+    "iuphar.bioetl.composition.bootstrap.cli.config.file": {
+      "owner": "The target migration configuration binder owns its transient entity YAML reads; the rehearsal binder calls the same reader for copied configuration.",
+      "call_path": ["bioetl.composition.bootstrap.cli.target_migration -> _entity_document -> path.read_bytes"]
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy": {
+      "creator": ["_backup_bundle"],
+      "owner": "The target migration bundle backup helper owns the synchronous local file and directory copies.",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_bundle -> shutil.copytree",
+        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_bundle -> shutil.copyfile"
+      ]
+    },
     "composition.bootstrap.runtime.assay_replay.file": {
       "creator": ["replay_assay", "build_target_rehearsal_from_replay"],
       "owner": "The replay and isolated candidate operations each use Path.read_bytes for their own transient file read.",
@@ -153,6 +218,8 @@
       ]
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": {
+      "creator": ["_lock", "_restore_dependencies", "_save", "promote_target_migration", "rollback_target_migration", "_bind_target_rehearsal_recovery"],
+      "owner": "The target migration driver and bundle own the lock and journal operations; the isolated recovery binder reads its occurrence journal.",
       "closer": "Path read/write calls release their stream on return. The lock descriptor is closed explicitly if fdopen fails, otherwise stream context exit closes it.",
       "shutdown_contract": "The migration lock owns the descriptor returned by os.open and transfers it to os.fdopen; fdopen failure closes the raw descriptor, and context exit closes the stream. Other Path read/write calls release their streams before return. Static source review only; runtime qualification remains NOT_RUN_12553.",
       "call_path": [
@@ -160,7 +227,8 @@
         "bioetl.infrastructure.storage.target_classification_migration -> _lock -> os.open -> os.fdopen",
         "bioetl.infrastructure.storage.target_classification_migration -> promote_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
         "bioetl.infrastructure.storage.target_classification_migration -> rollback_target_migration -> (checked['backup'] / _JOURNAL_JSON).read_bytes",
-        "bioetl.infrastructure.storage.target_classification_migration -> _restore_dependencies -> source.read_bytes"
+        "bioetl.infrastructure.storage.target_classification_migration -> _restore_dependencies -> source.read_bytes",
+        "bioetl.composition.bootstrap.cli.target_rehearsal_recovery -> _bind_target_rehearsal_recovery -> (checked['backup'] / 'journal.json').read_bytes"
       ]
     },
     "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock": {
@@ -176,6 +244,17 @@
     }
   },
   "additional_sites": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": [
+      {
+        "site": {
+          "file": "src/bioetl/composition/bootstrap/cli/target_rehearsal_recovery.py",
+          "scope": "_bind_target_rehearsal_recovery",
+          "call": "(checked['backup'] / 'journal.json').read_bytes",
+          "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+        },
+        "shutdown": "Path.read_bytes closes the transient journal stream on return or exception."
+      }
+    ],
     "composition.bootstrap.runtime.assay_replay.file": [
       {
         "site": {
@@ -211,6 +290,14 @@
     ]
   },
   "additional_bindings": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": [
+      {
+        "file": "src/bioetl/composition/bootstrap/cli/target_rehearsal_recovery.py",
+        "scope": "_bind_target_rehearsal_recovery",
+        "call": "(checked['backup'] / 'journal.json').read_bytes",
+        "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+      }
+    ],
     "composition.bootstrap.runtime.assay_replay.file": [
       {
         "file": "src/bioetl/composition/bootstrap/runtime/assay_replay.py",
