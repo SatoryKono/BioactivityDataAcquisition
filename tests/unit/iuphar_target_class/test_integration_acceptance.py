@@ -585,6 +585,39 @@ def test_extended_acceptance_rejects_legacy_reference_schema(
     assert "reference schema 3" in str(report.get("reason", ""))
 
 
+@pytest.mark.parametrize("mismatch", ["snapshot", "digest", "catalog"])
+def test_extended_acceptance_rejects_unbound_reference(
+    tmp_path, acceptance_inputs, mismatch
+):
+    from iuphar_target_class.reference_annotations import ExactScopeReference
+    from iuphar_target_class.reference_catalog import Limits, ReferenceCatalog
+
+    request, snapshot = acceptance_inputs
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels["schema_version"] = 3
+    catalog = ReferenceCatalog((), (), (), (), (), (), Limits(20, 20))
+    reference = ExactScopeReference(
+        "other" if mismatch == "snapshot" else snapshot.snapshot_id,
+        "other" if mismatch == "digest" else request.snapshot_manifest_sha256,
+        catalog,
+        (),
+    )
+    snapshot = replace(
+        snapshot, reference_catalog=None if mismatch == "catalog" else catalog
+    )
+    request = replace(
+        request,
+        expected_labels_sha256=_write(request.expected_labels, labels),
+        extended_reference=reference,
+        require_extended_reference=True,
+    )
+    report = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "unbound-reference"
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "not bound to the candidate snapshot" in str(report.get("reason", ""))
+
+
 def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from time import perf_counter
 

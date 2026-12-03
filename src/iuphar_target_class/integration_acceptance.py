@@ -317,6 +317,17 @@ def _execute_acceptance(
         raise ValueError(
             "schema 3 acceptance requires an extended reference for the snapshot"
         )
+    if request.require_extended_reference:
+        reference = request.extended_reference
+        if (
+            reference is None
+            or reference.snapshot_id != snapshot.snapshot_id
+            or reference.dictionary_version != request.snapshot_manifest_sha256
+            or snapshot.reference_catalog is not reference.catalog
+        ):
+            raise ValueError(
+                "extended reference is not bound to the candidate snapshot"
+            )
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
