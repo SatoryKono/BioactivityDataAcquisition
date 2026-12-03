@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "771559870411c4d5f8cbcac5cd931d45fd37324b",
+  "source_ref": "db7c472c4d07b16679d8b10ae9672c5bce9e2bc8",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Adds schema version 3 to the accepted reference-case headers. The same paths, hashes and read operations remain in the verified dependency closure."
+  }
+}
