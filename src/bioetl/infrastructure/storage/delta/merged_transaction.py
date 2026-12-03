@@ -26,6 +26,24 @@ def merged_commit_properties(
     return CommitProperties(custom_metadata=asdict(metadata))
 
 
+def _identity_fields_match(
+    silver: MergedTransactionMetadata, gold: MergedTransactionMetadata
+) -> bool:
+    return (silver.run_id, silver.attempt_id, silver.seal_digest) == (
+        gold.run_id,
+        gold.attempt_id,
+        gold.seal_digest,
+    )
+
+
+def _latest_commit_matches(uri: str, expected: MergedTransactionMetadata) -> bool:
+    table = DeltaTable(uri)
+    history = list(table.history(1))
+    if not history or history[0].get("version") != table.version():
+        return False
+    return all(history[0].get(key) == value for key, value in asdict(expected).items())
+
+
 def verify_merged_commits(
     silver_uri: str,
     gold_uri: str,
@@ -43,28 +61,13 @@ def verify_merged_commits(
         not value for metadata in (silver, gold) for value in asdict(metadata).values()
     ):
         return False
-    if (silver.run_id, silver.attempt_id, silver.seal_digest) != (
-        gold.run_id,
-        gold.attempt_id,
-        gold.seal_digest,
-    ):
+    if not _identity_fields_match(silver, gold):
         return False
     try:
-        for uri, expected in ((silver_uri, silver), (gold_uri, gold)):
-            table = DeltaTable(uri)
-            history = list(table.history(1))
-            if not history or history[0].get("version") != table.version():
-                return False
-            if any(
-                history[0].get(key) != value for key, value in asdict(expected).items()
-            ):
-                return False
+        return _latest_commit_matches(silver_uri, silver) and _latest_commit_matches(
+            gold_uri, gold
+        )
     except (DeltaError, OSError, JSONDecodeError):
         # Unavailable or corrupt storage cannot establish a commit.
+        # delta-rs exposes corrupt logs as DeltaError (including Json errors).
         return False
-    except Exception as error:
-        # delta-rs 0.25 may expose a corrupt log as a raw Python Exception.
-        if type(error) is Exception and str(error).startswith("Json error:"):
-            return False
-        raise
-    return True

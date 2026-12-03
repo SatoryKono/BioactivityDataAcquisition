@@ -2,21 +2,28 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
-from bioetl.application.services.run_reports.observations import (
-    record_run_observation,
-    run_observations,
-)
 from bioetl.application.services.target_runtime.classification_binding import (
     equivalent_target_binding,
+)
+from bioetl.application.services.target_runtime.classification_repair import (
+    commit_detached as commit_detached_impl,
 )
 from bioetl.application.services.target_runtime.classification_repair import (
     expected_for,
     hydrate_published_from_store,
     repair_failed_publications,
+)
+from bioetl.application.services.target_runtime.classification_repair import (
+    finalize_run_id as finalize_run_id_impl,
+)
+from bioetl.application.services.target_runtime.classification_support import (
+    _EVIDENCE_ERRORS,
+    _FAILURE_STAGES,
+    record_stage,
 )
 from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import (
@@ -33,42 +40,6 @@ if TYPE_CHECKING:
     from bioetl.domain.ports import (
         TargetClassificationEvidencePort,
         TargetClassificationPort,
-    )
-
-_EVIDENCE_DOMAIN = "Target Classification"
-_FAILURE_STAGES = frozenset({"publish", "finalize", "repair"})
-_EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError)
-
-
-def _record_stage(
-    *,
-    verdict: str,
-    reason: str,
-    run_id: str,
-    stage: str,
-    mode: str,
-    facts: Mapping[str, object] | None = None,
-) -> None:
-    payload: dict[str, object] = {
-        "run_id": run_id,
-        "mode": mode,
-        "stage": stage,
-        "failure_reason": reason if verdict != "OK" else None,
-    }
-    if facts:
-        payload.update(facts)
-    previous = run_observations().get(_EVIDENCE_DOMAIN, {}) if verdict == "OK" else {}
-    previous_facts = previous.get("facts")
-    record_run_observation(
-        _EVIDENCE_DOMAIN,
-        verdict=verdict,
-        reason=reason,
-        facts=payload,
-        replace_provisional=(
-            previous.get("verdict") == "INCOMPLETE"
-            and isinstance(previous_facts, Mapping)
-            and previous_facts.get("run_id") == run_id
-        ),
     )
 
 
@@ -129,7 +100,7 @@ class TargetClassificationRunState:
             expected_row_ids=expected_row_ids,
             status="recovery_required",
         )
-        _record_stage(
+        record_stage(
             verdict="INCOMPLETE",
             reason=reason,
             run_id=run_id,
@@ -258,30 +229,7 @@ class TargetClassificationRunState:
 
     def commit_detached(self, run_id: str) -> TargetClassificationArtifactReference:
         """Publish every detached row for ``run_id``, then complete the run."""
-        if run_id not in self._sealed:
-            raise RuntimeError(
-                "classification write attempt was not sealed in this process"
-            )
-        attempt = self._attempts[run_id]
-        try:
-            self.evidence.commit_attempt(run_id=run_id, attempt_id=attempt)
-            recovered = self.evidence.recover_run(run_id=run_id, attempt_id=attempt)
-            self._published.setdefault(run_id, set()).update(recovered)
-            pending = sorted(key for key in self._detached if key[0] == run_id)
-            for key in pending:
-                result = self._detached[key]
-                self.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
-                self._published.setdefault(key[0], set()).add(result.input_row_id)
-                del self._detached[key]
-        except _EVIDENCE_ERRORS as exc:
-            self._mark_incomplete(
-                run_id,
-                stage="publish",
-                reason=type(exc).__name__,
-                expected_row_ids=self._expected_for(run_id),
-            )
-            raise
-        return self.finalize_run_id(run_id)
+        return commit_detached_impl(self, run_id)
 
     def abandon_detached(self, run_id: str) -> None:
         """Drop unpublished detached rows. A completed manifest is not written."""
@@ -337,53 +285,7 @@ class TargetClassificationRunState:
 
     def finalize_run_id(self, run_id: str) -> TargetClassificationArtifactReference:
         """Complete one run occurrence after its rows have been published."""
-        if any(
-            key[0] == run_id
-            for pending in (self._pending, self._detached, self._failed_publications)
-            for key in pending
-        ):
-            self._mark_incomplete(
-                run_id,
-                stage="finalize",
-                reason="pending_evidence",
-                expected_row_ids=self._expected_for(run_id),
-            )
-            raise RuntimeError(
-                "classification evidence is pending; repair before finalize"
-            )
-        # Keep the durable expected set (A+B), not only currently published rows.
-        expected = self._expected_for(run_id)
-        try:
-            reference = self.evidence.finalize_run(
-                run_id=run_id, expected_row_ids=expected
-            )
-        except _EVIDENCE_ERRORS as exc:
-            self._mark_incomplete(
-                run_id,
-                stage="finalize",
-                reason=type(exc).__name__,
-                expected_row_ids=expected,
-            )
-            raise
-        _record_stage(
-            verdict="OK",
-            reason="verified_target_classification_evidence",
-            run_id=run_id,
-            stage="finalize",
-            mode=self.mode,
-            facts={
-                "snapshot_manifest_sha256": self.classifier.snapshot_manifest_sha256,
-                "profile_sha256": self.classifier.profile_sha256,
-                "normalization_version": self.normalization_version,
-                "rules_version": self.rules_version,
-                "classification_schema_version": self.classification_schema_version,
-                "matching_policy_version": self.matching_policy_version,
-                "row_count": len(expected),
-                "evidence_manifest_uri": reference.uri,
-                "evidence_manifest_sha256": reference.sha256,
-            },
-        )
-        return reference
+        return finalize_run_id_impl(self, run_id)
 
     def repair_failed_publications(
         self, run_id: str

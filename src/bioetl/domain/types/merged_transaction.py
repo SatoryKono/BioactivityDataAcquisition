@@ -7,12 +7,18 @@ from pathlib import Path
 from typing import Literal
 
 
+def _require_path_text(uri: object) -> str:
+    if isinstance(uri, str) and uri:
+        return uri
+    raise ValueError("merged transaction target must be a canonical local path")
+
+
 def _validate_target_uri(uri: str) -> None:
-    if not isinstance(uri, str) or not uri:
-        raise ValueError("merged transaction target must be a canonical local path")
-    path = Path(uri)
-    if not path.is_absolute() or str(path) != uri or ".." in path.parts:
-        raise ValueError("merged transaction target must be a canonical local path")
+    text = _require_path_text(uri)
+    path = Path(text)
+    if path.is_absolute() and str(path) == text and ".." not in path.parts:
+        return
+    raise ValueError("merged transaction target must be a canonical local path")
 
 
 def _validate_table_name(name: str) -> None:

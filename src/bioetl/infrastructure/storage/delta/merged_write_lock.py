@@ -23,6 +23,7 @@ else:
 __all__ = ["merged_write_lock"]
 
 _POLL_INTERVAL_SECONDS = 0.05
+_CANCELLED_MESSAGE = "merged write lock acquisition cancelled"
 _locks: dict[str, threading.Lock] = {}
 _guard = threading.Lock()
 
@@ -43,7 +44,7 @@ def _thread_lock(lock: threading.Lock, stop: threading.Event | None) -> Iterator
             if lock.acquire(timeout=_POLL_INTERVAL_SECONDS):
                 break
         else:
-            raise InterruptedError("merged write lock acquisition cancelled")
+            raise InterruptedError(_CANCELLED_MESSAGE)
     try:
         yield
     finally:
@@ -70,9 +71,7 @@ if sys.platform == "win32":
                 }:
                     raise
                 if stop.wait(_POLL_INTERVAL_SECONDS):
-                    raise InterruptedError(
-                        "merged write lock acquisition cancelled"
-                    ) from error
+                    raise InterruptedError(_CANCELLED_MESSAGE) from error
 
 else:
 
@@ -86,9 +85,7 @@ else:
                 return
             except BlockingIOError as error:
                 if stop.wait(_POLL_INTERVAL_SECONDS):
-                    raise InterruptedError(
-                        "merged write lock acquisition cancelled"
-                    ) from error
+                    raise InterruptedError(_CANCELLED_MESSAGE) from error
 
 
 @contextmanager

@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from bioetl.application.services.target_runtime.classification_support import (
+    _EVIDENCE_ERRORS,
+    record_stage,
+)
+
 if TYPE_CHECKING:
     from bioetl.application.services.target_runtime.classification import (
         TargetClassificationRunState,
@@ -44,6 +49,87 @@ def expected_for(state: TargetClassificationRunState, run_id: str) -> tuple[str,
     return tuple(sorted(expected))
 
 
+def commit_detached(
+    state: TargetClassificationRunState, run_id: str
+) -> TargetClassificationArtifactReference:
+    """Publish every detached row for ``run_id``, then complete the run."""
+    if run_id not in state._sealed:
+        raise RuntimeError(
+            "classification write attempt was not sealed in this process"
+        )
+    attempt = state._attempts[run_id]
+    try:
+        state.evidence.commit_attempt(run_id=run_id, attempt_id=attempt)
+        recovered = state.evidence.recover_run(run_id=run_id, attempt_id=attempt)
+        state._published.setdefault(run_id, set()).update(recovered)
+        pending = sorted(key for key in state._detached if key[0] == run_id)
+        for key in pending:
+            result = state._detached[key]
+            state.evidence.publish_result(result, run_id=key[0], batch_id=key[1])
+            state._published.setdefault(key[0], set()).add(result.input_row_id)
+            del state._detached[key]
+    except _EVIDENCE_ERRORS as exc:
+        state._mark_incomplete(
+            run_id,
+            stage="publish",
+            reason=type(exc).__name__,
+            expected_row_ids=state._expected_for(run_id),
+        )
+        raise
+    return finalize_run_id(state, run_id)
+
+
+def finalize_run_id(
+    state: TargetClassificationRunState, run_id: str
+) -> TargetClassificationArtifactReference:
+    """Complete one run occurrence after its rows have been published."""
+    if any(
+        key[0] == run_id
+        for pending in (state._pending, state._detached, state._failed_publications)
+        for key in pending
+    ):
+        state._mark_incomplete(
+            run_id,
+            stage="finalize",
+            reason="pending_evidence",
+            expected_row_ids=state._expected_for(run_id),
+        )
+        raise RuntimeError("classification evidence is pending; repair before finalize")
+    # Keep the durable expected set (A+B), not only currently published rows.
+    expected = state._expected_for(run_id)
+    try:
+        reference = state.evidence.finalize_run(
+            run_id=run_id, expected_row_ids=expected
+        )
+    except _EVIDENCE_ERRORS as exc:
+        state._mark_incomplete(
+            run_id,
+            stage="finalize",
+            reason=type(exc).__name__,
+            expected_row_ids=expected,
+        )
+        raise
+    record_stage(
+        verdict="OK",
+        reason="verified_target_classification_evidence",
+        run_id=run_id,
+        stage="finalize",
+        mode=state.mode,
+        facts={
+            "snapshot_manifest_sha256": state.classifier.snapshot_manifest_sha256,
+            "profile_sha256": state.classifier.profile_sha256,
+            "normalization_version": state.normalization_version,
+            "rules_version": state.rules_version,
+            "classification_schema_version": state.classification_schema_version,
+            "matching_policy_version": state.matching_policy_version,
+            "row_count": len(expected),
+            "evidence_manifest_uri": reference.uri,
+            "evidence_manifest_sha256": reference.sha256,
+        },
+    )
+    return reference
+
+
 def repair_failed_publications(
     state: TargetClassificationRunState, run_id: str
 ) -> TargetClassificationArtifactReference:
@@ -73,4 +159,4 @@ def repair_failed_publications(
             expected_row_ids=state._expected_for(run_id),
         )
         raise
-    return state.finalize_run_id(run_id)
+    return finalize_run_id(state, run_id)

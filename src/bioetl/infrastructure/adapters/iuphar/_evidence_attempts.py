@@ -7,7 +7,6 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING
 
 from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationArtifact,
     TargetClassificationResult,
 )
 from bioetl.domain.types.merged_transaction import (
@@ -18,10 +17,10 @@ from bioetl.infrastructure.control_plane.evidence_location_publish import (
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
+from ._evidence_attempt_intents import load_intents as _intents
 from ._evidence_row_io import object_document, row_root, segment
 from ._evidence_validation import validate_row_artifacts
 from ._manifest import sha256
-from .snapshot_loader import OUTPUT_NAMES
 
 if TYPE_CHECKING:
     from .evidence_store import LocalTargetClassificationEvidenceStore
@@ -147,63 +146,6 @@ def prepare_result(
         store._write_same(path, payload)
 
 
-def _intents(
-    store: LocalTargetClassificationEvidenceStore, run_id: str, attempt_id: str
-) -> list[tuple[str, TargetClassificationResult]]:
-    """Load and validate the durable intents for an attempt."""
-    root = store._run_root(run_id)
-    result = []
-    for path in sorted(
-        (root / "attempts" / _segment(attempt_id) / "intents").glob(_INTENT_GLOB)
-    ):
-        if not path.resolve().is_relative_to(root):
-            raise ValueError("classification intent path escapes run root")
-        document = object_document(path.read_bytes())
-        if (
-            document.get("run_id") != run_id
-            or document.get("attempt_id") != attempt_id
-            or document.get("pins") != store._pins()
-        ):
-            raise ValueError("classification intent run or pins mismatch")
-        row_id, batch_id = document.get("input_row_id"), document.get("batch_id")
-        artifacts, projection = (
-            document.get("artifacts"),
-            document.get("projection"),
-        )
-        codes = document.get("diagnostic_codes")
-        if (
-            not isinstance(row_id, str)
-            or not isinstance(batch_id, str)
-            or not isinstance(artifacts, dict)
-            or not isinstance(projection, dict)
-            or not isinstance(codes, list)
-        ):
-            raise ValueError("invalid classification intent")
-        expected = (
-            root
-            / "attempts"
-            / _segment(attempt_id)
-            / "intents"
-            / _segment(batch_id)
-            / (sha256(row_id.encode("utf-8")) + ".json")
-        )
-        if path != expected or set(artifacts) != OUTPUT_NAMES:
-            raise ValueError("classification intent identity or outputs mismatch")
-        try:
-            values = tuple(
-                TargetClassificationArtifact(
-                    name, base64.b64decode(value, validate=True)
-                )
-                for name, value in artifacts.items()
-            )
-        except (ValueError, TypeError) as exc:
-            raise ValueError("invalid classification intent payload") from exc
-        row = TargetClassificationResult(row_id, projection, values, tuple(codes))
-        validate_row_artifacts(row, run_id=run_id, profile_sha256=store._profile_hash)
-        result.append((batch_id, row))
-    return result
-
-
 def seal_attempt(
     store: LocalTargetClassificationEvidenceStore,
     *,
@@ -226,7 +168,7 @@ def seal_attempt(
             "pins": store._pins(),
         }:
             raise ValueError("classification attempt was not started or pins mismatch")
-        intents = store._intents(run_id, attempt_id)
+        intents = _intents(store, run_id, attempt_id)
         actual = sorted((batch, row.input_row_id) for batch, row in intents)
         if len(rows) != len(set(rows)) or actual != sorted(rows):
             raise ValueError("classification intent set is incomplete")

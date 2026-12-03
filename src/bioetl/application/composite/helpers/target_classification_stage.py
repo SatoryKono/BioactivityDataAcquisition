@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import datetime
 from typing import Protocol, cast
@@ -182,7 +181,7 @@ async def commit_joined_classification(
             on_seal(identity)
     try:
         await write()
-    except (Exception, asyncio.CancelledError) as error:
+    except BaseException as error:
         if stage is not None:
             stage.record_write_failure(run_id, error)
         raise

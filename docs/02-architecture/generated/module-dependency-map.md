@@ -5,8 +5,8 @@
 
 ## Summary
 
-- Scanned modules: `2712`
-- Internal import edges (raw): `9061`
+- Scanned modules: `2714`
+- Internal import edges (raw): `9069`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -21,15 +21,15 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1712 OK| application
+    application -->|1716 OK| application
     application -->|1179 OK| domain
     composition -->|262 OK| application
     composition -->|696 OK| composition
     composition -->|338 OK| domain
     composition -->|371 OK| infrastructure
     domain -->|1343 OK| domain
-    infrastructure -->|853 OK| domain
-    infrastructure -->|1548 OK| infrastructure
+    infrastructure -->|854 OK| domain
+    infrastructure -->|1551 OK| infrastructure
     interfaces -->|86 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|102 OK| domain
@@ -40,15 +40,15 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1712 | allowed |
+| `application`    | `application`    |    1716 | allowed |
 | `application`    | `domain`         |    1179 | allowed |
 | `composition`    | `application`    |     262 | allowed |
 | `composition`    | `composition`    |     696 | allowed |
 | `composition`    | `domain`         |     338 | allowed |
 | `composition`    | `infrastructure` |     371 | allowed |
 | `domain`         | `domain`         |    1343 | allowed |
-| `infrastructure` | `domain`         |     853 | allowed |
-| `infrastructure` | `infrastructure` |    1548 | allowed |
+| `infrastructure` | `domain`         |     854 | allowed |
+| `infrastructure` | `infrastructure` |    1551 | allowed |
 | `interfaces`     | `application`    |      86 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     102 | allowed |
