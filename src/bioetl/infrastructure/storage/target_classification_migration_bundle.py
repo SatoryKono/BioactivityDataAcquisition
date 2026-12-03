@@ -38,22 +38,25 @@ class TargetMigrationPaths:
     candidate_composite_silver: Path | None = None
     candidate_composite_gold: Path | None = None
 
-    def checked(self) -> dict[str, Path]:
-        composite = (
-            self.composite_silver,
-            self.composite_gold,
-            self.candidate_composite_silver,
-            self.candidate_composite_gold,
-        )
-        if any(path is not None for path in composite):
-            if any(path is None for path in composite):
+    def checked(self, *, isolated_rehearsal: bool = False) -> dict[str, Path]:
+        composite = {
+            "composite_silver": self.composite_silver,
+            "composite_gold": self.composite_gold,
+            "candidate_composite_silver": self.candidate_composite_silver,
+            "candidate_composite_gold": self.candidate_composite_gold,
+        }
+        if any(path is not None for path in composite.values()):
+            if any(path is None for path in composite.values()):
                 raise ValueError(
                     "composite migration requires all four composite paths"
                 )
-            raise ValueError(
-                "four-table promotion is disabled: composite Delta version, history, "
-                "binding and maintenance authority validation are not integrated"
-            )
+            if not isolated_rehearsal:
+                raise ValueError(
+                    "four-table promotion is disabled: composite Delta version, history, "
+                    "binding and maintenance authority validation are not integrated"
+                )
+        elif isolated_rehearsal:
+            raise ValueError("isolated V33 rehearsal requires all four composite paths")
         root = self.workspace.resolve(strict=True)
         paths = {
             name: getattr(self, name).absolute()
@@ -68,6 +71,13 @@ class TargetMigrationPaths:
                 "backup",
             )
         }
+        paths.update(
+            {
+                name: path.absolute()
+                for name, path in composite.items()
+                if path is not None
+            }
+        )
         for path in paths.values():
             _check_path(path, root)
         # Canonicalize only after inspecting the caller's path and ancestors.

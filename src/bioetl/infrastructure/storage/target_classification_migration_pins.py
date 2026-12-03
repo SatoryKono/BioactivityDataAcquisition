@@ -11,6 +11,7 @@ import pyarrow as pa
 import yaml
 from deltalake import DeltaTable
 
+from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
 from bioetl.infrastructure.storage.target_classification_guard import (
     classification_profile_name,
     contract_version_for_profile,
@@ -85,6 +86,41 @@ def _source_pins(checked: dict[str, Path]) -> dict[str, dict[str, object]] | Non
     if pins["silver"]["profile"] != pins["gold"]["profile"]:
         raise ValueError("mixed V30/V31 target destinations; recovery required")
     return pins
+
+
+def _rehearsal_table_pins(checked: dict[str, Path]) -> dict[str, dict[str, object]]:
+    """Pin the actual identities and versions of all eight rehearsal tables."""
+    pins: dict[str, dict[str, object]] = {}
+    for name in (
+        "silver",
+        "gold",
+        "composite_silver",
+        "composite_gold",
+        "candidate_silver",
+        "candidate_gold",
+        "candidate_composite_silver",
+        "candidate_composite_gold",
+    ):
+        pin = _delta_pin(checked[name], classify=False)
+        if pin is None:
+            raise ValueError(f"rehearsal Delta table is unreadable: {name}")
+        _assert_rehearsal_files_local(checked[name])
+        pins[name] = {key: value for key, value in pin.items() if key != "target_ids"}
+    _assert_rehearsal_files_local(checked["assay"])
+    return pins
+
+
+def _assert_rehearsal_files_local(root: Path) -> None:
+    """A physical backup cannot preserve files outside the Delta directory."""
+    table = DeltaTable(str(root))
+    for uri in table.file_uris():
+        path = Path(resolve_parquet_file_uri(uri))
+        if not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError("rehearsal Delta table has external or missing data files")
+        if any(
+            part.is_symlink() or part.is_junction() for part in (path, *path.parents)
+        ):
+            raise ValueError("rehearsal Delta table refuses linked data files")
 
 
 def _public_pins(

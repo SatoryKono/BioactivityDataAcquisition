@@ -8,6 +8,9 @@ from typing import TYPE_CHECKING, cast
 
 import yaml
 
+from bioetl.application.composite.helpers.join_planner_identity import (
+    table_path_to_name,
+)
 from bioetl.application.observability.control_plane_integrity_metrics import (
     ControlPlaneIntegrityMetricsService,
 )
@@ -41,6 +44,7 @@ from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMet
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
+from bioetl.infrastructure.config.composite_config_api import load_composite_config
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
 )
@@ -55,6 +59,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
 )
+from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_path
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,
     sha256_bytes,
@@ -235,7 +240,7 @@ def _rehearsal_locations(
     settings: Settings,
     active_configs_root: Path | None,
 ) -> tuple[dict[str, Path], Path, Path]:
-    checked = paths.checked()
+    checked = paths.checked(isolated_rehearsal=paths.composite_silver is not None)
     active = resolve_configs_root(active_configs_root).resolve()
     if paths.workspace.resolve() != active.parent:
         raise ValueError(
@@ -269,10 +274,40 @@ def _rehearsal_future(
     if _without_classification(original) != _without_classification(deployment):
         raise ValueError("deployment YAML may change only target_classification")
     pipeline = cast(EntityDocument, deployment["pipeline"])
-    classification = _require_enrich_v31(pipeline)
+    if "composite_silver" in checked:
+        classification = TargetClassificationYamlConfig.model_validate(
+            pipeline.get("target_classification")
+        )
+        if (
+            classification.mode != "enrich"
+            or classification.to_domain().contract_version != "3.3.0"
+        ):
+            raise ValueError("four-table rehearsal requires enrich contract 3.3.0")
+    else:
+        classification = _require_enrich_v31(pipeline)
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=configs_root)
     future = baseline.model_copy(update={"target_classification": classification})
     return resolve_target_classification_profile(future).resolved_yaml_config
+
+
+def _composite_target_paths(
+    settings: Settings, configs_root: Path
+) -> tuple[Path, Path]:
+    config = load_composite_config("target", configs_root=configs_root)
+    paths = tuple(
+        Path(
+            resolve_delta_table_path(
+                base_path=str(base),
+                table_name=table_path_to_name(output),
+                flat_structure=False,
+            )
+        ).resolve()
+        for base, output in (
+            (settings.silver_path, config.merge.output_silver_path),
+            (settings.gold_path, config.merge.output_gold_path),
+        )
+    )
+    return paths[0], paths[1]
 
 
 def _protect_active_resources(
@@ -285,12 +320,18 @@ def _protect_active_resources(
     assay = load_pipeline_config_uncached(
         "chembl_assay", configs_root=active_configs_root
     )
+    composite = (
+        _composite_target_paths(settings, active_configs_root)
+        if "composite_silver" in checked
+        else ()
+    )
     protected = tuple(
         path.resolve()
         for path in (
             active_configs_root / _CANONICAL_TARGET_ENTITY,
             *resolve_target_table_paths(settings, target),
             resolve_target_table_paths(settings, assay)[1],
+            *composite,
         )
     )
     for path in checked.values():
@@ -323,19 +364,34 @@ def bind_target_rehearsal(
     silver, gold = resolve_target_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
-    settings_digest = sha256_bytes(
-        canonical_json_bytes(
-            {
-                "data_dir": str(settings.data_dir.resolve()),
-                "configs_root": str(copied),
-                "silver": str(silver.resolve()),
-                "gold": str(gold.resolve()),
-                "role": "rehearsal",
-                "rehearsal_root": str(rehearsal_root.resolve()),
-                "approved_workspace": str(paths.workspace.resolve()),
-            }
-        )
+    assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
+    assay_gold = resolve_target_table_paths(settings, assay)[1].resolve()
+    if assay_gold != checked["assay"]:
+        raise ValueError("rehearsal resolves a different physical assay destination")
+    composite = (
+        _composite_target_paths(settings, copied)
+        if "composite_silver" in checked
+        else ()
     )
+    if composite and composite != (
+        checked["composite_silver"],
+        checked["composite_gold"],
+    ):
+        raise ValueError("rehearsal resolves different composite target destinations")
+    settings_identity: dict[str, object] = {
+        "data_dir": str(settings.data_dir.resolve()),
+        "configs_root": str(copied),
+        "silver": str(silver.resolve()),
+        "gold": str(gold.resolve()),
+        "role": "rehearsal",
+        "rehearsal_root": str(rehearsal_root.resolve()),
+        "approved_workspace": str(paths.workspace.resolve()),
+    }
+    if composite:
+        settings_identity["assay"] = str(assay_gold)
+        settings_identity["composite"] = [str(path) for path in composite]
+    settings_digest = sha256_bytes(canonical_json_bytes(settings_identity))
+    composite_config = copied / "composites/target.yaml" if composite else None
     return TargetDeploymentBinding(
         str(checked["config"]),
         sha256_file(checked["config"]),
@@ -347,4 +403,10 @@ def bind_target_rehearsal(
         role="rehearsal",
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(paths.workspace.resolve()),
+        composite_silver_path=str(composite[0]) if composite else "",
+        composite_gold_path=str(composite[1]) if composite else "",
+        composite_config_path=str(composite_config) if composite_config else "",
+        composite_config_sha256=sha256_file(composite_config)
+        if composite_config
+        else "",
     )
