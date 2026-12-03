@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[5]
 RELEASE = ROOT / "configs/reference/iuphar/2026.3.1"
 EXTENDED = ROOT / "configs/reference/iuphar/extended-v1"
 RAW_SHA256 = "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
-SEED_SHA256 = "7bfff336c44ab195b6bce7004b53043ee857d67263fb45d202f96ac90c6a6d58"
+SEED_SHA256 = "4798b2a348acf7f98826fe0121c1e9dd5fa4735fde553c80bcb47295d7cd3292"
 SNAPSHOT_SHA256 = "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e"
 SOURCE_SHA256 = {
     "_IUPHAR_family.csv": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
@@ -57,9 +57,14 @@ def test_calm_only_does_not_establish_target_2351_identity():
     )
     catalog = parse_extended_reviewed_inputs(seed_raw, sources=sources)
 
-    # The family membership remains unscoped; the separately reviewed CTSL
-    # Ensembl identity does not assert identity or rejection for CALM.
-    membership = next(item for item in catalog.memberships if item.target_id == "2351")
+    # The supplemental family membership remains unscoped; the separately
+    # reviewed CTSL Ensembl identity does not assert identity or rejection for CALM.
+    membership = next(
+        item
+        for item in catalog.memberships
+        if item.target_id == "2351"
+        and item.provenance.source_hash == SOURCE_SHA256["_IUPHAR_family.csv"]
+    )
     assert (membership.family_id, membership.taxon, membership.entity) == (
         "0728",
         None,
@@ -225,5 +230,9 @@ def test_calm_only_does_not_establish_target_2351_identity():
     positive = results["CTSL-positive"].result
     assert positive.input_validation_status == "valid"
     assert (positive.match_status, positive.matched_target_id) == ("matched", "2351")
-    # The seed's unscoped family membership still does not become human-scoped.
-    assert positive.iuphar_family_id is None
+    # The raw provider row, not the unscoped supplemental membership, supplies
+    # the independently reviewed Human protein family assertion.
+    assert (positive.iuphar_family_id, positive.family_scope) == ("728", "9606:protein")
+    assert positive.accepted_annotation_ids == (
+        "owner-p312-self-review-ex011-ctsl-family",
+    )
