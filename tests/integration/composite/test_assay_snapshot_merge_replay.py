@@ -408,6 +408,8 @@ async def _replay_family(
         )
         from bioetl.domain.composite.enriched_target_features import (
             COMPOSITE_CLASSIFICATION_V12_FIELDS,
+            TARGET_CLASSIFICATION_FIELDS,
+            TARGET_CLASSIFICATION_V33_FIELDS,
         )
 
         path = storage.get_table_path(
@@ -416,10 +418,6 @@ async def _replay_family(
         )
         silver_row = DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]
         if table_contract == "3.3.0":
-            from bioetl.domain.composite.enriched_target_features import (
-                TARGET_CLASSIFICATION_V33_FIELDS,
-            )
-
             values = {
                 field: silver_row[field] for field in TARGET_CLASSIFICATION_V33_FIELDS
             }
@@ -441,7 +439,8 @@ async def _replay_family(
                         for field in TARGET_CLASSIFICATION_V33_FIELDS
                     )
             else:
-                assert not classification_fields <= gold_columns
+                assert set(TARGET_CLASSIFICATION_FIELDS) <= gold_columns
+                assert gold_columns.isdisjoint(TARGET_CLASSIFICATION_V33_FIELDS)
             if mode == "enrich":
                 assert gold_table.to_pylist()[0]["target_class_profile_sha256"]
         return silver_row["content_hash"]
