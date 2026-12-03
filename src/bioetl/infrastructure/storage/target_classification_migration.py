@@ -25,6 +25,7 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
     add_candidate_qualification,
     qualification_from_record,
     verify_candidate_qualification,
+    verify_qualification_frozen_binding,
     verify_qualification_silver_binding,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
@@ -239,6 +240,9 @@ def prepare_target_migration(
         bound_silver_hashes = None
         if candidate_qualification is not None:
             bound_silver_hashes = _tree_hashes(checked["silver"])
+            verify_qualification_frozen_binding(
+                paths.workspace, checked["silver"], candidate_qualification
+            )
             verify_qualification_silver_binding(
                 paths.workspace, checked["silver"], candidate_qualification
             )
@@ -319,6 +323,11 @@ def promote_target_migration(
             )
             if replayed != qualification:
                 raise ValueError("candidate qualification journal changed")
+            verify_qualification_frozen_binding(
+                paths.workspace,
+                checked["silver"],
+                qualification_from_record(qualification),
+            )
             verify_qualification_silver_binding(
                 paths.workspace,
                 checked["silver"],

@@ -586,6 +586,18 @@ ledger/raw/canonical byte bindings and row hashes. Its report explicitly
 records no biological acceptance. Publish a separate occurrence when any
 input changes; do not replace an earlier occurrence.
 
+For an isolated candidate qualification supplied to migration preparation,
+`CandidateQualificationInput` also requires the pinned `frozen_inputs`
+manifest from `freeze_target_inputs`, the pinned Stage0 V2 manifest, and its
+single selected `stage0_cohort_source`. The selected cohort must be the complete
+physical Silver cohort, with no direct-IUPHAR-ID source column. Preparation and
+promotion check the frozen Silver table ID, version, file hashes and cohort,
+reproduce the canonical rows from the pinned raw source and conversion ledger,
+and preserve the Stage0 copies and proof artifacts with the migration backup.
+These checks establish byte and business-row agreement, not an independent
+attestation that the source was originally exported from that Delta table or
+approval for production use.
+
 ### Execute independent reference acceptance
 
 1. Obtain a publishable snapshot with admitted reviewed scope and an admitted,
