@@ -58,7 +58,10 @@ def sealed_columns(
     """Restore decisions after coalescing, preserving explicit null values."""
     updates: dict[str, list[str | None]] = {name: [] for name in fields}
     for row in df.iter_rows(named=True):
-        decision = decisions.get(text_value(row.get("target_id")) or "")
+        target_id = text_value(row.get("target_id")) or text_value(
+            row.get("chembl.target.target_id")
+        )
+        decision = decisions.get(target_id or "")
         for name in fields:
             if decision is None:
                 updates[name].append(text_value(row.get(name)))

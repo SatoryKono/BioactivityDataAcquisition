@@ -199,7 +199,7 @@ def _has_targets(df: pl.DataFrame) -> bool:
 def _can_seal(df: pl.DataFrame, decisions: Mapping[str, object]) -> bool:
     if df.is_empty() or not decisions:
         return False
-    return "target_id" in df.columns
+    return any(column in df.columns for column in TARGET_ID_COLUMNS)
 
 
 def _started_at(value: datetime | None) -> str:

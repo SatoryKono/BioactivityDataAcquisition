@@ -989,6 +989,70 @@ async def test_evidence_publication_failure_keeps_failed_and_pending_rows(
         "composite.target:CHEMBL2",
         "composite.target:CHEMBL3",
     ]
+    events_before_retry = list(evidence.events)
+    stage.commit("partial")
+    assert [event for event in evidence.events if event[0] == "publish"] == [
+        event for event in events_before_retry if event[0] == "publish"
+    ]
+    assert evidence.events[-1] == events_before_retry[-1]
+    assert writes == 1
+
+
+@pytest.mark.asyncio
+async def test_gold_write_survives_evidence_failure_and_repair(tmp_path: Path) -> None:
+    from bioetl.domain.contracts.gold import CompositeTargetGoldSchemaV120
+
+    stage, _classifier, evidence = _stage(table_contract="3.3.0")
+    host = _host(stage)
+    frame = pl.DataFrame(
+        {
+            "target_id": ["CHEMBL1"],
+            "chembl.target.target_id": ["CHEMBL1"],
+            "entity_id": ["chembl:CHEMBL1"],
+            "_source_providers": ['["chembl"]'],
+            "_enrichment_status": ["complete"],
+        }
+    )
+    frame = stage.apply(frame, run_id="repair", started_at=_STARTED)
+    schema = CompositeTargetGoldSchemaV120.to_schema()
+    writer = GoldWriter(base_path=tmp_path, logger=NoOpLogger())
+
+    async def write_outputs(merged_df, **kwargs):
+        del kwargs
+        projected = project_gold_classification_frame(merged_df, schema)
+        await writer.write_gold_merged(
+            "composite/target", projected.to_dicts(), schema=schema
+        )
+
+    host._write_outputs.side_effect = write_outputs
+    original = evidence.publish_result
+    evidence.publish_result = MagicMock(side_effect=OSError("evidence unavailable"))
+    with pytest.raises(OSError, match="evidence unavailable"):
+        await persist_and_build_result(
+            host,
+            merged_df=frame,
+            enrichers=(),
+            records_merged=1,
+            records_from_seed=1,
+            records_enriched=1,
+            sources_used=["seed"],
+            cv_stats=None,
+            quarantine_payloads=[],
+            metadata_timestamp=_STARTED,
+            run_id="repair",
+            started_at=_STARTED,
+            started_monotonic=1.0,
+        )
+    table = DeltaTable(str(tmp_path / "composite/target"))
+    version = table.version()
+    assert table.to_pyarrow_table().to_pylist()[0]["target_id"] == "CHEMBL1"
+    assert not any(event[0] == "finalize" for event in evidence.events)
+    evidence.publish_result = original
+    stage.commit("repair")
+    stage.commit("repair")
+    assert [event[0] for event in evidence.events].count("publish") == 1
+    assert DeltaTable(str(tmp_path / "composite/target")).version() == version
+    host._write_outputs.assert_awaited_once()
 
 
 def test_finalization_failure_discards_detached_evidence() -> None:
