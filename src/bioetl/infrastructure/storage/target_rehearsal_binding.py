@@ -15,13 +15,6 @@ from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root
-from bioetl.infrastructure.storage.target_migration_binding import (
-    _CANONICAL_TARGET_ENTITY,
-    _composite_paths,
-    _entity_document,
-    _require_enrich_v31,
-    _without_classification,
-)
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
@@ -38,6 +31,13 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
 )
+from bioetl.infrastructure.storage.target_migration_binding import (
+    _CANONICAL_TARGET_ENTITY,
+    _composite_paths,
+    _entity_document,
+    _require_enrich_v31,
+    _without_classification,
+)
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,
     sha256_bytes,
@@ -45,17 +45,17 @@ from iuphar_target_class.stage0.io import (
 )
 
 if TYPE_CHECKING:
+    from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+    from bioetl.infrastructure.storage.target_classification_migration import (
+        TargetMigrationPaths,
+    )
     from bioetl.infrastructure.storage.target_migration_binding import (
         ActiveResourceProtector,
         EntityDocument,
         ProfileLoader,
         SettingsLoader,
         TablePathResolver,
-    )
-    from bioetl.infrastructure.config.settings_api import Settings
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-    from bioetl.infrastructure.storage.target_classification_migration import (
-        TargetMigrationPaths,
     )
 
 
@@ -191,7 +191,7 @@ def _merged_composite_domains(
 
 def _require_composite_gold_schemas(*configs: object) -> None:
     for config in configs:
-        version = getattr(config, "gold_contract_version")
+        version = config.gold_contract_version
         if resolve_composite_gold_schema("target", version=version) is None:
             raise ValueError("rehearsal composite Gold schema is unavailable")
 

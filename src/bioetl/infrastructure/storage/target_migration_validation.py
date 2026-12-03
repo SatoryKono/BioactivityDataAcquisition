@@ -68,8 +68,13 @@ from bioetl.infrastructure.storage.target_migration_v33_validation import (
     _verify_v33_closed_gold_history as _verify_v33_closed_gold_history,
 )
 from bioetl.infrastructure.storage.target_migration_writer_arguments import (
-    _managed_writer_command,
-    assert_no_managed_writers,
+    _WRITER_VALUE_OPTIONS as _WRITER_VALUE_OPTIONS,
+)
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    _managed_writer_command as _managed_writer_command,
+)
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    assert_no_managed_writers as assert_no_managed_writers,
 )
 
 

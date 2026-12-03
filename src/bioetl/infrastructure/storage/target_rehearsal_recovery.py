@@ -12,23 +12,23 @@ from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
-from bioetl.infrastructure.storage.target_migration_binding import _CANONICAL_TARGET_ENTITY
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    TargetDeploymentBinding,
+    validate_rehearsal_paths,
+)
+from bioetl.infrastructure.storage.target_migration_binding import (
+    _CANONICAL_TARGET_ENTITY,
+)
 from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
     _rehearsal_future,
     _rehearsal_settings_digest,
     _validate_rehearsal_composite,
 )
-from bioetl.infrastructure.storage.target_deployment_binding import (
-    TargetDeploymentBinding,
-    validate_rehearsal_paths,
-)
 from iuphar_target_class.stage0.io import sha256_file
 
 if TYPE_CHECKING:
-    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.config.settings_api import Settings
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.storage.target_classification_migration import (
         TargetMigrationPaths,
     )
