@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "bd2493eb9d8c47b1740232a818f9a80cec7bb6f4",
-  "source_ref": "ea735d6c6a97b5c72a7a69779f80bca62ed39f6e",
+  "catalog_ref": "f11bae083e81cfeb32a66c175f3cc4dab7cf9078",
+  "source_ref": "a3e2bf01685076fe0fa966f5db38ab622b01584b",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Adds schema version 3 to the accepted reference-case headers. The same paths, hashes and read operations remain in the verified dependency closure. [rematch after #13694: EX-013 keep reference-case verification]"
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Adds schema version 3 to the accepted reference-case headers. The same paths, hashes and read operations remain in the verified dependency closure. [rematch after #13694: EX-013 keep reference-case verification] [rematch after #13642: EX-013 keep reference-case verification]"
   }
 }
