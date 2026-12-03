@@ -12,6 +12,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, cast
 from urllib.parse import unquote, urlsplit
 
+from .models import EXTENDED_RESULT_FIELDS
 from .stage0.io import sha256_file
 
 if TYPE_CHECKING:
@@ -49,6 +50,9 @@ SUPPORTED_REFERENCE_FIELDS = REQUIRED_REFERENCE_FIELDS | frozenset(
         "input_validation_status",
         "conflict_codes",
     }
+)
+EXTENDED_REFERENCE_FIELDS = (
+    SUPPORTED_REFERENCE_FIELDS | EXTENDED_RESULT_FIELDS | {"match_methods"}
 )
 _DISPOSITIONS = frozenset({"real_reference", "engineering_only", "out_of_scope"})
 
@@ -214,7 +218,12 @@ def validate_reference_specification(
     ids = {row.input_row_id for row in cohort.rows}
     if set(reviewed) | set(unreviewed) != ids or not set(cases).issubset(ids):
         raise ValueError("declared reference scope differs from the admitted cohort")
-    _verify_matrix_cases(matrix, cases, root)
+    allowed = (
+        EXTENDED_REFERENCE_FIELDS
+        if spec.get("schema_version") == 3
+        else SUPPORTED_REFERENCE_FIELDS
+    )
+    _verify_matrix_cases(matrix, cases, root, allowed)
     receipt: dict[str, object] = {
         "schema_version": 2,
         "cohort_manifest_sha256": cohort.cohort_manifest_sha256,
@@ -330,7 +339,10 @@ def _case_index(value: object) -> dict[str, Mapping[str, object]]:
 
 
 def _verify_matrix_cases(
-    matrix: Mapping[str, object], cases: Mapping[str, Mapping[str, object]], root: Path
+    matrix: Mapping[str, object],
+    cases: Mapping[str, Mapping[str, object]],
+    root: Path,
+    allowed: frozenset[str],
 ) -> None:
     for category, raw in matrix.items():
         item = _mapping(raw)
@@ -339,11 +351,13 @@ def _verify_matrix_cases(
             if row_id not in cases:
                 raise ValueError("scenario matrix refers to an absent case")
             case = cases[row_id]
-            _verify_case_fields(case, category, _text(item["status"]))
+            _verify_case_fields(case, category, _text(item["status"]), allowed)
             _verify_proof_bytes(_references(case.get("source_references")), root)
 
 
-def _verify_case_fields(case: Mapping[str, object], category: str, status: str) -> None:
+def _verify_case_fields(
+    case: Mapping[str, object], category: str, status: str, allowed: frozenset[str]
+) -> None:
     if (
         category not in _strings(case.get("categories"))
         or case.get("reference_status") != status
@@ -352,7 +366,7 @@ def _verify_case_fields(case: Mapping[str, object], category: str, status: str) 
             "reference case disposition differs from its pre-run scenario matrix"
         )
     expected = _mapping(case.get("expected"))
-    if not set(expected).issubset(SUPPORTED_REFERENCE_FIELDS):
+    if not set(expected).issubset(allowed):
         raise ValueError("unsupported reference expectation field")
     if status == "real_reference" and not REQUIRED_REFERENCE_FIELDS.issubset(expected):
         raise ValueError(
