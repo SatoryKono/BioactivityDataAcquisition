@@ -310,22 +310,30 @@ def _apply_operation_alias_moves(
         if owner is None or target["file"] != move["file"]:
             raise ValueError("Operation alias move must retain its resource and file")
         located = _locate(new, target)
-        linked_refs = []
-        for collection in (payload["operation_aliases"], owner["operation_aliases"]):
-            matches = [
-                ref
-                for ref in collection
-                if ref["file"] == move["file"]
-                and ref["line"] == move["line"]
-                and ref["resource_identity"] == move["identity"]
-                and ref["expression"] == located.get("expression")
-            ]
-            if len(matches) != 1:
-                raise ValueError("Operation alias move must match one unchanged call")
-            linked_refs.append(matches[0])
+        linked_refs = [
+            _matching_operation_alias(collection, move, located)
+            for collection in (payload["operation_aliases"], owner["operation_aliases"])
+        ]
         for ref in linked_refs:
             for key in ("line", "source_commit", "source_blob", "content_sha256"):
                 ref[key] = located[key]
+
+
+def _matching_operation_alias(
+    collection: list[dict[str, Any]], move: dict[str, Any], target: dict[str, Any]
+) -> dict[str, Any]:
+    """Require one unchanged call in each alias index before writing either."""
+    matches = [
+        ref
+        for ref in collection
+        if ref["file"] == move["file"]
+        and ref["line"] == move["line"]
+        and ref["resource_identity"] == move["identity"]
+        and ref["expression"] == target.get("expression")
+    ]
+    if len(matches) != 1:
+        raise ValueError("Operation alias move must match one unchanged call")
+    return matches[0]
 
 
 def _apply_reference_moves(
