@@ -349,7 +349,12 @@ def run_integration_acceptance(
             ):
                 receipt.update(
                     status="BLOCKED_INPUT",
-                    reason="extended qualification checks or capabilities not executed",
+                    reason=(
+                        "extended qualification checks or capabilities not executed; "
+                        "approved method/scope strata, sampling and independence, "
+                        "exclusion and denominator rules, multiplicity, and "
+                        "source-bound adjudications are required"
+                    ),
                 )
     except (OSError, ValueError, KeyError, TypeError) as error:
         receipt["reason"] = str(error)

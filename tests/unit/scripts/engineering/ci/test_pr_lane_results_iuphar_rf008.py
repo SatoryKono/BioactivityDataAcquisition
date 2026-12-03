@@ -48,6 +48,18 @@ def test_rf008_qualification_selects_its_owner() -> None:
             "tests/unit/iuphar_target_class/test_pipeline.py",
         ),
         (
+            "configs/reference/iuphar/extended-v1/profile.json",
+            "tests/unit/iuphar_target_class/test_pipeline_v33.py",
+        ),
+        (
+            "src/iuphar_target_class/pipeline.py",
+            "tests/unit/iuphar_target_class/test_pipeline_v33.py",
+        ),
+        (
+            "configs/reference/iuphar/extended-v1/ex011-eight-seeds-reviewed.json",
+            "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        ),
+        (
             "tests/unit/iuphar_target_class/test_extended_model_contract.py",
             "tests/unit/iuphar_target_class/test_extended_model_contract.py",
         ),

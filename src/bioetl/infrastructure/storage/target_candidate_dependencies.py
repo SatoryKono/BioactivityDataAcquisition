@@ -37,6 +37,20 @@ class CandidateDependencyHandlers:
     def reference(self, root: Path, value: object, kind: str | None = None) -> None:
         raise NotImplementedError
 
+    def candidate_reference_bundle(
+        self, path: Path, document: Mapping[str, object]
+    ) -> None:
+        """Follow the exact candidate pinned by a version 2 reference bundle."""
+        if set(document) != {
+            "artifact",
+            "schema_version",
+            "snapshot_id",
+            "snapshot_manifest_sha256",
+            "candidate",
+        }:
+            raise ValueError("invalid candidate reference bundle fields")
+        self.reference(path.parent, document.get("candidate"), "candidate_profile")
+
     def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2))
         if document["schema_version"] == 2:

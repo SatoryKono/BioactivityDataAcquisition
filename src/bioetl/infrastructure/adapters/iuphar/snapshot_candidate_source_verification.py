@@ -2,14 +2,33 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from ._manifest import checked_bytes, referenced_path, sha256
+from ._manifest import checked_bytes, object_document, referenced_path, sha256
 from ._official_target_projection import project_official_export
-from ._official_targets_csv import OfficialProjection
+from ._official_targets_csv import OfficialProjection, _read_export
+from ._snapshot_family_names import _load_family_names
+from ._snapshot_review_validation import (
+    _FAMILY_CSV,
+    _TARGET_CSV,
+    _validate_candidate_type_pairs,
+    _validate_supplemental_candidate_assertion,
+)
+from .snapshot_candidate_review import (
+    ACQUISITION_TARGETS_SOURCE,
+    _official_identity_valid,
+    _official_membership_valid,
+    _official_record,
+)
 from .snapshot_evidence import SourceEvidence, load_source_evidence
 from .snapshot_reviewed_inputs import parse_reviewed_inputs
+from .supplemental_csv import SupplementalCsv, parse_supplemental_csv
+
+if TYPE_CHECKING:
+    from .snapshot_candidate_base import SnapshotBundle
+    from .snapshot_models import LoadedIupharSnapshot
 
 
 def verify_snapshot_sources(
@@ -72,3 +91,110 @@ def _snapshot_identity(
             sha256(reviewed_inputs)
         )
     return sha256(source_bytes)
+
+
+def _validate_candidate_reference_rows(
+    candidate_path: Path,
+    candidate_hash: str,
+    snapshot: LoadedIupharSnapshot,
+    verify_bundle: Callable[[Path, str], SnapshotBundle],
+) -> None:
+    """Check candidate decisions against records before using them as a reference.
+
+    The caller supplies the verifier to avoid a candidate-construction import cycle.
+    """
+    root = candidate_path.parent
+    bundle = verify_bundle(root, candidate_hash)
+    review = object_document(bundle.files["reviewed-inputs.json"])
+    if review["coverage"] or review["ledger"]:
+        raise ValueError("candidate coverage and ledger need separately verified proof")
+    parsed = {
+        name: parse_supplemental_csv(bundle.files[f"sources/reviewed/{name}"], name)
+        for name in (_TARGET_CSV, _FAMILY_CSV)
+    }
+    acquisition, acquisition_hash = referenced_path(
+        root, snapshot.manifest["acquisition"]
+    )
+    coverage, coverage_hash = referenced_path(root, snapshot.manifest["coverage"])
+    evidence = load_source_evidence(
+        acquisition, acquisition_hash, coverage, coverage_hash
+    )
+    raw = evidence.raw_artifacts.get("targets_csv")
+    if raw is None:
+        raise ValueError("candidate acquisition targets are missing")
+    official = _read_export(raw, evidence.provider_release)
+    _validate_candidate_assertions(review, parsed, official)
+    _validate_candidate_family_names(review, parsed, official)
+    _validate_candidate_type_pairs(review, parsed)
+
+
+def _validate_candidate_assertions(
+    review: dict[str, object],
+    parsed: dict[str, SupplementalCsv],
+    official: list[dict[str, str]],
+) -> None:
+    """Validate each reviewed relation against its own source and scope."""
+    for kind in ("identity_edges", "memberships", "family_graph", "type_assertions"):
+        assertions = review[kind]
+        if not isinstance(assertions, list):
+            raise ValueError("reviewed relations must be a list")
+        for assertion in assertions:
+            if not isinstance(assertion, dict):
+                raise ValueError("reviewed relation must be an object")
+            provenance = assertion.get("provenance")
+            if not isinstance(provenance, dict):
+                raise ValueError("reviewed provenance must be an object")
+            if provenance.get("source") == ACQUISITION_TARGETS_SOURCE:
+                _validate_official_candidate_assertion(
+                    kind, assertion, official, assertions, review["identity_edges"]
+                )
+            else:
+                _validate_supplemental_candidate_assertion(kind, assertion, parsed)
+
+
+def _validate_official_candidate_assertion(
+    kind: str,
+    assertion: dict[str, object],
+    official: list[dict[str, str]],
+    assertions: list[dict[str, object]],
+    identities: object,
+) -> None:
+    if kind == "identity_edges":
+        valid = _official_identity_valid(assertion, official, assertions)
+    elif kind == "memberships":
+        valid = _official_membership_valid(assertion, official, assertions, identities)
+    else:
+        valid = False
+    if not valid:
+        raise ValueError(f"{kind} differs from its pinned official rows or scope")
+
+
+def _validate_candidate_family_names(
+    review: dict[str, object],
+    parsed: dict[str, SupplementalCsv],
+    official: list[dict[str, str]],
+) -> None:
+    hashes = {name: source.sha256 for name, source in parsed.items()}
+    names = review["family_definitions"]
+    limits = review["limits"]
+    if (
+        not isinstance(names, list)
+        or not isinstance(limits, dict)
+        or type(limits.get("max_records")) is not int
+        or len(names) > limits["max_records"]
+    ):
+        raise ValueError("invalid candidate family name dictionary")
+    supplemental_names: list[object] = []
+    for item in names:
+        if not isinstance(item, dict) or not isinstance(item.get("provenance"), dict):
+            raise ValueError("invalid candidate family name provenance")
+        if item["provenance"].get("source") == ACQUISITION_TARGETS_SOURCE:
+            row = _official_record(item, official)
+            if row is None or (item.get("family_id"), item.get("name")) != (
+                row.get("Family id"),
+                row.get("Family name"),
+            ):
+                raise ValueError("family name differs from its pinned official row")
+        else:
+            supplemental_names.append(item)
+    _load_family_names(supplemental_names, hashes, parsed)

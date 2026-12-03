@@ -178,15 +178,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
     def reference_bundle(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_exact_scope_reference", (1, 2))
         if document["schema_version"] == 2:
-            if set(document) != {
-                "artifact",
-                "schema_version",
-                "snapshot_id",
-                "snapshot_manifest_sha256",
-                "candidate",
-            }:
-                raise ValueError("invalid candidate reference bundle fields")
-            self.reference(path.parent, document.get("candidate"), "candidate_profile")
+            self.candidate_reference_bundle(path, document)
             return
         self.reference(path.parent, document.get("reviewed_inputs"))
         sources = _mapping(document.get("sources"))

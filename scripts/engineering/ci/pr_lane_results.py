@@ -267,6 +267,7 @@ IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
 )
 IUPHAR_POLICY_TEST = "tests/unit/iuphar_target_class/test_policy.py"
 IUPHAR_PIPELINE_TEST = "tests/unit/iuphar_target_class/test_pipeline.py"
+IUPHAR_PIPELINE_V33_TEST = "tests/unit/iuphar_target_class/test_pipeline_v33.py"
 IUPHAR_INTEGRATION_ACCEPTANCE_TEST = (
     "tests/unit/iuphar_target_class/test_integration_acceptance.py"
 )
@@ -1055,6 +1056,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/effective_policy.py": (
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_PIPELINE_V33_TEST,
         IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
     ),
     "src/iuphar_target_class/resolution.py": (
@@ -1099,6 +1101,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             IUPHAR_PIPELINE_TEST,
+            IUPHAR_PIPELINE_V33_TEST,
             IUPHAR_ADAPTER_CLASSIFICATION_TEST,
             IUPHAR_EXTENDED_INPUT_ISOLATION_TEST,
             IUPHAR_GENE_NAME_CASEFOLD_TEST,
@@ -1110,6 +1113,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_PIPELINE_V33_TEST,
         IUPHAR_EXTENDED_CONTRACT_TEST,
     ),
     "src/iuphar_target_class/csv_io.py": (
@@ -1151,6 +1155,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "tests/unit/infrastructure/adapters/iuphar/test_snapshot_builder.py",
             IUPHAR_PIPELINE_TEST,
+            IUPHAR_PIPELINE_V33_TEST,
         ),
     ),
     "src/iuphar_target_class/bioetl_input.py": (
@@ -1224,6 +1229,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
             COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
         ),
+    ),
+    "configs/reference/iuphar/extended-v1/ex011-eight-seeds-reviewed.json": (
+        "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
@@ -3071,6 +3079,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "configs/reference/iuphar/extended-v1/": (
         IUPHAR_PIPELINE_TEST,
+        IUPHAR_PIPELINE_V33_TEST,
         IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
         "tests/unit/iuphar_target_class/test_ex013_matrix_remainders.py",

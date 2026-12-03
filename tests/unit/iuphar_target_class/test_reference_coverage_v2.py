@@ -168,6 +168,107 @@ def test_extended_fields_require_reference_schema_three(
     )
 
 
+def _v33_cohort_with_engineering_case(reference_inputs):
+    """Construct a synthetic partition; it is not a qualification cohort."""
+    cohort, provenance, spec = reference_inputs
+    second_id = "chembl.target:CHEMBL2"
+    cohort = replace(
+        cohort, rows=(*cohort.rows, replace(cohort.rows[0], input_row_id=second_id))
+    )
+    spec["schema_version"] = 3
+    spec["scope_declaration"]["unreviewed_row_ids"] = [second_id]
+    spec["cases"][0]["expected"].update(
+        iuphar_family_name=None,
+        iuphar_family_id=None,
+        iuphar_type_name=None,
+        iuphar_type_index=None,
+        family_scope=None,
+        type_scope=None,
+        accepted_annotation_ids=[],
+        match_methods=["uniprot_xref"],
+    )
+    engineering = copy.deepcopy(spec["cases"][0])
+    engineering.update(
+        input_row_id=second_id,
+        categories=["unmatched"],
+        reference_status="engineering_only",
+    )
+    spec["cases"].append(engineering)
+    spec["reference_matrix"]["unmatched"].update(
+        status="engineering_only", case_row_ids=[second_id]
+    )
+    return cohort, provenance, spec
+
+
+def test_v33_preflight_keeps_engineering_cases_outside_reviewed_scope(
+    tmp_path: Path, reference_inputs
+):
+    cohort, provenance, spec = _v33_cohort_with_engineering_case(reference_inputs)
+    receipt = validate_reference_specification(
+        spec, cohort=cohort, provenance=provenance, root=tmp_path
+    )
+    coverage = receipt["reference_coverage"]
+    assert coverage["reviewed_row_ids"] == [cohort.rows[0].input_row_id]
+    assert coverage["unreviewed_row_ids"] == [cohort.rows[1].input_row_id]
+    assert coverage["categories"]["unmatched"]["status"] == "engineering_only"
+    assert receipt["biological_accuracy_accepted"] is False
+    assert "capabilities" not in receipt
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["unreviewed_real", "missing_real", "orphan", "phantom_category", "wrong_status"],
+)
+def test_v33_preflight_rejects_unbound_or_misrepresented_cases(
+    tmp_path: Path, reference_inputs, defect: str
+):
+    cohort, provenance, spec = _v33_cohort_with_engineering_case(reference_inputs)
+    if defect == "unreviewed_real":
+        spec["cases"][1]["reference_status"] = "real_reference"
+    elif defect == "missing_real":
+        spec["cases"][0]["reference_status"] = "engineering_only"
+    elif defect == "orphan":
+        spec["reference_matrix"]["unmatched"]["case_row_ids"] = []
+    elif defect == "phantom_category":
+        spec["cases"][0]["categories"].append("direct_family")
+    else:
+        spec["reference_matrix"]["unmatched"]["status"] = "real_reference"
+    with pytest.raises(ValueError):
+        validate_reference_specification(
+            spec, cohort=cohort, provenance=provenance, root=tmp_path
+        )
+
+
+def test_v33_preflight_rejects_changed_engineering_source_bytes(
+    tmp_path: Path, reference_inputs
+):
+    cohort, provenance, spec = _v33_cohort_with_engineering_case(reference_inputs)
+    proof = tmp_path / "engineering-case-source.txt"
+    proof.write_text("synthetic case source", encoding="utf-8")
+    spec["cases"][1]["source_references"] = [
+        {"path": proof.name, "sha256": sha256_file(proof)}
+    ]
+    validate_reference_specification(
+        spec, cohort=cohort, provenance=provenance, root=tmp_path
+    )
+    proof.write_text("changed source", encoding="utf-8")
+    with pytest.raises(ValueError, match="proof digest mismatch"):
+        validate_reference_specification(
+            spec, cohort=cohort, provenance=provenance, root=tmp_path
+        )
+
+
+def test_v33_out_of_scope_category_cannot_hide_an_executed_case(
+    tmp_path: Path, reference_inputs
+):
+    cohort, provenance, spec = _v33_cohort_with_engineering_case(reference_inputs)
+    spec["reference_matrix"]["unmatched"]["status"] = "out_of_scope"
+    with pytest.raises(ValueError, match="out-of-scope categories"):
+        validate_reference_specification(
+            spec, cohort=cohort, provenance=provenance, root=tmp_path
+        )
+
+
 @pytest.mark.parametrize(
     "defect",
     [

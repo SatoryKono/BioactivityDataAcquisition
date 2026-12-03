@@ -165,6 +165,84 @@ def test_three_seed_ensembl_identities_against_pinned_human_source():
         parse_extended_reviewed_inputs(raw, sources=corrupted)
 
 
+def _assert_candidate_closure_replays(tmp_path, output, profile_bytes, reference):
+    # Capture the actual candidate closure, then remove its original files.
+    # This is an offline replay check, not a production admission receipt.
+    sealed = {}
+    digest = sha256_bytes(profile_bytes)
+    runtime = collect_target_profile_runtime_files(
+        output / "v33-profile.json",
+        digest,
+        on_file=lambda name, raw: sealed.update({name: raw}),
+    )
+    replay = tmp_path / "sealed-candidate"
+    for name, raw in sealed.items():
+        destination = replay / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(raw)
+    shutil.rmtree(output)
+    assert (
+        collect_target_profile_runtime_files(replay / "v33-profile.json", digest)
+        == runtime
+    )
+    restored = load_profile(
+        replay / "v33-profile.json", digest, require_acceptance=False
+    )
+    assert restored.extended_reference == reference
+
+
+def _forged_reviewed_inputs(forgery, sources):
+    # Valid hashes cannot conceal a false assertion or an alternative source target.
+    forged = json.loads(INPUT.read_bytes())
+    edge = forged["identity_edges"][0]
+    if forgery == "wrong-value":
+        edge["value"] = "ENSG99999999999"
+    elif forgery == "supplemental-collision":
+        # The supplemental source has Entrez 5133 under targets 504 and 2760;
+        # one cited row is not proof that the candidate is unique or human.
+        edge.update(
+            target_id="504",
+            scope={
+                "namespace": "entrez",
+                "field": "gene_id",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+            value="5133",
+        )
+        edge["provenance"].update(
+            source="_IUPHAR_target.csv",
+            source_row="2863",
+            source_hash=sha256_bytes(sources["_IUPHAR_target.csv"]),
+        )
+    elif forgery == "supplemental-scope":
+        forged["memberships"][0].update(taxon="9606", entity="protein")
+    elif forgery in {"wrong-family", "wrong-family-taxon", "wrong-family-name"}:
+        if forgery == "wrong-family":
+            forged["memberships"][3]["family_id"] = "728"
+        elif forgery == "wrong-family-taxon":
+            forged["memberships"][3]["taxon"] = "10090"
+        else:
+            forged["family_definitions"][3]["name"] = "Forged family"
+    else:
+        # The same human gene occurs under both target 3130 and target 3129.
+        if forgery == "both-alternatives":
+            edge = json.loads(json.dumps(edge))
+            forged["identity_edges"].append(edge)
+        edge.update(target_id="3130", value="ENSG00000171109")
+        edge["provenance"]["source_row"] = "1866"
+        if forgery == "both-alternatives":
+            forged["identity_edges"].append(
+                {
+                    **edge,
+                    "target_id": "3129",
+                    "provenance": {**edge["provenance"], "source_row": "3248"},
+                }
+            )
+    return forged
+
+
 @pytest.mark.parametrize(
     "forgery",
     [
@@ -252,78 +330,9 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
         load_profile(output / "v33-profile.json", sha256_bytes(profile_bytes))
 
     if forgery == "wrong-value":
-        # Capture the actual candidate closure, then remove its original files.
-        # This is an offline replay check, not a production admission receipt.
-        sealed = {}
-        digest = sha256_bytes(profile_bytes)
-        runtime = collect_target_profile_runtime_files(
-            output / "v33-profile.json",
-            digest,
-            on_file=lambda name, raw: sealed.update({name: raw}),
-        )
-        replay = tmp_path / "sealed-candidate"
-        for name, raw in sealed.items():
-            destination = replay / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.write_bytes(raw)
-        shutil.rmtree(output)
-        assert (
-            collect_target_profile_runtime_files(replay / "v33-profile.json", digest)
-            == runtime
-        )
-        restored = load_profile(
-            replay / "v33-profile.json", digest, require_acceptance=False
-        )
-        assert restored.extended_reference == reference
+        _assert_candidate_closure_replays(tmp_path, output, profile_bytes, reference)
 
-    # Valid hashes cannot conceal a false assertion or an alternative source target.
-    forged = json.loads(INPUT.read_bytes())
-    edge = forged["identity_edges"][0]
-    if forgery == "wrong-value":
-        edge["value"] = "ENSG99999999999"
-    elif forgery == "supplemental-collision":
-        # The supplemental source has Entrez 5133 under targets 504 and 2760;
-        # one cited row is not proof that the candidate is unique or human.
-        edge.update(
-            target_id="504",
-            scope={
-                "namespace": "entrez",
-                "field": "gene_id",
-                "taxon": "9606",
-                "entity": "target",
-                "component": None,
-            },
-            value="5133",
-        )
-        edge["provenance"].update(
-            source="_IUPHAR_target.csv",
-            source_row="2863",
-            source_hash=sha256_bytes(sources["_IUPHAR_target.csv"]),
-        )
-    elif forgery == "supplemental-scope":
-        forged["memberships"][0].update(taxon="9606", entity="protein")
-    elif forgery in {"wrong-family", "wrong-family-taxon", "wrong-family-name"}:
-        if forgery == "wrong-family":
-            forged["memberships"][3]["family_id"] = "728"
-        elif forgery == "wrong-family-taxon":
-            forged["memberships"][3]["taxon"] = "10090"
-        else:
-            forged["family_definitions"][3]["name"] = "Forged family"
-    else:
-        # The same human gene occurs under both target 3130 and target 3129.
-        if forgery == "both-alternatives":
-            edge = json.loads(json.dumps(edge))
-            forged["identity_edges"].append(edge)
-        edge.update(target_id="3130", value="ENSG00000171109")
-        edge["provenance"]["source_row"] = "1866"
-        if forgery == "both-alternatives":
-            forged["identity_edges"].append(
-                {
-                    **edge,
-                    "target_id": "3129",
-                    "provenance": {**edge["provenance"], "source_row": "3248"},
-                }
-            )
+    forged = _forged_reviewed_inputs(forgery, sources)
     forged_bundle = compile_extended_snapshot_bundle(
         evidence,
         reviewed_inputs=canonical_json_bytes(forged),
@@ -387,6 +396,10 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
                 sha256_bytes(forged_profile_bytes),
                 require_acceptance=False,
             )
+    _assert_classifies_three_seeds(candidate, reference, profile)
+
+
+def _assert_classifies_three_seeds(candidate, reference, profile):
     snapshot = candidate.snapshot
     provenance = RunProvenance(
         snapshot.snapshot_id,

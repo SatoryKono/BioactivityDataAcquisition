@@ -665,6 +665,9 @@ def test_extended_acceptance_cannot_report_pass_without_extended_checks(
         )
     )
     assert "extended qualification" in report["reason"]
+    assert "approved method/scope strata" in report["reason"]
+    assert "exclusion and denominator rules" in report["reason"]
+    assert "source-bound adjudications" in report["reason"]
     assert (
         json.loads((tmp_path / "extended-incomplete/acceptance.json").read_bytes())
         == report

@@ -223,6 +223,8 @@ def validate_reference_specification(
         if spec.get("schema_version") == 3
         else SUPPORTED_REFERENCE_FIELDS
     )
+    if spec.get("schema_version") == 3:
+        _verify_extended_case_coverage(matrix, cases, reviewed)
     _verify_matrix_cases(matrix, cases, root, allowed)
     if spec.get("schema_version") == 3:
         for case in cases.values():
@@ -357,6 +359,34 @@ def _verify_matrix_cases(
             case = cases[row_id]
             _verify_case_fields(case, category, _text(item["status"]), allowed)
             _verify_proof_bytes(_references(case.get("source_references")), root)
+
+
+def _verify_extended_case_coverage(
+    matrix: Mapping[str, object],
+    cases: Mapping[str, Mapping[str, object]],
+    reviewed: tuple[str, ...],
+) -> None:
+    """Bind every V33 case to its frozen dispositions before classification.
+
+    This is a case-integrity check, not an approval of exclusion criteria or
+    method/scope strata. Engineering-only cases remain separate from reviewed
+    cases and cannot increase reviewed support.
+    """
+    real_ids = {
+        row_id
+        for row_id, case in cases.items()
+        if case.get("reference_status") == "real_reference"
+    }
+    if real_ids != set(reviewed):
+        raise ValueError("extended reviewed case identities differ from frozen scope")
+    categories_by_row: dict[str, set[str]] = {}
+    for category, raw in matrix.items():
+        for row_id in _strings(_mapping(raw)["case_row_ids"]):
+            categories_by_row.setdefault(row_id, set()).add(category)
+    for row_id, case in cases.items():
+        declared = set(_strings(case.get("categories"), nonempty=True))
+        if declared != categories_by_row.get(row_id, set()):
+            raise ValueError("extended case categories differ from frozen matrix")
 
 
 def _verify_case_fields(
