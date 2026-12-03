@@ -200,10 +200,16 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
         assert row.fields["type_index"] == fixture["type_index"]
     assert target_row.fields["target_id"] == fixture["target_id"]
     assert fixture["target_id"] in family_row.tokens["target_id"]
-    provenance = Provenance(
-        "bounded-source",
+    target_provenance = Provenance(
+        "_IUPHAR_target.csv",
         str(target_row.record_number),
         target_row.sha256,
+        fixture["decision"],
+    )
+    family_provenance = Provenance(
+        "_IUPHAR_family.csv",
+        str(family_row.record_number),
+        family_row.sha256,
         fixture["decision"],
     )
     catalog = ReferenceCatalog(
@@ -215,7 +221,7 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
                 None,
                 "target",
                 None,
-                provenance,
+                target_provenance,
             ),
         ),
         (),
@@ -227,7 +233,7 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
                 None,
                 "target",
                 None,
-                provenance,
+                target_provenance,
             ),
         ),
         (),
@@ -237,7 +243,11 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
     reference = AcceptedReference(
         "self-reviewed-v1",
         catalog,
-        (FamilyDefinition(fixture["family_id"], fixture["family_name"], provenance),),
+        (
+            FamilyDefinition(
+                fixture["family_id"], fixture["family_name"], family_provenance
+            ),
+        ),
     )
     projection = resolve_reference_annotations(
         (fixture["target_id"],), reference, taxon=None, entity="target"
@@ -250,11 +260,16 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
         fixture["type_name"],
         fixture["type_index"],
     )
+    assert set(projection.provenance) == {target_provenance, family_provenance}
     validate_reference_projection(projection, reference)
-    with pytest.raises(ValueError, match="accepted reference"):
-        validate_reference_projection(
-            replace(projection, iuphar_family_id="0002"), reference
-        )
+    for change in (
+        {"iuphar_family_id": "0002"},
+        {"iuphar_family_name": "unreviewed family"},
+        {"iuphar_type_name": "unreviewed type"},
+        {"iuphar_type_index": "99-99"},
+    ):
+        with pytest.raises(ValueError, match="accepted reference"):
+            validate_reference_projection(replace(projection, **change), reference)
 
 
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
