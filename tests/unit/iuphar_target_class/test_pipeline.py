@@ -746,6 +746,51 @@ def test_ambiguous_and_source_unavailable_are_not_absence():
     assert _run(absent).rows[0].result.match_status == "not_found"
 
 
+@pytest.mark.parametrize(
+    ("fields", "expected_status", "expected_ids"),
+    [
+        ({"target_id": "1"}, "matched", ("1",)),
+        ({"uniprot": "Q12345"}, "ambiguous", ("1", "2")),
+        ({"name": "shared receptor"}, "ambiguous", ("1", "2")),
+        ({"synonyms": "shared alias"}, "ambiguous", ("1", "2")),
+        ({"uniprot": "P99999"}, "not_found", ()),
+    ],
+)
+def test_indexed_matching_unknown_taxon_matches_full_catalog(
+    fields, expected_status, expected_ids, monkeypatch
+):
+    catalog = (
+        CatalogTarget(
+            "1", ("Q12345",), None, None, None, ("shared receptor",), ("shared alias",)
+        ),
+        CatalogTarget(
+            "2", ("Q12345",), None, None, None, ("shared receptor",), ("shared alias",)
+        ),
+        CatalogTarget("3", ("P12345",), None, None, None, ("other",), ()),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture",
+        complete=True,
+        catalog=catalog,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    row = RawTargetRow("row", fields, "protein")
+    indexed = _run(row, snapshot=snapshot).rows[0]
+    # Exercise the same public batch API with the optimization disabled.
+    monkeypatch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+    exhaustive = _run(row, snapshot=snapshot).rows[0]
+    assert indexed.result.match_status == exhaustive.result.match_status
+    assert indexed.result.match_status == expected_status
+    assert indexed.result.candidate_target_ids == exhaustive.result.candidate_target_ids
+    assert indexed.result.candidate_target_ids == expected_ids
+    assert indexed.result.matched_target_id == exhaustive.result.matched_target_id
+    assert indexed.match_methods == exhaustive.match_methods
+
+
 def test_family_subclass_vocabulary_allows_resolution_without_type_map():
     """Codex P2: family→subclass labels must enter direct_vocabulary."""
     raw = '{"id":"2","type":"enzyme"}'
