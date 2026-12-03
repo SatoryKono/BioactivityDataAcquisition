@@ -93,6 +93,25 @@ def test_self_reviewed_fixture_inputs_select_contract_checks(path: str) -> None:
     assert "tests/contract/test_iuphar_extended_contracts.py" in report["selected"]
 
 
+@pytest.mark.parametrize(
+    "path",
+    [
+        "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+        "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+        "configs/reference/iuphar/extended-v1/reviewed-inputs.json",
+        "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
+    ],
+)
+def test_calm_reference_inputs_select_catalog_checks(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert (
+        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
+        in report["selected"]
+    )
+    assert report["covers_full_suite"] is False
+
+
 def test_execution_evidence_selects_contract_checks() -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare(
@@ -103,6 +122,7 @@ def test_execution_evidence_selects_contract_checks() -> None:
         "tests/contract/test_iuphar_extended_contracts.py",
         "tests/contract/test_gold_schema_snapshot_registry.py",
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
     } <= set(report["selected"])
 
 

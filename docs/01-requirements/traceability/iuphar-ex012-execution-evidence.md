@@ -34,10 +34,10 @@ changed paths and is not an unconditional execution receipt. The registry,
 schema and reference source routes include the corresponding contract checks.
 The bootstrap integration test is not part of the `tests/contract/` lane.
 
-The full individual T-ID/oracle-to-node mapping, exact CI run receipts and Gold
-1.2 production qualification remain unverified. The reviewed-inputs ledger
-contains 158 unresolved observations. Policy and traceability baseline approval
-do not adjudicate those relationships.
+The full individual T-ID/oracle-to-node mapping, CI receipts for an eventual PR
+head and Gold 1.2 production qualification remain unverified. The reviewed-inputs
+ledger contains 158 unresolved observations. Policy and traceability baseline
+approval do not adjudicate those relationships.
 
 ### Bounded source-backed F086 self-review
 
@@ -84,6 +84,24 @@ CALM1 as [Gene 801](https://www.ncbi.nlm.nih.gov/gene/801), CALM2 as
 object 2351. These are distinct gene identities, providing a negative control
 against treating the three CALM symbols as CTSL. NCBI pages were checked on
 2026-12-03; they are live references, not pinned release files.
+
+The local test `test_self_reviewed_calm_identity_rejections_are_source_bound`
+now checks the pinned raw target and each of the 18 draft record hashes before
+constructing a **test-only** reference with the three human CALM identities
+rejected for target 2351. Indexed and exhaustive searches both return
+`incompatible` for CALM1/2/3, with six source-bound decisions each; CTSL
+remains `unknown` because this bounded reference does not claim complete
+coverage. The test does not independently re-fetch NCBI or modify the draft
+ledger. Its source SHA-256 was
+`5f6e4f59b7ce18153d52572cfbc3b85b41b504eea4c6b15b3d1c6345029f00cf`.
+The raw CSV, supplemental CSV, draft ledger and parser now also select this
+catalog test in the PR impact map. The following local command completed
+with **131 passed**, including the catalog, selector and F086 contract tests;
+this is not a CI receipt:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/unit/iuphar_target_class/test_reference_catalog_contract.py tests/unit/scripts/engineering/ci/test_pr_lane_results_iuphar_rf008.py tests/contract/test_iuphar_extended_contracts.py
+```
 
 GtoPdb also has a separate ligand identifier 2351 for calmodulin in a search
 index, suggesting a possible namespace collision, but direct access required
@@ -526,6 +544,19 @@ The later documentation PR #13709 head
 `47054065945`, but its Class lane and Architecture tests were skipped. Its
 green aggregate is therefore not a receipt for executing the EX-012 contract
 or bootstrap tests. Neither run supplies the full T-ID/oracle execution matrix.
+
+The manually dispatched PR Gate run `47132181309` for branch head
+`d31d34fef3b141e12cb679e6d0be40f524aec02b` completed with
+`pr-gate-complete=success`. Its Class lane job `144345150510` invoked the
+affected pytest command on `tests/contract/test_iuphar_extended_contracts.py`,
+`tests/contract/test_gold_schema_snapshot_registry.py`, and
+`tests/integration/config/test_contract_registry_active_surface_coverage.py`
+with `-m not serial`; that step succeeded. The output reported one skipped
+Windows-only diagnostic test in a different module. The quiet log does not
+provide a per-T-ID receipt or a separate result for each F086 parameter.
+This was a `workflow_dispatch` for the named commit, not a PR merge-ref or a
+receipt for later changes. Run:
+https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/47132181309
 
 ### Production admission boundary
 
