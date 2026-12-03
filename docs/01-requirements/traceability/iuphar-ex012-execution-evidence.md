@@ -571,6 +571,24 @@ This was a `workflow_dispatch` for the named commit, not a PR merge-ref or a
 receipt for later changes. Run:
 https://github.com/SatoryKono/BioactivityDataAcquisition/actions/runs/47132181309
 
+### Per-case PR Gate evidence
+
+The PR Gate coordinator is configured to retain the affected and architecture
+pytest JUnit files separately, including parallel and serial passes and any
+architecture fallback. Artifact names include the PR head SHA, tested CI SHA
+and run attempt. The affected artifact also includes the selected and
+deduplicated targets, fixed-lane exclusions and artifact-selection reports.
+These files distinguish actual per-case outcomes from selected test modules;
+their retention is three days. A selected test, an absent XML entry or a
+skipped case is not a passing execution receipt.
+
+Locally, the same resilient runner executed 44 selected contract cases and
+generated `junit_parallel.xml` with 44 named, unskipped test cases, including
+all 42 enzyme parameters; the empty serial pass recorded no cases. This local
+probe verifies the JUnit content but does not establish that a PR run has
+uploaded the artifacts. An actual PR artifact must be inspected on its own
+head before claiming the corresponding CI outcomes or a full T-ID matrix.
+
 ### Production admission boundary
 
 On main `312c14bb2da71d81bf8df8bd44775d1e376a9d48`, the candidate profile's

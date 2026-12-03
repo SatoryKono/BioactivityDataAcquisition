@@ -161,6 +161,12 @@ GRAFANA_CONTEXT_LINKS_TEST = (
 GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
 GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
 IUPHAR_EXTENDED_CONTRACT_TEST = "tests/contract/test_iuphar_extended_contracts.py"
+IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST = (
+    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py"
+)
+IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST = (
+    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py"
+)
 COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST = (
     "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
 )
@@ -674,8 +680,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
         "tests/architecture/test_gold_strict_validation_policy.py",
-        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
-        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
+        IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
     ),
     "docs/03-guides/dq-configuration.md": (
         "tests/architecture/test_documentation_residual_keyword_guards.py",
@@ -1076,7 +1082,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/candidate_projection_validation.py": (
         "tests/unit/infrastructure/storage/test_target_classification_migration.py",
-        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
     ),
     **dict.fromkeys(
         (
@@ -1100,7 +1106,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     "src/iuphar_target_class/reference_annotations.py": (
-        "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
+        IUPHAR_EXTENDED_REFERENCE_RESOLUTION_TEST,
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         IUPHAR_PIPELINE_TEST,
@@ -1110,7 +1116,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_csv_io.py",
     ),
     "src/iuphar_target_class/reference_catalog.py": (
-        "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
         "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py",
         IUPHAR_GENE_NAME_CASEFOLD_TEST,
         IUPHAR_HGNC_NAME_CASEFOLD_TEST,
@@ -1134,7 +1140,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         (
             IUPHAR_EXTENDED_CONTRACT_TEST,
-            "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+            IUPHAR_REFERENCE_CATALOG_CONTRACT_TEST,
         ),
     ),
     **dict.fromkeys(

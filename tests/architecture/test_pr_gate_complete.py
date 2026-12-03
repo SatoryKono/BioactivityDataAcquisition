@@ -76,6 +76,36 @@ def test_full_suite_affected_pass_has_bounded_workload_budget() -> None:
     assert job["timeout-minutes"] == 90
 
 
+@pytest.mark.parametrize(
+    ("job_id", "pytest_step", "artifact_name"),
+    [
+        ("architecture-lane", "arch-pytest", "pr-architecture-pytest"),
+        ("class-lane", "affected-pytest", "pr-affected-pytest"),
+    ],
+)
+def test_pr_test_lanes_retain_per_case_execution_evidence(
+    job_id: str, pytest_step: str, artifact_name: str
+) -> None:
+    """Each executed PR test lane keeps its SHA-bound JUnit outcomes."""
+    steps = _load_yaml(COORDINATOR)["jobs"][job_id]["steps"]
+    executed = next(step for step in steps if step.get("id") == pytest_step)
+    uploads = [
+        step
+        for step in steps
+        if step.get("uses", "").startswith("actions/upload-artifact@")
+        and step.get("with", {}).get("name", "").startswith(artifact_name)
+    ]
+    assert len(uploads) == 1
+    upload = uploads[0]
+    assert steps.index(executed) < steps.index(upload)
+    assert "always()" in upload["if"] and "!cancelled()" in upload["if"]
+    assert f"steps.{pytest_step}.outcome != 'skipped'" in upload["if"]
+    assert "github.event.pull_request.head.sha" in upload["with"]["name"]
+    assert "github.sha" in upload["with"]["name"]
+    assert "reports/quality/junit_parallel.xml" in upload["with"]["path"]
+    assert "reports/quality/junit_serial.xml" in upload["with"]["path"]
+
+
 def test_catalog_exists_and_has_expected_gates() -> None:
     assert CATALOG.is_file(), (
         "catalog configs/quality/github_required_checks.yaml must exist"
