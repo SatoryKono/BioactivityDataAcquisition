@@ -259,6 +259,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "line_updates",
         "reference_moves",
         "exclusion_moves",
+        "operation_alias_moves",
         "resource_updates",
         "additional_bindings",
         "additional_sites",
@@ -296,6 +297,37 @@ def _apply_exclusion_moves(
         exclusions[matches[0]] = target
 
 
+def _apply_operation_alias_moves(
+    payload: dict[str, Any], review: dict[str, Any], new: Snapshot
+) -> None:
+    """Relocate an unchanged delegated call to an explicitly reviewed scope."""
+    records = {row["identity"]: row for row in payload["resources"]}
+    for move in review.get("operation_alias_moves", []):
+        if set(move) != {"identity", "file", "line", "target"}:
+            raise ValueError("Invalid reviewed operation alias move")
+        owner = records.get(move["identity"])
+        target = move["target"]
+        if owner is None or target["file"] != move["file"]:
+            raise ValueError("Operation alias move must retain its resource and file")
+        located = _locate(new, target)
+        linked_refs = []
+        for collection in (payload["operation_aliases"], owner["operation_aliases"]):
+            matches = [
+                ref
+                for ref in collection
+                if ref["file"] == move["file"]
+                and ref["line"] == move["line"]
+                and ref["resource_identity"] == move["identity"]
+                and ref["expression"] == located.get("expression")
+            ]
+            if len(matches) != 1:
+                raise ValueError("Operation alias move must match one unchanged call")
+            linked_refs.append(matches[0])
+        for ref in linked_refs:
+            for key in ("line", "source_commit", "source_blob", "content_sha256"):
+                ref[key] = located[key]
+
+
 def _apply_reference_moves(
     payload: dict[str, Any], review: dict[str, Any], new: Snapshot
 ) -> None:
@@ -313,6 +345,7 @@ def _apply_reference_moves(
         if matches != len(fields):
             raise ValueError("Reviewed reference move was missing or ambiguous")
     _apply_exclusion_moves(payload, review, new)
+    _apply_operation_alias_moves(payload, review, new)
 
 
 def _validated_reference_move(

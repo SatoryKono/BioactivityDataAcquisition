@@ -72,6 +72,54 @@ def test_anchor_move_cannot_silently_rebind_the_caller(candidate: tuple) -> None
         )
 
 
+@pytest.mark.parametrize("expression_valid", [True, False])
+def test_reviewed_alias_scope_move_preserves_expression_and_owner(
+    candidate: tuple, expression_valid: bool
+) -> None:
+    root, review, _ = candidate
+    snapshot = producer._snapshot(root, review["source_ref"])
+    identity = "filesystem"
+    alias = {
+        "file": SOURCE,
+        "line": 2,
+        "resource_identity": identity,
+        "expression": "open('fixture')" if expression_valid else "open('other')",
+        "reason": "delegated",
+    }
+    payload = {
+        "operation_aliases": [dict(alias)],
+        "resources": [{"identity": identity, "operation_aliases": [dict(alias)]}],
+    }
+    moves = {
+        "operation_alias_moves": [
+            {
+                "identity": identity,
+                "file": SOURCE,
+                "line": 2,
+                "target": {
+                    "file": SOURCE,
+                    "scope": "read_file",
+                    "call": "open",
+                    "line": 4,
+                },
+            }
+        ],
+    }
+    if not expression_valid:
+        original = deepcopy(payload)
+        with pytest.raises(ValueError, match="one unchanged call"):
+            producer._apply_operation_alias_moves(payload, moves, snapshot)
+        assert payload == original
+        return
+    producer._apply_operation_alias_moves(payload, moves, snapshot)
+    current = payload["operation_aliases"][0]
+    assert current == payload["resources"][0]["operation_aliases"][0]
+    assert current["line"] == 4
+    assert current["source_commit"] == review["source_ref"]
+    assert current["resource_identity"] == identity
+    assert current["expression"] == "open('fixture')"
+
+
 @pytest.fixture
 def candidate(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
