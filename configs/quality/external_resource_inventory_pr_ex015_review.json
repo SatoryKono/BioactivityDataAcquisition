@@ -1,11 +1,12 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "e7cf062e0596f21c53603872857e114e692727c7",
+  "source_ref": "e195708397934913293241ebf1099ebb833c342a",
   "source_reviews": {
     "src/bioetl/composition/bootstrap/cli/metrics.py": "The rehearsal binder resolves the copied Composite configuration and table destinations and hashes its copied config. Existing entity YAML reads retain their scope; the added reads use the confined rehearsal tree.",
     "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Before creating the replay destination, the restored merge request is checked against the sealed reader's required-table declaration. The change adds no resource acquisition; existing lockfile and bundle reads, output creation, storage ownership, and cleanup retain their previous behavior.",
     "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "The replay reader retains the already verified required-table set and compares it with the restored request. This is an in-memory check and adds no resource acquisition; existing input file and Arrow reader lifetimes remain unchanged.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "The existing local copytree and directory freshness checks now also apply to V31/V32-to-V33 candidate builds, preserving source Delta history; the existing Delta writer uses schema merge on that copied table and disables automatic log cleanup. The copy and write remain synchronous library-owned operations; native Delta handle reclamation is not runtime-qualified.",
     "src/bioetl/infrastructure/storage/target_classification_migration.py": "Physical copy, journal and rename operations cover a four-table rehearsal under a caller-supplied isolated binding; the production V33 guard remains in force. The migration lock opens a local unshared regular file, closes the raw descriptor if fdopen fails, and otherwise closes the stream on context exit. The API does not authenticate a manually constructed binding.",
     "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "The existing disjoint, unredirected path checks accept Composite paths only for isolated rehearsal. Rollback verifies original bytes, restores dependencies inside the occurrence only and leaves external dependencies read-only.",
     "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "The rehearsal rejects linked local table entries and checks Delta file URIs before reading target IDs, then pins identities and versions for eight supplied tables; these checks assume a quiescent filesystem.",
@@ -14,6 +15,41 @@
     "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Checks caller-provided Composite rows, pinned profile linkage and optional in-memory replay and writer hashes. It performs no external resource acquisition and does not establish complete admission.",
     "src/bioetl/infrastructure/storage/target_migration_validation.py": "Adds an optional partial comparison of four supplied composite Delta paths through the existing read_delta helper; existing resource acquisitions remain subject to the original inventory. It does not authorize promotion."
   },
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": {
+      "write_deltalake(str(destination), output, mode='overwrite' if refresh_v31 else 'error', partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if refresh_v31 else None)": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)"
+    }
+  },
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 308,
+        "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_candidate_layer_schema",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)",
+        "reason": "Synchronous local copy of an existing Delta table for a refresh or V33 migration candidate; no independent external resource owner."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 306,
+        "expression": "destination.iterdir()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_candidate_layer_schema",
+        "call": "destination.iterdir",
+        "expression": "destination.iterdir()",
+        "reason": "Local freshness check for a refresh or V33 migration candidate directory; any() can short-circuit, and iterator cleanup is not runtime verified."
+      }
+    }
+  ],
   "reference_moves": [
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
