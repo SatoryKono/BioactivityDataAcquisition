@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from iuphar_target_class.pipeline import IndexedSnapshot
+from iuphar_target_class.reference_annotations import ExactScopeReference, FamilyName
 from iuphar_target_class.reference_catalog import ReferenceCatalog
 
 from ._manifest import (
@@ -16,6 +17,7 @@ from ._manifest import (
     require_sha256,
     sha256,
 )
+from ._snapshot_extended_review import ReviewedReferenceCatalog
 from .admission_policy import AdmissionPolicy, validate_admission_policy
 from .snapshot_candidate import verify_extended_snapshot_bundle
 from .snapshot_candidate_base_loader import load_snapshot_manifest
@@ -35,6 +37,23 @@ class LoadedIupharCandidate:
     admission_policy: AdmissionPolicy
     profile_sha256: str
     snapshot_sha256: str
+
+    def to_exact_scope_reference(self) -> ExactScopeReference:
+        """Project reviewed schema-3 facts for offline qualification, not admission."""
+        catalog = self.reference_catalog
+        if self.admission_policy.status == "DRAFT" or not isinstance(
+            catalog, ReviewedReferenceCatalog
+        ):
+            raise ValueError("exact-scope qualification requires reviewed schema 3")
+        return ExactScopeReference(
+            snapshot_id=self.base.snapshot.snapshot_id,
+            dictionary_version=self.snapshot_sha256,
+            catalog=catalog,
+            family_names=tuple(
+                FamilyName(item.family_id, item.name, item.provenance)
+                for item in catalog.family_definitions
+            ),
+        )
 
     @property
     def snapshot(self) -> IndexedSnapshot:

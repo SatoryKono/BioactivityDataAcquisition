@@ -573,6 +573,18 @@ def test_schema3_public_path_requires_extended_reference(tmp_path, acceptance_in
     assert "extended reference" in str(report.get("reason", "")).lower()
 
 
+def test_extended_acceptance_rejects_legacy_reference_schema(
+    tmp_path, acceptance_inputs
+):
+    request, snapshot = acceptance_inputs
+    request = replace(request, require_extended_reference=True)
+    report = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "legacy-reference"
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "reference schema 3" in str(report.get("reason", ""))
+
+
 def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from time import perf_counter
 

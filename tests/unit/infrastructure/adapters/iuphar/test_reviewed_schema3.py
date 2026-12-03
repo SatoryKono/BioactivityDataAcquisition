@@ -1,6 +1,7 @@
 """Schema 3 reviewed facts remain pinned and qualification-only."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -15,6 +16,7 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     publish_extended_snapshot_bundle,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
+from iuphar_target_class.reference_annotations import resolve_reference_projection
 from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate import (
     candidate_inputs as candidate_inputs,
 )
@@ -42,6 +44,27 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
             {"type_name": "one", "type_index": "1", "provenance": provenance},
             {"type_name": "two", "type_index": "1", "provenance": provenance},
         ],
+        memberships=[
+            {
+                "target_id": "1",
+                "family_id": "f",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+                "provenance": provenance,
+            }
+        ],
+        type_assertions=[
+            {
+                "target_id": "1",
+                "type_name": "one",
+                "type_index": "1",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+                "provenance": provenance,
+            }
+        ],
     )
     kwargs["reviewed_inputs"] = canonical_json_bytes(doc)
     bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
@@ -60,9 +83,37 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
     assert {pair.type_name for pair in catalog.type_pairs} == {"one", "two"}
     assert candidate.snapshot.reference_catalog is catalog
     assert candidate.snapshot.accepted_reference is None
+    reference = candidate.to_exact_scope_reference()
+    assert reference.snapshot_id == candidate.snapshot.snapshot_id
+    assert reference.dictionary_version == candidate.snapshot_sha256
+    assert reference.catalog is catalog
+    assert (
+        reference.family_names[0].provenance == catalog.family_definitions[0].provenance
+    )
+    projection = resolve_reference_projection(
+        reference, target_id="1", taxon="9606", entity="target"
+    )
+    assert (projection.family_id, projection.family_name) == ("f", "family")
+    assert (projection.type_name, projection.type_index) == ("one", "1")
+    with pytest.raises(ValueError, match="reviewed schema 3"):
+        replace(
+            candidate,
+            admission_policy=replace(candidate.admission_policy, status="DRAFT"),
+        ).to_exact_scope_reference()
     (root / "reviewed-inputs.json").write_bytes(b"modified")
     with pytest.raises(ValueError):
         load_extended_candidate(root / "profile.json", bundle.profile_sha256)
+
+
+def test_schema2_candidate_cannot_be_converted(candidate_inputs, tmp_path):
+    evidence, kwargs = candidate_inputs
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    publish_extended_snapshot_bundle(bundle, tmp_path / "candidate")
+    candidate = load_extended_candidate(
+        tmp_path / "candidate" / "profile.json", bundle.profile_sha256
+    )
+    with pytest.raises(ValueError, match="reviewed schema 3"):
+        candidate.to_exact_scope_reference()
 
 
 @pytest.mark.parametrize("field", ["family_definitions", "type_pairs"])

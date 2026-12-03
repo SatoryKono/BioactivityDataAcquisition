@@ -311,6 +311,8 @@ def _execute_acceptance(
     checks: dict[str, str],
 ) -> None:
     spec = _verified_labels(request)
+    if request.require_extended_reference and spec["schema_version"] != 3:
+        raise ValueError("extended acceptance requires reference schema 3")
     if spec["schema_version"] == 3 and request.extended_reference is None:
         raise ValueError(
             "schema 3 acceptance requires an extended reference for the snapshot"
