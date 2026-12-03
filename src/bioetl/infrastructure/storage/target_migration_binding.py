@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 import yaml
 
-from bioetl.application.composite.helpers.join_planner_identity import (
-    table_path_to_name,
-)
-from bioetl.composition.runtime_builders.config_access import resolve_configs_root
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
@@ -21,9 +19,24 @@ from bioetl.infrastructure.config.target_classification_profile import (
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
+from bioetl.infrastructure.storage.composite_replay_bundle import (
+    confined_path,
+    digest_bytes,
+    verify_bundle,
+)
+from bioetl.infrastructure.storage.composite_replay_inputs import table_from_bytes
 from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_path
+from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+    _check_path,
+)
+from bioetl.infrastructure.storage.target_composite_rehearsal_candidates import (
+    CompositeTargetRehearsalReplay,
+    build_composite_target_rehearsal_candidates,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+    validate_deployment_binding,
+    validate_rehearsal_paths,
 )
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,
@@ -32,10 +45,12 @@ from iuphar_target_class.stage0.io import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
+    from bioetl.application.composite.helpers.target_classification_replay import (
+        CompositeTargetReplayRecorder,
+    )
     from bioetl.domain.composite import CompositeConfig
     from bioetl.domain.ports import LoggerPort
+    from bioetl.domain.types import JsonDict
     from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.config.settings_api import Settings
     from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
@@ -47,10 +62,21 @@ if TYPE_CHECKING:
     type TablePathResolver = Callable[[Settings, PipelineYamlConfig], tuple[Path, Path]]
     type SettingsLoader = Callable[[], Settings]
     type ActiveResourceProtector = Callable[[dict[str, Path], Path], None]
+    type ReplayAssay = Callable[..., Awaitable[JsonDict]]
 
 
 EntityDocument = dict[str, object]
 _CANONICAL_TARGET_ENTITY = "entities/chembl/target.yaml"
+
+
+def _table_path_to_name(path: str) -> str:
+    """Convert a layer-qualified table path to a storage table name."""
+    normalized = path.replace("\\", "/")
+    for layer in ("silver/", "gold/", "bronze/"):
+        if layer in normalized:
+            idx = normalized.find(layer)
+            return normalized[idx + len(layer) :]
+    return path
 
 
 def _entity_document(path: Path) -> EntityDocument:
@@ -86,7 +112,7 @@ def _composite_paths(settings: Settings, config: CompositeConfig) -> tuple[Path,
         Path(
             resolve_delta_table_path(
                 base_path=str(base),
-                table_name=table_path_to_name(output),
+                table_name=_table_path_to_name(output),
                 flat_structure=False,
             )
         ).resolve()
@@ -163,6 +189,8 @@ async def build_target_rehearsal_from_replay(
     paths: TargetMigrationPaths,
     deployment: TargetDeploymentBinding,
     max_rows: int,
+    replay_assay: ReplayAssay,
+    capture_factory: Callable[[int], CompositeTargetReplayRecorder],
     logger: LoggerPort | None = None,
 ) -> dict[str, object]:
     """Replay and build Composite candidates within an isolated rehearsal.
@@ -170,28 +198,6 @@ async def build_target_rehearsal_from_replay(
     The envelope's caller-supplied digest is an integrity pin, not independent
     proof of the source cohort or authority for a production cutover.
     """
-    from bioetl.application.composite.helpers.target_classification_replay import (
-        CompositeTargetReplayRecorder,
-    )
-    from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
-    from bioetl.infrastructure.storage.composite_replay_bundle import (
-        confined_path,
-        digest_bytes,
-        verify_bundle,
-    )
-    from bioetl.infrastructure.storage.composite_replay_inputs import table_from_bytes
-    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
-        _check_path,
-    )
-    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
-        CompositeTargetRehearsalReplay,
-        build_composite_target_rehearsal_candidates,
-    )
-    from bioetl.infrastructure.storage.target_deployment_binding import (
-        validate_deployment_binding,
-        validate_rehearsal_paths,
-    )
-
     if deployment.role != "rehearsal":
         raise ValueError("candidate replay is restricted to rehearsal")
     if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
@@ -214,7 +220,7 @@ async def build_target_rehearsal_from_replay(
         for path in protected
     ):
         raise ValueError("candidate replay overlaps a migration resource or input")
-    capture = CompositeTargetReplayRecorder(max_rows=max_rows)
+    capture = capture_factory(max_rows)
     receipt = await replay_assay(
         root,
         envelope_hash,

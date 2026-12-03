@@ -15,8 +15,6 @@ from bioetl.composition.bootstrap.cli.metrics import (
     bind_target_deployment,
     bind_target_rehearsal,
     bind_target_rehearsal_recovery,
-)
-from bioetl.composition.bootstrap.cli.target_migration import (
     build_target_rehearsal_from_replay,
 )
 from bioetl.infrastructure.config.config_root import resolve_configs_root

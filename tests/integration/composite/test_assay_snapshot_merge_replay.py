@@ -1445,7 +1445,7 @@ async def _assert_composite_rehearsal_candidates(
     import yaml
     from deltalake import DeltaTable, write_deltalake
 
-    from bioetl.composition.bootstrap.cli.target_migration import (
+    from bioetl.composition.bootstrap.cli.metrics import (
         build_target_rehearsal_from_replay,
     )
     from bioetl.domain.composite.enriched_target_features import (
@@ -1457,7 +1457,7 @@ async def _assert_composite_rehearsal_candidates(
         _tree_hashes,
         sha256_file,
     )
-    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
+    from bioetl.infrastructure.storage.target_composite_rehearsal_candidates import (
         CompositeTargetRehearsalReplay,
         build_composite_target_rehearsal_candidates,
     )

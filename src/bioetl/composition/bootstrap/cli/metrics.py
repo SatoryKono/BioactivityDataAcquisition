@@ -6,29 +6,21 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from bioetl.application.composite.helpers.target_classification_replay import (
+    CompositeTargetReplayRecorder,
+)
 from bioetl.application.observability.control_plane_integrity_metrics import (
     ControlPlaneIntegrityMetricsService,
 )
 from bioetl.application.services.ops.metrics_service import MetricsService
 from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
-from bioetl.composition.bootstrap.cli.target_migration import (
-    _bind_target_deployment,
-    _entity_document as _entity_document,
-)
-from bioetl.composition.bootstrap.cli.target_rehearsal import (
-    _bind_target_rehearsal,
-    _protect_active_resources as _protect_active_resources_impl,
-    _rehearsal_settings_digest as _rehearsal_settings_digest,
-)
-from bioetl.composition.bootstrap.cli.target_rehearsal_recovery import (
-    _bind_target_rehearsal_recovery,
-)
+from bioetl.composition.bootstrap.runtime.assay_replay import replay_assay
 from bioetl.composition.factories.dq.composite_validation import (
     resolve_target_table_paths,
 )
 from bioetl.composition.observability_resolution import resolve_tracing_port
-from bioetl.composition.runtime_builders import control_plane_root
 from bioetl.composition.runtime_builders.config_access import get_settings
+from bioetl.composition.runtime_builders import control_plane_root
 from bioetl.domain.exceptions import BioETLError
 from bioetl.infrastructure.control_plane import FileRunLedgerStore, FileRunManifestStore
 from bioetl.infrastructure.observability.metrics_publisher_adapter import (
@@ -39,6 +31,19 @@ from bioetl.infrastructure.observability.metrics_server_adapter import (
 )
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
+from bioetl.infrastructure.storage.target_migration_binding import (
+    _bind_target_deployment,
+    _entity_document as _entity_document,
+    build_target_rehearsal_from_replay as _build_target_rehearsal_from_replay,
+)
+from bioetl.infrastructure.storage.target_rehearsal_binding import (
+    _bind_target_rehearsal,
+    _protect_active_resources as _protect_active_resources_impl,
+    _rehearsal_settings_digest as _rehearsal_settings_digest,
+)
+from bioetl.infrastructure.storage.target_rehearsal_recovery import (
+    _bind_target_rehearsal_recovery,
+)
 from bioetl.infrastructure.time import SystemClock
 
 if TYPE_CHECKING:
@@ -56,6 +61,7 @@ __all__ = [
     "bind_target_rehearsal",
     "bind_target_rehearsal_recovery",
     "bootstrap_metrics_service",
+    "build_target_rehearsal_from_replay",
     "create_metrics_service",
 ]
 
@@ -198,4 +204,32 @@ def bind_target_rehearsal_recovery(
         settings=settings,
         active_configs_root=active_configs_root,
         protect_active_resources=_protect_active_resources,
+        load_profile=partial(
+            load_target_runtime_profile, dependency_root=paths.workspace
+        ),
+        resolve_table_paths=resolve_target_table_paths,
+    )
+
+
+async def build_target_rehearsal_from_replay(
+    root: Path,
+    envelope_hash: str,
+    destination: Path,
+    *,
+    paths: TargetMigrationPaths,
+    deployment: TargetDeploymentBinding,
+    max_rows: int,
+    logger: LoggerPort | None = None,
+) -> dict[str, object]:
+    """Replay and build Composite candidates within an isolated rehearsal."""
+    return await _build_target_rehearsal_from_replay(
+        root,
+        envelope_hash,
+        destination,
+        paths=paths,
+        deployment=deployment,
+        max_rows=max_rows,
+        replay_assay=replay_assay,
+        capture_factory=lambda limit: CompositeTargetReplayRecorder(max_rows=limit),
+        logger=logger,
     )

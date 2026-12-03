@@ -44,7 +44,10 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import read_delta
-from bioetl.infrastructure.storage import target_migration_validation
+from bioetl.infrastructure.storage import (
+    target_migration_validation,
+    target_migration_writer_arguments,
+)
 from iuphar_target_class.stage0.io import sha256_file
 from tests.unit.infrastructure.storage.test_target_migration_admission import (
     _gold,
@@ -65,7 +68,7 @@ def rehearsal(tmp_path, monkeypatch):
     # Model a quiescent test process scope. Actual writer recognition/refusal
     # has independent tests; candidate/deployment/loader validation stays real.
     monkeypatch.setattr(
-        target_migration_validation.psutil, "process_iter", lambda _: ()
+        target_migration_writer_arguments.psutil, "process_iter", lambda _: ()
     )
     repository = Path(__file__).resolve().parents[3]
     active = workspace / "configs"
@@ -423,34 +426,7 @@ def _build_v33_rehearsal(rehearsal):
     return full, binding, prior_tables, prior_snapshots
 
 
-@pytest.mark.parametrize(
-    "fault",
-    [
-        "none",
-        "postcheck",
-        "restorecheck",
-        "interrupt",
-        "midpromotion",
-        "lost-midpromotion",
-        "lost-during-composite",
-        "lost-after-composite",
-        "lost-afterpromotion",
-    ],
-)
-def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
-    rehearsal, monkeypatch, capsys, fault
-):
-    _, occurrence, copied, active, settings, fields, _ = rehearsal
-    full, binding, prior_tables, prior_snapshots = _build_v33_rehearsal(rehearsal)
-    names = (
-        "silver",
-        "gold",
-        "composite_silver",
-        "composite_gold",
-        "composite_config",
-        "config",
-    )
-    originals = {name: _tree_hashes(getattr(full, name)) for name in names}
+def _prepare_v33_rehearsal_cli(rehearsal, monkeypatch, active, occurrence, copied, settings, fields, full, binding, prior_tables, prior_snapshots, fault):
     from dataclasses import asdict
 
     from scripts.ops import target_classification_migration as cli
@@ -528,7 +504,7 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
                 raise KeyboardInterrupt("synthetic partial promotion")
 
         monkeypatch.setattr(migration, "_save", interrupt_after_first_table)
-    arguments = [
+    return cli, [
         "rehearsal-cycle",
         "--plan",
         str(plan),
@@ -539,161 +515,215 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         "--rehearsal-data",
         str(settings.data_dir),
     ]
-    if fault.startswith("lost-"):
-        prepare_target_migration(
-            full,
-            legacy_include_fields=fields,
-            deployment=binding,
-            source_profile="V31",
-            destination_profile="V33",
+
+
+def _run_lost_v33_recovery_checks(
+    *,
+    fault,
+    cli,
+    arguments,
+    full,
+    binding,
+    fields,
+    active,
+    copied,
+    occurrence,
+    monkeypatch,
+    capsys,
+    names,
+):
+    prepare_target_migration(
+        full,
+        legacy_include_fields=fields,
+        deployment=binding,
+        source_profile="V31",
+        destination_profile="V33",
+    )
+    if fault in {"lost-midpromotion", "lost-after-composite"}:
+        from bioetl.infrastructure.storage import (
+            target_classification_migration as migration,
         )
-        if fault in {"lost-midpromotion", "lost-after-composite"}:
-            from bioetl.infrastructure.storage import (
-                target_classification_migration as migration,
-            )
 
-            save = migration._save
+        save = migration._save
 
-            def stop_after_first_table(backup, state):
-                save(backup, state)
-                activated = state["activated"]
-                if (
-                    state["phase"] == "promoting"
-                    and activated
-                    and (
-                        fault == "lost-midpromotion"
-                        or activated[-1] == "composite_config"
-                    )
-                ):
-                    raise KeyboardInterrupt("simulated process loss")
+        def stop_after_first_table(backup, state):
+            save(backup, state)
+            activated = state["activated"]
+            if (
+                state["phase"] == "promoting"
+                and activated
+                and (
+                    fault == "lost-midpromotion"
+                    or activated[-1] == "composite_config"
+                )
+            ):
+                raise KeyboardInterrupt("simulated process loss")
 
-            with monkeypatch.context() as patch:
-                patch.setattr(migration, "_save", stop_after_first_table)
-                with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
-                    promote_target_migration(full, deployment=binding)
-        elif fault == "lost-during-composite":
-            rename = Path.rename
+        with monkeypatch.context() as patch:
+            patch.setattr(migration, "_save", stop_after_first_table)
+            with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
+                promote_target_migration(full, deployment=binding)
+    elif fault == "lost-during-composite":
+        rename = Path.rename
 
-            def stop_after_original_move(path, target):
-                result = rename(path, target)
-                if path == full.composite_config:
-                    raise KeyboardInterrupt("simulated process loss")
-                return result
+        def stop_after_original_move(path, target):
+            result = rename(path, target)
+            if path == full.composite_config:
+                raise KeyboardInterrupt("simulated process loss")
+            return result
 
-            with monkeypatch.context() as patch:
-                patch.setattr(Path, "rename", stop_after_original_move)
-                with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
-                    promote_target_migration(full, deployment=binding)
-        else:
-            promote_target_migration(full, deployment=binding)
-            assert not full.candidate_config.exists()
-            assert not full.candidate_composite_config.exists()
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "rename", stop_after_original_move)
+            with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
+                promote_target_migration(full, deployment=binding)
+    else:
+        promote_target_migration(full, deployment=binding)
+        assert not full.candidate_config.exists()
+        assert not full.candidate_composite_config.exists()
 
-        recovery = ["rehearsal-recover", *arguments[1:]]
-        journal_path = full.backup / "journal.json"
-        journal_bytes = journal_path.read_bytes()
-        incomplete = json.loads(journal_bytes)
-        incomplete["rehearsal_table_pins"].pop("gold")
-        journal_path.write_text(json.dumps(incomplete))
-        with pytest.raises(ValueError, match="invalid table pins"):
-            cli.main(recovery)
+    recovery = ["rehearsal-recover", *arguments[1:]]
+    journal_path = full.backup / "journal.json"
+    journal_bytes = journal_path.read_bytes()
+    incomplete = json.loads(journal_bytes)
+    incomplete["rehearsal_table_pins"].pop("gold")
+    journal_path.write_text(json.dumps(incomplete))
+    with pytest.raises(ValueError, match="invalid table pins"):
+        cli.main(recovery)
+    forged = json.loads(journal_bytes)
+    forged["deployment_binding"]["role"] = "deployment"
+    journal_path.write_text(json.dumps(forged))
+    with pytest.raises(ValueError, match="recovery binding differs"):
+        cli.main(recovery)
+    for section, name in (
+        ("original_hashes", "config"),
+        ("candidate_hashes", "config"),
+        ("original_hashes", "composite_config"),
+        ("candidate_hashes", "composite_config"),
+    ):
         forged = json.loads(journal_bytes)
-        forged["deployment_binding"]["role"] = "deployment"
+        forged[section][name]["."] = "0" * 64
         journal_path.write_text(json.dumps(forged))
         with pytest.raises(ValueError, match="recovery binding differs"):
             cli.main(recovery)
-        for section, name in (
-            ("original_hashes", "config"),
-            ("candidate_hashes", "config"),
-            ("original_hashes", "composite_config"),
-            ("candidate_hashes", "composite_config"),
-        ):
-            forged = json.loads(journal_bytes)
-            forged[section][name]["."] = "0" * 64
-            journal_path.write_text(json.dumps(forged))
-            with pytest.raises(ValueError, match="recovery binding differs"):
-                cli.main(recovery)
-        journal_path.write_bytes(journal_bytes)
-        wrong_data = recovery.copy()
-        wrong_data[wrong_data.index("--rehearsal-data") + 1] = str(
-            occurrence / "other-data"
-        )
-        with pytest.raises(ValueError, match="recovery binding differs"):
-            cli.main(wrong_data)
-        for relative in ("entities/chembl/target.yaml", "composites/target.yaml"):
-            active_config = active / relative
-            before = active_config.read_bytes()
-            active_config.write_bytes(before + b"\n# active drift\n")
-            with pytest.raises(ValueError, match="original configurations differ"):
-                cli.main(recovery)
-            active_config.write_bytes(before)
-        shared_policy = copied / "composites/field_groups/shared_policy.yaml"
-        before = shared_policy.read_bytes()
-        shared_policy.write_text("[invalid]", encoding="utf-8")
-        with pytest.raises(ValueError, match="shared policy must be a mapping"):
+    journal_path.write_bytes(journal_bytes)
+    wrong_data = recovery.copy()
+    wrong_data[wrong_data.index("--rehearsal-data") + 1] = str(
+        occurrence / "other-data"
+    )
+    with pytest.raises(ValueError, match="recovery binding differs"):
+        cli.main(wrong_data)
+    for relative in ("entities/chembl/target.yaml", "composites/target.yaml"):
+        active_config = active / relative
+        before = active_config.read_bytes()
+        active_config.write_bytes(before + b"\n# active drift\n")
+        with pytest.raises(ValueError, match="original configurations differ"):
             cli.main(recovery)
-        shared_policy.write_bytes(before)
-        for name in ("config", "composite_config"):
-            original = full.backup / ("original-" + name)
-            if not original.exists():
-                original = getattr(full, name)
-            candidate = getattr(full, "candidate_" + name)
-            if not candidate.exists():
-                candidate = getattr(full, name)
-            for config_file in (original, candidate):
-                before = config_file.read_bytes()
-                config_file.write_bytes(before + b"\n# tampered\n")
-                with pytest.raises(ValueError, match="configuration bytes differ"):
-                    cli.main(recovery)
-                config_file.write_bytes(before)
-        if fault == "lost-afterpromotion":
-            # Updating both the journal and its binding must not bypass YAML
-            # restrictions even though the corresponding hash now matches.
-            for name, binding_field, mutate, error in (
-                (
-                    "config",
-                    "deployment_config_sha256",
-                    "pipeline",
-                    "only target_classification",
-                ),
-                (
-                    "composite_config",
-                    "candidate_composite_config_sha256",
-                    "composite",
-                    "only gold_contract_version",
-                ),
-                (
-                    "composite_config",
-                    "candidate_composite_config_sha256",
-                    "version",
-                    "Gold contract must be 1.2.0",
-                ),
-            ):
-                config_file = getattr(full, name)
-                before = config_file.read_bytes()
-                document = yaml.safe_load(before)
-                if mutate == "pipeline":
-                    document["pipeline"]["batch_size"] += 1
-                elif mutate == "composite":
-                    document["composite"]["execution"]["max_concurrency"] += 1
-                else:
-                    document["composite"]["gold_contract_version"] = "1.1.0"
-                config_file.write_text(yaml.safe_dump(document), encoding="utf-8")
-                forged = json.loads(journal_bytes)
-                digest = sha256_file(config_file)
-                forged["candidate_hashes"][name] = {".": digest}
-                forged["deployment_binding"][binding_field] = digest
-                journal_path.write_text(json.dumps(forged))
-                with pytest.raises(ValueError, match=error):
-                    cli.main(recovery)
-                config_file.write_bytes(before)
-                journal_path.write_bytes(journal_bytes)
-        assert journal_path.read_bytes() == journal_bytes
-        assert cli.main(recovery) == 0
-        result = json.loads(capsys.readouterr().out)
-        assert result["status"] == "rolled_back"
-        assert set(result["restored"]) == set(names) - {"config", "composite_config"}
-    elif fault == "none":
+        active_config.write_bytes(before)
+    shared_policy = copied / "composites/field_groups/shared_policy.yaml"
+    before = shared_policy.read_bytes()
+    shared_policy.write_text("[invalid]", encoding="utf-8")
+    with pytest.raises(ValueError, match="shared policy must be a mapping"):
+        cli.main(recovery)
+    shared_policy.write_bytes(before)
+    for name in ("config", "composite_config"):
+        original = full.backup / ("original-" + name)
+        if not original.exists():
+            original = getattr(full, name)
+        candidate = getattr(full, "candidate_" + name)
+        if not candidate.exists():
+            candidate = getattr(full, name)
+        for config_file in (original, candidate):
+            before = config_file.read_bytes()
+            config_file.write_bytes(before + b"\n# tampered\n")
+            with pytest.raises(ValueError, match="configuration bytes differ"):
+                cli.main(recovery)
+            config_file.write_bytes(before)
+    if fault == "lost-afterpromotion":
+        for name, binding_field, mutate, error in (
+            (
+                "config",
+                "deployment_config_sha256",
+                "pipeline",
+                "only target_classification",
+            ),
+            (
+                "composite_config",
+                "candidate_composite_config_sha256",
+                "composite",
+                "only gold_contract_version",
+            ),
+            (
+                "composite_config",
+                "candidate_composite_config_sha256",
+                "version",
+                "Gold contract must be 1.2.0",
+            ),
+        ):
+            config_file = getattr(full, name)
+            before = config_file.read_bytes()
+            document = yaml.safe_load(before)
+            if mutate == "pipeline":
+                document["pipeline"]["batch_size"] += 1
+            elif mutate == "composite":
+                document["composite"]["execution"]["max_concurrency"] += 1
+            else:
+                document["composite"]["gold_contract_version"] = "1.1.0"
+            config_file.write_text(yaml.safe_dump(document), encoding="utf-8")
+            forged = json.loads(journal_bytes)
+            digest = sha256_file(config_file)
+            forged["candidate_hashes"][name] = {".": digest}
+            forged["deployment_binding"][binding_field] = digest
+            journal_path.write_text(json.dumps(forged))
+            with pytest.raises(ValueError, match=error):
+                cli.main(recovery)
+            config_file.write_bytes(before)
+            journal_path.write_bytes(journal_bytes)
+    assert journal_path.read_bytes() == journal_bytes
+    assert cli.main(recovery) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "rolled_back"
+    assert set(result["restored"]) == set(names) - {"config", "composite_config"}
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "postcheck",
+        "restorecheck",
+        "interrupt",
+        "midpromotion",
+    ],
+)
+def test_v33_rehearsal_cycle_with_synthetic_composite_faults(
+    rehearsal, monkeypatch, capsys, fault
+):
+    _, occurrence, copied, active, settings, fields, _ = rehearsal
+    full, binding, prior_tables, prior_snapshots = _build_v33_rehearsal(rehearsal)
+    names = (
+        "silver",
+        "gold",
+        "composite_silver",
+        "composite_gold",
+        "composite_config",
+        "config",
+    )
+    originals = {name: _tree_hashes(getattr(full, name)) for name in names}
+    cli, arguments = _prepare_v33_rehearsal_cli(
+        rehearsal,
+        monkeypatch,
+        active,
+        occurrence,
+        copied,
+        settings,
+        fields,
+        full,
+        binding,
+        prior_tables,
+        prior_snapshots,
+        fault,
+    )
+    if fault == "none":
         assert cli.main(arguments) == 0
         assert json.loads(capsys.readouterr().out)["status"] == "rolled_back"
     else:
@@ -708,6 +738,66 @@ def test_v33_rehearsal_with_real_standalone_admission_and_synthetic_composite(
         _tree_hashes(getattr(full, name)) == hashes
         for name, hashes in originals.items()
     )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "lost-midpromotion",
+        "lost-during-composite",
+        "lost-after-composite",
+        "lost-afterpromotion",
+    ],
+)
+def test_v33_rehearsal_recovery_after_process_loss(
+    rehearsal, monkeypatch, capsys, fault
+):
+    _, occurrence, copied, active, settings, fields, _ = rehearsal
+    full, binding, prior_tables, prior_snapshots = _build_v33_rehearsal(rehearsal)
+    names = (
+        "silver",
+        "gold",
+        "composite_silver",
+        "composite_gold",
+        "composite_config",
+        "config",
+    )
+    originals = {name: _tree_hashes(getattr(full, name)) for name in names}
+    cli, arguments = _prepare_v33_rehearsal_cli(
+        rehearsal,
+        monkeypatch,
+        active,
+        occurrence,
+        copied,
+        settings,
+        fields,
+        full,
+        binding,
+        prior_tables,
+        prior_snapshots,
+        fault,
+    )
+    _run_lost_v33_recovery_checks(
+        fault=fault,
+        cli=cli,
+        arguments=arguments,
+        full=full,
+        binding=binding,
+        fields=fields,
+        active=active,
+        copied=copied,
+        occurrence=occurrence,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        names=names,
+    )
+    journal = json.loads((full.backup / "journal.json").read_bytes())
+    assert journal["phase"] == "rolled_back"
+    assert all(
+        _tree_hashes(getattr(full, name)) == hashes
+        for name, hashes in originals.items()
+    )
+
 
 
 def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):

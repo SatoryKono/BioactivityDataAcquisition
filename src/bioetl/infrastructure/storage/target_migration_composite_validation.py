@@ -13,17 +13,17 @@ from datetime import datetime
 from typing import cast
 
 from bioetl.domain.behavior.identity_service import generate_content_hash
-from bioetl.domain.composite.enriched_target_features import (
+from bioetl.domain.config.composite_classification_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     COMPOSITE_CLASSIFICATION_V12_FIELDS,
     OPTIONAL_ENRICHED_FEATURES,
     composite_classification_row_id,
     composite_classification_run_id,
+)
+from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
+from bioetl.domain.ports.target_classification import TargetClassificationInput
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,

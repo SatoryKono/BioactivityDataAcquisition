@@ -7,10 +7,21 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import Token
 from pathlib import Path
-from typing import Literal, cast
+from typing import TYPE_CHECKING, Literal, cast
+from uuid import UUID
 
+from bioetl.application.composite.helpers.replay_context import (
+    output_table_name,
+    required_replay_tables,
+    restore_field_groups,
+    restore_merge_request,
+)
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
+)
+from bioetl.application.composite.runtime_wiring_api import (
+    JOIN_KEY_NORMALIZATION_POLICIES,
+    EnrichmentCrossValidator,
 )
 from bioetl.application.ports.storage import CompositeMergeStorageProtocol
 from bioetl.application.services.run_reports.observations import (
@@ -21,24 +32,19 @@ from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     reset_target_classification_dependency,
 )
-from bioetl.application.composite.runtime_wiring_api import (
-    JOIN_KEY_NORMALIZATION_POLICIES,
-    EnrichmentCrossValidator,
-)
-from bioetl.composition.bootstrap.runtime.assay_replay_storage import (
-    bootstrap_replay_storage,
-)
+from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
-    build_composite_merge_service,
     SYSTEM_COLUMNS_TO_DROP,
+    build_composite_merge_service,
 )
-
 from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.mapping.protein_class_target_type import (
     scoped_protein_class_target_type_mapping as mapping_scope,
 )
 from bioetl.domain.ports import LoggerPort
-from bioetl.domain.types import JsonDict
+from bioetl.domain.ports.noop import NoOpMetrics, NoOpTracing
+from bioetl.domain.types import JsonDict, RunID, RunType
+from bioetl.domain.value_objects.run_context import RunContext
 from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
@@ -55,22 +61,44 @@ from bioetl.infrastructure.storage.composite_replay_bundle import (
     verify_bundle,
 )
 from bioetl.infrastructure.storage.composite_replay_evidence import (
-    verify_replay_outputs,
     verification_receipt,
+    verify_replay_outputs,
 )
 from bioetl.infrastructure.storage.composite_replay_inputs import (
     CompositeReplayInputReader,
 )
 from bioetl.infrastructure.storage.delta_reader import DeltaReader
 from bioetl.infrastructure.time import SystemClock
-from bioetl.application.composite.helpers.replay_context import (
-    output_table_name,
-    required_replay_tables,
-    restore_field_groups,
-    restore_merge_request,
-)
+
+if TYPE_CHECKING:
+    from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
+    from bioetl.composition.factories.storage import StorageBundle
 
 _TARGET_DEPENDENCY = "target-dependency.json"
+
+
+def bootstrap_replay_storage(
+    config: CompositeConfig,
+    request: MergeExecutionRequest,
+    settings: Settings,
+    logger: LoggerPort,
+) -> StorageBundle:
+    """Build replay writers using the original request identity and timestamp."""
+    assert request.metadata_timestamp is not None
+    return bootstrap_storage_adapter(
+        run_context=RunContext(
+            run_id=RunID(UUID(request.run_id)),
+            run_type=RunType.REBUILD,
+            started_at=request.metadata_timestamp,
+            pipeline_name=config.name,
+            provider="composite",
+            entity=config.name.removeprefix("composite_"),
+        ),
+        logger=logger,
+        metrics=NoOpMetrics(),
+        tracing=NoOpTracing(),
+        settings=settings,
+    )
 
 
 def _bind_target_replay(

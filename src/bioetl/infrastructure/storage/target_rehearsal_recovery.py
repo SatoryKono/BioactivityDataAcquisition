@@ -8,20 +8,16 @@ from typing import TYPE_CHECKING
 
 import orjson
 
-from bioetl.composition.bootstrap.assembly.storage import load_target_runtime_profile
-from bioetl.composition.bootstrap.cli.target_migration import _CANONICAL_TARGET_ENTITY
-from bioetl.composition.bootstrap.cli.target_rehearsal import (
+from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.config.pipeline_config_api import (
+    load_pipeline_config_uncached,
+)
+from bioetl.infrastructure.storage.target_migration_binding import _CANONICAL_TARGET_ENTITY
+from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
     _rehearsal_future,
     _rehearsal_settings_digest,
     _validate_rehearsal_composite,
-)
-from bioetl.composition.factories.dq.composite_validation import (
-    resolve_target_table_paths,
-)
-from bioetl.composition.runtime_builders.config_access import resolve_configs_root
-from bioetl.infrastructure.config.pipeline_config_api import (
-    load_pipeline_config_uncached,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
@@ -30,12 +26,16 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 from iuphar_target_class.stage0.io import sha256_file
 
 if TYPE_CHECKING:
-    from bioetl.composition.bootstrap.cli.target_migration import (
-        ActiveResourceProtector,
-    )
+    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.config.settings_api import Settings
+    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
     from bioetl.infrastructure.storage.target_classification_migration import (
         TargetMigrationPaths,
+    )
+    from bioetl.infrastructure.storage.target_migration_binding import (
+        ActiveResourceProtector,
+        ProfileLoader,
+        TablePathResolver,
     )
 
 
@@ -180,6 +180,8 @@ def _require_recovery_configurations(
     copied: Path,
     workspace: Path,
     settings: Settings,
+    load_profile: ProfileLoader,
+    resolve_table_paths: TablePathResolver,
 ) -> None:
     original, candidate = _recovery_config_files(
         checked,
@@ -202,16 +204,14 @@ def _require_recovery_configurations(
     future = _rehearsal_future(
         {**checked, "config": original, "candidate_config": candidate}, active
     )
-    profile = load_target_runtime_profile(future, dependency_root=workspace)
+    profile = load_profile(future)
     assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
     if (
         profile is None
         or profile.profile_sha256 != binding.profile_sha256
-        or tuple(
-            path.resolve() for path in resolve_target_table_paths(settings, future)
-        )
+        or tuple(path.resolve() for path in resolve_table_paths(settings, future))
         != (checked["silver"], checked["gold"])
-        or resolve_target_table_paths(settings, assay)[1].resolve() != checked["assay"]
+        or resolve_table_paths(settings, assay)[1].resolve() != checked["assay"]
         or _validate_rehearsal_composite(
             composite_original,
             composite_candidate,
@@ -232,6 +232,8 @@ def _bind_target_rehearsal_recovery(
     settings: Settings,
     active_configs_root: Path | None,
     protect_active_resources: ActiveResourceProtector,
+    load_profile: ProfileLoader,
+    resolve_table_paths: TablePathResolver,
 ) -> TargetDeploymentBinding:
     """Recover an isolated binding when promotion moved its candidate config.
 
@@ -270,5 +272,7 @@ def _bind_target_rehearsal_recovery(
         copied=copied,
         workspace=workspace,
         settings=settings,
+        load_profile=load_profile,
+        resolve_table_paths=resolve_table_paths,
     )
     return binding

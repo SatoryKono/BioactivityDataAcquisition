@@ -192,4 +192,8 @@ class TargetClassificationEvidencePort(Protocol):
         """
 
 
-__all__ = ["TargetClassificationEvidencePort", "TargetClassificationPort"]
+__all__ = [
+    "TargetClassificationEvidencePort",
+    "TargetClassificationInput",
+    "TargetClassificationPort",
+]

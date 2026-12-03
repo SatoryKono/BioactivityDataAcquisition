@@ -14,9 +14,7 @@ from pathlib import Path
 import pyarrow as pa
 from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
+from bioetl.domain.ports.target_classification import TargetClassificationInput
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,

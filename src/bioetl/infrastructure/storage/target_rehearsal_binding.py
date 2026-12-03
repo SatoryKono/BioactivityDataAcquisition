@@ -8,23 +8,19 @@ from typing import TYPE_CHECKING, cast
 
 import yaml
 
-from bioetl.composition.bootstrap.cli.target_migration import (
+from bioetl.infrastructure.config.composite_config_api import (
+    load_composite_config,
+    merge_external_dq_overrides,
+    merge_external_shared_policy,
+    resolve_composite_gold_schema,
+)
+from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.storage.target_migration_binding import (
     _CANONICAL_TARGET_ENTITY,
     _composite_paths,
     _entity_document,
     _require_enrich_v31,
     _without_classification,
-)
-from bioetl.composition.runtime_builders.config_access import resolve_configs_root
-from bioetl.infrastructure.config._composite_dq_externalization import (
-    merge_external_dq_overrides,
-)
-from bioetl.infrastructure.config._composite_shared_policy_externalization import (
-    merge_external_shared_policy,
-)
-from bioetl.infrastructure.config.composite_config_api import (
-    load_composite_config,
-    resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
@@ -49,7 +45,7 @@ from iuphar_target_class.stage0.io import (
 )
 
 if TYPE_CHECKING:
-    from bioetl.composition.bootstrap.cli.target_migration import (
+    from bioetl.infrastructure.storage.target_migration_binding import (
         ActiveResourceProtector,
         EntityDocument,
         ProfileLoader,
