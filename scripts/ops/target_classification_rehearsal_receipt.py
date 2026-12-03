@@ -33,6 +33,14 @@ from bioetl.infrastructure.storage.target_migration_rehearsal_receipt import (
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 _REPO = Path(__file__).resolve().parents[2]
+_PATH_FIELDS = {field.name for field in fields(TargetMigrationPaths)}
+_DEPLOYMENT_PATH_FIELDS = (
+    "config_path",
+    "silver_path",
+    "gold_path",
+    "rehearsal_root",
+    "approved_workspace",
+)
 
 
 def code_digest(repo: Path = _REPO) -> str:
@@ -55,7 +63,27 @@ def code_digest(repo: Path = _REPO) -> str:
     return digest.hexdigest()
 
 
+def _assert_explicit_path(path: Path, *, label: str) -> Path:
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"{label} must be an explicit absolute path")
+    _reject_environment(path)
+    _reject_links(path)
+    return path
+
+
+def _assert_workspace_path(
+    path: Path, workspace: Path, *, label: str, must_exist: bool = False
+) -> Path:
+    _assert_explicit_path(path, label=label)
+    resolved = path.resolve(strict=must_exist)
+    root = workspace.resolve(strict=True)
+    if resolved != root and not resolved.is_relative_to(root):
+        raise ValueError(f"{label} escapes the approved workspace")
+    return resolved
+
+
 def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBinding]:
+    _assert_explicit_path(path, label="receipt spec")
     document = json.loads(path.read_bytes())
     if not isinstance(document, dict) or set(document) != {"paths", "deployment"}:
         raise ValueError(
@@ -64,21 +92,45 @@ def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBindin
     values = document["paths"]
     if not isinstance(values, dict):
         raise ValueError("receipt paths must be an object")
-    if set(values) - {field.name for field in fields(TargetMigrationPaths)}:
+    if set(values) - _PATH_FIELDS:
         raise ValueError("receipt paths contain unknown fields")
+
+    workspace_value = values.get("workspace")
+    if not isinstance(workspace_value, str) or not workspace_value:
+        raise ValueError("receipt path workspace must be a nonempty string")
+    workspace = _assert_workspace_path(
+        Path(workspace_value),
+        Path(workspace_value),
+        label="receipt path workspace",
+        must_exist=True,
+    )
+    _assert_workspace_path(path, workspace, label="receipt spec", must_exist=True)
 
     def required(name: str) -> Path:
         value = values.get(name)
         if not isinstance(value, str) or not value:
             raise ValueError(f"receipt path {name} must be a nonempty string")
-        return Path(value)
+        return _assert_workspace_path(
+            Path(value), workspace, label=f"receipt path {name}"
+        )
 
     def optional(name: str) -> Path | None:
         value = values.get(name)
         return None if value is None else required(name)
 
+    deployment = document["deployment"]
+    if not isinstance(deployment, dict):
+        raise ValueError("receipt deployment binding must be an object")
+    for name in _DEPLOYMENT_PATH_FIELDS:
+        value = deployment.get(name)
+        if not isinstance(value, str) or not value:
+            raise ValueError(f"receipt deployment {name} must be a nonempty string")
+        _assert_workspace_path(
+            Path(value), workspace, label=f"receipt deployment {name}"
+        )
+
     paths = TargetMigrationPaths(
-        workspace=required("workspace"),
+        workspace=workspace,
         silver=required("silver"),
         gold=required("gold"),
         assay=required("assay"),
@@ -92,7 +144,7 @@ def _load_spec(path: Path) -> tuple[TargetMigrationPaths, TargetDeploymentBindin
         candidate_composite_silver=optional("candidate_composite_silver"),
         candidate_composite_gold=optional("candidate_composite_gold"),
     )
-    return paths, TargetDeploymentBinding(**document["deployment"])
+    return paths, TargetDeploymentBinding(**deployment)
 
 
 def _receipt_path(
@@ -100,10 +152,7 @@ def _receipt_path(
 ) -> Path:
     if paths.workspace.resolve(strict=True) != _REPO.resolve(strict=True):
         raise ValueError("receipt workspace differs from the active checkout")
-    if not output.is_absolute() or ".." in output.parts:
-        raise ValueError("receipt path must be an explicit absolute path")
-    _reject_environment(output)
-    _reject_links(output)
+    _assert_workspace_path(output, paths.workspace, label="receipt path")
     checked = paths.checked(allow_composite=True)
     root = validate_rehearsal_paths(
         {"receipt": output},
@@ -135,6 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--spec", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     args = parser.parse_args(argv)
+    _assert_explicit_path(args.spec, label="receipt spec")
     paths, binding = _load_spec(args.spec)
     output = _receipt_path(args.receipt, paths, binding)
     code = code_digest()

@@ -999,6 +999,17 @@ the pipeline or verify that nonparticipating readers are stopped.
 The lock does not fence readers or writers that ignore it, qualify the synthetic
 profile, or authorize a live cutover; those remain separate requirements.
 
+A completed synthetic V33 promote/rollback may publish a rehearsal receipt via
+`python -m scripts.ops target-classification-rehearsal-receipt`. The receipt
+binds code digests, the four restored table versions, the actual rollback
+journal, the synthetic runtime profile, and the archived EX-013 seal generation
+under `configs/reference/iuphar/extended-v1/seal-generations/<profile_sha256>/`
+(`profile.json`, `acceptance.json`, `meta.json`). The seal is provenance for
+scope `ex013-self-qual-seed-v1` only: `biological_accuracy_accepted` stays
+false and the receipt remains `synthetic_not_admitted`. It does not admit live
+V33 (`assert_live_promotion_allowed` still refuses `3.3.0`) and does not
+authorize EX-015 cutover.
+
 #### RF-013 promotion and rollback rehearsal on 2026-11-25
 
 The rehearsal promoted full copies of the frozen V30 inputs and the validated

@@ -19,6 +19,9 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
     collect_target_profile_runtime_files,
 )
+from bioetl.infrastructure.storage.target_migration_ex013_seal import (
+    load_ex013_seal_binding,
+)
 
 
 def load_synthetic_rehearsal_profile(
@@ -164,6 +167,7 @@ def build_synthetic_binding(
 ) -> TargetDeploymentBinding:
     from iuphar_target_class.stage0.io import sha256_file
 
+    seal = load_ex013_seal_binding(workspace)
     return TargetDeploymentBinding(
         str(checked["config"]),
         sha256_file(original_config),
@@ -176,4 +180,5 @@ def build_synthetic_binding(
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(workspace),
         qualification="synthetic",
+        **seal.binding_fields(),
     )

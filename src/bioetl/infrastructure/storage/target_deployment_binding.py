@@ -9,6 +9,16 @@ from pathlib import Path
 
 from iuphar_target_class.stage0.io import sha256_file
 
+_SEAL_BINDING_FIELDS = (
+    "sealed_profile_path",
+    "sealed_profile_sha256",
+    "sealed_acceptance_sha256",
+    "sealed_meta_sha256",
+    "sealed_scope_id",
+    "sealed_biological_accuracy_accepted",
+    "sealed_live_admitted",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class TargetDeploymentBinding:
@@ -25,11 +35,21 @@ class TargetDeploymentBinding:
     rehearsal_root: str = ""
     approved_workspace: str = ""
     qualification: str = ""
+    sealed_profile_path: str = ""
+    sealed_profile_sha256: str = ""
+    sealed_acceptance_sha256: str = ""
+    sealed_meta_sha256: str = ""
+    sealed_scope_id: str = ""
+    sealed_biological_accuracy_accepted: str = ""
+    sealed_live_admitted: str = ""
 
     def document(self) -> dict[str, str]:
         document = asdict(self)
         if not self.qualification:
             document.pop("qualification")
+        for key in _SEAL_BINDING_FIELDS:
+            if not document.get(key):
+                document.pop(key, None)
         if self.role == "deployment" and not (
             self.rehearsal_root or self.approved_workspace
         ):
@@ -46,6 +66,11 @@ def is_synthetic_rehearsal(binding: TargetDeploymentBinding | None) -> bool:
         and binding.role == "rehearsal"
         and binding.qualification == "synthetic"
     )
+
+
+def sealed_profile_fields(binding: TargetDeploymentBinding) -> dict[str, str]:
+    """Return the EX-013 seal pins carried by a synthetic rehearsal binding."""
+    return {key: getattr(binding, key) for key in _SEAL_BINDING_FIELDS}
 
 
 def validate_rehearsal_paths(
@@ -150,6 +175,20 @@ def _validate_binding_role(
         binding.qualification and binding.role != "rehearsal"
     ):
         raise ValueError("synthetic qualification is restricted to rehearsal")
+    seal_values = sealed_profile_fields(binding)
+    has_seal = any(seal_values.values())
+    if binding.qualification == "synthetic":
+        if not all(seal_values.values()):
+            raise ValueError("synthetic rehearsal requires the EX-013 seal pins")
+        if (
+            binding.sealed_biological_accuracy_accepted != "false"
+            or binding.sealed_live_admitted != "false"
+        ):
+            raise ValueError(
+                "synthetic rehearsal seal must remain biologically unadmitted"
+            )
+    elif has_seal:
+        raise ValueError("EX-013 seal pins are restricted to synthetic rehearsal")
     if binding.role == "rehearsal":
         validate_rehearsal_paths(
             paths,
@@ -188,6 +227,7 @@ __all__ = [
     "TargetDeploymentBinding",
     "is_synthetic_rehearsal",
     "migration_lock_root",
+    "sealed_profile_fields",
     "validate_deployment_binding",
     "validate_rehearsal_dependencies",
     "validate_rehearsal_paths",

@@ -26,10 +26,14 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     is_synthetic_rehearsal,
     migration_lock_root,
+    sealed_profile_fields,
     validate_rehearsal_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     verify_target_dependencies,
+)
+from bioetl.infrastructure.storage.target_migration_ex013_seal import (
+    verify_ex013_seal_binding,
 )
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,
@@ -159,6 +163,9 @@ def build_v33_rehearsal_receipt(
         ):
             raise ValueError("receipt requires the validated synthetic V33 profile")
         _verify_evidence_digests(state, composite)
+        seal = verify_ex013_seal_binding(
+            paths.workspace, sealed_profile_fields(deployment)
+        )
         return {
             "artifact": "bioetl_target_v33_synthetic_rehearsal_receipt",
             "schema_version": 1,
@@ -166,6 +173,7 @@ def build_v33_rehearsal_receipt(
             "qualification": "synthetic_not_admitted",
             "code_sha256": code_sha256,
             "profile_sha256": deployment.profile_sha256,
+            "sealed_profile": seal.document(),
             "source_profile": state["source_profile"],
             "destination_profile": state["destination_profile"],
             "table_versions": versions,
@@ -185,6 +193,7 @@ def build_v33_rehearsal_receipt(
             "oracle_sha256": composite.get("oracle_sha256"),
             "limitations": [
                 "synthetic data and profile; no production or biological admission",
+                "EX-013 seal is bound for provenance only; biological_accuracy_accepted=false",
                 "journal events are not independently attested by this receipt",
                 "classification oracle independence is not established by this receipt",
                 "reader maintenance visibility is not established by this receipt",
