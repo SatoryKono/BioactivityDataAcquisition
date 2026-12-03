@@ -462,6 +462,7 @@ def test_full_v3_producer_binds_overlay_bytes(
     overlay = canonical_json_bytes(overlay_document)
     spec["schema_version"] = 3
     spec["snapshot_manifest_sha256"] = old_request.snapshot_manifest_sha256
+    spec["cases"][0]["expected"]["accepted_annotation_ids"] = ["fixture"]
     if include_family:
         spec["cases"][0]["expected"].update(
             iuphar_family_id="320",
@@ -581,6 +582,22 @@ def test_full_v3_producer_binds_overlay_bytes(
     assert rejected["status"] == "BLOCKED_INPUT"
     assert "unreviewed exact-scope" in rejected["reason"]
 
+    no_ids_spec = copy.deepcopy(spec)
+    del no_ids_spec["cases"][0]["expected"]["accepted_annotation_ids"]
+    no_ids_labels = tmp_path / "labels-v3-without-annotation-ids.json"
+    no_ids_labels.write_bytes(canonical_json_bytes(no_ids_spec))
+    rejected = run_integration_acceptance(
+        replace(
+            request,
+            expected_labels=no_ids_labels,
+            expected_labels_sha256=sha256_file(no_ids_labels),
+        ),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-unreviewed-annotation-ids",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "unreviewed exact-scope" in rejected["reason"]
+
     # Correct values do not qualify provenance absent from the reviewed case.
     wrong_provenance = json.loads(overlay)
     fact_kind = (
@@ -674,8 +691,8 @@ def test_full_v3_producer_binds_overlay_bytes(
                 "provenance": {
                     "origin_group": "fixture",
                     "source_row": "unreviewed",
-                    "source_hash": "0" * 64,
-                    "decision_ref": "fixture",
+                    "source_hash": source_digest,
+                    "decision_ref": "unreviewed-decision",
                 },
             },
         ),
@@ -802,6 +819,7 @@ def test_produced_exact_scope_receipt_admits_v33_profile(
         iuphar_family_id="320",
         iuphar_family_name="synthetic family",
         family_scope="9606:protein",
+        accepted_annotation_ids=["synthetic-review-only"],
     )
     labels = tmp_path / "producer-consumer-labels.json"
     labels.write_bytes(canonical_json_bytes(spec))

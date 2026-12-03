@@ -446,8 +446,12 @@ def _require_reviewed_overlay_coverage(
     reviewed = scope.get("reviewed_row_ids", [])
     if not isinstance(reviewed, list):
         raise ValueError("exact-scope acceptance needs reviewed row identities")
-    family_outcomes: dict[tuple[object, ...], list[frozenset[str]]] = {}
-    type_outcomes: dict[tuple[object, ...], list[frozenset[str]]] = {}
+    family_outcomes: dict[
+        tuple[object, ...], list[tuple[frozenset[str], frozenset[str]]]
+    ] = {}
+    type_outcomes: dict[
+        tuple[object, ...], list[tuple[frozenset[str], frozenset[str]]]
+    ] = {}
     for case in spec.get("cases", []):
         if (
             case.get("reference_status") != "real_reference"
@@ -457,6 +461,17 @@ def _require_reviewed_overlay_coverage(
         expected = case.get("expected", {})
         if not isinstance(expected, dict) or expected.get("match_status") != "matched":
             continue
+        annotation_ids = expected.get("accepted_annotation_ids")
+        if (
+            not isinstance(annotation_ids, list)
+            or not annotation_ids
+            or any(
+                not isinstance(item, str) or not item.strip() for item in annotation_ids
+            )
+            or len(set(annotation_ids)) != len(annotation_ids)
+        ):
+            continue
+        decisions = frozenset(annotation_ids)
         source_hashes = frozenset(
             item["sha256"] for item in case.get("source_references", [])
         )
@@ -482,18 +497,20 @@ def _require_reviewed_overlay_coverage(
         ):
             values = tuple(expected.get(field) for field in fields)
             if all(isinstance(value, str) and value.strip() for value in values):
-                outcomes.setdefault(values, []).append(source_hashes)
+                outcomes.setdefault(values, []).append((source_hashes, decisions))
     reviewed_family_names = {
-        (key[1], key[2], source_hash)
+        (key[1], key[2], source_hash, decision)
         for key, source_sets in family_outcomes.items()
-        for source_hashes in source_sets
+        for source_hashes, decisions in source_sets
         for source_hash in source_hashes
+        for decision in decisions
     }
     for name in reference.family_names:
         if (
             name.family_id,
             name.name,
             name.provenance.source_hash,
+            name.provenance.decision_ref,
         ) not in reviewed_family_names:
             raise ValueError("unreviewed exact-scope family name in overlay")
     for membership in reference.catalog.memberships:
@@ -503,10 +520,12 @@ def _require_reviewed_overlay_coverage(
             or membership.component is not None
             or not any(
                 membership.provenance.source_hash in hashes
+                and membership.provenance.decision_ref in decisions
                 and name.provenance.source_hash in hashes
+                and name.provenance.decision_ref in decisions
                 for name in reference.family_names
                 if name.family_id == membership.family_id
-                for hashes in family_outcomes.get(
+                for hashes, decisions in family_outcomes.get(
                     (membership.target_id, membership.family_id, name.name, item_scope),
                     (),
                 )
@@ -520,7 +539,8 @@ def _require_reviewed_overlay_coverage(
             or assertion.component is not None
             or not any(
                 assertion.provenance.source_hash in hashes
-                for hashes in type_outcomes.get(
+                and assertion.provenance.decision_ref in decisions
+                for hashes, decisions in type_outcomes.get(
                     (
                         assertion.target_id,
                         assertion.type_name,
