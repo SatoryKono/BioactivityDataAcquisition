@@ -1230,8 +1230,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
         ),
     ),
-    "configs/reference/iuphar/extended-v1/ex011-eight-seeds-reviewed.json": (
-        "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+    **dict.fromkeys(
+        (
+            "configs/reference/iuphar/extended-v1/ex011-eight-seeds-reviewed.json",
+            "tests/fixtures/iuphar/ex011/source-metadata.json",
+            "tests/fixtures/iuphar/ex011/chembl-targets.json.gz",
+            "tests/fixtures/iuphar/ex011/uniprot-reviewed.json.gz",
+        ),
+        (
+            "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        ),
     ),
     "configs/contracts/composite/target.yaml": (
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,

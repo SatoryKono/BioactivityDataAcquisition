@@ -1,7 +1,6 @@
 """Schema 3 reviewed facts remain pinned and qualification-only."""
 
 import json
-from dataclasses import replace
 
 import pytest
 
@@ -15,8 +14,12 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     compile_extended_snapshot_bundle,
     publish_extended_snapshot_bundle,
 )
+from iuphar_target_class.reference_annotations import (
+    ExactScopeReference,
+    FamilyName,
+    resolve_reference_projection,
+)
 from iuphar_target_class.stage0.io import canonical_json_bytes
-from iuphar_target_class.reference_annotations import resolve_reference_projection
 from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate import (
     candidate_inputs as candidate_inputs,
 )
@@ -24,7 +27,7 @@ from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate 
 pytestmark = pytest.mark.unit
 
 
-def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
+def test_schema3_synthetic_facts_are_not_source_verified(candidate_inputs, tmp_path):
     evidence, kwargs = candidate_inputs
     doc = json.loads(kwargs["reviewed_inputs"])
     source = "_IUPHAR_family.csv"
@@ -101,35 +104,36 @@ def test_schema3_bundle_roundtrip_and_tamper(candidate_inputs, tmp_path):
     assert other.snapshot_sha256 != bundle.snapshot_sha256
     root = tmp_path / "candidate"
     publish_extended_snapshot_bundle(bundle, root)
-    candidate = load_extended_candidate(root / "profile.json", bundle.profile_sha256)
-    assert candidate.admission_policy.status == "APPROVED"
+    with pytest.raises(ValueError, match="identity_edges differs"):
+        load_extended_candidate(root / "profile.json", bundle.profile_sha256)
     with pytest.raises(ValueError):
         load_profile(root / "profile.json", bundle.profile_sha256)
-    catalog = candidate.reference_catalog
+    catalog = parse_extended_reviewed_inputs(
+        kwargs["reviewed_inputs"],
+        sources={
+            **kwargs["supplemental_csvs"],
+            raw_source: evidence.raw_artifacts["targets_csv"],
+        },
+    )
     assert isinstance(catalog, ReviewedReferenceCatalog)
     assert catalog.identity_edges[0].value == "P12345"
     assert catalog.identity_edges[0].provenance.decision_ref == "review-raw-1"
     assert catalog.family_definitions[0].name == "family"
     assert {pair.type_name for pair in catalog.type_pairs} == {"one", "two"}
-    assert candidate.snapshot.reference_catalog is catalog
-    assert candidate.snapshot.accepted_reference is None
-    reference = candidate.to_exact_scope_reference()
-    assert reference.snapshot_id == candidate.snapshot.snapshot_id
-    assert reference.dictionary_version == candidate.snapshot_sha256
-    assert reference.catalog is catalog
-    assert (
-        reference.family_names[0].provenance == catalog.family_definitions[0].provenance
+    reference = ExactScopeReference(
+        snapshot_id="synthetic",
+        dictionary_version=bundle.snapshot_sha256,
+        catalog=catalog,
+        family_names=tuple(
+            FamilyName(item.family_id, item.name, item.provenance)
+            for item in catalog.family_definitions
+        ),
     )
     projection = resolve_reference_projection(
         reference, target_id="1", taxon="9606", entity="target"
     )
     assert (projection.family_id, projection.family_name) == ("f", "family")
     assert (projection.type_name, projection.type_index) == ("one", "1")
-    with pytest.raises(ValueError, match="reviewed schema 3"):
-        replace(
-            candidate,
-            admission_policy=replace(candidate.admission_policy, status="DRAFT"),
-        ).to_exact_scope_reference()
     (root / "reviewed-inputs.json").write_bytes(b"modified")
     with pytest.raises(ValueError):
         load_extended_candidate(root / "profile.json", bundle.profile_sha256)

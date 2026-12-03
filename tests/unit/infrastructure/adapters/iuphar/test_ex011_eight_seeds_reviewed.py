@@ -1,6 +1,7 @@
 """Eight source-bound cases; these do not establish method qualification."""
 
 import csv
+import gzip
 import io
 import json
 from pathlib import Path
@@ -25,6 +26,7 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[5]
 RELEASE = ROOT / "configs/reference/iuphar/2026.3.1"
 REVIEW = ROOT / "configs/reference/iuphar/extended-v1"
+SOURCE_FIXTURES = ROOT / "tests/fixtures/iuphar/ex011"
 SEEDS = {
     "EGFR": (
         "1797",
@@ -54,6 +56,19 @@ SEEDS = {
     ),
 }
 
+# Inputs selected before comparing outputs. These cross-checks do not show that
+# ChEMBL, UniProt and GtoPdb are biologically independent or representative.
+SEED_CHEMBL_UNIPROT = {
+    "EGFR": ("CHEMBL203", "P00533"),
+    "CTSL": ("CHEMBL3837", "P07711"),
+    "ACAT1": ("CHEMBL2616", "P24752"),
+    "HTR2A": ("CHEMBL224", "P28223"),
+    "ADRB2": ("CHEMBL210", "P07550"),
+    "DRD2": ("CHEMBL217", "P14416"),
+    "ESR1": ("CHEMBL206", "P03372"),
+    "ACE": ("CHEMBL1808", "P12821"),
+}
+
 
 def test_eight_seed_decisions_match_pinned_source_and_all_alternatives():
     review = json.loads((REVIEW / "ex011-eight-seeds-reviewed.json").read_bytes())
@@ -74,6 +89,20 @@ def test_eight_seed_decisions_match_pinned_source_and_all_alternatives():
     definitions = {item["family_id"]: item for item in review["family_definitions"]}
     assert len(edges) == len(memberships) == len(SEEDS)
     assert len(definitions) == len(SEEDS) + 3
+    metadata = json.loads((SOURCE_FIXTURES / "source-metadata.json").read_bytes())
+    sources = {}
+    for name, source in metadata["sources"].items():
+        source_bytes = gzip.decompress((SOURCE_FIXTURES / name).read_bytes())
+        assert sha256_bytes(source_bytes) == source["response_sha256"]
+        sources[name] = json.loads(source_bytes)
+    chembl = sources["chembl-targets.json.gz"]
+    assert chembl["page_meta"]["total_count"] == 8
+    assert chembl["page_meta"]["next"] is None
+    targets = {item["target_chembl_id"]: item for item in chembl["targets"]}
+    uniprot = sources["uniprot-reviewed.json.gz"]
+    proteins = {item["primaryAccession"]: item for item in uniprot["results"]}
+    assert len(targets) == len(proteins) == len(SEEDS) == 8
+    assert SEED_CHEMBL_UNIPROT.keys() == SEEDS.keys()
     for symbol, (target, gene, family, name, ordinal) in SEEDS.items():
         row = rows[ordinal - 1]
         assert (
@@ -93,6 +122,28 @@ def test_eight_seed_decisions_match_pinned_source_and_all_alternatives():
         assert memberships[target]["family_id"] == family
         assert memberships[target]["provenance"]["source_row"] == str(ordinal)
         assert definitions[family]["name"] == name
+        chembl_id, accession = SEED_CHEMBL_UNIPROT[symbol]
+        chembl_target = targets[chembl_id]
+        assert (chembl_target["target_type"], chembl_target["tax_id"]) == (
+            "SINGLE PROTEIN",
+            9606,
+        )
+        assert [item["accession"] for item in chembl_target["target_components"]] == [
+            accession
+        ]
+        assert row["Human SwissProt"] == accession
+        protein = proteins[accession]
+        assert protein["entryType"] == "UniProtKB reviewed (Swiss-Prot)"
+        assert protein["organism"]["taxonId"] == 9606
+        assert [item["geneName"]["value"] for item in protein["genes"]] == [symbol]
+        ensembl_genes = {
+            prop["value"].split(".", 1)[0]
+            for ref in protein["uniProtKBCrossReferences"]
+            if ref["database"] == "Ensembl"
+            for prop in ref["properties"]
+            if prop["key"] == "GeneId"
+        }
+        assert ensembl_genes == {gene}
 
 
 def test_eight_source_bound_cases_execute_in_shadow_profile(tmp_path):

@@ -1,0 +1,27 @@
+{
+  "scope": "Eight purpose-selected source checks; not a representative qualification sample or evidence of independence between databases.",
+  "retrieved_utc": "2026-12-03",
+  "sources": {
+    "chembl-targets.json.gz": {
+      "endpoint": "https://www.ebi.ac.uk/chembl/api/data/target.json",
+      "query": {
+        "target_chembl_id__in": "CHEMBL203,CHEMBL3837,CHEMBL2616,CHEMBL224,CHEMBL210,CHEMBL217,CHEMBL206,CHEMBL1808",
+        "limit": "50"
+      },
+      "response_sha256": "af2fed1202f967b4e974b8136c3d570a5f75c301c4b4a28194318bb9ff1404cd",
+      "response_date": "2026-12-03T17:40:23Z"
+    },
+    "uniprot-reviewed.json.gz": {
+      "endpoint": "https://rest.uniprot.org/uniprotkb/search",
+      "query": {
+        "query": "(accession:P00533 OR accession:P07711 OR accession:P24752 OR accession:P28223 OR accession:P07550 OR accession:P14416 OR accession:P03372 OR accession:P12821)",
+        "format": "json",
+        "fields": "accession,reviewed,organism_id,gene_primary,xref_ensembl",
+        "size": "50"
+      },
+      "response_sha256": "0fbb5eb638538143c41722d1a6a09366874b8e002c09afcab116e842e7c35188",
+      "response_date": "2026-12-03T17:39:06Z",
+      "release": "2026_04"
+    }
+  }
+}

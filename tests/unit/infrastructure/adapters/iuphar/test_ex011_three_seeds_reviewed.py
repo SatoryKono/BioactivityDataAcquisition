@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -331,6 +332,10 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
 
     if forgery == "wrong-value":
         _assert_candidate_closure_replays(tmp_path, output, profile_bytes, reference)
+        assert isinstance(candidate.reference_catalog, ReviewedReferenceCatalog)
+        incomplete = replace(candidate.reference_catalog, family_definitions=())
+        with pytest.raises(ValueError, match="family name dictionary is incomplete"):
+            replace(candidate, reference_catalog=incomplete).to_exact_scope_reference()
 
     forged = _forged_reviewed_inputs(forgery, sources)
     forged_bundle = compile_extended_snapshot_bundle(
@@ -343,17 +348,10 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
     )
     forged_output = tmp_path / "forged-candidate"
     publish_extended_snapshot_bundle(forged_bundle, forged_output)
-    forged_candidate = load_extended_candidate(
-        forged_output / "profile.json", forged_bundle.profile_sha256
-    )
     forged_reference = {
         **reference_doc,
         "candidate": {"path": "profile.json", "sha256": forged_bundle.profile_sha256},
     }
-    assert (
-        forged_candidate.base.snapshot_manifest_sha256
-        == candidate.base.snapshot_manifest_sha256
-    )
     forged_bytes = canonical_json_bytes(forged_reference)
     (forged_output / "reference.json").write_bytes(forged_bytes)
     forged_profile = {
@@ -366,6 +364,13 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
     forged_profile_bytes = canonical_json_bytes(forged_profile)
     (forged_output / "v33-profile.json").write_bytes(forged_profile_bytes)
     if forgery == "both-alternatives":
+        forged_candidate = load_extended_candidate(
+            forged_output / "profile.json", forged_bundle.profile_sha256
+        )
+        assert (
+            forged_candidate.base.snapshot_manifest_sha256
+            == candidate.base.snapshot_manifest_sha256
+        )
         ambiguous = load_profile(
             forged_output / "v33-profile.json",
             sha256_bytes(forged_profile_bytes),
@@ -390,6 +395,10 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
             error = "family name differs from its pinned official row"
         else:
             error = "identity_edges differs from its pinned official rows or scope"
+        with pytest.raises(ValueError, match=error):
+            load_extended_candidate(
+                forged_output / "profile.json", forged_bundle.profile_sha256
+            )
         with pytest.raises(ValueError, match=error):
             load_profile(
                 forged_output / "v33-profile.json",

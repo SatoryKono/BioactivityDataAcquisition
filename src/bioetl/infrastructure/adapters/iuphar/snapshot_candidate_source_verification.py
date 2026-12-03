@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -94,17 +94,11 @@ def _snapshot_identity(
 
 
 def _validate_candidate_reference_rows(
-    candidate_path: Path,
-    candidate_hash: str,
+    bundle: SnapshotBundle,
+    root: Path,
     snapshot: LoadedIupharSnapshot,
-    verify_bundle: Callable[[Path, str], SnapshotBundle],
 ) -> None:
-    """Check candidate decisions against records before using them as a reference.
-
-    The caller supplies the verifier to avoid a candidate-construction import cycle.
-    """
-    root = candidate_path.parent
-    bundle = verify_bundle(root, candidate_hash)
+    """Check a verified candidate's decisions against its pinned source records."""
     review = object_document(bundle.files["reviewed-inputs.json"])
     if review["coverage"] or review["ledger"]:
         raise ValueError("candidate coverage and ledger need separately verified proof")

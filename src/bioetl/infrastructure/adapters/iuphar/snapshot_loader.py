@@ -39,7 +39,6 @@ from .snapshot_candidate_loader import (
 from .snapshot_candidate_review import (
     ACQUISITION_TARGETS_SOURCE as ACQUISITION_TARGETS_SOURCE,
 )
-from .snapshot_candidate_source_verification import _validate_candidate_reference_rows
 from .snapshot_evidence import load_source_evidence as load_source_evidence
 from .snapshot_models import (
     OUTPUT_NAMES as OUTPUT_NAMES,
@@ -89,15 +88,7 @@ def _load_candidate_reference(
         raise ValueError("candidate reference belongs to a different snapshot")
     if candidate.admission_policy.status != "APPROVED":
         raise ValueError("candidate reference requires an approved policy")
-    reference = candidate.to_exact_scope_reference()
-    _validate_candidate_reference_rows(
-        candidate_path, candidate_hash, candidate.base, verify_extended_snapshot_bundle
-    )
-    if {item.family_id for item in reference.catalog.memberships} - {
-        item.family_id for item in reference.family_names
-    }:
-        raise ValueError("accepted family name dictionary is incomplete")
-    return reference
+    return candidate.to_exact_scope_reference()
 
 
 def load_reference_bundle(

@@ -60,6 +60,18 @@ def test_rf008_qualification_selects_its_owner() -> None:
             "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
         ),
         (
+            "tests/fixtures/iuphar/ex011/source-metadata.json",
+            "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        ),
+        (
+            "tests/fixtures/iuphar/ex011/chembl-targets.json.gz",
+            "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        ),
+        (
+            "tests/fixtures/iuphar/ex011/uniprot-reviewed.json.gz",
+            "tests/unit/infrastructure/adapters/iuphar/test_ex011_eight_seeds_reviewed.py",
+        ),
+        (
             "tests/unit/iuphar_target_class/test_extended_model_contract.py",
             "tests/unit/iuphar_target_class/test_extended_model_contract.py",
         ),

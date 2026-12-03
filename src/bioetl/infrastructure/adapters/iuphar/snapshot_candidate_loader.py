@@ -25,6 +25,7 @@ from .snapshot_candidate_review import (
     ACQUISITION_TARGETS_SOURCE,
     candidate_review_sources,
 )
+from .snapshot_candidate_source_verification import _validate_candidate_reference_rows
 from .snapshot_evidence import load_source_evidence
 from .snapshot_models import LoadedIupharSnapshot
 from .snapshot_reviewed_inputs import (
@@ -50,6 +51,10 @@ class LoadedIupharCandidate:
             catalog, ReviewedReferenceCatalog
         ):
             raise ValueError("exact-scope qualification requires reviewed schema 3")
+        if {item.family_id for item in catalog.memberships} - {
+            item.family_id for item in catalog.family_definitions
+        }:
+            raise ValueError("accepted family name dictionary is incomplete")
         return ExactScopeReference(
             snapshot_id=self.base.snapshot.snapshot_id,
             dictionary_version=self.snapshot_sha256,
@@ -163,11 +168,14 @@ def load_extended_candidate(path: Path, expected_sha256: str) -> LoadedIupharCan
         )
     else:
         catalog = parse_extended_reviewed_inputs(review, sources=sources)
+    base = load_snapshot_manifest(
+        path.parent / "base-snapshot.json",
+        sha256(bundle.files["base-snapshot.json"]),
+    )
+    if policy.status == "APPROVED" and isinstance(catalog, ReviewedReferenceCatalog):
+        _validate_candidate_reference_rows(bundle, path.parent, base)
     return LoadedIupharCandidate(
-        base=load_snapshot_manifest(
-            path.parent / "base-snapshot.json",
-            sha256(bundle.files["base-snapshot.json"]),
-        ),
+        base=base,
         reference_catalog=catalog,
         admission_policy=policy,
         profile_sha256=bundle.profile_sha256,
