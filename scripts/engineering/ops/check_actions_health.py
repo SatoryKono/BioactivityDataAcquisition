@@ -8,18 +8,64 @@ import json
 import os
 import subprocess
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
+from functools import partial
+from itertools import batched
+from threading import Lock
 from urllib.parse import urlencode
+
+_RUN_SEARCH_LIMIT = 1000
+_API_WORKERS = 8
+_API_START = Lock()
+_TRANSIENT_READ_ERRORS = (
+    "tls handshake timeout",
+    "connection reset by peer",
+    "connection was forcibly closed",
+    "http 502",
+    "http 503",
+    "http 504",
+)
+_FAILED_SUITES_QUERY = """
+query($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    id
+    ... on CheckSuite {
+      checkRuns(first: 1, filterBy: {checkType: LATEST, conclusions: [FAILURE]}) {
+        totalCount
+      }
+    }
+  }
+}
+"""
+
+
+def github_read(args: list[str], body: str | None = None) -> str:
+    for attempt in range(3):
+        # Space request starts even when multiple workers are available.
+        with _API_START:
+            time.sleep(0.12)
+        try:
+            return subprocess.run(
+                ["gh", "api", *args],
+                input=body,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+        except subprocess.CalledProcessError as error:
+            detail = (error.stderr or "").lower()
+            if attempt == 2 or not any(
+                reason in detail for reason in _TRANSIENT_READ_ERRORS
+            ):
+                raise
+            time.sleep(2**attempt)
+    raise AssertionError("GitHub read attempts exhausted")
 
 
 def api_pages(endpoint: str) -> list[dict]:
-    result = subprocess.run(
-        ["gh", "api", "--paginate", "--slurp", endpoint],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return json.loads(result.stdout)
+    return json.loads(github_read(["--paginate", "--slurp", endpoint]))
 
 
 def parse_time(value: str) -> datetime:
@@ -40,31 +86,85 @@ def is_failed_job(
     )
 
 
+def runs_in_window(repo: str, lower: datetime, upper: datetime) -> list[dict]:
+    created = f"{lower.isoformat()}..{upper.isoformat()}"
+    endpoint = f"repos/{repo}/actions/runs?{urlencode({'created': created})}"
+    pages = api_pages(f"{endpoint}&per_page=100")
+    if not pages:
+        return []
+    count = pages[0]["total_count"]
+    if count > _RUN_SEARCH_LIMIT:
+        half_seconds = int((upper - lower).total_seconds()) // 2
+        if not half_seconds:
+            raise ValueError(
+                "GitHub Actions run search exceeds its limit within one second"
+            )
+        middle = lower + timedelta(seconds=half_seconds)
+        return runs_in_window(repo, lower, middle) + runs_in_window(repo, middle, upper)
+
+    runs = {run["id"]: run for page in pages for run in page["workflow_runs"]}
+    if len(runs) != count:
+        raise ValueError("GitHub Actions run search returned an incomplete page set")
+    # GitHub treats both endpoints as inclusive. Use half-open intervals locally.
+    return [
+        run for run in runs.values() if lower <= parse_time(run["created_at"]) < upper
+    ]
+
+
+def suites_without_failed_checks(suite_ids: tuple[str, ...]) -> set[str]:
+    payload = json.dumps(
+        {"query": _FAILED_SUITES_QUERY, "variables": {"ids": suite_ids}}
+    )
+    response = json.loads(github_read(["graphql", "--input", "-"], payload))
+    if response.get("errors"):
+        raise ValueError("GitHub Actions check-suite query returned errors")
+    return {
+        node["id"]
+        for node in response["data"]["nodes"]
+        if node and node.get("checkRuns", {}).get("totalCount") == 0
+    }
+
+
+def run_has_failed_job(repo: str, start: datetime, end: datetime, run: dict) -> bool:
+    created_at = parse_time(run["created_at"])
+    jobs_pages = api_pages(
+        f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
+    )
+    return any(
+        is_failed_job(job, created_at, start, end)
+        for jobs_page in jobs_pages
+        for job in jobs_page["jobs"]
+    )
+
+
 def failed_runs(
     repo: str, start: datetime, end: datetime, scan_start: datetime
 ) -> set[int]:
-    query = urlencode(
-        {"per_page": 100, "created": f"{scan_start.isoformat()}..{end.isoformat()}"}
+    runs = runs_in_window(repo, scan_start, end)
+    # Use job check conclusions, including failures tolerated by the workflow.
+    suite_ids = sorted(
+        {suite for run in runs if (suite := run.get("check_suite_node_id"))}
     )
-    pages = api_pages(f"repos/{repo}/actions/runs?{query}")
-    if pages and pages[0]["total_count"] > 1000:
-        raise ValueError("More than 1000 runs match; use a narrower time window")
-    failed = set()
-    for page in pages:
-        for run in page["workflow_runs"]:
-            created_at = parse_time(run["created_at"])
-            if not scan_start <= created_at < end:
-                continue
-            jobs_pages = api_pages(
-                f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100&filter=latest"
+    with ThreadPoolExecutor(max_workers=_API_WORKERS) as pool:
+        healthy = set().union(
+            *pool.map(suites_without_failed_checks, batched(suite_ids, 100))
+        )
+        candidates = [
+            run for run in runs if run.get("check_suite_node_id") not in healthy
+        ]
+        print(
+            f"Found {len(runs)} workflow runs; checking job steps for {len(candidates)}.",
+            flush=True,
+        )
+        check_run = partial(run_has_failed_job, repo, start, end)
+        failures = set()
+        for batch in batched(candidates, _API_WORKERS):
+            failures.update(
+                run["id"]
+                for run, failed in zip(batch, pool.map(check_run, batch), strict=True)
+                if failed
             )
-            if any(
-                is_failed_job(job, created_at, start, end)
-                for jobs_page in jobs_pages
-                for job in jobs_page["jobs"]
-            ):
-                failed.add(run["id"])
-    return failed
+        return failures
 
 
 def main(argv: list[str] | None = None) -> int:
