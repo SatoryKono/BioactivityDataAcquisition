@@ -378,6 +378,21 @@ def test_interrupted_rollback_can_resume_after_other_pairs_were_restored(
     ).read_bytes() == b"candidate_silver"
 
 
+def test_rollback_preserves_existing_displaced_config(paths):
+    migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
+    migration.promote_target_migration(paths)
+    displaced = paths.backup / "failed-config"
+    displaced.write_bytes(b"previous recovery evidence")
+    candidate = paths.config.read_bytes()
+
+    with pytest.raises(ValueError, match="preservation path already exists"):
+        migration.rollback_target_migration(paths)
+
+    assert displaced.read_bytes() == b"previous recovery evidence"
+    assert paths.config.read_bytes() == candidate
+    assert (paths.backup / "original-config").exists()
+
+
 def test_full_cohort_required_and_new_class_does_not_change_legacy_hash():
     fields = ("target_id", "pref_name")
     identity = EntityIdentityGenerator(content_hash_include_fields=set(fields))
