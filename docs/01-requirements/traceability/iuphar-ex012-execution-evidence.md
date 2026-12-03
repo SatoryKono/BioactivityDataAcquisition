@@ -1,0 +1,40 @@
+# EX-012: bounded contract execution evidence
+
+This is a partial engineering execution map for issue #13525, not an admission
+receipt or a claim that the T01–T80 matrix has passed. The owner-authored CSV
+baseline records grouped scenario descriptions; the mappings below cover only
+the explicitly stated EX-012 criteria, not an invented oracle for every T-ID.
+
+## Local execution on main 2e8cef884e672a223698c3ea30f7ebc7be90e28e
+
+The following command completed with exit code 0: 155 tests passed, with three
+Delta pyarrow-engine deprecation warnings.
+
+```text
+.venv/bin/python -m pytest -q tests/contract/test_gold_schema_snapshot_registry.py tests/contract/test_iuphar_extended_contracts.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py
+```
+
+| Criterion | Executed test nodes | Evidence and limits |
+| --- | --- | --- |
+| T76 versioned registry | `test_versioned_gold_schema_registry_contains_retained_versions`, `test_iuphar_extended_snapshot_matches_versioned_models`, `test_extended_snapshot_rejects_missing_fixture_entry`, `test_extended_snapshot_rejects_removed_registry_entry`, `test_versioned_gold_schema_matches_published_contract` in `tests/contract/test_gold_schema_snapshot_registry.py` | Checks lookup, models, published version/hash and negative removal. Historical snapshot checks run in the same module; this is not evidence for every T-ID. |
+| T63/T77 field shapes | `test_classification_field_sets`, `test_nullable_string_fields_and_strict_extras`, `test_atomic_pairs`, `test_composite_rejects_standalone_detail_fields` in `tests/contract/test_iuphar_extended_contracts.py` | Checks 24 standalone and 13 Composite fields, strict extras, nullable string types and rejection of half pairs. |
+| T39/T78 partial and semantic checks | `test_partial_annotation_requires_a_matched_target`, `test_reference_projection_accepts_reference_and_rejects_invented_pair` in `tests/contract/test_iuphar_extended_contracts.py` | Partial without target is rejected. The reference projection uses explicitly synthetic data; it does **not** establish acceptance against a source-backed reviewed fixture. |
+| T55/T58 legacy and strict checks | `test_gold_schema_entity_matches_snapshot` in `tests/contract/test_gold_schema_snapshot_registry.py` and `tests/architecture/test_gold_strict_validation_policy.py` | Retained entity snapshots and strict validation policy are exercised by the command. This does not itself establish historical biological qualification. |
+| Prepared 1.2 write | `test_target_version_survives_replay_and_selects_gold_write` in `tests/integration/composite/test_target_versioned_gold_bootstrap.py` | Configured bootstrap and Delta write preserve synthetic scalar values and string codes. The classifier is disabled; this is not full production replay or admission. |
+
+## CI execution paths and gaps
+
+`.github/workflows/tests.yml` defines `contract-confidence` to run
+`tests/contract/` with the `no_api or not network` marker expression. Both
+EX-012 contract modules carry `no_api`. This describes the configured lane, not
+an assertion that it ran on this commit. `.github/workflows/pr-required.yml`
+executes affected tests selected from the base/head diff; selection depends on
+changed paths and is not an unconditional execution receipt. The registry,
+schema and reference source routes include the corresponding contract checks.
+The bootstrap integration test is not part of the `tests/contract/` lane.
+
+The full individual T-ID/oracle-to-node mapping, exact CI run receipts and Gold
+1.2 production qualification remain unverified. F086 on an accepted
+source-backed membership fixture remains blocked: the reviewed-inputs ledger
+contains 158 unresolved observations and the exercised reference is synthetic.
+Policy and traceability baseline approval do not adjudicate those relationships.
