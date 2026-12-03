@@ -500,6 +500,7 @@ def test_iuphar_shadow_paths_keep_explicit_owners(tmp_path: Path) -> None:
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
         "tests/architecture/test_doc_crossref_integrity.py",
         "tests/unit/repo_backed/scripts/diagrams/test_generate_pipeline_dataflows.py",
     )
