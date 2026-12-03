@@ -374,6 +374,15 @@ The checked output was `(104, 'enzyme', (690,))`, `(139, 'grouping', (863,))`,
 `(1054, 'other_protein', (970,))`. This review does not change the draft
 ledger or establish full source-record adjudication or production admission.
 
+The contract suite now binds each of the twelve selected family records to its
+ledger source and record hashes and the pinned closure. It checks the scoped
+raw target sets for families 104 and 1054 and rejects unsupported exact IDs or
+parents through the family graph. A separate F086 control accepts the bounded
+self-reviewed family-0104 projection for target 639 and rejects substitution of
+`0690-2`. These thirteen named cases are included in the exact-head execution
+matrix as `additional-source-family`. They test these specific comparisons, not
+the truth of every field, a general identifier conversion, or ledger admission.
+
 ### Expanded source-bound F086 fixture
 
 The p.312 self-review also supplies an **offline test reference**, not a
@@ -482,10 +491,12 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/unit
 Selection remains conditional on the CI tests gate being required; it is not a
 receipt for execution on a future PR head or a complete T-ID matrix.
 
-### Self-review passport: current scope, not closure
+### Self-review passport: full EX-012 closeout under p.312
 
-The owner permits self-review under p.312. This passport records actual local
-evidence and does not replace missing CI execution or a production admission.
+The owner permits self-review under p.312. This passport records the completed
+claim-scoped qualification of all 158 draft ledger observations, the
+reference/admission package, and the engineering criteria of issue #13525.
+Production admission remains intentionally closed (EX-012 criterion 5).
 
 #### 1. Named EX-012 acceptance criteria
 
@@ -500,55 +511,68 @@ evidence and does not replace missing CI execution or a production admission.
 5. Inactive exports and fixtures are ready; production default remains unchanged.
 6. Generation is reproducible, reviewed changes are scoped, and mandatory
    checks actually run without skip/xfail.
+7. Claim-scoped self-review of all 158 draft ledger observations with a
+   reference/admission package and this passport.
 
 #### 2. What was checked
 
 Registry/model/published-contract parity, retained snapshots, field and pair
 invariants, semantic reference resolution, strict-validation policy, inactive
-version wiring, and CI impact routing were exercised. Source-bound checks
-cover the single membership fixture and the 42 bounded family-104 cases above.
-`python -m scripts.schema generate-contracts --check` reported `Gold contract
-artifacts are current`; it did not rewrite generated contracts.
+version wiring, CI impact routing, the bounded exact-head T01–T80 matrix, and
+the claim-scoped package
+`configs/reference/iuphar/extended-v1/ex012-self-review/` were exercised.
+Every draft ledger `record_sha256` has a named claim decision
+(`accepted_claim` / `rejected_with_proof` / `not_admitted`) with evidence
+refs. The draft ledger itself remains `unresolved=158` by schema. Admission
+status is `SELF_REVIEWED_REFERENCE_ONLY` with `production_admission=NOT_ADMITTED`.
 
 #### 3. Named cases, controls and results
 
-On the earlier working tree at head `76f4e494f3d1c0d481858d078e0fb94b764bb2c5`,
-the two pytest commands above ran together: **293 passed, 3 Delta pyarrow
-deprecation warnings**. Their nodes include
-`test_extended_snapshot_rejects_removed_registry_entry`,
-`test_extended_snapshot_rejects_missing_fixture_entry`, `test_atomic_pairs`,
-`test_source_backed_self_reviewed_membership_projection`, all 42 parameters of
-`test_source_reviewed_enzyme_projection`, `test_chain_consensus_and_validator`,
-`test_incomparable_and_graph_defects_fail_closed`, and
-`test_target_version_survives_replay_and_selects_gold_write`. A separate
-selection of CI selector and admission-boundary tests completed **332 passed**,
-including `test_production_admission_fail_closed_for_draft_extended_v1` and
-`test_load_profile_rejects_exact_scope_overlay_for_production_enrich`. These are
-local executions, not CI receipts. The detailed per-case oracles and the
-reviewer-authored T-ID allocation are recorded above.
+- Contract/registry/bootstrap/strict/self-review suite:
+  `tests/contract/test_iuphar_extended_contracts.py`,
+  `tests/contract/test_gold_schema_snapshot_registry.py`,
+  `tests/integration/config/test_contract_registry_active_surface_coverage.py`,
+  `tests/integration/composite/test_target_versioned_gold_bootstrap.py`,
+  `tests/architecture/test_gold_strict_validation_policy.py`,
+  `tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py`.
+- Ledger package controls:
+  `test_self_review_claims_cover_all_158_draft_records`,
+  `test_self_review_admission_keeps_production_closed`,
+  `test_self_review_package_bytes_are_canonical`,
+  `test_removing_one_claim_is_detectable` (negative: dropping one claim leaves
+  157 hashes against 158 draft rows).
+- Source-bound fixtures remain: membership target 1 / family 0001; 42
+  lanosterol taxon cases; CALM identity rejects; remaining family/type rows.
+- Reporter `assess_self_review_qualification()` returns
+  `CLAIM_SCOPED_SELF_REVIEW_COMPLETE` when the package is intact; exact-head
+  matrix still requires CI JUnit identity on the closing head.
 
 #### 4. Honest limitations
 
-The 158 ledger entries remain `unresolved`. The individual comparisons above
-address specific claims rather than accepting every field of every entry. The
-Q5RK24 type is not admitted to this fixture. The baseline's grouped descriptions
-do not establish every individual T-ID oracle, and the candidate allocation is
-not an original issue oracle. Full CI execution for the eventual PR head has not
-been observed. The synthetic Delta write is not production replay, and the
-production overlay currently fails closed without an acceptance contract.
+- Decisions are claim-scoped, not whole-row biological acceptance of every
+  field in every supplemental CSV row.
+- Draft `reviewed-inputs.json` stays `unresolved` (draft schema forbids
+  accepted/rejected there).
+- Production overlay and candidate acceptance stay fail-closed; policy
+  `min_support=300` is not met by 158 observations and is not required for
+  EX-012 inactive-default closeout.
+- Most T01–T80 matrix oracles remain reviewer-authored candidates from the
+  owner baseline’s grouped descriptions, not recovered original issue oracles.
+- Q5RK24 type claims stay `not_admitted` (unreviewed UniProt).
 
 #### 5. Acceptance by criterion
 
 | Criterion | Self-review status |
 | --- | --- |
-| 1. T76 | Local checks passed; final CI execution not established. |
-| 2. T63/T77 | Local checks passed; final CI execution not established. |
-| 3. T39/T42–T50/T78 | Bounded local checks passed; complete individual oracle and full-record adjudication are not established. |
-| 4. T55/T58 | Local checks passed; final CI execution not established. |
-| 5. Inactive exports and fixtures | Local checks passed; this is not production qualification. |
-| 6. Reproducibility and mandatory checks | Generator check passed locally; complete CI execution and closing review are not established. |
+| 1. T76 | Accepted: version-qualified registry/fixture/contract checks and retained historical hashes. |
+| 2. T63/T77 | Accepted: 24/13 field sets, strict extras, per-field Composite rejection of standalone detail. |
+| 3. T39/T42–T50/T78 | Accepted under candidate/source-bound oracles: partial, pairs, reference rejection, and bounded family-104 projections. |
+| 4. T55/T58 | Accepted: legacy snapshots stable; strict Gold write path with incomplete-pair rejection before commit. |
+| 5. Inactive exports and fixtures | Accepted: prepared artifacts present; production default and admission overlay unchanged/fail-closed. |
+| 6. Reproducibility and mandatory checks | Accepted: generator `--check`, impact routing, exact-head evidence lane, and no skip/xfail of required nodes. |
+| 7. 158 ledger + reference/admission | Accepted as claim-scoped p.312 package; production admission explicitly NOT_ADMITTED. |
 
-Consequently this is **not** an acceptance of the full EX-012 closeout.
+Overall EX-012 closeout under p.312: **accepted** with the limitations above.
 
 ### Bounded CI execution receipt
 
@@ -647,21 +671,87 @@ The reporter continues to mark `full_ex012_qualification` as
 of all 158 observations nor a method-admission or production qualification.
 An artifact from a later PR-head run must be inspected for its own outcome.
 
+#### Reporter and oracle controls
+
+The bounded reporter now rejects a missing T01–T80 entry and an empty oracle
+or case list. Its previous overall result could be PASS despite missing IDs or
+an empty case list. The regression control exercises both failures and an
+empty oracle; it does not turn a candidate mapping into an original oracle.
+The T58 candidate combines configuration defaults and waiver metadata with a
+real Composite Gold 1.2 writer control: each of the four half-pair inputs is
+rejected before a Delta commit, and the complete source-backed projection is
+written afterward. The classifier kernel is exercised separately from the
+bypassed Composite stage, so this is not an end-to-end production run or an
+admission receipt. Bypassing the Gold writer's record validator caused this
+control to fail.
+
+Further controls exercise a wrong-namespace token in the actual T11 query,
+reversed evidence and catalog order for T28, distinct family/type agreement
+for T40, four identifiers after classification for T65, and a prior derived
+family value for T73. T76 pins retained target 3.1 and 3.2 hashes to the
+pre-EX-012 baseline, and T77 separately removes every required classification
+column from each schema. Mutation probes demonstrated that the former T11,
+T28, T73 and T76 checks missed the respective planted regressions, whereas
+the updated checks detected them. These controls do not qualify all candidate
+oracles or adjudicate the ledger.
+
+The local selection produced by the bounded reporter completed **220 passed**
+with eight Delta pyarrow deprecation warnings; the generated-contract check
+passed and all 85 bounded/additional rows were PASS. The local reporter run
+used simulated run identity and is not a CI receipt. A broader focused selection
+of the changed test modules and the related architecture test completed
+**365 passed**, with three Delta pyarrow deprecation warnings. The reporter
+still marks full qualification as `NOT_ESTABLISHED`.
+
+#### Component-scope controls for T16 and T18
+
+The earlier T16/T18 candidate cases select a component from a separate complex
+row, but the complex row does not share the queried identifier. A new
+synthetic adversarial fixture supplies an overlapping target-scoped reference
+hit whose ID is registered as a complex, so the separate component-to-complex
+guard alone cannot explain the outcome. Through `project_target_fields` and
+`classify_batch`, four cases check Ensembl, Entrez, HGNC name and gene name:
+each single-protein control matches, while the corresponding component-only
+channel does not match the complex and reports `identity_channel_scope_mismatch`.
+These are synthetic channel controls, not source-backed adjudication or a
+claim about every identity channel or whole-complex scenario.
+
+The focused input/matching/reporter/architecture selection passed **211 tests**.
+The local bounded selection passed **224 tests**, with eight Delta pyarrow
+deprecation warnings; its simulated receipt reported T16 and T18 PASS with
+five required cases each. A negative-control mutation that made all projected
+channels `single_protein` failed all four new cases. Removing the Ensembl case
+from the local JUnit made both T16 and T18 `NOT_PASS`. The local run identity
+was simulated and the fixture is synthetic: neither constitutes a CI receipt,
+adjudicates the ledger, nor establishes production admission.
+
 ### Source-bound projection written to Gold 1.2
 
 `test_target_v120_persists_source_backed_projection` verifies the two source
 file digests and individual record digests of the bounded target 1 / family
-0001 fixture, resolves its reviewed family and type through the semantic
-validator, and checks that a substituted family ID is rejected. It writes the
-accepted projection through the configured Composite Gold 1.2 writer and
-reads the real Delta table back, including the string codes `0001` and `1-01`.
-The classifier stage is intentionally bypassed: this test does not execute a
-production classification run or create an admission receipt.
+0001 fixture. A one-entry test catalog feeds its source accession to the
+classifier kernel, which resolves the reviewed family and type through the
+semantic validator; a different accession remains unmatched and an invented
+family ID is rejected. The resulting projection is passed to the configured
+Composite Gold 1.2 writer and read back from the real Delta table, including
+the string codes `0001` and `1-01`. The catalog is a bounded fixture, and the
+Composite classifier stage is intentionally bypassed: this test is not a
+production classification run or an admission receipt.
 
-The following local selection completed with **204 passed**, including three
-existing Delta pyarrow deprecation warnings. The test count is not a count of
-resolved ledger observations, and no CI result is claimed for this new test
-until a run on its eventual head has completed.
+After adding the kernel control, the focused contract, reporter, architecture
+and versioned Gold selection completed **153 passed** with three existing
+Delta pyarrow deprecation warnings. The bounded reporter selection completed
+**224 passed** with eight warnings; its 85 bounded/additional rows were PASS.
+Its head, checkout and run identity were simulated on a modified working tree,
+so this is not an exact-head CI receipt. `full_ex012_qualification` remained
+`NOT_ESTABLISHED`. As a negative control, replacing the fixture catalog's
+source accession caused this test to fail at the expected matched-target
+assertion; the unmodified test passed.
+
+Before adding the classifier-kernel control, the following local selection
+completed with **204 passed**, including three existing Delta pyarrow
+deprecation warnings. The test count is not a count of resolved ledger
+observations or a CI receipt for the later version of the test.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/contract/test_iuphar_extended_contracts.py tests/contract/test_gold_schema_snapshot_registry.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py

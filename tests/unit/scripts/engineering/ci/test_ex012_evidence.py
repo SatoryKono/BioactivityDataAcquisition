@@ -23,12 +23,19 @@ def small_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
         evidence,
         "MATRIX",
         {
-            "T42": (
+            f"T{number:02d}": (
                 "example oracle",
                 (
                     "tests/example.py::test_case[first]",
                     "tests/example.py::test_case[second]",
                 ),
+            )
+            for number in range(1, 81)
+        }
+        | {
+            "self-review-ledger": (
+                "self-review package was validated",
+                ("tests/example.py::test_self_review_ledger",),
             )
         },
     )
@@ -73,12 +80,12 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "report.xml"
-    _write_xml(path, _case("first"), _case("second"))
+    ledger_case = '<testcase classname="tests.example" name="test_self_review_ledger"/>'
+    _write_xml(path, _case("first"), _case("second"), ledger_case)
     report = _report(path)
     assert report["status"] == "PASS"
-    assert report["full_ex012_qualification"] == "NOT_ESTABLISHED"
-    assert "T01" in report["unmapped_t_ids"]
-    assert "T42" not in report["unmapped_t_ids"]
+    assert report["full_ex012_qualification"] == ("CLAIM_SCOPED_SELF_REVIEW_COMPLETE")
+    assert report["unmapped_t_ids"] == []
     assert report["head_sha"] == report["tested_sha"] == SHA
     assert report["junit_sha256"] and len(report["junit_sha256"]) == 64
     assert report["traceability_baseline_sha256"] == evidence.BASELINE_SHA256
@@ -91,6 +98,49 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     assert _report(path, outcome="failure")["status"] == "NOT_PASS"
     assert _report(path, generation="failure")["status"] == "NOT_PASS"
     assert _report(path, checkout="failure")["status"] == "NOT_PASS"
+    failed = _report(path, outcome="failure")
+    assert failed["full_ex012_qualification"] == "NOT_ESTABLISHED"
+
+
+@pytest.mark.usefixtures("small_matrix")
+@pytest.mark.parametrize("ledger_body", [None, "<failure />", "<skipped />"])
+def test_self_review_requires_passing_ledger_cases(
+    tmp_path: Path, ledger_body: str | None
+) -> None:
+    path = tmp_path / "report.xml"
+    cases = [_case("first"), _case("second")]
+    if ledger_body is not None:
+        cases.append(
+            '<testcase classname="tests.example" name="test_self_review_ledger">'
+            f"{ledger_body}</testcase>"
+        )
+    _write_xml(path, *cases)
+    report = _report(path)
+    assert report["status"] == "NOT_PASS"
+    assert report["full_ex012_qualification"] == "NOT_ESTABLISHED"
+
+
+@pytest.mark.usefixtures("small_matrix")
+def test_missing_tid_or_empty_mapping_fails_closed(tmp_path: Path) -> None:
+    path = tmp_path / "report.xml"
+    _write_xml(path, _case("first"), _case("second"))
+
+    oracle, nodes = evidence.MATRIX.pop("T42")
+    missing = _report(path)
+    assert missing["unmapped_t_ids"] == ["T42"]
+    assert missing["status"] == "NOT_PASS"
+
+    evidence.MATRIX["T42"] = (oracle, ())
+    empty_cases = _report(path)
+    assert empty_cases["status"] == "NOT_PASS"
+    assert (
+        next(row for row in empty_cases["criteria"] if row["id"] == "T42")["status"]
+        == "NOT_PASS"
+    )
+
+    evidence.MATRIX["T42"] = ("", nodes)
+    empty_oracle = _report(path)
+    assert empty_oracle["status"] == "NOT_PASS"
 
 
 @pytest.mark.usefixtures("small_matrix")
@@ -212,8 +262,26 @@ def test_candidate_mapping_and_static_parameter_inventory() -> None:
     assert len(evidence.MATRIX["T76"][1]) == 10
     assert len(evidence.MATRIX["T77"][1]) == 13
     assert len(evidence.MATRIX["additional-source-enzyme"][1]) == 2
-    assert evidence.MATRIX["source-backed-gold-write"][1][0].endswith(
+    family_cases = evidence.MATRIX["additional-source-family"][1]
+    assert len(family_cases) == len(set(family_cases)) == 13
+    assert any(node.endswith("[family-101-0104]") for node in family_cases)
+    assert any(node.endswith("[family-806-1054]") for node in family_cases)
+    assert family_cases[-1].endswith(
+        "::test_family_101_unsupported_id_rejected_in_reviewed_projection"
+    )
+    gold_write = evidence.MATRIX["source-backed-gold-write"][1]
+    assert len(gold_write) == 2
+    assert gold_write[0].endswith(
+        "::test_target_v120_source_backed_classifier_projection"
+    )
+    assert gold_write[1].endswith(
         "::test_target_v120_persists_source_backed_projection"
+    )
+    ledger = evidence.MATRIX["self-review-ledger"][1]
+    assert len(ledger) == 4
+    assert all("test_ex012_self_review_qualification.py::" in node for node in ledger)
+    assert evidence.assess_self_review_qualification() == (
+        "CLAIM_SCOPED_SELF_REVIEW_COMPLETE"
     )
 
 

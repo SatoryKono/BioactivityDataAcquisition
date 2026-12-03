@@ -96,6 +96,22 @@ def test_self_reviewed_fixture_inputs_select_contract_checks(path: str) -> None:
 @pytest.mark.parametrize(
     "path",
     [
+        "configs/reference/iuphar/extended-v1/ex012-self-review/reviewed-claims.json",
+        "configs/reference/iuphar/extended-v1/ex012-self-review/admission.json",
+    ],
+)
+def test_self_review_package_selects_qualification_checks(path: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+    assert (
+        "tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py"
+        in report["selected"]
+    )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
         "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
         "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
         "configs/reference/iuphar/extended-v1/reviewed-inputs.json",
@@ -126,6 +142,7 @@ def test_execution_evidence_selects_contract_checks() -> None:
         "tests/architecture/test_gold_strict_validation_policy.py",
         "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_reference_catalog_contract.py",
+        "tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py",
     } <= set(report["selected"])
 
 
