@@ -296,8 +296,7 @@ def _write_gold_class_corrections(destination: Path) -> None:
                 "not an ion channel."
             ),
             "applied_in": (
-                "configs/reference/iuphar/extended-v1/publishable/"
-                "reviewed-inputs.json"
+                "configs/reference/iuphar/extended-v1/publishable/reviewed-inputs.json"
             ),
         }
         for item in _REVIEWED_CORRECTIONS

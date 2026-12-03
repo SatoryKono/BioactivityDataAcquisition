@@ -417,6 +417,7 @@ def _allowed_env_var_files(src_dir: Path) -> set[Path]:
     return {
         src_dir / "bioetl" / "infrastructure" / "config.py",
         src_dir / "bioetl" / "infrastructure" / "config" / "_base.py",
+        src_dir / "bioetl" / "infrastructure" / "config" / "configs_root_env.py",
         src_dir / "bioetl" / "infrastructure" / "serialization" / "encoders.py",
         src_dir / "bioetl" / "infrastructure" / "security" / "pii_hasher.py",
         src_dir / "bioetl" / "infrastructure" / "config" / "dq_config_loader.py",

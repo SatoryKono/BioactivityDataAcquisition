@@ -11,6 +11,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from bioetl.infrastructure.config.configs_root_env import (
+    BIOETL_CONFIGS_ROOT_ENV,
+    read_bioetl_configs_root_env,
+)
+
 __all__ = [
     "BIOETL_CONFIGS_ROOT_ENV",
     "ConfigRootResolver",
@@ -19,8 +24,6 @@ __all__ = [
     "resolve_configs_root",
     "resolve_repo_relative_path",
 ]
-
-BIOETL_CONFIGS_ROOT_ENV = "BIOETL_CONFIGS_ROOT"
 
 
 def _looks_like_configs_root(path: Path) -> bool:
@@ -73,10 +76,6 @@ class ConfigRootResolver:
             ):
                 return explicit_root
             return (self.repo_root / explicit_root).resolve()
-        # Lazily import the Settings-owned env reader (keeps direct environ access
-        # out of this module and avoids an import cycle with ``_base``).
-        from bioetl.infrastructure.config._base import read_bioetl_configs_root_env
-
         env_root = read_bioetl_configs_root_env()
         if env_root:
             resolved = Path(env_root).expanduser().resolve()
