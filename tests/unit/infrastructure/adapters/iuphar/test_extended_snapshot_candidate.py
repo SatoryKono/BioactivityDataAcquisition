@@ -77,6 +77,28 @@ def candidate_inputs(tmp_path):
     }
 
 
+@pytest.fixture
+def draft_candidate_inputs(candidate_inputs):
+    evidence, kwargs = candidate_inputs
+    kwargs["reviewed_inputs"] = canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_draft_observations",
+            "schema_version": 1,
+            "status": "DRAFT",
+            "source_sha256": {
+                name: sha256(raw) for name, raw in kwargs["supplemental_csvs"].items()
+            },
+            "blanket_policy": {
+                "status": "unreviewed",
+                "scope": "all source records, including records not in ledger",
+                "effect": "No identity, membership, family edge, type, coverage or rejection is approved or inferred.",
+            },
+            "ledger": [],
+        }
+    )
+    return evidence, kwargs
+
+
 def test_fingerprint_is_computed_and_rejects_mismatch(
     candidate_inputs, tmp_path, monkeypatch
 ):
@@ -245,7 +267,158 @@ def test_draft_policy_cannot_promote_unapproved_coverage(candidate_inputs):
         compile_extended_snapshot_bundle(evidence, **kwargs)
 
 
-def test_repo_draft_builds_without_admitting_review_queue(candidate_inputs, tmp_path):
+@pytest.mark.parametrize("status", ["DRAFT", "APPROVED"])
+@pytest.mark.parametrize(
+    "field,fields",
+    [
+        ("identity_edges", {"target_id": "1", "value": "alias", "scope": True}),
+        (
+            "memberships",
+            {
+                "target_id": "1",
+                "family_id": "f",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+        ),
+        ("family_graph", {"child_family_id": "f", "parent_family_id": "p"}),
+        (
+            "type_assertions",
+            {
+                "target_id": "1",
+                "type_name": "enzyme",
+                "type_index": "1",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+        ),
+        (
+            "ledger",
+            {
+                "target_id": "1",
+                "value": "alias",
+                "scope": True,
+                "decision": "accepted",
+                "reason": "reviewed",
+            },
+        ),
+        (
+            "ledger",
+            {
+                "target_id": "1",
+                "value": "alias",
+                "scope": True,
+                "decision": "rejected_with_proof",
+                "reason": "reviewed",
+            },
+        ),
+    ],
+)
+def test_reviewed_facts_and_decisions_depend_on_policy_status(
+    candidate_inputs, tmp_path, status, field, fields
+):
+    evidence, kwargs = candidate_inputs
+    policy = json.loads(kwargs["admission_policy"])
+    policy["status"] = status
+    kwargs["admission_policy"] = canonical_json_bytes(policy)
+    review = json.loads(kwargs["reviewed_inputs"])
+    source = "_IUPHAR_target.csv"
+    row = {
+        **fields,
+        "provenance": {
+            "source": source,
+            "source_hash": sha256(kwargs["supplemental_csvs"][source]),
+            "source_row": "1",
+            "origin_group": "reviewed",
+            "decision_ref": "review-1",
+        },
+    }
+    if row.get("scope") is True:
+        row["scope"] = {
+            "namespace": "symbol",
+            "field": "gene",
+            "taxon": "9606",
+            "entity": "target",
+            "component": None,
+        }
+    review[field] = [row]
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    if status == "DRAFT":
+        with pytest.raises(ValueError, match="draft policy cannot admit"):
+            compile_extended_snapshot_bundle(evidence, **kwargs)
+    else:
+        bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+        output = tmp_path / "candidate"
+        publish_extended_snapshot_bundle(bundle, output)
+        loaded = load_extended_candidate(output / "profile.json", bundle.profile_sha256)
+        assert len(getattr(loaded.reference_catalog, field)) == 1
+        assert loaded.snapshot.accepted_reference is None
+        assert json.loads(bundle.files["profile.json"])["acceptance"] is None
+
+
+@pytest.mark.parametrize("status", ["DRAFT", "APPROVED"])
+def test_draft_observations_remain_unaccepted(draft_candidate_inputs, tmp_path, status):
+    evidence, kwargs = draft_candidate_inputs
+    policy = json.loads(kwargs["admission_policy"])
+    policy["status"] = status
+    kwargs["admission_policy"] = canonical_json_bytes(policy)
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    assert json.loads(bundle.files["profile.json"])["acceptance"] is None
+    output = tmp_path / "candidate"
+    publish_extended_snapshot_bundle(bundle, output)
+    loaded = load_extended_candidate(output / "profile.json", bundle.profile_sha256)
+    assert loaded.admission_policy.status == status
+    assert loaded.reference_catalog.identity_edges == ()
+    assert loaded.reference_catalog.memberships == ()
+    assert loaded.reference_catalog.family_graph == ()
+    assert loaded.reference_catalog.type_assertions == ()
+    assert loaded.reference_catalog.coverage == ()
+    assert loaded.reference_catalog.ledger == ()
+    assert loaded.snapshot.accepted_reference is None
+    with pytest.raises(ValueError):
+        load_profile(output / "profile.json", bundle.profile_sha256)
+
+
+@pytest.mark.parametrize("explicit_status", [False, True])
+def test_draft_observations_reject_unspecified_policy(
+    draft_candidate_inputs, explicit_status
+):
+    evidence, kwargs = draft_candidate_inputs
+    if explicit_status:
+        policy = json.loads(kwargs["admission_policy"])
+        policy["status"] = "UNSPECIFIED"
+        kwargs["admission_policy"] = canonical_json_bytes(policy)
+    with pytest.raises(ValueError, match="draft observations require"):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
+
+
+def test_policy_approval_changes_candidate_pins(draft_candidate_inputs, tmp_path):
+    evidence, kwargs = draft_candidate_inputs
+    policy = json.loads(kwargs["admission_policy"])
+    policy["status"] = "DRAFT"
+    draft_policy = canonical_json_bytes(policy)
+    kwargs["admission_policy"] = draft_policy
+    draft = compile_extended_snapshot_bundle(evidence, **kwargs)
+    policy["status"] = "APPROVED"
+    approved_policy = canonical_json_bytes(policy)
+    kwargs["admission_policy"] = approved_policy
+    approved = compile_extended_snapshot_bundle(evidence, **kwargs)
+    snapshot = json.loads(approved.files["snapshot.json"])
+    assert snapshot["admission_policy"]["sha256"] == sha256(approved_policy)
+    assert draft.snapshot_sha256 != approved.snapshot_sha256
+    assert draft.profile_sha256 != approved.profile_sha256
+    output = tmp_path / "candidate"
+    publish_extended_snapshot_bundle(approved, output)
+    (output / "admission-policy.json").write_bytes(draft_policy)
+    with pytest.raises(ValueError):
+        verify_extended_snapshot_bundle(output, approved.profile_sha256)
+
+
+def test_repo_approved_policy_builds_without_admitting_review_queue(
+    candidate_inputs, tmp_path
+):
     evidence, kwargs = candidate_inputs
     root = Path("configs/reference/iuphar")
     draft = root / "extended-v1"
@@ -260,12 +433,48 @@ def test_repo_draft_builds_without_admitting_review_queue(candidate_inputs, tmp_
     output = tmp_path / "draft"
     publish_extended_snapshot_bundle(bundle, output)
     loaded = load_extended_candidate(output / "profile.json", bundle.profile_sha256)
-    assert loaded.admission_policy.status == "DRAFT"
-    assert loaded.admission_policy.reviewer is None
+    assert loaded.admission_policy.status == "APPROVED"
+    assert loaded.admission_policy.reviewer == (
+        "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518"
+        "#issuecomment-7345174774"
+    )
     assert not loaded.reference_catalog.identity_edges
+    assert not loaded.reference_catalog.memberships
+    assert not loaded.reference_catalog.family_graph
+    assert not loaded.reference_catalog.type_assertions
     assert not loaded.reference_catalog.coverage
+    assert not loaded.reference_catalog.ledger
+    assert loaded.snapshot.accepted_reference is None
+    assert json.loads(bundle.files["profile.json"])["acceptance"] is None
     with pytest.raises(ValueError):
         load_profile(output / "profile.json", bundle.profile_sha256)
+
+
+@pytest.mark.parametrize("change", ["decision", "blanket", "extra_fact", "source_hash"])
+def test_approved_policy_does_not_relax_draft_observation_validation(
+    candidate_inputs, change
+):
+    evidence, kwargs = candidate_inputs
+    root = Path("configs/reference/iuphar")
+    draft = root / "extended-v1"
+    sources = root / "2026.3.1/sources/reviewed"
+    review = json.loads((draft / "reviewed-inputs.json").read_bytes())
+    if change == "decision":
+        review["ledger"][0]["decision"] = "accepted"
+    elif change == "blanket":
+        review["blanket_policy"]["status"] = "reviewed"
+    elif change == "extra_fact":
+        review["identity_edges"] = []
+    else:
+        review["source_sha256"]["_IUPHAR_target.csv"] = "0" * 64
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    kwargs["admission_policy"] = (draft / "admission-policy.json").read_bytes()
+    kwargs["supplemental_csvs"] = {
+        name: (sources / name).read_bytes()
+        for name in ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
+    }
+    with pytest.raises(ValueError, match="draft"):
+        compile_extended_snapshot_bundle(evidence, **kwargs)
 
 
 def test_reload_rejects_tampered_closure(candidate_inputs, tmp_path):

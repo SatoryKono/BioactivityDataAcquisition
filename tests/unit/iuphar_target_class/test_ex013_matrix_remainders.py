@@ -8,12 +8,14 @@ unreviewed unless an existing owner-authorized fixture says otherwise.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar.admission_policy import (
     validate_admission_policy,
 )
@@ -62,6 +64,10 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[3]
 REVIEWED = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"
 EXTENDED_V1 = ROOT / "configs/reference/iuphar/extended-v1"
+OWNER_ADMISSION_APPROVAL = (
+    "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518"
+    "#issuecomment-7345174774"
+)
 P = Provenance("fixture", "row", "hash", "engineering")
 
 
@@ -427,15 +433,19 @@ def test_t59_independent_corpus_export_metrics_are_source_bound() -> None:
 
 
 def test_t60_prefitted_admission_policy_stays_draft_without_reviewer() -> None:
-    """T60: pinned admission policy validates as DRAFT with null reviewer."""
+    """T60: owner-approved thresholds do not imply method qualification.
+
+    The historical node ID is retained because the EX-013 passport cites it.
+    """
     policy = json.loads((EXTENDED_V1 / "admission-policy.json").read_bytes())
     parsed = validate_admission_policy(policy)
-    assert parsed.status == "DRAFT"
-    assert parsed.reviewer is None
+    assert parsed.status == "APPROVED"
+    assert parsed.reviewer == OWNER_ADMISSION_APPROVAL
     assert parsed.methods[0].min_support == 300
     assert parsed.methods[0].max_error == 0.01
-    # DRAFT validation is not method admission.
-    assert "DRAFT" in parsed.methods[0].scopes[0] or parsed.status == "DRAFT"
+    assert parsed.methods[0].confidence == 0.95
+    # The original placeholder scope is not a measured method admission.
+    assert "DRAFT" in parsed.methods[0].scopes[0]
 
 
 # --- T62 / T67 / T68 / T71 / T79 -----------------------------------------
@@ -498,19 +508,20 @@ def test_t62_indexed_and_exhaustive_text_resolution_are_identical() -> None:
 
 
 def test_t67_draft_policy_and_candidate_contract_reject_approved_promotion() -> None:
-    """T67: DRAFT policy contract remains incompatible with APPROVED promotion."""
+    """T67: policy approval alone does not admit the draft candidate.
+
+    The historical node ID is retained because the EX-013 passport cites it.
+    """
     policy = json.loads((EXTENDED_V1 / "admission-policy.json").read_bytes())
-    assert policy["status"] == "DRAFT"
     parsed = validate_admission_policy(policy)
-    assert parsed.status == "DRAFT"
-    promoted = dict(policy)
-    promoted["status"] = "APPROVED"
-    promoted["reviewer"] = "invented-reviewer"
-    with pytest.raises(ValueError, match="unsupported admission policy status"):
-        validate_admission_policy(promoted)
-    candidate = json.loads((EXTENDED_V1 / "candidate-profile.json").read_bytes())
+    assert (parsed.status, parsed.reviewer) == ("APPROVED", OWNER_ADMISSION_APPROVAL)
+    path = EXTENDED_V1 / "candidate-profile.json"
+    raw = path.read_bytes()
+    candidate = json.loads(raw)
     assert candidate["acceptance"] is None
     assert candidate["curator_reviewed"] is False
+    with pytest.raises(ValueError, match="schema"):
+        load_profile(path, hashlib.sha256(raw).hexdigest(), require_acceptance=True)
 
 
 def test_t68_live_production_load_of_isolated_candidate_fails_closed(
@@ -599,5 +610,5 @@ def test_t79_independent_label_method_scope_candidates_remain_draft() -> None:
     policy = validate_admission_policy(
         json.loads((EXTENDED_V1 / "admission-policy.json").read_bytes())
     )
-    assert policy.status == "DRAFT"
+    assert (policy.status, policy.reviewer) == ("APPROVED", OWNER_ADMISSION_APPROVAL)
     assert methods.isdisjoint({method.name for method in policy.methods})

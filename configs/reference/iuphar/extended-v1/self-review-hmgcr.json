@@ -1,0 +1,48 @@
+{
+  "artifact": "self_review_hmgcr_639",
+  "status": "bounded self-review; not snapshot admission or qualification of a method",
+  "scope": "Target 639 type, KNG1 identity, and same-species gene/protein pairing in 18 selected source records; unrelated assertions are not adjudicated.",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "raw_gtopdb_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "uniprot_evidence": {
+    "path": "self-review-evidence/uniprot-hmgcr-calm.tsv",
+    "sha256": "f7cd59d046e284692058928f3907f1feb56d6801118060ac4d7fc17a82dede35",
+    "release": "2026_04",
+    "release_date": "2026-11-04",
+    "response_date": "2026-12-03T13:57:19Z",
+    "query": "accession:P04035 OR accession:P51639 OR accession:Q01237 OR accession:P01042 OR accession:P07711 OR accession:P06797",
+    "fields": "accession,gene_primary,protein_name,organism_name"
+  },
+  "hgnc_evidence": {
+    "observed_date": "2026-12-03",
+    "entries": [
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:5006", "symbol": "HMGCR", "uniprot": "P04035"},
+      {"url": "https://rest.genenames.org/fetch/hgnc_id/HGNC:6383", "symbol": "KNG1", "uniprot": "P01042"}
+    ]
+  },
+  "sources": [
+    "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+    "https://rest.uniprot.org/uniprotkb/P04035.txt",
+    "https://rest.uniprot.org/uniprotkb/P51639.txt",
+    "https://rest.uniprot.org/uniprotkb/Q01237.txt",
+    "https://rest.uniprot.org/uniprotkb/P01042.txt"
+  ],
+  "basis": {
+    "gtopdb": "Pinned source assigns target 639 to HMG-CoA reductase in family 104, with human P04035/ENSG00000113161/3156, rat P51639/ENSRNOG00000016122/25675, and mouse Q01237/ENSMUSG00000021670/15357.",
+    "uniprot": "UniProt identifies P04035, P51639, and Q01237 as human, rat, and mouse HMG-CoA reductase, respectively, with EC 1.1.1.34. Human KNG1/HGNC:6383 is kininogen-1 P01042, not HMGCR/HGNC:5006. UniProt entries were inspected as current sources and are not pinned to the GtoPdb release.",
+    "scope_of_rejection": "Reject KNG1 as an identity of target 639 and reject interpreting mismatched species-specific gene/protein fields as an exact identity pair. These are not findings about interactions or orthology."
+  },
+  "decisions": {
+    "source_oxidoreductase_supported": [2456, 2457, 2458, 10146, 10147, 10148, 20411, 20412, 20413],
+    "source_transferase_not_admitted_for_hmgcr": [2459, 2460, 2461, 10149, 10150, 10151, 20414, 20415, 20416],
+    "kng1_identity_rejected": [2459, 2460, 2461, 10149, 10150, 10151, 20414, 20415, 20416],
+    "species_specific_gene_protein_pair_supported": [2456, 2459, 10148, 10151, 20412, 20415],
+    "species_specific_gene_protein_pair_rejected": [2457, 2458, 2460, 2461, 10146, 10147, 10149, 10150, 20411, 20413, 20414, 20416]
+  },
+  "limitations": [
+    "A supported species-specific pair does not validate unrelated fields in the same record; the rows containing KNG1 remain invalid as whole identity records.",
+    "Type decisions apply only to the cited accession in the reviewed record (for example human P04035); they do not set the type for entire target 639 or an inferred unique meaning for the local type_index.",
+    "No missing component, lack of interaction, biological negative control, method accuracy, or production acceptance is inferred.",
+    "Source record hashes and exact fields are bound through the pinned ledger evidence file; repeated rows are not independent qualification examples."
+  ]
+}
