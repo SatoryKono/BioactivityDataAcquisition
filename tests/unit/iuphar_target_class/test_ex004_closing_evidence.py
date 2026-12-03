@@ -291,14 +291,15 @@ def test_offline_catalog_bindings_carry_provenance_for_present_channels() -> Non
 
 
 def test_production_admission_fail_closed_for_draft_extended_v1() -> None:
-    """п.312 self-check: DRAFT extended-v1 has no production acceptance contract."""
+    """An approved policy does not admit draft observations into production."""
     draft = (EXTENDED_V1 / "DRAFT.md").read_text(encoding="utf-8")
     assert "DRAFT" in draft
     assert "unapproved" in draft.lower() or "unreviewed" in draft.lower()
     reviewed = json.loads((EXTENDED_V1 / "reviewed-inputs.json").read_text())
     assert reviewed["status"] == "DRAFT"
     policy = json.loads((EXTENDED_V1 / "admission-policy.json").read_text())
-    assert policy["status"] == "DRAFT"
+    assert policy["status"] == "APPROVED"
+    assert policy["reviewer"].endswith("/issues/13518#issuecomment-7345174774")
     candidate = json.loads(CANDIDATE_PROFILE.read_text(encoding="utf-8"))
     assert candidate.get("acceptance") in (None, {})
 
