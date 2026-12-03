@@ -181,9 +181,7 @@ def test_adjudication_passport_covers_all_158_observations() -> None:
 def test_adjudication_rule_histogram_matches_draft_queue() -> None:
     review = json.loads((EXTENDED_V1 / "observation-reviews.json").read_bytes())
     rule_counts = Counter(
-        rule
-        for observation in review["observations"]
-        for rule in observation["rules"]
+        rule for observation in review["observations"] for rule in observation["rules"]
     )
     assert rule_counts == Counter(
         target_family_type_mismatch=127,
