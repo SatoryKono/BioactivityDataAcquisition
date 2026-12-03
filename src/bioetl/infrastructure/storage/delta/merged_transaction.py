@@ -70,8 +70,9 @@ def verify_merged_commits(
     except (DeltaError, OSError, JSONDecodeError):
         # Unavailable or corrupt storage cannot establish a commit.
         return False
-    except Exception as error:
+    except BaseException as error:
         # delta-rs 0.25 can report a corrupt log as a raw Python Exception.
+        # Keep fail-closed only for that exact type; every other error propagates.
         if type(error) is Exception and str(error).startswith("Json error:"):
             return False
         raise
