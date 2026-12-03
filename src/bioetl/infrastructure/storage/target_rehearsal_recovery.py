@@ -122,6 +122,69 @@ def _load_recovery_binding(state: dict[str, object]) -> TargetDeploymentBinding:
     return TargetDeploymentBinding(**record)
 
 
+_ERR_RECOVERY_BINDING = "recovery binding differs from the prepared occurrence"
+
+
+def _require_dict_field(state: dict[str, object], name: str) -> dict[str, object]:
+    value = state.get(name, {})
+    if not isinstance(value, dict):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+    return value
+
+
+def _require_recovery_role_roots(
+    binding: TargetDeploymentBinding, *, workspace: Path, root: Path
+) -> None:
+    if (
+        binding.role != "rehearsal"
+        or binding.approved_workspace != str(workspace)
+        or binding.rehearsal_root != str(root)
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+
+
+def _require_recovery_table_paths(
+    binding: TargetDeploymentBinding, checked: dict[str, Path]
+) -> None:
+    if (
+        binding.config_path != str(checked["config"])
+        or binding.silver_path != str(checked["silver"])
+        or binding.gold_path != str(checked["gold"])
+        or binding.composite_silver_path != str(checked["composite_silver"])
+        or binding.composite_gold_path != str(checked["composite_gold"])
+        or binding.composite_config_path != str(checked["composite_config"])
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+
+
+def _require_recovery_hash_fields(
+    binding: TargetDeploymentBinding,
+    *,
+    checked: dict[str, Path],
+    workspace: Path,
+    original_hashes: dict[str, object],
+    candidate_hashes: dict[str, object],
+    validation: dict[str, object],
+    dependencies: dict[str, object],
+) -> None:
+    if (
+        original_hashes.get("config") != {".": binding.original_config_sha256}
+        or candidate_hashes.get("config") != {".": binding.deployment_config_sha256}
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+    composite_config = checked["composite_config"]
+    if (
+        original_hashes.get("composite_config")
+        != {".": binding.composite_config_sha256}
+        or candidate_hashes.get("composite_config")
+        != {".": binding.candidate_composite_config_sha256}
+        or validation.get("profile_sha256") != binding.profile_sha256
+        or dependencies.get(composite_config.relative_to(workspace).as_posix())
+        != binding.composite_config_sha256
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+
+
 def _require_recovery_binding_match(
     binding: TargetDeploymentBinding,
     *,
@@ -132,44 +195,30 @@ def _require_recovery_binding_match(
     settings: Settings,
     state: dict[str, object],
 ) -> None:
-    composite_config = checked["composite_config"]
-    original_hashes = state.get("original_hashes", {})
-    candidate_hashes = state.get("candidate_hashes", {})
-    validation = state.get("validation", {})
-    dependencies = state.get("dependencies", {})
-    if (
-        not isinstance(original_hashes, dict)
-        or not isinstance(candidate_hashes, dict)
-        or not isinstance(validation, dict)
-        or not isinstance(dependencies, dict)
-        or binding.role != "rehearsal"
-        or binding.approved_workspace != str(workspace)
-        or binding.rehearsal_root != str(root)
-        or binding.config_path != str(checked["config"])
-        or binding.silver_path != str(checked["silver"])
-        or binding.gold_path != str(checked["gold"])
-        or binding.composite_silver_path != str(checked["composite_silver"])
-        or binding.composite_gold_path != str(checked["composite_gold"])
-        or binding.composite_config_path != str(composite_config)
-        or original_hashes.get("config") != {".": binding.original_config_sha256}
-        or candidate_hashes.get("config") != {".": binding.deployment_config_sha256}
-        or original_hashes.get("composite_config")
-        != {".": binding.composite_config_sha256}
-        or candidate_hashes.get("composite_config")
-        != {".": binding.candidate_composite_config_sha256}
-        or validation.get("profile_sha256") != binding.profile_sha256
-        or dependencies.get(composite_config.relative_to(workspace).as_posix())
-        != binding.composite_config_sha256
-        or binding.settings_sha256
-        != _rehearsal_settings_digest(
-            checked,
-            settings=settings,
-            configs_root=copied,
-            rehearsal_root=root,
-            workspace=workspace,
-        )
-    ):
-        raise ValueError("recovery binding differs from the prepared occurrence")
+    original_hashes = _require_dict_field(state, "original_hashes")
+    candidate_hashes = _require_dict_field(state, "candidate_hashes")
+    validation = _require_dict_field(state, "validation")
+    dependencies = _require_dict_field(state, "dependencies")
+    _require_recovery_role_roots(binding, workspace=workspace, root=root)
+    _require_recovery_table_paths(binding, checked)
+    _require_recovery_hash_fields(
+        binding,
+        checked=checked,
+        workspace=workspace,
+        original_hashes=original_hashes,
+        candidate_hashes=candidate_hashes,
+        validation=validation,
+        dependencies=dependencies,
+    )
+    digest = _rehearsal_settings_digest(
+        checked,
+        settings=settings,
+        configs_root=copied,
+        rehearsal_root=root,
+        workspace=workspace,
+    )
+    if binding.settings_sha256 != digest:
+        raise ValueError(_ERR_RECOVERY_BINDING)
 
 
 def _require_recovery_configurations(

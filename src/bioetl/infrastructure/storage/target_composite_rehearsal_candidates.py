@@ -58,6 +58,46 @@ class CompositeTargetRehearsalReplay:
     run_started_at: str
 
 
+_IS_CURRENT = "_is_current"
+_ERR_GOLD_COHORT = "composite replay Gold current cohort differs"
+
+
+def _current_gold_rows(
+    indexed: Mapping[tuple[str, object], Mapping[str, object]],
+) -> dict[str, Mapping[str, object]]:
+    return {
+        identity: row
+        for (identity, _), row in indexed.items()
+        if row.get(_IS_CURRENT) is not False
+    }
+
+
+def _require_gold_current_cohort(
+    current_old: Mapping[str, Mapping[str, object]],
+    current_new: Mapping[str, Mapping[str, object]],
+    fresh: Mapping[tuple[str, object], Mapping[str, object]],
+) -> None:
+    if (
+        not current_new
+        or len(current_new) != len(fresh)
+        or current_old.keys() != current_new.keys()
+    ):
+        raise ValueError(_ERR_GOLD_COHORT)
+
+
+def _project_current_gold_row(
+    source: Mapping[str, object],
+    replay_row: Mapping[str, object],
+) -> dict[str, object]:
+    projected = {
+        key: value
+        for key, value in replay_row.items()
+        if key not in GOLD_SCD_COLUMNS
+    }
+    projected.update({key: source[key] for key in GOLD_SCD_COLUMNS if key in source})
+    return projected
+
+
 def _gold_candidate(
     original: Sequence[Mapping[str, object]],
     replay: Sequence[Mapping[str, object]],
@@ -65,36 +105,17 @@ def _gold_candidate(
     """Retain closed rows and restore source SCD metadata on current rows."""
     old = _index(original)
     fresh = _index(replay)
-    current_old = {
-        identity: row
-        for (identity, _), row in old.items()
-        if row.get("_is_current") is not False
-    }
-    current_new = {
-        identity: row
-        for (identity, _), row in fresh.items()
-        if row.get("_is_current") is not False
-    }
-    if (
-        not current_new
-        or len(current_new) != len(fresh)
-        or current_old.keys() != current_new.keys()
-    ):
-        raise ValueError("composite replay Gold current cohort differs")
+    current_old = _current_gold_rows(old)
+    current_new = _current_gold_rows(fresh)
+    _require_gold_current_cohort(current_old, current_new, fresh)
     additions = set(next(iter(current_new.values()))) - set(next(iter(old.values())))
     additions -= GOLD_SCD_COLUMNS
     result: list[dict[str, object]] = []
     for (identity, _), row in old.items():
-        if row.get("_is_current") is False:
+        if row.get(_IS_CURRENT) is False:
             result.append({**dict.fromkeys(additions), **row})
         else:
-            projected = {
-                key: value
-                for key, value in current_new[identity].items()
-                if key not in GOLD_SCD_COLUMNS
-            }
-            projected.update({key: row[key] for key in GOLD_SCD_COLUMNS if key in row})
-            result.append(projected)
+            result.append(_project_current_gold_row(row, current_new[identity]))
     validate_composite_target_comparison(original, result)
     return result
 

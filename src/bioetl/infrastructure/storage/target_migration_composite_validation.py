@@ -50,6 +50,8 @@ _MUTABLE = frozenset(_V33_FIELDS) | {
 }
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _UNKNOWN_OWNER = "composite target classification owner is unknown"
+_ERR_PROFILE_BINDING = "composite target profile binding differs"
+_PROFILE_SHA_FIELD = "target_class_profile_sha256"
 
 
 def _row_version(
@@ -62,14 +64,15 @@ def _row_version(
     version = row.get("_version") if versioned else None
     if versioned and (type(version) is not int or version < 1):
         raise ValueError("composite target version must be a positive integer")
-    if versioned:
-        current = row.get("_is_current")
-        if type(current) is not bool:
-            raise ValueError("composite target _is_current must be a boolean")
-        if current:
-            if identity in current_ids:
-                raise ValueError("duplicate current composite target identity")
-            current_ids.add(identity)
+    if not versioned:
+        return version
+    current = row.get("_is_current")
+    if type(current) is not bool:
+        raise ValueError("composite target _is_current must be a boolean")
+    if current:
+        if identity in current_ids:
+            raise ValueError("duplicate current composite target identity")
+        current_ids.add(identity)
     return version
 
 
@@ -232,11 +235,11 @@ def _validate_one_v33_binding(
     target = targets_by_id.get(target_id)
     if target is None or target["entity_id"] != identity:
         raise ValueError("composite target has no matching candidate target")
-    if target.get("target_class_profile_sha256") != digest:
+    if target.get(_PROFILE_SHA_FIELD) != digest:
         raise ValueError("candidate target profile binding differs")
     _require_known_owner(row)
-    if row.get("target_class_profile_sha256") != digest:
-        raise ValueError("composite target profile binding differs")
+    if row.get(_PROFILE_SHA_FIELD) != digest:
+        raise ValueError(_ERR_PROFILE_BINDING)
     if any(
         field not in row or not isinstance(row[field], (str, type(None)))
         for field in _V33_FIELDS
@@ -340,8 +343,8 @@ def validate_composite_target_v33_classifier_replay(
         if _target_id(item.business_data) != _target_id(row):
             raise ValueError("composite classifier input target differs")
         _require_known_owner(row)
-        if row.get("target_class_profile_sha256") != digest:
-            raise ValueError("composite target profile binding differs")
+        if row.get(_PROFILE_SHA_FIELD) != digest:
+            raise ValueError(_ERR_PROFILE_BINDING)
         _validate_classifier_completeness(
             row, item.business_data, OPTIONAL_ENRICHED_FEATURES
         )
@@ -372,18 +375,13 @@ def _validate_silver_hash_payload(
 ) -> None:
     """Compare sealed business inputs and verify the persisted writer hash."""
     payload = {
-        name: value
-        for name, value in hash_row.items()
-        if name != "content_hash" and not name.startswith("_")
+        n: v for n, v in hash_row.items() if n != "content_hash" and not n.startswith("_")
     }
     persisted = {
-        name: value
-        for name, value in row.items()
-        if name != "content_hash" and not name.startswith("_")
+        n: v for n, v in row.items() if n != "content_hash" and not n.startswith("_")
     }
     if payload.keys() != persisted.keys() or any(
-        type(value) is not type(persisted[name]) or value != persisted[name]
-        for name, value in payload.items()
+        type(v) is not type(persisted[n]) or v != persisted[n] for n, v in payload.items()
     ):
         raise ValueError("composite Silver hash inputs differ from sealed frame")
     payload["source_content_hash"] = expected_anchor
