@@ -8,7 +8,10 @@ flipping DRAFT biological facts or inventing provider values.
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
+import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 from urllib.request import url2pathname
@@ -191,23 +194,62 @@ def test_approved_passport_artifacts_are_present() -> None:
     assert seal["self_qualification"] == "owner_p312"
 
 
+def _passport_pytest_nodeids() -> tuple[str, ...]:
+    """Map FULL_MATRIX_PASSPORT refs to unique pytest nodeids (module::function)."""
+    from tests.unit.iuphar_target_class.test_ex013_qualification_passport import (
+        FULL_MATRIX_PASSPORT,
+        _passport_callable_refs,
+        _resolve_passport_callable,
+    )
+
+    nodeids: list[str] = []
+    seen: set[str] = set()
+    for _criterion, disposition, evidence in FULL_MATRIX_PASSPORT:
+        assert disposition == "EXECUTED"
+        for reference in _passport_callable_refs(evidence):
+            target = _resolve_passport_callable(reference)
+            module = inspect.getmodule(target)
+            assert module is not None and module.__file__
+            rel = Path(module.__file__).resolve().relative_to(REPO_ROOT)
+            nodeid = f"{rel.as_posix()}::{target.__name__}"
+            if nodeid not in seen:
+                seen.add(nodeid)
+                nodeids.append(nodeid)
+    return tuple(nodeids)
+
+
 def test_t01_t80_named_controls_execute() -> None:
-    """Resolve and invoke every FULL_MATRIX_PASSPORT callable (engineering oracle)."""
+    """Run every FULL_MATRIX_PASSPORT pytest node (fixtures/params included)."""
     from tests.unit.iuphar_target_class.test_ex013_qualification_passport import (
         FULL_MATRIX_PASSPORT,
         MATRIX_IDS,
-        _passport_callable_refs,
-        _resolve_passport_callable,
     )
 
     ids = {item[0] for item in FULL_MATRIX_PASSPORT}
     assert ids == MATRIX_IDS
     assert len(FULL_MATRIX_PASSPORT) == 80
-    executed = 0
-    for _criterion, disposition, evidence in FULL_MATRIX_PASSPORT:
-        assert disposition == "EXECUTED"
-        for reference in _passport_callable_refs(evidence):
-            target = _resolve_passport_callable(reference)
-            assert callable(target)
-            executed += 1
-    assert executed >= 80
+    nodeids = _passport_pytest_nodeids()
+    # 80 criteria collapse onto unique nodes when contracts are shared (T39/T78, T63/T77).
+    assert len(nodeids) >= 79
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "--no-cov",
+            "-p",
+            "no:cacheprovider",
+            *nodeids,
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, (
+        f"T01-T80 node run failed ({len(nodeids)} nodeids)\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )
+    # pytest -q prints a progress line; require a non-empty successful report.
+    assert result.stdout.strip(), result.stderr

@@ -25,8 +25,9 @@ ISSUE_ACCEPTANCE_PASSPORT: Final[tuple[Disposition, ...]] = (
         "test_ex013_qualification_passport.test_ex013_full_matrix_passport_covers_t01_t80_all_executed"
         " + test_ex013_closing_evidence.test_t01_t80_named_controls_execute"
         " + test_ex013_closing_evidence.test_final_acceptance_does_not_claim_biological_pass"
-        " (80/80 named nodes EXECUTED; NOT_RUN/engineering-only/unreviewed not sold as"
-        " biological PASS; biological_accuracy_accepted=false)",
+        " (80/80 named pytest nodes actually run via subprocess with fixtures/params;"
+        " NOT_RUN/engineering-only/unreviewed not sold as biological PASS;"
+        " biological_accuracy_accepted=false)",
     ),
     (
         "scalar_method_scope_mutation_fail_closed",
