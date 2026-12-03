@@ -1115,8 +1115,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     **dict.fromkeys(
         (
             "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json",
+            "tests/fixtures/golden/gold/iuphar_self_reviewed_lanosterol_v1.json",
             "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
             "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+            "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+            "configs/reference/iuphar/extended-v1/reviewed-inputs.json",
+            "configs/reference/iuphar/extended-v1/ex012-uniprot-2026-04.tsv",
             "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
         ),
         (IUPHAR_EXTENDED_CONTRACT_TEST,),

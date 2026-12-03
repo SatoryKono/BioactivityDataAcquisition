@@ -1,5 +1,7 @@
 """Contract checks for the inactive extended IUPHAR Gold projections."""
 
+import csv
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -45,6 +47,12 @@ pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 SCHEMAS = (ChEMBLTargetGoldSchemaV33, CompositeTargetGoldSchemaV120)
 STANDALONE = target_classification_fields_for_version("3.3.0")
 COMPOSITE = (*TARGET_CLASSIFICATION_FIELDS, *TARGET_CLASSIFICATION_V33_FIELDS)
+_LANOSTEROL = json.loads(
+    (
+        Path(__file__).resolve().parents[1]
+        / "fixtures/golden/gold/iuphar_self_reviewed_lanosterol_v1.json"
+    ).read_bytes()
+)
 
 
 def _frame(schema_cls):
@@ -270,6 +278,235 @@ def test_source_backed_self_reviewed_membership_projection() -> None:
     ):
         with pytest.raises(ValueError, match="accepted reference"):
             validate_reference_projection(replace(projection, **change), reference)
+
+
+@pytest.fixture(scope="module")
+def lanosterol_review_sources():
+    root = Path(__file__).resolve().parents[2]
+    base = root / "configs/reference/iuphar"
+    reviewed = base / "2026.3.1/sources/reviewed"
+    target_name, family_name = "_IUPHAR_target.csv", "_IUPHAR_family.csv"
+    target = parse_supplemental_csv((reviewed / target_name).read_bytes(), target_name)
+    family = parse_supplemental_csv((reviewed / family_name).read_bytes(), family_name)
+    assert target.sha256 == _LANOSTEROL["target_source_sha256"]
+    assert family.sha256 == _LANOSTEROL["family_source_sha256"]
+    raw_path = base / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+    protein_path = base / "extended-v1/ex012-uniprot-2026-04.tsv"
+    assert (
+        hashlib.sha256(raw_path.read_bytes()).hexdigest()
+        == _LANOSTEROL["raw_source_sha256"]
+    )
+    assert (
+        hashlib.sha256(protein_path.read_bytes()).hexdigest()
+        == _LANOSTEROL["uniprot_sha256"]
+    )
+    with raw_path.open(encoding="utf-8-sig", newline="") as handle:
+        next(handle)  # release comment precedes the CSV header
+        raw = list(csv.DictReader(handle))
+    with protein_path.open(encoding="utf-8", newline="") as handle:
+        proteins = {row["Entry"]: row for row in csv.DictReader(handle, delimiter="\t")}
+    ledger = json.loads((base / "extended-v1/reviewed-inputs.json").read_bytes())
+    entries = {(row["source"], row["source_row"]): row for row in ledger["ledger"]}
+    case_records = [
+        number
+        for case in _LANOSTEROL["cases"]
+        for species_records in case["records"]
+        for number in species_records
+    ]
+    selected = {
+        row["source_row"]
+        for row in ledger["ledger"]
+        if row["source"] == target_name
+        and "target_family_type_mismatch" in row["rules"]
+    }
+    assert len(case_records) == len(set(case_records)) == 126
+    assert set(case_records) == selected
+    assert {
+        key for key, value in proteins.items() if value["Reviewed"] != "reviewed"
+    } == {"Q5RK24"}
+    return target, family, raw, proteins, entries
+
+
+@pytest.mark.parametrize(
+    ("case_index", "taxon_index"),
+    [
+        pytest.param(
+            case_index,
+            taxon_index,
+            id=f"{case['target']}-{case['type']}-{taxon}",
+        )
+        for case_index, case in enumerate(_LANOSTEROL["cases"])
+        for taxon_index, taxon in enumerate(_LANOSTEROL["taxa"])
+    ],
+)
+def test_source_reviewed_enzyme_projection(
+    case_index, taxon_index, lanosterol_review_sources
+):
+    """F086: qualify individual fixture assertions, not the production ledger."""
+    target, family, raw, proteins, ledger = lanosterol_review_sources
+    case = _LANOSTEROL["cases"][case_index]
+    taxon = _LANOSTEROL["taxa"][taxon_index]
+    accession = case["accessions"][taxon_index]
+    protein = proteins[accession]
+    assert protein["Organism (ID)"] == taxon
+    ec_classes = {
+        part.strip().split(".")[0] for part in protein["EC number"].split(";")
+    }
+    expected_class = {"Enzyme.Transferase": "2", "Enzyme.Oxidoreductase": "1"}[
+        case["type"]
+    ]
+    assert len(ec_classes) == 1
+    assert (ec_classes == {expected_class}) is case["ec_match"]
+    family_row = family.records[_LANOSTEROL["family_record"] - 1]
+    assert family_row.sha256 == _LANOSTEROL["family_record_sha256"]
+    assert family_row.fields["family_id"] == _LANOSTEROL["family_id"]
+    assert family_row.fields["family_name"] == _LANOSTEROL["family_name"]
+    assert case["target"] in family_row.tokens["target_id"]
+    species, symbol = {
+        "9606": ("Human", "HGNC symbol"),
+        "10090": ("Mouse", "MGI symbol"),
+        "10116": ("Rat", "RGD symbol"),
+    }[taxon]
+    matching = [
+        row
+        for row in raw
+        if row["Target id"] == case["target"]
+        and row["Family id"] == _LANOSTEROL["raw_family_id"]
+        and accession in row[f"{species} SwissProt"].split("|")
+    ]
+    assert matching and all(
+        row["Family name"] == _LANOSTEROL["family_name"] for row in matching
+    )
+    assert protein["Gene Names (primary)"] in {row[symbol] for row in matching}
+    for number in case["records"][taxon_index]:
+        record = target.records[number - 1]
+        entry = ledger["_IUPHAR_target.csv", number]
+        assert record.sha256 == entry["record_sha256"]
+        assert entry["source_sha256"] == target.sha256
+        assert "target_family_type_mismatch" in entry["rules"]
+        assert (record.fields["target_id"], record.fields["swissprot"]) == (
+            case["target"],
+            accession,
+        )
+        assert (record.fields["family_id"], record.fields["family_name"]) == (
+            _LANOSTEROL["family_id"],
+            _LANOSTEROL["family_name"],
+        )
+        assert (record.fields["type"], record.fields["type_index"]) == (
+            case["type"],
+            case["index"],
+        )
+
+    # The accepted type, if any, is specific to this target and taxon. For 639,
+    # the other supplemental assertion supplies the reviewed oxidoreductase pair.
+    accepted = [
+        item
+        for item in _LANOSTEROL["cases"]
+        if item["target"] == case["target"]
+        and item["accessions"][taxon_index] == accession
+        and item["ec_match"]
+        and protein["Reviewed"] == "reviewed"
+    ]
+    assert len(accepted) <= 1
+    accepted_case = accepted[0] if accepted else None
+    membership_row = target.records[case["records"][taxon_index][0] - 1]
+    decision = _LANOSTEROL["decision"]
+    membership_provenance = Provenance(
+        "_IUPHAR_target.csv",
+        str(membership_row.record_number),
+        membership_row.sha256,
+        decision,
+    )
+    family_provenance = Provenance(
+        "_IUPHAR_family.csv", str(family_row.record_number), family_row.sha256, decision
+    )
+    types = ()
+    if accepted_case is not None:
+        type_row = target.records[accepted_case["records"][taxon_index][0] - 1]
+        type_entry = ledger["_IUPHAR_target.csv", type_row.record_number]
+        assert type_row.sha256 == type_entry["record_sha256"]
+        assert (type_row.fields["target_id"], type_row.fields["swissprot"]) == (
+            case["target"],
+            accession,
+        )
+        assert (type_row.fields["type"], type_row.fields["type_index"]) == (
+            accepted_case["type"],
+            accepted_case["index"],
+        )
+        type_provenance = Provenance(
+            "_IUPHAR_target.csv", str(type_row.record_number), type_row.sha256, decision
+        )
+        types = (
+            TypeAssertion(
+                case["target"],
+                accepted_case["type"],
+                accepted_case["index"],
+                taxon,
+                "target",
+                None,
+                type_provenance,
+            ),
+        )
+    reference = AcceptedReference(
+        "self-reviewed-lanosterol-v1",
+        ReferenceCatalog(
+            (),
+            (
+                Membership(
+                    case["target"],
+                    _LANOSTEROL["family_id"],
+                    taxon,
+                    "target",
+                    None,
+                    membership_provenance,
+                ),
+            ),
+            (),
+            types,
+            (),
+            (),
+            Limits(100, 10),
+        ),
+        (
+            FamilyDefinition(
+                _LANOSTEROL["family_id"], _LANOSTEROL["family_name"], family_provenance
+            ),
+        ),
+    )
+    projection = resolve_reference_annotations(
+        (case["target"],), reference, taxon=taxon, entity="target"
+    )
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        _LANOSTEROL["family_id"],
+        _LANOSTEROL["family_name"],
+    )
+    assert (projection.iuphar_type_name, projection.iuphar_type_index) == (
+        (accepted_case["type"], accepted_case["index"])
+        if accepted_case is not None
+        else (None, None)
+    )
+    expected_provenance = {membership_provenance, family_provenance}
+    if types:
+        expected_provenance.add(types[0].provenance)
+    assert set(projection.provenance) == expected_provenance
+    validate_reference_projection(projection, reference)
+    wrong_type = (
+        (case["type"], case["index"])
+        if not case["ec_match"] or protein["Reviewed"] != "reviewed"
+        else (family_row.fields["Type_name"], family_row.fields["type_index"])
+    )
+    with pytest.raises(ValueError, match="accepted reference"):
+        validate_reference_projection(
+            replace(
+                projection,
+                iuphar_type_name=wrong_type[0],
+                iuphar_type_index=wrong_type[1],
+            ),
+            reference,
+        )
+    other_taxon = "10090" if taxon == "9606" else "9606"
+    with pytest.raises(ValueError, match="accepted reference"):
+        validate_reference_projection(replace(projection, taxon=other_taxon), reference)
 
 
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:

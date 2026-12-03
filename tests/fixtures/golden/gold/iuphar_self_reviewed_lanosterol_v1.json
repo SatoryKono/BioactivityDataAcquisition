@@ -1,0 +1,30 @@
+{
+  "scope": "F086 test fixture: source-backed family-104 membership and broad EC-class checks, not production admission",
+  "decision": "owner-authorized self-review p.312, 2026-12-03",
+  "taxa": ["9606", "10090", "10116"],
+  "target_source_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+  "family_source_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+  "raw_source_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "uniprot_sha256": "9c6e8a19e31761488caee8e73e008b2dfdbea7975c1c9b52b8c099a66520c9a0",
+  "family_record": 101,
+  "family_record_sha256": "bc758d6ff882c89882a9ef96337c687294b63344a4431c3a4bea809c0eda0f1e",
+  "family_id": "0104",
+  "raw_family_id": "104",
+  "family_name": "Lanosterol biosynthesis pathway",
+  "cases": [
+    {"target": "638", "type": "Enzyme.Oxidoreductase", "index": "3-01", "ec_match": false, "accessions": ["Q01581", "Q8JZK9", "P17425"], "records": [[2445, 16317, 20544], [2446, 16318, 20545], [2444, 16316, 20543]]},
+    {"target": "639", "type": "Enzyme.Oxidoreductase", "index": "3-01", "ec_match": true, "accessions": ["P04035", "Q01237", "P51639"], "records": [[2456, 10146, 20411], [2458, 10148, 20413], [2457, 10147, 20412]]},
+    {"target": "639", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": false, "accessions": ["P04035", "Q01237", "P51639"], "records": [[2459, 10149, 20414], [2461, 10151, 20416], [2460, 10150, 20415]]},
+    {"target": "640", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["Q03426", "Q9R008", "P17256"], "records": [[2299, 14458, 23370], [2300, 14459, 23371], [2298, 14457, 23369]]},
+    {"target": "641", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["Q15126", "Q9D1G2", "Q5RK24"], "records": [[5666, 11849, 21684], [5668, 11851, 21686], [5667, 11850, 21685]]},
+    {"target": "642", "type": "Enzyme.Oxidoreductase", "index": "3-01", "ec_match": false, "accessions": ["P53602", "Q99JF5", "Q62967"], "records": [[6150, 9035, 19690], [6152, 9037, 19692], [6151, 9036, 19691]]},
+    {"target": "643", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["O95749", "Q9WTN0", "Q6F596"], "records": [[5110, 10047, 20620], [5112, 10049, 20622], [5111, 10048, 20621]]},
+    {"target": "644", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["P14324", "Q920E5", "P05369"], "records": [[5520, 15686, 23122], [5521, 15687, 23123], [5519, 15685, 23121]]},
+    {"target": "645", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["P37268", "P53798", "Q02769"], "records": [[1225, 10038, 21881], [1226, 10039, 21882], [1227, 10040, 21883]]},
+    {"target": "2432", "type": "Enzyme.Oxidoreductase", "index": "3-01", "ec_match": false, "accessions": ["P54868", "P54869", "P22791"], "records": [[3706, 11822, 21258], [3707, 11823, 21259], [3705, 11821, 21257]]},
+    {"target": "2433", "type": "Enzyme.Oxidoreductase", "index": "3-01", "ec_match": true, "accessions": ["Q14534", "P52019", "P52020"], "records": [[1896, 10343, 18734], [1894, 10341, 18732], [1895, 10342, 18733]]},
+    {"target": "2434", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": false, "accessions": ["P48449", "Q8BLN5", "P48450"], "records": [[5479, 13284, 23648], [5481, 13286, 23650], [5480, 13285, 23649]]},
+    {"target": "2435", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["P24752", "Q8QZT1", "P17764"], "records": [[1121, 13016, 18291], [1122, 13017, 18292], [1120, 13015, 18290]]},
+    {"target": "2436", "type": "Enzyme.Transferase", "index": "3-02", "ec_match": true, "accessions": ["Q9BWD1", "Q8CAY6", "Q5XI22"], "records": [[2932, 10629, 21280], [2931, 10628, 21279], [2930, 10627, 21278]]}
+  ]
+}

@@ -264,6 +264,215 @@ five-module command in the local execution section above completed with exit
 code 0: 159 tests passed, including three Delta-engine deprecation warnings.
 Those engineering tests are not a qualification receipt for the 127 records.
 
+### Review of the remaining selected family and type examples
+
+The pinned release closure `src/iuphar_target_class/gtopdb_2026_3_1.py`
+identifies its source as the 2026.3.1 public SQL dump and records archive
+SHA-256 `225dd1d3928012d8d0f2f3e79445f6e32d9d284222a212e15a09e56c60da0874`
+and SQL SHA-256
+`5a50518bd2f8ce512ef270fe7ebd4937e7af8debb9db389ce1a8f15fad8c2b0d39fb`.
+It is a target-family closure with `family_only` capability, not a complete
+independent biological reference. The table below records narrow self-review
+decisions under p.312, not decisions on all fields in each draft observation.
+
+| Source data record | Checked facts and bounded decision |
+| --- | --- |
+| family 101, ID `0104` | Pinned raw family `104` contains exactly the same 15 target IDs. Its official closure is `(104, 'enzyme', (690,))`, while the supplemental parent is `0690-2` and its family type is `Enzyme.Isomerase`. The pinned source does not support that parent as the official immediate edge, nor a uniform subtype for every target: the EC examples above differ. Do not admit either claim solely from this row. |
+| family 128, ID `0139` | Closure `(139, 'grouping', (863,))`; the explicitly compared numeric parent corresponds to supplemental `0863`. The closure does not establish the supplemental `Enzyme.Transferase/3-02` as a target type. |
+| family 229, ID `0241` | Closure `(241, 'grouping', (690,))`, not supplemental parent `0690-4`. The grouped family record does not independently establish `Enzyme.Hydrolase/3-02` for its targets. |
+| family 518–523, IDs `0690-1` through `0690-6` | None is an exact ID in the numeric pinned target-family closure; the closure contains `(690, 'grouping', ())`. Do not publish these local-looking spellings as official family IDs on that evidence. This is not a claim about all possible upstream releases; the runtime identifies synthetic/local IDs by explicit prefixes, not by hyphens alone. |
+| family 645, ID `0864-1` | Not an exact ID in that closure; `(864, 'grouping', ())` is present. No official alias or biological edge is accepted from the spelling alone. |
+| family 529, ID `0698` | Closure `(698, 'grouping', (690,))`; supplemental parent `0690-2` is not the immediate closure parent. The name `Kinases` does not identify family `1054`. |
+| family 806, ID `1054` | Closure `(1054, 'other_protein', (970,))`; raw family `1054` is named `Kinases (Plasmodium spp.)` and has exactly target IDs `2972`, `3013`, `3073`, `3105`, matching the supplemental set. The source type is not the supplemental `Ion Channel.Voltage-gated ion channel/2-04`; no such target-type assertion is admitted from this row. |
+| target 1, ID `1238`, Q8TCD5 | Raw source identifies human NT5C in family `248`. UniProtKB reports reviewed human NT5C with EC `3.1.3.-`, consistent with the broad Hydrolase name. The empty supplemental subunit/species fields do not prove absence of a component or other species. |
+| target 85, ID `3128`, Q9NR19 | Raw source identifies human ACSS2 in family `1036`. UniProtKB reports reviewed human ACSS2 with EC `6.2.1.-; 6.2.1.1; 6.2.1.17`: the supplemental `Enzyme.Transferase` broad type is not supported for this accession. No replacement type/index is inferred. |
+
+For the two protein examples the UniProtKB REST response was checked on
+2026-12-03 using `accession,reviewed,id,organism_id,gene_primary,ec`; it is a
+live lookup, unlike the saved 39-accession response above. A shared `3-02`
+index is not treated as a unique enzyme-class mapping. The explicit `0139` /
+`139` and similar comparisons above are scoped to these records, not a general
+identifier-normalization rule. The local closure comparison can be reproduced:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python - <<'PY'
+from iuphar_target_class.gtopdb_2026_3_1 import FAMILY_ROWS
+wanted = {104, 139, 241, 690, 698, 863, 864, 970, 1054}
+for row in FAMILY_ROWS:
+    if row[0] in wanted:
+        print(row)
+PY
+```
+
+The checked output was `(104, 'enzyme', (690,))`, `(139, 'grouping', (863,))`,
+`(241, 'grouping', (690,))`, `(690, 'grouping', ())`,
+`(698, 'grouping', (690,))`, `(863, 'grouping', (691,))`,
+`(864, 'grouping', ())`, `(970, 'grouping', (982,))` and
+`(1054, 'other_protein', (970,))`. This review does not change the draft
+ledger or establish full source-record adjudication or production admission.
+
+### Expanded source-bound F086 fixture
+
+The p.312 self-review also supplies an **offline test reference**, not a
+production acceptance receipt, in
+`tests/fixtures/golden/gold/iuphar_self_reviewed_lanosterol_v1.json`. Its
+42 individually named target/type/taxon cases cover all 126 target records in
+the mismatch selection, without counting their repeated source rows as
+independent examples. Each case checks the source and record hashes, family
+membership in the pinned raw and supplemental inputs, the taxon-specific
+accession and gene symbol, and the pinned UniProt EC-class comparison above.
+The family-104/0104 correspondence is explicitly scoped to this fixture.
+
+For this test reference, 26 distinct target/type/taxon assertions with a
+reviewed UniProt EC-class match are accepted; 15 with an EC-class conflict are
+not accepted. The remaining rat Q5RK24 assertion is deliberately not admitted
+to the fixture's type reference, because its UniProt entry is unreviewed,
+even though the broader class comparison agrees. An accepted type/index is a
+bounded reference assertion, not proof that the index is a unique EC mapping.
+For the conflicting target-639 Transferase cases the reference instead
+retains the separately checked Oxidoreductase pair. Each case checks the
+expected semantic projection, record provenance, rejection of the unsupported
+type pair or substitution of the family type, and rejection of another taxon.
+Rejection from this deliberately bounded fixture does not prove the biological
+negation of every excluded assertion.
+
+On a working tree based on main `312c14bb2da71d81bf8df8bd44775d1e376a9d48`,
+the contract test source had SHA-256
+`94bc4e336eae30637ddd30c0a7216cfa6539db4adf80c85edb28da038964a227` and the
+fixture had SHA-256
+`92782c4fdf45d7ea289f31ae164c91352b532db81b6c4e678a0883ecc84b20d1`.
+The following command exited 0 with **230 passed, 3 warnings**, including
+all 42 source-bound cases, strict/legacy/registry checks and the CI selector
+controls; the warnings were the existing Delta pyarrow-engine deprecations.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/contract/test_iuphar_extended_contracts.py tests/contract/test_gold_schema_snapshot_registry.py tests/integration/config/test_contract_registry_active_surface_coverage.py tests/integration/composite/test_target_versioned_gold_bootstrap.py tests/architecture/test_gold_strict_validation_policy.py tests/unit/scripts/engineering/ci/test_pr_lane_results_iuphar_rf008.py
+```
+
+Separately, the family graph, hierarchy, catalog, CALM T52 negative control
+and pipeline ambiguous-candidate tests passed locally: **63 passed**. These
+engineering cases do not provide an individual oracle for every T36–T51 ID:
+the owner baseline gives that range only a shared description. A node named
+T52 verifies its constructed CALM1 case, not all three CALM symbols.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -o addopts='' -q tests/unit/iuphar_target_class/test_extended_reference_resolution.py tests/unit/iuphar_target_class/test_hierarchy.py tests/unit/iuphar_target_class/test_reference_catalog_contract.py tests/unit/iuphar_target_class/test_extended_text_matching.py::test_t52_calm_symbols_are_not_accepted_when_ledger_blocks tests/unit/iuphar_target_class/test_pipeline_extended_regressions.py::test_reference_projection_requires_covered_ambiguous_candidates
+```
+
+#### Reviewer-authored candidate T-ID partition
+
+The following is a **new, reviewer-authored allocation** within the baseline's
+shared T36–T52 description, not a reconstruction of individual original
+oracles. It makes the individual tests and expected results reviewable without
+claiming that the issue assigned these precise cases to these IDs. `R` denotes
+`tests/unit/iuphar_target_class/test_extended_reference_resolution.py`;
+`C` denotes `tests/contract/test_iuphar_extended_contracts.py`. The R fixtures
+are synthetic; C's source-backed scope and limitations are described above.
+
+| Candidate ID | Test node suffix | Input and expected oracle | Local result |
+| --- | --- | --- | --- |
+| T39 | `C::test_partial_annotation_requires_a_matched_target` | Both Gold schemas reject matched/partial without a target ID, then retain a supplied string ID. | 2 passed |
+| T42 | `R::test_chain_consensus_and_validator` | Candidates with compatible parent/child memberships agree on the child and type; altered projections fail validation. | passed |
+| T43 | `R::test_incomparable_and_graph_defects_fail_closed` | Incomparable memberships do not produce a family; missing parents and cycles report an invalid graph. | passed |
+| T44 | `R::test_transitive_memberships_choose_child_but_parent_alone_does_not` | A supplied child is selected over its ancestor; an ancestor alone does not invent a child. | passed |
+| T45 | `R::test_shared_ancestor_does_not_resolve_incomparable_families` | A common ancestor does not choose between two incomparable siblings. | passed |
+| T46 | `R::test_synthetic_key_is_not_published_as_official_family_id` | A `local:` family key does not become an official family pair. | passed |
+| T47 | `R::test_family_ids_are_not_implicitly_normalized_or_inferred` | Exact IDs `104` and `0104` are not silently equated. | passed |
+| T48 | `R::test_family_identifier_alias_requires_explicit_provenance` | The explicit reviewed alias enables the mapping; removing it leaves the family unresolved. | passed |
+| T49 | `R::test_type_pair_is_target_specific_even_if_index_is_shared` | A shared `3-02` index does not replace the target-specific type name. | passed |
+| T50 | `R::test_family_membership_does_not_replace_target_specific_type` | Family membership does not substitute a family label for a target's type. | passed |
+| T78 | `C::test_atomic_pairs`, `C::test_source_reviewed_enzyme_projection` | Both schemas reject half pairs and retain string codes; the bounded source reference rejects unsupported type or taxon substitutions. | 8 + 42 passed |
+
+On Python 3.13.5, the named selection produced **61 passed** with no skipped or
+xfail cases. The R source SHA-256 was
+`aa105d0f4983868e60df5cb53f8fa2706ed587c93979f47e1ae0519e3b4db5aa`; C and
+fixture hashes are above. This is an executed local engineering mapping only;
+it does not supply the remaining T-ID oracles, full CI matrix, or biological
+method qualification. The selection can be rerun by passing the table's node
+suffixes to pytest; the 230- and 63-test commands above execute all these
+nodes as well.
+
+The impact selector now maps the new fixture, raw acquisition CSV, draft
+ledger and saved UniProt TSV to the F086 contract module. Local
+`build_shadow_compare` controls returned that module for each path, without
+selecting the full suite. Mapping is not execution: a `docs/**` change alone
+does not make the PR tests gate required, and a later PR's actual selected
+nodes and CI head must be inspected separately. For the six-path working-tree
+diff containing the test, fixture, selector, selector test, evidence and
+UniProt TSV, the local classifier selected `tests` and `docs-governance` as
+required; shadow selection included the F086 module and selector test among
+37 paths, with no unclassified files. No CI receipt for these 42 cases is
+claimed here. These bounded cases do not resolve the draft ledger, qualify an
+unreviewed full source record, satisfy the production admission sampling
+policy, or establish the full T-ID/oracle and CI execution matrices.
+
+### Self-review passport: current scope, not closure
+
+The owner permits self-review under p.312. This passport records actual local
+evidence and does not replace missing CI execution or a production admission.
+
+#### 1. Named EX-012 acceptance criteria
+
+1. T76: version-qualified registry checks new classes without overwriting the
+   retained registry or schema hashes.
+2. T63/T77: standalone has 24 classification fields and Composite has 13;
+   mixed/partial shapes fail and standalone detail is not silently included.
+3. T39/T42–T50/T78: partial without target is not matched; IDs/codes remain
+   strings; half pairs and unaccepted reference combinations are rejected.
+4. T55/T58: legacy semantic/hash fixtures stay stable and strict Gold
+   validation is neither disabled nor skipped/quarantined.
+5. Inactive exports and fixtures are ready; production default remains unchanged.
+6. Generation is reproducible, reviewed changes are scoped, and mandatory
+   checks actually run without skip/xfail.
+
+#### 2. What was checked
+
+Registry/model/published-contract parity, retained snapshots, field and pair
+invariants, semantic reference resolution, strict-validation policy, inactive
+version wiring, and CI impact routing were exercised. Source-bound checks
+cover the single membership fixture and the 42 bounded family-104 cases above.
+`python -m scripts.schema generate-contracts --check` reported `Gold contract
+artifacts are current`; it did not rewrite generated contracts.
+
+#### 3. Named cases, controls and results
+
+The two pytest commands above ran together on this working tree: **293 passed,
+3 Delta pyarrow deprecation warnings**. Their nodes include
+`test_extended_snapshot_rejects_removed_registry_entry`,
+`test_extended_snapshot_rejects_missing_fixture_entry`, `test_atomic_pairs`,
+`test_source_backed_self_reviewed_membership_projection`, all 42 parameters of
+`test_source_reviewed_enzyme_projection`, `test_chain_consensus_and_validator`,
+`test_incomparable_and_graph_defects_fail_closed`, and
+`test_target_version_survives_replay_and_selects_gold_write`. A separate
+selection of CI selector and admission-boundary tests completed **332 passed**,
+including `test_production_admission_fail_closed_for_draft_extended_v1` and
+`test_load_profile_rejects_exact_scope_overlay_for_production_enrich`. These are
+local executions, not CI receipts. The detailed per-case oracles and the
+reviewer-authored T-ID allocation are recorded above.
+
+#### 4. Honest limitations
+
+The 158 ledger entries remain `unresolved`. The individual comparisons above
+address specific claims rather than accepting every field of every entry. The
+Q5RK24 type is not admitted to this fixture. The baseline's grouped descriptions
+do not establish every individual T-ID oracle, and the candidate allocation is
+not an original issue oracle. Full CI execution for the eventual PR head has not
+been observed. The synthetic Delta write is not production replay, and the
+production overlay currently fails closed without an acceptance contract.
+
+#### 5. Acceptance by criterion
+
+| Criterion | Self-review status |
+| --- | --- |
+| 1. T76 | Local checks passed; final CI execution not established. |
+| 2. T63/T77 | Local checks passed; final CI execution not established. |
+| 3. T39/T42–T50/T78 | Bounded local checks passed; complete individual oracle and full-record adjudication are not established. |
+| 4. T55/T58 | Local checks passed; final CI execution not established. |
+| 5. Inactive exports and fixtures | Local checks passed; this is not production qualification. |
+| 6. Reproducibility and mandatory checks | Generator check passed locally; complete CI execution and closing review are not established. |
+
+Consequently this is **not** an acceptance of the full EX-012 closeout.
+
 ### Bounded CI execution receipt
 
 PR #13703 head `2d34b30c7075cf1240d6bb91cee85c5886554d22` has a successful
