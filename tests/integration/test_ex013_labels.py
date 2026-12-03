@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import gzip
 import hashlib
 import importlib.util
 import json
@@ -127,47 +126,3 @@ def test_report_counts_match_candidates():
     assert {
         (x["family_id"], x["family_name"]): x["count"] for x in counts["by_family"]
     } == Counter((row["family_id"], row["family_name"]) for row in rows)
-
-
-def test_human_hgnc_candidate_cohort_is_reproducible_and_source_bound():
-    raw = (ROOT / builder.SOURCE).read_bytes()
-    cohort = json.loads(
-        (DIRECTORY / "self-qualification-hgnc-cohort.json").read_text(encoding="utf-8")
-    )
-    assert cohort == builder.build_hgnc_cohort(raw)
-    assert cohort["status"] == "SELECTED_NOT_ADJUDICATED"
-    assert len(cohort["candidates"]) == 400
-    assert len({row["target_id"] for row in cohort["candidates"]}) == 400
-    assert len({row["input_value"] for row in cohort["candidates"]}) == 400
-    assert all(
-        row["species"] == "human"
-        and row["taxon_id"] == "9606"
-        and row["input_field"] == "HGNC id"
-        and "expected" not in row
-        for row in cohort["candidates"]
-    )
-
-
-def test_human_hgnc_source_comparison_preserves_inconclusive_cases():
-    source = (ROOT / builder.SOURCE).read_bytes()
-    cohort = (DIRECTORY / "self-qualification-hgnc-cohort.json").read_bytes()
-    uniprot = gzip.decompress(
-        (
-            DIRECTORY / "self-review-evidence/uniprot-human-hgnc-gtopdb.tsv.gz"
-        ).read_bytes()
-    )
-    comparison = json.loads(
-        (DIRECTORY / "self-qualification-hgnc-source-comparison.json").read_bytes()
-    )
-    assert comparison == builder.build_hgnc_source_comparison(source, cohort, uniprot)
-    cases = comparison["cases"]
-    assert Counter(case["comparison"] for case in cases) == {
-        "hgnc_accession_and_gtopdb_xref": 240,
-        "hgnc_and_accession_only": 157,
-        "no_single_gtopdb_accession": 3,
-    }
-    fpr1 = next(case for case in cases if case["target_id"] == "222")
-    assert (fpr1["hgnc_id"], fpr1["accessions"]) == ("3826", ["P21462"])
-    assert all("expected" not in case for case in cases)
-    with pytest.raises(ValueError, match="unexpected UniProt response bytes"):
-        builder.build_hgnc_source_comparison(source, cohort, uniprot + b" ")

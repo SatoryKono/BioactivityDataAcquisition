@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import gzip
 import hashlib
 import io
 import json
@@ -155,151 +154,6 @@ def build(raw):
     }
 
 
-def build_hgnc_cohort(raw):
-    """Select source-bound candidates, without asserting labels or acceptance."""
-    package = build(raw)
-    seed = "b0ff83a023a2a6b70c2af40851fbc5fb5898de6162967db71f8347175edf975d"
-    population = [
-        row
-        for row in package["labels"]
-        if row["species"] == "human" and row["method_candidate"] == "gene_id"
-    ]
-    if (
-        len(population) < 400
-        or len({row["target_id"] for row in population}) != len(population)
-        or len({row["input_value"] for row in population}) != len(population)
-    ):
-        raise ValueError("unexpected human HGNC candidate population")
-
-    def rank(row):
-        key = f"{seed}|{row['target_id']}|{row['input_value']}".encode()
-        return hashlib.sha256(key).digest(), row["target_id"], row["input_value"]
-
-    return {
-        "artifact": "ex005_human_hgnc_candidate_cohort",
-        "status": "SELECTED_NOT_ADJUDICATED",
-        "source_path": package["source_path"],
-        "source_sha256": package["source_sha256"],
-        "source_commit": package["source_commit"],
-        "population_count": len(population),
-        "sample_size": 400,
-        "selection_seed_hex": seed,
-        "selection_rule": (
-            "From the source-only human HGNC id candidate population, sort by "
-            "SHA-256 of UTF-8 '<seed>|<target_id>|<input_value>' and take the "
-            "first 400; ties sort by target_id then input_value."
-        ),
-        "limitations": [
-            "These are proposed inputs and source associations, not reviewed labels, "
-            "classifier results, negative controls, a qualified method, or acceptance.",
-            "The population excludes ambiguous or multi-valued identifiers and source "
-            "rows with subunit fields; absence of subunit fields does not establish "
-            "a single-protein target.",
-            "Distinct identifiers and targets alone do not establish independent "
-            "biological evidence or representativeness of any wider population.",
-            "Candidate channel gene_id uses the raw HGNC id field; mapping it to "
-            "a classifier method and an approved scope remains to be verified.",
-            "Independent source-backed adjudication, negative controls, measured "
-            "outcomes and the policy's statistical requirements remain necessary.",
-        ],
-        "candidates": sorted(population, key=rank)[:400],
-    }
-
-
-def build_hgnc_source_comparison(raw, cohort_raw, uniprot_raw):
-    """Compare pinned source fields, without deriving a qualification label."""
-    uniprot_sha = "38f1bfb4483afff4a4378bfe74afbb8ebcdf0de9d9185464020d2fa97ddb081b"
-    if hashlib.sha256(uniprot_raw).hexdigest() != uniprot_sha:
-        raise ValueError("unexpected UniProt response bytes")
-    cohort = json.loads(cohort_raw)
-    if cohort != build_hgnc_cohort(raw):
-        raise ValueError("candidate cohort differs from source reconstruction")
-    reader = csv.DictReader(io.StringIO(uniprot_raw.decode("utf-8")), delimiter="\t")
-    if reader.fieldnames != [
-        "Entry",
-        "Gene Names (primary)",
-        "Organism (ID)",
-        "HGNC",
-        "GuidetoPHARMACOLOGY",
-    ]:
-        raise ValueError("unexpected UniProt response fields")
-    proteins = {}
-    for row in reader:
-        if (
-            not row["Entry"]
-            or row["Entry"] in proteins
-            or row["Organism (ID)"] != "9606"
-        ):
-            raise ValueError("invalid or duplicate UniProt human accession")
-        proteins[row["Entry"]] = row
-    source_records = {ordinal: row for ordinal, _, _, _, row in _read_records(raw)}
-    cases = []
-    for candidate in cohort["candidates"]:
-        row = source_records[candidate["record"]]
-        accessions = [value for value in row["Human SwissProt"].split("|") if value]
-        protein = proteins.get(accessions[0]) if len(accessions) == 1 else None
-        if len(accessions) != 1:
-            result = "no_single_gtopdb_accession"
-        elif protein is None:
-            result = "accession_not_in_reviewed_human_response"
-        elif f"HGNC:{candidate['input_value']}" not in protein["HGNC"].split(";"):
-            result = "hgnc_not_corroborated"
-        elif candidate["target_id"] in protein["GuidetoPHARMACOLOGY"].split(";"):
-            result = "hgnc_accession_and_gtopdb_xref"
-        else:
-            result = "hgnc_and_accession_only"
-        cases.append(
-            {
-                "target_id": candidate["target_id"],
-                "hgnc_id": candidate["input_value"],
-                "source_record": candidate["record"],
-                "record_sha256": candidate["record_sha256"],
-                "accessions": accessions,
-                "uniprot_record": protein,
-                "comparison": result,
-            }
-        )
-    return {
-        "artifact": "ex005_human_hgnc_source_comparison",
-        "status": "SOURCE_COMPARISON_NOT_QUALIFICATION",
-        "cohort_sha256": hashlib.sha256(cohort_raw).hexdigest(),
-        "gtopdb_source_sha256": SHA,
-        "uniprot_response": {
-            "path": "self-review-evidence/uniprot-human-hgnc-gtopdb.tsv.gz",
-            "sha256_decompressed": uniprot_sha,
-            "url": "https://rest.uniprot.org/uniprotkb/stream",
-            "query": "(organism_id:9606) AND (reviewed:true)",
-            "fields": "accession,gene_primary,organism_id,xref_hgnc,xref_guidetopharmacology",
-            "release": "2026_04",
-            "release_date": "2026-11-04",
-            "response_date": "2026-12-03T14:37:51Z",
-        },
-        "limitations": [
-            "These are exact comparisons of source fields, not reviewed labels or "
-            "classifier outputs. Correlated cross-references are not independent support.",
-            "An absent accession or cross-reference is not evidence of biological absence "
-            "or a negative classification; no candidate is silently dropped.",
-            "UniProt 2026_04 and GtoPdb 2026.3.1 are different releases. A matching "
-            "protein does not establish whole-target identity or absence of components.",
-            "No method, scope, error rate, acceptance or qualification receipt is asserted.",
-        ],
-        "cases": cases,
-    }
-
-
-def export_json(data, destination):
-    """Publish a complete JSON export without overwriting an existing file."""
-    tmp = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
-    try:
-        with tmp.open("x", encoding="utf-8") as stream:
-            json.dump(data, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-        os.link(tmp, destination)
-    finally:
-        if tmp.exists():
-            tmp.unlink()
-
-
 def export_csv(data, destination):
     """Export source candidates with provenance, without asserting review.
 
@@ -342,32 +196,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export-csv", type=Path)
     parser.add_argument("--candidate-labels", type=Path)
-    parser.add_argument("--export-hgnc-cohort", type=Path)
-    parser.add_argument("--export-hgnc-comparison", type=Path)
     args = parser.parse_args()
     raw = (ROOT / SOURCE).read_bytes()
-    if args.export_hgnc_cohort is not None or args.export_hgnc_comparison is not None:
-        if args.export_csv is not None or args.candidate_labels is not None:
-            parser.error("--export-hgnc-cohort cannot be combined with export options")
-        if (
-            args.export_hgnc_cohort is not None
-            and args.export_hgnc_comparison is not None
-        ):
-            parser.error("choose one HGNC export")
-        if args.export_hgnc_cohort is not None:
-            export_json(build_hgnc_cohort(raw), args.export_hgnc_cohort)
-        else:
-            cohort = (OUTPUT / "self-qualification-hgnc-cohort.json").read_bytes()
-            uniprot = gzip.decompress(
-                (
-                    OUTPUT / "self-review-evidence/uniprot-human-hgnc-gtopdb.tsv.gz"
-                ).read_bytes()
-            )
-            export_json(
-                build_hgnc_source_comparison(raw, cohort, uniprot),
-                args.export_hgnc_comparison,
-            )
-        raise SystemExit(0)
     if args.candidate_labels is not None:
         if args.export_csv is None:
             parser.error("--candidate-labels requires --export-csv")
