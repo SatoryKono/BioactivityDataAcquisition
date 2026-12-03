@@ -282,6 +282,12 @@ IUPHAR_EX004_CLOSING_EVIDENCE_TEST = (
 IUPHAR_EX004_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex004_closing_passport.py"
 )
+IUPHAR_EX002_CLOSING_EVIDENCE_TEST = (
+    "tests/unit/iuphar_target_class/test_ex002_closing_evidence.py"
+)
+IUPHAR_EX002_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex002_closing_passport.py"
+)
 IUPHAR_EXTENDED_INPUT_ISOLATION_TEST = (
     "tests/unit/iuphar_target_class/test_extended_input_isolation.py"
 )
@@ -1028,6 +1034,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "tests/unit/iuphar_target_class/test_ex004_closing_passport.py": (
         IUPHAR_EX004_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex002_closing_evidence.py": (
+        IUPHAR_EX002_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX002_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex002_closing_passport.py": (
+        IUPHAR_EX002_CLOSING_PASSPORT_TEST,
     ),
     **dict.fromkeys(
         (
@@ -3095,6 +3108,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_ex013_matrix_remainders.py",
         "tests/unit/iuphar_target_class/test_ex013_qualification_passport.py",
         "tests/unit/iuphar_target_class/test_extended_candidate_generator.py",
+        IUPHAR_EX002_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX002_CLOSING_PASSPORT_TEST,
         "tests/integration/composite/test_target_classification_post_join.py",
     ),
     "configs/ide/zed/": (
