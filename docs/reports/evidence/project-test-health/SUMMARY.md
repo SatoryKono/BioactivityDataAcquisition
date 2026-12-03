@@ -1,6 +1,6 @@
 ---
 status: active-non-canonical
-last_verified: "2026-11-25"
+last_verified: "2026-12-03"
 freshness_window_days: 7
 owner: quality
 canonical_sources:
@@ -56,6 +56,15 @@ coverage refresh:
 2. Add security regression coverage for HTML output and recursive redaction.
 
 ## Freshness note
+
+Re-verified on 2026-12-03 at source commit
+`f3158ba7a58efdf62c24ac63969b515893af6c1a`: `git ls-files 'tests/**/test_*.py'`
+contains **3476 tracked `test_*.py` modules**.
+The three canonical configuration sources listed above remain present and readable.
+This verification covers only `verification_scope: tracked_test_module_inventory`;
+it records no new test execution, coverage measurement, or release admission.
+The historical 2026-10-08 coverage capture and its remote artifact verification
+dates remain unchanged.
 
 Re-verified on 2026-11-25 at source commit
 `bf83a0cf5da2858c90722eff33c5a62341b9e353`: `git ls-tree -r --name-only bf83a0cf5da2858c90722eff33c5a62341b9e353 -- tests`
