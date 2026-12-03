@@ -542,6 +542,85 @@ def test_source_reviewed_enzyme_projection(
         validate_reference_projection(replace(projection, taxon=other_taxon), reference)
 
 
+@pytest.mark.parametrize(
+    ("number", "target_id", "accession", "gene", "raw_family", "ec_class", "agrees"),
+    [
+        pytest.param(1, "1238", "Q8TCD5", "NT5C", "248", "3", True, id="1238-NT5C"),
+        pytest.param(
+            85, "3128", "Q9NR19", "ACSS2", "1036", "2", False, id="3128-ACSS2"
+        ),
+    ],
+)
+def test_other_enzyme_records_against_pinned_sources(
+    number,
+    target_id,
+    accession,
+    gene,
+    raw_family,
+    ec_class,
+    agrees,
+    lanosterol_review_sources,
+) -> None:
+    """Compare the broad enzyme class, without accepting other record fields."""
+    target, _, raw, _, ledger = lanosterol_review_sources
+    root = Path(__file__).resolve().parents[2]
+    path = (
+        root
+        / "configs/reference/iuphar/extended-v1/ex012-uniprot-additional-2026-04.tsv"
+    )
+    assert (
+        hashlib.sha256(path.read_bytes()).hexdigest()
+        == "8ac62c9cdc83ca33d9d2c9183bedf63558c8770607b02c3a0ac1db5da608b74d"
+    )
+    with path.open(encoding="utf-8", newline="") as handle:
+        proteins = {row["Entry"]: row for row in csv.DictReader(handle, delimiter="\t")}
+    assert set(proteins) == {"Q8TCD5", "Q9NR19"}
+    protein = proteins[accession]
+    assert (
+        protein["Reviewed"],
+        protein["Organism (ID)"],
+        protein["Gene Names (primary)"],
+    ) == (
+        "reviewed",
+        "9606",
+        gene,
+    )
+
+    record = target.records[number - 1]
+    entry = ledger["_IUPHAR_target.csv", number]
+    assert entry["decision"] == "unresolved"
+    assert entry["source_sha256"] == target.sha256
+    assert entry["record_sha256"] == record.sha256
+    assert (
+        record.fields["target_id"],
+        record.fields["swissprot"],
+        record.fields["gene_name"],
+    ) == (
+        target_id,
+        accession,
+        gene,
+    )
+    matches = [
+        row
+        for row in raw
+        if row["Target id"] == target_id and row["Family id"] == raw_family
+    ]
+    assert len(matches) == 1
+    assert (matches[0]["Human SwissProt"], matches[0]["HGNC symbol"]) == (
+        accession,
+        gene,
+    )
+    assert (
+        record.fields["type"]
+        == {
+            "3": "Enzyme.Hydrolase",
+            "2": "Enzyme.Transferase",
+        }[ec_class]
+    )
+    classes = {part.strip().split(".")[0] for part in protein["EC number"].split(";")}
+    assert (classes == {ec_class}) is agrees
+
+
 def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
     # Synthetic relations exercise scope binding, not biological admission.
     provenance = Provenance("synthetic", "row", "hash", "test-decision")
