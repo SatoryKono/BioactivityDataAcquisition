@@ -1,9 +1,11 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "ac90586dc9524c4dad5888e55b29895e215cbd47",
+  "source_ref": "e7cf062e0596f21c53603872857e114e692727c7",
   "source_reviews": {
     "src/bioetl/composition/bootstrap/cli/metrics.py": "The rehearsal binder resolves the copied Composite configuration and table destinations and hashes its copied config. Existing entity YAML reads retain their scope; the added reads use the confined rehearsal tree.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Before creating the replay destination, the restored merge request is checked against the sealed reader's required-table declaration. The change adds no resource acquisition; existing lockfile and bundle reads, output creation, storage ownership, and cleanup retain their previous behavior.",
+    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "The replay reader retains the already verified required-table set and compares it with the restored request. This is an in-memory check and adds no resource acquisition; existing input file and Arrow reader lifetimes remain unchanged.",
     "src/bioetl/infrastructure/storage/target_classification_migration.py": "Physical copy, journal and rename operations cover a four-table rehearsal under a caller-supplied isolated binding; the production V33 guard remains in force. The migration lock opens a local unshared regular file, closes the raw descriptor if fdopen fails, and otherwise closes the stream on context exit. The API does not authenticate a manually constructed binding.",
     "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "The existing disjoint, unredirected path checks accept Composite paths only for isolated rehearsal. Rollback verifies original bytes, restores dependencies inside the occurrence only and leaves external dependencies read-only.",
     "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "The rehearsal rejects linked local table entries and checks Delta file URIs before reading target IDs, then pins identities and versions for eight supplied tables; these checks assume a quiescent filesystem.",
