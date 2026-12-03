@@ -112,3 +112,12 @@ def test_registry_changes_select_versioned_contract_tuple_checks() -> None:
         "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
         in report["selected"]
     )
+
+
+def test_composite_target_config_selects_versioned_gold_bootstrap() -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(["configs/composites/target.yaml"], repo_root=root)
+    assert {
+        "tests/unit/infrastructure/schemas/test_composite_config_schema.py",
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+    } <= set(report["selected"])
