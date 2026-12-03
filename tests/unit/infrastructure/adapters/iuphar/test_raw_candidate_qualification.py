@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import zlib
@@ -28,6 +29,10 @@ from iuphar_target_class.identifier_normalization import (
     approved_symbol_key,
     decode_token_escapes,
     normalize_text,
+    parse_approved_symbol,
+    parse_ensembl_gene,
+    parse_entrez_gene,
+    parse_uniprot_isoform,
     split_tokens,
 )
 from iuphar_target_class.matching import (
@@ -188,6 +193,77 @@ def test_every_edge_has_source_record_and_column_witness(qualified):
         assert edge.value == (
             "HGNC:" + source_value if column == "HGNC id" else source_value.upper()
         )
+
+
+def test_every_eligible_source_identifier_is_in_candidate(qualified):
+    """Compare against CSV rows, not the candidate index derived from them."""
+    with RAW.open(encoding="utf-8-sig", newline="") as stream:
+        next(csv.reader(stream))  # Source version record.
+        rows = list(csv.DictReader(stream))
+    complex_ids = {
+        row["Target id"].strip()
+        for row in rows
+        if row["Subunit id"].strip() or row["Subunit name"].strip()
+    }
+    expected = set()
+    for number, row in enumerate(rows, 3):
+        target = row["Target id"].strip()
+        if (
+            target in complex_ids
+            or re.fullmatch(r"[1-9][0-9]*", target, re.ASCII) is None
+        ):
+            continue
+        for taxon, prefix in (("9606", "Human"), ("10116", "Rat"), ("10090", "Mouse")):
+            columns = [
+                (f"{prefix} SwissProt", "uniprot", "accession", parse_uniprot_isoform),
+                (f"{prefix} Entrez Gene", "entrez", "gene_id", parse_entrez_gene),
+                (f"{prefix} Ensembl Gene", "ensembl", "gene_id", parse_ensembl_gene),
+            ]
+            if taxon == "9606":
+                columns.append(("HGNC symbol", "hgnc", "name", parse_approved_symbol))
+            for column, namespace, field, parse in columns:
+                token = row[column].strip()
+                if not token:
+                    continue
+                parsed = parse(token)
+                if parsed.valid and not parsed.isoform_suffix and not parsed.version:
+                    expected.add(
+                        (
+                            str(number),
+                            target,
+                            taxon,
+                            namespace,
+                            field,
+                            parsed.value,
+                            column,
+                        )
+                    )
+            hgnc_id = row["HGNC id"].strip()
+            if taxon == "9606" and re.fullmatch(r"[1-9][0-9]*", hgnc_id, re.ASCII):
+                expected.add(
+                    (
+                        str(number),
+                        target,
+                        taxon,
+                        "hgnc",
+                        "id",
+                        "HGNC:" + hgnc_id,
+                        "HGNC id",
+                    )
+                )
+    actual = {
+        (
+            edge.provenance.source_row,
+            edge.target_id,
+            edge.scope.taxon,
+            edge.scope.namespace,
+            edge.scope.field,
+            edge.value,
+            edge.provenance.origin_group.rsplit("#", 1)[1],
+        )
+        for edge in qualified.snapshot.reference_catalog.identity_edges
+    }
+    assert actual == expected
 
 
 def test_reference_index_exactly_matches_exhaustive_buckets(qualified):
