@@ -75,13 +75,22 @@ def test_reviewed_memory_change_executes_the_memory_suite(path: str) -> None:
     assert shadow["covers_full_suite"] is False
 
 
-def test_baseline_resource_review_executes_both_qualification_checks() -> None:
+@pytest.mark.parametrize(
+    "resource_review",
+    [
+        RESOURCE_REVIEW,
+        "configs/quality/external_resource_inventory_ex011_candidate_review.json",
+    ],
+)
+def test_baseline_resource_review_executes_both_qualification_checks(
+    resource_review: str,
+) -> None:
     expected = {
         "tests/architecture/test_external_resource_inventory_catalog.py",
         "tests/unit/scripts/engineering/qa/test_requalify_external_resource_inventory.py",
     }
-    assert set(affected_pytest_targets([RESOURCE_REVIEW], repo_root=ROOT)) == expected
-    shadow = build_shadow_compare([RESOURCE_REVIEW], repo_root=ROOT)
+    assert set(affected_pytest_targets([resource_review], repo_root=ROOT)) == expected
+    shadow = build_shadow_compare([resource_review], repo_root=ROOT)
     assert set(shadow["selected"]) == expected
     assert shadow["activation"] == "not_applied"
     assert shadow["covers_full_suite"] is False

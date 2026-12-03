@@ -447,6 +447,7 @@ def test_iuphar_reference_annotations_keep_bounded_owners(tmp_path: Path) -> Non
         "tests/unit/iuphar_target_class/test_extended_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
         "tests/unit/iuphar_target_class/test_pipeline.py",
+        "tests/unit/iuphar_target_class/test_pipeline_v33.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         "tests/contract/test_iuphar_extended_contracts.py",
     ]
