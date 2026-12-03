@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "05ed122940d47a78c4ab127e187e2c1cc98c146b",
-  "source_ref": "26f338372d8dc0eece165b1d7e482a0d14dab508",
+  "catalog_ref": "f24253dc04e2c3d873787a72ebdb5a30df21b3af",
+  "source_ref": "0ccd4843af70206bb33e6b0eb1f098b5fd116cff",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/merger_post_join_persist.py": "Отклоняет пустой классифицированный merge; берет парную блокировку и передает seal в запись. Блокировка теперь берется и для неклассифицированных merge. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence] [rematch after #13714: EX-010 keep classification evidence] [rematch after #13713: EX-010 keep classification evidence]",
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "Извлечены collect и sealed_columns: решения восстанавливаются по target_id, включая явные null; алгоритм перенесен из stage. [rematch after #13694: EX-010 keep classification evidence on merged writes] [rematch after #13642: EX-010 keep classification evidence] [rematch after #13702: EX-010 keep classification evidence] [rematch after #13714: EX-010 keep classification evidence] [rematch after #13713: EX-010 keep classification evidence]",
@@ -310,19 +310,19 @@
         },
         {
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
-          "scope": "_file_lock",
+          "scope": "_acquire_windows_byte_lock",
           "call": "msvcrt.locking",
           "expression": "msvcrt.locking(fd, mode, 1)"
         },
         {
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
-          "scope": "_file_lock",
+          "scope": "_acquire_posix_file_lock",
           "call": "fcntl.flock",
           "expression": "fcntl.flock(fd, fcntl.LOCK_EX)"
         },
         {
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
-          "scope": "_file_lock",
+          "scope": "_acquire_posix_file_lock",
           "call": "fcntl.flock",
           "expression": "fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)"
         }
