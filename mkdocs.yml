@@ -155,6 +155,7 @@ nav:
       - "Requirements": 01-requirements/REQUIREMENTS.md
       - "Dashboard Requirements": 01-requirements/DASHBOARD_REQUIREMENTS.md
       - "Requirements Traceability Crosswalk": 01-requirements/traceability/requirements-traceability-crosswalk.md
+      - "IUPHAR EX-012 Execution Evidence": 01-requirements/traceability/iuphar-ex012-execution-evidence.md
       - "Rules Summary": 00-project/rules-summary.md
       - "Glossary": 00-project/glossary.md
       - "Tools Hub": 00-project/TOOLS.md
