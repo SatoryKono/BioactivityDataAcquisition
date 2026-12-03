@@ -464,6 +464,20 @@ def test_source_drift_refuses_before_any_candidate_write(source_bundle):
     assert not request.output_dir.exists()
 
 
+def test_freeze_rejects_linked_delta_data_file(source_bundle):
+    request = source_bundle
+    data = next(request.paths.silver.glob("*.parquet"))
+    real = data.with_name("original.parquet")
+    data.rename(real)
+    data.symlink_to(real.name)
+    with pytest.raises(ValueError, match="linked Delta data-file paths"):
+        builder.freeze_target_inputs(
+            request.paths,
+            legacy_include_fields=request.legacy_include_fields,
+            output=request.paths.workspace / "linked-inputs.json",
+        )
+
+
 def test_changed_input_manifest_cannot_be_rebound_silently(source_bundle):
     request = replace(source_bundle, input_manifest_sha256="f" * 64)
     with pytest.raises(ValueError, match="manifest digest"):
