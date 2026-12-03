@@ -463,9 +463,102 @@ async def _replay_family(
             ),
         )
         monkeypatch.setattr(mapping, "_mapping_data", default_mapping)
-    receipt = await replay_assay(root, digest, replay_root / "offline")
+    diagnostic_capture = None
+    if classify_target and mode == "enrich" and table_contract == "3.3.0":
+        from bioetl.application.composite.helpers.target_classification_stage import (
+            CompositeTargetReplayCapture,
+        )
+
+        diagnostic_capture = CompositeTargetReplayCapture(max_rows=1)
+    if diagnostic_capture is None:
+        receipt = await replay_assay(root, digest, replay_root / "offline")
+    else:
+        receipt = await replay_assay(
+            root,
+            digest,
+            replay_root / "offline",
+            classification_capture=diagnostic_capture,
+        )
     assert receipt["silver_equal"] is True and receipt["gold_equal"] is True
     assert receipt["records"] == 1
+    if diagnostic_capture is not None:
+        from deltalake import DeltaTable
+        from bioetl.infrastructure.storage.target_migration_composite_validation import (
+            validate_composite_target_v33_silver_hashes,
+        )
+
+        trace = diagnostic_capture.snapshot()
+        silver_logs = [
+            path
+            for path in (replay_root / "offline" / "output").rglob("_delta_log")
+            if "silver" in path.parts
+        ]
+        assert len(silver_logs) == 1
+        replay_silver = DeltaTable(str(silver_logs[0].parent)).to_pyarrow_table()
+        validate_composite_target_v33_silver_hashes(
+            trace.pre_classification.to_dicts(),
+            trace.sealed_before_hash.to_dicts(),
+            replay_silver.to_pylist(),
+        )
+        assert trace.run_id == run_id
+        assert len(trace.classifier_inputs) == 1
+
+        import asyncio
+        import bioetl.composition.bootstrap.runtime.assay_replay as replay_module
+
+        for error_type in (ValueError, asyncio.CancelledError):
+            failed_capture = CompositeTargetReplayCapture(max_rows=1)
+
+            async def reject_output(*args, capture=failed_capture, error=error_type):
+                with pytest.raises(ValueError, match="capture is incomplete"):
+                    capture.snapshot()
+                raise error("replay output rejected")
+
+            with monkeypatch.context() as scoped:
+                scoped.setattr(replay_module, "verify_replay_outputs", reject_output)
+                with pytest.raises(error_type, match="replay output rejected"):
+                    await replay_assay(
+                        root,
+                        digest,
+                        replay_root / f"rejected-{error_type.__name__}",
+                        classification_capture=failed_capture,
+                    )
+            with pytest.raises(ValueError, match="capture is incomplete"):
+                failed_capture.snapshot()
+            with pytest.raises(ValueError, match="capture is single-use"):
+                await replay_assay(
+                    root,
+                    digest,
+                    replay_root / f"reuse-{error_type.__name__}",
+                    classification_capture=failed_capture,
+                )
+        invalid_capture = CompositeTargetReplayCapture(max_rows=1)
+        with pytest.raises(ValueError, match="composite_replay_digest_mismatch"):
+            await replay_assay(
+                root,
+                "0" * 64,
+                replay_root / "invalid-envelope",
+                classification_capture=invalid_capture,
+            )
+        assert not (replay_root / "invalid-envelope").exists()
+        with pytest.raises(ValueError, match="capture is incomplete"):
+            invalid_capture.snapshot()
+    if family == "activity" and not (relative_capture or relative_replay):
+        from bioetl.application.composite.helpers.target_classification_stage import (
+            CompositeTargetReplayCapture,
+        )
+
+        foreign_capture = CompositeTargetReplayCapture(max_rows=1)
+        with pytest.raises(ValueError, match="requires composite_target"):
+            await replay_assay(
+                root,
+                digest,
+                replay_root / "foreign-capture",
+                classification_capture=foreign_capture,
+            )
+        assert not (replay_root / "foreign-capture").exists()
+        with pytest.raises(ValueError, match="capture is incomplete"):
+            foreign_capture.snapshot()
     if family == "target":
         await _assert_mapping_after_failed_replays(
             root, digest, tmp_path, monkeypatch, default_mapping

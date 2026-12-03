@@ -46,6 +46,11 @@ For row-limited development diagnostics, the Composite merge builder can accept 
 single-use `CompositeTargetReplayCapture` with an explicit row limit. After a
 successful data and evidence commit it exposes the observed classifier inputs
 and pre-classification and pre-hash frames for separate replay and hash checks.
+The offline `replay_assay` Python API also accepts that capture for
+`composite_target`; it withholds the observations until the replay has compared
+both output layers, written its verification receipt and closed storage. A
+failed or cancelled replay discards them. This does not make the replay bundle
+or observations trusted migration evidence.
 The capture retains those values in memory and does not impose a byte limit.
 These in-memory observations do not authenticate the input snapshot, profile,
 implementation or persisted outputs and do not change migration admission.

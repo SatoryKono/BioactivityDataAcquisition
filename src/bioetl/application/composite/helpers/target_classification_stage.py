@@ -74,6 +74,7 @@ class CompositeTargetReplayCapture:
         self._max_rows = max_rows
         self._begun = False
         self._committed = False
+        self._deferred = False
         self._run_id = ""
         self._started_at = ""
         self._before: pl.DataFrame | None = None
@@ -112,9 +113,31 @@ class CompositeTargetReplayCapture:
         self._sealed = None
         self._inputs.clear()
 
+    def defer_snapshot(self) -> None:
+        """Hold observations until an enclosing replay finishes its checks."""
+        if self._begun or self._deferred:
+            raise ValueError("target replay capture is single-use")
+        self._deferred = True
+
+    def release_snapshot(self) -> None:
+        """Release a committed capture after the enclosing replay succeeds."""
+        if not self._deferred or not self._committed:
+            raise ValueError("target replay capture is incomplete")
+        self._deferred = False
+
+    def discard(self) -> None:
+        """Permanently discard observations after an unsuccessful replay."""
+        self._begun = True
+        self._abort()
+
     def snapshot(self) -> CompositeTargetReplaySnapshot:
-        """Return observations only after the stage has committed evidence."""
-        if not self._committed or self._before is None or self._sealed is None:
+        """Return observations only after commit and any deferred release."""
+        if (
+            self._deferred
+            or not self._committed
+            or self._before is None
+            or self._sealed is None
+        ):
             raise ValueError("target replay capture is incomplete")
         return CompositeTargetReplaySnapshot(
             run_id=self._run_id,
