@@ -1165,6 +1165,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/integration/composite/test_target_classification_post_join.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
+    "configs/composites/target.yaml": (
+        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+    ),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
         GOLD_SCHEMA_SNAPSHOT_TEST,
