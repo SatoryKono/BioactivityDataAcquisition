@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "59479c55c93fb971545e86025af1a56460d67556",
+  "source_ref": "91e86d88f7707efd243b3ec88056c5aca21a890b",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "The optional callback is passed to the existing row projector in memory. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "An optional callback observes the business payload immediately before classification. The change introduces no external resource acquisition.",
