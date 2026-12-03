@@ -42,6 +42,9 @@ from iuphar_target_class.stage0.io import (
     sha256_bytes,
     sha256_file,
 )
+from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate import (
+    candidate_inputs as candidate_inputs,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -387,7 +390,18 @@ def acceptance_inputs(tmp_path):
     return request, snapshot
 
 
-def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
+def _stored_proof(
+    tmp_path,
+    snapshot,
+    provenance,
+    row_id="r1",
+    *,
+    rows=None,
+    snapshot_sha256="a" * 64,
+    profile_sha256="b" * 64,
+    extended_reference=None,
+    mode="shadow",
+):
     """Use actual kernel outputs and the actual persistence/finalization path."""
     from bioetl.domain.entities.target_classification_boundary import (
         TargetClassificationArtifact,
@@ -410,12 +424,14 @@ def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
         snapshot=snapshot,
         provenance=provenance,
         run_id=run_id,
+        extended_reference=extended_reference,
+        require_extended_reference=extended_reference is not None,
     )
     store = LocalTargetClassificationEvidenceStore(
         tmp_path / "actual-store",
-        mode="shadow",
-        snapshot_manifest_sha256="a" * 64,
-        profile_sha256="b" * 64,
+        mode=mode,
+        snapshot_manifest_sha256=snapshot_sha256,
+        profile_sha256=profile_sha256,
         normalization_version=provenance.normalization_version,
         rules_version=provenance.rules_version,
         classification_schema_version=provenance.schema_version,
@@ -423,10 +439,14 @@ def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
     )
     result = TargetClassificationResult(
         row_id,
-        {"target_class_profile_sha256": "b" * 64},
+        {"target_class_profile_sha256": profile_sha256},
         tuple(
             TargetClassificationArtifact(name, raw)
-            for name, raw in render_batch(batch).items()
+            for name, raw in render_batch(
+                batch,
+                output_version="3.3.0" if extended_reference is not None else "3.1.0",
+                extended_reference=extended_reference,
+            ).items()
         ),
     )
     store.publish_result(result, run_id=run_id, batch_id="batch-0")
@@ -445,6 +465,8 @@ def test_acceptance_executes_references_and_keeps_accuracy_unaccepted(
     assert report["checks"] == dict.fromkeys(CHECKS, "PASS")
     assert report["biological_accuracy_accepted"] is False
     assert report["reference_cases_accepted"] is True
+    assert "reference_bundle_sha256" not in report
+    assert "qualification_mode" not in report
     assert len(report["output_sha256"]) == 6
     assert (tmp_path / "result/execution-config.json").exists()
     from bioetl.infrastructure.adapters.iuphar import validate_acceptance_receipt
@@ -714,6 +736,463 @@ def test_extended_acceptance_rejects_unbound_reference(
     assert report["status"] == "BLOCKED_INPUT"
     assert "not bound to the candidate snapshot" in str(report.get("reason", ""))
     assert report["checks"]["extended_reference"] == "NOT_RUN"
+
+
+@pytest.fixture
+def production_v33_profile(tmp_path, candidate_inputs):
+    """Real candidate-backed profile graph using synthetic, non-approval inputs."""
+    from bioetl.infrastructure.adapters.iuphar import (
+        load_extended_candidate,
+        load_profile,
+    )
+    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+        EXTENDED_PROFILE_VERSIONS,
+    )
+    from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
+        compile_extended_snapshot_bundle,
+        publish_extended_snapshot_bundle,
+    )
+
+    evidence, kwargs = candidate_inputs
+    review = json.loads(kwargs["reviewed_inputs"])
+    review.update(schema_version=3, family_definitions=[], type_pairs=[])
+    kwargs["reviewed_inputs"] = canonical_json_bytes(review)
+    policy = json.loads(kwargs["admission_policy"])
+    policy["status"] = "APPROVED"
+    kwargs["admission_policy"] = canonical_json_bytes(policy)
+    bundle = compile_extended_snapshot_bundle(evidence, **kwargs)
+    root = tmp_path / "production-shaped"
+    publish_extended_snapshot_bundle(bundle, root)
+    candidate = load_extended_candidate(root / "profile.json", bundle.profile_sha256)
+    base_hash = candidate.base.snapshot_manifest_sha256
+    reference_hash = _write(
+        root / "reference.json",
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 2,
+            "snapshot_id": candidate.base.snapshot.snapshot_id,
+            "snapshot_manifest_sha256": base_hash,
+            "candidate": {"path": "profile.json", "sha256": bundle.profile_sha256},
+        },
+    )
+    keys = (
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+    )
+    profile_path = root / "v33-profile.json"
+    profile_hash = _write(
+        profile_path,
+        {
+            "artifact": "bioetl_iuphar_profile",
+            "schema_version": 3,
+            "snapshot": {"path": "base-snapshot.json", "sha256": base_hash},
+            "reference_bundle": {"path": "reference.json", "sha256": reference_hash},
+            "acceptance": None,
+            **dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)),
+        },
+    )
+    profile = load_profile(profile_path, profile_hash, require_acceptance=False)
+    assert profile.extended_reference is not None
+    assert profile.extended_reference.dictionary_version == candidate.snapshot_sha256
+    assert len({base_hash, candidate.snapshot_sha256, reference_hash}) == 3
+    return profile_path, profile_hash, profile
+
+
+@pytest.fixture
+def production_v33_request(acceptance_inputs, production_v33_profile):
+    from iuphar_target_class.integration_acceptance import ProfileReferenceBinding
+    from scripts.engineering.qa.iuphar_target_acceptance import (
+        _verify_profile_reference,
+    )
+
+    request, _ = acceptance_inputs
+    path, digest, profile = production_v33_profile
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels.update(
+        schema_version=3,
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+    )
+    request = replace(
+        request,
+        expected_labels_sha256=_write(request.expected_labels, labels),
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+        provenance=replace(
+            request.provenance,
+            snapshot_id=profile.snapshot.snapshot.snapshot_id,
+            normalization_version=profile.normalization_version,
+            rules_version=profile.rules_version,
+            schema_version=profile.classification_schema_version,
+            matching_policy_version=profile.matching_policy_version,
+            retrieved_at=profile.snapshot.retrieved_at,
+        ),
+        species_taxon_ids=profile.snapshot.species_taxon_ids,
+        extended_reference=profile.extended_reference,
+        profile_reference=ProfileReferenceBinding(
+            path, digest, _verify_profile_reference
+        ),
+    )
+    return request, profile.snapshot.snapshot, profile
+
+
+def test_production_profile_binds_verified_bundle_without_claiming_qualification(
+    tmp_path, production_v33_request
+):
+    request, snapshot, profile = production_v33_request
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "production-result"
+    )
+    assert (
+        receipt["snapshot_manifest_sha256"] == profile.snapshot.snapshot_manifest_sha256
+    )
+    assert (
+        receipt["reference_bundle_sha256"] == profile.reference_pins["reference_bundle"]
+    )
+    assert receipt["checks"]["extended_reference"] == "PASS"
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
+    assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
+    assert "capabilities" not in receipt
+    assert receipt["biological_accuracy_accepted"] is False
+    from bioetl.infrastructure.adapters.iuphar import validate_acceptance_receipt
+
+    with pytest.raises(ValueError, match="has not passed"):
+        validate_acceptance_receipt(
+            receipt,
+            snapshot_manifest_sha256=request.snapshot_manifest_sha256,
+            reference_pins=profile.reference_pins,
+        )
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "profile_digest",
+        "bundle_bytes",
+        "missing_bundle_pin",
+        "wrong_bundle_pin",
+        "reference",
+        "snapshot",
+        "scope",
+        "versions",
+        "no_verifier",
+        "string_verifier_output",
+        "arbitrary_string",
+        "string_profile_path",
+    ],
+)
+def test_production_profile_rejects_unverified_reference_binding(
+    tmp_path, production_v33_request, defect
+):
+    request, snapshot, _ = production_v33_request
+    if defect == "profile_digest":
+        request = replace(
+            request,
+            profile_reference=replace(
+                request.profile_reference, profile_sha256="0" * 64
+            ),
+        )
+    elif defect == "bundle_bytes":
+        (request.profile_reference.profile_path.parent / "reference.json").write_bytes(
+            b"tampered"
+        )
+    elif defect in {"missing_bundle_pin", "wrong_bundle_pin"}:
+        path = request.profile_reference.profile_path
+        document = json.loads(path.read_bytes())
+        if defect == "missing_bundle_pin":
+            document.pop("reference_bundle")
+        else:
+            document["reference_bundle"]["sha256"] = "0" * 64
+        request = replace(
+            request,
+            profile_reference=replace(
+                request.profile_reference, profile_sha256=_write(path, document)
+            ),
+        )
+    elif defect == "reference":
+        request = replace(
+            request,
+            extended_reference=replace(
+                request.extended_reference, dictionary_version="other"
+            ),
+        )
+    elif defect == "snapshot":
+        snapshot = replace(snapshot, mapping_version="other")
+    elif defect == "scope":
+        request = replace(request, species_taxon_ids=frozenset({"10090"}))
+    elif defect == "versions":
+        request = replace(
+            request,
+            provenance=replace(request.provenance, rules_version="other"),
+        )
+    elif defect == "no_verifier":
+        request = replace(
+            request,
+            profile_reference=replace(request.profile_reference, verifier=None),
+        )
+    elif defect == "string_verifier_output":
+        request = replace(
+            request,
+            profile_reference=replace(
+                request.profile_reference, verifier=lambda *_: "caller asserted hash"
+            ),
+        )
+    elif defect == "string_profile_path":
+        request = replace(
+            request,
+            profile_reference=replace(
+                request.profile_reference, profile_path="profile.json"
+            ),
+        )
+    else:
+        request = replace(request, profile_reference="0" * 64)
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "invalid-profile"
+    )
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["extended_reference"] == "NOT_RUN"
+    assert "reference_bundle_sha256" not in receipt
+
+
+@pytest.mark.parametrize(
+    "relative_path",
+    ["v33-profile.json", "reference.json", "base-snapshot.json", "profile.json"],
+)
+def test_profile_verifier_reloads_every_pinned_artifact_after_bytes_change(
+    production_v33_request, relative_path
+):
+    from iuphar_target_class.integration_acceptance import _verified_profile_reference
+
+    request, snapshot, profile = production_v33_request
+    assert _verified_profile_reference(request, snapshot) == profile.reference_pins
+    path = request.profile_reference.profile_path.parent / relative_path
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError):
+        _verified_profile_reference(request, snapshot)
+
+
+def test_acceptance_module_has_no_bioetl_imports():
+    import ast
+    from pathlib import Path
+
+    import iuphar_target_class.integration_acceptance as acceptance
+
+    tree = ast.parse(Path(acceptance.__file__).read_text(encoding="utf-8"))
+    imports = [
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    ] + [
+        node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+    ]
+    assert not any(name == "bioetl" or name.startswith("bioetl.") for name in imports)
+
+
+def test_missing_production_profile_binding_does_not_claim_bundle(
+    tmp_path, production_v33_request
+):
+    request, snapshot, _ = production_v33_request
+    receipt = run_integration_acceptance(
+        replace(request, profile_reference=None),
+        snapshot=snapshot,
+        output_dir=tmp_path / "missing-profile-binding",
+    )
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["extended_reference"] == "NOT_RUN"
+    assert "reference_bundle_sha256" not in receipt
+
+
+def test_policy_does_not_infer_candidate_mode_from_an_unverified_digest(
+    tmp_path, production_v33_request
+):
+    request, snapshot, _ = production_v33_request
+    reference = replace(
+        request.extended_reference, dictionary_version=request.snapshot_manifest_sha256
+    )
+    receipt = run_integration_acceptance(
+        replace(request, profile_reference=None, extended_reference=reference),
+        snapshot=snapshot,
+        output_dir=tmp_path / "not-an-explicit-candidate",
+    )
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["extended_reference"] == "NOT_RUN"
+    assert "reference_bundle_sha256" not in receipt
+    assert "qualification_mode" not in receipt
+
+
+def test_candidate_identity_is_explicitly_offline_not_a_profile_admission(
+    tmp_path, production_v33_request
+):
+    request, snapshot, _ = production_v33_request
+    candidate_hash = request.extended_reference.dictionary_version
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels["snapshot_manifest_sha256"] = candidate_hash
+    request = replace(
+        request,
+        expected_labels_sha256=_write(request.expected_labels, labels),
+        snapshot_manifest_sha256=candidate_hash,
+        profile_reference=None,
+        require_extended_reference=True,
+    )
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "offline-candidate"
+    )
+    assert receipt["checks"]["extended_reference"] == "PASS"
+    assert receipt["qualification_mode"] == "offline_candidate_not_admission"
+    assert "reference_bundle_sha256" not in receipt
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
+    assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
+
+
+def test_production_profile_forwards_other_verified_reference_pins(
+    tmp_path, production_v33_request
+):
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+
+    request, _, _ = production_v33_request
+    path = request.profile_reference.profile_path
+    document = json.loads(path.read_bytes())
+    pin = _write(path.parent / "reference-receipt.json", {"fixture": "synthetic"})
+    document["reference_receipt"] = {"path": "reference-receipt.json", "sha256": pin}
+    digest = _write(path, document)
+    profile = load_profile(path, digest, require_acceptance=False)
+    request = replace(
+        request,
+        extended_reference=profile.extended_reference,
+        profile_reference=replace(request.profile_reference, profile_sha256=digest),
+    )
+    receipt = run_integration_acceptance(
+        request,
+        snapshot=profile.snapshot.snapshot,
+        output_dir=tmp_path / "additional-reference-pin",
+    )
+    assert receipt["reference_pins"] == {"reference_receipt": pin}
+    assert (
+        receipt["reference_bundle_sha256"] == profile.reference_pins["reference_bundle"]
+    )
+    assert receipt["checks"]["extended_reference"] == "PASS"
+    assert receipt["status"] == "BLOCKED_INPUT"
+
+
+def test_profile_bound_pipeline_proof_must_use_the_same_profile(acceptance_inputs):
+    from iuphar_target_class.integration_acceptance import (
+        ProfileReferenceBinding,
+        _admit_acceptance_cohort,
+        _record_pipeline_acceptance,
+    )
+    from scripts.engineering.qa.iuphar_target_acceptance import (
+        _verify_profile_reference,
+    )
+
+    request, snapshot = acceptance_inputs
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch = classify_batch(
+        cohort.rows, snapshot=snapshot, provenance=request.provenance, run_id="fixture"
+    )
+    request = replace(
+        request,
+        profile_reference=ProfileReferenceBinding(
+            request.stage0_manifest, "b" * 64, _verify_profile_reference
+        ),
+    )
+    receipt = {}
+    _record_pipeline_acceptance(request, receipt, cohort, batch)
+    assert receipt["pipeline_proof_sha256"] == sha256_file(request.pipeline_proof)
+    request = replace(
+        request,
+        profile_reference=replace(request.profile_reference, profile_sha256="c" * 64),
+    )
+    with pytest.raises(ValueError, match="another IUPHAR profile"):
+        _record_pipeline_acceptance(request, {}, cohort, batch)
+
+
+@pytest.mark.parametrize("mode", ["shadow", "enrich"])
+def test_profile_bound_v33_proof_uses_shadow_profile_not_later_envelope(
+    tmp_path, production_v33_request, mode
+):
+    """Exercise synthetic row-store evidence; this is not a qualification run."""
+    from iuphar_target_class.integration_acceptance import (
+        _admit_acceptance_cohort,
+        _record_pipeline_acceptance,
+        _verified_profile_reference,
+    )
+
+    request, snapshot, profile = production_v33_request
+    binding = request.profile_reference
+    shadow_document = json.loads(binding.profile_path.read_bytes())
+    assert shadow_document["acceptance"] is None
+    assert sha256_file(binding.profile_path) == binding.profile_sha256
+    assert _verified_profile_reference(request, snapshot) == profile.reference_pins
+    cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))
+    batch = classify_batch(
+        cohort.rows,
+        snapshot=snapshot,
+        provenance=request.provenance,
+        run_id=request.run_id,
+        extended_reference=request.extended_reference,
+        require_extended_reference=True,
+    )
+    proof = _stored_proof(
+        tmp_path / "v33-proof",
+        snapshot,
+        request.provenance,
+        rows=cohort.rows,
+        snapshot_sha256=request.snapshot_manifest_sha256,
+        profile_sha256=binding.profile_sha256,
+        extended_reference=request.extended_reference,
+        mode=mode,
+    )
+    proof_document = json.loads(proof.read_bytes())
+    assert proof_document["profile_sha256"] == binding.profile_sha256
+    assert proof_document["mode"] == mode
+    report = json.loads(request.pipeline_report.read_bytes())
+    facts = report["observations"]["Target Classification"]["facts"]
+    for name in (
+        "run_id",
+        "mode",
+        "snapshot_manifest_sha256",
+        "profile_sha256",
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+        "row_count",
+    ):
+        facts[name] = proof_document[name]
+    facts.update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+    )
+    report_path = tmp_path / "v33-report.json"
+    _write(report_path, report)
+    request = replace(request, pipeline_proof=proof, pipeline_report=report_path)
+    if mode == "enrich":
+        with pytest.raises(ValueError, match="requires shadow mode"):
+            _record_pipeline_acceptance(request, {}, cohort, batch)
+        return
+
+    # This hypothetical later envelope points to a NOT_RUN placeholder, not an
+    # accepted receipt. It exists only to exercise the non-circular hash boundary.
+    placeholder = binding.profile_path.parent / "not-a-qualification.json"
+    placeholder_hash = _write(placeholder, {"status": "NOT_RUN", "fixture": True})
+    final_document = {
+        **shadow_document,
+        "acceptance": {"path": placeholder.name, "sha256": placeholder_hash},
+    }
+    final_path = binding.profile_path.parent / "later-envelope.json"
+    final_digest = _write(final_path, final_document)
+    assert final_digest != binding.profile_sha256
+    receipt = {}
+    _record_pipeline_acceptance(request, receipt, cohort, batch)
+    assert receipt["pipeline_proof_sha256"] == sha256_file(proof)
+    request = replace(
+        request, profile_reference=replace(binding, profile_sha256=final_digest)
+    )
+    with pytest.raises(ValueError, match="another IUPHAR profile"):
+        _record_pipeline_acceptance(request, {}, cohort, batch)
 
 
 def test_execute_cohort_applies_extended_reference(acceptance_inputs):

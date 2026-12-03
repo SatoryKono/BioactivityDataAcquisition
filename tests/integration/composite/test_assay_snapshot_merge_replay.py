@@ -59,7 +59,7 @@ def _successful_publication_enricher_inputs(config, tables, record):
 
 
 def _activate_target_classifier(
-    root, monkeypatch, *, mode="shadow", table_contract=None
+    root, monkeypatch, *, mode="shadow", table_contract=None, candidate_v33=False
 ):
     from bioetl.composition.bootstrap.assembly import target_classification_runtime
     from tests.helpers.iuphar_snapshot import (
@@ -68,10 +68,13 @@ def _activate_target_classifier(
         write_fixture_json,
     )
 
-    snapshot, bundle = synthetic_snapshot_bundle(root)
-    profile_path = snapshot / "profile.json"
-    profile_hash = bundle.profile_sha256
-    if mode == "enrich":
+    if candidate_v33:
+        profile_path, profile_hash = _candidate_v33_profile(root)
+    else:
+        snapshot, bundle = synthetic_snapshot_bundle(root)
+        profile_path = snapshot / "profile.json"
+        profile_hash = bundle.profile_sha256
+    if mode == "enrich" and not candidate_v33:
         profile = json.loads(profile_path.read_bytes())
         receipt_hash = write_fixture_json(
             snapshot / "synthetic-acceptance.json",
@@ -103,6 +106,95 @@ def _activate_target_classifier(
         target_classification_runtime, "load_pipeline_config", load_with_classifier
     )
     return load_with_classifier("chembl_target")
+
+
+def _candidate_v33_profile(root):
+    """Real source-bound candidate with a synthetic receipt, not qualification."""
+    from bioetl.infrastructure.adapters.iuphar import load_extended_candidate
+    from bioetl.infrastructure.adapters.iuphar.snapshot_evidence import (
+        load_source_evidence,
+    )
+    from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+        EXTENDED_PROFILE_VERSIONS,
+        acceptance_contract,
+    )
+    from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
+        compile_extended_snapshot_bundle,
+        publish_extended_snapshot_bundle,
+    )
+    from iuphar_target_class.stage0.io import canonical_json_bytes
+    from tests.helpers.iuphar_snapshot import (
+        synthetic_reference_receipt,
+        write_fixture_json,
+    )
+
+    repository = Path(__file__).resolve().parents[3]
+    release = repository / "configs/reference/iuphar/2026.3.1"
+    review = repository / "configs/reference/iuphar/extended-v1"
+    base = json.loads((release / "snapshot.json").read_bytes())
+    acquisition, coverage = base["acquisition"], base["coverage"]
+    evidence = load_source_evidence(
+        release / acquisition["path"],
+        acquisition["sha256"],
+        release / coverage["path"],
+        coverage["sha256"],
+    )
+    policy = json.loads((review / "admission-policy.json").read_bytes())
+    policy.update(
+        status="APPROVED",
+        reviewer="owner decision p.302: https://github.com/SatoryKono/"
+        "BioactivityDataAcquisition/issues/13518#issuecomment-7345174774",
+    )
+    names = ("_IUPHAR_target.csv", "_IUPHAR_family.csv")
+    bundle = compile_extended_snapshot_bundle(
+        evidence,
+        reviewed_inputs=(review / "ex011-three-seeds-reviewed.json").read_bytes(),
+        admission_policy=canonical_json_bytes(policy),
+        supplemental_csvs={
+            name: (release / "sources/reviewed" / name).read_bytes() for name in names
+        },
+    )
+    output = root / "bundle"
+    publish_extended_snapshot_bundle(bundle, output)
+    candidate = load_extended_candidate(output / "profile.json", bundle.profile_sha256)
+    reference_hash = write_fixture_json(
+        output / "reference.json",
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 2,
+            "snapshot_id": candidate.base.snapshot.snapshot_id,
+            "snapshot_manifest_sha256": candidate.base.snapshot_manifest_sha256,
+            "candidate": {"path": "profile.json", "sha256": bundle.profile_sha256},
+        },
+    )
+    receipt = synthetic_reference_receipt(
+        candidate.base.snapshot_manifest_sha256, root=output / "fixture-proof"
+    )
+    keys = (
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+    )
+    receipt.update(dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)))
+    receipt["reference_bundle_sha256"] = reference_hash
+    contract = acceptance_contract(2, EXTENDED_PROFILE_VERSIONS)
+    receipt["checks"].update(dict.fromkeys(contract.required_checks, "PASS"))
+    receipt["capabilities"] = sorted(contract.capabilities)
+    receipt_hash = write_fixture_json(output / "synthetic-acceptance.json", receipt)
+    profile = {
+        "artifact": "bioetl_iuphar_profile",
+        "schema_version": 3,
+        "snapshot": {
+            "path": "base-snapshot.json",
+            "sha256": candidate.base.snapshot_manifest_sha256,
+        },
+        "reference_bundle": {"path": "reference.json", "sha256": reference_hash},
+        "acceptance": {"path": "synthetic-acceptance.json", "sha256": receipt_hash},
+        **dict(zip(keys, EXTENDED_PROFILE_VERSIONS, strict=True)),
+    }
+    profile_path = output / "enrich-profile.json"
+    return profile_path, write_fixture_json(profile_path, profile)
 
 
 async def _assert_mapping_after_failed_replays(
@@ -151,6 +243,7 @@ async def _replay_family(
     evidence_failure=False,
     mode="shadow",
     table_contract=None,
+    candidate_v33=False,
 ):
     from dataclasses import replace
     from uuid import UUID
@@ -179,7 +272,11 @@ async def _replay_family(
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
         classifier_config = _activate_target_classifier(
-            classifier_root, monkeypatch, mode=mode, table_contract=table_contract
+            classifier_root,
+            monkeypatch,
+            mode=mode,
+            table_contract=table_contract,
+            candidate_v33=candidate_v33,
         )
     if family == "target":
         from bioetl.application.services.target_runtime.scope import (
@@ -246,6 +343,12 @@ async def _replay_family(
         "inchi_key": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
         "canonical_smiles": "CC(=O)O",
     }
+    if candidate_v33:
+        record.update(
+            taxonomy_id=9606,
+            gene_symbol="EGFR",
+            component_accessions='["P00533"]',
+        )
     if family == "target" and table_contract == "3.3.0":
         from bioetl.domain.composite.enriched_target_features import (
             TARGET_CLASSIFICATION_V33_FIELDS,
@@ -387,6 +490,14 @@ async def _replay_family(
     try:
         result = await merger.execute_request(request)
         assert result.records_merged == 1
+        if candidate_v33:
+            evidence = merger._target_classification_stage._session.evidence
+            manifest = (
+                evidence._run_root(f"{run_id}.composite-target-classification")
+                / "manifest.json"
+            )
+            assert json.loads(manifest.read_bytes())["status"] == "complete"
+            assert json.loads(manifest.read_bytes())["row_count"] == 1
     finally:
         await storage.aclose()
         if family == "target":
@@ -491,7 +602,12 @@ async def _replay_family(
             values = {
                 field: silver_row[field] for field in TARGET_CLASSIFICATION_V33_FIELDS
             }
-            assert all(value is None for value in values.values()), values
+            if candidate_v33:
+                assert silver_row["iuphar_target_id"] == "1797"
+                assert values["iuphar_family_id"] == "320"
+                assert values["iuphar_family_name"] is not None
+            else:
+                assert all(value is None for value in values.values()), values
         if gold_version is not None:
             gold_path = storage.get_table_path(
                 output_table_name(config.merge.output_gold_path, "gold"),
@@ -505,7 +621,7 @@ async def _replay_family(
                 if table_contract == "3.3.0":
                     gold_row = gold_table.to_pylist()[0]
                     assert all(
-                        gold_row[field] is None
+                        gold_row[field] == silver_row[field]
                         for field in TARGET_CLASSIFICATION_V33_FIELDS
                     )
             else:
@@ -603,6 +719,24 @@ async def test_target_v33_enrich_replay_seals_stale_values(
         gold_version="1.2.0",
         mode="enrich",
         table_contract="3.3.0",
+    )
+
+
+async def test_target_candidate_v33_merge_evidence_and_offline_replay(
+    tmp_path, monkeypatch, request
+):
+    """Exercise real source-bound candidate bytes with a synthetic test receipt."""
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        mode="enrich",
+        table_contract="3.3.0",
+        candidate_v33=True,
     )
 
 

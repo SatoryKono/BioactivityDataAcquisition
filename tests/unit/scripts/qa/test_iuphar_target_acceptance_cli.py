@@ -2,13 +2,29 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
+import json
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from iuphar_target_class.integration_acceptance import run_integration_acceptance
+from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
 from scripts.engineering.qa import iuphar_target_acceptance
 from scripts.engineering.qa.iuphar_target_acceptance import main
+from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate import (
+    candidate_inputs as candidate_inputs,
+)
+from tests.unit.iuphar_target_class.test_integration_acceptance import (
+    acceptance_inputs as acceptance_inputs,
+    production_v33_profile as production_v33_profile,
+    production_v33_request as production_v33_request,
+    _stored_proof,
+)
+from tests.unit.iuphar_target_class.test_reference_coverage_v2 import (
+    reference_inputs as reference_inputs,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -79,6 +95,7 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert len(requests) == 1
     assert requests[0].provenance.matching_policy_version == matching_policy
     assert requests[0].extended_reference is extended_reference
+    assert requests[0].profile_reference is None
 
 
 def _candidate_args() -> list[str]:
@@ -139,6 +156,7 @@ def test_candidate_qualification_pins_verified_inputs(monkeypatch, capsys):
     assert request.snapshot_manifest_sha256 == candidate.snapshot_sha256
     assert request.extended_reference is reference
     assert request.require_extended_reference is True
+    assert request.profile_reference is None
     assert request.species_taxon_ids == base.species_taxon_ids
     assert captured["snapshot"] is snapshot
     assert captured["published"]["profile_sha256"] == candidate.profile_sha256
@@ -151,6 +169,168 @@ def test_candidate_qualification_pins_verified_inputs(monkeypatch, capsys):
     ) == (iuphar_target_acceptance.EXTENDED_PROFILE_VERSIONS)
     assert provenance.snapshot_id == "extended"
     assert "not admission" in capsys.readouterr().out
+
+
+def test_v33_cli_uses_real_pinned_profile_and_keeps_unexecuted_checks_blocked(
+    tmp_path, production_v33_request
+):
+    request, _, profile = production_v33_request
+    binding = request.profile_reference
+    output = tmp_path / "cli-result"
+    result = main(
+        [
+            "--profile",
+            str(binding.profile_path),
+            "--profile-sha256",
+            binding.profile_sha256,
+            "--stage0-manifest",
+            str(request.stage0_manifest),
+            "--expected-labels",
+            str(request.expected_labels),
+            "--expected-labels-sha256",
+            request.expected_labels_sha256,
+            "--pipeline-proof",
+            str(request.pipeline_proof),
+            "--pipeline-report",
+            str(request.pipeline_report),
+            "--run-id",
+            request.run_id,
+            "--run-started-at",
+            request.provenance.run_started_at,
+            "--output-dir",
+            str(output),
+        ]
+    )
+    receipt = json.loads((output / "acceptance.json").read_bytes())
+    assert result == 2
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert (
+        receipt["snapshot_manifest_sha256"] == profile.snapshot.snapshot_manifest_sha256
+    )
+    assert (
+        receipt["reference_bundle_sha256"] == profile.reference_pins["reference_bundle"]
+    )
+    assert receipt["checks"]["extended_reference"] == "PASS"
+    assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
+    assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
+    assert "capabilities" not in receipt
+
+
+def test_profile_verifier_rejects_a_loaded_profile_without_extended_reference(
+    monkeypatch,
+):
+    calls = []
+
+    def load(path, digest, *, require_acceptance):
+        calls.append((path, digest, require_acceptance))
+        return SimpleNamespace(extended_reference=None)
+
+    monkeypatch.setattr(iuphar_target_acceptance, "load_profile", load)
+    path = Path("shadow-profile.json")
+    with pytest.raises(ValueError, match="no verified extended reference"):
+        iuphar_target_acceptance._verify_profile_reference(path, "a" * 64)
+    assert calls == [(path, "a" * 64, False)]
+
+
+@pytest.mark.parametrize("tamper", [False, True])
+def test_v33_producer_reverifies_pinned_bytes_before_publication(
+    tmp_path, production_v33_request, reference_inputs, tamper
+):
+    """All reviewed inputs here are synthetic and cannot establish qualification."""
+    request, snapshot, _ = production_v33_request
+    cohort, _, spec = reference_inputs
+    spec.update(
+        schema_version=3,
+        snapshot_manifest_sha256=request.snapshot_manifest_sha256,
+        normalization_version=request.provenance.normalization_version,
+        rules_version=request.provenance.rules_version,
+        classification_schema_version=request.provenance.schema_version,
+        matching_policy_version=request.provenance.matching_policy_version,
+    )
+    # The synthetic official export is family-only, unlike the legacy fixture.
+    matrix = spec["reference_matrix"]
+    matrix["direct_family"], matrix["direct_type"] = (
+        matrix["direct_type"],
+        matrix["direct_family"],
+    )
+    spec["cases"][0]["categories"] = ["direct_family"]
+    spec["cases"][0]["expected"].update(
+        iuphar_annotation_status="partial",
+        iuphar_family_name=None,
+        iuphar_family_id=None,
+        iuphar_type_name=None,
+        iuphar_type_index=None,
+        family_scope=None,
+        type_scope=None,
+        accepted_annotation_ids=[],
+        match_methods=["uniprot_xref"],
+    )
+    labels = tmp_path / "v33-labels.json"
+    labels.write_bytes(canonical_json_bytes(spec))
+    binding = request.profile_reference
+    proof = _stored_proof(
+        tmp_path / "v33-store",
+        snapshot,
+        request.provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+        snapshot_sha256=request.snapshot_manifest_sha256,
+        profile_sha256=binding.profile_sha256,
+        extended_reference=request.extended_reference,
+    )
+    proof_document = json.loads(proof.read_bytes())
+    report = json.loads(request.pipeline_report.read_bytes())
+    facts = report["observations"]["Target Classification"]["facts"]
+    for name in (
+        "run_id",
+        "mode",
+        "snapshot_manifest_sha256",
+        "profile_sha256",
+        "normalization_version",
+        "rules_version",
+        "classification_schema_version",
+        "matching_policy_version",
+        "row_count",
+    ):
+        facts[name] = proof_document[name]
+    facts.update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+    )
+    report_path = tmp_path / "v33-report.json"
+    report_path.write_bytes(canonical_json_bytes(report))
+    calls = []
+
+    def verify(path, digest):
+        calls.append((path, digest))
+        if tamper and len(calls) == 2:
+            reference_path = path.parent / "reference.json"
+            reference_path.write_bytes(reference_path.read_bytes() + b" ")
+        return iuphar_target_acceptance._verify_profile_reference(path, digest)
+
+    request = replace(
+        request,
+        stage0_manifest=tmp_path / "stage0/manifest.json",
+        expected_labels=labels,
+        expected_labels_sha256=sha256_file(labels),
+        pipeline_proof=proof,
+        pipeline_report=report_path,
+        profile_reference=replace(binding, verifier=verify),
+    )
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "v33-result"
+    )
+    assert len(calls) == 2, receipt
+    assert receipt["status"] == "BLOCKED_INPUT"
+    assert receipt["checks"]["coverage_exclusions"] == "NOT_RUN"
+    assert receipt["checks"]["method_specific_scope"] == "NOT_RUN"
+    assert "capabilities" not in receipt
+    if tamper:
+        assert "digest" in receipt["reason"].lower()
+        assert receipt["checks"]["pipeline_integration"] == "NOT_RUN"
+    else:
+        assert receipt["checks"]["pipeline_integration"] == "PASS"
+        assert "not executed" in receipt["reason"]
 
 
 def test_candidate_draft_fails_before_acceptance(monkeypatch):

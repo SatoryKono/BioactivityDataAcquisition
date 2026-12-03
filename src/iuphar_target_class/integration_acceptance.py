@@ -113,6 +113,32 @@ class _ReferenceSpecification(TypedDict):
 
 
 @dataclass(frozen=True, slots=True)
+class VerifiedProfileReference:
+    """A trusted verifier's reloaded profile projection, not an admission."""
+
+    snapshot: IndexedSnapshot
+    reference: ExactScopeReference
+    snapshot_manifest_sha256: str
+    species_taxon_ids: frozenset[str]
+    retrieved_at: str
+    versions: tuple[str, str, str, str]
+    reference_pins: Mapping[str, str]
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileReferenceBinding:
+    """A pinned profile and trusted verifier, not a caller-asserted bundle pin.
+
+    The verifier must reload and validate the profile and its referenced bytes
+    on every invocation. A caller-supplied digest alone is not verification.
+    """
+
+    profile_path: Path
+    profile_sha256: str
+    verifier: Callable[[Path, str], VerifiedProfileReference]
+
+
+@dataclass(frozen=True, slots=True)
 class IntegrationAcceptanceRequest:
     """Explicit pinned inputs; no current/latest fallback is permitted."""
 
@@ -127,6 +153,7 @@ class IntegrationAcceptanceRequest:
     species_taxon_ids: frozenset[str] | None = None
     extended_reference: ExactScopeReference | None = None
     require_extended_reference: bool = False
+    profile_reference: ProfileReferenceBinding | None = None
 
     @property
     def requires_extended_qualification(self) -> bool:
@@ -352,12 +379,28 @@ def _execute_acceptance(
         if (
             reference is None
             or reference.snapshot_id != snapshot.snapshot_id
-            or reference.dictionary_version != request.snapshot_manifest_sha256
             or snapshot.reference_catalog is not reference.catalog
         ):
             raise ValueError(
                 "extended reference is not bound to the candidate snapshot"
             )
+        if request.profile_reference is None:
+            if (
+                not request.require_extended_reference
+                or reference.dictionary_version != request.snapshot_manifest_sha256
+            ):
+                raise ValueError(
+                    "extended reference is not bound to the candidate snapshot"
+                )
+            receipt["qualification_mode"] = "offline_candidate_not_admission"
+        else:
+            pins = _verified_profile_reference(request, snapshot)
+            receipt["reference_bundle_sha256"] = pins["reference_bundle"]
+            other_pins = {
+                key: value for key, value in pins.items() if key != "reference_bundle"
+            }
+            if other_pins:
+                receipt["reference_pins"] = other_pins
         checks["extended_reference"] = "PASS"
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
@@ -388,8 +431,49 @@ def _execute_acceptance(
             request, cohort, output_dir, rendered
         )
         validate_reference_coverage_receipt(receipt)
+    if request.profile_reference is not None:
+        pins = _verified_profile_reference(request, snapshot)
+        if receipt.get("reference_bundle_sha256") != pins[
+            "reference_bundle"
+        ] or receipt.get("reference_pins", {}) != {
+            key: value for key, value in pins.items() if key != "reference_bundle"
+        }:
+            raise ValueError("profile reference pins changed during acceptance")
     checks["pipeline_integration"] = "PASS"
     receipt["status"] = "PASS"
+
+
+def _verified_profile_reference(
+    request: IntegrationAcceptanceRequest, snapshot: IndexedSnapshot
+) -> Mapping[str, str]:
+    """Invoke the trusted verifier afresh and bind its projection to execution."""
+    binding = request.profile_reference
+    if (
+        not isinstance(binding, ProfileReferenceBinding)
+        or not isinstance(binding.profile_path, Path)
+        or not callable(binding.verifier)
+    ):
+        raise ValueError("extended acceptance requires a pinned profile reference")
+    profile = binding.verifier(binding.profile_path, binding.profile_sha256)
+    if not isinstance(profile, VerifiedProfileReference):
+        raise ValueError("profile verifier returned an invalid reference")
+    versions = (
+        request.provenance.normalization_version,
+        request.provenance.rules_version,
+        request.provenance.schema_version,
+        request.provenance.matching_policy_version,
+    )
+    if (
+        snapshot != profile.snapshot
+        or request.extended_reference != profile.reference
+        or request.snapshot_manifest_sha256 != profile.snapshot_manifest_sha256
+        or request.species_taxon_ids != profile.species_taxon_ids
+        or request.provenance.retrieved_at != profile.retrieved_at
+        or versions != profile.versions
+        or not profile.reference_pins.get("reference_bundle")
+    ):
+        raise ValueError("extended reference is not bound to the verified profile")
+    return profile.reference_pins
 
 
 def _require_canonical_imports(spec: _ReferenceSpecification) -> None:
@@ -607,7 +691,7 @@ def _record_pipeline_acceptance(
     """Attach only a verified real pipeline occurrence to the receipt."""
     if request.pipeline_proof is None:
         raise ValueError("actual target pipeline integration proof is missing")
-    receipt["pipeline_proof_sha256"] = verify_pipeline_proof(
+    proof_hash = verify_pipeline_proof(
         request.pipeline_proof,
         request.snapshot_manifest_sha256,
         request.pipeline_report,
@@ -620,6 +704,18 @@ def _record_pipeline_acceptance(
             extended=request.extended_reference is not None,
         ),
     )
+    if request.profile_reference is not None:
+        raw = request.pipeline_proof.read_bytes()
+        proof = json.loads(raw)
+        if (
+            sha256_bytes(raw) != proof_hash
+            or not isinstance(proof, dict)
+            or proof.get("profile_sha256") != request.profile_reference.profile_sha256
+        ):
+            raise ValueError("pipeline proof belongs to another IUPHAR profile")
+        if proof.get("mode") != "shadow":
+            raise ValueError("profile-bound pipeline proof requires shadow mode")
+    receipt["pipeline_proof_sha256"] = proof_hash
     if request.pipeline_report is not None:
         receipt["pipeline_report_sha256"] = sha256_file(request.pipeline_report)
 

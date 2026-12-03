@@ -13,9 +13,33 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
 from iuphar_target_class.delivery_verification import publish_acceptance_reports
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
+    ProfileReferenceBinding,
+    VerifiedProfileReference,
     run_integration_acceptance,
 )
 from iuphar_target_class.models import RunProvenance
+from iuphar_target_class.reference_annotations import ExactScopeReference
+
+
+def _verify_profile_reference(path: Path, digest: str) -> VerifiedProfileReference:
+    """Reload the pinned shadow profile and all its verified reference inputs."""
+    profile = load_profile(path, digest, require_acceptance=False)
+    if profile.extended_reference is None:
+        raise ValueError("profile has no verified extended reference")
+    return VerifiedProfileReference(
+        snapshot=profile.snapshot.snapshot,
+        reference=profile.extended_reference,
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+        species_taxon_ids=profile.snapshot.species_taxon_ids,
+        retrieved_at=profile.snapshot.retrieved_at,
+        versions=(
+            profile.normalization_version,
+            profile.rules_version,
+            profile.classification_schema_version,
+            profile.matching_policy_version,
+        ),
+        reference_pins=profile.reference_pins,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -36,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--run-started-at", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
+    extended_reference: ExactScopeReference | None
+    profile_reference = None
     if args.candidate:
         candidate = load_extended_candidate(args.profile, args.profile_sha256)
         try:
@@ -60,6 +86,10 @@ def main(argv: list[str] | None = None) -> int:
         matching_policy = profile.matching_policy_version
         snapshot_sha256 = base.snapshot_manifest_sha256
         profile_sha256 = args.profile_sha256
+        if matching_policy == EXTENDED_PROFILE_VERSIONS[-1]:
+            profile_reference = ProfileReferenceBinding(
+                args.profile, profile_sha256, _verify_profile_reference
+            )
     if not base.completeness.publishable:
         parser.error("reference acceptance requires a publishable snapshot")
     provenance = RunProvenance(
@@ -83,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         species_taxon_ids=base.species_taxon_ids,
         extended_reference=extended_reference,
         require_extended_reference=args.candidate,
+        profile_reference=profile_reference,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

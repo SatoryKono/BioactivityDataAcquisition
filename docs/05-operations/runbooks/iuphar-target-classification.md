@@ -27,9 +27,11 @@ profile. The current migration CLI and the V31 commands below must not be used
 as evidence that a four-table V33 transition is supported.
 
 The intended release closure is accepted source and admission policy → snapshot
-→ candidate profile (without an acceptance receipt) → independent qualification
-receipt → immutable final profile → external activation receipt. Keep the last
-receipt outside the profile and its hash closure. Before any switch, verify the
+→ candidate profile (without an acceptance receipt) → qualification receipt
+→ immutable final profile → external activation receipt. The owner permits
+self-qualification under p.312; expected results still must be established
+independently of classifier outputs, with an honest self-review record. Keep the
+last receipt outside the profile and its hash closure. Before any switch, verify the
 actual final profile digest and every nested dependency, code and lockfile,
 config, schema and normalization hashes, DQ and evidence bindings, and the
 independent method/scope qualification and migration/rollback receipts. Do not
@@ -41,10 +43,14 @@ An exact-scope reference bundle v2 can bind a reviewed candidate to the same
 base snapshot used by a V33 profile. Its loader verifies the candidate closure
 and the cited source rows. Identity edges currently support only human
 target-level Ensembl genes from the official acquisition, including all
-alternative targets in that source. Supplemental identity edges are rejected
-until their taxon scope and collisions can be verified; coverage and ledger
-claims also require separate proof. Loading this bundle without an acceptance
-receipt is qualification or shadow work, not production admission.
+alternative targets in that source. Human family memberships from that same
+source require a verified Ensembl identity and every source family for the
+target; family IDs and names remain literal source values. Supplemental
+identity edges are rejected until their taxon scope and collisions can be
+verified; coverage and ledger claims also require separate proof. Replay seals
+the candidate profile and its complete pinned dependency closure alongside the
+reference bundle. Loading this bundle without an acceptance receipt is
+qualification or shadow work, not production admission.
 
 During an authorized maintenance window, stop **all** affected writers and
 readers of standalone and composite Silver and Gold. Back up and read back the

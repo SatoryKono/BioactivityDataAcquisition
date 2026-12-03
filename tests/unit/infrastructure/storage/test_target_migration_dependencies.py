@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -56,6 +57,80 @@ def test_schema3_closure_backup_and_runtime_replay(tmp_path):
         collect_target_profile_runtime_files(replay_profile, _sha(replay_profile))
         == runtime
     )
+
+
+def test_candidate_reference_closure_replays_from_sealed_bytes(tmp_path):
+    root, bundle, profile, _ = _fixture(tmp_path / "inputs")
+    policy = root / "admission-policy.json"
+    policy.write_text('{"fixture": "not an admission"}')
+    candidate_snapshot = {
+        "artifact": "bioetl_iuphar_extended_snapshot_candidate",
+        "schema_version": 1,
+        "format": "gtopdb_extended_candidate_v1",
+        "base_snapshot": {
+            "path": "snapshot.json",
+            "sha256": _sha(root / "snapshot.json"),
+        },
+        "reviewed_inputs": bundle["reviewed_inputs"],
+        "admission_policy": {"path": policy.name, "sha256": _sha(policy)},
+        "supplemental_csvs": bundle["sources"],
+        "normalization_sha256": "0" * 64,
+    }
+    candidate_snapshot_hash = write_fixture_json(
+        root / "candidate-snapshot.json", candidate_snapshot
+    )
+    candidate_hash = write_fixture_json(
+        root / "profile.json",
+        {
+            "artifact": "bioetl_iuphar_extended_candidate_profile",
+            "schema_version": 1,
+            "snapshot": {
+                "path": "candidate-snapshot.json",
+                "sha256": candidate_snapshot_hash,
+            },
+            "acceptance": None,
+        },
+    )
+    reference_hash = write_fixture_json(
+        root / "reference.json",
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 2,
+            "snapshot_id": bundle["snapshot_id"],
+            "snapshot_manifest_sha256": bundle["snapshot_manifest_sha256"],
+            "candidate": {"path": "profile.json", "sha256": candidate_hash},
+        },
+    )
+    profile["reference_bundle"]["sha256"] = reference_hash
+    profile["acceptance"] = None
+    profile_path = root / "v33-profile.json"
+    profile_hash = write_fixture_json(profile_path, profile)
+    sealed = {}
+    runtime = collect_target_profile_runtime_files(
+        profile_path, profile_hash, on_file=lambda name, raw: sealed.update({name: raw})
+    )
+    assert {
+        "profile.json",
+        "candidate-snapshot.json",
+        "admission-policy.json",
+        "extended-review.json",
+    } <= set(runtime)
+    assert {
+        name: hashlib.sha256(raw).hexdigest() for name, raw in sealed.items()
+    } == runtime
+    replay = tmp_path / "sealed"
+    for name, raw in sealed.items():
+        destination = replay / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(raw)
+    shutil.rmtree(root)
+    assert (
+        collect_target_profile_runtime_files(replay / profile_path.name, profile_hash)
+        == runtime
+    )
+    (replay / policy.name).write_text("tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_profile_runtime_files(replay / profile_path.name, profile_hash)
 
 
 @pytest.mark.parametrize(

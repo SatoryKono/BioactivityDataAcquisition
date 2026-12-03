@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,9 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
     compile_extended_snapshot_bundle,
     publish_extended_snapshot_bundle,
+)
+from bioetl.infrastructure.storage.target_migration_dependencies import (
+    collect_target_profile_runtime_files,
 )
 from bioetl.infrastructure.adapters.iuphar._snapshot_extended_review import (
     ReviewedReferenceCatalog,
@@ -63,13 +67,15 @@ def test_three_seed_memberships_against_raw_sources_and_parser():
         "2351": ("CTSL", "0728"),
         "2435": ("ACAT1", "0104"),
     }
-    assert len(catalog.memberships) == len(catalog.family_definitions) == 3
+    assert len(catalog.memberships) == len(catalog.family_definitions) == 6
     assert len(catalog.identity_edges) == 3 and not catalog.type_assertions
     assert not catalog.family_graph and not catalog.coverage and not catalog.type_pairs
     families = list(csv.DictReader(io.StringIO(sources["_IUPHAR_family.csv"].decode())))
     targets = list(csv.DictReader(io.StringIO(sources["_IUPHAR_target.csv"].decode())))
     definitions = {item["family_id"]: item for item in doc["family_definitions"]}
     for item in doc["memberships"]:
+        if item["provenance"]["source"] != "_IUPHAR_family.csv":
+            continue
         target, family = item["target_id"], item["family_id"]
         symbol, expected_family = expected[target]
         assert family == expected_family
@@ -133,6 +139,26 @@ def test_three_seed_ensembl_identities_against_pinned_human_source():
         )
         assert catalog.search(scope, gene_id, stable_id=True).status == "matched"
         assert catalog.search(scope, gene_id).status == "unknown"
+    expected_families = {"1797": "320", "2351": "728", "2435": "104"}
+    definitions = {
+        item["family_id"]: item for item in json.loads(raw)["family_definitions"]
+    }
+    for membership in json.loads(raw)["memberships"]:
+        if membership["provenance"]["source"] != "acquisition:targets_csv":
+            continue
+        row = rows[int(membership["provenance"]["source_row"]) - 1]
+        assert (membership["taxon"], membership["entity"], membership["component"]) == (
+            "9606",
+            "protein",
+            None,
+        )
+        assert (row["Target id"], row["Family id"], row["Family name"]) == (
+            membership["target_id"],
+            expected_families[membership["target_id"]],
+            definitions[membership["family_id"]]["name"],
+        )
+        assert row["Human Ensembl Gene"] and row["Human protein RefSeq"]
+        assert not row["Subunit id"] and not row["Subunit name"]
     corrupted = dict(sources)
     corrupted["acquisition:targets_csv"] += b"tampered"
     with pytest.raises(ValueError, match="digest mismatch"):
@@ -146,6 +172,10 @@ def test_three_seed_ensembl_identities_against_pinned_human_source():
         "missing-alternative",
         "both-alternatives",
         "supplemental-collision",
+        "supplemental-scope",
+        "wrong-family",
+        "wrong-family-taxon",
+        "wrong-family-name",
     ],
 )
 def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forgery):
@@ -221,6 +251,31 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
     with pytest.raises(ValueError, match="requires executed"):
         load_profile(output / "v33-profile.json", sha256_bytes(profile_bytes))
 
+    if forgery == "wrong-value":
+        # Capture the actual candidate closure, then remove its original files.
+        # This is an offline replay check, not a production admission receipt.
+        sealed = {}
+        digest = sha256_bytes(profile_bytes)
+        runtime = collect_target_profile_runtime_files(
+            output / "v33-profile.json",
+            digest,
+            on_file=lambda name, raw: sealed.update({name: raw}),
+        )
+        replay = tmp_path / "sealed-candidate"
+        for name, raw in sealed.items():
+            destination = replay / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(raw)
+        shutil.rmtree(output)
+        assert (
+            collect_target_profile_runtime_files(replay / "v33-profile.json", digest)
+            == runtime
+        )
+        restored = load_profile(
+            replay / "v33-profile.json", digest, require_acceptance=False
+        )
+        assert restored.extended_reference == reference
+
     # Valid hashes cannot conceal a false assertion or an alternative source target.
     forged = json.loads(INPUT.read_bytes())
     edge = forged["identity_edges"][0]
@@ -245,8 +300,20 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
             source_row="2863",
             source_hash=sha256_bytes(sources["_IUPHAR_target.csv"]),
         )
+    elif forgery == "supplemental-scope":
+        forged["memberships"][0].update(taxon="9606", entity="protein")
+    elif forgery in {"wrong-family", "wrong-family-taxon", "wrong-family-name"}:
+        if forgery == "wrong-family":
+            forged["memberships"][3]["family_id"] = "728"
+        elif forgery == "wrong-family-taxon":
+            forged["memberships"][3]["taxon"] = "10090"
+        else:
+            forged["family_definitions"][3]["name"] = "Forged family"
     else:
         # The same human gene occurs under both target 3130 and target 3129.
+        if forgery == "both-alternatives":
+            edge = json.loads(json.dumps(edge))
+            forged["identity_edges"].append(edge)
         edge.update(target_id="3130", value="ENSG00000171109")
         edge["provenance"]["source_row"] = "1866"
         if forgery == "both-alternatives":
@@ -304,11 +371,16 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
         assert search.status == "ambiguous"
         assert set(search.candidates) == {"3129", "3130"}
     else:
-        error = (
-            "supplemental identities need separate scope and collision proof"
-            if forgery == "supplemental-collision"
-            else "identity edge differs from its pinned official row"
-        )
+        if forgery == "supplemental-collision":
+            error = "supplemental identities need separate scope and collision proof"
+        elif forgery == "supplemental-scope":
+            error = "supplemental annotations need separate scope proof"
+        elif forgery in {"wrong-family", "wrong-family-taxon"}:
+            error = "memberships differs from its pinned official rows or scope"
+        elif forgery == "wrong-family-name":
+            error = "family name differs from its pinned official row"
+        else:
+            error = "identity_edges differs from its pinned official rows or scope"
         with pytest.raises(ValueError, match=error):
             load_profile(
                 forged_output / "v33-profile.json",
@@ -372,7 +444,14 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
             "matched",
             seeds[row.result.input_row_id][1],
         )
-        assert row.result.iuphar_family_id is None
+        assert (
+            row.result.iuphar_family_id
+            == {
+                "EGFR": "320",
+                "CTSL": "728",
+                "ACAT1": "104",
+            }[row.result.input_row_id]
+        )
         assert row.result.iuphar_type_name is None
     assert all(
         not target.ensembl_gene_ids
@@ -382,7 +461,7 @@ def test_three_seed_identities_execute_in_source_bound_candidate(tmp_path, forge
 
 
 @pytest.mark.parametrize("target_id", ["1797", "2351", "2435"])
-def test_unscoped_seed_does_not_imply_human_or_unknown_taxon_projection(target_id):
+def test_seed_family_projection_respects_taxon_scope(target_id):
     raw = INPUT.read_bytes()
     sources = _review_sources()
     catalog = parse_extended_reviewed_inputs(raw, sources=sources)
@@ -395,10 +474,10 @@ def test_unscoped_seed_does_not_imply_human_or_unknown_taxon_projection(target_i
             for item in catalog.family_definitions
         ),
     )
-    for taxon in (None, "9606"):
+    for taxon, entity in ((None, "protein"), ("10090", "protein"), ("9606", "target")):
         assert (
             resolve_reference_projection(
-                reference, target_id=target_id, taxon=taxon, entity="target"
+                reference, target_id=target_id, taxon=taxon, entity=entity
             )
             == ExactScopeProjection()
         )

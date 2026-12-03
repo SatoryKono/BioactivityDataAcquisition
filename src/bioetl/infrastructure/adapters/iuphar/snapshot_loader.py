@@ -190,16 +190,30 @@ def _validate_candidate_reference_rows(
             if not isinstance(provenance, dict):
                 raise ValueError("reviewed provenance must be an object")
             if provenance.get("source") == ACQUISITION_TARGETS_SOURCE:
-                if kind != "identity_edges" or not _official_identity_valid(
-                    assertion, official, assertions
-                ):
+                if kind == "identity_edges":
+                    valid = _official_identity_valid(assertion, official, assertions)
+                elif kind == "memberships":
+                    valid = _official_membership_valid(
+                        assertion, official, assertions, review["identity_edges"]
+                    )
+                else:
+                    valid = False
+                if not valid:
                     raise ValueError(
-                        "identity edge differs from its pinned official row"
+                        f"{kind} differs from its pinned official rows or scope"
                     )
             else:
                 if kind == "identity_edges":
                     raise ValueError(
                         "supplemental identities need separate scope and collision proof"
+                    )
+                if kind in {"memberships", "type_assertions"} and (
+                    assertion.get("taxon"),
+                    assertion.get("entity"),
+                    assertion.get("component"),
+                ) != (None, "target", None):
+                    raise ValueError(
+                        "supplemental annotations need separate scope proof"
                     )
                 source, record = _reviewed_record(assertion, parsed)
                 if not _reviewed_row_valid(kind, assertion, source, record):
@@ -214,7 +228,20 @@ def _validate_candidate_reference_rows(
         or len(names) > limits["max_records"]
     ):
         raise ValueError("invalid candidate family name dictionary")
-    _load_family_names(names, hashes, parsed)
+    supplemental_names: list[object] = []
+    for item in names:
+        if not isinstance(item, dict) or not isinstance(item.get("provenance"), dict):
+            raise ValueError("invalid candidate family name provenance")
+        if item["provenance"].get("source") == ACQUISITION_TARGETS_SOURCE:
+            row = _official_record(item, official)
+            if row is None or (item.get("family_id"), item.get("name")) != (
+                row.get("Family id"),
+                row.get("Family name"),
+            ):
+                raise ValueError("family name differs from its pinned official row")
+        else:
+            supplemental_names.append(item)
+    _load_family_names(supplemental_names, hashes, parsed)
     pairs = review["type_pairs"]
     if not isinstance(pairs, list):
         raise ValueError("candidate type pairs must be a list")
@@ -229,15 +256,12 @@ def _validate_candidate_reference_rows(
             raise ValueError("type pair differs from its pinned source row")
 
 
-def _official_identity_valid(
-    assertion: dict[str, object],
-    rows: list[dict[str, str]],
-    assertions: list[dict[str, object]],
-) -> bool:
-    """Support only a human target-level Ensembl edge from the official export."""
-    provenance = assertion["provenance"]
+def _official_record(
+    assertion: dict[str, object], rows: list[dict[str, str]]
+) -> dict[str, str] | None:
+    provenance = assertion.get("provenance")
     if not isinstance(provenance, dict):
-        return False
+        return None
     number = provenance.get("source_row")
     if (
         not isinstance(number, str)
@@ -246,8 +270,19 @@ def _official_identity_valid(
         or str(int(number)) != number
         or not 1 <= int(number) <= len(rows)
     ):
+        return None
+    return rows[int(number) - 1]
+
+
+def _official_identity_valid(
+    assertion: dict[str, object],
+    rows: list[dict[str, str]],
+    assertions: list[dict[str, object]],
+) -> bool:
+    """Support only a human target-level Ensembl edge from the official export."""
+    row = _official_record(assertion, rows)
+    if row is None:
         return False
-    row = rows[int(number) - 1]
     value = assertion.get("value")
     if not isinstance(value, str) or not value:
         return False
@@ -282,6 +317,57 @@ def _official_identity_valid(
             and not item.get("Subunit name")
             for item in occurrences
         )
+    )
+
+
+def _official_membership_valid(
+    assertion: dict[str, object],
+    rows: list[dict[str, str]],
+    memberships: list[dict[str, object]],
+    identities: object,
+) -> bool:
+    """Require a human protein identity and every source family for the target."""
+    row = _official_record(assertion, rows)
+    if row is None or not isinstance(identities, list):
+        return False
+    target = assertion.get("target_id")
+    if (
+        (assertion.get("taxon"), assertion.get("entity"), assertion.get("component"))
+        != ("9606", "protein", None)
+        or row.get("Target id") != target
+        or row.get("Family id") != assertion.get("family_id")
+        or not row.get("Family id")
+        or not row.get("Human protein RefSeq")
+        or row.get("Subunit id")
+        or row.get("Subunit name")
+    ):
+        return False
+    genes = row.get("Human Ensembl Gene", "").split("|")
+    if not any(
+        isinstance(identity, dict)
+        and identity.get("target_id") == target
+        and identity.get("value") in genes
+        and isinstance(identity.get("provenance"), dict)
+        and identity["provenance"].get("source") == ACQUISITION_TARGETS_SOURCE
+        for identity in identities
+    ):
+        return False
+    relevant = [item for item in rows if item.get("Target id") == target]
+    declared = {
+        item.get("family_id")
+        for item in memberships
+        if item.get("target_id") == target
+        and (item.get("taxon"), item.get("entity"), item.get("component"))
+        == ("9606", "protein", None)
+        and isinstance(provenance := item.get("provenance"), dict)
+        and provenance.get("source") == ACQUISITION_TARGETS_SOURCE
+    }
+    return bool(relevant) and all(
+        not item.get("Subunit id")
+        and not item.get("Subunit name")
+        and item.get("Family id")
+        and item.get("Family id") in declared
+        for item in relevant
     )
 
 
