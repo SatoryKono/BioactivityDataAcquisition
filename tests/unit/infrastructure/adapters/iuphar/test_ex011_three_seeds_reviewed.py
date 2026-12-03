@@ -11,6 +11,12 @@ from bioetl.infrastructure.adapters.iuphar._snapshot_extended_review import (
     ReviewedReferenceCatalog,
     parse_extended_reviewed_inputs,
 )
+from iuphar_target_class.reference_annotations import (
+    ExactScopeProjection,
+    ExactScopeReference,
+    FamilyName,
+    resolve_reference_projection,
+)
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[5]
@@ -64,3 +70,27 @@ def test_three_seed_memberships_against_raw_sources_and_parser():
     corrupted["_IUPHAR_target.csv"] += b"tampered"
     with pytest.raises(ValueError, match="digest mismatch"):
         parse_extended_reviewed_inputs(raw, sources=corrupted)
+
+
+@pytest.mark.parametrize("target_id", ["1797", "2351", "2435"])
+def test_unscoped_seed_does_not_imply_human_or_unknown_taxon_projection(target_id):
+    raw = INPUT.read_bytes()
+    doc = json.loads(raw)
+    sources = {name: (SOURCES / name).read_bytes() for name in doc["source_sha256"]}
+    catalog = parse_extended_reviewed_inputs(raw, sources=sources)
+    reference = ExactScopeReference(
+        "bounded-review",
+        "bounded-review",
+        catalog,
+        tuple(
+            FamilyName(item.family_id, item.name, item.provenance)
+            for item in catalog.family_definitions
+        ),
+    )
+    for taxon in (None, "9606"):
+        assert (
+            resolve_reference_projection(
+                reference, target_id=target_id, taxon=taxon, entity="target"
+            )
+            == ExactScopeProjection()
+        )
