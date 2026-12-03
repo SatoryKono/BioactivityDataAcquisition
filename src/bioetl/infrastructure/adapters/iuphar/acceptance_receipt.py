@@ -188,7 +188,9 @@ def load_profile(
         )
         snapshot = replace(
             snapshot,
-            snapshot=replace(snapshot.snapshot, reference_catalog=reference.catalog),
+            snapshot=snapshot.snapshot.with_reviewed_stable_identifiers(
+                reference.catalog
+            ),
         )
     loaded_acceptance = _load_acceptance(
         document, path.parent, snapshot, require_acceptance, pins

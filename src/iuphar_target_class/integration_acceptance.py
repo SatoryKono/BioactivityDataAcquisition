@@ -55,6 +55,7 @@ EXTENDED_CHECKS = (
     "coverage_exclusions",
     "method_specific_scope",
     "reference_semantic_schema",
+    "extended_reference",
 )
 _EXPECTED_FIELDS = frozenset(
     {
@@ -357,6 +358,7 @@ def _execute_acceptance(
             raise ValueError(
                 "extended reference is not bound to the candidate snapshot"
             )
+        checks["extended_reference"] = "PASS"
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)

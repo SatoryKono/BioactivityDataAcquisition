@@ -639,6 +639,7 @@ def test_extended_acceptance_cannot_report_pass_without_extended_checks(
             "coverage_exclusions",
             "method_specific_scope",
             "reference_semantic_schema",
+            "extended_reference",
         )
     )
     assert "extended qualification" in report["reason"]
@@ -712,6 +713,7 @@ def test_extended_acceptance_rejects_unbound_reference(
     )
     assert report["status"] == "BLOCKED_INPUT"
     assert "not bound to the candidate snapshot" in str(report.get("reason", ""))
+    assert report["checks"]["extended_reference"] == "NOT_RUN"
 
 
 def test_execute_cohort_applies_extended_reference(acceptance_inputs):

@@ -521,6 +521,7 @@ def test_extended_semantic_check_needs_executed_reference_comparison(
         request, snapshot=snapshot, output_dir=tmp_path / "reference-v3-output"
     )
     assert receipt["status"] != "PASS"
+    assert receipt["checks"]["extended_reference"] == "PASS"
     assert receipt["checks"]["reference_semantic_schema"] == (
         "NOT_RUN" if mismatch else "PASS"
     )

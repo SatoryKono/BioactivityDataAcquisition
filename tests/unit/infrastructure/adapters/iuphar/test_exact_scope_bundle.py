@@ -205,6 +205,69 @@ def test_pinned_synthetic_bundle_resolves_and_admission_requires_receipt(tmp_pat
         _load(root, profile)
 
 
+def test_loaded_extended_profile_indexes_reviewed_stable_identifiers(tmp_path):
+    from bioetl.infrastructure.adapters.iuphar.adapter import (
+        IupharTargetClassificationAdapter,
+    )
+
+    root, bundle, profile, receipt = _fixture(tmp_path)
+    gene_id = "ENSG00000111111"
+    source = _csv(
+        TARGET_HEADER,
+        {"target_id": "1", "gene_name": "GENE1", "ensembl_gene": gene_id},
+    )
+    (root / "_IUPHAR_target.csv").write_bytes(source)
+    digest = sha256(source)
+    bundle["sources"]["_IUPHAR_target.csv"]["sha256"] = digest
+    review = json.loads((root / "extended-review.json").read_bytes())
+    review["source_sha256"]["_IUPHAR_target.csv"] = digest
+    review["identity_edges"].append(
+        {
+            "target_id": "1",
+            "scope": {
+                "namespace": "ensembl",
+                "field": "gene_id",
+                "taxon": "9606",
+                "entity": "target",
+                "component": None,
+            },
+            "value": gene_id,
+            "provenance": {
+                "source": "_IUPHAR_target.csv",
+                "origin_group": "synthetic",
+                "source_row": "1",
+                "source_hash": digest,
+                "decision_ref": "synthetic-test-only",
+            },
+        }
+    )
+    bundle["reviewed_inputs"]["sha256"] = write_fixture_json(
+        root / "extended-review.json", review
+    )
+    bundle_hash = write_fixture_json(root / "reference.json", bundle)
+    profile["reference_bundle"]["sha256"] = bundle_hash
+    receipt["reference_bundle_sha256"] = bundle_hash
+    profile["acceptance"]["sha256"] = write_fixture_json(
+        root / "v33-receipt.json", receipt
+    )
+    loaded = _load(root, profile)
+    adapter = IupharTargetClassificationAdapter(loaded, table_contract="3.3.0")
+    result = adapter.classify_record(
+        {
+            "target_id": "CHEMBL1",
+            "target_type": "SINGLE PROTEIN",
+            "taxonomy_id": 9606,
+            "organism": "Homo sapiens",
+            "ensembl_gene_id": gene_id,
+        },
+        input_row_id="target:stable-id",
+        run_id="synthetic-stable-id",
+        run_started_at="2026-11-16T00:01:00Z",
+    )
+    assert result.projection["iuphar_match_status"] == "matched"
+    assert result.projection["iuphar_target_id"] == "1"
+
+
 @pytest.mark.asyncio
 async def test_loaded_profile_drives_adapter_projection_and_evidence(tmp_path):
     from deltalake import DeltaTable
