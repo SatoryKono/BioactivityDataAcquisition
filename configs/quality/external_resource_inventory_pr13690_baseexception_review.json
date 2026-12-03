@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
   "catalog_ref": "78f184172bfa825c9737d3fe5facc0ba57b2cf15",
-  "source_ref": "78f184172bfa825c9737d3fe5facc0ba57b2cf15",
+  "source_ref": "3664f6f3d12da233fd2e1414ddc00769bf514cd0",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690 Architecture follow-up on owner tip: keep delta-rs 0.25 raw Json-error fail-closed via BaseException with exact Exception-type guard so bare except Exception stays off the allowlist; DeltaTable ownership unchanged in _latest_commit_matches."
+    "src/bioetl/infrastructure/storage/delta/merged_transaction.py": "EX-010 #13690 Architecture follow-up on owner tip: keep delta-rs 0.25 raw Json-error fail-closed via BaseException with exact Exception-type guard so bare except Exception stays off the allowlist; DeltaTable ownership unchanged in _latest_commit_matches.",
+    "src/bioetl/infrastructure/adapters/iuphar/evidence_store.py": "EX-010 #13690: import load_intents from its owning module; existing intent file ownership and cleanup stay in the loader."
   },
   "expression_updates": {},
   "segment_updates": {},
