@@ -1,0 +1,54 @@
+{
+  "artifact": "self_review_pathway_rodent_types",
+  "status": "bounded self-review; not method qualification or snapshot admission",
+  "scope": "The target-level type assertion for rat and mouse UniProt accessions in 72 selected records from family 0104. A row number identifies an original CSV data record, not a biological replicate.",
+  "ledger_source_evidence_sha256": "6a3da6f2ef010bf68375df402fece3211072c323dfad7d5ac54fb1776a808122",
+  "raw_gtopdb_sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb",
+  "uniprot_evidence": {
+    "path": "self-review-evidence/uniprot-rodent.tsv",
+    "sha256": "5370cdb62ca2dc0d884b33e51f64eec1a985810daa74cdfa29ca6356fc0394c3",
+    "release": "2026_04",
+    "release_date": "2026-11-04",
+    "response_date": "2026-12-03T13:49:11Z"
+  },
+  "sources": {
+    "pinned_gtopdb": "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+    "uniprot": "https://rest.uniprot.org/uniprotkb/stream?format=tsv&fields=accession%2Cgene_primary%2Cec%2Corganism_name&query=%28accession%3AP17764%20OR%20accession%3AQ8QZT1%20OR%20accession%3AQ5XI22%20OR%20accession%3AQ8CAY6%20OR%20accession%3AP17425%20OR%20accession%3AQ8JZK9%20OR%20accession%3AP22791%20OR%20accession%3AP54869%20OR%20accession%3AP17256%20OR%20accession%3AQ9R008%20OR%20accession%3AQ5RK24%20OR%20accession%3AQ9D1G2%20OR%20accession%3AQ62967%20OR%20accession%3AQ99JF5%20OR%20accession%3AQ6F596%20OR%20accession%3AQ9WTN0%20OR%20accession%3AP05369%20OR%20accession%3AQ920E5%20OR%20accession%3AQ02769%20OR%20accession%3AP53798%20OR%20accession%3AP52020%20OR%20accession%3AP52019%20OR%20accession%3AP48450%20OR%20accession%3AQ8BLN5%29"
+  },
+  "basis": "Pinned GtoPdb maps each target ID to the species-specific accession below. Current UniProt entries supply the EC values and organisms independently inspected for each accession; the leading EC digit is compared with the literal source type, not with the local type_index.",
+  "decision_key": {
+    "supported": "The source type agrees with at least one UniProt EC class for the specified accession; this does not validate the whole CSV record.",
+    "not_admitted": "The source type conflicts with the displayed UniProt EC class for the specified accession and is not admitted as its type; the source bytes are retained."
+  },
+  "entries": [
+    {"target_id":"2435","species":"rat","uniprot":"P17764","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1120,13015,18290]},
+    {"target_id":"2435","species":"mouse","uniprot":"Q8QZT1","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1122,13017,18292]},
+    {"target_id":"2436","species":"rat","uniprot":"Q5XI22","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2930,10627,21278]},
+    {"target_id":"2436","species":"mouse","uniprot":"Q8CAY6","ec":["2.3.1.9"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2931,10628,21279]},
+    {"target_id":"638","species":"rat","uniprot":"P17425","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[2444,16316,20543]},
+    {"target_id":"638","species":"mouse","uniprot":"Q8JZK9","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[2446,16318,20545]},
+    {"target_id":"2432","species":"rat","uniprot":"P22791","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[3705,11821,21257]},
+    {"target_id":"2432","species":"mouse","uniprot":"P54869","ec":["2.3.3.10"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[3707,11823,21259]},
+    {"target_id":"640","species":"rat","uniprot":"P17256","ec":["2.7.1.36"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2298,14457,23369]},
+    {"target_id":"640","species":"mouse","uniprot":"Q9R008","ec":["2.7.1.36"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[2300,14459,23371]},
+    {"target_id":"641","species":"rat","uniprot":"Q5RK24","ec":["2.7.4.2"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5667,11850,21685]},
+    {"target_id":"641","species":"mouse","uniprot":"Q9D1G2","ec":["2.7.4.2"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5668,11851,21686]},
+    {"target_id":"642","species":"rat","uniprot":"Q62967","ec":["4.1.1.33"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[6151,9036,19691]},
+    {"target_id":"642","species":"mouse","uniprot":"Q99JF5","ec":["4.1.1.33"],"source_type":"Enzyme.Oxidoreductase","decision":"not_admitted","source_rows":[6152,9037,19692]},
+    {"target_id":"643","species":"rat","uniprot":"Q6F596","ec":["2.5.1.-","2.5.1.1","2.5.1.10","2.5.1.29"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5111,10048,20621]},
+    {"target_id":"643","species":"mouse","uniprot":"Q9WTN0","ec":["2.5.1.-","2.5.1.1","2.5.1.10","2.5.1.29"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5112,10049,20622]},
+    {"target_id":"644","species":"rat","uniprot":"P05369","ec":["2.5.1.1","2.5.1.10"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5519,15685,23121]},
+    {"target_id":"644","species":"mouse","uniprot":"Q920E5","ec":["2.5.1.1","2.5.1.10"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[5521,15687,23123]},
+    {"target_id":"645","species":"rat","uniprot":"Q02769","ec":["2.5.1.21"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1227,10040,21883]},
+    {"target_id":"645","species":"mouse","uniprot":"P53798","ec":["2.5.1.21"],"source_type":"Enzyme.Transferase","decision":"supported","source_rows":[1226,10039,21882]},
+    {"target_id":"2433","species":"rat","uniprot":"P52020","ec":["1.14.14.17"],"source_type":"Enzyme.Oxidoreductase","decision":"supported","source_rows":[1895,10342,18733]},
+    {"target_id":"2433","species":"mouse","uniprot":"P52019","ec":["1.14.14.17"],"source_type":"Enzyme.Oxidoreductase","decision":"supported","source_rows":[1894,10341,18732]},
+    {"target_id":"2434","species":"rat","uniprot":"P48450","ec":["5.4.99.7"],"source_type":"Enzyme.Transferase","decision":"not_admitted","source_rows":[5480,13285,23649]},
+    {"target_id":"2434","species":"mouse","uniprot":"Q8BLN5","ec":["5.4.99.7"],"source_type":"Enzyme.Transferase","decision":"not_admitted","source_rows":[5481,13286,23650]}
+  ],
+  "limitations": [
+    "The UniProt response is current and is not a release-pinned 2026.3.1 artifact. These EC comparisons do not establish an independent qualification sample or a population error rate.",
+    "Some rows also contain human or other rodent gene fields; no species-specific gene/protein identity or whole-row approval is inferred from an accession.",
+    "Family membership, identity, missing components, local type_index meaning and unlisted target assertions require separate decisions. No live enrichment or biological acceptance is authorized."
+  ]
+}
