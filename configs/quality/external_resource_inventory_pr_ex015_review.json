@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
-  "source_ref": "4d83e8c0b3b58a8f16a5d4339a16014336ecf7e3",
+  "source_ref": "1f4e83767bf64ffeedeec017a78ba07c0a9c0710",
   "source_reviews": {
     "src/bioetl/application/composite/helpers/target_classification_decisions.py": "The optional callback is passed to the existing row projector in memory. The change introduces no external resource acquisition.",
     "src/bioetl/application/composite/helpers/target_classification_features.py": "An optional callback observes the business payload immediately before classification. The change introduces no external resource acquisition.",
@@ -22,10 +22,10 @@
     "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "The rehearsal rejects linked local table entries and checks Delta file URIs before reading target IDs, then pins identities and versions for eight supplied tables; these checks assume a quiescent filesystem.",
     "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "Extracted rehearsal checks delegate Delta reads and dependency verification to existing helpers, without independently acquiring external resources.",
     "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Adds explicit V31/V32 to V33 transitions only for isolated rehearsal and a typed journal field. No external resources are acquired.",
-    "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py": "The rehearsal-only builder opens a local DeltaTable wrapper, makes a synchronous local copy, and writes one Delta version to the copy. A failed occurrence remains on disk. No explicit native Delta close or runtime lifecycle qualification is established.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_builder.py": "The rehearsal-only builder opens a local DeltaTable wrapper, makes a synchronous local copy, and writes one Delta version to the copy. A failed occurrence remains on disk. The extracted path checks acquire no new resources. No explicit native Delta close or runtime lifecycle qualification is established.",
     "src/bioetl/infrastructure/storage/target_deployment_binding.py": "The binding verifies the copied Composite config path, hash and local rehearsal containment. It does not acquire a network resource.",
     "src/bioetl/infrastructure/storage/target_migration_composite_replay.py": "Extracted replay checks compare in-memory classifier values and acquire no external resources.",
-    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Checks caller-provided Composite rows, pinned profile linkage and optional in-memory replay and writer hashes. It performs no external resource acquisition and does not establish complete admission.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "Checks caller-provided Composite rows, pinned profile linkage and optional in-memory replay and writer hashes. Extracting the duplicate-input check adds no external resource acquisition and does not establish complete admission.",
     "src/bioetl/infrastructure/storage/target_migration_validation.py": "The partial comparison reads four supplied Composite Delta paths through the existing read_delta helper and does not authorize promotion. For V33 the existing history check is called for each supplied standalone and Composite layer, permitting schema expansion while checking identity, version and retained files; it reuses its two local DeltaTable acquisitions and tree-hash reads for each layer. No native handle lifetime or runtime qualification is claimed.",
     "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "Extracted process argument parsing uses in-memory strings and acquires no external resource."
   },
