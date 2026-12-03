@@ -519,19 +519,50 @@ def _verify_conversion_rows(canonical: bytes, ledger: Mapping[str, object]) -> N
             "canonical_row_id": row["input_row_id"],
             "canonical_row_sha256": sha256_bytes(canonical_json_bytes(row)),
         }
-        if (
-            ledger.get("input_contract_version") == "chembl_target_kernel_extended_v1"
-            or row.get("input_contract_version") == "chembl_target_kernel_extended_v1"
-        ):
-            expected["input_contract_version"] = "chembl_target_kernel_extended_v1"
-            if row.get("input_contract_version") != expected["input_contract_version"]:
-                raise ValueError("conversion row input contract mismatch")
-            if metadata.get("format_version") == "bioetl_target_kernel_csv_v2":
-                _verify_channel_binding(
-                    row, cast(JsonObject, ledger["raw_source"]), index
-                )
+        _annotate_extended_conversion_row(expected, row, ledger, metadata, index)
         if record != expected:
             raise ValueError("conversion ledger row binding mismatch")
+
+
+def _annotate_extended_conversion_row(
+    expected: dict[str, object],
+    row: Mapping[str, str],
+    ledger: Mapping[str, object],
+    metadata: Mapping[str, object],
+    index: int,
+) -> None:
+    """Apply extended-input ledger annotations and source-binding checks."""
+    extended = "chembl_target_kernel_extended_v1"
+    if (
+        ledger.get("input_contract_version") != extended
+        and row.get("input_contract_version") != extended
+    ):
+        return
+    expected["input_contract_version"] = extended
+    if row.get("input_contract_version") != extended:
+        raise ValueError("conversion row input contract mismatch")
+    if metadata.get("format_version") != "bioetl_target_kernel_csv_v2":
+        return
+    _require_identity_channel_bindings(row, ledger, index)
+
+
+def _require_identity_channel_bindings(
+    row: Mapping[str, str], ledger: Mapping[str, object], index: int
+) -> None:
+    """Require every extended v2 channel to cite the conversion raw source."""
+    channels = json.loads(row.get("identity_channels") or "null")
+    raw = cast(JsonObject, ledger["raw_source"])
+    if (
+        not isinstance(channels, list)
+        or not channels
+        or any(
+            not isinstance(channel, dict)
+            or channel.get("source_hash") != raw.get("sha256")
+            or channel.get("source_record") != str(index)
+            for channel in channels
+        )
+    ):
+        raise ValueError("conversion identity channels lack source binding")
 
 
 __all__ = [
