@@ -46,6 +46,7 @@ from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.composite_replay_bundle import (
     SUPPORTED_COMPOSITES,
     TARGET_CLASSIFICATION_CONFIG,
+    confined_path,
     digest_bytes,
     load_verified_json,
     publish_json,
@@ -71,6 +72,12 @@ from bioetl.application.composite.helpers.replay_context import (
 if TYPE_CHECKING:
     from bioetl.application.composite.helpers.target_classification_stage import (
         CompositeTargetReplayCapture,
+    )
+    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+        TargetMigrationPaths,
+    )
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        TargetDeploymentBinding,
     )
 
 _TARGET_DEPENDENCY = "target-dependency.json"
@@ -241,6 +248,95 @@ async def replay_assay(
                     if target_token is not None:
                         reset_target_classification_dependency(target_token)
                     reset_run_observations(observation_token)
+
+
+async def build_target_rehearsal_from_replay(
+    root: Path,
+    envelope_hash: str,
+    destination: Path,
+    *,
+    paths: TargetMigrationPaths,
+    deployment: TargetDeploymentBinding,
+    max_rows: int,
+    logger: LoggerPort | None = None,
+) -> dict[str, object]:
+    """Replay and build Composite candidates within an isolated rehearsal.
+
+    The envelope's caller-supplied digest is an integrity pin, not independent
+    proof of the source cohort or authority for a production cutover.
+    """
+    import pyarrow as pa
+
+    from bioetl.application.composite.helpers.target_classification_stage import (
+        CompositeTargetReplayCapture,
+    )
+    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+        _check_path,
+    )
+    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
+        CompositeTargetRehearsalReplay,
+        build_composite_target_rehearsal_candidates,
+    )
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        validate_deployment_binding,
+        validate_rehearsal_paths,
+    )
+
+    if deployment.role != "rehearsal":
+        raise ValueError("candidate replay is restricted to rehearsal")
+    if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
+        raise ValueError("candidate replay workspace differs from its binding")
+    checked = paths.checked(isolated_rehearsal=True)
+    validate_deployment_binding(checked, deployment)
+    destination = destination.absolute()
+    _check_path(destination, paths.workspace.resolve(strict=True))
+    validate_rehearsal_paths(
+        {"replay": destination},
+        workspace=paths.workspace,
+        rehearsal_root=Path(deployment.rehearsal_root),
+    )
+    destination = destination.resolve()
+    protected = (*checked.values(), root.resolve())
+    if any(
+        destination == path
+        or destination.is_relative_to(path)
+        or path.is_relative_to(destination)
+        for path in protected
+    ):
+        raise ValueError("candidate replay overlaps a migration resource or input")
+    capture = CompositeTargetReplayCapture(max_rows=max_rows)
+    receipt = await replay_assay(
+        root,
+        envelope_hash,
+        destination,
+        logger=logger,
+        classification_capture=capture,
+    )
+    envelope = verify_bundle(root, envelope_hash)
+    if envelope["pipeline"] != "composite_target":
+        raise ValueError("candidate replay requires composite_target")
+    tables = {}
+    for layer in ("silver", "gold"):
+        name = f"expected/{layer}.arrow"
+        data = confined_path(root, name).read_bytes()
+        if digest_bytes(data) != envelope["objects"][name]:
+            raise ValueError("candidate replay output digest mismatch")
+        tables[layer] = pa.ipc.open_file(pa.BufferReader(data)).read_all().to_pylist()
+    snapshot = capture.snapshot()
+    candidate = build_composite_target_rehearsal_candidates(
+        paths,
+        deployment,
+        CompositeTargetRehearsalReplay(
+            silver=tables["silver"],
+            gold=tables["gold"],
+            classifier_inputs=snapshot.classifier_inputs,
+            pre_classification=snapshot.pre_classification.to_dicts(),
+            sealed_before_hash=snapshot.sealed_before_hash.to_dicts(),
+            run_id=snapshot.run_id,
+            run_started_at=snapshot.started_at,
+        ),
+    )
+    return {"replay": receipt, "candidate": candidate}
 
 
 def _validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:

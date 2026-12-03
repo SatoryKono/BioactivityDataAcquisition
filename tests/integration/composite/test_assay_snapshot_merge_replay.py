@@ -1202,6 +1202,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         "organism": "Homo sapiens",
         "taxonomy_id": "9606",
         **dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, "stale"),
+        "target_class_profile_sha256": profile_sha256,
     }
     inputs = {
         "silver/chembl/target": seed,
@@ -1280,6 +1281,15 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     capture = CompositeTargetReplayCapture(max_rows=1)
     with pytest.raises(ValueError, match="capture is incomplete"):
         capture.snapshot()
+    field_groups = _load_field_group_registry(config.name, logger)
+    reader, replay_hook = prepare_assay_replay(
+        config=config,
+        reader=reader,
+        storage=storage,
+        settings=settings,
+        logger=logger,
+        field_group_registry=field_groups,
+    )
     merger = build_composite_merge_service(
         config=config,
         storage=storage,
@@ -1287,11 +1297,12 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
         delta_reader=reader,
         classification_settings=settings,
         classification_capture=capture,
-        field_group_registry=_load_field_group_registry(config.name, logger),
+        field_group_registry=field_groups,
         cross_validator=None,
         logger=logger,
         system_columns_to_drop=CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP,
         normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
+        execution_hook=replay_hook,
         clock=FixedClock(timestamp),
     )
     stage = merger._target_classification_stage
@@ -1366,9 +1377,216 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
             / "manifest.json"
         )
         assert json.loads(manifest.read_bytes())["status"] == "complete"
+        replay_root = (
+            settings.report_root / "pipeline" / config.name / run_id / "replay"
+        )
+        await _assert_composite_rehearsal_candidates(
+            tmp_path,
+            profile_path,
+            profile_sha256,
+            trace,
+            silver_path,
+            gold_path,
+            replay_root,
+        )
     finally:
         await storage.aclose()
         reset_target_classification_dependency(token)
+
+
+async def _assert_composite_rehearsal_candidates(
+    workspace, profile_path, profile_sha256, trace, silver_path, gold_path, replay_root
+):
+    """Materialize captured V33 rows without losing earlier Delta versions."""
+    import yaml
+    from deltalake import DeltaTable, write_deltalake
+
+    from bioetl.composition.bootstrap.runtime.assay_replay import (
+        build_target_rehearsal_from_replay,
+    )
+    from bioetl.domain.composite.enriched_target_features import (
+        target_classification_fields_for_version,
+    )
+    from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
+    from bioetl.infrastructure.storage.target_classification_migration import (
+        TargetMigrationPaths,
+        _tree_hashes,
+        sha256_file,
+    )
+    from bioetl.infrastructure.storage.target_composite_candidate_builder import (
+        CompositeTargetRehearsalReplay,
+        build_composite_target_rehearsal_candidates,
+    )
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        TargetDeploymentBinding,
+    )
+
+    root = workspace / "reports/local/candidate-build"
+    root.mkdir(parents=True)
+    paths = TargetMigrationPaths(
+        workspace=workspace,
+        silver=root / "target-silver",
+        gold=root / "target-gold",
+        assay=root / "assay",
+        config=root / "target.yaml",
+        candidate_silver=root / "candidate-target-silver",
+        candidate_gold=root / "candidate-target-gold",
+        candidate_config=root / "candidate-target.yaml",
+        backup=root / "backup",
+        composite_silver=root / "composite-silver",
+        composite_gold=root / "composite-gold",
+        candidate_composite_silver=root / "candidate-composite-silver",
+        candidate_composite_gold=root / "candidate-composite-gold",
+    )
+    config = {"pipeline": {"target_classification": {"mode": "off"}}}
+    paths.config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    config["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": profile_path.relative_to(workspace).as_posix(),
+        "snapshot_manifest_sha256": profile_sha256,
+    }
+    paths.candidate_config.write_text(yaml.safe_dump(config), encoding="utf-8")
+    composite_config = root / "composite.yaml"
+    composite_config.write_text("composite: synthetic\n", encoding="utf-8")
+    binding = TargetDeploymentBinding(
+        config_path=str(paths.config),
+        original_config_sha256=sha256_file(paths.config),
+        deployment_config_sha256=sha256_file(paths.candidate_config),
+        silver_path=str(paths.silver),
+        gold_path=str(paths.gold),
+        profile_sha256=profile_sha256,
+        settings_sha256="synthetic",
+        role="rehearsal",
+        rehearsal_root=str(root),
+        approved_workspace=str(workspace),
+        composite_silver_path=str(paths.composite_silver),
+        composite_gold_path=str(paths.composite_gold),
+        composite_config_path=str(composite_config),
+        composite_config_sha256=sha256_file(composite_config),
+    )
+    silver = DeltaTable(str(silver_path)).to_pyarrow_table()
+    gold = DeltaTable(str(gold_path)).to_pyarrow_table()
+    added = {
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+    }
+    for source, table in (
+        (paths.composite_silver, silver),
+        (paths.composite_gold, gold),
+    ):
+        assert source is not None
+        previous = table.drop([name for name in table.column_names if name in added])
+        if source == paths.composite_gold:
+            row = previous.to_pylist()[0]
+            previous = pa.Table.from_pylist(
+                [
+                    {**row, "_version": 1, "_is_current": False},
+                    {**row, "_version": 2, "_is_current": True},
+                ],
+                schema=previous.schema.append(pa.field("_version", pa.int64())).append(
+                    pa.field("_is_current", pa.bool_())
+                ),
+            )
+        write_deltalake(str(source), previous)
+        write_deltalake(str(source), previous, mode="overwrite")
+    seed = silver.to_pylist()[0]
+    target = {
+        "entity_id": seed["entity_id"],
+        "target_id": seed["chembl.target.target_id"],
+        **{
+            field: seed.get(f"chembl.target.{field}", "synthetic")
+            for field in target_classification_fields_for_version("3.3.0")
+        },
+    }
+    target["target_class_profile_sha256"] = profile_sha256
+    write_deltalake(str(paths.candidate_silver), pa.Table.from_pylist([target]))
+    replay = CompositeTargetRehearsalReplay(
+        silver=silver.to_pylist(),
+        gold=gold.to_pylist(),
+        classifier_inputs=trace.classifier_inputs,
+        pre_classification=trace.pre_classification.to_dicts(),
+        sealed_before_hash=trace.sealed_before_hash.to_dicts(),
+        run_id=trace.run_id,
+        run_started_at=trace.started_at,
+    )
+    originals = {
+        name: _tree_hashes(getattr(paths, name))
+        for name in ("composite_silver", "composite_gold")
+    }
+    from dataclasses import replace
+
+    forged = replace(replay, silver=[{**replay.silver[0], "iuphar_family_id": "wrong"}])
+    with pytest.raises(ValueError, match="classifier replay differs"):
+        build_composite_target_rehearsal_candidates(paths, binding, forged)
+    forged = replace(replay, silver=[{**replay.silver[0], "content_hash": "f" * 64}])
+    with pytest.raises(ValueError, match="content hash verification failed"):
+        build_composite_target_rehearsal_candidates(paths, binding, forged)
+    forged = replace(replay, gold=[{**replay.gold[0], "iuphar_family_id": "wrong"}])
+    with pytest.raises(ValueError, match="Silver/Gold classification differs"):
+        build_composite_target_rehearsal_candidates(paths, binding, forged)
+    with pytest.raises(ValueError, match="restricted to rehearsal"):
+        build_composite_target_rehearsal_candidates(
+            paths, replace(binding, role="deployment"), replay
+        )
+    with pytest.raises(ValueError, match="workspace differs"):
+        build_composite_target_rehearsal_candidates(
+            paths, replace(binding, approved_workspace=str(root)), replay
+        )
+    assert not paths.candidate_composite_silver.exists()
+    digest = digest_bytes((replay_root / "parent.json").read_bytes())
+    with pytest.raises(ValueError, match="overlaps a migration resource"):
+        await build_target_rehearsal_from_replay(
+            replay_root,
+            digest,
+            paths.candidate_composite_silver,
+            paths=paths,
+            deployment=binding,
+            max_rows=1,
+        )
+    with pytest.raises(ValueError, match="digest_mismatch"):
+        await build_target_rehearsal_from_replay(
+            replay_root,
+            "0" * 64,
+            root / "bad-replay",
+            paths=paths,
+            deployment=binding,
+            max_rows=1,
+        )
+    assert not paths.candidate_composite_silver.exists()
+    result = await build_target_rehearsal_from_replay(
+        replay_root,
+        digest,
+        root / "verified-replay",
+        paths=paths,
+        deployment=binding,
+        max_rows=1,
+    )
+    assert result["replay"]["silver_equal"] is True
+    assert result["replay"]["gold_equal"] is True
+    assert result["candidate"]["status"] == "isolated_candidate_built"
+    with pytest.raises(ValueError, match="destination already exists"):
+        build_composite_target_rehearsal_candidates(paths, binding, replay)
+    for name in ("composite_silver", "composite_gold"):
+        source, candidate = getattr(paths, name), getattr(paths, "candidate_" + name)
+        original, built = DeltaTable(str(source)), DeltaTable(str(candidate))
+        assert built.metadata().id == original.metadata().id
+        assert built.version() == original.version() + 1
+        assert (
+            DeltaTable(str(candidate), version=0)
+            .to_pyarrow_table()
+            .equals(DeltaTable(str(source), version=0).to_pyarrow_table())
+        )
+        assert _tree_hashes(source) == originals[name]
+    rows = (
+        DeltaTable(str(paths.candidate_composite_gold)).to_pyarrow_table().to_pylist()
+    )
+    closed = next(row for row in rows if row["_is_current"] is False)
+    current = next(row for row in rows if row["_is_current"] is True)
+    assert closed["iuphar_family_id"] is None
+    assert current["iuphar_family_id"] == "1"
 
 
 @pytest.mark.parametrize("remove_table", [False, True], ids=["undeclared", "missing"])
