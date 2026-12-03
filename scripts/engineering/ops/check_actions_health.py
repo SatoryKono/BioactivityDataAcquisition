@@ -23,6 +23,9 @@ _TRANSIENT_READ_ERRORS = (
     "tls handshake timeout",
     "connection reset by peer",
     "connection was forcibly closed",
+    "http 502",
+    "http 503",
+    "http 504",
 )
 _FAILED_SUITES_QUERY = """
 query($ids: [ID!]!) {

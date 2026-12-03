@@ -225,6 +225,7 @@ def test_api_error_returns_error_status(capsys):
         ("TLS handshake timeout", True),
         ("read tcp: connection reset by peer", True),
         ("An existing connection was forcibly closed by the remote host.", True),
+        ("gh: Server Error (HTTP 502)", True),
         ("HTTP 403", False),
     ],
 )
