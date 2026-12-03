@@ -128,6 +128,24 @@ def _write_candidate(
     _validate_refresh_history(source, destination, allow_schema_change=True)
 
 
+def _checked_rehearsal_paths(
+    paths: TargetMigrationPaths, deployment: TargetDeploymentBinding
+) -> dict[str, Path]:
+    """Validate the occurrence and require fresh Composite destinations."""
+    if deployment.role != "rehearsal":
+        raise ValueError("composite candidate builder is restricted to rehearsal")
+    if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
+        raise ValueError("composite rehearsal workspace differs from its binding")
+    checked = paths.checked(isolated_rehearsal=True)
+    validate_deployment_binding(checked, deployment)
+    if _candidate_table_contract(checked) != "3.3.0":
+        raise ValueError("composite candidate builder requires contract 3.3.0")
+    for name in ("candidate_composite_silver", "candidate_composite_gold"):
+        if checked[name].exists():
+            raise ValueError("composite candidate destination already exists")
+    return checked
+
+
 def build_composite_target_rehearsal_candidates(
     paths: TargetMigrationPaths,
     deployment: TargetDeploymentBinding,
@@ -141,17 +159,7 @@ def build_composite_target_rehearsal_candidates(
     therefore cannot authorize a live promotion. A failed build is retained for
     inspection and must not be reused as a completed occurrence.
     """
-    if deployment.role != "rehearsal":
-        raise ValueError("composite candidate builder is restricted to rehearsal")
-    if Path(deployment.approved_workspace).resolve() != paths.workspace.resolve():
-        raise ValueError("composite rehearsal workspace differs from its binding")
-    checked = paths.checked(isolated_rehearsal=True)
-    validate_deployment_binding(checked, deployment)
-    if _candidate_table_contract(checked) != "3.3.0":
-        raise ValueError("composite candidate builder requires contract 3.3.0")
-    for name in ("candidate_composite_silver", "candidate_composite_gold"):
-        if checked[name].exists():
-            raise ValueError("composite candidate destination already exists")
+    checked = _checked_rehearsal_paths(paths, deployment)
     sources = ("composite_silver", "composite_gold", "candidate_silver")
     for name in sources:
         _assert_rehearsal_files_local(checked[name])

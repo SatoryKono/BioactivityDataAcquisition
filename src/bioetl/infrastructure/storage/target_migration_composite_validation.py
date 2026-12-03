@@ -257,6 +257,18 @@ def validate_composite_target_v33_bindings(
         _validate_gold_projection(row, gold[identity], target_id)
 
 
+def _index_classifier_inputs(
+    classifier_inputs: Sequence[TargetClassificationInput],
+) -> dict[str, TargetClassificationInput]:
+    """Reject repeated observations before comparing the replay cohort."""
+    inputs: dict[str, TargetClassificationInput] = {}
+    for item in classifier_inputs:
+        if item.input_row_id in inputs:
+            raise ValueError("duplicate composite classifier input identity")
+        inputs[item.input_row_id] = item
+    return inputs
+
+
 def validate_composite_target_v33_classifier_replay(
     composite_silver: Sequence[Mapping[str, object]],
     classifier_inputs: Sequence[TargetClassificationInput],
@@ -282,11 +294,7 @@ def validate_composite_target_v33_classifier_replay(
     except ValueError as error:
         raise ValueError("classifier replay requires a valid ISO timestamp") from error
     occurrence = composite_classification_run_id(run_id)
-    inputs: dict[str, TargetClassificationInput] = {}
-    for item in classifier_inputs:
-        if item.input_row_id in inputs:
-            raise ValueError("duplicate composite classifier input identity")
-        inputs[item.input_row_id] = item
+    inputs = _index_classifier_inputs(classifier_inputs)
     rows = _silver_rows(composite_silver)
     row_ids = [
         composite_classification_row_id(_target_id(row)) for row in rows.values()
