@@ -8,9 +8,10 @@ from bioetl.composition.bootstrap.runtime.assay_replay_capture import (
 
 from bioetl.domain.types.gold_contracts import GoldWriteReceipt, GoldWriteCategory
 from datetime import UTC, datetime
+import hashlib
 from os.path import relpath
 from pathlib import Path
-from shutil import rmtree
+from shutil import copytree, rmtree
 from unittest.mock import AsyncMock, MagicMock
 
 import pyarrow as pa
@@ -59,7 +60,13 @@ def _successful_publication_enricher_inputs(config, tables, record):
 
 
 def _activate_target_classifier(
-    root, monkeypatch, *, mode="shadow", table_contract=None, candidate_v33=False
+    root,
+    monkeypatch,
+    *,
+    mode="shadow",
+    table_contract=None,
+    candidate_v33=False,
+    candidate_source=None,
 ):
     from bioetl.composition.bootstrap.assembly import target_classification_runtime
     from tests.helpers.iuphar_snapshot import (
@@ -68,7 +75,11 @@ def _activate_target_classifier(
         write_fixture_json,
     )
 
-    if candidate_v33:
+    if candidate_v33 and candidate_source is not None:
+        copytree(candidate_source, root)
+        profile_path = root / "bundle" / "enrich-profile.json"
+        profile_hash = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+    elif candidate_v33:
         profile_path, profile_hash = _candidate_v33_profile(root)
     else:
         snapshot, bundle = synthetic_snapshot_bundle(root)
@@ -244,6 +255,7 @@ async def _replay_family(
     mode="shadow",
     table_contract=None,
     candidate_v33=False,
+    candidate_source=None,
 ):
     from dataclasses import replace
     from uuid import UUID
@@ -277,6 +289,7 @@ async def _replay_family(
             mode=mode,
             table_contract=table_contract,
             candidate_v33=candidate_v33,
+            candidate_source=candidate_source,
         )
     if family == "target":
         from bioetl.application.services.target_runtime.scope import (
@@ -471,6 +484,15 @@ async def _replay_family(
                 output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
             )
             before = DeltaTable(str(gold)).version()
+            if candidate_v33:
+                gold_row = DeltaTable(str(gold)).to_pyarrow_table().to_pylist()[0]
+                assert (gold_row["iuphar_target_id"], gold_row["iuphar_family_id"]) == (
+                    "1797",
+                    "320",
+                )
+                assert gold_row["iuphar_family_name"] == (
+                    "Type I RTKs: ErbB (epidermal growth factor) receptor family"
+                )
             manifest = (
                 evidence._run_root(f"{run_id}.composite-target-classification")
                 / "manifest.json"
@@ -486,6 +508,8 @@ async def _replay_family(
             assert DeltaTable(str(gold)).version() == before
         finally:
             await storage.aclose()
+            if family == "target":
+                reset_target_classification_dependency(token)
         return None
     try:
         result = await merger.execute_request(request)
@@ -692,6 +716,25 @@ async def test_target_merge_gold_survives_evidence_failure(
     )
 
 
+async def test_target_candidate_v33_recovers_evidence_after_gold_write(
+    tmp_path, monkeypatch, request
+):
+    """A source-bound candidate exercises recovery with a synthetic receipt."""
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        evidence_failure=True,
+        mode="enrich",
+        table_contract="3.3.0",
+        candidate_v33=True,
+    )
+
+
 async def test_target_enrich_replay_with_gold_v120(tmp_path, monkeypatch, request):
     await _replay_family(
         tmp_path,
@@ -722,22 +765,41 @@ async def test_target_v33_enrich_replay_seals_stale_values(
     )
 
 
+@pytest.mark.timeout(240)
 async def test_target_candidate_v33_merge_evidence_and_offline_replay(
     tmp_path, monkeypatch, request
 ):
-    """Exercise real source-bound candidate bytes with a synthetic test receipt."""
-    await _replay_family(
-        tmp_path,
-        "target",
-        monkeypatch,
-        request,
-        False,
-        False,
-        gold_version="1.2.0",
-        mode="enrich",
-        table_contract="3.3.0",
-        candidate_v33=True,
-    )
+    """Compare both Gold projections using one source-bound test profile.
+
+    The receipt is synthetic, so this is engineering evidence, not admission.
+    """
+    source = tmp_path / "shared-classifier"
+    _candidate_v33_profile(source)
+    hashes = []
+    for version, source_hash in (
+        ("1.1.0", "a" * 64),
+        ("1.2.0", "a" * 64),
+        ("1.2.0", "b" * 64),
+    ):
+        with monkeypatch.context() as scoped:
+            hashes.append(
+                await _replay_family(
+                    tmp_path / f"{version}-{source_hash[0]}",
+                    "target",
+                    scoped,
+                    request,
+                    False,
+                    False,
+                    source_hash,
+                    gold_version=version,
+                    mode="enrich",
+                    table_contract="3.3.0",
+                    candidate_v33=True,
+                    candidate_source=source,
+                )
+            )
+    assert hashes[0] == hashes[1]
+    assert hashes[1] != hashes[2]
 
 
 async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_path):
