@@ -18,6 +18,7 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_payload import (
 )
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.pipeline import classify_batch
+from iuphar_target_class.reference_catalog import Scope
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 
 pytestmark = pytest.mark.unit
@@ -109,9 +110,33 @@ def test_eight_source_bound_cases_execute_in_shadow_profile(tmp_path):
         reviewer="owner decision p.302: https://github.com/SatoryKono/"
         "BioactivityDataAcquisition/issues/13518#issuecomment-7345174774",
     )
+    # The temporary assertion is an engineering control, not a review or
+    # admission of target 34, which the base snapshot explicitly excludes.
+    exclusions = json.loads((RELEASE / coverage["path"]).read_bytes())["scope"][
+        "excluded_targets"
+    ]
+    excluded = next(item for item in exclusions if item["target_id"] == "34")
+    assert excluded["source_records"] == [65]
+    assert excluded["rationale"] == (
+        "multivalued species gene identity needs explicit resolution"
+    )
+    reviewed = json.loads((REVIEW / "ex011-eight-seeds-reviewed.json").read_bytes())
+    edge = reviewed["identity_edges"][0]
+    reviewed["identity_edges"].append(
+        {
+            **edge,
+            "target_id": "34",
+            "value": "ENSG00000144891",
+            "provenance": {
+                **edge["provenance"],
+                "source_row": "65",
+                "decision_ref": "engineering-control-excluded-target-34",
+            },
+        }
+    )
     bundle = compile_extended_snapshot_bundle(
         evidence,
-        reviewed_inputs=(REVIEW / "ex011-eight-seeds-reviewed.json").read_bytes(),
+        reviewed_inputs=canonical_json_bytes(reviewed),
         admission_policy=canonical_json_bytes(policy),
         supplemental_csvs={
             name: (RELEASE / "sources/reviewed" / name).read_bytes()
@@ -160,6 +185,13 @@ def test_eight_source_bound_cases_execute_in_shadow_profile(tmp_path):
     with pytest.raises(ValueError, match="requires executed"):
         load_profile(output / "v33-profile.json", sha256_bytes(profile_bytes))
     snapshot = profile.snapshot.snapshot
+    shortlist = snapshot.reference_shortlist(
+        Scope("ensembl", "gene_id", "9606", "target"),
+        "ENSG00000144891",
+        stable_id=True,
+    )
+    assert shortlist is not None and shortlist.candidates == ("34",)
+    assert all(target.target_id != "34" for target in snapshot.catalog)
     provenance = RunProvenance(
         snapshot.snapshot_id,
         *EXTENDED_PROFILE_VERSIONS[:3],
@@ -182,6 +214,11 @@ def test_eight_source_bound_cases_execute_in_shadow_profile(tmp_path):
             {"ensembl_gene": "ENSG99999999999", "organism": "9606"},
             "protein",
         ),
+        RawTargetRow(
+            "excluded_target_34",
+            {"ensembl_gene": "ENSG00000144891", "organism": "9606"},
+            "protein",
+        ),
         *(
             RawTargetRow(symbol, {"hgnc_name": symbol, "organism": "9606"}, "protein")
             for symbol in ("CALM1", "CALM2", "CALM3")
@@ -200,7 +237,7 @@ def test_eight_source_bound_cases_execute_in_shadow_profile(tmp_path):
         result = results[symbol]
         assert (result.match_status, result.matched_target_id) == ("matched", target)
         assert (result.iuphar_family_id, result.iuphar_family_name) == (family, name)
-    for control in ("wrong_taxon", "unknown_gene"):
+    for control in ("wrong_taxon", "unknown_gene", "excluded_target_34"):
         assert results[control].match_status == "source_unavailable"
         assert results[control].matched_target_id is None
     # The disputed CALM/2351 rows are not identity proof.  This is a bounded
