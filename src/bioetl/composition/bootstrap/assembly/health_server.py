@@ -20,6 +20,7 @@ from bioetl.application.services.run_reports.evidence_location_paths import (
 )
 from bioetl.application.services.run_reports.paths import resolve_report_root
 from bioetl.composition.control_plane_paths import FileEvidenceReadContextFactory
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.control_plane.file_evidence_location_store import (
     FileEvidenceLocationStore,
 )
@@ -144,6 +145,7 @@ def _create_control_plane_ports(
                 config_root=output_root / "effective_config",
                 lock_root=output_root / "dependency_locks",
                 bronze_root=resolved_data_root / "output" / "bronze",
+                iuphar_configs_root=resolve_configs_root(),
             ),
         ),
         ledger_port=FileRunLedgerStore(

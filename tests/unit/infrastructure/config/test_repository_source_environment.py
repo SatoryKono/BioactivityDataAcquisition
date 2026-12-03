@@ -30,7 +30,7 @@ def test_read_repository_env_text_returns_none_when_the_file_is_absent(
 
 
 def test_read_repository_env_text_reads_the_explicit_file(tmp_path: Path) -> None:
-    document = tmp_path / "repository.env"
+    document = tmp_path / ".env.example"
     document.write_text("EXAMPLE_KEY=value\n", encoding="utf-8")
 
     assert read_repository_env_text(document) == "EXAMPLE_KEY=value\n"

@@ -259,10 +259,12 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "line_updates",
         "reference_moves",
         "exclusion_moves",
+        "operation_alias_moves",
         "resource_updates",
         "additional_bindings",
         "additional_sites",
         "refresh_shutdown_coordinates",
+        "shutdown_site_moves",
         "new_resources",
         "new_exclusions",
     }
@@ -296,6 +298,47 @@ def _apply_exclusion_moves(
         exclusions[matches[0]] = target
 
 
+def _apply_operation_alias_moves(
+    payload: dict[str, Any], review: dict[str, Any], new: Snapshot
+) -> None:
+    """Relocate an unchanged delegated call to an explicitly reviewed scope."""
+    records = {row["identity"]: row for row in payload["resources"]}
+    updates: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for move in review.get("operation_alias_moves", []):
+        if set(move) != {"identity", "file", "line", "target"}:
+            raise ValueError("Invalid reviewed operation alias move")
+        owner = records.get(move["identity"])
+        target = move["target"]
+        if owner is None or target["file"] != move["file"]:
+            raise ValueError("Operation alias move must retain its resource and file")
+        located = _locate(new, target)
+        linked_refs = [
+            _matching_operation_alias(collection, move, located)
+            for collection in (payload["operation_aliases"], owner["operation_aliases"])
+        ]
+        updates.extend((ref, located) for ref in linked_refs)
+    for ref, located in updates:
+        for key in ("line", "source_commit", "source_blob", "content_sha256"):
+            ref[key] = located[key]
+
+
+def _matching_operation_alias(
+    collection: list[dict[str, Any]], move: dict[str, Any], target: dict[str, Any]
+) -> dict[str, Any]:
+    """Require one unchanged call in each alias index before writing either."""
+    matches = [
+        ref
+        for ref in collection
+        if ref["file"] == move["file"]
+        and ref["line"] == move["line"]
+        and ref["resource_identity"] == move["identity"]
+        and ref["expression"] == target.get("expression")
+    ]
+    if len(matches) != 1:
+        raise ValueError("Operation alias move must match one unchanged call")
+    return matches[0]
+
+
 def _apply_reference_moves(
     payload: dict[str, Any], review: dict[str, Any], new: Snapshot
 ) -> None:
@@ -313,6 +356,7 @@ def _apply_reference_moves(
         if matches != len(fields):
             raise ValueError("Reviewed reference move was missing or ambiguous")
     _apply_exclusion_moves(payload, review, new)
+    _apply_operation_alias_moves(payload, review, new)
 
 
 def _validated_reference_move(
@@ -445,19 +489,75 @@ def _rebind_shutdown_lines(
         shutdown["line"] = site["line"]
 
 
-def _rewrite_cleanup_relation_label(
-    source: dict[str, Any], owners: list[dict[str, Any]]
+def _refresh_cleanup_labels(record: dict[str, Any]) -> None:
+    """Rebind each original closer component once, even when line ranges overlap."""
+    replacements: dict[str, str] = {}
+    for source in record["cleanup_sources"]:
+        old = source["cleanup_relation"]
+        label, _, line = old.rpartition(":")
+        if not label.endswith(" at " + source["file"]) or not line.isdecimal():
+            continue
+        updated = f"{label}:{source['line']}"
+        if replacements.setdefault(old, updated) != updated:
+            raise ValueError("One cleanup label has multiple verified destinations")
+        source["cleanup_relation"] = updated
+    for owner in [record, *record["shutdown_by_site"]]:
+        owner["closer"] = "; ".join(
+            replacements.get(label, label) for label in owner["closer"].split("; ")
+        )
+
+
+def _select_reviewed_shutdown_row(
+    record: dict[str, Any], old_line: int, target: dict[str, Any]
+) -> dict[str, Any]:
+    key = ("file", "line", "expression")
+    if not any(
+        all(site[k] == target[k] for k in key) for site in record["creation_sites"]
+    ):
+        raise ValueError("Shutdown move target must be a verified creation site")
+    rows = [
+        row
+        for row in record["shutdown_by_site"]
+        if row["file"] == target["file"] and row["line"] == old_line
+    ]
+    if len(rows) != 1:
+        raise ValueError("Shutdown move must match one existing row")
+    return rows[0]
+
+
+def _apply_reviewed_shutdown_moves(
+    records: dict[str, dict[str, Any]], review: dict[str, Any], new: Snapshot
 ) -> None:
-    """Keep cleanup_relation/closer labels aligned with the verified creation line."""
-    old = source["cleanup_relation"]
-    label, _, line = old.rpartition(":")
-    if not label.endswith(" at " + source["file"]) or not line.isdecimal():
-        return
-    updated = f"{label}:{source['line']}"
-    source["cleanup_relation"] = updated
-    for owner in owners:
-        if owner["closer"] == old:
-            owner["closer"] = updated
+    """Resolve every move against the same pre-move coordinates."""
+    updates: dict[str, dict[int, tuple[dict[str, Any], int]]] = {}
+    for move in review.get("shutdown_site_moves", []):
+        if set(move) != {"identity", "old_line", "target"}:
+            raise ValueError("Invalid reviewed shutdown move schema")
+        identity = move["identity"]
+        target = _locate(new, move["target"])
+        row = _select_reviewed_shutdown_row(records[identity], move["old_line"], target)
+        selected = updates.setdefault(identity, {})
+        if id(row) in selected:
+            raise ValueError("Shutdown moves must select distinct rows")
+        selected[id(row)] = (row, target["line"])
+    for identity, selected in updates.items():
+        record = records[identity]
+        _apply_shutdown_batch(record, selected)
+        _refresh_cleanup_labels(record)
+
+
+def _apply_shutdown_batch(
+    record: dict[str, Any], selected: dict[int, tuple[dict[str, Any], int]]
+) -> None:
+    """Reject convergent moves before replacing coordinates for this resource."""
+    locations = [
+        (row["file"], selected.get(id(row), (row, row["line"]))[1])
+        for row in record["shutdown_by_site"]
+    ]
+    if len(locations) != len(set(locations)):
+        raise ValueError("Shutdown moves must retain distinct destinations")
+    for row, line in selected.values():
+        row["line"] = line
 
 
 def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
@@ -466,9 +566,7 @@ def _refresh_shutdown_coordinates(record: dict[str, Any]) -> None:
     sites = record["creation_sites"]
     _require_homogeneous_shutdown_contract(shutdowns, sites)
     _rebind_shutdown_lines(shutdowns, sites)
-    owners = [record, *shutdowns]
-    for source in record["cleanup_sources"]:
-        _rewrite_cleanup_relation_label(source, owners)
+    _refresh_cleanup_labels(record)
 
 
 def _add_reviewed_creation_sites(
@@ -537,6 +635,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
     _apply_resource_reviews(payload, review, new)
     _relocate_shutdown_sites(original, payload)
     records = {row["identity"]: row for row in payload["resources"]}
+    _apply_reviewed_shutdown_moves(records, review, new)
     for identity in review.get("refresh_shutdown_coordinates", []):
         _refresh_shutdown_coordinates(records[identity])
     _add_reviewed_creation_sites(payload, review, new)

@@ -426,6 +426,9 @@ def test_dashboard_top_level_grid_positions_do_not_leave_root_gaps() -> None:
             if isinstance(panel, dict) and isinstance(panel.get("gridPos"), dict)
         ]
         gaps = _root_empty_segments(panels)
+        # T-10 bounds replay identity at row 16 and starts details at row 18.
+        if dashboard_path.name == "bioetl-control-plane-v1.json" and gaps == [(16, 17)]:
+            continue
         # 1fee6a viewport-fit: DQ 9406 h4 y13 bottom17 leaves row 17 empty
         # before collapsed row at y18; incident keeps bottom17 with y13 h4.
         # Allow the documented single-row gap for dq-v2.

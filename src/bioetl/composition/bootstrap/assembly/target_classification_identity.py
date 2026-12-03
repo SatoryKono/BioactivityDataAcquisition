@@ -24,11 +24,16 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v32_normalization_profile,
     target_v33_normalization_profile,
 )
+from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.contract_identity_resolution import (
     RunManifestContractIdentity,
 )
 from bioetl.infrastructure.config.pipeline_config_api import PipelineYamlConfig
 from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.control_plane.replay_object_verifier import (
+    portable_iuphar_dependency_uri,
+    portable_iuphar_references,
+)
 from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
@@ -108,30 +113,50 @@ def apply_target_contract_identity(
 
 def target_classification_source_refs(
     config: object,
+    *,
+    portable: bool = False,
 ) -> tuple[RunSourceRef, ...]:
     if not isinstance(config, PipelineYamlConfig):
         return ()
     profile = load_target_runtime_profile(config)
     if profile is None:
         return ()
+    profile_uri = profile.profile_uri
+    snapshot_uri = profile.snapshot.immutable_uri
+    configs_root = resolve_configs_root() if portable else None
+    if configs_root is not None:
+        profile_uri, snapshot_uri = portable_iuphar_references(
+            config.target_classification.snapshot_manifest,
+            profile_uri,
+            snapshot_uri,
+            configs_root=configs_root,
+        )
     snapshots = [
         RunInputSnapshotRef(
             snapshot_id=profile.snapshot.snapshot.snapshot_id,
             content_hash=profile.snapshot.snapshot_manifest_sha256,
-            immutable_uri=profile.snapshot.immutable_uri,
+            immutable_uri=snapshot_uri,
         ),
         RunInputSnapshotRef(
             snapshot_id="profile:" + profile.profile_sha256,
             content_hash=profile.profile_sha256,
-            immutable_uri=profile.profile_uri,
+            immutable_uri=profile_uri,
         ),
     ]
+
+    def dependency_uri(uri: str | None) -> str | None:
+        if configs_root is None:
+            return uri
+        return portable_iuphar_dependency_uri(
+            uri, profile_uri, configs_root=configs_root
+        )
+
     if profile.acceptance_sha256 is not None:
         snapshots.append(
             RunInputSnapshotRef(
                 snapshot_id="acceptance:" + profile.acceptance_sha256,
                 content_hash=profile.acceptance_sha256,
-                immutable_uri=profile.acceptance_uri,
+                immutable_uri=dependency_uri(profile.acceptance_uri),
             )
         )
     for name, digest in sorted(profile.reference_pins.items()):
@@ -139,7 +164,7 @@ def target_classification_source_refs(
             RunInputSnapshotRef(
                 snapshot_id=f"reference:{name}:{digest}",
                 content_hash=digest,
-                immutable_uri=profile.reference_uris.get(name),
+                immutable_uri=dependency_uri(profile.reference_uris.get(name)),
             )
         )
     return (
