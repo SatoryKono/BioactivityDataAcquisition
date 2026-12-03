@@ -662,6 +662,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_requirements_traceability_catalog.py",
         "tests/architecture/test_documentation_audit_remediation.py",
     ),
+    "docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md": (
+        "tests/contract/test_iuphar_extended_contracts.py",
+        "tests/contract/test_gold_schema_snapshot_registry.py",
+        "tests/integration/config/test_contract_registry_active_surface_coverage.py",
+    ),
     "docs/03-guides/dq-configuration.md": (
         "tests/architecture/test_documentation_residual_keyword_guards.py",
         "tests/architecture/test_tech_debt_issue_6038_governance_taxonomy.py",
@@ -1084,6 +1089,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_GENE_NAME_CASEFOLD_TEST,
         IUPHAR_HGNC_NAME_CASEFOLD_TEST,
         IUPHAR_EXTENDED_CONTRACT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json",
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv",
+            "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_family.csv",
+            "src/bioetl/infrastructure/adapters/iuphar/supplemental_csv.py",
+        ),
+        (IUPHAR_EXTENDED_CONTRACT_TEST,),
     ),
     **dict.fromkeys(
         (
