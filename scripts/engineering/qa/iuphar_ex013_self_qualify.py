@@ -3,25 +3,26 @@
 Self-review (owner п.312): expected labels are fixed from source-backed GtoPdb
 seed cases before the classifier run. biological_accuracy_accepted stays false.
 Live cutover / enrich activation remain EX-014/EX-015.
+
+Pipeline integration uses a real isolated ``chembl_target`` shadow occurrence
+over cached-bronze seed rows (ChEMBL live extract is not required). A
+hand-written pipeline report is not accepted for seal.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
-import io
 import json
+import os
 import shutil
+import subprocess
+import sys
+import uuid
+import zstandard as zstd
 from pathlib import Path
 
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationArtifact,
-    TargetClassificationResult,
-)
-from bioetl.infrastructure.adapters.iuphar import (
-    LocalTargetClassificationEvidenceStore,
-    load_profile,
-)
+from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import sha256
 from bioetl.infrastructure.adapters.iuphar.cohort_contract import KERNEL_V1
 from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
@@ -36,13 +37,8 @@ from iuphar_target_class.integration_acceptance import (
     run_integration_acceptance,
 )
 from iuphar_target_class.models import RunProvenance
-from iuphar_target_class.pipeline import classify_batch
 from iuphar_target_class.pipeline_acceptance import SourceImport, VolumePlan
-from iuphar_target_class.pipeline_io import (
-    BIOETL_TARGET_KERNEL_CSV_V1,
-    read_bioetl_target_kernel_csv_v1,
-    render_batch,
-)
+from iuphar_target_class.pipeline_io import BIOETL_TARGET_KERNEL_CSV_V1
 from iuphar_target_class.reference_coverage import REQUIRED_REFERENCE_CATEGORIES
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
 from iuphar_target_class.stage0.models import ProvenanceClaim
@@ -56,6 +52,9 @@ REPO = Path(__file__).resolve().parents[3]
 BASE_PROFILE = REPO / "configs/reference/iuphar/2026.3.1/profile.json"
 EXTENDED = REPO / "configs/reference/iuphar/extended-v1"
 PUBLISHABLE = EXTENDED / "publishable"
+ENTITY_YAML = REPO / "configs/entities/chembl/target.yaml"
+LOCAL_ROOT = (REPO / "reports/local").resolve()
+WORK_MARKER = ".ex013-self-qual-work"
 APPROVAL = (
     "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526"
     "#issuecomment-7345175295"
@@ -70,49 +69,7 @@ REVIEWER = (
 )
 RUN_STARTED = "2026-12-03T13:30:00Z"
 RUN_ID = "ex013-self-qual-20261203"
-
-SEED_ROWS = (
-    {
-        "target_id": "CHEMBL203",
-        "target_type": "SINGLE PROTEIN",
-        "taxonomy_id": "9606",
-        "pref_name": "EGFR",
-        "organism": "Homo sapiens",
-        "component_accessions": '["P00533"]',
-        "target_protein_synonyms": "",
-        "target_ec_numbers": "",
-    },
-    {
-        "target_id": "CHEMBL3891",
-        "target_type": "SINGLE PROTEIN",
-        "taxonomy_id": "9606",
-        "pref_name": "CTSL",
-        "organism": "Homo sapiens",
-        "component_accessions": '["P07711"]',
-        "target_protein_synonyms": "",
-        "target_ec_numbers": "",
-    },
-    {
-        "target_id": "CHEMBL4155",
-        "target_type": "SINGLE PROTEIN",
-        "taxonomy_id": "9606",
-        "pref_name": "ACAT1",
-        "organism": "Homo sapiens",
-        "component_accessions": '["P24752"]',
-        "target_protein_synonyms": "",
-        "target_ec_numbers": "",
-    },
-    {
-        "target_id": "CHEMBL9999999",
-        "target_type": "SINGLE PROTEIN",
-        "taxonomy_id": "9606",
-        "pref_name": "CALM1",
-        "organism": "Homo sapiens",
-        "component_accessions": "[]",
-        "target_protein_synonyms": "CALM1",
-        "target_ec_numbers": "",
-    },
-)
+BRONZE_DATE = "2026-12-03"
 
 # Fixed before the run from source-backed probe against pinned 2026.3.1 snapshot.
 EXPECTED = {
@@ -150,12 +107,115 @@ EXPECTED = {
     },
 }
 
+BRONZE_SEEDS = (
+    {
+        "target_chembl_id": "CHEMBL203",
+        "pref_name": "EGFR",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "tax_id": 9606,
+        "species_group_flag": False,
+        "target_components": [
+            {
+                "accession": "P00533",
+                "component_description": "EGFR",
+                "component_id": 1,
+                "component_type": "PROTEIN",
+                "relationship": "SINGLE PROTEIN",
+                "target_component_synonyms": [],
+                "target_component_xrefs": [],
+            }
+        ],
+        "cross_references": [],
+    },
+    {
+        "target_chembl_id": "CHEMBL3891",
+        "pref_name": "CTSL",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "tax_id": 9606,
+        "species_group_flag": False,
+        "target_components": [
+            {
+                "accession": "P07711",
+                "component_description": "CTSL",
+                "component_id": 2,
+                "component_type": "PROTEIN",
+                "relationship": "SINGLE PROTEIN",
+                "target_component_synonyms": [],
+                "target_component_xrefs": [],
+            }
+        ],
+        "cross_references": [],
+    },
+    {
+        "target_chembl_id": "CHEMBL4155",
+        "pref_name": "ACAT1",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "tax_id": 9606,
+        "species_group_flag": False,
+        "target_components": [
+            {
+                "accession": "P24752",
+                "component_description": "ACAT1",
+                "component_id": 3,
+                "component_type": "PROTEIN",
+                "relationship": "SINGLE PROTEIN",
+                "target_component_synonyms": [],
+                "target_component_xrefs": [],
+            }
+        ],
+        "cross_references": [],
+    },
+    {
+        "target_chembl_id": "CHEMBL9999999",
+        "pref_name": "CALM1",
+        "target_type": "SINGLE PROTEIN",
+        "organism": "Homo sapiens",
+        "tax_id": 9606,
+        "species_group_flag": False,
+        "target_components": [],
+        "cross_references": [],
+    },
+)
+
+_ENRICH_BLOCK = """  target_classification:
+    mode: enrich
+    table_contract: "3.1.0"
+    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile.json
+    snapshot_manifest_sha256: "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15\""""
+
 
 def _atomic_write(path: Path, payload: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_bytes(payload)
     tmp.replace(path)
+
+
+def _prepare_work(work: Path) -> Path:
+    """Allow deleting only marked directories under reports/local/."""
+    resolved = work.resolve()
+    try:
+        resolved.relative_to(LOCAL_ROOT)
+    except ValueError as exc:
+        raise SystemExit(
+            f"--work-dir must stay under {LOCAL_ROOT}: {resolved}"
+        ) from exc
+    if resolved == LOCAL_ROOT:
+        raise SystemExit("--work-dir must be a subdirectory of reports/local")
+    if resolved.exists():
+        marker = resolved / WORK_MARKER
+        if not marker.is_file():
+            raise SystemExit(
+                f"refusing to delete unmarked --work-dir {resolved}; "
+                f"expected marker {WORK_MARKER}"
+            )
+        shutil.rmtree(resolved)
+    resolved.mkdir(parents=True)
+    (resolved / WORK_MARKER).write_text("ex013-self-qual\n", encoding="utf-8")
+    return resolved
 
 
 def _copy_publishable() -> str:
@@ -172,24 +232,147 @@ def _copy_publishable() -> str:
     return sha256(snapshot.read_bytes())
 
 
-def _write_source_csv(path: Path) -> None:
-    stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=list(SEED_ROWS[0]), lineterminator="\n")
-    writer.writeheader()
-    for row in SEED_ROWS:
-        writer.writerow(row)
-    _atomic_write(path, stream.getvalue().encode())
+def _write_seed_bronze(work: Path) -> Path:
+    bronze_root = work / "bronze"
+    batch_dir = bronze_root / "chembl" / "target" / BRONZE_DATE
+    batch_dir.mkdir(parents=True)
+    batch_id = str(uuid.uuid4())
+    body = (
+        "\n".join(json.dumps(row, separators=(",", ":")) for row in BRONZE_SEEDS) + "\n"
+    ).encode()
+    batch_path = batch_dir / f"batch_{BRONZE_DATE}_{batch_id}.jsonl.zst"
+    batch_path.write_bytes(zstd.ZstdCompressor(level=3).compress(body))
+    meta = {
+        "ingestion_ts": f"{BRONZE_DATE}T00:00:00+00:00",
+        "run_id": str(uuid.uuid4()),
+        "run_type": "full",
+        "batch_id": batch_id,
+        "record_count": len(BRONZE_SEEDS),
+    }
+    Path(str(batch_path) + ".meta.json").write_text(
+        json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return bronze_root
 
 
-def _build_stage0(work: Path) -> tuple[Path, VolumePlan, object]:
+def _shadow_yaml_block(profile_sha: str) -> str:
+    return f"""  target_classification:
+    mode: shadow
+    table_contract: "3.0.0"
+    snapshot_manifest: configs/reference/iuphar/extended-v1/publishable/profile.json
+    snapshot_manifest_sha256: "{profile_sha}\""""
+
+
+def _run_chembl_target_shadow(
+    work: Path, *, bronze_root: Path, profile_sha: str
+) -> tuple[Path, Path, Path, str]:
+    """Run isolated chembl_target shadow; return proof, report, silver CSV, run_id."""
+    data_dir = work / "pipeline-data"
+    report_root = work / "pipeline-reports"
+    data_dir.mkdir(parents=True)
+    report_root.mkdir(parents=True)
+    original = ENTITY_YAML.read_text(encoding="utf-8")
+    if _ENRICH_BLOCK not in original:
+        raise RuntimeError("chembl target.yaml enrich block not found for shadow patch")
+    ENTITY_YAML.write_text(
+        original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile_sha), 1),
+        encoding="utf-8",
+    )
+    env = os.environ.copy()
+    env["BIOETL_DATA_DIR"] = str(data_dir)
+    env["BIOETL_REPORT_ROOT"] = str(report_root)
+    try:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "bioetl",
+                "run",
+                "--pipeline",
+                "chembl_target",
+                "--use-cached-bronze",
+                "--cached-bronze-path",
+                str(bronze_root),
+                "--limit",
+                str(len(BRONZE_SEEDS)),
+                "--required-persistence-profile",
+                "degraded_observable",
+                "--no-health-server",
+                "--no-control-plane-archive",
+            ],
+            cwd=REPO,
+            env=env,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    finally:
+        ENTITY_YAML.write_text(original, encoding="utf-8")
+    (work / "shadow-run.stdout.log").write_text(completed.stdout, encoding="utf-8")
+    (work / "shadow-run.stderr.log").write_text(completed.stderr, encoding="utf-8")
+    if completed.returncode != 0:
+        raise RuntimeError(
+            "chembl_target shadow failed:\n"
+            + completed.stdout[-4000:]
+            + "\n"
+            + completed.stderr[-4000:]
+        )
+    reports = sorted(
+        (report_root / "pipeline" / "chembl_target").glob("*/pipeline-run-report.json")
+    )
+    if not reports:
+        raise RuntimeError("chembl_target shadow produced no pipeline-run-report.json")
+    report_path = reports[-1]
+    run_id = report_path.parent.name
+    report = json.loads(report_path.read_bytes())
+    if report.get("identity", {}).get("status") != "success":
+        raise RuntimeError(f"chembl_target shadow status is not success: {run_id}")
+    observation = (report.get("observations") or {}).get("Target Classification") or {}
+    if observation.get("verdict") != "OK":
+        raise RuntimeError("Target Classification observation missing or not OK")
+    proof = (
+        data_dir
+        / "output"
+        / "control"
+        / "target_classification"
+        / run_id
+        / "manifest.json"
+    )
+    if not proof.is_file():
+        raise RuntimeError(f"missing pipeline evidence manifest: {proof}")
+    silver = data_dir / "output" / "silver" / "chembl" / "target" / "chembl.target.csv"
+    if not silver.is_file():
+        raise RuntimeError(f"missing silver CSV from shadow run: {silver}")
+    return proof, report_path, silver, run_id
+
+
+def _silver_to_normalized_csv(silver: Path, destination: Path) -> None:
+    with silver.open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows:
+        raise RuntimeError("silver CSV from shadow run is empty")
+    keep = [
+        key
+        for key in rows[0]
+        if not key.startswith("_") and key not in {"entity_id", "content_hash"}
+    ]
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=keep, lineterminator="\n")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: row[key] for key in keep})
+
+
+def _build_stage0(work: Path, silver: Path) -> tuple[Path, VolumePlan, object]:
     source = work / "normalized.csv"
-    _write_source_csv(source)
+    _silver_to_normalized_csv(silver, source)
     request = CohortExportRequest(
         source,
         sha256_file(source),
         CSV_SOURCE_FORMAT,
         NORMALIZED_TARGET_SCHEMA,
-        "EX-013 self-qual seed mapping from GtoPdb 2026.3.1 UniProt anchors",
+        "EX-013 self-qual Stage0 from chembl_target shadow silver",
         "ex013-self-qual",
         input_contract_version=KERNEL_V1,
         canonical_format_version=CANONICAL_FORMAT_V1,
@@ -200,7 +383,8 @@ def _build_stage0(work: Path) -> tuple[Path, VolumePlan, object]:
         "EX-013 self-review of source-backed seed cases "
         "(EGFR/P00533→1797, CTSL/P07711→2351, ACAT1/P24752→2435; "
         "CALM1 without UniProt remains source_unavailable). "
-        f"Passport {PASSPORT}; approval {APPROVAL}.",
+        f"Passport {PASSPORT}; approval {APPROVAL}. "
+        "Pipeline occurrence: isolated chembl_target shadow over cached-bronze seeds.",
         encoding="utf-8",
     )
     materials = (
@@ -249,7 +433,7 @@ def _build_stage0(work: Path) -> tuple[Path, VolumePlan, object]:
     plan = VolumePlan(
         sha256_file(manifest),
         ("export/cohort.csv",),
-        len(SEED_ROWS),
+        len(BRONZE_SEEDS),
         "Bounded EX-013 self-qualification seed cohort",
         "ex013-self-qual",
         (SourceImport("export/cohort.csv", BIOETL_TARGET_KERNEL_CSV_V1, "protein"),),
@@ -266,19 +450,20 @@ def _write_labels(
     conversion_ledger_sha256: str,
     provenance: RunProvenance,
 ) -> tuple[Path, str]:
-    proof = work / "self-review.txt"
-    reference = {"path": "self-review.txt", "sha256": sha256_file(proof)}
+    review = work / "self-review.txt"
     matrix = {
-        name: {
+        category: {
             "status": "out_of_scope",
             "case_row_ids": [],
             "rationale": (
                 "Not claimed by this bounded EX-013 self-qualification seed; "
                 "no independent biological accuracy asserted"
             ),
-            "source_references": [reference],
+            "source_references": [
+                {"path": "self-review.txt", "sha256": sha256_file(review)}
+            ],
         }
-        for name in REQUIRED_REFERENCE_CATEGORIES
+        for category in REQUIRED_REFERENCE_CATEGORIES
     }
     matrix["partial_direct"] = {
         "status": "real_reference",
@@ -287,31 +472,32 @@ def _write_labels(
             "chembl.target:CHEMBL3891",
             "chembl.target:CHEMBL4155",
         ],
-        "rationale": (
-            "Source-backed UniProt anchors from GtoPdb 2026.3.1 produce matched "
-            "targets with partial family-only annotation"
-        ),
-        "source_references": [reference],
+        "rationale": "Source-backed UniProt anchors matched under family-only capability",
+        "source_references": [
+            {"path": "self-review.txt", "sha256": sha256_file(review)}
+        ],
     }
     matrix["unmatched"] = {
         "status": "real_reference",
         "case_row_ids": ["chembl.target:CHEMBL9999999"],
-        "rationale": (
-            "CALM1 without UniProt remains source_unavailable; does not identify "
-            "target 2351 (passport negative control)"
-        ),
-        "source_references": [reference],
+        "rationale": "CALM1 negative control without UniProt remains source_unavailable",
+        "source_references": [
+            {"path": "self-review.txt", "sha256": sha256_file(review)}
+        ],
     }
     cases = []
     for row_id, expected in EXPECTED.items():
+        categories = list(expected["categories"])
         payload = {key: value for key, value in expected.items() if key != "categories"}
         cases.append(
             {
                 "input_row_id": row_id,
-                "categories": list(expected["categories"]),
+                "categories": categories,
                 "reference_status": "real_reference",
                 "expected": payload,
-                "source_references": [reference],
+                "source_references": [
+                    {"path": "self-review.txt", "sha256": sha256_file(review)}
+                ],
             }
         )
     document = {
@@ -319,7 +505,7 @@ def _write_labels(
         "schema_version": 2,
         "reviewer_reference": REVIEWER,
         "approval_reference": APPROVAL,
-        "environment": "ex013-self-qual",
+        "environment": "cursor-cloud-ex013-self-qual",
         "snapshot_manifest_sha256": snapshot_sha256,
         "stage0_manifest_sha256": plan.manifest_sha256,
         "selected_source_paths": list(plan.selected_source_paths),
@@ -348,6 +534,7 @@ def _write_labels(
                 "Not an independent curator adjudication of the 43 660 DRAFT labels",
                 "biological_accuracy_accepted remains false",
                 "min_support 300 / method strata not claimed as satisfied by this seed",
+                "Pipeline occurrence is isolated chembl_target shadow over cached-bronze seeds",
                 "Live enrich activation deferred to EX-014/EX-015",
             ],
             "reviewed_row_ids": sorted(EXPECTED),
@@ -359,83 +546,6 @@ def _write_labels(
     path = work / "reference-cases.json"
     _atomic_write(path, canonical_json_bytes(document))
     return path, sha256_file(path)
-
-
-def _stored_proof(
-    work: Path,
-    *,
-    snapshot,
-    snapshot_sha256: str,
-    profile_sha256: str,
-    provenance: RunProvenance,
-    rows,
-) -> Path:
-    run_id = "ex013-pipeline-fixture"
-    store = LocalTargetClassificationEvidenceStore(
-        work / "actual-store",
-        mode="shadow",
-        snapshot_manifest_sha256=snapshot_sha256,
-        profile_sha256=profile_sha256,
-        normalization_version=provenance.normalization_version,
-        rules_version=provenance.rules_version,
-        classification_schema_version=provenance.schema_version,
-        matching_policy_version=provenance.matching_policy_version,
-    )
-    # Classify and publish each admitted row alone so metrics/diagnostics stay
-    # row-scoped; batch-level replace() would leak sibling diagnostics.
-    row_ids: list[str] = []
-    for index, source_row in enumerate(rows):
-        single = classify_batch(
-            (source_row,),
-            snapshot=snapshot,
-            provenance=provenance,
-            run_id=run_id,
-        )
-        row = single.rows[0]
-        row_ids.append(row.validated.input_row_id)
-        result = TargetClassificationResult(
-            row.validated.input_row_id,
-            {"target_class_profile_sha256": profile_sha256},
-            tuple(
-                TargetClassificationArtifact(name, raw)
-                for name, raw in render_batch(single).items()
-            ),
-        )
-        store.publish_result(result, run_id=run_id, batch_id=f"batch-{index}")
-    store.finalize_run(run_id=run_id, expected_row_ids=tuple(row_ids))
-    return work / "actual-store" / run_id / "manifest.json"
-
-
-def _pipeline_report(work: Path, proof: Path, provenance: RunProvenance) -> Path:
-    report = {
-        "schema_version": "pipeline_run_report_v2",
-        "identity": {
-            "pipeline": "chembl_target",
-            "run_id": "ex013-pipeline-fixture",
-            "status": "success",
-        },
-        "observations": {
-            "Target Classification": {
-                "verdict": "OK",
-                "reason": "verified_target_classification_evidence",
-                "facts": {
-                    "run_id": "ex013-pipeline-fixture",
-                    "mode": "shadow",
-                    "snapshot_manifest_sha256": provenance.snapshot_id,
-                    "normalization_version": provenance.normalization_version,
-                    "rules_version": provenance.rules_version,
-                    "classification_schema_version": provenance.schema_version,
-                    "matching_policy_version": provenance.matching_policy_version,
-                    "row_count": len(EXPECTED),
-                    "evidence_manifest_uri": proof.as_uri(),
-                    "evidence_manifest_sha256": sha256_file(proof),
-                },
-            }
-        },
-    }
-    path = work / "pipeline-report.json"
-    _atomic_write(path, canonical_json_bytes(report))
-    return path
 
 
 def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
@@ -472,10 +582,7 @@ def main(argv: list[str] | None = None) -> int:
         default=REPO / "reports/local/iuphar-ex013-self-qual",
     )
     args = parser.parse_args(argv)
-    work = args.work_dir.resolve()
-    if work.exists():
-        shutil.rmtree(work)
-    work.mkdir(parents=True)
+    work = _prepare_work(args.work_dir)
 
     snapshot_sha256 = _copy_publishable()
     shadow_profile = {
@@ -503,7 +610,11 @@ def main(argv: list[str] | None = None) -> int:
         matching_policy_version=loaded.matching_policy_version,
     )
 
-    manifest, plan, _export = _build_stage0(work)
+    bronze_root = _write_seed_bronze(work)
+    proof, report_path, silver, pipeline_run_id = _run_chembl_target_shadow(
+        work, bronze_root=bronze_root, profile_sha=shadow_sha
+    )
+    manifest, plan, _export = _build_stage0(work, silver)
     from iuphar_target_class.pipeline_acceptance import load_admitted_cohort
 
     cohort = load_admitted_cohort(manifest, plan)
@@ -515,50 +626,6 @@ def main(argv: list[str] | None = None) -> int:
         conversion_ledger_sha256=cohort.conversion_ledger_sha256,
         provenance=provenance,
     )
-    rows = read_bioetl_target_kernel_csv_v1(
-        (work / "export/cohort.csv").read_bytes(),
-        source_path="export/cohort.csv",
-        target_kind="protein",
-    )
-    proof = _stored_proof(
-        work,
-        snapshot=snapshot,
-        snapshot_sha256=snapshot_sha256,
-        profile_sha256=shadow_sha,
-        provenance=provenance,
-        rows=rows,
-    )
-    # Fix report snapshot hash to the actual manifest digest.
-    report = {
-        "schema_version": "pipeline_run_report_v2",
-        "identity": {
-            "pipeline": "chembl_target",
-            "run_id": "ex013-pipeline-fixture",
-            "status": "success",
-        },
-        "observations": {
-            "Target Classification": {
-                "verdict": "OK",
-                "reason": "verified_target_classification_evidence",
-                "facts": {
-                    "run_id": "ex013-pipeline-fixture",
-                    "mode": "shadow",
-                    "snapshot_manifest_sha256": snapshot_sha256,
-                    "profile_sha256": shadow_sha,
-                    "normalization_version": provenance.normalization_version,
-                    "rules_version": provenance.rules_version,
-                    "classification_schema_version": provenance.schema_version,
-                    "matching_policy_version": provenance.matching_policy_version,
-                    "row_count": len(rows),
-                    "evidence_manifest_uri": proof.as_uri(),
-                    "evidence_manifest_sha256": sha256_file(proof),
-                },
-            }
-        },
-    }
-    report_path = work / "pipeline-report.json"
-    _atomic_write(report_path, canonical_json_bytes(report))
-
     request = IntegrationAcceptanceRequest(
         manifest,
         labels,
@@ -576,7 +643,6 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
         return 2
     profile_sha = _seal(snapshot_sha256, output / "acceptance.json")
-    # Drop the temporary shadow profile under publishable/; sealed profile lives at root.
     shadow_path.unlink(missing_ok=True)
     sealed = load_profile(
         EXTENDED / "profile.json", profile_sha, require_acceptance=True
@@ -586,6 +652,7 @@ def main(argv: list[str] | None = None) -> int:
         f"acceptance={sha256_file(EXTENDED / 'acceptance.json')}",
         f"profile={profile_sha}",
         f"snapshot={snapshot_sha256}",
+        f"pipeline_run_id={pipeline_run_id}",
         f"biological_accuracy_accepted={False}",
         f"scientific_status=bounded_reference_cases_only",
         f"loaded={sealed.snapshot.snapshot.snapshot_id}",

@@ -2,97 +2,97 @@
   "artifact": "bioetl_iuphar_acceptance",
   "artifact_references": [
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/manifest.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/manifest.json",
       "kind": "stage0_manifest",
-      "sha256": "3c50fda1acb0576d67c05c1c718bf5cdd27f05f14fac93d04e7c42dcb54e4dd3"
+      "sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/reference-cases.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/reference-cases.json",
       "kind": "expected_labels",
-      "sha256": "e2c461f60f24c317441339b419679fabb5c7011c7b4f13d517c5e300ae3d842f"
+      "sha256": "2022bd22f6414b1a9fcf2093a85229bdf9e5f5b83c6897bd215e3322c5b7919a"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/actual-store/ex013-pipeline-fixture/manifest.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/pipeline-data/output/control/target_classification/51fb874d-edaf-5ec7-a46c-9e6692775b4b/manifest.json",
       "kind": "pipeline_proof",
-      "sha256": "2a0a4dac8c20419fa310a85caf940114ae2a1fd6d9b3c7f8bbd53f2c12d6853f"
+      "sha256": "b799c52b5b396bc5065037055b5e2d82b1ac8c6ad148dae6465301969c078e25"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/pipeline-report.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/pipeline-reports/pipeline/chembl_target/51fb874d-edaf-5ec7-a46c-9e6692775b4b/pipeline-run-report.json",
       "kind": "pipeline_report",
-      "sha256": "60e5a3123a8878b81517db24e6626f936a45fd210677bb0b4e03782cf331b26a"
+      "sha256": "3bdffed78440f19ebd91fcdb21cdc31d4659a2e86b69340802fbf71d02fc5cc7"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/cohort_manifest.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/cohort_manifest.json",
       "kind": "cohort_manifest",
-      "sha256": "2976bd2a891bfebdbea68329448cc48144afcc7ea781f6625d8442a6a5aeb323"
+      "sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/content_checks.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/content_checks.json",
       "kind": "stage0_proof:content_checks.json",
-      "sha256": "83f2272c7364a33080651c537e45df4843b6d31e6ab36bca43de1ab1de0fd9da"
+      "sha256": "4621ebbf4c997b609277f1d80f3e6ef532711e5add40bdb6ac6abb6b9556a018"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/conversion_ledgers.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/conversion_ledgers.json",
       "kind": "conversion_ledger",
-      "sha256": "6e27631aa68f3038868e14ee36db2528484994c1cc130634c9f2064f8b3902a3"
+      "sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/provenance_map.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/provenance_map.json",
       "kind": "stage0_proof:provenance_map.json",
-      "sha256": "52059b555485233abb61e8f4c9748850ce3485584eaa09e3d6356f8258cc9eab"
+      "sha256": "eddf1c3d1753f74f429d01116161ae6aaf635c752a714dd4c44b37ba5d4f97a9"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/stage_report.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/stage_report.json",
       "kind": "stage0_proof:stage_report.json",
       "sha256": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/copies/0000-52420e9279491f4006532af95537e476045b72099e73035a34e6cdb8e7bf16ce.bin",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/copies/0000-144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53.bin",
       "kind": "stage0_cohort",
-      "sha256": "52420e9279491f4006532af95537e476045b72099e73035a34e6cdb8e7bf16ce"
+      "sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/copies/0001-2662eded0c504a146cc413fd67c806bc72d1ef79039efecf772ee72096b07fb3.bin",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/copies/0001-1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a.bin",
       "kind": "stage0_evidence",
-      "sha256": "2662eded0c504a146cc413fd67c806bc72d1ef79039efecf772ee72096b07fb3"
+      "sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/copies/0002-416bc31228965df4d4b4b09b2b1b585594c09eb904f60d309ac2cb7e9d7433cb.bin",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/copies/0002-990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb.bin",
       "kind": "stage0_evidence",
-      "sha256": "416bc31228965df4d4b4b09b2b1b585594c09eb904f60d309ac2cb7e9d7433cb"
+      "sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/stage0/copies/0003-6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a.bin",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/stage0/copies/0003-33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2.bin",
       "kind": "stage0_evidence",
-      "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+      "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/classification.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/classification.json",
       "kind": "classification.json",
-      "sha256": "b22f2920e5e7d0dffd68313eeefcbcb27f5d5e8a278f813d355cf68ed09c79da"
+      "sha256": "21cfe102e52c1119c22d8d0b7db908fc5e15f896f90dfb9d81548a43d9049730"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/evidence.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/evidence.json",
       "kind": "evidence.json",
       "sha256": "4dc19666ae6a5083f9ffcd9a8d3b3fdc6f1f6489998977e391e6004b878bf6ae"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/candidates.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/candidates.json",
       "kind": "candidates.json",
       "sha256": "4eb89eca8da2640686945e2970b57da0b7f4e23f928f332a8724773511cb457f"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/components.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/components.json",
       "kind": "components.json",
       "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/diagnostics.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/diagnostics.json",
       "kind": "diagnostics.json",
       "sha256": "47570c7c0023ec2c9aa7f795ca034d7fc09beb66053f3b54822578eb08df9531"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual/acceptance-run/metrics.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-v2/acceptance-run/metrics.json",
       "kind": "metrics.json",
       "sha256": "3c3fff4df2a023558b90ccf19548ecaa8a21f160e397b92dbe26cb734137ad92"
     }
@@ -106,22 +106,22 @@
     "stage0_admission": "PASS"
   },
   "classification_schema_version": "3.1.0",
-  "cohort_manifest_sha256": "2976bd2a891bfebdbea68329448cc48144afcc7ea781f6625d8442a6a5aeb323",
-  "conversion_ledger_sha256": "6e27631aa68f3038868e14ee36db2528484994c1cc130634c9f2064f8b3902a3",
-  "elapsed_seconds": 0.002968386000020473,
-  "expected_labels_sha256": "e2c461f60f24c317441339b419679fabb5c7011c7b4f13d517c5e300ae3d842f",
+  "cohort_manifest_sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
+  "conversion_ledger_sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
+  "elapsed_seconds": 0.005304406000050221,
+  "expected_labels_sha256": "2022bd22f6414b1a9fcf2093a85229bdf9e5f5b83c6897bd215e3322c5b7919a",
   "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
   "normalization_version": "bioetl-iuphar-input-v1",
   "output_sha256": {
     "candidates.json": "4eb89eca8da2640686945e2970b57da0b7f4e23f928f332a8724773511cb457f",
-    "classification.json": "b22f2920e5e7d0dffd68313eeefcbcb27f5d5e8a278f813d355cf68ed09c79da",
+    "classification.json": "21cfe102e52c1119c22d8d0b7db908fc5e15f896f90dfb9d81548a43d9049730",
     "components.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     "diagnostics.json": "47570c7c0023ec2c9aa7f795ca034d7fc09beb66053f3b54822578eb08df9531",
     "evidence.json": "4dc19666ae6a5083f9ffcd9a8d3b3fdc6f1f6489998977e391e6004b878bf6ae",
     "metrics.json": "3c3fff4df2a023558b90ccf19548ecaa8a21f160e397b92dbe26cb734137ad92"
   },
-  "pipeline_proof_sha256": "2a0a4dac8c20419fa310a85caf940114ae2a1fd6d9b3c7f8bbd53f2c12d6853f",
-  "pipeline_report_sha256": "60e5a3123a8878b81517db24e6626f936a45fd210677bb0b4e03782cf331b26a",
+  "pipeline_proof_sha256": "b799c52b5b396bc5065037055b5e2d82b1ac8c6ad148dae6465301969c078e25",
+  "pipeline_report_sha256": "3bdffed78440f19ebd91fcdb21cdc31d4659a2e86b69340802fbf71d02fc5cc7",
   "reference_cases_accepted": true,
   "reference_coverage": {
     "categories": {
@@ -131,7 +131,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -142,7 +142,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -153,7 +153,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -164,7 +164,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -175,7 +175,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -186,7 +186,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -197,11 +197,11 @@
           "chembl.target:CHEMBL3891",
           "chembl.target:CHEMBL4155"
         ],
-        "rationale": "Source-backed UniProt anchors from GtoPdb 2026.3.1 produce matched targets with partial family-only annotation",
+        "rationale": "Source-backed UniProt anchors matched under family-only capability",
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "real_reference"
@@ -212,7 +212,7 @@
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "out_of_scope"
@@ -221,11 +221,11 @@
         "case_row_ids": [
           "chembl.target:CHEMBL9999999"
         ],
-        "rationale": "CALM1 without UniProt remains source_unavailable; does not identify target 2351 (passport negative control)",
+        "rationale": "CALM1 negative control without UniProt remains source_unavailable",
         "source_references": [
           {
             "path": "self-review.txt",
-            "sha256": "6f978beecfc44f1da8b6a76b3ab3143a38fe2f8680b58fbed400701e8369676a"
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
           }
         ],
         "status": "real_reference"
@@ -256,6 +256,7 @@
       "Not an independent curator adjudication of the 43 660 DRAFT labels",
       "biological_accuracy_accepted remains false",
       "min_support 300 / method strata not claimed as satisfied by this seed",
+      "Pipeline occurrence is isolated chembl_target shadow over cached-bronze seeds",
       "Live enrich activation deferred to EX-014/EX-015"
     ],
     "reviewed_row_ids": [
@@ -268,6 +269,6 @@
     "unreviewed_row_ids": []
   },
   "snapshot_manifest_sha256": "2dcfde4b7790845383781b79e540b52ede0abf01def04a53cf952fd2c7bc0f1e",
-  "stage0_manifest_sha256": "3c50fda1acb0576d67c05c1c718bf5cdd27f05f14fac93d04e7c42dcb54e4dd3",
+  "stage0_manifest_sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73",
   "status": "PASS"
 }

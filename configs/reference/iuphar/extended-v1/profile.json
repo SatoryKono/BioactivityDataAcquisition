@@ -1,7 +1,7 @@
 {
   "acceptance": {
     "path": "acceptance.json",
-    "sha256": "076f3af215b079d42a3507d84c54da461babb12f5bc88f38c098519602536d4b"
+    "sha256": "4cc34995a1502887270b4bea0c14e06864689b49118060aa34fffe7f8ef9ace7"
   },
   "artifact": "bioetl_iuphar_profile",
   "classification_schema_version": "3.1.0",
