@@ -104,12 +104,18 @@ def test_chembl204_silver_bindings_are_absent_or_blocked_with_provenance() -> No
     assert "ENTREZGENE" not in TARGET_XREF_SOURCE_DB_VALUES
     assert row["target_xref_hgnc_ids"] == "HGNC:3535"
     assert row["target_gene_synonyms"] == "F2"
-    assert XrefHelper.project_component_xrefs(
-        json.loads(str(row["target_components"]))[0]["target_component_xrefs"]
-    )["target_xref_hgnc_ids"] == "HGNC:3535"
-    assert SynonymHelper.project_component_synonyms(
-        json.loads(str(row["target_components"]))
-    )["target_gene_synonyms"] == "F2"
+    assert (
+        XrefHelper.project_component_xrefs(
+            json.loads(str(row["target_components"]))[0]["target_component_xrefs"]
+        )["target_xref_hgnc_ids"]
+        == "HGNC:3535"
+    )
+    assert (
+        SynonymHelper.project_component_synonyms(
+            json.loads(str(row["target_components"]))
+        )["target_gene_synonyms"]
+        == "F2"
+    )
 
 
 def test_chembl204_extended_v2_runtime_csv_arrow_parity_and_stage0() -> None:
@@ -168,8 +174,7 @@ def test_chembl204_extended_v2_runtime_csv_arrow_parity_and_stage0() -> None:
     assert extended_arrow == extended_csv
     _, canonical_rows = read_csv_records(extended_arrow)
     runtime_channels = {
-        item.channel: item
-        for item in channels_from_json(runtime["identity_channels"])
+        item.channel: item for item in channels_from_json(runtime["identity_channels"])
     }
     export_channels = {
         item.channel: item
@@ -246,7 +251,10 @@ def test_offline_catalog_bindings_carry_provenance_for_present_channels() -> Non
 
     # Full catalog record number/sha for provenance (owner-cited record 44).
     full = parse_supplemental_csv(
-        (REPO_ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv").read_bytes(),
+        (
+            REPO_ROOT
+            / "configs/reference/iuphar/2026.3.1/sources/reviewed/_IUPHAR_target.csv"
+        ).read_bytes(),
         "_IUPHAR_target.csv",
     )
     full_rec = next(item for item in full.records if item.fields["target_id"] == "2362")
