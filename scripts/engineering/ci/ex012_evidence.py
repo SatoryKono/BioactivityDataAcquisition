@@ -1082,7 +1082,12 @@ def build_report(
                 "cases": cases,
             }
         )
-    qualification = assess_self_review_qualification()
+    report_passed = not problems and all(row["status"] == "PASS" for row in rows)
+    qualification = (
+        assess_self_review_qualification()
+        if report_passed and any(row["id"] == "self-review-ledger" for row in rows)
+        else "NOT_ESTABLISHED"
+    )
     return {
         "schema_version": 1,
         "scope": (
@@ -1104,9 +1109,7 @@ def build_report(
         "problems": problems,
         "unexpected_cases": unexpected,
         "unexpected_failures": unexpected_failures,
-        "status": "PASS"
-        if not problems and all(row["status"] == "PASS" for row in rows)
-        else "NOT_PASS",
+        "status": "PASS" if report_passed else "NOT_PASS",
         "criteria": rows,
     }
 

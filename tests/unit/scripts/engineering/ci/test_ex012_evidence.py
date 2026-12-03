@@ -31,6 +31,12 @@ def small_matrix(monkeypatch: pytest.MonkeyPatch) -> None:
                 ),
             )
             for number in range(1, 81)
+        }
+        | {
+            "self-review-ledger": (
+                "self-review package was validated",
+                ("tests/example.py::test_self_review_ledger",),
+            )
         },
     )
 
@@ -74,7 +80,8 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "report.xml"
-    _write_xml(path, _case("first"), _case("second"))
+    ledger_case = '<testcase classname="tests.example" name="test_self_review_ledger"/>'
+    _write_xml(path, _case("first"), _case("second"), ledger_case)
     report = _report(path)
     assert report["status"] == "PASS"
     assert report["full_ex012_qualification"] == ("CLAIM_SCOPED_SELF_REVIEW_COMPLETE")
@@ -91,6 +98,26 @@ def test_junit_pass_requires_every_exact_parameter_and_matching_sha(
     assert _report(path, outcome="failure")["status"] == "NOT_PASS"
     assert _report(path, generation="failure")["status"] == "NOT_PASS"
     assert _report(path, checkout="failure")["status"] == "NOT_PASS"
+    failed = _report(path, outcome="failure")
+    assert failed["full_ex012_qualification"] == "NOT_ESTABLISHED"
+
+
+@pytest.mark.usefixtures("small_matrix")
+@pytest.mark.parametrize("ledger_body", [None, "<failure />", "<skipped />"])
+def test_self_review_requires_passing_ledger_cases(
+    tmp_path: Path, ledger_body: str | None
+) -> None:
+    path = tmp_path / "report.xml"
+    cases = [_case("first"), _case("second")]
+    if ledger_body is not None:
+        cases.append(
+            '<testcase classname="tests.example" name="test_self_review_ledger">'
+            f"{ledger_body}</testcase>"
+        )
+    _write_xml(path, *cases)
+    report = _report(path)
+    assert report["status"] == "NOT_PASS"
+    assert report["full_ex012_qualification"] == "NOT_ESTABLISHED"
 
 
 @pytest.mark.usefixtures("small_matrix")
