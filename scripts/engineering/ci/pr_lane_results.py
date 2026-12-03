@@ -161,6 +161,9 @@ GRAFANA_CONTEXT_LINKS_TEST = (
 GOLD_SCHEMA_CONTRACTS_TEST = "tests/architecture/test_gold_schema_contracts.py"
 GOLD_SCHEMA_SNAPSHOT_TEST = "tests/contract/test_gold_schema_snapshot_registry.py"
 IUPHAR_EXTENDED_CONTRACT_TEST = "tests/contract/test_iuphar_extended_contracts.py"
+COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST = (
+    "tests/integration/composite/test_target_versioned_gold_bootstrap.py"
+)
 CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST = (
     "tests/integration/config/test_contract_registry_active_surface_coverage.py"
 )
@@ -1157,7 +1160,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             GOLD_SCHEMA_SNAPSHOT_TEST,
             IUPHAR_EXTENDED_CONTRACT_TEST,
             CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
-            "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+            COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
         ),
     ),
     "configs/contracts/composite/target.yaml": (
@@ -1165,6 +1168,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/integration/composite/test_target_classification_post_join.py",
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
     ),
+    "configs/composites/target.yaml": (COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,),
     "docs/04-reference/contracts/gold/composite_target_v1.1.json": (
         GOLD_SCHEMA_CONTRACTS_TEST,
         GOLD_SCHEMA_SNAPSHOT_TEST,
@@ -1178,7 +1182,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/config/test_contract_registry_loader.py",
         "tests/integration/config/test_non_chembl_contract_registry_coverage.py",
         CONTRACT_REGISTRY_ACTIVE_SURFACE_TEST,
-        "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
+        COMPOSITE_TARGET_VERSIONED_BOOTSTRAP_TEST,
     ),
     "configs/field_registry/semantic_governance_authority_registry.yaml": (
         "tests/integration/config/test_semantic_governance_policy.py",
