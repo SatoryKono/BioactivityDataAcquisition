@@ -22,6 +22,7 @@ import sys
 import uuid
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+from urllib.request import url2pathname
 
 import zstandard as zstd
 
@@ -51,6 +52,7 @@ from iuphar_target_class.stage0.v2 import (
     Stage0MaterialV2,
     Stage0V2Request,
     publish_stage0_v2,
+    verify_stage0_v2,
 )
 
 REPO = Path(__file__).resolve().parents[3]
@@ -732,10 +734,14 @@ def _write_labels(
 
 
 def _artifact_source_path(uri: str) -> Path:
-    """Resolve a work-dir receipt URI (absolute file:// or plain path)."""
+    """Resolve a work-dir receipt URI (absolute file:// or plain path).
+
+    Use ``url2pathname`` so Windows ``file:///D:/…`` URIs keep the drive letter
+    (plain ``Path(unquote(path))`` would yield a root-relative ``\\D:\\…``).
+    """
     parsed = urlparse(uri)
     if parsed.scheme == "file":
-        return Path(unquote(parsed.path))
+        return Path(url2pathname(unquote(parsed.path)))
     if parsed.scheme:
         raise ValueError(f"unsupported artifact URI scheme: {uri}")
     return Path(uri)
@@ -848,6 +854,31 @@ def _materialize_stage0_copies(
         _copy_verified_bytes(src, staging_dir / relative, digest)
 
 
+def _stage0_cohort_sources(document: dict[str, object]) -> tuple[str, ...]:
+    copies = document.get("copies")
+    if not isinstance(copies, list):
+        raise RuntimeError("stage0_manifest missing copies for verify_stage0_v2")
+    sources: list[str] = []
+    for item in copies:
+        if not isinstance(item, dict) or item.get("role") != "cohort":
+            continue
+        source_path = item.get("source_path")
+        if not isinstance(source_path, str) or not source_path:
+            raise RuntimeError("stage0 cohort copy missing source_path")
+        sources.append(source_path)
+    if not sources:
+        raise RuntimeError("stage0_manifest has no cohort copies to verify")
+    return tuple(sources)
+
+
+def _verify_staged_stage0_manifest(
+    source: Path, staging_dir: Path, digest: str
+) -> None:
+    staged = staging_dir / source.name
+    document = json.loads(staged.read_text(encoding="utf-8"))
+    verify_stage0_v2(staged, digest, _stage0_cohort_sources(document))
+
+
 def _dict_source_references(values: object) -> list[dict[str, object]]:
     if not isinstance(values, list):
         return []
@@ -946,6 +977,8 @@ def _stage_receipt_reference(
         staging_dir.mkdir(parents=True)
         _copy_verified_bytes(source, staging_dir / source.name, digest)
         _materialize_relative_closure(source, staging_dir, kind)
+        if str(kind or "") == "stage0_manifest":
+            _verify_staged_stage0_manifest(source, staging_dir, digest)
         return final_dir / source.name
     name = f"{index:04d}-{safe}-{digest[:16]}{source.suffix}"
     _copy_verified_bytes(source, staging_proofs_dir / name, digest)
