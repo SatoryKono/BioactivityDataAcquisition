@@ -41,6 +41,7 @@ from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
+from bioetl.infrastructure.storage import target_migration_composite
 from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.target_migration_composite import (
@@ -251,6 +252,39 @@ def test_valid_snapshots_with_real_delta_checkpoints(
 ) -> None:
     scenario = _scenario(tmp_path, source, checkpoint=True)
     assert scenario.validate()["silver"] == {"rows": 3, "hashes_verified": True}
+
+
+@pytest.mark.parametrize("invalid", [False, True])
+def test_checkpoint_readers_close_on_success_and_validation_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: bool
+) -> None:
+    scenario = _scenario(tmp_path, checkpoint=True)
+    if invalid:
+        root = scenario.paths["candidate_composite_silver"]
+        checkpoint = next((root / "_delta_log").glob("*.checkpoint.parquet"))
+        original = pq.read_table(checkpoint)
+        rows = original.to_pylist()
+        action = next(row["add"] for row in rows if row["add"] is not None)
+        action["path"] = "../outside.parquet"
+        pq.write_table(pa.Table.from_pylist(rows, schema=original.schema), checkpoint)
+    opened: list[pq.ParquetFile] = []
+
+    def track_reader(path: Path) -> pq.ParquetFile:
+        reader = pq.ParquetFile(path)
+        opened.append(reader)
+        return reader
+
+    monkeypatch.setattr(
+        target_migration_composite,
+        "pq",
+        SimpleNamespace(ParquetFile=track_reader, read_schema=pq.read_schema),
+    )
+    if invalid:
+        with pytest.raises(ValueError, match="data-file reference is external"):
+            scenario.validate()
+    else:
+        scenario.validate()
+    assert opened and all(reader.closed for reader in opened)
 
 
 @pytest.mark.parametrize(

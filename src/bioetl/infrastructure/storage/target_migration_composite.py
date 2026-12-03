@@ -186,14 +186,16 @@ def _check_log_references(root: Path, tree: Mapping[str, str]) -> None:
             relative,
         ):
             raise ValueError("Composite Delta checkpoint format is unsupported")
-        checkpoint = pq.ParquetFile(root / relative)
-        kinds = ("add", "remove", "cdc", "sidecar")
-        columns = [name for name in kinds if name in checkpoint.schema_arrow.names]
-        if not columns:
-            raise ValueError("Composite Delta checkpoint references are unavailable")
-        for batch in checkpoint.iter_batches(columns=columns):
-            for action in batch.to_pylist():
-                _check_action(root, action)
+        with pq.ParquetFile(root / relative) as checkpoint:
+            kinds = ("add", "remove", "cdc", "sidecar")
+            columns = [name for name in kinds if name in checkpoint.schema_arrow.names]
+            if not columns:
+                raise ValueError(
+                    "Composite Delta checkpoint references are unavailable"
+                )
+            for batch in checkpoint.iter_batches(columns=columns):
+                for action in batch.to_pylist():
+                    _check_action(root, action)
 
 
 def _check_action(root: Path, action: Mapping[str, object]) -> None:
