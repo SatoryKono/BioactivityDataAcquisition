@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "3a8d7f673b206d3a95e51cf35688a0274e29c56f",
+  "source_ref": "aa9dc06d20493cf28ef4e5692fc6fa99be5e8a17",
+  "source_reviews": {
+    "src/bioetl/infrastructure/control_plane/replay_object_verifier.py": "Extracts the repeated snapshot.json basename into one constant for SonarCloud; preserves URI construction, immutable digests, every file operation and its owner."
+  }
+}
