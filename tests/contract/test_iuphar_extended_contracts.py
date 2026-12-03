@@ -168,6 +168,60 @@ def test_reference_projection_accepts_reference_and_rejects_invented_pair() -> N
             validate_reference_projection(replace(projection, **change), reference)
 
 
+def test_reference_projection_rejects_other_targets_valid_pairs() -> None:
+    # Synthetic relations exercise scope binding, not biological admission.
+    provenance = Provenance("synthetic", "row", "hash", "test-decision")
+    catalog = ReferenceCatalog(
+        (),
+        (
+            Membership("target-a", "0104", "human", "target", None, provenance),
+            Membership("target-b", "0205", "human", "target", None, provenance),
+        ),
+        (),
+        (
+            TypeAssertion(
+                "target-a", "Type A", "03-02", "human", "target", None, provenance
+            ),
+            TypeAssertion(
+                "target-b", "Type B", "04-01", "human", "target", None, provenance
+            ),
+        ),
+        (),
+        (),
+        Limits(100, 10),
+    )
+    reference = AcceptedReference(
+        "synthetic-v1",
+        catalog,
+        (
+            FamilyDefinition("0104", "Family A", provenance),
+            FamilyDefinition("0205", "Family B", provenance),
+        ),
+    )
+    first = resolve_reference_annotations(
+        ("target-a",), reference, taxon="human", entity="target"
+    )
+    second = resolve_reference_annotations(
+        ("target-b",), reference, taxon="human", entity="target"
+    )
+    validate_reference_projection(first, reference)
+    validate_reference_projection(second, reference)
+    for cross_target in (
+        replace(
+            first,
+            iuphar_family_name=second.iuphar_family_name,
+            iuphar_family_id=second.iuphar_family_id,
+        ),
+        replace(
+            first,
+            iuphar_type_name=second.iuphar_type_name,
+            iuphar_type_index=second.iuphar_type_index,
+        ),
+    ):
+        with pytest.raises(ValueError, match="accepted reference"):
+            validate_reference_projection(cross_target, reference)
+
+
 @pytest.mark.parametrize("schema_cls", SCHEMAS)
 def test_partial_annotation_requires_a_matched_target(schema_cls) -> None:
     frame = _frame(schema_cls)
