@@ -372,6 +372,42 @@ def _shadow_yaml_block(profile_sha: str) -> str:
     snapshot_manifest_sha256: "{profile_sha}\""""
 
 
+def _symlink_or_raise(source: Path, dest: Path) -> None:
+    dest.symlink_to(source.resolve())
+
+
+def _write_shadow_target_yaml(source: Path, dest: Path, *, profile_sha: str) -> None:
+    original = source.read_text(encoding="utf-8")
+    if _ENRICH_BLOCK not in original:
+        raise RuntimeError("chembl target.yaml enrich block not found for shadow patch")
+    dest.write_text(
+        original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile_sha), 1),
+        encoding="utf-8",
+    )
+
+
+def _link_chembl_provider(
+    provider: Path, provider_dest: Path, *, profile_sha: str
+) -> None:
+    provider_dest.mkdir()
+    for entity in provider.iterdir():
+        entity_dest = provider_dest / entity.name
+        if entity.name == "target.yaml":
+            _write_shadow_target_yaml(entity, entity_dest, profile_sha=profile_sha)
+            continue
+        _symlink_or_raise(entity, entity_dest)
+
+
+def _link_entities_tree(entities: Path, dest: Path, *, profile_sha: str) -> None:
+    dest.mkdir()
+    for provider in entities.iterdir():
+        provider_dest = dest / provider.name
+        if provider.name == "chembl" and provider.is_dir():
+            _link_chembl_provider(provider, provider_dest, profile_sha=profile_sha)
+            continue
+        _symlink_or_raise(provider, provider_dest)
+
+
 def _build_shadow_configs_root(work: Path, *, profile_sha: str) -> Path:
     """Private configs overlay so shadow never mutates checkout-wide ENTITY_YAML."""
     shadow_root = work / "shadow-root"
@@ -382,30 +418,10 @@ def _build_shadow_configs_root(work: Path, *, profile_sha: str) -> Path:
     repo_configs = REPO / "configs"
     for child in repo_configs.iterdir():
         dest = overlay / child.name
-        if child.name != "entities":
-            dest.symlink_to(child.resolve())
+        if child.name == "entities":
+            _link_entities_tree(child, dest, profile_sha=profile_sha)
             continue
-        dest.mkdir()
-        for provider in child.iterdir():
-            provider_dest = dest / provider.name
-            if provider.name != "chembl" or not provider.is_dir():
-                provider_dest.symlink_to(provider.resolve())
-                continue
-            provider_dest.mkdir()
-            for entity in provider.iterdir():
-                entity_dest = provider_dest / entity.name
-                if entity.name != "target.yaml":
-                    entity_dest.symlink_to(entity.resolve())
-                    continue
-                original = entity.read_text(encoding="utf-8")
-                if _ENRICH_BLOCK not in original:
-                    raise RuntimeError(
-                        "chembl target.yaml enrich block not found for shadow patch"
-                    )
-                entity_dest.write_text(
-                    original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile_sha), 1),
-                    encoding="utf-8",
-                )
+        _symlink_or_raise(child, dest)
     return overlay
 
 
