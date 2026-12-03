@@ -1,0 +1,15 @@
+{
+  "scope": "bounded source-record consistency; no species or production qualification",
+  "decision": "owner-authorized self-review p.312, 2026-12-03",
+  "target_source_sha256": "4756ff664c195aa5b54031d4403fe8eed8a144abfe9a6c3882978d1ec445b440",
+  "family_source_sha256": "3d56abada7f06068af153eca88e3b0d9fc04755ba319fd2d9acc00033875ecc3",
+  "target_record": 7015,
+  "target_record_sha256": "785c2491524c67e5f867d0d5dbf874337d04acaaa1bf1ba1bbb227c10f266884",
+  "family_record": 1,
+  "family_record_sha256": "0b41d6e0894b839cafeadfb13a29a6f07cfe668a7bc495e2d96f8248616d1aed",
+  "target_id": "1",
+  "family_id": "0001",
+  "family_name": "5-Hydroxytryptamine receptor",
+  "type_name": "Receptor.G protein-coupled receptor",
+  "type_index": "1-01"
+}
