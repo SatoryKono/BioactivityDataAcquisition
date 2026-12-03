@@ -193,9 +193,9 @@ def isolated_standalone_validation(monkeypatch: pytest.MonkeyPatch) -> None:
         "_load_candidate_profile",
         lambda *a, **k: SimpleNamespace(profile_sha256="digest"),
     )
-    monkeypatch.setattr(validation, "_candidate_table_contract", lambda *a: "3.3.0")
+    monkeypatch.setattr(validation, "_candidate_table_contract", lambda *a: "3.1.0")
     monkeypatch.setattr(
-        validation, "_candidate_source_policy", lambda *a: (True, False)
+        validation, "_candidate_source_policy", lambda *a: (False, False)
     )
     monkeypatch.setattr(
         validation, "_frozen_v31_hash_fields", lambda *a: ("target_id",)
