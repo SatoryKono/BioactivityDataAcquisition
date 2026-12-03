@@ -1078,6 +1078,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/acceptance_replay.py": (
         "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+        "tests/unit/iuphar_target_class/test_acceptance_bundle_relations.py",
+        "tests/unit/iuphar_target_class/test_acceptance_replay_overlay.py",
         IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
         "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
     ),

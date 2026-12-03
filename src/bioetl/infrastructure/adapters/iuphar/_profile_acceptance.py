@@ -64,7 +64,7 @@ def validate_profile_acceptance(
     document: Mapping[str, object],
     snapshot: LoadedIupharSnapshot,
     versions: tuple[str, ...],
-    loaded: tuple[str, str, tuple[str, str, str, str], Mapping[str, object]] | None,
+    loaded: tuple[str, Path, tuple[str, str, str, str], Mapping[str, object]] | None,
     reference: ExactScopeReference | None,
     reference_pin: tuple[Path, str] | None,
     *,
@@ -76,17 +76,23 @@ def validate_profile_acceptance(
         if require_acceptance and document.get("extended_reference") is not None:
             raise ValueError("exact-scope overlay requires acceptance")
         return None, None
-    acceptance_hash, acceptance_uri, receipt_versions, receipt = loaded
+    acceptance_hash, acceptance_path, receipt_versions, receipt = loaded
     if receipt_versions != versions:
         raise ValueError("acceptance versions differ from the selected IUPHAR profile")
     if require_acceptance:
         if is_extended or document.get("extended_reference") is not None:
             _verify_profile_reference_acceptance(
-                document, snapshot, receipt, reference, reference_pin, is_extended
+                document,
+                snapshot,
+                receipt,
+                reference,
+                reference_pin,
+                is_extended,
+                acceptance_path.parent,
             )
         elif receipt.get("extended_reference_sha256") is not None:
             raise ValueError("accepted exact-scope overlay is missing from profile")
-    return acceptance_hash, acceptance_uri
+    return acceptance_hash, acceptance_path.as_uri()
 
 
 def _verify_profile_reference_acceptance(
@@ -96,6 +102,7 @@ def _verify_profile_reference_acceptance(
     reference: ExactScopeReference | None,
     reference_pin: tuple[Path, str] | None,
     is_extended: bool,
+    receipt_root: Path,
 ) -> None:
     if reference is None or reference_pin is None:
         raise ValueError("extended acceptance requires a reference bundle")
@@ -116,4 +123,5 @@ def _verify_profile_reference_acceptance(
         reference_path=reference_path,
         reference_digest=reference_hash,
         verify_conversion=verify_stage0_canonical_conversion,
+        receipt_root=receipt_root,
     )

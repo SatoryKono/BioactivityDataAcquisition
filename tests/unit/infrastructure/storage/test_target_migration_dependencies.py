@@ -288,11 +288,21 @@ def test_independent_expected_case_proofs_enter_backup_closure(
         _DependencyCollector(tmp_path).document(labels, "expected_labels")
 
 
-@pytest.mark.parametrize("kind", ["stage0_cohort", "stage0_evidence"])
-def test_actual_stage0_material_roles_are_collected(deployment, kind):
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "stage0_cohort",
+        "stage0_evidence",
+        "extended_reference",
+        "reference_bundle",
+        "reference_reviewed_inputs",
+        "shadow_profile",
+    ],
+)
+def test_acceptance_material_roles_are_collected(deployment, kind):
     workspace, configs, output, _ = deployment
     extra = output / "additional-material.bin"
-    extra.write_bytes(b"Synthetic copied Stage0 material")
+    extra.write_bytes(b"Synthetic copied acceptance material")
     receipt_path = output / "acceptance.json"
     receipt = json.loads(receipt_path.read_bytes())
     receipt["artifact_references"].append(
@@ -306,6 +316,9 @@ def test_actual_stage0_material_roles_are_collected(deployment, kind):
     _config(configs[1], profile_path, "enrich")
     dependencies = collect_target_dependencies(workspace=workspace, configs=configs)
     assert dependencies[extra.relative_to(workspace).as_posix()] == _sha(extra)
+    extra.write_bytes(b"changed after acceptance")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_dependencies(workspace=workspace, configs=configs)
 
 
 def test_collects_both_old_shadow_and_new_enrich_profiles(deployment):

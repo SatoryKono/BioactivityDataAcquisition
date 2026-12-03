@@ -94,7 +94,7 @@ def _load_acceptance(
     snapshot: LoadedIupharSnapshot,
     required: bool,
     reference_pins: Mapping[str, str],
-) -> tuple[str, str, tuple[str, str, str, str], Mapping[str, object]] | None:
+) -> tuple[str, Path, tuple[str, str, str, str], Mapping[str, object]] | None:
     reference = document.get("acceptance")
     if reference is None:
         if required:
@@ -115,7 +115,7 @@ def _load_acceptance(
         text(receipt, "classification_schema_version"),
         text(receipt, "matching_policy_version"),
     )
-    return digest, path.as_uri(), versions, receipt
+    return digest, path, versions, receipt
 
 
 def _require_reviewed_inputs(

@@ -74,7 +74,9 @@ def _artifact_reference(receipt: Mapping[str, object], kind: str) -> dict[str, o
     return matches[0]
 
 
-def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, bytes]:
+def _receipt_artifact(
+    receipt: Mapping[str, object], kind: str, receipt_root: Path | None = None
+) -> tuple[Path, bytes]:
     reference = _artifact_reference(receipt, kind)
     uri = urlsplit(_text(reference, "immutable_uri"))
     if (
@@ -85,7 +87,16 @@ def _receipt_artifact(receipt: Mapping[str, object], kind: str) -> tuple[Path, b
         or uri.fragment
     ):
         raise ValueError("acceptance artifact must be a local file URI")
-    path = Path(url2pathname(uri.path)).resolve(strict=True)
+    path = Path(url2pathname(uri.path))
+    if not path.is_absolute():
+        if receipt_root is None or ".." in path.parts:
+            raise ValueError("relative acceptance artifact requires its receipt root")
+        root = receipt_root.resolve(strict=True)
+        path = (root / path).resolve(strict=True)
+        if not path.is_relative_to(root):
+            raise ValueError("relative acceptance artifact escapes its receipt root")
+    else:
+        path = path.resolve(strict=True)
     return path, _checked_file(path, reference.get("sha256"))
 
 
@@ -115,9 +126,11 @@ def _verify_pipeline_proof(
 
 
 def _execution_provenance(
-    receipt: Mapping[str, object], retrieved_at: str
+    receipt: Mapping[str, object], retrieved_at: str, receipt_root: Path | None
 ) -> dict[str, object]:
-    _, classification_raw = _receipt_artifact(receipt, "classification.json")
+    _, classification_raw = _receipt_artifact(
+        receipt, "classification.json", receipt_root
+    )
     rows = json.loads(classification_raw, object_pairs_hook=_unique_pairs)
     if not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
         raise ValueError("acceptance classification lacks execution provenance")
@@ -132,17 +145,21 @@ def _execution_provenance(
 
 
 def _receipt_reference(
-    receipt: Mapping[str, object], path: Path, digest: str, legacy: bool
+    receipt: Mapping[str, object],
+    path: Path,
+    digest: str,
+    legacy: bool,
+    receipt_root: Path | None,
 ) -> tuple[bytes, bytes | None]:
     kind = "extended_reference" if legacy else "reference_bundle"
-    _, raw = _receipt_artifact(receipt, kind)
+    _, raw = _receipt_artifact(receipt, kind, receipt_root)
     if raw != _checked_file(path, digest):
         name = "overlay" if legacy else "reference bundle"
         raise ValueError(f"acceptance {name} differs from the profile")
     if legacy:
         return raw, None
     reviewed = _reviewed_bytes(path, raw)
-    _, recorded = _receipt_artifact(receipt, "reference_reviewed_inputs")
+    _, recorded = _receipt_artifact(receipt, "reference_reviewed_inputs", receipt_root)
     if reviewed != recorded:
         raise ValueError("acceptance reviewed inputs differ from the reference bundle")
     return raw, reviewed
@@ -160,16 +177,17 @@ def _request(
     reference_digest: str,
     shadow_raw: bytes,
     legacy_overlay: bool,
+    receipt_root: Path | None,
 ) -> IntegrationAcceptanceRequest:
-    proof_path, proof_raw = _receipt_artifact(receipt, "pipeline_proof")
+    proof_path, proof_raw = _receipt_artifact(receipt, "pipeline_proof", receipt_root)
     _verify_pipeline_proof(receipt, proof_raw, snapshot_sha256)
-    stage0_path, _ = _receipt_artifact(receipt, "stage0_manifest")
-    labels_path, _ = _receipt_artifact(receipt, "expected_labels")
-    report_path, _ = _receipt_artifact(receipt, "pipeline_report")
+    stage0_path, _ = _receipt_artifact(receipt, "stage0_manifest", receipt_root)
+    labels_path, _ = _receipt_artifact(receipt, "expected_labels", receipt_root)
+    report_path, _ = _receipt_artifact(receipt, "pipeline_report", receipt_root)
     reference_raw, review_raw = _receipt_reference(
-        receipt, reference_path, reference_digest, legacy_overlay
+        receipt, reference_path, reference_digest, legacy_overlay, receipt_root
     )
-    row_provenance = _execution_provenance(receipt, retrieved_at)
+    row_provenance = _execution_provenance(receipt, retrieved_at, receipt_root)
     provenance = RunProvenance(
         snapshot_id=snapshot.snapshot_id,
         normalization_version=_text(receipt, "normalization_version"),
@@ -201,9 +219,11 @@ def _request(
 
 
 def _verify_shadow_profile(
-    profile: Mapping[str, object], receipt: Mapping[str, object]
+    profile: Mapping[str, object],
+    receipt: Mapping[str, object],
+    receipt_root: Path | None,
 ) -> bytes:
-    _, shadow_raw = _receipt_artifact(receipt, "shadow_profile")
+    _, shadow_raw = _receipt_artifact(receipt, "shadow_profile", receipt_root)
     shadow = document(shadow_raw)
     if {key: value for key, value in shadow.items() if key != "acceptance"} != {
         key: value for key, value in profile.items() if key != "acceptance"
@@ -213,13 +233,15 @@ def _verify_shadow_profile(
 
 
 def _verify_replayed_outputs(
-    receipt: Mapping[str, object], rendered: Mapping[str, bytes]
+    receipt: Mapping[str, object],
+    rendered: Mapping[str, bytes],
+    receipt_root: Path | None,
 ) -> None:
     outputs = receipt.get("output_sha256")
     if not isinstance(outputs, dict) or set(outputs) != set(rendered):
         raise ValueError("acceptance outputs are missing")
     for name, raw in rendered.items():
-        _, recorded = _receipt_artifact(receipt, name)
+        _, recorded = _receipt_artifact(receipt, name, receipt_root)
         if raw != recorded or sha256_bytes(raw) != outputs.get(name):
             raise ValueError("acceptance output differs from the replayed execution")
 
@@ -243,6 +265,7 @@ def verify_extended_receipt_bindings(
     reference_path: Path,
     reference_digest: str,
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
+    receipt_root: Path | None = None,
 ) -> None:
     """Verify actual evidence bytes and replay the bounded qualification."""
     _verify_receipt_bindings(
@@ -256,6 +279,7 @@ def verify_extended_receipt_bindings(
         reference_path=reference_path,
         reference_digest=reference_digest,
         verify_conversion=verify_conversion,
+        receipt_root=receipt_root,
         legacy_overlay=False,
     )
 
@@ -272,6 +296,7 @@ def verify_legacy_overlay_receipt_bindings(
     reference_path: Path,
     reference_digest: str,
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
+    receipt_root: Path | None = None,
 ) -> None:
     """Replay a flat overlay after its caller has verified its source bundle.
 
@@ -290,6 +315,7 @@ def verify_legacy_overlay_receipt_bindings(
         reference_path=reference_path,
         reference_digest=reference_digest,
         verify_conversion=verify_conversion,
+        receipt_root=receipt_root,
         legacy_overlay=True,
     )
 
@@ -320,12 +346,13 @@ def _verify_receipt_bindings(
     reference_path: Path,
     reference_digest: str,
     verify_conversion: Callable[[Path, str, tuple[str, ...]], None],
+    receipt_root: Path | None,
     legacy_overlay: bool,
 ) -> None:
     if legacy_overlay:
         snapshot = _legacy_snapshot(profile, receipt, snapshot)
     _require_snapshot_species_scope(reference, snapshot)
-    shadow_raw = _verify_shadow_profile(profile, receipt)
+    shadow_raw = _verify_shadow_profile(profile, receipt, receipt_root)
     request = _request(
         receipt,
         snapshot=snapshot,
@@ -337,6 +364,7 @@ def _verify_receipt_bindings(
         reference_digest=reference_digest,
         shadow_raw=shadow_raw,
         legacy_overlay=legacy_overlay,
+        receipt_root=receipt_root,
     )
     spec = _verified_labels(request)
     if spec["schema_version"] != 3:
@@ -380,7 +408,7 @@ def _verify_receipt_bindings(
             _require_extended_capability_coverage(batch, spec)
     except AssertionError as exc:
         raise ValueError("acceptance cases do not replay successfully") from exc
-    _verify_replayed_outputs(receipt, rendered)
+    _verify_replayed_outputs(receipt, rendered, receipt_root)
     replay: dict[str, object] = {}
     _record_pipeline_acceptance(request, replay, cohort, batch)
     _require_receipt_fields(

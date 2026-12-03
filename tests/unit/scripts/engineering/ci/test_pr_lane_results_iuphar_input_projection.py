@@ -98,6 +98,8 @@ def test_identifier_normalizer_selects_its_contract_tests():
             "src/iuphar_target_class/acceptance_replay.py",
             {
                 "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+                "tests/unit/iuphar_target_class/test_acceptance_bundle_relations.py",
+                "tests/unit/iuphar_target_class/test_acceptance_replay_overlay.py",
                 "tests/unit/iuphar_target_class/test_integration_acceptance.py",
                 "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
             },

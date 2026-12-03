@@ -160,7 +160,7 @@ def test_synthetic_producer_receipt_replays_real_conversion_and_outputs(replay_i
 
 
 def test_synthetic_source_verified_bundle_and_legacy_producer_can_replay(
-    tmp_path: Path, acceptance_inputs, reference_inputs
+    tmp_path: Path, acceptance_inputs, reference_inputs, monkeypatch
 ):
     """Synthetic source rows and stored execution, not biological approval."""
     old_request, _ = acceptance_inputs
@@ -274,6 +274,81 @@ def test_synthetic_source_verified_bundle_and_legacy_producer_can_replay(
     accepted = load_profile(profile_path, sha256_file(profile_path))
     assert accepted.extended_reference == source_verified
     assert accepted.snapshot.snapshot.reference_catalog is None
+    # A receipt can be moved with its proof files: relative artifact URIs are
+    # resolved from the receipt, not from the process working directory.
+    _, classification = acceptance_replay._receipt_artifact(
+        receipt, "classification.json"
+    )
+    (root / "relative-classification.json").write_bytes(classification)
+    relative_receipt = json.loads(canonical_json_bytes(receipt))
+    classification_ref = next(
+        item
+        for item in relative_receipt["artifact_references"]
+        if item["kind"] == "classification.json"
+    )
+    classification_ref["immutable_uri"] = "file:relative-classification.json"
+    relative_receipt_path = root / "relative-receipt.json"
+    relative_receipt_path.write_bytes(canonical_json_bytes(relative_receipt))
+    relative_profile = dict(
+        profile,
+        acceptance={
+            "path": relative_receipt_path.name,
+            "sha256": sha256_file(relative_receipt_path),
+        },
+    )
+    relative_profile_path = root / "relative-profile.json"
+    relative_profile_path.write_bytes(canonical_json_bytes(relative_profile))
+    monkeypatch.chdir(tmp_path)
+    assert (
+        load_profile(
+            relative_profile_path, sha256_file(relative_profile_path)
+        ).extended_reference
+        == source_verified
+    )
+    escaped = tmp_path / "escaped-classification.json"
+    escaped.write_bytes(classification)
+    (root / "classification-link.json").symlink_to(escaped)
+    for uri in ("file:../escaped-classification.json", "file:classification-link.json"):
+        classification_ref["immutable_uri"] = uri
+        relative_receipt_path.write_bytes(canonical_json_bytes(relative_receipt))
+        relative_profile["acceptance"]["sha256"] = sha256_file(relative_receipt_path)
+        relative_profile_path.write_bytes(canonical_json_bytes(relative_profile))
+        with pytest.raises(ValueError, match="relative acceptance artifact"):
+            load_profile(relative_profile_path, sha256_file(relative_profile_path))
+    classification_ref["immutable_uri"] = "file:relative-classification.json"
+    relative_receipt_path.write_bytes(canonical_json_bytes(relative_receipt))
+    relative_profile["acceptance"]["sha256"] = sha256_file(relative_receipt_path)
+    relative_profile_path.write_bytes(canonical_json_bytes(relative_profile))
+    (root / "relative-classification.json").write_bytes(classification + b"tampered")
+    with pytest.raises(ValueError, match="acceptance artifact digest mismatch"):
+        load_profile(relative_profile_path, sha256_file(relative_profile_path))
+    # The migration closure must preserve the same executed overlay receipt,
+    # not just a shadow profile without its acceptance dependencies.
+    from bioetl.infrastructure.storage.target_migration_dependencies import (
+        collect_target_dependencies,
+    )
+
+    config = tmp_path / "deployment.json"
+    config.write_text(
+        json.dumps(
+            {
+                "pipeline": {
+                    "target_classification": {
+                        "mode": "enrich",
+                        "snapshot_manifest": str(profile_path),
+                        "snapshot_manifest_sha256": sha256_file(profile_path),
+                    }
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    dependencies = collect_target_dependencies(workspace=tmp_path, configs=(config,))
+    for kind in ("extended_reference", "shadow_profile"):
+        artifact, raw = acceptance_replay._receipt_artifact(receipt, kind)
+        assert dependencies[artifact.relative_to(tmp_path).as_posix()] == sha256_bytes(
+            raw
+        )
     verify_legacy_overlay_receipt_bindings(
         profile,
         receipt,

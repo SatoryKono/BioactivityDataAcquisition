@@ -318,6 +318,10 @@ def _acceptance_kind(value: object) -> str:
         "pipeline_report",
         "stage0_cohort",
         "stage0_evidence",
+        "extended_reference",
+        "reference_bundle",
+        "reference_reviewed_inputs",
+        "shadow_profile",
     }
     if kind not in known | OUTPUT_NAMES and not kind.startswith("stage0_proof:"):
         raise ValueError("unsupported acceptance artifact reference kind")
