@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ca5d293fa7d0e14fad2e95424cdb79aa2aae46c2",
+  "source_ref": "2f6f1f149d8b23403b94f66eb328fab3aa26f988",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate.py": "Accepts the versioned candidate rebuild while retaining the existing checked profile, snapshot and source readers; no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_candidate_rebuild.py": "Rebuilds versioned candidate facts from already supplied CSV bytes in memory; no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_extended_qualification.py": "Adds isolated source-scoped qualification. Its raw source read delegates to the existing checked_bytes owner; in-memory indexing adds no independent acquisition.",
+    "src/bioetl/infrastructure/adapters/iuphar/_raw_candidate_qualification.py": "Rebuilds isolated candidate profiles and snapshots from checked_bytes, which owns and closes each pinned file read; parsing and indexing are in memory.",
+    "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py": "Checks versioned candidate bytes through existing bundle readers and the in-memory deterministic rebuild; no independent acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Adds raw profile references to the existing dependency collector; it delegates their pinned reads to the existing collector.",
+    "src/bioetl/infrastructure/storage/target_candidate_qualification.py": "Checks the frozen Silver table with a new operation-local DeltaTable acquisition recorded below; cohort rows use the existing read_delta owner and pinned bytes use _read_pinned.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Checks Silver binding before backup and promotion and moves the existing copy operations into _backup_canonical_tables; ownership and synchronous cleanup remain unchanged.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Receives the existing copytree and copyfile operations from prepare_target_migration; the exact relocated sites and call paths are recorded below.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Dispatches the raw profile through the existing pinned dependency collector; no independent acquisition."
+  },
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidate_qualification.delta",
+      "type": "delta",
+      "creator": ["verify_qualification_frozen_binding"],
+      "owner": "verify_qualification_frozen_binding owns the operation-local DeltaTable wrapper used to check frozen Silver metadata.",
+      "closer": "The local wrapper is not retained after return; native resource reclamation and error-path cleanup have not been runtime verified.",
+      "shutdown_contract": "The source makes no explicit DeltaTable close call; do not infer native cleanup or cancellation from the synchronous function returning.",
+      "production_entrypoint": "Explicit isolated candidate qualification during migration preparation and promotion.",
+      "call_path": ["target_candidate_qualification -> verify_qualification_frozen_binding -> DeltaTable"],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
+          "scope": "verify_qualification_frozen_binding",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(silver))"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous table inspection",
+          "expected": "The wrapper is operation-local; native reclamation must be observed separately.",
+          "observation": "Observe native handles after the function returns.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "failure during or after table construction",
+          "expected": "Propagate the error without treating native cleanup as proven.",
+          "observation": "Inject failures and inspect native handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation around the synchronous operation",
+          "expected": "Cancellation does not establish that native work stopped.",
+          "observation": "Observe native work and handles after cancellation.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries the operation",
+          "expected": "Each attempt owns its own local wrapper.",
+          "observation": "Compare native handles between attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline around the synchronous operation",
+          "expected": "A deadline does not prove the native operation stopped.",
+          "observation": "Observe native work and handles after the deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ],
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 251
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_canonical_tables",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": ["creation_sites", "production_binding"],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 253
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_canonical_tables",
+        "call": "shutil.copyfile",
+        "expression": "shutil.copyfile(source, target)"
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy": {
+      "creator": ["_backup_canonical_tables"],
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_canonical_tables -> shutil.copytree",
+        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_canonical_tables -> shutil.copyfile"
+      ]
+    }
+  }
+}
