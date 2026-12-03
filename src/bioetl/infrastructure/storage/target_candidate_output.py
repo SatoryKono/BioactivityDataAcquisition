@@ -6,7 +6,7 @@ from pathlib import Path
 
 from deltalake import DeltaTable
 
-from bioetl.infrastructure.storage.target_classification_migration import (
+from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,
     _tree_hashes,
 )
@@ -16,7 +16,10 @@ from iuphar_target_class.stage0.io import sha256_file
 def _input_facts(paths: dict[str, Path]) -> dict[str, object]:
     """Capture Delta identities, versions, file hashes, and config digest."""
     facts: dict[str, object] = {}
-    for name in ("silver", "gold", "assay"):
+    names = ["silver", "gold", "assay"]
+    if "composite_silver" in paths:
+        names.extend(("composite_silver", "composite_gold"))
+    for name in names:
         table = DeltaTable(str(paths[name]))
         _assert_local_files(table, paths[name])
         facts[name] = {
@@ -76,7 +79,13 @@ def _assert_output_disjoint(resolved: Path, paths: TargetMigrationPaths) -> None
         paths.candidate_silver,
         paths.candidate_gold,
         paths.candidate_config,
+        paths.composite_silver,
+        paths.composite_gold,
+        paths.candidate_composite_silver,
+        paths.candidate_composite_gold,
     ):
+        if original is None:
+            continue
         source = original.resolve()
         if (
             resolved == source

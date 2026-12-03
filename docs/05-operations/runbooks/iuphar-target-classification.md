@@ -972,12 +972,24 @@ binding = bind_target_rehearsal(
 )
 ```
 
-Supply that binding as `deployment` to candidate construction, preparation, and
-promotion. The real profile loader, receipt admission, physical destination
-resolution, validation, backup, and recovery remain active. Pinned dependencies
-may be read from the approved repository; migration resources may not overlap
+Supply that binding as `deployment` to input freezing, candidate construction,
+preparation, promotion, and rollback. Keep the independently obtained binding for
+recovery after a restart; do not reconstruct it from the journal being recovered.
+The real profile loader, receipt admission, physical destination resolution,
+validation, backup, and recovery remain active. Copy the complete
+pinned dependency closure into the occurrence too, and update its references and
+digests as necessary: rollback can restore those files, so preparation and recovery
+refuse dependencies outside the rehearsal root. The candidate input manifest and
+evidence output must also stay in that root. Migration resources may not overlap
 active tables or configuration. Verify complete copied table/configuration byte
 identity after rollback and unchanged canonical resources throughout the rehearsal.
+
+For an isolated synthetic V33 occurrence, participating readers may hold
+`read_synthetic_v33_rehearsal(paths, deployment=binding)` while reading all four
+tables and the copied config. The context uses the migration lock and refuses
+an interrupted or byte-inconsistent bundle until recovery completes. It does
+not fence readers or writers that ignore it, qualify the synthetic profile, or
+authorize a live cutover; those remain separate requirements.
 
 #### RF-013 promotion and rollback rehearsal on 2026-11-25
 

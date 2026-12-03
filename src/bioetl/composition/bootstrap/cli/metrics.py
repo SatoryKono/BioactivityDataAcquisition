@@ -25,6 +25,9 @@ from bioetl.composition.runtime_builders import control_plane_root
 from bioetl.composition.bootstrap.assembly.storage import (
     load_target_runtime_profile,
 )
+from bioetl.composition.bootstrap.cli.target_rehearsal_protection import (
+    _protect_active_resources,
+)
 from bioetl.composition.factories.dq.composite_validation import (
     resolve_target_table_paths,
 )
@@ -123,15 +126,7 @@ def bootstrap_metrics_service(
     *,
     logger: LoggerPort | None = None,
 ) -> MetricsService:
-    """Bootstrap metrics service for administrative operations.
-
-    Creates a MetricsService with infrastructure dependencies injected.
-    Used by CLI and other interfaces for metrics server management.
-
-    Returns:
-        MetricsService instance ready for use.
-
-    """
+    """Bootstrap the metrics service for CLI and administrative operations."""
     settings = get_settings()
     tracer = resolve_tracing_port(
         tracer=None,
@@ -234,8 +229,11 @@ def _rehearsal_locations(
     configs_root: Path,
     settings: Settings,
     active_configs_root: Path | None,
+    *,
+    allow_composite: bool = False,
+    original_config: Path | None = None,
 ) -> tuple[dict[str, Path], Path, Path]:
-    checked = paths.checked()
+    checked = paths.checked(allow_composite=allow_composite)
     active = resolve_configs_root(active_configs_root).resolve()
     if paths.workspace.resolve() != active.parent:
         raise ValueError(
@@ -250,7 +248,8 @@ def _rehearsal_locations(
     ):
         raise ValueError("rehearsal must load its copied configs tree")
     canonical = active / _CANONICAL_TARGET_ENTITY
-    if sha256_file(canonical) != sha256_file(checked["config"]):
+    source_config = checked["config"] if original_config is None else original_config
+    if sha256_file(canonical) != sha256_file(source_config):
         raise ValueError(
             "rehearsal old configuration must equal the active canonical bytes"
         )
@@ -273,34 +272,6 @@ def _rehearsal_future(
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=configs_root)
     future = baseline.model_copy(update={"target_classification": classification})
     return resolve_target_classification_profile(future).resolved_yaml_config
-
-
-def _protect_active_resources(
-    checked: dict[str, Path], active_configs_root: Path
-) -> None:
-    settings = get_settings()
-    target = load_pipeline_config_uncached(
-        "chembl_target", configs_root=active_configs_root
-    )
-    assay = load_pipeline_config_uncached(
-        "chembl_assay", configs_root=active_configs_root
-    )
-    protected = tuple(
-        path.resolve()
-        for path in (
-            active_configs_root / _CANONICAL_TARGET_ENTITY,
-            *resolve_target_table_paths(settings, target),
-            resolve_target_table_paths(settings, assay)[1],
-        )
-    )
-    for path in checked.values():
-        if any(
-            path == item or path.is_relative_to(item) or item.is_relative_to(path)
-            for item in protected
-        ):
-            raise ValueError(
-                "rehearsal resources overlap active canonical data/configuration"
-            )
 
 
 def bind_target_rehearsal(

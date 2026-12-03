@@ -763,7 +763,10 @@ def test_rollback_recovers_a_real_delta_table_from_verified_copy(tmp_path, monke
     candidate = migration._tree_hashes(paths.silver)
     shutil.rmtree(paths.backup / "original-silver")
 
-    assert migration.rollback_target_migration(paths)["phase"] == "rolled_back"
+    assert (
+        migration.rollback_target_migration(paths, deployment=binding)["phase"]
+        == "rolled_back"
+    )
 
     restored = DeltaTable(paths.silver)
     assert (restored.metadata().id, restored.version()) == (
@@ -913,6 +916,42 @@ def test_completed_rollback_replay_rejects_incomplete_journal(paths):
 
     with pytest.raises(ValueError, match="incomplete restored pairs"):
         migration.rollback_target_migration(paths)
+
+
+def test_rollback_rejects_stale_journal_with_unrecorded_move(paths):
+    migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
+    journal_path = paths.backup / "journal.json"
+    journal = json.loads(journal_path.read_bytes())
+    journal["phase"] = "promoting"
+    journal_path.write_text(json.dumps(journal))
+    paths.silver.rename(paths.backup / "original-silver")
+
+    with pytest.raises(ValueError, match="journal is stale"):
+        migration.rollback_target_migration(paths)
+    assert json.loads(journal_path.read_bytes())["phase"] == "promoting"
+    assert (paths.backup / "original-silver/part.parquet").read_bytes() == b"silver"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX directory-descriptor guard")
+def test_rename_refuses_ancestor_link_substituted_after_path_check(paths):
+    safe_parent = paths.workspace / "parent"
+    safe_parent.mkdir()
+    safe_source = safe_parent / "silver"
+    safe_source.mkdir()
+    (safe_source / "content").write_bytes(b"safe")
+    outside = paths.workspace / "external"
+    (outside / "silver").mkdir(parents=True)
+    sentinel = outside / "silver/content"
+    sentinel.write_bytes(b"outside")
+    bundle._check_path(safe_source, paths.workspace)
+    safe_parent.rename(paths.workspace / "original-parent")
+    safe_parent.symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(OSError):
+        bundle._rename_no_replace(safe_source, paths.workspace / "destination")
+    assert sentinel.read_bytes() == b"outside"
+    assert not (paths.workspace / "destination").exists()
+    assert (paths.workspace / "original-parent/silver/content").read_bytes() == b"safe"
 
 
 @pytest.mark.parametrize(

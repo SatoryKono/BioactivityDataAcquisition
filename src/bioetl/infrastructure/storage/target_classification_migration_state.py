@@ -22,6 +22,7 @@ _CANONICAL_CUTOVER = "RF-013"
 # Physical transitions the driver can execute. 3.2.0 stays declared and
 # refused until its field contract is installed and this set is updated.
 _EXECUTABLE_TRANSITIONS = frozenset({("V30", "V31"), ("V31", "V31")})
+_SYNTHETIC_REHEARSAL_TRANSITIONS = frozenset({("V31", "V33"), ("V32", "V33")})
 _BLOCKED_TRANSITIONS = {
     ("V30", "V32"): (
         "destination contract 3.2.0 is not installed; "
@@ -45,12 +46,15 @@ class TargetMigrationTransition:
 
 
 def resolve_target_migration_transition(
-    source_profile: str, destination_profile: str
+    source_profile: str, destination_profile: str, *, synthetic_rehearsal: bool = False
 ) -> TargetMigrationTransition:
-    """Accept only catalogued executable transitions; reject every other pair."""
+    """Accept catalogued pairs; V33 is available only to isolated rehearsals."""
     if (source_profile, destination_profile) in _BLOCKED_TRANSITIONS:
         raise ValueError(_BLOCKED_TRANSITIONS[(source_profile, destination_profile)])
-    if (source_profile, destination_profile) not in _EXECUTABLE_TRANSITIONS:
+    pair = (source_profile, destination_profile)
+    if pair not in _EXECUTABLE_TRANSITIONS and not (
+        synthetic_rehearsal and pair in _SYNTHETIC_REHEARSAL_TRANSITIONS
+    ):
         raise ValueError(
             "unsupported target migration transition "
             f"{source_profile} -> {destination_profile}"

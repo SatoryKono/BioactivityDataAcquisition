@@ -13,7 +13,8 @@ from pathlib import Path
 from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
-from .bioetl_input import target_input_eligibility
+from .bioetl_input import KERNEL_EXTENDED_V1, target_input_eligibility
+from .identifier_roles import EXTENDED_POLICY_VERSION
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -49,6 +50,12 @@ CHECKS = (
     "evidence_integrity",
     "semantic_determinism",
     "pipeline_integration",
+)
+_V33_PENDING_CHECKS = (
+    "coverage_exclusions",
+    "extended_reference",
+    "method_specific_scope",
+    "reference_semantic_schema",
 )
 _EXPECTED_FIELDS = frozenset(
     {
@@ -276,6 +283,8 @@ def run_integration_acceptance(
     output_dir = output_root.joinpath(*relative_output.parts)
     output_dir.mkdir(parents=True, exist_ok=False)
     checks = dict.fromkeys(CHECKS, "NOT_RUN")
+    if request.provenance.matching_policy_version == EXTENDED_POLICY_VERSION:
+        checks.update(dict.fromkeys(_V33_PENDING_CHECKS, "NOT_RUN"))
     receipt: dict[str, object] = {
         "artifact": "bioetl_iuphar_acceptance",
         "schema_version": 1,
@@ -343,6 +352,11 @@ def _execute_acceptance(
         )
         validate_reference_coverage_receipt(receipt)
     checks["pipeline_integration"] = "PASS"
+    if request.provenance.matching_policy_version == EXTENDED_POLICY_VERSION:
+        raise ValueError(
+            "V33 qualification unavailable: required checks, capabilities and "
+            "verified reference bundle binding are not implemented"
+        )
     receipt["status"] = "PASS"
 
 
@@ -547,9 +561,48 @@ def _execution_bindings(
                 row.input_row_id,
                 raw_fields,
                 semantic,
+                verified_channel_source=_verified_channel_source(cohort, raw_fields),
             )
         )
     return tuple(bindings)
+
+
+def _verified_channel_source(
+    cohort: AdmittedCohort, fields: Mapping[str, object]
+) -> tuple[str, str] | None:
+    """Retain Stage-0's verified raw-file/record binding for V2 extended rows."""
+    if (
+        cohort.schema_version != 2
+        or fields.get("import_profile") != BIOETL_TARGET_KERNEL_CSV_V2
+        or fields.get("input_contract_version") != KERNEL_EXTENDED_V1
+    ):
+        return None
+    channels = json.loads(str(fields.get("identity_channels")))
+    record = fields.get("source_record")
+    if (
+        not isinstance(channels, list)
+        or not channels
+        or not isinstance(channels[0], dict)
+        or not isinstance(record, str)
+        or not record.isascii()
+        or not record.isdecimal()
+        or str(int(record)) != record
+        or record == "0"
+    ):
+        raise ValueError("conversion identity channels lack source binding")
+    digest = channels[0].get("source_hash")
+    if (
+        not isinstance(digest, str)
+        or digest not in {value for _, value in cohort.evidence_digests}
+        or any(
+            not isinstance(channel, dict)
+            or channel.get("source_hash") != digest
+            or channel.get("source_record") != record
+            for channel in channels
+        )
+    ):
+        raise ValueError("conversion identity channels lack source binding")
+    return digest, record
 
 
 def _record_pipeline_acceptance(

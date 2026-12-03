@@ -125,11 +125,9 @@ class _DependencyCollector(CandidateDependencyHandlers):
 
     def document(self, path: Path, kind: str, expected: str | None = None) -> None:
         raw = self.add(path, expected)
-        evidence_root = (
-            (self._scope_evidence_root or path.parent)
-            if kind == "scope_review"
-            else None
-        )
+        evidence_root = None
+        if kind == "scope_review":
+            evidence_root = self._scope_evidence_root or path.parent
         identity = (path, kind, evidence_root)
         if identity in self.visited:
             return
@@ -398,6 +396,68 @@ def verify_target_dependencies(workspace: Path, dependencies: dict[str, str]) ->
         collector.add(path, _digest(digest))
 
 
+def isolate_synthetic_old_dependencies(
+    *,
+    workspace: Path,
+    config: Path,
+    config_sha256: str,
+    rehearsal_root: Path,
+    create: bool,
+) -> dict[str, str]:
+    """Mirror the independently pinned old closure, never its active paths.
+
+    The old entity YAML is intentionally not rewritten. Its references are
+    traversed against the workspace, and every resulting byte is copied under
+    the occurrence using its original workspace-relative path. Rechecking that
+    mapping also handles absolute file URIs in historical acceptance receipts.
+    """
+    root = _workspace(workspace)
+    occurrence = _safe_path(root, rehearsal_root)
+    local = root / "reports/local"
+    if occurrence == local or not occurrence.is_relative_to(local):
+        raise ValueError("synthetic old profile requires an isolated occurrence")
+    destination = _safe_path(root, occurrence / ".synthetic-old-profile-closure")
+    source_config = _safe_path(root, config)
+    sources = collect_target_dependencies(workspace=root, configs=(source_config,))
+    config_key = source_config.relative_to(root).as_posix()
+    if sources.pop(config_key) != _digest(config_sha256):
+        raise ValueError("synthetic old configuration differs from its binding")
+    if any((root / name).is_relative_to(destination) for name in sources):
+        raise ValueError("synthetic old profile copy overlaps its source closure")
+    copies = {
+        (destination / name).relative_to(root).as_posix(): digest
+        for name, digest in sources.items()
+    }
+    # A hard-linked "copy" could modify an active file through its other name.
+    for name in copies:
+        path = _local_path(root, name, base=root)
+        if path.exists() and path.stat().st_nlink != 1:
+            raise ValueError("synthetic old profile copy cannot be hard-linked")
+    if create:
+        backup_target_dependencies(
+            workspace=root, dependencies=sources, destination=destination
+        )
+    verify_target_dependencies(root, copies)
+    if any((root / name).stat().st_nlink != 1 for name in copies):
+        raise ValueError("synthetic old profile copy cannot be hard-linked")
+    document = _mapping(yaml.safe_load(source_config.read_bytes()))
+    pipeline = _mapping(document.get("pipeline", document))
+    classification = _mapping(pipeline.get("target_classification", {}))
+    mode = classification.get("mode", "off")
+    if mode != "off":
+        profile = _local_path(
+            root, _text(classification.get("snapshot_manifest")), base=root
+        )
+        copied_profile = destination / profile.relative_to(root)
+        load_profile(
+            copied_profile,
+            _digest(classification.get("snapshot_manifest_sha256")),
+            require_acceptance=mode == "enrich",
+        )
+    verify_target_dependencies(root, {config_key: config_sha256, **sources})
+    return dict(sorted(copies.items()))
+
+
 def backup_target_dependencies(
     *, workspace: Path, dependencies: dict[str, str], destination: Path
 ) -> dict[str, str]:
@@ -444,5 +504,6 @@ __all__ = [
     "backup_target_dependencies",
     "collect_target_candidate_dependencies",
     "collect_target_dependencies",
+    "isolate_synthetic_old_dependencies",
     "verify_target_dependencies",
 ]

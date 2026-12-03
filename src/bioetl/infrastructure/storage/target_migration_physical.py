@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 import pandas as pd
+import pyarrow as pa
+from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 from pandera.pandas import DataFrameModel, DataFrameSchema
 
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     classification_fields,
 )
@@ -187,3 +193,85 @@ def _validate_storage_envelope(
     for row in rows:
         _validate_scd_types(row)
     return sorted(storage)
+
+
+def _check_candidate_destinations(checked: dict[str, Path]) -> None:
+    """Require fresh candidate table destinations before creating evidence."""
+    for name in ("candidate_silver", "candidate_gold"):
+        if checked[name].exists() and any(checked[name].iterdir()):
+            raise ValueError("target candidate destination is not empty")
+
+
+def _write_layer(
+    destination: Path,
+    original: Path,
+    rows: list[dict[str, object]],
+    columns: tuple[str, ...] = TARGET_CLASSIFICATION_FIELDS,
+    *,
+    refresh_v31: bool = False,
+    source_profile: str = "V30",
+) -> None:
+    """Write additive classification fields while retaining the original Delta schema."""
+    table = DeltaTable(str(original))
+    old_schema = delta_schema_to_pyarrow(table.schema())
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    preserve_history = refresh_v31 or migrate_v33
+    schema = _candidate_layer_schema(
+        old_schema, destination, original, columns, refresh_v31, source_profile
+    )
+    output = pa.Table.from_pylist(rows, schema=schema)
+    write_deltalake(
+        str(destination),
+        output,
+        mode="overwrite" if preserve_history else "error",
+        schema_mode="merge" if migrate_v33 else None,
+        partition_by=table.metadata().partition_columns or None,
+        post_commithook_properties=(
+            PostCommitHookProperties(
+                create_checkpoint=False, cleanup_expired_logs=False
+            )
+            if preserve_history
+            else None
+        ),
+    )
+
+
+def _candidate_layer_schema(
+    old_schema: pa.Schema,
+    destination: Path,
+    original: Path,
+    columns: tuple[str, ...],
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Validate the source schema and prepare the candidate schema."""
+    names = set(old_schema.names)
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    if migrate_v33:
+        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
+        source_columns = set(classification_fields(source_contract))
+        if names.intersection(columns) != source_columns:
+            raise ValueError(
+                "source classification schema does not match source profile"
+            )
+        schema = pa.schema(
+            [
+                *old_schema,
+                *(pa.field(name, pa.string()) for name in columns if name not in names),
+            ]
+        )
+    elif refresh_v31:
+        if not set(columns).issubset(names):
+            raise ValueError("V31 refresh requires all existing classification columns")
+        schema = old_schema
+    else:
+        if names.intersection(columns):
+            raise ValueError("candidate builder requires a legacy V30 source")
+        schema = pa.schema(
+            [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
+        )
+    if migrate_v33 or refresh_v31:
+        if destination.exists() and any(destination.iterdir()):
+            raise ValueError("target refresh destination is not empty")
+        shutil.copytree(original, destination, dirs_exist_ok=True)
+    return schema

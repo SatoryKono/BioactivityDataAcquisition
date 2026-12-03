@@ -22,18 +22,18 @@ from bioetl.application.composite.helpers.target_classification_features import 
 )
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
-    text_value,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
-from bioetl.domain.types import JsonDict
+from bioetl.domain.composite.target_classification_hash import (
+    composite_target_classification_hash as _row_hash,
+)
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
@@ -214,20 +214,6 @@ def _write_columns(
     for name, values in updates.items():
         result = result.with_columns(pl.Series(name=name, values=values, dtype=pl.Utf8))
     return result
-
-
-def _row_hash(row: Mapping[str, object]) -> str | None:
-    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
-        return text_value(row.get("content_hash"))
-    if SOURCE_HASH_FIELD not in row:
-        raise ValueError("classified target row lacks source hash provenance")
-    payload: JsonDict = {
-        name: value
-        for name, value in row.items()
-        if name != "content_hash" and not name.startswith("_")
-    }
-    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
-    return str(generate_content_hash(payload, "composite_target"))
 
 
 __all__ = [

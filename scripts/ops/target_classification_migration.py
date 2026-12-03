@@ -1,4 +1,22 @@
-"""Prepare, promote, roll back, or report main-contour classification acceptance."""
+"""Prepare, promote, roll back, or report classification acceptance.
+
+For --synthetic-rehearsal, the plan must be in one reports/local occurrence.
+Alongside the usual paths, profiles and legacy_include_fields it contains:
+
+* deployment: the independent TargetDeploymentBinding.document() obtained from
+  bind_target_synthetic_v33_rehearsal before preparation, not from the journal;
+* rehearsal_data_dir: the isolated data root used to resolve the binding again;
+* rehearsal_evidence: all CompositeRehearsalEvidence fields: input_manifest,
+  standalone_manifest, composite_manifest and each corresponding _sha256 pin,
+  composite_attempt_id, classification_oracle and source_anchor_oracle.
+
+All four composite paths must be present. Manifest paths may be absolute or
+workspace-relative; mutable resources and dependencies must be in the occurrence.
+Keep the original binding after promotion: rollback does not rebind the moved
+config as if it were unchanged and does not require rehearsal_evidence. Promotion
+and rollback require a recovery-aware trusted binder. This mode is not live
+admission.
+"""
 
 from __future__ import annotations
 
@@ -6,10 +24,15 @@ import argparse
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
+from bioetl.composition.bootstrap.cli import target_synthetic_rehearsal_binding
 from bioetl.composition.bootstrap.cli.metrics import bind_target_deployment
+from bioetl.composition.bootstrap.cli.target_rehearsal_protection import (
+    _protect_active_resources,
+)
 from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.config.settings_api import get_settings
 from bioetl.infrastructure.storage.target_candidates import (
     TargetCandidateBuildRequest,
     build_target_candidates,
@@ -23,6 +46,15 @@ from bioetl.infrastructure.storage.target_classification_migration import (
     promote_target_migration,
     resolve_target_migration_transition,
     rollback_target_migration,
+)
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    TargetDeploymentBinding,
+    validate_rehearsal_dependencies,
+    validate_rehearsal_paths,
+)
+from bioetl.infrastructure.storage.target_migration_dependencies import _local_path
+from bioetl.infrastructure.storage.target_migration_rehearsal import (
+    CompositeRehearsalEvidence,
 )
 from scripts.engineering.common.repo_paths import confined_io_path
 from scripts.ops.target_classification_contour import (
@@ -38,25 +70,300 @@ from scripts.ops.target_classification_contour import (
 
 
 _RESTORATION_ACTIONS = frozenset({"freeze-inputs", "prepare"})
+_SYNTHETIC_ACTIONS = frozenset({"prepare", "promote", "rollback"})
+_COMPOSITE_PATHS = (
+    "composite_silver",
+    "composite_gold",
+    "candidate_composite_silver",
+    "candidate_composite_gold",
+)
+
+
+class _OptionalCandidateArgs(TypedDict, total=False):
+    offline_candidate: tuple[Path, str]
 
 
 def _load_plan(
-    parser: argparse.ArgumentParser, plan: Path, *, action: str
+    parser: argparse.ArgumentParser,
+    plan: Path,
+    *,
+    action: str,
+    synthetic_rehearsal: bool = False,
 ) -> tuple[Path, TargetMigrationPaths, dict[str, Any], str, str]:
     active_root = resolve_configs_root().resolve().parent
     document = json.loads(confined_io_path(plan, root=active_root).read_bytes())
-    source_profile, destination_profile = _plan_profiles(parser, document)
-    if action == "promote" and document.get("cutover_authority") != "RF-013":
+    source_profile, destination_profile = _plan_profiles(
+        parser, document, synthetic_rehearsal=synthetic_rehearsal
+    )
+    if (
+        action == "promote"
+        and not synthetic_rehearsal
+        and document.get("cutover_authority") != "RF-013"
+    ):
         parser.error(
             "canonical table promotion is reserved for RF-013; "
             "plan has no cutover authority"
         )
+    if synthetic_rehearsal and (
+        not isinstance(document.get("paths"), dict)
+        or any(
+            not isinstance(document["paths"].get(name), str)
+            or not document["paths"][name].strip()
+            for name in _COMPOSITE_PATHS
+        )
+    ):
+        parser.error("synthetic rehearsal requires all four composite paths")
     paths = TargetMigrationPaths(
         **{key: Path(value) for key, value in document["paths"].items()}
     )
     if paths.workspace.resolve() != active_root:
         parser.error("plan workspace must be the active repository/configs root")
     return active_root, paths, document, source_profile, destination_profile
+
+
+def _synthetic_inputs(
+    parser: argparse.ArgumentParser,
+    plan: Path,
+    workspace: Path,
+    paths: TargetMigrationPaths,
+    document: dict[str, Any],
+    *,
+    action: str,
+) -> tuple[TargetDeploymentBinding, CompositeRehearsalEvidence | None]:
+    """Read caller-supplied pins, never reconstructing a binding from the journal."""
+    if "cutover_authority" in document:
+        parser.error("synthetic rehearsal does not accept cutover authority")
+    if any(getattr(paths, name) is None for name in _COMPOSITE_PATHS):
+        parser.error("synthetic rehearsal requires all four composite paths")
+    binding_document = document.get("deployment")
+    if not isinstance(binding_document, dict):
+        parser.error("synthetic rehearsal requires an independent deployment binding")
+    try:
+        binding = TargetDeploymentBinding(**binding_document)
+    except TypeError as error:
+        parser.error(f"invalid synthetic deployment binding: {error}")
+    if binding.role != "rehearsal" or binding.qualification != "synthetic":
+        parser.error(
+            "synthetic rehearsal requires role=rehearsal and qualification=synthetic"
+        )
+    if any(
+        not isinstance(getattr(binding, name), str)
+        or not getattr(binding, name).strip()
+        for name in (
+            "config_path",
+            "silver_path",
+            "gold_path",
+            "rehearsal_root",
+            "approved_workspace",
+        )
+    ) or any(
+        not isinstance(getattr(binding, name), str)
+        or re.fullmatch(r"[a-f0-9]{64}", getattr(binding, name)) is None
+        for name in (
+            "original_config_sha256",
+            "deployment_config_sha256",
+            "profile_sha256",
+            "settings_sha256",
+        )
+    ):
+        parser.error("synthetic rehearsal deployment binding is incomplete")
+
+    checked = paths.checked(allow_composite=True)
+    plan_path = _local_path(workspace, str(plan), base=workspace)
+    validate_rehearsal_paths(
+        {"plan": plan_path},
+        workspace=workspace,
+        rehearsal_root=Path(binding.rehearsal_root),
+    )
+    dependencies = {}
+    evidence = None
+    if action != "rollback":
+        payload = document.get("rehearsal_evidence")
+        required = {
+            "input_manifest",
+            "input_manifest_sha256",
+            "standalone_manifest",
+            "standalone_manifest_sha256",
+            "composite_manifest",
+            "composite_manifest_sha256",
+            "composite_attempt_id",
+            "classification_oracle",
+            "source_anchor_oracle",
+        }
+        if not isinstance(payload, dict) or set(payload) != required:
+            parser.error("synthetic rehearsal requires complete rehearsal_evidence")
+        for name in ("input_manifest", "standalone_manifest", "composite_manifest"):
+            value, digest = payload[name], payload[f"{name}_sha256"]
+            if (
+                not isinstance(value, str)
+                or not value.strip()
+                or not isinstance(digest, str)
+                or re.fullmatch(r"[a-f0-9]{64}", digest) is None
+            ):
+                parser.error(f"synthetic rehearsal requires a pinned {name}")
+            path = _local_path(workspace, value, base=workspace)
+            dependencies[path.relative_to(workspace).as_posix()] = digest
+            payload[name] = path
+        attempt = payload["composite_attempt_id"]
+        if (
+            not isinstance(attempt, str)
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", attempt) is None
+        ):
+            parser.error("synthetic rehearsal requires a valid composite_attempt_id")
+        oracle, anchors = (
+            payload["classification_oracle"],
+            payload["source_anchor_oracle"],
+        )
+        if (
+            not isinstance(oracle, dict)
+            or not oracle
+            or not isinstance(anchors, dict)
+            or not anchors
+            or any(
+                not isinstance(key, str)
+                or not key
+                or not isinstance(value, dict)
+                or not value
+                or any(
+                    not isinstance(field, str)
+                    or not field
+                    or (item is not None and not isinstance(item, str))
+                    for field, item in value.items()
+                )
+                for key, value in oracle.items()
+            )
+            or any(
+                not isinstance(key, str)
+                or not key
+                or not isinstance(value, str)
+                or re.fullmatch(r"[a-f0-9]{64}", value) is None
+                for key, value in anchors.items()
+            )
+        ):
+            parser.error("synthetic rehearsal requires complete independent oracles")
+        evidence = CompositeRehearsalEvidence(**payload)
+    # Reuse the storage guards for the plan and each independent evidence path.
+    # The engine separately checks all migration resources and dependency bytes.
+    validate_rehearsal_dependencies(
+        checked, dependencies, workspace=workspace, binding=binding.document()
+    )
+    # An operator-supplied binding is not itself proof that the active data dir
+    # or canonical target/assay destinations have remained outside this root.
+    active_configs_root = resolve_configs_root().resolve()
+    protected_paths = dict(checked)
+    protected_paths["plan"] = plan_path
+    protected_paths["rehearsal_root"] = Path(binding.rehearsal_root).resolve()
+    protected_paths.update(
+        {f"evidence:{name}": workspace / name for name in dependencies}
+    )
+    _protect_active_resources(protected_paths, active_configs_root)
+    root = Path(binding.rehearsal_root).resolve()
+    settings = get_settings()
+    active_data = settings.data_dir.resolve()
+    if (
+        root == active_data
+        or root.is_relative_to(active_data)
+        or active_data.is_relative_to(root)
+    ):
+        raise ValueError("synthetic rehearsal overlaps the active data directory")
+    if action == "rollback":
+        journal_path = _local_path(
+            workspace, str(checked["backup"] / "journal.json"), base=workspace
+        )
+        journal = json.loads(journal_path.read_bytes())
+        if not isinstance(journal, dict):
+            raise ValueError("invalid rehearsal recovery journal")
+        recovery_dependencies: dict[str, str] = {}
+        for name in ("dependencies", "dependency_backups"):
+            section = journal.get(name)
+            if not isinstance(section, dict) or any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in section.items()
+            ):
+                raise ValueError("invalid rehearsal recovery dependencies")
+            recovery_dependencies.update(section)
+        validate_rehearsal_dependencies(
+            checked,
+            recovery_dependencies,
+            workspace=workspace,
+            binding=binding.document(),
+        )
+        protected_paths.update(
+            {f"recovery:{name}": workspace / name for name in recovery_dependencies}
+        )
+        _protect_active_resources(protected_paths, active_configs_root)
+    data_dir = document.get("rehearsal_data_dir")
+    if not isinstance(data_dir, str) or not data_dir.strip():
+        parser.error("synthetic rehearsal requires rehearsal_data_dir")
+    data_dir_path = _local_path(workspace, data_dir, base=workspace)
+    validate_rehearsal_paths(
+        {"data_dir": data_dir_path}, workspace=workspace, rehearsal_root=root
+    )
+    isolated_settings = settings.model_copy(
+        update={"test_mode": True, "data_dir": data_dir_path}
+    )
+    recovery_resolver = getattr(
+        target_synthetic_rehearsal_binding,
+        "bind_target_synthetic_v33_recovery",
+        None,
+    )
+    if action in {"promote", "rollback"} and not callable(recovery_resolver):
+        raise ValueError(f"synthetic {action} requires a recovery-aware trusted binder")
+    if action == "rollback" and callable(recovery_resolver):
+        resolver = recovery_resolver
+    else:
+        resolver = (
+            target_synthetic_rehearsal_binding.bind_target_synthetic_v33_rehearsal
+        )
+    resolved = resolver(
+        paths,
+        rehearsal_root=root,
+        configs_root=checked["config"].parents[2],
+        settings=isolated_settings,
+        active_configs_root=active_configs_root,
+    )
+    if not isinstance(resolved, TargetDeploymentBinding) or resolved != binding:
+        raise ValueError("synthetic deployment binding differs from trusted resolution")
+    return resolved, evidence
+
+
+def _synthetic_migrate(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    workspace: Path,
+    paths: TargetMigrationPaths,
+    document: dict[str, Any],
+    source_profile: str,
+    destination_profile: str,
+) -> None:
+    binding, evidence = _synthetic_inputs(
+        parser, args.plan, workspace, paths, document, action=args.action
+    )
+    if args.action == "prepare":
+        state = prepare_target_migration(
+            paths,
+            legacy_include_fields=tuple(document["legacy_include_fields"]),
+            deployment=binding,
+            rehearsal_evidence=evidence,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+        )
+    elif args.action == "promote":
+        state = promote_target_migration(
+            paths,
+            deployment=binding,
+            rehearsal_evidence=evidence,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+        )
+    else:
+        state = rollback_target_migration(
+            paths,
+            deployment=binding,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+        )
+    _print_migration_status(state, paths)
 
 
 def _restoration_manifest(
@@ -137,9 +444,9 @@ def _migrate(
     offline_candidate: tuple[Path, str] | None,
 ) -> None:
     if args.action == "prepare":
-        candidate_args = (
-            {"offline_candidate": offline_candidate} if offline_candidate else {}
-        )
+        candidate_args: _OptionalCandidateArgs = {}
+        if offline_candidate is not None:
+            candidate_args["offline_candidate"] = offline_candidate
         state = prepare_target_migration(
             paths,
             legacy_include_fields=fields,
@@ -163,6 +470,12 @@ def _migrate(
             source_profile=source_profile,
             destination_profile=destination_profile,
         )
+    _print_migration_status(state, paths)
+
+
+def _print_migration_status(
+    state: TargetMigrationJournal, paths: TargetMigrationPaths
+) -> None:
     print(
         json.dumps(
             {
@@ -178,8 +491,22 @@ def _run_migration(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     if args.plan is None:
         parser.error("migration actions require --plan")
     active_root, paths, document, source_profile, destination_profile = _load_plan(
-        parser, args.plan, action=args.action
+        parser,
+        args.plan,
+        action=args.action,
+        synthetic_rehearsal=args.synthetic_rehearsal,
     )
+    if args.synthetic_rehearsal:
+        _synthetic_migrate(
+            parser,
+            args,
+            active_root,
+            paths,
+            document,
+            source_profile,
+            destination_profile,
+        )
+        return
     fields = tuple(document["legacy_include_fields"])
     restoration = _restoration_manifest(parser, args, active_root)
     offline_candidate = None
@@ -243,8 +570,14 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help=(
             "JSON: explicit paths, source_profile, destination_profile "
-            "and frozen legacy_include_fields"
+            "and frozen legacy_include_fields; synthetic mode also requires "
+            "deployment and rehearsal_evidence (prepare/promote)"
         ),
+    )
+    parser.add_argument(
+        "--synthetic-rehearsal",
+        action="store_true",
+        help="Isolated V31/V32 to V33 rehearsal only; never authorizes live cutover",
     )
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--repo-root", type=Path)
@@ -266,6 +599,22 @@ def main(argv: list[str] | None = None) -> int:
         help="Exit 1 unless promotion_decision is READY or LIVE_ACCEPTED",
     )
     args = parser.parse_args(argv)
+    if args.synthetic_rehearsal:
+        if args.action not in _SYNTHETIC_ACTIONS:
+            parser.error(
+                "--synthetic-rehearsal supports prepare, promote, and rollback only"
+            )
+        if any(
+            value is not None
+            for value in (
+                args.offline_candidate,
+                args.offline_candidate_sha256,
+                args.restoration_manifest,
+            )
+        ):
+            parser.error(
+                "synthetic rehearsal does not accept offline or restoration inputs"
+            )
     if args.offline_candidate is not None or args.offline_candidate_sha256 is not None:
         if args.action != "prepare":
             parser.error(
@@ -342,15 +691,22 @@ def _contour_report(parser: argparse.ArgumentParser, args: argparse.Namespace) -
 
 
 def _plan_profiles(
-    parser: argparse.ArgumentParser, document: dict[str, object]
+    parser: argparse.ArgumentParser,
+    document: dict[str, object],
+    *,
+    synthetic_rehearsal: bool = False,
 ) -> tuple[str, str]:
     """Require an explicit executable transition; do not infer 3.2.0."""
     source = document.get("source_profile")
     destination = document.get("destination_profile")
     if not isinstance(source, str) or not isinstance(destination, str):
         parser.error("plan requires explicit source_profile and destination_profile")
+    if synthetic_rehearsal and (source not in {"V31", "V32"} or destination != "V33"):
+        parser.error("synthetic rehearsal supports only V31/V32 -> V33")
     try:
-        resolve_target_migration_transition(source, destination)
+        resolve_target_migration_transition(
+            source, destination, synthetic_rehearsal=synthetic_rehearsal
+        )
     except ValueError as error:
         parser.error(str(error))
     return source, destination

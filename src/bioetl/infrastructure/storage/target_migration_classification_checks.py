@@ -42,7 +42,10 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
     scoped_target_hash,
 )
 from iuphar_target_class.bioetl_input import target_input_eligibility
-from iuphar_target_class.reference_annotations import resolve_reference_projection
+from iuphar_target_class.reference_annotations import (
+    ExactScopeReference,
+    resolve_reference_projection,
+)
 
 
 def verify_candidate_hashes(
@@ -274,50 +277,7 @@ def verify_v33_reference_projections(
     projections: dict[str, tuple[object, ...]] = {}
     for (target_id, _), row in by_id(layers["silver"]).items():
         actual = _reference_projection_values(row, fields)
-        if reference is None:
-            if any(value is not None for value in actual[2:]):
-                raise ValueError("independent reference projection is unavailable")
-        else:
-            status, matched = actual[:2]
-            if status == "matched":
-                if not isinstance(matched, str) or not matched:
-                    raise ValueError(
-                        "independent reference projection requires a target ID"
-                    )
-                taxon, reason = target_input_eligibility(
-                    classification_input(row, classification_fields("3.3.0")),
-                    profile.snapshot.species_taxon_ids,
-                    policy=profile.matching_policy_version,
-                )
-                if reason is not None:
-                    raise ValueError(
-                        "independent reference projection scope is unverified"
-                    )
-                if taxon is None:
-                    taxon = _unambiguous_snapshot_taxon(profile, matched)
-            else:
-                if matched is not None:
-                    raise ValueError(
-                        "independent reference projection has an unmatched ID"
-                    )
-                taxon = None
-            expected = resolve_reference_projection(
-                reference,
-                target_id=matched
-                if status == "matched" and isinstance(matched, str)
-                else None,
-                taxon=taxon,
-                entity="protein",
-            )
-            if actual[2:] != (
-                expected.family_name,
-                expected.family_id,
-                expected.type_name,
-                expected.type_index,
-            ):
-                raise ValueError(
-                    "independent reference projection does not match the pinned reference"
-                )
+        _verify_reference_projection(row, actual, profile, reference)
         previous = projections.setdefault(target_id, actual)
         if previous != actual:
             raise ValueError(
@@ -328,6 +288,51 @@ def verify_v33_reference_projections(
             continue
         if projections.get(target_id) != _reference_projection_values(row, fields):
             raise ValueError("independent reference projection differs in Gold")
+
+
+def _verify_reference_projection(
+    row: Mapping[str, object],
+    actual: tuple[object, ...],
+    profile: LoadedIupharProfile,
+    reference: ExactScopeReference | None,
+) -> None:
+    """Check one Silver row against the profile's independently pinned reference."""
+    if reference is None:
+        if any(value is not None for value in actual[2:]):
+            raise ValueError("independent reference projection is unavailable")
+        return
+    status, matched = actual[:2]
+    if status == "matched":
+        if not isinstance(matched, str) or not matched:
+            raise ValueError("independent reference projection requires a target ID")
+        taxon, reason = target_input_eligibility(
+            classification_input(row, classification_fields("3.3.0")),
+            profile.snapshot.species_taxon_ids,
+            policy=profile.matching_policy_version,
+        )
+        if reason is not None:
+            raise ValueError("independent reference projection scope is unverified")
+        if taxon is None:
+            taxon = _unambiguous_snapshot_taxon(profile, matched)
+    else:
+        if matched is not None:
+            raise ValueError("independent reference projection has an unmatched ID")
+        taxon = None
+    expected = resolve_reference_projection(
+        reference,
+        target_id=matched if status == "matched" and isinstance(matched, str) else None,
+        taxon=taxon,
+        entity="protein",
+    )
+    if actual[2:] != (
+        expected.family_name,
+        expected.family_id,
+        expected.type_name,
+        expected.type_index,
+    ):
+        raise ValueError(
+            "independent reference projection does not match the pinned reference"
+        )
 
 
 def _unambiguous_snapshot_taxon(profile: LoadedIupharProfile, target_id: str) -> str:

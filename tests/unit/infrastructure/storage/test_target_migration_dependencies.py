@@ -102,11 +102,11 @@ def _refresh_reference(receipt, kind, path):
 
 
 @pytest.fixture
-def deployment(tmp_path):
+def deployment(tmp_path, input_relative="inputs"):
     """Fully linked synthetic bytes only; no scientific acceptance claim."""
     workspace = tmp_path / "workspace"
     workspace.mkdir()
-    output, bundle = synthetic_snapshot_bundle(workspace / "inputs")
+    output, bundle = synthetic_snapshot_bundle(workspace / input_relative)
     artifacts = output / "reference-fixture"
     receipt = synthetic_reference_receipt(bundle.snapshot_sha256, root=artifacts)
     raw = artifacts / "copied-source.bin"

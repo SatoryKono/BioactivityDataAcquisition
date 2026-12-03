@@ -23,6 +23,7 @@ from bioetl.domain.composite.enriched_target_features import (
     OPTIONAL_ENRICHED_FEATURES,
     hierarchy_mapping_records,
 )
+from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
 from bioetl.domain.types import JsonDict
 
 _RELEASE_COLUMNS: Final = (
@@ -41,7 +42,6 @@ _ACCESSION_COLUMNS: Final = (
     "uniprot.protein.accession",
     "uniprot_accession",
 )
-TARGET_ID_COLUMNS: Final = ("target_id", "chembl.target.target_id")
 _TARGET_TYPE_COLUMNS: Final = ("chembl.target.target_type", "target_type")
 _PREF_NAME_COLUMNS: Final = ("chembl.target.pref_name", "pref_name")
 _TAXON_COLUMNS: Final = ("chembl.target.taxonomy_id", "taxonomy_id")

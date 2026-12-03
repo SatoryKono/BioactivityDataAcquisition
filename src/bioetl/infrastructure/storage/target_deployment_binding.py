@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -22,9 +24,12 @@ class TargetDeploymentBinding:
     role: str = "deployment"
     rehearsal_root: str = ""
     approved_workspace: str = ""
+    qualification: str = ""
 
     def document(self) -> dict[str, str]:
         document = asdict(self)
+        if not self.qualification:
+            document.pop("qualification")
         if self.role == "deployment" and not (
             self.rehearsal_root or self.approved_workspace
         ):
@@ -32,6 +37,15 @@ class TargetDeploymentBinding:
             for key in ("role", "rehearsal_root", "approved_workspace"):
                 document.pop(key)
         return document
+
+
+def is_synthetic_rehearsal(binding: TargetDeploymentBinding | None) -> bool:
+    """Identify the isolated, explicitly non-admitted qualification mode."""
+    return (
+        binding is not None
+        and binding.role == "rehearsal"
+        and binding.qualification == "synthetic"
+    )
 
 
 def validate_rehearsal_paths(
@@ -60,9 +74,82 @@ def _unredirected_absolute(path: Path) -> None:
         raise ValueError("rehearsal refuses symlink/junction paths")
 
 
+def migration_lock_root(
+    paths: dict[str, Path],
+    *,
+    workspace: Path,
+    binding: TargetDeploymentBinding | None,
+) -> Path:
+    """Choose the lock scope from caller-supplied facts, not the journal."""
+    workspace = workspace.resolve(strict=True)
+    local = workspace / "reports" / "local"
+    is_isolated = all(
+        paths[name].is_relative_to(local) for name in ("silver", "gold", "config")
+    )
+    if binding is None or binding.role != "rehearsal":
+        if is_isolated:
+            raise ValueError("isolated migration requires a rehearsal binding")
+        return workspace
+    if Path(binding.approved_workspace) != workspace:
+        raise ValueError("rehearsal workspace differs from the binding")
+    if is_synthetic_rehearsal(binding) and os.name == "nt":
+        raise ValueError("secure V33 rehearsal renames are not available on Windows")
+    validate_rehearsal_paths(
+        paths, workspace=workspace, rehearsal_root=Path(binding.rehearsal_root)
+    )
+    # Different (including nested) occurrence roots can name the same physical
+    # resources. Use one stable lock for every rehearsal in this workspace.
+    return local
+
+
+def validate_rehearsal_dependencies(
+    paths: dict[str, Path],
+    dependencies: Mapping[str, str],
+    *,
+    workspace: Path,
+    binding: Mapping[str, str],
+) -> None:
+    """Keep files that rollback may restore within the isolated occurrence."""
+    role = binding.get("role", "deployment")
+    qualification = binding.get("qualification", "")
+    if qualification not in {"", "synthetic"} or (
+        qualification and role != "rehearsal"
+    ):
+        raise ValueError("synthetic qualification is restricted to rehearsal")
+    if role != "rehearsal":
+        if (
+            role != "deployment"
+            or binding.get("rehearsal_root")
+            or binding.get("approved_workspace")
+        ):
+            raise ValueError("unsupported or mixed target deployment binding role")
+        return
+    approved = Path(binding.get("approved_workspace", ""))
+    if approved != workspace.resolve(strict=True):
+        raise ValueError("rehearsal dependency workspace differs from the binding")
+    root = validate_rehearsal_paths(
+        paths,
+        workspace=approved,
+        rehearsal_root=Path(binding.get("rehearsal_root", "")),
+    )
+    for relative in dependencies:
+        part = Path(relative)
+        if part.is_absolute() or not relative or ".." in part.parts:
+            raise ValueError("invalid rehearsal dependency path")
+        path = approved / part
+        _unredirected_absolute(path)
+        resolved = path.resolve()
+        if resolved == root or not resolved.is_relative_to(root):
+            raise ValueError("rehearsal dependency escapes the rehearsal root")
+
+
 def _validate_binding_role(
     paths: dict[str, Path], binding: TargetDeploymentBinding
 ) -> None:
+    if binding.qualification not in {"", "synthetic"} or (
+        binding.qualification and binding.role != "rehearsal"
+    ):
+        raise ValueError("synthetic qualification is restricted to rehearsal")
     if binding.role == "rehearsal":
         validate_rehearsal_paths(
             paths,
@@ -99,6 +186,9 @@ def validate_deployment_binding(
 
 __all__ = [
     "TargetDeploymentBinding",
+    "is_synthetic_rehearsal",
+    "migration_lock_root",
     "validate_deployment_binding",
+    "validate_rehearsal_dependencies",
     "validate_rehearsal_paths",
 ]

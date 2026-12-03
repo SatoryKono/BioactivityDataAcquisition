@@ -19,6 +19,8 @@ from ._pipeline_proof_rows import (
     validate_row_outputs,
     version_identity,
 )
+from .bioetl_input import input_contract_for_policy, project_target_fields
+from .identifier_roles import EXTENDED_POLICY_VERSION
 from .models import EXTENDED_RESULT_FIELDS, ClassificationResult, RunProvenance
 from .stage0.io import canonical_json_bytes, sha256_bytes
 
@@ -94,6 +96,9 @@ class PipelineExecutionBinding:
     input_row_id: str
     raw_fields: Mapping[str, object]
     semantic: Mapping[str, object]
+    # Present only for Stage-0 V2's verified extended conversion. Its channel
+    # provenance describes the raw file and record, not the runtime payload.
+    verified_channel_source: tuple[str, str] | None = None
 
 
 def execution_semantics(
@@ -249,6 +254,67 @@ def _bind_semantics(row: Mapping[str, object], semantic: Mapping[str, object]) -
             )
 
 
+def _reconcile_extended_input(runtime: object, item: PipelineExecutionBinding) -> bool:
+    """Recompute both channel projections before reconciling their provenance.
+
+    Stage-0 has already verified the canonical channel's source file and
+    record against its conversion ledger. Runtime instead hashes the actual
+    business payload and has no file-record identity. Neither value is dropped
+    without checking it against its independently expected representation.
+    """
+    if not isinstance(runtime, Mapping) or item.verified_channel_source is None:
+        return False
+    canonical = item.raw_fields
+    source_hash, source_record = item.verified_channel_source
+    try:
+        business = json.loads(str(canonical["source_business_data"]))
+        runtime_business = json.loads(str(runtime["source_business_data"]))
+        if not isinstance(business, dict) or not isinstance(runtime_business, dict):
+            return False
+        taxon = canonical.get("organism") or None
+        runtime_taxon = runtime.get("organism") or None
+        if (taxon is not None and not isinstance(taxon, str)) or (
+            runtime_taxon is not None and not isinstance(runtime_taxon, str)
+        ):
+            return False
+        contract = input_contract_for_policy(EXTENDED_POLICY_VERSION)
+        expected_canonical = project_target_fields(
+            business,
+            taxon,
+            input_contract_version=contract,
+            source_hash=source_hash,
+            source_record=source_record,
+        )
+        expected_runtime = project_target_fields(
+            runtime_business, runtime_taxon, input_contract_version=contract
+        )
+        if any(
+            canonical_json_bytes(json.loads(str(fields["identity_channels"])))
+            != canonical_json_bytes(json.loads(str(expected["identity_channels"])))
+            for fields, expected in (
+                (canonical, expected_canonical),
+                (runtime, expected_runtime),
+            )
+        ):
+            return False
+        admitted = _classification_input_projection(canonical)
+        observed = _classification_input_projection(runtime)
+        # CSV V2 has explicit aliases which the runtime does not emit. Require
+        # their equality to the actual channel, including nonempty values.
+        for name in ("ensembl_gene", "entrez_gene"):
+            if admitted.pop(name + "_id", None) != admitted.get(name):
+                return False
+        if admitted.get("independent_family_assertion") is None:
+            admitted.pop("independent_family_assertion", None)
+        if observed.get("independent_family_assertion") is None:
+            observed.pop("independent_family_assertion", None)
+        admitted.pop("identity_channels")
+        observed.pop("identity_channels")
+        return canonical_json_bytes(admitted) == canonical_json_bytes(observed)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def _bind_executed_cohort(
     found: Mapping[str, dict[str, bytes]],
     execution: tuple[PipelineExecutionBinding, ...],
@@ -269,9 +335,14 @@ def _bind_executed_cohort(
             raise ValueError(
                 "pipeline proof eligibility differs from the admitted execution"
             )
-        if canonical_json_bytes(
-            _classification_input_projection(row.get("raw_fields"))
-        ) != canonical_json_bytes(_classification_input_projection(item.raw_fields)):
+        runtime = row.get("raw_fields")
+        if item.verified_channel_source is not None:
+            input_matches = _reconcile_extended_input(runtime, item)
+        else:
+            input_matches = canonical_json_bytes(
+                _classification_input_projection(runtime)
+            ) == canonical_json_bytes(_classification_input_projection(item.raw_fields))
+        if not input_matches:
             raise ValueError("pipeline proof input differs from the admitted cohort")
         _bind_semantics(row, item.semantic)
 
