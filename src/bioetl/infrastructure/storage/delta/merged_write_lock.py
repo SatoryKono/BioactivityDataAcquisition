@@ -50,42 +50,45 @@ def _thread_lock(lock: threading.Lock, stop: threading.Event | None) -> Iterator
         lock.release()
 
 
-def _acquire_windows_byte_lock(fd: int, stop: threading.Event | None) -> None:
-    # Windows supports locking a range beyond the end of a file.
-    mode = msvcrt.LK_LOCK if stop is None else msvcrt.LK_NBLCK
-    while True:
-        os.lseek(fd, 0, os.SEEK_SET)
-        try:
-            msvcrt.locking(fd, mode, 1)
-            return
-        except OSError as error:
-            if stop is None and error.errno == errno.EDEADLK:
-                continue
-            if stop is None or error.errno not in {
-                errno.EACCES,
-                errno.EAGAIN,
-                errno.EDEADLK,
-            }:
-                raise
-            if stop.wait(_POLL_INTERVAL_SECONDS):
-                raise InterruptedError(
-                    "merged write lock acquisition cancelled"
-                ) from error
+if sys.platform == "win32":
 
+    def _acquire_windows_byte_lock(fd: int, stop: threading.Event | None) -> None:
+        # Windows supports locking a range beyond the end of a file.
+        mode = msvcrt.LK_LOCK if stop is None else msvcrt.LK_NBLCK
+        while True:
+            os.lseek(fd, 0, os.SEEK_SET)
+            try:
+                msvcrt.locking(fd, mode, 1)
+                return
+            except OSError as error:
+                if stop is None and error.errno == errno.EDEADLK:
+                    continue
+                if stop is None or error.errno not in {
+                    errno.EACCES,
+                    errno.EAGAIN,
+                    errno.EDEADLK,
+                }:
+                    raise
+                if stop.wait(_POLL_INTERVAL_SECONDS):
+                    raise InterruptedError(
+                        "merged write lock acquisition cancelled"
+                    ) from error
 
-def _acquire_posix_file_lock(fd: int, stop: threading.Event | None) -> None:
-    if stop is None:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        return
-    while True:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+else:
+
+    def _acquire_posix_file_lock(fd: int, stop: threading.Event | None) -> None:
+        if stop is None:
+            fcntl.flock(fd, fcntl.LOCK_EX)
             return
-        except BlockingIOError as error:
-            if stop.wait(_POLL_INTERVAL_SECONDS):
-                raise InterruptedError(
-                    "merged write lock acquisition cancelled"
-                ) from error
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return
+            except BlockingIOError as error:
+                if stop.wait(_POLL_INTERVAL_SECONDS):
+                    raise InterruptedError(
+                        "merged write lock acquisition cancelled"
+                    ) from error
 
 
 @contextmanager
