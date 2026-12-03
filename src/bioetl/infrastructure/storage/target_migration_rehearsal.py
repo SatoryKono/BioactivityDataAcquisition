@@ -10,14 +10,6 @@ import orjson
 import yaml
 from deltalake import DeltaTable
 
-from bioetl.domain.composite.enriched_target_features import (
-    composite_classification_row_id,
-)
-from bioetl.domain.composite.target_classification_hash import (
-    SOURCE_HASH_FIELD,
-    TARGET_ID_COLUMNS,
-    composite_target_classification_hash,
-)
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
     MergedTransactionTargets,
@@ -106,6 +98,7 @@ def assert_rehearsal_or_live_cutover(
     rehearsal_evidence: CompositeRehearsalEvidence | None,
     *,
     synthetic: bool,
+    runtime_policy: CompositeRuntimePolicy | None = None,
 ) -> None:
     """Replay synthetic evidence or apply the normal live-promotion gate."""
     from bioetl.infrastructure.storage.target_contract_transition import (
@@ -120,6 +113,8 @@ def assert_rehearsal_or_live_cutover(
     if synthetic and deployment is not None and rehearsal_evidence is not None:
         if plan["table_contract"] != "3.3.0":
             raise ValueError("synthetic rehearsal requires contract 3.3.0")
+        if runtime_policy is None:
+            raise ValueError("synthetic rehearsal requires a CompositeRuntimePolicy")
         replay = validate_composite_rehearsal(
             checked,
             workspace,
@@ -127,6 +122,7 @@ def assert_rehearsal_or_live_cutover(
             source_profile,
             tuple(state["legacy_include_fields"]),
             rehearsal_evidence,
+            runtime_policy,
         )
         if replay != state["validation"].get("composite"):
             raise ValueError("composite rehearsal evidence changed since preparation")
@@ -148,12 +144,13 @@ def _verify_composite_evidence(
     profile: LoadedIupharProfile,
     evidence: CompositeRehearsalEvidence,
     rows: list[dict[str, object]],
+    policy: CompositeRuntimePolicy,
 ) -> None:
     manifest = _read_document(
         evidence.composite_manifest, evidence.composite_manifest_sha256
     )
     expected_ids = sorted(
-        composite_classification_row_id(_target_id(row, TARGET_ID_COLUMNS))
+        policy.classification_row_id(_target_id(row, policy.target_id_columns))
         for row in rows
     )
     run_id = manifest.get("run_id")
@@ -213,7 +210,9 @@ def _verify_composite_evidence(
         raise ValueError("composite candidates do not bind the completed evidence")
 
 
-def _verify_cross_table_cohorts(paths: dict[str, Path]) -> None:
+def _verify_cross_table_cohorts(
+    paths: dict[str, Path], policy: CompositeRuntimePolicy
+) -> None:
     for layer in ("silver", "gold"):
         standalone = read_delta_records(DeltaTable(str(paths[f"candidate_{layer}"])))
         composite = read_delta_records(
@@ -224,7 +223,9 @@ def _verify_cross_table_cohorts(paths: dict[str, Path]) -> None:
             for row in standalone
             if row.get("_is_current") is not False
         }
-        if not {_target_id(row, TARGET_ID_COLUMNS) for row in composite} <= target_ids:
+        if not {
+            _target_id(row, policy.target_id_columns) for row in composite
+        } <= target_ids:
             raise ValueError(f"Composite {layer} target cohort lacks standalone FK")
 
 
@@ -269,6 +270,7 @@ def validate_composite_rehearsal(
     source_profile: str,
     legacy_include_fields: tuple[str, ...],
     evidence: CompositeRehearsalEvidence,
+    runtime_policy: CompositeRuntimePolicy,
 ) -> dict[str, object]:
     """Revalidate source freeze, candidates, profile bindings and pure projection."""
     workspace = workspace.resolve(strict=True)
@@ -296,16 +298,14 @@ def validate_composite_rehearsal(
         candidate_profile_sha256=profile.profile_sha256,
         classification_oracle=evidence.classification_oracle,
         source_anchor_oracle=evidence.source_anchor_oracle,
-        runtime_policy=CompositeRuntimePolicy(
-            SOURCE_HASH_FIELD, TARGET_ID_COLUMNS, composite_target_classification_hash
-        ),
+        runtime_policy=runtime_policy,
     )
-    _verify_cross_table_cohorts(paths)
+    _verify_cross_table_cohorts(paths, runtime_policy)
     rows = read_delta_records(DeltaTable(str(paths["candidate_composite_silver"])))
     projections = [
         {
             **row,
-            "target_id": _target_id(row, TARGET_ID_COLUMNS),
+            "target_id": _target_id(row, runtime_policy.target_id_columns),
             "taxonomy_id": row.get("chembl.target.taxonomy_id")
             or row.get("taxonomy_id"),
             "target_type": row.get("chembl.target.target_type")
@@ -315,7 +315,7 @@ def validate_composite_rehearsal(
     ]
     gold = read_delta_records(DeltaTable(str(paths["candidate_composite_gold"])))
     verify_v33_reference_projections({"silver": projections, "gold": gold}, profile)
-    _verify_composite_evidence(paths, profile, evidence, rows)
+    _verify_composite_evidence(paths, profile, evidence, rows, runtime_policy)
     result["frozen_sha256"] = evidence.input_manifest_sha256
     result["standalone_manifest_sha256"] = evidence.standalone_manifest_sha256
     result["composite_manifest_sha256"] = evidence.composite_manifest_sha256

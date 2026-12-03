@@ -3,62 +3,33 @@
 from __future__ import annotations
 
 import shutil
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import polars as pl
 import pyarrow as pa
 
-from bioetl.application.composite.helpers.target_classification_features import (
-    TARGET_ID_COLUMNS,
+from bioetl.domain.types.merged_transaction import (
+    MergedTransactionMetadata,
+    MergedTransactionTargets,
 )
-from bioetl.application.composite.helpers.target_classification_stage import (
-    CompositeTargetClassification,
-    SealIdentity,
-    commit_joined_classification,
-)
-from bioetl.application.composite.helpers.target_classification_values import (
-    source_hashes,
-)
-from bioetl.application.services.target_runtime.classification import (
-    TargetClassificationRunState,
-)
-from bioetl.composition._target_composite_candidate_io import (
+from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
+from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged_commits
+from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
+from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+from bioetl.infrastructure.storage.target_composite_candidate_io import (
     _prepare_gold,
     _write_candidate,
 )
-from bioetl.composition._target_composite_candidate_sources import (
+from bioetl.infrastructure.storage.target_composite_candidate_sources import (
     _SourceCohorts,
     _check_locations,
     _freeze_composite_inputs,
     _load_sources,
 )
-from bioetl.domain.composite.enriched_target_features import (
-    COMPOSITE_CLASSIFICATION_V12_FIELDS,
-    composite_classification_run_id,
-)
-from bioetl.domain.composite.target_classification_hash import (
-    SOURCE_HASH_FIELD,
-    composite_target_classification_hash as _row_hash,
-)
-from bioetl.domain.config.target_classification import (
-    target_classification_fields_for_version,
-)
-from bioetl.domain.types.merged_transaction import (
-    MergedTransactionMetadata,
-    MergedTransactionTargets,
-)
-from bioetl.infrastructure.adapters.iuphar import (
-    IupharTargetClassificationAdapter,
-    LoadedIupharProfile,
-    LocalTargetClassificationEvidenceStore,
-)
-from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged_commits
-from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
-from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.target_migration_composite import (
     CompositeRuntimePolicy,
     _digest,
@@ -70,8 +41,8 @@ from bioetl.infrastructure.storage.target_migration_composite import (
 )
 from iuphar_target_class.stage0.io import sha256_file
 
-_SILVER_FIELDS = target_classification_fields_for_version("3.3.0")
-_POLICY = CompositeRuntimePolicy(SOURCE_HASH_FIELD, TARGET_ID_COLUMNS, _row_hash)
+_GoldProjector = Callable[[pl.DataFrame, object], pl.DataFrame]
+_CommitJoined = Callable[..., Awaitable[None]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,45 +77,28 @@ def freeze_composite_inputs(paths: Mapping[str, Path]) -> dict[str, object]:
     return _freeze_composite_inputs(paths)
 
 
-def _check_frozen(request: CompositeCandidateRequest) -> None:
+def _check_frozen(
+    request: CompositeCandidateRequest,
+    *,
+    dependency_hashes: Mapping[tuple[str, str], str],
+) -> None:
     if freeze_composite_inputs(request.paths) != request.frozen_inputs:
         raise ValueError("Composite sources differ from the frozen occurrence")
-    if source_hashes(request.dependency_frames) != request.frozen_dependency_hashes:
+    if dependency_hashes != request.frozen_dependency_hashes:
         raise ValueError(
             "Composite dependency hashes differ from the frozen occurrence"
         )
 
 
-def _make_stage(request: CompositeCandidateRequest) -> CompositeTargetClassification:
-    adapter = IupharTargetClassificationAdapter(request.profile, table_contract="3.3.0")
-    store = LocalTargetClassificationEvidenceStore(
-        request.evidence_dir,
-        mode="enrich",
-        snapshot_manifest_sha256=request.profile.snapshot.snapshot_manifest_sha256,
-        profile_sha256=request.profile.profile_sha256,
-        normalization_version=request.profile.normalization_version,
-        rules_version=request.profile.rules_version,
-        classification_schema_version=request.profile.classification_schema_version,
-        matching_policy_version=request.profile.matching_policy_version,
-    )
-    session = TargetClassificationRunState(
-        classifier=adapter,
-        evidence=store,
-        mode="enrich",
-        normalization_version=request.profile.normalization_version,
-        rules_version=request.profile.rules_version,
-        classification_schema_version=request.profile.classification_schema_version,
-        matching_policy_version=request.profile.matching_policy_version,
-        occurrence_id_factory=lambda: request.attempt_id,
-    )
-    return CompositeTargetClassification(session, table_contract="3.3.0")
-
-
 async def _prepare_candidates(
     request: CompositeCandidateRequest,
-    stage: CompositeTargetClassification,
+    stage: Any,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
+    *,
+    policy: CompositeRuntimePolicy,
+    gold_schema: object,
+    project_gold: _GoldProjector,
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     silver = cast(
         pl.DataFrame,
@@ -163,44 +117,54 @@ async def _prepare_candidates(
     )
     silver = stage.refresh_content_hash(stage.seal_decision(silver))
     new_silver = silver.to_dicts()
-    new_index = _index_rows(new_silver, TARGET_ID_COLUMNS)
+    new_index = _index_rows(new_silver, policy.target_id_columns)
     _validate_rows(
         "silver",
         source.silver_index,
         new_index,
         request.source_profile_sha256,
-        _POLICY,
+        policy,
         request.source_anchor_oracle,
     )
     new_gold = await _prepare_gold(
-        silver, source.gold_rows, paths["candidate_composite_gold"]
+        silver,
+        source.gold_rows,
+        paths["candidate_composite_gold"],
+        gold_fields=policy.gold_fields,
+        schema=gold_schema,
+        project_gold=project_gold,
     )
-    new_gold_index = _index_rows(new_gold, TARGET_ID_COLUMNS)
+    new_gold_index = _index_rows(new_gold, policy.target_id_columns)
     _validate_rows(
         "gold",
         source.gold_index,
         new_gold_index,
         request.source_profile_sha256,
-        _POLICY,
+        policy,
         request.source_anchor_oracle,
     )
-    _validate_pair(new_index, new_gold_index, TARGET_ID_COLUMNS)
+    _validate_pair(new_index, new_gold_index, policy)
     _validate_oracle(
         new_index,
         new_gold_index,
         request.classification_oracle,
         request.profile.profile_sha256,
+        policy,
     )
     return new_silver, new_gold
 
 
 async def _commit_candidates(
     request: CompositeCandidateRequest,
-    stage: CompositeTargetClassification,
+    stage: Any,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
     new_silver: list[dict[str, object]],
     new_gold: list[dict[str, object]],
+    *,
+    policy: CompositeRuntimePolicy,
+    commit_joined: _CommitJoined,
+    dependency_hashes: Mapping[tuple[str, str], str],
 ) -> dict[str, object]:
     targets = MergedTransactionTargets(
         str(paths["candidate_composite_silver"].resolve()),
@@ -208,10 +172,10 @@ async def _commit_candidates(
         paths["candidate_composite_silver"].name,
         paths["candidate_composite_gold"].name,
     )
-    identity: SealIdentity | None = None
+    identity: Any | None = None
     validation: dict[str, object] = {}
 
-    def capture(seal: SealIdentity | None) -> None:
+    def capture(seal: Any | None) -> None:
         nonlocal identity
         identity = seal
 
@@ -230,8 +194,8 @@ async def _commit_candidates(
             for layer in ("silver", "gold")
         }
         for layer, rows, fields in (
-            ("silver", new_silver, _SILVER_FIELDS),
-            ("gold", new_gold, COMPOSITE_CLASSIFICATION_V12_FIELDS),
+            ("silver", new_silver, policy.silver_fields),
+            ("gold", new_gold, policy.gold_fields),
         ):
             _write_candidate(
                 paths[f"candidate_composite_{layer}"],
@@ -254,14 +218,14 @@ async def _commit_candidates(
             candidate_profile_sha256=request.profile.profile_sha256,
             classification_oracle=request.classification_oracle,
             source_anchor_oracle=request.source_anchor_oracle,
-            runtime_policy=_POLICY,
+            runtime_policy=policy,
         )
-        _check_frozen(request)
+        _check_frozen(request, dependency_hashes=dependency_hashes)
 
     try:
         # Recovery takes this same pair lock when it verifies a sealed attempt.
         with merged_write_lock(targets.silver_uri, targets.gold_uri):
-            await commit_joined_classification(
+            await commit_joined(
                 stage, request.run_id, write, targets=targets, on_seal=capture
             )
     except BaseException:
@@ -273,15 +237,22 @@ async def _commit_candidates(
 
 async def build_composite_candidates(
     request: CompositeCandidateRequest,
+    *,
+    stage: Any,
+    policy: CompositeRuntimePolicy,
+    gold_schema: object,
+    project_gold: _GoldProjector,
+    commit_joined: _CommitJoined,
+    dependency_hashes: Mapping[tuple[str, str], str],
+    occurrence_id: Callable[[str], str],
 ) -> dict[str, object]:
-    """Write two candidate versions, then publish evidence only after validation.
-
-    Sources and outputs are separate; callers must supply a prior frozen snapshot
-    and independent full-cohort projection/anchor evidence. Failed occurrences
-    are retained for inspection, never retried or promoted here. Source freeze
-    checks are point-in-time checks; callers must keep source writers quiescent.
-    """
-    paths = _check_locations(request)
+    """Write two candidate versions, then publish evidence only after validation."""
+    paths = _check_locations(
+        request.paths,
+        workspace=request.workspace,
+        evidence_dir=request.evidence_dir,
+        rehearsal_root=request.rehearsal_root,
+    )
     if request.source_profile not in {"V31", "V32"}:
         raise ValueError("Composite source profile must be V31 or V32")
     if request.profile.classification_schema_version != "3.3.0":
@@ -290,28 +261,50 @@ async def build_composite_candidates(
         request.profile.profile_sha256
     ):
         raise ValueError("Composite profile pins must be SHA-256 digests")
-    _check_frozen(request)
-    source = _load_sources(request, paths, _POLICY, _SILVER_FIELDS)
-    stage = _make_stage(request)
+    _check_frozen(request, dependency_hashes=dependency_hashes)
+    source = _load_sources(
+        paths,
+        source_profile=request.source_profile,
+        source_profile_sha256=request.source_profile_sha256,
+        source_anchor_oracle=request.source_anchor_oracle,
+        policy=policy,
+    )
     ready = False
     try:
-        new_silver, new_gold = await _prepare_candidates(request, stage, paths, source)
-        _check_frozen(request)
+        new_silver, new_gold = await _prepare_candidates(
+            request,
+            stage,
+            paths,
+            source,
+            policy=policy,
+            gold_schema=gold_schema,
+            project_gold=project_gold,
+        )
+        _check_frozen(request, dependency_hashes=dependency_hashes)
         for layer in ("silver", "gold"):
             shutil.copytree(
                 paths[f"composite_{layer}"], paths[f"candidate_composite_{layer}"]
             )
-        _check_frozen(request)
+        _check_frozen(request, dependency_hashes=dependency_hashes)
         ready = True
     finally:
         if not ready:
             stage.abandon(request.run_id)
 
     validation = await _commit_candidates(
-        request, stage, paths, source, new_silver, new_gold
+        request,
+        stage,
+        paths,
+        source,
+        new_silver,
+        new_gold,
+        policy=policy,
+        commit_joined=commit_joined,
+        dependency_hashes=dependency_hashes,
     )
-    occurrence = composite_classification_run_id(request.run_id)
-    manifest = request.evidence_dir / occurrence / "manifest.json"
+    manifest = (
+        request.evidence_dir / occurrence_id(request.run_id) / "manifest.json"
+    )
     return {
         "status": "complete",
         "validation": validation,

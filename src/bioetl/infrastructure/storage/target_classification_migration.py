@@ -7,20 +7,10 @@ tables/configuration. It never promotes an unvalidated limit-1000 subset.
 
 from __future__ import annotations
 
-import os
-import stat
-import sys
-from collections.abc import Iterator
-from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import cast
 
 import orjson
-
-if sys.platform == "win32":
-    import msvcrt
-else:
-    import fcntl
 
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
@@ -32,10 +22,12 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _assert_rollback_renames_supported,
     _migration_resource_names,
     _rename_no_replace,
-    _restore_dependencies,
-    _restore_pairs,
     _tree_hashes,
     _verify_restore_pairs,
+)
+from bioetl.infrastructure.storage.target_migration_restore_pairs import (
+    _restore_dependencies,
+    _restore_pairs,
 )
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
@@ -72,7 +64,7 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     verify_target_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
-    _open_directory,
+    _lock,
     _save,
 )
 from bioetl.infrastructure.storage.target_migration_prepared_checks import (
@@ -83,6 +75,9 @@ from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _verify_bound_recovery,
     _verify_prepared_bytes,
     _verify_prepared_qualification,
+)
+from bioetl.infrastructure.storage.target_migration_composite import (
+    CompositeRuntimePolicy,
 )
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
@@ -113,46 +108,6 @@ __all__ = [
     "rollback_target_migration",
     "sha256_file",
 ]
-
-
-@contextmanager
-def _lock(root: Path) -> Iterator[None]:
-    assert_no_managed_writers()
-    name = ".bioetl-target-migration.lock"
-    # Kernel locks are released on descriptor close, including process exit.
-    # The POSIX directory lock also survives replacement of the lock file;
-    # the lock root itself must remain in place throughout the operation.
-    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
-    flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
-    with ExitStack() as stack:
-        if sys.platform == "win32":
-            path = root.resolve(strict=True) / name
-            descriptor = os.open(path, flags, 0o600)
-            handle = stack.enter_context(os.fdopen(descriptor, "r+b"))
-            entry = path.lstat()
-        else:
-            directory = stack.enter_context(_open_directory(root))
-            fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            descriptor = os.open(name, flags, 0o600, dir_fd=directory)
-            handle = stack.enter_context(os.fdopen(descriptor, "r+b"))
-            entry = os.stat(name, dir_fd=directory, follow_symlinks=False)
-        opened = os.fstat(handle.fileno())
-        if (
-            not stat.S_ISREG(opened.st_mode)
-            or not stat.S_ISREG(entry.st_mode)
-            or opened.st_nlink != 1
-            or not os.path.samestat(opened, entry)
-        ):
-            raise ValueError("migration lock must be a single-link regular file")
-        if not opened.st_size:
-            handle.write(b"\0")
-            handle.flush()
-        handle.seek(0)
-        if sys.platform == "win32":
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
 
 
 def _collect_preparation_dependencies(
@@ -191,6 +146,7 @@ def _validate_preparation_candidates(
     rehearsal_evidence: CompositeRehearsalEvidence | None,
     *,
     synthetic: bool,
+    runtime_policy: CompositeRuntimePolicy | None,
 ) -> dict[str, object]:
     """Validate standalone candidates and, for a rehearsal, the composite pair."""
     validation = validate_target_candidate(
@@ -202,6 +158,8 @@ def _validate_preparation_candidates(
         synthetic_binding=deployment if synthetic else None,
     )
     if synthetic and deployment is not None and rehearsal_evidence is not None:
+        if runtime_policy is None:
+            raise ValueError("synthetic rehearsal requires a CompositeRuntimePolicy")
         validation["composite"] = validate_composite_rehearsal(
             checked,
             workspace,
@@ -209,6 +167,7 @@ def _validate_preparation_candidates(
             source_profile,
             legacy_include_fields,
             rehearsal_evidence,
+            runtime_policy,
         )
     return validation
 
@@ -224,6 +183,7 @@ def prepare_target_migration(
     offline_candidate: tuple[Path, str] | None = None,
     candidate_qualification: CandidateQualificationInput | None = None,
     rehearsal_evidence: CompositeRehearsalEvidence | None = None,
+    runtime_policy: CompositeRuntimePolicy | None = None,
 ) -> TargetMigrationJournal:
     """Back up the deployment and an optional externally pinned offline candidate.
 
@@ -260,6 +220,7 @@ def prepare_target_migration(
             deployment,
             rehearsal_evidence,
             synthetic=synthetic,
+            runtime_policy=runtime_policy,
         )
         fk_restoration = _fk_restoration(
             pins,
@@ -319,6 +280,7 @@ def promote_target_migration(
     destination_profile: str | None = None,
     cutover_authority: str = "",
     rehearsal_evidence: CompositeRehearsalEvidence | None = None,
+    runtime_policy: CompositeRuntimePolicy | None = None,
 ) -> TargetMigrationJournal:
     """Cut over a validated complete bundle, retaining originals for rollback."""
     _assert_canonical_cutover(deployment, cutover_authority)
@@ -381,6 +343,7 @@ def promote_target_migration(
             deployment,
             rehearsal_evidence,
             synthetic=synthetic,
+            runtime_policy=runtime_policy,
         )
         _assert_rollback_renames_supported(checked)
         state["phase"] = "promoting"

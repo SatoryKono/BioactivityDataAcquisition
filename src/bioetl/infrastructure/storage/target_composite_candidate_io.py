@@ -2,21 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 
 import polars as pl
 import pyarrow as pa
 from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 
-from bioetl.application.composite.helpers.target_classification_features import (
-    project_gold_classification_frame,
-)
-from bioetl.domain.composite.enriched_target_features import (
-    COMPOSITE_CLASSIFICATION_V12_FIELDS,
-)
-from bioetl.domain.contracts.gold.composite_target_v120 import (
-    CompositeTargetGoldSchemaV120,
-)
 from bioetl.domain.types.merged_transaction import MergedTransactionMetadata
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.delta.merged_transaction import (
@@ -31,6 +23,8 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
 )
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.target_migration_composite import _same
+
+_GoldProjector = Callable[[pl.DataFrame, object], pl.DataFrame]
 
 
 def _candidate_schema(table: DeltaTable, fields: tuple[str, ...]) -> pa.Schema:
@@ -67,18 +61,20 @@ def _write_candidate(
 
 
 async def _prepare_gold(
-    silver: pl.DataFrame, gold: list[dict[str, object]], destination: Path
+    silver: pl.DataFrame,
+    gold: list[dict[str, object]],
+    destination: Path,
+    *,
+    gold_fields: Sequence[str],
+    schema: object,
+    project_gold: _GoldProjector,
 ) -> list[dict[str, object]]:
-    schema = CompositeTargetGoldSchemaV120.to_schema()
-    projected = project_gold_classification_frame(silver, schema)
+    projected = project_gold(silver, schema)
     by_id = {row["entity_id"]: row for row in projected.to_dicts()}
     rows = [
         {
             **row,
-            **{
-                field: by_id[row["entity_id"]][field]
-                for field in COMPOSITE_CLASSIFICATION_V12_FIELDS
-            },
+            **{field: by_id[row["entity_id"]][field] for field in gold_fields},
         }
         for row in gold
     ]

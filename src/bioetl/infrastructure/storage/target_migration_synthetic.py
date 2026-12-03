@@ -70,3 +70,110 @@ def load_synthetic_rehearsal_profile(
     if profile.extended_reference is None:
         raise ValueError("synthetic V33 rehearsal needs a pinned extended reference")
     return profile
+
+
+def recovery_config_pair(
+    checked: dict[str, Path], workspace: Path
+) -> tuple[Path, Path]:
+    """Find original and candidate bytes regardless of the interrupted rename."""
+    from iuphar_target_class.stage0.io import sha256_file
+
+    originals = []
+    for name in ("copy-config", "original-config"):
+        path = _local_path(workspace, str(checked["backup"] / name), base=workspace)
+        if path.exists():
+            if not path.is_file():
+                raise ValueError("recovery original config is not a file")
+            originals.append(path)
+    digests = {sha256_file(path) for path in originals}
+    if len(digests) != 1:
+        raise ValueError("recovery cannot independently identify original config")
+    original = originals[0]
+    original_digest = digests.pop()
+    candidates = []
+    for path in (
+        checked["candidate_config"],
+        checked["config"],
+        checked["backup"] / "failed-config",
+    ):
+        safe = _local_path(workspace, str(path), base=workspace)
+        if safe.is_file() and sha256_file(safe) != original_digest:
+            candidates.append(safe)
+    if not candidates or len({sha256_file(path) for path in candidates}) != 1:
+        raise ValueError("recovery cannot independently identify candidate config")
+    return original, candidates[0]
+
+
+def qualify_synthetic_profile_digest(
+    *,
+    profile_path: Path,
+    profile_digest: str,
+    workspace: Path,
+    rehearsal_root: Path,
+    checked: dict[str, Path],
+    load_profile_bytes,
+) -> str:
+    """Validate the pinned runtime closure and return the loaded profile digest."""
+    files = collect_target_profile_runtime_files(profile_path, profile_digest)
+    dependencies = {
+        (profile_path.parent / name).relative_to(workspace).as_posix(): digest
+        for name, digest in files.items()
+    }
+    validate_rehearsal_dependencies(
+        checked,
+        dependencies,
+        workspace=workspace,
+        binding={
+            "role": "rehearsal",
+            "qualification": "synthetic",
+            "approved_workspace": str(workspace),
+            "rehearsal_root": str(rehearsal_root),
+        },
+    )
+    profile = load_profile_bytes()
+    if profile is None or profile.extended_reference is None:
+        raise ValueError("synthetic V33 rehearsal needs a pinned extended profile")
+    return profile.profile_sha256
+
+
+def assert_old_profile_copy_isolation(
+    checked: dict[str, Path], rehearsal_root: Path
+) -> Path:
+    old_copies = rehearsal_root.resolve() / ".synthetic-old-profile-closure"
+    if any(
+        path == old_copies
+        or path.is_relative_to(old_copies)
+        or old_copies.is_relative_to(path)
+        for path in checked.values()
+    ):
+        raise ValueError("synthetic old profile copies overlap rehearsal resources")
+    return old_copies
+
+
+def build_synthetic_binding(
+    *,
+    checked: dict[str, Path],
+    original_config: Path,
+    candidate_config: Path,
+    workspace: Path,
+    rehearsal_root: Path,
+    silver: Path,
+    gold: Path,
+    profile_digest: str,
+    settings_digest: str,
+) -> TargetDeploymentBinding:
+    from iuphar_target_class.stage0.io import sha256_file
+
+    return TargetDeploymentBinding(
+        str(checked["config"]),
+        sha256_file(original_config),
+        sha256_file(candidate_config),
+        str(silver.resolve()),
+        str(gold.resolve()),
+        profile_digest,
+        settings_digest,
+        role="rehearsal",
+        rehearsal_root=str(rehearsal_root.resolve()),
+        approved_workspace=str(workspace),
+        qualification="synthetic",
+    )

@@ -4,22 +4,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from bioetl.infrastructure.storage.target_migration_row_ops import by_id as _by_id
 from iuphar_target_class.stage0.io import sha256_file
 
-if TYPE_CHECKING:
-    from bioetl.infrastructure.storage.target_candidates import (
-        TargetCandidateBuildRequest,
-    )
-    from bioetl.infrastructure.storage.target_classification_migration import (
-        TargetMigrationPaths,
-    )
-
 
 def _frozen_restoration(
-    paths: TargetMigrationPaths,
+    workspace: Path,
     checked: dict[str, Path],
     manifest: Path | None,
 ) -> tuple[list[dict[str, object]], dict[str, str] | None]:
@@ -32,13 +23,13 @@ def _frozen_restoration(
 
     published = load_published_restoration(
         manifest,
-        workspace=paths.workspace,
+        workspace=workspace,
         silver=checked["silver"],
         gold=checked["gold"],
         assay=checked["assay"],
         config=checked["config"],
     )
-    relative = manifest.resolve().relative_to(paths.workspace.resolve()).as_posix()
+    relative = manifest.resolve().relative_to(workspace.resolve()).as_posix()
     return list(published.additions["gold"]), {
         "manifest": relative,
         "sha256": sha256_file(manifest),
@@ -46,7 +37,7 @@ def _frozen_restoration(
 
 
 def _append_frozen_restoration(
-    request: TargetCandidateBuildRequest,
+    paths: object,
     frozen: Mapping[str, object],
     silver: list[dict[str, object]],
     gold: list[dict[str, object]],
@@ -57,7 +48,8 @@ def _append_frozen_restoration(
     record = frozen.get("fk_restoration")
     if not isinstance(record, dict):
         return None, silver, gold
-    manifest = request.paths.workspace / str(record["manifest"])
+    workspace = Path(getattr(paths, "workspace"))
+    manifest = workspace / str(record["manifest"])
     if sha256_file(manifest) != record["sha256"]:
         raise ValueError("target FK restoration digest mismatch")
     from bioetl.infrastructure.storage.target_fk_restoration import (
@@ -66,11 +58,11 @@ def _append_frozen_restoration(
 
     published = load_published_restoration(
         manifest,
-        workspace=request.paths.workspace,
-        silver=request.paths.silver,
-        gold=request.paths.gold,
-        assay=request.paths.assay,
-        config=request.paths.config,
+        workspace=workspace,
+        silver=Path(getattr(paths, "silver")),
+        gold=Path(getattr(paths, "gold")),
+        assay=Path(getattr(paths, "assay")),
+        config=Path(getattr(paths, "config")),
     )
     return (
         manifest,

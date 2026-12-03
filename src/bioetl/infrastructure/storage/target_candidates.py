@@ -143,7 +143,7 @@ def freeze_target_inputs(
     ):
         raise ValueError("original Gold targets have no persisted Silver source")
     closure_gold, restoration_record = _frozen_restoration(
-        paths, checked, restoration_manifest
+        paths.workspace, checked, restoration_manifest
     )
     _assert_candidate_cohort_closure(checked, [*gold, *closure_gold])
     if _input_facts(checked) != before:
@@ -381,7 +381,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         _read_delta(checked["gold"]),
     )
     restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
-        request, frozen, source_silver, source_gold
+        request.paths, frozen, source_silver, source_gold
     )
     request.output_dir.mkdir(parents=True, exist_ok=True)
     adapter = IupharTargetClassificationAdapter(profile, table_contract=contract)
