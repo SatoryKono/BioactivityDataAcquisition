@@ -653,9 +653,7 @@ def test_not_applicable_keeps_null_v33_fields_with_profile_hash(tmp_path):
 
 
 def test_malformed_exact_scope_reference_document_is_rejected(tmp_path):
-    from bioetl.infrastructure.adapters.iuphar.exact_scope_reference import (
-        parse_exact_scope_reference,
-    )
+    from iuphar_target_class.exact_scope_reference import parse_exact_scope_reference
 
     document = _exact_scope_document("synthetic-snapshot")
     document.pop("family_names")

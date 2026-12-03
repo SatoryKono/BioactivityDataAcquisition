@@ -27,6 +27,7 @@ from ._extended_candidate_rebuild import (
     _EXTENDED_TARGET_CSV,
     _rebuild_extended_candidate,
 )
+from ._extended_candidate_scope import scoped_snapshot
 from ._manifest import checked_bytes, checked_document, header, require_sha256
 
 
@@ -38,6 +39,7 @@ class IsolatedExtendedCandidate:
     profile_sha256: str
     snapshot_sha256: str
     reference: AcceptedReference
+    target_ids: tuple[str, ...] | None = None
 
 
 def _candidate_facts(
@@ -207,12 +209,19 @@ def _load_sources(
 
 
 def load_isolated_extended_candidate(
-    path: Path, expected_sha256: str, *, usage: str, limits: Limits
+    path: Path,
+    expected_sha256: str,
+    *,
+    usage: str,
+    limits: Limits,
+    target_ids: tuple[str, ...] | None = None,
 ) -> IsolatedExtendedCandidate:
     """Verify the EX-007 literal candidate for isolated qualification only.
 
     The reference is a computational container, not curator acceptance or
-    production admission. Limits must be supplied by the caller.
+    production admission. Limits must be supplied by the caller. If targets are
+    specified, only their memberships and complete ancestor closure are checked;
+    the returned scope does not qualify other targets or disconnected graph nodes.
     """
     if usage != "isolated_qualification":
         raise ValueError("extended candidate requires isolated_qualification usage")
@@ -225,7 +234,16 @@ def load_isolated_extended_candidate(
     rebuilt = _rebuild_extended_candidate(raw_sources, sources)
     if snapshot_raw != rebuilt:
         raise ValueError("extended candidate differs from deterministic CSV rebuild")
-    reference = _verified_reference(snapshot_raw, limits)
+    scoped = (
+        scoped_snapshot(snapshot_raw, target_ids, limits)
+        if target_ids is not None
+        else snapshot_raw
+    )
+    reference = _verified_reference(scoped, limits)
     return IsolatedExtendedCandidate(
-        snapshot_raw, require_sha256(expected_sha256), snapshot_hash, reference
+        snapshot_raw,
+        require_sha256(expected_sha256),
+        snapshot_hash,
+        reference,
+        tuple(sorted(target_ids)) if target_ids is not None else None,
     )

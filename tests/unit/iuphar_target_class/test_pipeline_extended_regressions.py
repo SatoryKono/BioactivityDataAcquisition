@@ -9,6 +9,7 @@ from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
+    ExactScopeReference,
     FamilyDefinition,
 )
 from iuphar_target_class.reference_catalog import (
@@ -20,6 +21,7 @@ from iuphar_target_class.reference_catalog import (
     ReferenceCatalog,
     Scope,
 )
+from iuphar_target_class.reviewed_classes import ReviewedClass
 
 pytestmark = pytest.mark.unit
 
@@ -28,6 +30,65 @@ def _provenance() -> RunProvenance:
     return RunProvenance(
         "fixture", "fixture-base", "fixture-rules", "fixture-schema", "t", "t"
     )
+
+
+def test_extended_policy_uses_only_exact_reviewed_class_identity():
+    """The advertised reviewed-class capability must execute under V33."""
+    decision = ReviewedClass(
+        "CHEMBL1", "9606", "P12345", "Receptor", "manual_review", "synthetic-only"
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="fixture-release",
+        complete=True,
+        catalog=(CatalogTarget("1", ("P12345",), None, None, "9606", (), ()),),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    snapshot = replace(snapshot, reviewed_classes={decision.key: decision})
+    provenance = replace(
+        _provenance(),
+        schema_version="3.3.0",
+        matching_policy_version=EXTENDED_POLICY_VERSION,
+    )
+    reference = ExactScopeReference(
+        "fixture",
+        "synthetic",
+        ReferenceCatalog((), (), (), (), (), (), Limits(100, 10)),
+        (),
+    )
+
+    def classify(taxon, *, chembl_id="CHEMBL1", accession="P12345"):
+        return (
+            pipeline.classify_batch(
+                (
+                    RawTargetRow(
+                        "row",
+                        {
+                            "target_chembl_id": chembl_id,
+                            "uniprot": accession,
+                            "organism": taxon,
+                        },
+                        "protein",
+                    ),
+                ),
+                snapshot=snapshot,
+                provenance=provenance,
+                run_id="fixed",
+                extended_reference=reference,
+            )
+            .rows[0]
+            .result
+        )
+
+    accepted = classify("9606")
+    assert accepted.effective_class == "Receptor"
+    assert accepted.effective_source == "local_rule"
+    assert classify("10090").effective_class is None
+    assert classify("9606", chembl_id="CHEMBL2").effective_class is None
+    assert classify("9606", accession="Q12345").effective_class is None
 
 
 def test_reference_projection_requires_covered_ambiguous_candidates():

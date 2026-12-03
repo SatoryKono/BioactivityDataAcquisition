@@ -1045,6 +1045,16 @@ The pair pins and backs up its typed dependency closure; it does not activate
 the candidate or grant admission to live enrich. Both arguments are required
 together, and the candidate must remain inside the approved workspace.
 
+For isolated EX-007 inspection, `load_isolated_extended_candidate` also accepts
+an explicit `target_ids` tuple. It first verifies the entire pinned snapshot and
+its deterministic source rebuild, then checks every membership and ancestor
+family edge for those targets under the supplied record and candidate limits.
+The returned `target_ids` records the selected scope; disconnected graph nodes
+and other targets are not qualified. Memberships remain `taxon=None` with
+`unreviewed:` provenance. This scoped inspection is not production acceptance,
+and does not provide species or biological-accuracy evidence. Without an
+explicit scope the loader retains its full-candidate resource check.
+
 ```powershell
 .\.venv-win\Scripts\python.exe -m scripts.ops target-classification-migration prepare `
   --plan 'PATH_TO_APPROVED_PLAN_JSON' `

@@ -1076,6 +1076,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/acceptance.py": (
         "tests/unit/iuphar_target_class/test_acceptance.py",
     ),
+    "src/iuphar_target_class/acceptance_replay.py": (
+        "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
+        "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+    ),
     "src/iuphar_target_class/hierarchy.py": (IUPHAR_HIERARCHY_TEST,),
     "src/iuphar_target_class/rf008_qualification.py": (
         "tests/unit/iuphar_target_class/test_rf008_qualification.py",
@@ -1111,6 +1116,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py",
         IUPHAR_PIPELINE_TEST,
         IUPHAR_EXTENDED_CONTRACT_TEST,
+    ),
+    "src/iuphar_target_class/exact_scope_reference.py": (
+        "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+        IUPHAR_ADAPTER_CLASSIFICATION_TEST,
+        "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
+        IUPHAR_INTEGRATION_ACCEPTANCE_TEST,
     ),
     "src/iuphar_target_class/csv_io.py": (
         "tests/unit/iuphar_target_class/test_csv_io.py",

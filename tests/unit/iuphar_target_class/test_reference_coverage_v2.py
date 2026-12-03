@@ -395,14 +395,10 @@ def test_full_v2_producer_binds_actual_replay_dependencies(
         assert sha256_file(actual) == reference["sha256"]
 
 
-@pytest.mark.parametrize(
-    ("include_family", "include_type"), [(True, False), (True, True), (False, True)]
-)
-def test_full_v3_producer_binds_overlay_bytes(
+@pytest.fixture
+def v3_overlay_inputs(
     tmp_path, acceptance_inputs, reference_inputs, include_family, include_type
 ):
-    from iuphar_target_class.integration_acceptance import run_integration_acceptance
-
     old_request, snapshot = acceptance_inputs
     cohort, _, spec = reference_inputs
     source_digest = spec["cases"][0]["source_references"][0]["sha256"]
@@ -511,6 +507,27 @@ def test_full_v3_producer_binds_overlay_bytes(
     report_path = tmp_path / "v3-report.json"
     report_path.write_bytes(canonical_json_bytes(report))
     request = replace(request, pipeline_proof=proof, pipeline_report=report_path)
+    return (
+        request,
+        snapshot,
+        cohort,
+        spec,
+        overlay,
+        shadow_profile,
+        source_digest,
+        report_path,
+    )
+
+
+@pytest.mark.parametrize(
+    ("include_family", "include_type"), [(True, False), (True, True), (False, True)]
+)
+def test_full_v3_producer_binds_overlay_bytes(
+    tmp_path, v3_overlay_inputs, include_family, include_type
+):
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+
+    request, snapshot, _, spec, overlay, shadow_profile, _, _ = v3_overlay_inputs
     receipt = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "v3-output"
     )
@@ -598,6 +615,18 @@ def test_full_v3_producer_binds_overlay_bytes(
     assert rejected["status"] == "BLOCKED_INPUT"
     assert "unreviewed exact-scope" in rejected["reason"]
 
+
+@pytest.mark.parametrize(
+    ("include_family", "include_type"), [(True, False), (True, True), (False, True)]
+)
+def test_full_v3_rejects_unreviewed_provenance_and_extra_facts(
+    tmp_path, v3_overlay_inputs, include_family, include_type
+):
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+
+    request, snapshot, cohort, _, overlay, _, source_digest, report_path = (
+        v3_overlay_inputs
+    )
     # Correct values do not qualify provenance absent from the reviewed case.
     wrong_provenance = json.loads(overlay)
     fact_kind = (

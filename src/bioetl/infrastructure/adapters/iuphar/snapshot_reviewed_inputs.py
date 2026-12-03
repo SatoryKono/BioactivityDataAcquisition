@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from iuphar_target_class.exact_scope_reference import parse_exact_scope_reference
 from iuphar_target_class.identifier_roles import normalize_hgnc_ids
 from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import ProviderAnnotation
@@ -26,7 +27,6 @@ from ._snapshot_extended_review import (
     parse_extended_reviewed_inputs as parse_extended_reviewed_inputs,
 )
 from ._snapshot_payloads import parse_target_species_payloads
-from .exact_scope_reference import parse_exact_scope_reference
 
 _SOURCE_NAMES = frozenset({"_IUPHAR_target.csv", "_IUPHAR_family.csv"})
 

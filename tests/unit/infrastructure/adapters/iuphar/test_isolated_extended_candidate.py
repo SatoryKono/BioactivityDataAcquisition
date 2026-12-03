@@ -22,6 +22,7 @@ from bioetl.infrastructure.adapters.iuphar._extended_candidate import (
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
 )
+from iuphar_target_class.reference_annotations import resolve_reference_annotations
 from iuphar_target_class.reference_catalog import Limits, Scope
 from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
 
@@ -74,6 +75,80 @@ def test_checked_in_memberships_trace_to_every_pinned_csv_record():
             )
     assert actual == expected
     assert actual
+
+
+def test_checked_in_candidate_can_be_verified_in_a_bounded_target_scope():
+    """Scope is an isolated literal projection, not acceptance or species evidence."""
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    path = root / "candidate-profile.json"
+    candidate = load_isolated_extended_candidate(
+        path,
+        _digest(path.read_bytes()),
+        usage="isolated_qualification",
+        limits=Limits(max_records=100, max_candidates=5),
+        target_ids=("3134",),
+    )
+    assert candidate.target_ids == ("3134",)
+    assert _digest(candidate.snapshot_bytes) == candidate.snapshot_sha256
+    assert {item.target_id for item in candidate.reference.catalog.memberships} == {
+        "3134"
+    }
+    assert all(item.taxon is None for item in candidate.reference.catalog.memberships)
+    assert all(
+        item.provenance.decision_ref.startswith("unreviewed:")
+        for item in candidate.reference.catalog.memberships
+    )
+    assert {
+        (
+            item.family_id,
+            Path(item.provenance.origin_group).name,
+            item.provenance.source_row,
+        )
+        for item in candidate.reference.catalog.memberships
+    } == {
+        ("1041", "_IUPHAR_target.csv", "41"),
+        ("1041", "_IUPHAR_target.csv", "6492"),
+        ("1041", "_IUPHAR_family.csv", "794"),
+    }
+    assert {
+        (item.child_family_id, item.parent_family_id)
+        for item in candidate.reference.catalog.family_graph
+    } == {("1041", "0947"), ("0947", "0690")}
+    projection = resolve_reference_annotations(
+        ("3134",), candidate.reference, taxon=None, entity="target"
+    )
+    assert (projection.iuphar_family_id, projection.iuphar_family_name) == (
+        "1041",
+        "Metal-dependent protein phosphatase family",
+    )
+    assert projection.iuphar_type_name is projection.iuphar_type_index is None
+    excluded = resolve_reference_annotations(
+        ("1",), candidate.reference, taxon=None, entity="target"
+    )
+    assert excluded.iuphar_family_id is None
+    assert excluded.status == "unknown"
+
+
+def test_scoped_candidate_applies_candidate_limit_per_projection():
+    root = Path(__file__).resolve().parents[5] / "configs/reference/iuphar/extended-v1"
+    path = root / "candidate-profile.json"
+    candidate = load_isolated_extended_candidate(
+        path,
+        _digest(path.read_bytes()),
+        usage="isolated_qualification",
+        limits=Limits(max_records=100, max_candidates=1),
+        target_ids=("1", "10"),
+    )
+    assert candidate.target_ids == ("1", "10")
+    assert {item.target_id for item in candidate.reference.catalog.memberships} == {
+        "1",
+        "10",
+    }
+    for target in candidate.target_ids:
+        projection = resolve_reference_annotations(
+            (target,), candidate.reference, taxon=None, entity="target"
+        )
+        assert projection.iuphar_family_id == "0001"
 
 
 @pytest.fixture
@@ -219,6 +294,14 @@ def test_invalid_source_graph_rejected_after_rebuild(candidate, parent):
     path.write_bytes(encoded(profile))
     with pytest.raises(ValueError, match="invalid_graph"):
         _load(path)
+    with pytest.raises(ValueError, match="invalid_graph"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=100, max_candidates=10),
+            target_ids=("3",),
+        )
 
 
 def test_resource_limit_fails_closed(candidate):
@@ -229,6 +312,39 @@ def test_resource_limit_fails_closed(candidate):
             _digest(path.read_bytes()),
             usage="isolated_qualification",
             limits=Limits(max_records=1, max_candidates=1),
+        )
+
+
+@pytest.mark.parametrize("targets", [(), ("3", "3"), (" 3",), ("missing",)])
+def test_scoped_candidate_rejects_invalid_or_missing_target(candidate, targets):
+    path, _ = candidate
+    with pytest.raises(ValueError, match="target scope"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=100, max_candidates=5),
+            target_ids=targets,
+        )
+
+
+def test_scoped_candidate_keeps_record_limit(candidate):
+    path, _ = candidate
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=1, max_candidates=1),
+            target_ids=("3",),
+        )
+    with pytest.raises(ValueError, match="resource_limit"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=1, max_candidates=1),
+            target_ids=("3", "4"),
         )
 
 
@@ -251,6 +367,14 @@ def test_source_tampering_rejected(candidate):
     (source / "_IUPHAR_target.csv").write_bytes(b"tampered")
     with pytest.raises(ValueError, match="digest mismatch"):
         _load(path)
+    with pytest.raises(ValueError, match="digest mismatch"):
+        load_isolated_extended_candidate(
+            path,
+            _digest(path.read_bytes()),
+            usage="isolated_qualification",
+            limits=Limits(max_records=100, max_candidates=10),
+            target_ids=("3",),
+        )
 
 
 def test_rehashed_snapshot_tampering_still_rejected(candidate):

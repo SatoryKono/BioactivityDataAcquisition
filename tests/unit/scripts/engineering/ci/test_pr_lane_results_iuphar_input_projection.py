@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from scripts.engineering.ci.pr_lane_results import build_shadow_compare
+from scripts.engineering.ci.pr_lane_results import (
+    affected_pytest_targets,
+    build_shadow_compare,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -86,3 +89,51 @@ def test_identifier_normalizer_selects_its_contract_tests():
         "tests/unit/iuphar_target_class/test_hgnc_name_casefold.py",
     }
     assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        (
+            "src/iuphar_target_class/acceptance_replay.py",
+            {
+                "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+                "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+                "tests/unit/iuphar_target_class/test_reference_coverage_v2.py",
+            },
+        ),
+        (
+            "src/iuphar_target_class/exact_scope_reference.py",
+            {
+                "tests/unit/infrastructure/adapters/iuphar/test_exact_scope_bundle.py",
+                "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
+                "tests/unit/iuphar_target_class/test_exact_scope_reference_resolution.py",
+                "tests/unit/iuphar_target_class/test_integration_acceptance.py",
+            },
+        ),
+    ],
+)
+def test_acceptance_replay_and_exact_scope_select_their_owners(
+    path: str, expected: set[str]
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare([path], repo_root=root)
+
+    assert set(report["selected"]) == expected
+    assert set(affected_pytest_targets([path], repo_root=root)) == expected
+    assert report["covers_full_suite"] is False
+
+
+@pytest.mark.parametrize(
+    "known",
+    [
+        "src/iuphar_target_class/acceptance_replay.py",
+        "src/iuphar_target_class/exact_scope_reference.py",
+    ],
+)
+def test_acceptance_routes_do_not_admit_unknown_siblings(known: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    unknown = "src/iuphar_target_class/unreviewed_acceptance.py"
+
+    with pytest.raises(ValueError, match="unmapped paths.*unreviewed_acceptance"):
+        build_shadow_compare([known, unknown], repo_root=root)
