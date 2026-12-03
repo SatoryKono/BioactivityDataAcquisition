@@ -58,22 +58,46 @@ def _successful_publication_enricher_inputs(config, tables, record):
     return results
 
 
-def _activate_target_classifier(root, monkeypatch):
+def _activate_target_classifier(
+    root, monkeypatch, *, mode="shadow", table_contract=None
+):
     from bioetl.composition.bootstrap.assembly import target_classification_runtime
     from bioetl.composition.bootstrap.runtime import assay_replay_capture
-    from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle
+    from tests.helpers.iuphar_snapshot import (
+        synthetic_reference_receipt,
+        synthetic_snapshot_bundle,
+        write_fixture_json,
+    )
 
     snapshot, bundle = synthetic_snapshot_bundle(root)
+    profile_path = snapshot / "profile.json"
+    profile_hash = bundle.profile_sha256
+    if mode == "enrich":
+        profile = json.loads(profile_path.read_bytes())
+        receipt_hash = write_fixture_json(
+            snapshot / "synthetic-acceptance.json",
+            synthetic_reference_receipt(
+                bundle.snapshot_sha256, root=snapshot / "reference-fixture"
+            ),
+        )
+        profile["acceptance"] = {
+            "path": "synthetic-acceptance.json",
+            "sha256": receipt_hash,
+        }
+        profile_path = snapshot / "enrich-profile.json"
+        profile_hash = write_fixture_json(profile_path, profile)
     load = target_classification_runtime.load_pipeline_config
 
     def load_with_classifier(name):
         config = load(name)
         payload = config.model_dump(exclude_defaults=True)
         payload["target_classification"] = {
-            "mode": "shadow",
-            "snapshot_manifest": str(snapshot / "profile.json"),
-            "snapshot_manifest_sha256": bundle.profile_sha256,
+            "mode": mode,
+            "snapshot_manifest": str(profile_path),
+            "snapshot_manifest_sha256": profile_hash,
         }
+        if table_contract is not None:
+            payload["target_classification"]["table_contract"] = table_contract
         return type(config).model_validate(payload)
 
     for module in (target_classification_runtime, assay_replay_capture):
@@ -122,7 +146,12 @@ async def _replay_family(
     relative_capture,
     relative_replay,
     source_hash="a" * 64,
+    gold_version=None,
+    evidence_failure=False,
+    mode="shadow",
+    table_contract=None,
 ):
+    from dataclasses import replace
     from uuid import UUID
     import httpx
     from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
@@ -143,10 +172,14 @@ async def _replay_family(
     from bioetl.infrastructure.storage.composite_replay_bundle import digest_bytes
 
     config = load_composite_config(family)
+    if gold_version is not None:
+        config = replace(config, gold_contract_version=gold_version)
     classifier_root = tmp_path / "original-classifier"
     classify_target = family == "target" and not (relative_capture or relative_replay)
     if classify_target:
-        _activate_target_classifier(classifier_root, monkeypatch)
+        _activate_target_classifier(
+            classifier_root, monkeypatch, mode=mode, table_contract=table_contract
+        )
     monkeypatch.setattr(
         httpx.AsyncClient,
         "request",
@@ -198,6 +231,12 @@ async def _replay_family(
         "inchi_key": "BSYNRYMUTXBXSQ-UHFFFAOYSA-N",
         "canonical_smiles": "CC(=O)O",
     }
+    if family == "target" and table_contract == "3.3.0":
+        from bioetl.domain.composite.enriched_target_features import (
+            TARGET_CLASSIFICATION_V33_FIELDS,
+        )
+
+        record.update(dict.fromkeys(TARGET_CLASSIFICATION_V33_FIELDS, "stale"))
     tables = {config.seed.silver_table: pa.Table.from_pylist([record])}
     enrichment_results = {
         item.pipeline: EnrichmentResult(item.pipeline, EnrichmentStatus.NOT_RUN)
@@ -274,6 +313,14 @@ async def _replay_family(
         execution_hook=hook,
         clock=FixedClock(timestamp),
     )
+    if classify_target and table_contract == "3.3.0":
+        from bioetl.domain.composite.enriched_target_features import (
+            TARGET_CLASSIFICATION_V33_FIELDS,
+        )
+
+        assert set(TARGET_CLASSIFICATION_V33_FIELDS).issubset(
+            merger._target_classification_stage._classification_fields
+        )
     request = build_merge_execution_request(
         seed_table=config.seed.silver_table,
         seed_pipeline=config.seed.pipeline,
@@ -284,6 +331,44 @@ async def _replay_family(
         run_id=run_id,
         metadata_timestamp=timestamp,
     )
+    if evidence_failure:
+        from deltalake import DeltaTable
+        from bioetl.application.composite.helpers.replay_context import (
+            output_table_name,
+        )
+
+        stage = merger._target_classification_stage
+        assert stage is not None
+        evidence = stage._session.evidence
+        publish = evidence.publish_result
+        monkeypatch.setattr(
+            evidence,
+            "publish_result",
+            MagicMock(side_effect=OSError("evidence unavailable")),
+        )
+        try:
+            with pytest.raises(OSError, match="evidence unavailable"):
+                await merger.execute_request(request)
+            gold = storage.get_table_path(
+                output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
+            )
+            before = DeltaTable(str(gold)).version()
+            manifest = (
+                evidence._run_root(f"{run_id}.composite-target-classification")
+                / "manifest.json"
+            )
+            assert not manifest.exists()
+            monkeypatch.setattr(evidence, "publish_result", publish)
+            stage.commit(run_id)
+            published = manifest.read_bytes()
+            assert json.loads(published)["status"] == "complete"
+            assert json.loads(published)["row_count"] == 1
+            stage.commit(run_id)
+            assert manifest.read_bytes() == published
+            assert DeltaTable(str(gold)).version() == before
+        finally:
+            await storage.aclose()
+        return None
     try:
         result = await merger.execute_request(request)
         assert result.records_merged == 1
@@ -292,7 +377,8 @@ async def _replay_family(
     root = settings.report_root / "pipeline" / config.name / run_id / "replay"
     digest = digest_bytes((root / "parent.json").read_bytes())
     if classify_target:
-        assert (root / "target-classifier" / "profile.json").is_file()
+        profile_name = "enrich-profile.json" if mode == "enrich" else "profile.json"
+        assert (root / "target-classifier" / profile_name).is_file()
         classifier_root.rename(tmp_path / "unavailable-at-original-path")
         root = root.rename(tmp_path / "relocated-replay")
     assert {call.args[0] for call in live.read_table.await_args_list} == set(tables)
@@ -320,12 +406,44 @@ async def _replay_family(
         from bioetl.application.composite.helpers.replay_context import (
             output_table_name,
         )
+        from bioetl.domain.composite.enriched_target_features import (
+            COMPOSITE_CLASSIFICATION_V12_FIELDS,
+            TARGET_CLASSIFICATION_FIELDS,
+            TARGET_CLASSIFICATION_V33_FIELDS,
+        )
 
         path = storage.get_table_path(
             output_table_name(config.merge.output_silver_path, "silver"),
             layer="silver",
         )
-        return DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]["content_hash"]
+        silver_row = DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]
+        if table_contract == "3.3.0":
+            values = {
+                field: silver_row[field] for field in TARGET_CLASSIFICATION_V33_FIELDS
+            }
+            assert all(value is None for value in values.values()), values
+        if gold_version is not None:
+            gold_path = storage.get_table_path(
+                output_table_name(config.merge.output_gold_path, "gold"),
+                layer="gold",
+            )
+            gold_table = DeltaTable(str(gold_path)).to_pyarrow_table()
+            gold_columns = set(gold_table.column_names)
+            classification_fields = set(COMPOSITE_CLASSIFICATION_V12_FIELDS)
+            if gold_version == "1.2.0":
+                assert classification_fields <= gold_columns
+                if table_contract == "3.3.0":
+                    gold_row = gold_table.to_pylist()[0]
+                    assert all(
+                        gold_row[field] is None
+                        for field in TARGET_CLASSIFICATION_V33_FIELDS
+                    )
+            else:
+                assert set(TARGET_CLASSIFICATION_FIELDS) <= gold_columns
+                assert gold_columns.isdisjoint(TARGET_CLASSIFICATION_V33_FIELDS)
+            if mode == "enrich":
+                assert gold_table.to_pylist()[0]["target_class_profile_sha256"]
+        return silver_row["content_hash"]
 
 
 async def test_target_production_replay_preserves_upstream_digest_sensitivity(
@@ -346,6 +464,76 @@ async def test_target_production_replay_preserves_upstream_digest_sensitivity(
                 )
             )
     assert hashes[0] != hashes[1]
+
+
+async def test_target_replay_across_gold_contract_projections(
+    tmp_path, monkeypatch, request
+):
+    hashes = []
+    for version in ("1.1.0", "1.2.0"):
+        with monkeypatch.context() as scoped:
+            hashes.append(
+                await _replay_family(
+                    tmp_path / version,
+                    "target",
+                    scoped,
+                    request,
+                    False,
+                    False,
+                    gold_version=version,
+                )
+            )
+    assert hashes[0] == hashes[1]
+
+
+@pytest.mark.parametrize(
+    ("mode", "table_contract"), [("shadow", None), ("enrich", "3.3.0")]
+)
+async def test_target_merge_gold_survives_evidence_failure(
+    tmp_path, monkeypatch, request, mode, table_contract
+):
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        evidence_failure=True,
+        mode=mode,
+        table_contract=table_contract,
+    )
+
+
+async def test_target_enrich_replay_with_gold_v120(tmp_path, monkeypatch, request):
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        mode="enrich",
+    )
+
+
+async def test_target_v33_enrich_replay_seals_stale_values(
+    tmp_path, monkeypatch, request
+):
+    """Synthetic V33 exercises the physical path, not biological qualification."""
+    await _replay_family(
+        tmp_path,
+        "target",
+        monkeypatch,
+        request,
+        False,
+        False,
+        gold_version="1.2.0",
+        mode="enrich",
+        table_contract="3.3.0",
+    )
 
 
 async def test_assay_merge_replays_nullable_foreign_keys_without_live_reads(tmp_path):
