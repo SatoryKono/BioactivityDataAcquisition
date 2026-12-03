@@ -62,29 +62,13 @@ def _recovery_config_files(
     return original, candidate
 
 
-def _bind_target_rehearsal_recovery(
-    paths: TargetMigrationPaths,
+def _require_isolated_recovery_layout(
+    checked: dict[str, Path],
     *,
-    rehearsal_root: Path,
-    configs_root: Path,
+    root: Path,
+    copied: Path,
     settings: Settings,
-    active_configs_root: Path | None,
-    protect_active_resources: ActiveResourceProtector,
-) -> TargetDeploymentBinding:
-    """Recover an isolated binding when promotion moved its candidate config.
-
-    The journal is an occurrence record, not evidence of production admission.
-    This path is restricted to recovery of an already isolated rehearsal.
-    """
-    checked = paths.checked(isolated_rehearsal=True)
-    active = resolve_configs_root(active_configs_root).resolve()
-    workspace = paths.workspace.resolve(strict=True)
-    if workspace != active.parent:
-        raise ValueError("rehearsal workspace must match the active config root")
-    root = validate_rehearsal_paths(
-        checked, workspace=paths.workspace, rehearsal_root=rehearsal_root
-    )
-    copied = resolve_configs_root(configs_root).resolve()
+) -> None:
     if (
         not copied.is_relative_to(root)
         or checked["config"] != copied / _CANONICAL_TARGET_ENTITY
@@ -93,7 +77,9 @@ def _bind_target_rehearsal_recovery(
         or not settings.data_dir.resolve().is_relative_to(root)
     ):
         raise ValueError("recovery requires its isolated copied configs and data")
-    protect_active_resources(checked, active)
+
+
+def _load_recovery_journal(checked: dict[str, Path]) -> dict[str, object]:
     state = orjson.loads((checked["backup"] / "journal.json").read_bytes())
     if (
         not isinstance(state, dict)
@@ -103,6 +89,10 @@ def _bind_target_rehearsal_recovery(
         or state.get("paths") != {key: str(value) for key, value in checked.items()}
     ):
         raise ValueError("recovery journal does not match the isolated occurrence")
+    return state
+
+
+def _require_recovery_pins(state: dict[str, object]) -> None:
     pins = state.get("rehearsal_table_pins")
     table_names = ("silver", "gold", "composite_silver", "composite_gold")
     if (
@@ -119,6 +109,9 @@ def _bind_target_rehearsal_recovery(
         )
     ):
         raise ValueError("recovery journal has invalid table pins")
+
+
+def _load_recovery_binding(state: dict[str, object]) -> TargetDeploymentBinding:
     record = state.get("deployment_binding")
     if (
         not isinstance(record, dict)
@@ -126,7 +119,19 @@ def _bind_target_rehearsal_recovery(
         or any(not isinstance(value, str) for value in record.values())
     ):
         raise ValueError("recovery journal has an invalid rehearsal binding")
-    binding = TargetDeploymentBinding(**record)
+    return TargetDeploymentBinding(**record)
+
+
+def _require_recovery_binding_match(
+    binding: TargetDeploymentBinding,
+    *,
+    checked: dict[str, Path],
+    workspace: Path,
+    root: Path,
+    copied: Path,
+    settings: Settings,
+    state: dict[str, object],
+) -> None:
     composite_config = checked["composite_config"]
     original_hashes = state.get("original_hashes", {})
     candidate_hashes = state.get("candidate_hashes", {})
@@ -166,6 +171,16 @@ def _bind_target_rehearsal_recovery(
     ):
         raise ValueError("recovery binding differs from the prepared occurrence")
 
+
+def _require_recovery_configurations(
+    binding: TargetDeploymentBinding,
+    *,
+    checked: dict[str, Path],
+    active: Path,
+    copied: Path,
+    workspace: Path,
+    settings: Settings,
+) -> None:
     original, candidate = _recovery_config_files(
         checked,
         "config",
@@ -207,4 +222,53 @@ def _bind_target_rehearsal_recovery(
         != (checked["composite_silver"], checked["composite_gold"])
     ):
         raise ValueError("recovery configurations differ from the prepared occurrence")
+
+
+def _bind_target_rehearsal_recovery(
+    paths: TargetMigrationPaths,
+    *,
+    rehearsal_root: Path,
+    configs_root: Path,
+    settings: Settings,
+    active_configs_root: Path | None,
+    protect_active_resources: ActiveResourceProtector,
+) -> TargetDeploymentBinding:
+    """Recover an isolated binding when promotion moved its candidate config.
+
+    The journal is an occurrence record, not evidence of production admission.
+    This path is restricted to recovery of an already isolated rehearsal.
+    """
+    checked = paths.checked(isolated_rehearsal=True)
+    active = resolve_configs_root(active_configs_root).resolve()
+    workspace = paths.workspace.resolve(strict=True)
+    if workspace != active.parent:
+        raise ValueError("rehearsal workspace must match the active config root")
+    root = validate_rehearsal_paths(
+        checked, workspace=paths.workspace, rehearsal_root=rehearsal_root
+    )
+    copied = resolve_configs_root(configs_root).resolve()
+    _require_isolated_recovery_layout(
+        checked, root=root, copied=copied, settings=settings
+    )
+    protect_active_resources(checked, active)
+    state = _load_recovery_journal(checked)
+    _require_recovery_pins(state)
+    binding = _load_recovery_binding(state)
+    _require_recovery_binding_match(
+        binding,
+        checked=checked,
+        workspace=workspace,
+        root=root,
+        copied=copied,
+        settings=settings,
+        state=state,
+    )
+    _require_recovery_configurations(
+        binding,
+        checked=checked,
+        active=active,
+        copied=copied,
+        workspace=workspace,
+        settings=settings,
+    )
     return binding

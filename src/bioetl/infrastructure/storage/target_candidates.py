@@ -282,6 +282,17 @@ def _write_layer(
     )
 
 
+def _preserve_history_destination(
+    destination: Path, original: Path, *, refresh_v31: bool
+) -> None:
+    """Copy retained Delta history into an empty candidate destination."""
+    if destination.exists() and any(destination.iterdir()):
+        operation = "refresh" if refresh_v31 else "migration"
+        raise ValueError(f"target {operation} destination is not empty")
+    # Keep the original Delta log and data files for pre-migration versions.
+    shutil.copytree(original, destination, dirs_exist_ok=True)
+
+
 def _candidate_layer_schema(
     old_schema: pa.Schema,
     destination: Path,
@@ -306,11 +317,7 @@ def _candidate_layer_schema(
             [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
         )
     if migrate_v33 or refresh_v31:
-        if destination.exists() and any(destination.iterdir()):
-            operation = "refresh" if refresh_v31 else "migration"
-            raise ValueError(f"target {operation} destination is not empty")
-        # Keep the original Delta log and data files for pre-migration versions.
-        shutil.copytree(original, destination, dirs_exist_ok=True)
+        _preserve_history_destination(destination, original, refresh_v31=refresh_v31)
     return schema
 
 

@@ -57,6 +57,7 @@ _REHEARSAL_ACTIONS = frozenset(
     {"rehearsal-build-composite", "rehearsal-cycle", "rehearsal-recover"}
 )
 _REHEARSAL_TABLES = ("silver", "gold", "composite_silver", "composite_gold")
+_JOURNAL_JSON = "journal.json"
 
 
 class _RehearsalSettings(Settings):
@@ -194,7 +195,7 @@ def _migrate(
         json.dumps(
             {
                 "phase": state["phase"],
-                "journal": str(paths.backup / "journal.json"),
+                "journal": str(paths.backup / _JOURNAL_JSON),
                 **migration_status(state),
             }
         )
@@ -367,7 +368,7 @@ def _run_rehearsal_cycle(
         )
         promoted = _verify_rehearsal_versions(paths, prepared, candidate=True)
     except BaseException:
-        journal = json.loads((paths.backup / "journal.json").read_bytes())
+        journal = json.loads((paths.backup / _JOURNAL_JSON).read_bytes())
         if journal["phase"] in {"promoting", "promoted"}:
             rollback_target_migration(
                 paths,
@@ -388,7 +389,7 @@ def _run_rehearsal_cycle(
             {
                 "status": "rolled_back",
                 "scope": "isolated rehearsal; replay and hashes not verified",
-                "journal": str(paths.backup / "journal.json"),
+                "journal": str(paths.backup / _JOURNAL_JSON),
                 "promoted": promoted,
                 "restored": restored,
             },
@@ -415,7 +416,7 @@ def _recover_rehearsal(
             {
                 "status": "rolled_back",
                 "scope": "isolated recovery; not production admission",
-                "journal": str(paths.backup / "journal.json"),
+                "journal": str(paths.backup / _JOURNAL_JSON),
                 "restored": restored,
             },
             sort_keys=True,
@@ -423,8 +424,7 @@ def _recover_rehearsal(
     )
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def _add_cli_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "action",
         choices=(
@@ -491,7 +491,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit 1 unless promotion_decision is READY or LIVE_ACCEPTED",
     )
-    args = parser.parse_args(argv)
+
+
+def _validate_rehearsal_cli_options(
+    parser: argparse.ArgumentParser, args: argparse.Namespace
+) -> None:
     rehearsal_options = (
         args.rehearsal_root,
         args.rehearsal_configs,
@@ -504,35 +508,48 @@ def main(argv: list[str] | None = None) -> int:
         value is not None for value in rehearsal_options
     ):
         parser.error("rehearsal and replay options apply only to rehearsal actions")
-    if args.action in _REHEARSAL_ACTIONS:
-        allowed = {
-            "action",
-            "plan",
-            "rehearsal_root",
-            "rehearsal_configs",
-            "rehearsal_data",
-        }
-        if args.action == "rehearsal-build-composite":
-            allowed.update(
-                {"output", "replay_bundle", "replay_sha256", "max_replay_rows"}
-            )
-        if any(
-            value is not None and value is not False
-            for name, value in vars(args).items()
-            if name not in allowed
-        ):
-            parser.error("unrelated options do not apply to this rehearsal action")
-    if args.offline_candidate is not None or args.offline_candidate_sha256 is not None:
-        if args.action != "prepare":
-            parser.error(
-                "--offline-candidate and --offline-candidate-sha256 apply only to prepare"
-            )
-        if args.offline_candidate is None or args.offline_candidate_sha256 is None:
-            parser.error(
-                "--offline-candidate and --offline-candidate-sha256 must be supplied together"
-            )
-        if re.fullmatch(r"[a-f0-9]{64}", args.offline_candidate_sha256) is None:
-            parser.error("--offline-candidate-sha256 must be a lowercase SHA-256")
+    if args.action not in _REHEARSAL_ACTIONS:
+        return
+    allowed = {
+        "action",
+        "plan",
+        "rehearsal_root",
+        "rehearsal_configs",
+        "rehearsal_data",
+    }
+    if args.action == "rehearsal-build-composite":
+        allowed.update({"output", "replay_bundle", "replay_sha256", "max_replay_rows"})
+    if any(
+        value is not None and value is not False
+        for name, value in vars(args).items()
+        if name not in allowed
+    ):
+        parser.error("unrelated options do not apply to this rehearsal action")
+
+
+def _validate_offline_candidate_cli(
+    parser: argparse.ArgumentParser, args: argparse.Namespace
+) -> None:
+    if args.offline_candidate is None and args.offline_candidate_sha256 is None:
+        return
+    if args.action != "prepare":
+        parser.error(
+            "--offline-candidate and --offline-candidate-sha256 apply only to prepare"
+        )
+    if args.offline_candidate is None or args.offline_candidate_sha256 is None:
+        parser.error(
+            "--offline-candidate and --offline-candidate-sha256 must be supplied together"
+        )
+    if re.fullmatch(r"[a-f0-9]{64}", args.offline_candidate_sha256) is None:
+        parser.error("--offline-candidate-sha256 must be a lowercase SHA-256")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    _add_cli_arguments(parser)
+    args = parser.parse_args(argv)
+    _validate_rehearsal_cli_options(parser, args)
+    _validate_offline_candidate_cli(parser, args)
     if args.action == "contour-report":
         return _contour_report(parser, args)
     _run_migration(parser, args)

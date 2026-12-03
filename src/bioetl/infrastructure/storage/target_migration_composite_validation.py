@@ -49,6 +49,7 @@ _MUTABLE = frozenset(_V33_FIELDS) | {
     *(f"chembl.target.{field}" for field in _V33_FIELDS),
 }
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_UNKNOWN_OWNER = "composite target classification owner is unknown"
 
 
 def _row_version(
@@ -92,6 +93,28 @@ def _index(
     return indexed
 
 
+def _compare_composite_row(
+    key: tuple[str, object],
+    previous: Mapping[str, object],
+    current: Mapping[str, object],
+) -> None:
+    """Check one composite identity against its candidate counterpart."""
+    if not previous.keys() <= current.keys():
+        raise ValueError(f"composite target columns removed: {key}")
+    if current.keys() - previous.keys() - _MUTABLE:
+        raise ValueError(f"unexpected composite target columns added: {key}")
+    closed = previous.get("_is_current") is False
+    if closed and any(
+        current[field] is not None for field in current.keys() - previous.keys()
+    ):
+        raise ValueError(f"closed composite target gained non-null values: {key}")
+    for field, value in previous.items():
+        if (closed or field not in _MUTABLE) and (
+            type(value) is not type(current[field]) or value != current[field]
+        ):
+            raise ValueError(f"composite target value changed: {key}, {field}")
+
+
 def validate_composite_target_comparison(
     source: Sequence[Mapping[str, object]],
     candidate: Sequence[Mapping[str, object]],
@@ -111,28 +134,14 @@ def validate_composite_target_comparison(
     if old.keys() != new.keys():
         raise ValueError("composite target cohort differs")
     for key, previous in old.items():
-        current = new[key]
-        if not previous.keys() <= current.keys():
-            raise ValueError(f"composite target columns removed: {key}")
-        if current.keys() - previous.keys() - _MUTABLE:
-            raise ValueError(f"unexpected composite target columns added: {key}")
-        closed = previous.get("_is_current") is False
-        if closed and any(
-            current[field] is not None for field in current.keys() - previous.keys()
-        ):
-            raise ValueError(f"closed composite target gained non-null values: {key}")
-        for field, value in previous.items():
-            if (closed or field not in _MUTABLE) and (
-                type(value) is not type(current[field]) or value != current[field]
-            ):
-                raise ValueError(f"composite target value changed: {key}, {field}")
+        _compare_composite_row(key, previous, new[key])
 
 
 def _silver_rows(
     rows: Sequence[Mapping[str, object]],
 ) -> dict[str, Mapping[str, object]]:
     indexed = _index(rows)
-    if any(version is not None for _, version in indexed):
+    if any(key[1] is not None for key in indexed):
         raise ValueError("expected unversioned Silver rows")
     return {identity: row for (identity, _), row in indexed.items()}
 
@@ -201,6 +210,42 @@ def _candidate_targets_by_id(
     return targets_by_id
 
 
+def _require_known_owner(row: Mapping[str, object]) -> None:
+    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
+        raise ValueError(_UNKNOWN_OWNER)
+
+
+def _validate_one_v33_binding(
+    identity: str,
+    row: Mapping[str, object],
+    *,
+    digest: str,
+    targets_by_id: Mapping[str, Mapping[str, object]],
+    gold: Mapping[str, Mapping[str, object]],
+    seen: set[str],
+) -> None:
+    """Check one current Silver row against its candidate target and Gold."""
+    target_id = _target_id(row)
+    if target_id in seen:
+        raise ValueError("duplicate composite target identifier")
+    seen.add(target_id)
+    target = targets_by_id.get(target_id)
+    if target is None or target["entity_id"] != identity:
+        raise ValueError("composite target has no matching candidate target")
+    if target.get("target_class_profile_sha256") != digest:
+        raise ValueError("candidate target profile binding differs")
+    _require_known_owner(row)
+    if row.get("target_class_profile_sha256") != digest:
+        raise ValueError("composite target profile binding differs")
+    if any(
+        field not in row or not isinstance(row[field], (str, type(None)))
+        for field in _V33_FIELDS
+    ):
+        raise ValueError("incomplete or invalid V33 composite classification")
+    _validate_seed_classification(row, target)
+    _validate_gold_projection(row, gold[identity], target_id)
+
+
 def validate_composite_target_v33_bindings(
     composite_silver: Sequence[Mapping[str, object]],
     composite_gold: Sequence[Mapping[str, object]],
@@ -235,26 +280,14 @@ def validate_composite_target_v33_bindings(
 
     seen: set[str] = set()
     for identity, row in silver.items():
-        target_id = _target_id(row)
-        if target_id in seen:
-            raise ValueError("duplicate composite target identifier")
-        seen.add(target_id)
-        target = targets_by_id.get(target_id)
-        if target is None or target["entity_id"] != identity:
-            raise ValueError("composite target has no matching candidate target")
-        if target.get("target_class_profile_sha256") != digest:
-            raise ValueError("candidate target profile binding differs")
-        if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
-            raise ValueError("composite target classification owner is unknown")
-        if row.get("target_class_profile_sha256") != digest:
-            raise ValueError("composite target profile binding differs")
-        if any(
-            field not in row or not isinstance(row[field], (str, type(None)))
-            for field in _V33_FIELDS
-        ):
-            raise ValueError("incomplete or invalid V33 composite classification")
-        _validate_seed_classification(row, target)
-        _validate_gold_projection(row, gold[identity], target_id)
+        _validate_one_v33_binding(
+            identity,
+            row,
+            digest=digest,
+            targets_by_id=targets_by_id,
+            gold=gold,
+            seen=seen,
+        )
 
 
 def _index_classifier_inputs(
@@ -306,8 +339,7 @@ def validate_composite_target_v33_classifier_replay(
         item = inputs[row_id]
         if _target_id(item.business_data) != _target_id(row):
             raise ValueError("composite classifier input target differs")
-        if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
-            raise ValueError("composite target classification owner is unknown")
+        _require_known_owner(row)
         if row.get("target_class_profile_sha256") != digest:
             raise ValueError("composite target profile binding differs")
         _validate_classifier_completeness(
@@ -394,12 +426,8 @@ def validate_composite_target_v33_silver_hashes(
             or row.get(_SOURCE_HASH_FIELD) != expected_anchor
         ):
             raise ValueError("composite source hash binding differs")
-        if (
-            row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER
-            or hash_row.get("target_classification_owner")
-            != COMPOSITE_CLASSIFICATION_OWNER
-        ):
-            raise ValueError("composite target classification owner is unknown")
+        _require_known_owner(row)
+        _require_known_owner(hash_row)
         if not {*_V33_FIELDS, *_METADATA_FIELDS}.issubset(row):
             raise ValueError("incomplete V33 composite Silver classification")
         _validate_silver_hash_payload(hash_row, row, expected_anchor)

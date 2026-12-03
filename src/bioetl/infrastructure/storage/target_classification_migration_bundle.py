@@ -156,32 +156,81 @@ def _preserve_displaced(live: Path, displaced: Path) -> None:
     live.rename(displaced)
 
 
+def _restore_one_pair(
+    name: str, paths: dict[str, Path], state: TargetMigrationJournal
+) -> None:
+    """Restore one journaled live path and preserve any displaced candidate."""
+    backup = paths["backup"]
+    live = paths[name]
+    original = backup / ("original-" + name)
+    if not original.exists():
+        if not live.exists() or _tree_hashes(live) != state["original_hashes"][name]:
+            raise ValueError("cannot identify original tables during recovery")
+    else:
+        if live.exists():
+            _preserve_displaced(live, backup / ("failed-" + name))
+        original.rename(live)
+    state.setdefault("restored", []).append(name)
+    _save(backup, state)
+
+
 def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
     """Move original directories back; preserve every displaced candidate."""
-    backup = paths["backup"]
     restored = state.setdefault("restored", [])
     for name in reversed(state["moved"]):
-        if name in restored:
-            continue
-        live = paths[name]
-        original = backup / ("original-" + name)
-        if not original.exists():
-            if (
-                not live.exists()
-                or _tree_hashes(live) != state["original_hashes"][name]
-            ):
-                raise ValueError("cannot identify original tables during recovery")
-        else:
-            if live.exists():
-                _preserve_displaced(live, backup / ("failed-" + name))
-            original.rename(live)
-        restored.append(name)
-        _save(backup, state)
+        if name not in restored:
+            _restore_one_pair(name, paths, state)
     for name, hashes in state["original_hashes"].items():
         if not paths[name].exists() or _tree_hashes(paths[name]) != hashes:
             raise ValueError("original rollback bytes changed")
     state["phase"] = "rolled_back"
-    _save(backup, state)
+    _save(paths["backup"], state)
+
+
+def _is_promoted_config(paths: TargetMigrationPaths, destination: Path) -> bool:
+    return destination == paths.config.resolve() or (
+        paths.composite_config is not None
+        and destination == paths.composite_config.resolve()
+    )
+
+
+def _restore_external_dependency(
+    workspace: Path, relative: str, digest: str
+) -> None:
+    try:
+        verify_target_dependencies(workspace, {relative: digest})
+    except FileNotFoundError as error:
+        raise ValueError("external rehearsal dependency is missing") from error
+
+
+def _restore_occurrence_dependency(
+    paths: TargetMigrationPaths,
+    workspace: Path,
+    root: Path | None,
+    relative: str,
+    digest: str,
+    state: TargetMigrationJournal,
+) -> None:
+    source = paths.backup / "dependencies" / relative
+    if (
+        state["dependency_backups"].get(source.relative_to(workspace).as_posix())
+        != digest
+    ):
+        raise ValueError("dependency backup identity differs from the original")
+    verify_target_dependencies(
+        workspace, {source.relative_to(workspace).as_posix(): digest}
+    )
+    destination = workspace / relative
+    if destination.exists():
+        verify_target_dependencies(workspace, {relative: digest})
+    elif not publish_bytes_if_absent(
+        destination, source.read_bytes(), trusted_base=root or workspace
+    ):
+        verify_target_dependencies(workspace, {relative: digest})
+    restored = state.setdefault("restored_dependencies", [])
+    if relative not in restored:
+        restored.append(relative)
+        _save(paths.backup, state)
 
 
 def _restore_dependencies(
@@ -191,45 +240,20 @@ def _restore_dependencies(
     rehearsal_root: Path | None = None,
 ) -> None:
     """Restore pinned bytes without writing outside a rehearsal occurrence."""
-    restored = state.setdefault("restored_dependencies", [])
     workspace = paths.workspace.resolve(strict=True)
     root = rehearsal_root.resolve(strict=True) if rehearsal_root is not None else None
     for relative, digest in state["dependencies"].items():
         destination = workspace / relative
-        if destination == paths.config.resolve() or (
-            paths.composite_config is not None
-            and destination == paths.composite_config.resolve()
-        ):
+        if _is_promoted_config(paths, destination):
             # Promoted configs differ; their verified originals are restored
             # by the journaled pair operation below.
             continue
         if root is not None and not destination.resolve().is_relative_to(root):
-            # External dependencies are read-only even when their backup exists.
-            try:
-                verify_target_dependencies(workspace, {relative: digest})
-            except FileNotFoundError as error:
-                raise ValueError("external rehearsal dependency is missing") from error
+            _restore_external_dependency(workspace, relative, digest)
             continue
-        source = paths.backup / "dependencies" / relative
-        if (
-            state["dependency_backups"].get(source.relative_to(workspace).as_posix())
-            != digest
-        ):
-            raise ValueError("dependency backup identity differs from the original")
-        verify_target_dependencies(
-            workspace, {source.relative_to(workspace).as_posix(): digest}
+        _restore_occurrence_dependency(
+            paths, workspace, root, relative, digest, state
         )
-        if destination.exists():
-            verify_target_dependencies(workspace, {relative: digest})
-        else:
-            # Exclusive publication never overwrites a concurrent replacement.
-            if not publish_bytes_if_absent(
-                destination, source.read_bytes(), trusted_base=root or workspace
-            ):
-                verify_target_dependencies(workspace, {relative: digest})
-        if relative not in restored:
-            restored.append(relative)
-            _save(paths.backup, state)
 
 
 def _recorded_restoration(
