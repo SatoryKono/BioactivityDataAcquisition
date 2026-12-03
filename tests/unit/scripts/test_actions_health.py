@@ -219,12 +219,20 @@ def test_api_error_returns_error_status(capsys):
     assert "API unavailable" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("recoverable", [True, False])
-def test_api_read_retries_only_the_observed_tls_timeout(monkeypatch, recoverable):
+@pytest.mark.parametrize(
+    ("detail", "recoverable"),
+    [
+        ("TLS handshake timeout", True),
+        ("read tcp: connection reset by peer", True),
+        ("An existing connection was forcibly closed by the remote host.", True),
+        ("HTTP 403", False),
+    ],
+)
+def test_api_read_only_retries_transient_connection_failures(
+    monkeypatch, detail, recoverable
+):
     monkeypatch.setattr(check_actions_health.time, "sleep", lambda _: None)
-    error = subprocess.CalledProcessError(
-        1, "gh", stderr="TLS handshake timeout" if recoverable else "HTTP 403"
-    )
+    error = subprocess.CalledProcessError(1, "gh", stderr=detail)
     success = subprocess.CompletedProcess("gh", 0, stdout="[]")
     with patch.object(subprocess, "run", side_effect=[error, success]) as run:
         if recoverable:

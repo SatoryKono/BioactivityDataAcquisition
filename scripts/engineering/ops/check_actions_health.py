@@ -19,6 +19,11 @@ from urllib.parse import urlencode
 _RUN_SEARCH_LIMIT = 1000
 _API_WORKERS = 8
 _API_START = Lock()
+_TRANSIENT_READ_ERRORS = (
+    "tls handshake timeout",
+    "connection reset by peer",
+    "connection was forcibly closed",
+)
 _FAILED_SUITES_QUERY = """
 query($ids: [ID!]!) {
   nodes(ids: $ids) {
@@ -34,7 +39,7 @@ query($ids: [ID!]!) {
 
 
 def github_read(args: list[str], body: str | None = None) -> str:
-    for attempt in range(2):
+    for attempt in range(3):
         # Space request starts even when multiple workers are available.
         with _API_START:
             time.sleep(0.12)
@@ -47,8 +52,12 @@ def github_read(args: list[str], body: str | None = None) -> str:
                 text=True,
             ).stdout
         except subprocess.CalledProcessError as error:
-            if attempt or "TLS handshake timeout" not in (error.stderr or ""):
+            detail = (error.stderr or "").lower()
+            if attempt == 2 or not any(
+                reason in detail for reason in _TRANSIENT_READ_ERRORS
+            ):
                 raise
+            time.sleep(2**attempt)
     raise AssertionError("GitHub read attempts exhausted")
 
 
