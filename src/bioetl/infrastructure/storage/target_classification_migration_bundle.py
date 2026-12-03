@@ -215,9 +215,7 @@ def _restore_occurrence_dependency(
         workspace, {source.relative_to(workspace).as_posix(): digest}
     )
     destination = workspace / relative
-    if destination.exists():
-        verify_target_dependencies(workspace, {relative: digest})
-    elif not publish_bytes_if_absent(
+    if destination.exists() or not publish_bytes_if_absent(
         destination, source.read_bytes(), trusted_base=root or workspace
     ):
         verify_target_dependencies(workspace, {relative: digest})
