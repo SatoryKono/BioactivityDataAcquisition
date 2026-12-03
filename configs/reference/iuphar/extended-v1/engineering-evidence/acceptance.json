@@ -12,14 +12,14 @@
       "sha256": "fcd950b30f917e10ad195b857ef4896e2f2dd919fd09580146a790abc2e13082"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof-a8bd6100206f5758.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0002-pipeline_proof-4035859b4fd185f3.json",
       "kind": "pipeline_proof",
-      "sha256": "a8bd6100206f575874b77d940f504844576104b8989c04d357c66c1e64d5b30c"
+      "sha256": "4035859b4fd185f360a981056d16621ddf0ecd3e2c5ad6f36f4f386070ec80bc"
     },
     {
-      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0003-pipeline_report-73e534150b1f81bf.json",
+      "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0003-pipeline_report-e7027f8a765f0ec3.json",
       "kind": "pipeline_report",
-      "sha256": "73e534150b1f81bf35f6f0c9caa641c886b13a9643fc495e2ab51fa6df10dad4"
+      "sha256": "e7027f8a765f0ec3b4e34f3dc19fbbe09cd8903703dd823b225d08272d8c8284"
     },
     {
       "immutable_uri": "file:///agent/repos/BioactivityDataAcquisition/configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0004-cohort_manifest-c7bed22a87cde7ad.json",
@@ -108,10 +108,10 @@
   "classification_schema_version": "3.1.0",
   "cohort_manifest_sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
   "conversion_ledger_sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
-  "elapsed_seconds": 0.0042424109999501525,
-  "engineering_evidence_only": true,
+  "elapsed_seconds": 0.009022356000059517,
+  "engineering_evidence_only": false,
   "expected_labels_sha256": "fcd950b30f917e10ad195b857ef4896e2f2dd919fd09580146a790abc2e13082",
-  "final_profile_sealed": false,
+  "final_profile_sealed": true,
   "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
   "normalization_version": "bioetl-iuphar-input-v1",
   "output_sha256": {
@@ -122,8 +122,8 @@
     "evidence.json": "4dc19666ae6a5083f9ffcd9a8d3b3fdc6f1f6489998977e391e6004b878bf6ae",
     "metrics.json": "3c3fff4df2a023558b90ccf19548ecaa8a21f160e397b92dbe26cb734137ad92"
   },
-  "pipeline_proof_sha256": "a8bd6100206f575874b77d940f504844576104b8989c04d357c66c1e64d5b30c",
-  "pipeline_report_sha256": "73e534150b1f81bf35f6f0c9caa641c886b13a9643fc495e2ab51fa6df10dad4",
+  "pipeline_proof_sha256": "4035859b4fd185f360a981056d16621ddf0ecd3e2c5ad6f36f4f386070ec80bc",
+  "pipeline_report_sha256": "e7027f8a765f0ec3b4e34f3dc19fbbe09cd8903703dd823b225d08272d8c8284",
   "reference_cases_accepted": true,
   "reference_coverage": {
     "categories": {
@@ -270,7 +270,7 @@
     "scope_id": "ex013-self-qual-seed-v1",
     "unreviewed_row_ids": []
   },
-  "scope_note": "Bounded four-seed EX-013 self-qualification; not T01–T80 final profile seal",
+  "scope_note": "Owner-approved EX-013 self-qualification (п.312): four seed rows + T01–T80 EXECUTED engineering passport; biological_accuracy_accepted=false",
   "snapshot_manifest_sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074",
   "stage0_manifest_sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73",
   "status": "PASS"

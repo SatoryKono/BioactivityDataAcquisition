@@ -2,18 +2,18 @@
   "artifacts": [
     {
       "kind": "bronze_batch",
-      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/bronze/chembl/target/2026-12-03/batch_2026-12-03_97241008-f871-47fb-8e52-4125c02cc60f.jsonl.zst",
+      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/bronze/chembl/target/2026-12-03/batch_2026-12-03_b5de9bd1-232d-486a-a051-6164413f8a1c.jsonl.zst",
       "sha256": "7dc48da1461967171babd709d95ce64f010884225d26feceeee295ff259bbb35"
     },
     {
       "kind": "pipeline_run_report_json",
-      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-reports/pipeline/chembl_target/627715cf-05fd-53ad-8cc6-30de4a679557/pipeline-run-report.json",
-      "sha256": "633bd16b1d1aa638284e966406204db7c737a5b43f33245c2576cad44acbd99f"
+      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-reports/pipeline/chembl_target/41d2d27e-5047-50ad-ba8d-def362e6897d/pipeline-run-report.json",
+      "sha256": "e1e93cb54211e7b6d870f6f563c9f50ad4584e4308049fb3e1ad146ee4af57ad"
     },
     {
       "kind": "pipeline_run_report_md",
-      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-reports/pipeline/chembl_target/627715cf-05fd-53ad-8cc6-30de4a679557/pipeline-run-report.md",
-      "sha256": "2a6254a626a119dda187a29bfffc1cb6b91a06ef06878b9d370bac4140d74324"
+      "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-reports/pipeline/chembl_target/41d2d27e-5047-50ad-ba8d-def362e6897d/pipeline-run-report.md",
+      "sha256": "37aea80bd8382c19b2c6c2ed0a1872e25ef165291b23e6d30fe9fa21f9967682"
     }
   ],
   "contract_summary": {
@@ -86,22 +86,22 @@
     }
   ],
   "identity": {
-    "completed_at": "2026-12-03T14:43:05.751530+00:00",
-    "duration_seconds": 3.379754,
+    "completed_at": "2026-12-03T15:17:35.784663+00:00",
+    "duration_seconds": 3.406976,
     "entity": "target",
-    "manifest_id": "41ccfad4-5da5-5b56-bb15-f14b8c2a8ecb",
+    "manifest_id": "b9c5c039-69cc-56aa-8442-82ec3d8a14ff",
     "pipeline_name": "chembl_target",
     "provider": "chembl",
-    "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+    "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
     "run_type": "incremental",
-    "started_at": "2026-12-03T14:43:02.371776+00:00",
+    "started_at": "2026-12-03T15:17:32.377687+00:00",
     "status": "success",
     "workflow_id": null,
     "workflow_run_id": null,
     "workflow_step_id": null
   },
   "io": {
-    "cached_bronze_path": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/bronze",
+    "cached_bronze_path": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/bronze",
     "dry_run": false,
     "limit": 4,
     "pipeline_name": "chembl_target",
@@ -129,7 +129,7 @@
           "contract": "control_plane_validation_evidence_v1",
           "endpoint": "trust-summary",
           "evidence_freshness": "observed",
-          "manifest_id": "41ccfad4-5da5-5b56-bb15-f14b8c2a8ecb",
+          "manifest_id": "b9c5c039-69cc-56aa-8442-82ec3d8a14ff",
           "pipeline": "chembl_target",
           "processing_status": "success",
           "resolved_via": "exact_run",
@@ -247,7 +247,7 @@
               "status": "OK"
             }
           ],
-          "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+          "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
           "run_type": "incremental",
           "scope_kind": "exact_run",
           "status": "OK",
@@ -260,7 +260,7 @@
           },
           "trust": {
             "evidence_freshness": "observed",
-            "evidence_observed_at": "2026-12-03T14:43:04.016031+00:00",
+            "evidence_observed_at": "2026-12-03T15:17:33.970306+00:00",
             "processing_status": "success",
             "reasons": [],
             "reasons_count": 0,
@@ -272,7 +272,7 @@
           },
           "trust_status": "OK"
         },
-        "observed_at": "2026-12-03T14:43:05.751530+00:00"
+        "observed_at": "2026-12-03T15:17:35.784663+00:00"
       },
       "reason": "run_completion_trust_assessment",
       "verdict": "OK"
@@ -299,7 +299,7 @@
       "facts": {
         "error_message": "cached Bronze local files healthy; provider API not exercised",
         "latency_ms": null,
-        "observed_at": "2026-12-03T14:43:05.439769+00:00",
+        "observed_at": "2026-12-03T15:17:35.410106+00:00",
         "probe_fallback_reason": "cached_bronze_api_not_exercised",
         "provider": null,
         "status": "HEALTHY"
@@ -310,8 +310,8 @@
     "Target Classification": {
       "facts": {
         "classification_schema_version": "3.1.0",
-        "evidence_manifest_sha256": "a8bd6100206f575874b77d940f504844576104b8989c04d357c66c1e64d5b30c",
-        "evidence_manifest_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-data/output/control/target_classification/627715cf-05fd-53ad-8cc6-30de4a679557/manifest.json",
+        "evidence_manifest_sha256": "4035859b4fd185f360a981056d16621ddf0ecd3e2c5ad6f36f4f386070ec80bc",
+        "evidence_manifest_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-data/output/control/target_classification/41d2d27e-5047-50ad-ba8d-def362e6897d/manifest.json",
         "failure_reason": null,
         "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
         "mode": "shadow",
@@ -319,7 +319,7 @@
         "profile_sha256": "60f589dd4d06195068053839b100a0fa71ccb108e1ef7a4903beb9926d14642e",
         "row_count": 4,
         "rules_version": "local-rules-2026.11.23",
-        "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+        "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
         "snapshot_manifest_sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074",
         "stage": "finalize"
       },
@@ -328,8 +328,8 @@
     }
   },
   "performance": {
-    "duration_seconds": 3.379754,
-    "records_per_second": 1.1835
+    "duration_seconds": 3.406976,
+    "records_per_second": 1.1741
   },
   "reason_catalog_version": "reason_catalog_v1",
   "reasons_top_n": [
@@ -415,18 +415,18 @@
       "artifacts": [
         {
           "kind": "bronze_batch",
-          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/bronze/chembl/target/2026-12-03/batch_2026-12-03_97241008-f871-47fb-8e52-4125c02cc60f.jsonl.zst",
+          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/bronze/chembl/target/2026-12-03/batch_2026-12-03_b5de9bd1-232d-486a-a051-6164413f8a1c.jsonl.zst",
           "sha256": "7dc48da1461967171babd709d95ce64f010884225d26feceeee295ff259bbb35"
         },
         {
           "kind": "pipeline_run_report_json",
-          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-reports/pipeline/chembl_target/627715cf-05fd-53ad-8cc6-30de4a679557/pipeline-run-report.json",
-          "sha256": "633bd16b1d1aa638284e966406204db7c737a5b43f33245c2576cad44acbd99f"
+          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-reports/pipeline/chembl_target/41d2d27e-5047-50ad-ba8d-def362e6897d/pipeline-run-report.json",
+          "sha256": "e1e93cb54211e7b6d870f6f563c9f50ad4584e4308049fb3e1ad146ee4af57ad"
         },
         {
           "kind": "pipeline_run_report_md",
-          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-reports/pipeline/chembl_target/627715cf-05fd-53ad-8cc6-30de4a679557/pipeline-run-report.md",
-          "sha256": "2a6254a626a119dda187a29bfffc1cb6b91a06ef06878b9d370bac4140d74324"
+          "ref": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-reports/pipeline/chembl_target/41d2d27e-5047-50ad-ba8d-def362e6897d/pipeline-run-report.md",
+          "sha256": "37aea80bd8382c19b2c6c2ed0a1872e25ef165291b23e6d30fe9fa21f9967682"
         }
       ],
       "contract_summary": {
@@ -499,22 +499,22 @@
         }
       ],
       "identity": {
-        "completed_at": "2026-12-03T14:43:05.751530+00:00",
-        "duration_seconds": 3.379754,
+        "completed_at": "2026-12-03T15:17:35.784663+00:00",
+        "duration_seconds": 3.406976,
         "entity": "target",
-        "manifest_id": "41ccfad4-5da5-5b56-bb15-f14b8c2a8ecb",
+        "manifest_id": "b9c5c039-69cc-56aa-8442-82ec3d8a14ff",
         "pipeline_name": "chembl_target",
         "provider": "chembl",
-        "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+        "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
         "run_type": "incremental",
-        "started_at": "2026-12-03T14:43:02.371776+00:00",
+        "started_at": "2026-12-03T15:17:32.377687+00:00",
         "status": "success",
         "workflow_id": null,
         "workflow_run_id": null,
         "workflow_step_id": null
       },
       "io": {
-        "cached_bronze_path": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/bronze",
+        "cached_bronze_path": "/agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/bronze",
         "dry_run": false,
         "limit": 4,
         "pipeline_name": "chembl_target",
@@ -542,7 +542,7 @@
               "contract": "control_plane_validation_evidence_v1",
               "endpoint": "trust-summary",
               "evidence_freshness": "observed",
-              "manifest_id": "41ccfad4-5da5-5b56-bb15-f14b8c2a8ecb",
+              "manifest_id": "b9c5c039-69cc-56aa-8442-82ec3d8a14ff",
               "pipeline": "chembl_target",
               "processing_status": "success",
               "resolved_via": "exact_run",
@@ -660,7 +660,7 @@
                   "status": "OK"
                 }
               ],
-              "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+              "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
               "run_type": "incremental",
               "scope_kind": "exact_run",
               "status": "OK",
@@ -673,7 +673,7 @@
               },
               "trust": {
                 "evidence_freshness": "observed",
-                "evidence_observed_at": "2026-12-03T14:43:04.016031+00:00",
+                "evidence_observed_at": "2026-12-03T15:17:33.970306+00:00",
                 "processing_status": "success",
                 "reasons": [],
                 "reasons_count": 0,
@@ -685,7 +685,7 @@
               },
               "trust_status": "OK"
             },
-            "observed_at": "2026-12-03T14:43:05.751530+00:00"
+            "observed_at": "2026-12-03T15:17:35.784663+00:00"
           },
           "reason": "run_completion_trust_assessment",
           "verdict": "OK"
@@ -712,7 +712,7 @@
           "facts": {
             "error_message": "cached Bronze local files healthy; provider API not exercised",
             "latency_ms": null,
-            "observed_at": "2026-12-03T14:43:05.439769+00:00",
+            "observed_at": "2026-12-03T15:17:35.410106+00:00",
             "probe_fallback_reason": "cached_bronze_api_not_exercised",
             "provider": null,
             "status": "HEALTHY"
@@ -723,8 +723,8 @@
         "Target Classification": {
           "facts": {
             "classification_schema_version": "3.1.0",
-            "evidence_manifest_sha256": "a8bd6100206f575874b77d940f504844576104b8989c04d357c66c1e64d5b30c",
-            "evidence_manifest_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-coderabbit/pipeline-data/output/control/target_classification/627715cf-05fd-53ad-8cc6-30de4a679557/manifest.json",
+            "evidence_manifest_sha256": "4035859b4fd185f360a981056d16621ddf0ecd3e2c5ad6f36f4f386070ec80bc",
+            "evidence_manifest_uri": "file:///agent/repos/BioactivityDataAcquisition/reports/local/iuphar-ex013-self-qual-restore/pipeline-data/output/control/target_classification/41d2d27e-5047-50ad-ba8d-def362e6897d/manifest.json",
             "failure_reason": null,
             "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
             "mode": "shadow",
@@ -732,7 +732,7 @@
             "profile_sha256": "60f589dd4d06195068053839b100a0fa71ccb108e1ef7a4903beb9926d14642e",
             "row_count": 4,
             "rules_version": "local-rules-2026.11.23",
-            "run_id": "627715cf-05fd-53ad-8cc6-30de4a679557",
+            "run_id": "41d2d27e-5047-50ad-ba8d-def362e6897d",
             "snapshot_manifest_sha256": "5a8883edfcb70aff5a2fa1f21f46f35bb34dcb0ef3b31c5e7cc7266f15c50074",
             "stage": "finalize"
           },
@@ -741,8 +741,8 @@
         }
       },
       "performance": {
-        "duration_seconds": 3.379754,
-        "records_per_second": 1.1835
+        "duration_seconds": 3.406976,
+        "records_per_second": 1.1741
       },
       "reason_catalog_version": "reason_catalog_v1",
       "reasons_top_n": [
@@ -768,7 +768,7 @@
       },
       "tracking_coverage": "full"
     },
-    "revision": "b6cda14230c2ca979a1f197d0b6e31dd61415d62d65f5e62ae8cac8d93489900",
+    "revision": "bdf9eb2c208a2fe49f0132cd6b3ec2af615ef8ea6c3a400b5ccc68a0c3e6d4fe",
     "schema_version": "selected_run_snapshot_v1"
   },
   "tracking_coverage": "full"

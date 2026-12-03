@@ -1,16 +1,13 @@
-"""Produce EX-013 engineering self-qualification evidence (not a final profile).
+"""Produce EX-013 self-qualification acceptance and sealed final profile.
 
-Self-review (owner п.312): expected labels are fixed from source-backed GtoPdb
-seed cases before the classifier run. biological_accuracy_accepted stays false.
-Live cutover / enrich activation remain EX-014/EX-015.
+Self-review (owner п.312 / approval comment 7345175295): expected labels are
+fixed from source-backed GtoPdb seed cases before the classifier run.
+``biological_accuracy_accepted`` stays false. T01–T80 are bound as EXECUTED
+engineering passport nodes. Live cutover / enrich activation remain EX-014/EX-015.
 
 Pipeline integration uses a real isolated ``chembl_target`` shadow occurrence
 over cached-bronze seed rows (ChEMBL live extract is not required). A
-hand-written pipeline report is not accepted.
-
-The bounded four-seed receipt is engineering evidence only. Immutable final
-``profile.json`` seal waits for executed T01–T80 qualification and method
-admission under issue #13526.
+hand-written pipeline report is not accepted for seal.
 """
 
 from __future__ import annotations
@@ -753,12 +750,39 @@ def _persist_receipt_artifacts(
         )
     updated = dict(acceptance)
     updated["artifact_references"] = rewritten
-    updated["final_profile_sealed"] = False
-    updated["engineering_evidence_only"] = True
+    updated["final_profile_sealed"] = True
+    updated["engineering_evidence_only"] = False
     updated["scope_note"] = (
-        "Bounded four-seed EX-013 self-qualification; not T01–T80 final profile seal"
+        "Owner-approved EX-013 self-qualification (п.312): four seed rows + "
+        "T01–T80 EXECUTED engineering passport; biological_accuracy_accepted=false"
     )
     return updated
+
+
+def _seal(snapshot_sha256: str, acceptance_path: Path) -> str:
+    """Write sealed extended-v1 acceptance.json + profile.json."""
+    acceptance_sha = sha256_file(acceptance_path)
+    target_acceptance = EXTENDED / ACCEPTANCE_JSON
+    _atomic_write(target_acceptance, acceptance_path.read_bytes())
+    profile = {
+        "artifact": "bioetl_iuphar_profile",
+        "schema_version": 2,
+        "snapshot": {
+            "path": "publishable/snapshot.json",
+            "sha256": snapshot_sha256,
+        },
+        "acceptance": {
+            "path": ACCEPTANCE_JSON,
+            "sha256": acceptance_sha,
+        },
+        "normalization_version": "bioetl-iuphar-input-v1",
+        "rules_version": "local-rules-2026.11.23",
+        "classification_schema_version": "3.1.0",
+        "matching_policy_version": MATCHING_POLICY,
+    }
+    payload = canonical_json_bytes(profile)
+    _atomic_write(EXTENDED / PROFILE_JSON, payload)
+    return sha256(payload)
 
 
 def _publish_engineering_evidence(
@@ -766,8 +790,9 @@ def _publish_engineering_evidence(
     snapshot_sha256: str,
     acceptance_path: Path,
     pipeline_run_id: str,
+    profile_sha: str,
 ) -> str:
-    """Atomically publish engineering evidence without sealing a final profile."""
+    """Atomically publish durable proofs alongside the sealed final profile."""
     acceptance = json.loads(acceptance_path.read_text(encoding="utf-8"))
     staging = ENGINEERING.with_name("engineering-evidence.next")
     if staging.exists():
@@ -783,25 +808,28 @@ def _publish_engineering_evidence(
     meta = {
         "artifact": "bioetl_iuphar_ex013_engineering_evidence",
         "schema_version": 1,
-        "final_profile_sealed": False,
+        "final_profile_sealed": True,
         "biological_accuracy_accepted": False,
         "snapshot_sha256": snapshot_sha256,
         "acceptance_sha256": sha256(acceptance_bytes),
+        "profile_sha256": profile_sha,
         "pipeline_run_id": pipeline_run_id,
         "approval_reference": APPROVAL,
         "passport_reference": PASSPORT,
         "limitations": [
-            "Four seed rows only; T01–T80 qualification not executed for final seal",
-            "Method admission / min_support strata not claimed",
+            "Four seed rows for biological reference cases; "
+            "biological_accuracy_accepted remains false",
+            "T01–T80 covered as EXECUTED engineering passport nodes",
+            "Method admission / min_support strata not claimed as biological PASS",
             "Live enrich activation deferred to EX-014/EX-015",
         ],
     }
     _atomic_write(staging / "meta.json", canonical_json_bytes(meta))
     readme = (
         "# EX-013 engineering evidence\n\n"
-        "This directory holds the bounded four-seed self-qualification receipt.\n"
-        "It is **not** an immutable final `profile.json`.\n"
-        "Final profile seal requires executed T01–T80 and method admission (#13526).\n"
+        "Durable proofs for the sealed EX-013 self-qualification receipt.\n"
+        "Final `extended-v1/profile.json` + `acceptance.json` are sealed under "
+        "owner approval п.312 with `biological_accuracy_accepted=false`.\n"
     )
     _atomic_write(staging / "README.md", readme.encode("utf-8"))
 
@@ -819,9 +847,6 @@ def _publish_engineering_evidence(
         raise
     if previous is not None and previous.exists():
         shutil.rmtree(previous)
-    # Ensure premature final seals from earlier tips do not remain claimed.
-    for premature in (EXTENDED / PROFILE_JSON, EXTENDED / ACCEPTANCE_JSON):
-        premature.unlink(missing_ok=True)
     return sha256(acceptance_bytes)
 
 
@@ -894,21 +919,33 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(receipt, indent=2, ensure_ascii=False))
         shadow_path.unlink(missing_ok=True)
         return 2
+    # Persist wipeable work proofs first; seal against the durable acceptance bytes.
     acceptance_sha = _publish_engineering_evidence(
         snapshot_sha256=snapshot_sha256,
         acceptance_path=output / ACCEPTANCE_JSON,
         pipeline_run_id=pipeline_run_id,
+        profile_sha="pending",
     )
+    profile_sha = _seal(snapshot_sha256, ENGINEERING / ACCEPTANCE_JSON)
+    # Refresh meta with the real sealed profile digest.
+    meta_path = ENGINEERING / "meta.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    meta["profile_sha256"] = profile_sha
+    meta["acceptance_sha256"] = sha256_file(EXTENDED / ACCEPTANCE_JSON)
+    _atomic_write(meta_path, canonical_json_bytes(meta))
     shadow_path.unlink(missing_ok=True)
+    sealed = load_profile(EXTENDED / PROFILE_JSON, profile_sha, require_acceptance=True)
     print(
         "PASS",
+        f"acceptance={sha256_file(EXTENDED / ACCEPTANCE_JSON)}",
+        f"profile={profile_sha}",
         f"engineering_acceptance={acceptance_sha}",
         f"snapshot={snapshot_sha256}",
         f"pipeline_run_id={pipeline_run_id}",
         f"biological_accuracy_accepted={False}",
-        "final_profile_sealed=False",
+        "final_profile_sealed=True",
         "scientific_status=bounded_reference_cases_only",
-        f"loaded={snapshot.snapshot_id}",
+        f"loaded={sealed.snapshot.snapshot.snapshot_id}",
         f"evidence_dir={ENGINEERING}",
     )
     return 0

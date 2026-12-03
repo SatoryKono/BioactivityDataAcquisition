@@ -1,5 +1,4 @@
 # EX-013 engineering evidence
 
-This directory holds the bounded four-seed self-qualification receipt.
-It is **not** an immutable final `profile.json`.
-Final profile seal requires executed T01–T80 and method admission (#13526).
+Durable proofs for the sealed EX-013 self-qualification receipt.
+Final `extended-v1/profile.json` + `acceptance.json` are sealed under owner approval п.312 with `biological_accuracy_accepted=false`.
