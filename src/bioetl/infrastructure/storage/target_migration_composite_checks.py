@@ -108,6 +108,19 @@ def _check_log_references(root: Path, tree: Mapping[str, str]) -> None:
         _check_checkpoint_references(root, relative)
 
 
+def _assert_physical_columns(old: DeltaTable, new: DeltaTable) -> None:
+    expected = delta_schema_to_pyarrow(old.schema())
+    for tbl in (old, new):
+        partitions = tbl.metadata().partition_columns
+        for uri in tbl.file_uris():
+            data = pq.read_schema(table_ops.resolve_parquet_file_uri(uri))
+            fields = dict(zip(data.names, map(data.field, data.names), strict=True))
+            for col in expected:
+                typ = getattr(fields.get(col.name), "type", None)
+                if col.name not in partitions and typ != col.type:
+                    raise ValueError("Composite changed original physical column")
+
+
 def _validate_history(
     old: DeltaTable,
     new: DeltaTable,
@@ -128,14 +141,7 @@ def _validate_history(
         raise ValueError("Composite source Delta history is incomplete")
     if _versions(new_tree) != versions | {old.version() + 1}:
         raise ValueError("Composite candidate Delta version sequence changed")
-    for tbl in (old, new):
-        for uri in tbl.file_uris():
-            data = pq.read_schema(table_ops.resolve_parquet_file_uri(uri))
-            fields = dict(zip(data.names, map(data.field, data.names), strict=True))
-            for col in delta_schema_to_pyarrow(old.schema()):
-                typ = getattr(fields.get(col.name), "type", None)
-                if col.name not in tbl.metadata().partition_columns and typ != col.type:
-                    raise ValueError("Composite changed original physical column")
+    _assert_physical_columns(old, new)
     return {
         "table_id": old.metadata().id,
         "source_version": old.version(),

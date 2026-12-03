@@ -302,6 +302,32 @@ def _verify_silver_hash(row: _Row, policy: CompositeRuntimePolicy) -> None:
         raise ValueError("Composite Silver content hash verification failed")
 
 
+def _validate_row_pair(
+    layer: str,
+    key: str,
+    before: _Row,
+    after: _Row,
+    source_pin: str,
+    mutable: set[str],
+    policy: CompositeRuntimePolicy,
+    source_anchors: Mapping[str, str],
+) -> None:
+    if (
+        "target_class_profile_sha256" in before
+        and before["target_class_profile_sha256"] != source_pin
+    ):
+        raise ValueError("Composite source profile binding mismatch")
+    for field, value in before.items():
+        if field not in mutable and not _same(value, after[field]):
+            raise ValueError(f"{layer} changed original field: {key}/{field}")
+    if layer != "silver":
+        return
+    _verify_silver_hash(before, policy)
+    _verify_silver_hash(after, policy)
+    if before[policy.source_hash_field] != source_anchors[key]:
+        raise ValueError("Composite source-hash anchor differs from evidence")
+
+
 def _validate_rows(
     layer: str,
     old: _Cohort,
@@ -316,20 +342,16 @@ def _validate_rows(
             raise ValueError("independent source anchors must cover the Silver cohort")
         mutable.add("content_hash")
     for key, before in old.items():
-        after = new[key]
-        if (
-            "target_class_profile_sha256" in before
-            and before["target_class_profile_sha256"] != source_pin
-        ):
-            raise ValueError("Composite source profile binding mismatch")
-        for field, value in before.items():
-            if field not in mutable and not _same(value, after[field]):
-                raise ValueError(f"{layer} changed original field: {key}/{field}")
-        if layer == "silver":
-            _verify_silver_hash(before, policy)
-            _verify_silver_hash(after, policy)
-            if before[policy.source_hash_field] != source_anchors[key]:
-                raise ValueError("Composite source-hash anchor differs from evidence")
+        _validate_row_pair(
+            layer,
+            key,
+            before,
+            new[key],
+            source_pin,
+            mutable,
+            policy,
+            source_anchors,
+        )
 
 
 def _validate_pair(
@@ -368,6 +390,29 @@ def _validate_oracle(
         raise ValueError("Composite reference pair or status invalid") from exc
 
 
+def _assert_oracle_values(
+    key: str,
+    row: _Row,
+    expected: Mapping[str, str | None],
+) -> None:
+    for field, value in expected.items():
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError(f"invalid independent Composite classification: {field}")
+        if row[field] != value:
+            raise ValueError(f"Silver differs from oracle: {key}/{field}")
+
+
+def _assert_gold_matches_oracle(
+    key: str,
+    gold: _Row,
+    expected: Mapping[str, str | None],
+    fields: tuple[str, ...],
+) -> None:
+    for field in fields:
+        if gold[field] != expected[field]:
+            raise ValueError(f"Gold differs from oracle: {key}/{field}")
+
+
 def _validate_projection(
     key: str,
     row: _Row,
@@ -384,15 +429,9 @@ def _validate_projection(
         expected[field] is not None for field in policy.v33_fields
     ):
         raise ValueError("Composite unmatched classification has reference annotations")
-    for field, value in expected.items():
-        if value is not None and (not isinstance(value, str) or not value.strip()):
-            raise ValueError(f"invalid independent Composite classification: {field}")
-        if row[field] != value:
-            raise ValueError(f"Silver differs from oracle: {key}/{field}")
+    _assert_oracle_values(key, row, expected)
     if gold is not None:
-        for field in policy.gold_fields:
-            if gold[field] != expected[field]:
-                raise ValueError(f"Gold differs from oracle: {key}/{field}")
+        _assert_gold_matches_oracle(key, gold, expected, policy.gold_fields)
 
 
 __all__ = ["CompositeRuntimePolicy", "validate_composite_target_candidate"]

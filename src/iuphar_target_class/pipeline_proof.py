@@ -254,6 +254,51 @@ def _bind_semantics(row: Mapping[str, object], semantic: Mapping[str, object]) -
             )
 
 
+def _optional_taxon(value: object) -> str | None | bool:
+    """Return a taxon string, None, or False when the value is invalid."""
+    taxon = value or None
+    if taxon is None:
+        return None
+    if isinstance(taxon, str):
+        return taxon
+    return False
+
+
+def _business_payloads(
+    canonical: Mapping[str, object], runtime: Mapping[str, object]
+) -> tuple[dict[str, object], dict[str, object]] | None:
+    business = json.loads(str(canonical["source_business_data"]))
+    runtime_business = json.loads(str(runtime["source_business_data"]))
+    if not isinstance(business, dict) or not isinstance(runtime_business, dict):
+        return None
+    return business, runtime_business
+
+
+def _identity_channels_match(
+    fields: Mapping[str, object], expected: Mapping[str, object]
+) -> bool:
+    return canonical_json_bytes(
+        json.loads(str(fields["identity_channels"]))
+    ) == canonical_json_bytes(json.loads(str(expected["identity_channels"])))
+
+
+def _normalize_admitted_projection(
+    admitted: dict[str, object], observed: dict[str, object]
+) -> bool:
+    # CSV V2 has explicit aliases which the runtime does not emit. Require
+    # their equality to the actual channel, including nonempty values.
+    for name in ("ensembl_gene", "entrez_gene"):
+        if admitted.pop(name + "_id", None) != admitted.get(name):
+            return False
+    if admitted.get("independent_family_assertion") is None:
+        admitted.pop("independent_family_assertion", None)
+    if observed.get("independent_family_assertion") is None:
+        observed.pop("independent_family_assertion", None)
+    admitted.pop("identity_channels")
+    observed.pop("identity_channels")
+    return canonical_json_bytes(admitted) == canonical_json_bytes(observed)
+
+
 def _reconcile_extended_input(runtime: object, item: PipelineExecutionBinding) -> bool:
     """Recompute both channel projections before reconciling their provenance.
 
@@ -267,15 +312,13 @@ def _reconcile_extended_input(runtime: object, item: PipelineExecutionBinding) -
     canonical = item.raw_fields
     source_hash, source_record = item.verified_channel_source
     try:
-        business = json.loads(str(canonical["source_business_data"]))
-        runtime_business = json.loads(str(runtime["source_business_data"]))
-        if not isinstance(business, dict) or not isinstance(runtime_business, dict):
+        payloads = _business_payloads(canonical, runtime)
+        if payloads is None:
             return False
-        taxon = canonical.get("organism") or None
-        runtime_taxon = runtime.get("organism") or None
-        if (taxon is not None and not isinstance(taxon, str)) or (
-            runtime_taxon is not None and not isinstance(runtime_taxon, str)
-        ):
+        business, runtime_business = payloads
+        taxon = _optional_taxon(canonical.get("organism"))
+        runtime_taxon = _optional_taxon(runtime.get("organism"))
+        if taxon is False or runtime_taxon is False:
             return False
         contract = input_contract_for_policy(EXTENDED_POLICY_VERSION)
         expected_canonical = project_target_fields(
@@ -288,29 +331,14 @@ def _reconcile_extended_input(runtime: object, item: PipelineExecutionBinding) -
         expected_runtime = project_target_fields(
             runtime_business, runtime_taxon, input_contract_version=contract
         )
-        if any(
-            canonical_json_bytes(json.loads(str(fields["identity_channels"])))
-            != canonical_json_bytes(json.loads(str(expected["identity_channels"])))
-            for fields, expected in (
-                (canonical, expected_canonical),
-                (runtime, expected_runtime),
-            )
-        ):
+        if not _identity_channels_match(
+            canonical, expected_canonical
+        ) or not _identity_channels_match(runtime, expected_runtime):
             return False
-        admitted = _classification_input_projection(canonical)
-        observed = _classification_input_projection(runtime)
-        # CSV V2 has explicit aliases which the runtime does not emit. Require
-        # their equality to the actual channel, including nonempty values.
-        for name in ("ensembl_gene", "entrez_gene"):
-            if admitted.pop(name + "_id", None) != admitted.get(name):
-                return False
-        if admitted.get("independent_family_assertion") is None:
-            admitted.pop("independent_family_assertion", None)
-        if observed.get("independent_family_assertion") is None:
-            observed.pop("independent_family_assertion", None)
-        admitted.pop("identity_channels")
-        observed.pop("identity_channels")
-        return canonical_json_bytes(admitted) == canonical_json_bytes(observed)
+        return _normalize_admitted_projection(
+            _classification_input_projection(canonical),
+            _classification_input_projection(runtime),
+        )
     except (KeyError, TypeError, ValueError):
         return False
 

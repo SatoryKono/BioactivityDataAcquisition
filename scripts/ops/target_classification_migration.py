@@ -80,6 +80,35 @@ _COMPOSITE_PATHS = (
     "candidate_composite_silver",
     "candidate_composite_gold",
 )
+_SHA256_HEX = re.compile(r"[a-f0-9]{64}")
+_ATTEMPT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}")
+_BINDING_PATH_FIELDS = (
+    "config_path",
+    "silver_path",
+    "gold_path",
+    "rehearsal_root",
+    "approved_workspace",
+)
+_BINDING_DIGEST_FIELDS = (
+    "original_config_sha256",
+    "deployment_config_sha256",
+    "profile_sha256",
+    "settings_sha256",
+)
+_EVIDENCE_KEYS = frozenset(
+    {
+        "input_manifest",
+        "input_manifest_sha256",
+        "standalone_manifest",
+        "standalone_manifest_sha256",
+        "composite_manifest",
+        "composite_manifest_sha256",
+        "composite_attempt_id",
+        "classification_oracle",
+        "source_anchor_oracle",
+    }
+)
+_EVIDENCE_MANIFESTS = ("input_manifest", "standalone_manifest", "composite_manifest")
 
 
 class _OptionalCandidateArgs(TypedDict, total=False):
@@ -124,6 +153,21 @@ def _load_plan(
     return active_root, paths, document, source_profile, destination_profile
 
 
+def _binding_paths_complete(binding: TargetDeploymentBinding) -> bool:
+    return all(
+        isinstance(getattr(binding, name), str) and getattr(binding, name).strip()
+        for name in _BINDING_PATH_FIELDS
+    )
+
+
+def _binding_digests_complete(binding: TargetDeploymentBinding) -> bool:
+    return all(
+        isinstance(getattr(binding, name), str)
+        and _SHA256_HEX.fullmatch(getattr(binding, name)) is not None
+        for name in _BINDING_DIGEST_FIELDS
+    )
+
+
 def _synthetic_binding(
     parser: argparse.ArgumentParser,
     document: dict[str, Any],
@@ -145,28 +189,61 @@ def _synthetic_binding(
         parser.error(
             "synthetic rehearsal requires role=rehearsal and qualification=synthetic"
         )
-    if any(
-        not isinstance(getattr(binding, name), str)
-        or not getattr(binding, name).strip()
-        for name in (
-            "config_path",
-            "silver_path",
-            "gold_path",
-            "rehearsal_root",
-            "approved_workspace",
-        )
-    ) or any(
-        not isinstance(getattr(binding, name), str)
-        or re.fullmatch(r"[a-f0-9]{64}", getattr(binding, name)) is None
-        for name in (
-            "original_config_sha256",
-            "deployment_config_sha256",
-            "profile_sha256",
-            "settings_sha256",
-        )
-    ):
+    if not _binding_paths_complete(binding) or not _binding_digests_complete(binding):
         parser.error("synthetic rehearsal deployment binding is incomplete")
     return binding
+
+
+def _pin_evidence_manifest(
+    parser: argparse.ArgumentParser,
+    payload: dict[str, Any],
+    workspace: Path,
+    name: str,
+    dependencies: dict[str, str],
+) -> None:
+    value, digest = payload[name], payload[f"{name}_sha256"]
+    if (
+        not isinstance(value, str)
+        or not value.strip()
+        or not isinstance(digest, str)
+        or _SHA256_HEX.fullmatch(digest) is None
+    ):
+        parser.error(f"synthetic rehearsal requires a pinned {name}")
+    path = _local_path(workspace, value, base=workspace)
+    dependencies[path.relative_to(workspace).as_posix()] = digest
+    payload[name] = path
+
+
+def _oracle_entry_valid(value: object) -> bool:
+    if not isinstance(value, dict) or not value:
+        return False
+    for field, item in value.items():
+        if not isinstance(field, str) or not field:
+            return False
+        if item is not None and not isinstance(item, str):
+            return False
+    return True
+
+
+def _classification_oracle_valid(oracle: object) -> bool:
+    if not isinstance(oracle, dict) or not oracle:
+        return False
+    return all(
+        isinstance(key, str) and key and _oracle_entry_valid(value)
+        for key, value in oracle.items()
+    )
+
+
+def _source_anchor_oracle_valid(anchors: object) -> bool:
+    if not isinstance(anchors, dict) or not anchors:
+        return False
+    return all(
+        isinstance(key, str)
+        and key
+        and isinstance(value, str)
+        and _SHA256_HEX.fullmatch(value) is not None
+        for key, value in anchors.items()
+    )
 
 
 def _synthetic_evidence(
@@ -176,68 +253,17 @@ def _synthetic_evidence(
 ) -> tuple[dict[str, str], CompositeRehearsalEvidence]:
     """Parse pinned rehearsal evidence paths, digests and independent oracles."""
     payload = document.get("rehearsal_evidence")
-    required = {
-        "input_manifest",
-        "input_manifest_sha256",
-        "standalone_manifest",
-        "standalone_manifest_sha256",
-        "composite_manifest",
-        "composite_manifest_sha256",
-        "composite_attempt_id",
-        "classification_oracle",
-        "source_anchor_oracle",
-    }
-    if not isinstance(payload, dict) or set(payload) != required:
+    if not isinstance(payload, dict) or set(payload) != _EVIDENCE_KEYS:
         parser.error("synthetic rehearsal requires complete rehearsal_evidence")
     dependencies: dict[str, str] = {}
-    for name in ("input_manifest", "standalone_manifest", "composite_manifest"):
-        value, digest = payload[name], payload[f"{name}_sha256"]
-        if (
-            not isinstance(value, str)
-            or not value.strip()
-            or not isinstance(digest, str)
-            or re.fullmatch(r"[a-f0-9]{64}", digest) is None
-        ):
-            parser.error(f"synthetic rehearsal requires a pinned {name}")
-        path = _local_path(workspace, value, base=workspace)
-        dependencies[path.relative_to(workspace).as_posix()] = digest
-        payload[name] = path
+    for name in _EVIDENCE_MANIFESTS:
+        _pin_evidence_manifest(parser, payload, workspace, name, dependencies)
     attempt = payload["composite_attempt_id"]
-    if (
-        not isinstance(attempt, str)
-        or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", attempt) is None
-    ):
+    if not isinstance(attempt, str) or _ATTEMPT_ID.fullmatch(attempt) is None:
         parser.error("synthetic rehearsal requires a valid composite_attempt_id")
-    oracle, anchors = (
-        payload["classification_oracle"],
-        payload["source_anchor_oracle"],
-    )
-    if (
-        not isinstance(oracle, dict)
-        or not oracle
-        or not isinstance(anchors, dict)
-        or not anchors
-        or any(
-            not isinstance(key, str)
-            or not key
-            or not isinstance(value, dict)
-            or not value
-            or any(
-                not isinstance(field, str)
-                or not field
-                or (item is not None and not isinstance(item, str))
-                for field, item in value.items()
-            )
-            for key, value in oracle.items()
-        )
-        or any(
-            not isinstance(key, str)
-            or not key
-            or not isinstance(value, str)
-            or re.fullmatch(r"[a-f0-9]{64}", value) is None
-            for key, value in anchors.items()
-        )
-    ):
+    if not _classification_oracle_valid(
+        payload["classification_oracle"]
+    ) or not _source_anchor_oracle_valid(payload["source_anchor_oracle"]):
         parser.error("synthetic rehearsal requires complete independent oracles")
     return dependencies, CompositeRehearsalEvidence(**payload)
 
@@ -688,7 +714,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error(
                 "--offline-candidate and --offline-candidate-sha256 must be supplied together"
             )
-        if re.fullmatch(r"[a-f0-9]{64}", args.offline_candidate_sha256) is None:
+        if _SHA256_HEX.fullmatch(args.offline_candidate_sha256) is None:
             parser.error("--offline-candidate-sha256 must be a lowercase SHA-256")
     if args.action == "contour-report":
         return _contour_report(parser, args)

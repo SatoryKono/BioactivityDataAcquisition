@@ -290,6 +290,31 @@ def verify_v33_reference_projections(
             raise ValueError("independent reference projection differs in Gold")
 
 
+def _matched_reference_taxon(
+    row: Mapping[str, object],
+    matched: object,
+    profile: LoadedIupharProfile,
+) -> str | None:
+    if not isinstance(matched, str) or not matched:
+        raise ValueError("independent reference projection requires a target ID")
+    taxon, reason = target_input_eligibility(
+        classification_input(row, classification_fields("3.3.0")),
+        profile.snapshot.species_taxon_ids,
+        policy=profile.matching_policy_version,
+    )
+    if reason is not None:
+        raise ValueError("independent reference projection scope is unverified")
+    if taxon is None:
+        return _unambiguous_snapshot_taxon(profile, matched)
+    return taxon
+
+
+def _reference_target_id(status: object, matched: object) -> str | None:
+    if status == "matched" and isinstance(matched, str):
+        return matched
+    return None
+
+
 def _verify_reference_projection(
     row: Mapping[str, object],
     actual: tuple[object, ...],
@@ -303,24 +328,14 @@ def _verify_reference_projection(
         return
     status, matched = actual[:2]
     if status == "matched":
-        if not isinstance(matched, str) or not matched:
-            raise ValueError("independent reference projection requires a target ID")
-        taxon, reason = target_input_eligibility(
-            classification_input(row, classification_fields("3.3.0")),
-            profile.snapshot.species_taxon_ids,
-            policy=profile.matching_policy_version,
-        )
-        if reason is not None:
-            raise ValueError("independent reference projection scope is unverified")
-        if taxon is None:
-            taxon = _unambiguous_snapshot_taxon(profile, matched)
+        taxon = _matched_reference_taxon(row, matched, profile)
     else:
         if matched is not None:
             raise ValueError("independent reference projection has an unmatched ID")
         taxon = None
     expected = resolve_reference_projection(
         reference,
-        target_id=matched if status == "matched" and isinstance(matched, str) else None,
+        target_id=_reference_target_id(status, matched),
         taxon=taxon,
         entity="protein",
     )

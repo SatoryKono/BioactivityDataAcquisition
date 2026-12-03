@@ -12,9 +12,14 @@ from urllib.request import url2pathname
 from bioetl.infrastructure.adapters.iuphar import decode_json
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import OUTPUT_NAMES
 
+_IUPHAR_TARGET_CSV = "_IUPHAR_target.csv"
+_IUPHAR_FAMILY_CSV = "_IUPHAR_family.csv"
+_IUPHAR_SOURCE_CSVS = frozenset({_IUPHAR_TARGET_CSV, _IUPHAR_FAMILY_CSV})
+_SHA256_HEX = re.compile(r"[a-f0-9]{64}\Z")
+
 
 def _digest(value: object) -> str:
-    if not isinstance(value, str) or re.fullmatch(r"[a-f0-9]{64}", value) is None:
+    if not isinstance(value, str) or _SHA256_HEX.fullmatch(value) is None:
         raise ValueError("target dependency needs a lowercase SHA256")
     return value
 
@@ -72,10 +77,9 @@ class CandidateDependencyHandlers:
             raise ValueError("invalid extended candidate snapshot reference")
         self.reference(path.parent, snapshot)
         sources = _mapping(document.get("sources"))
-        names = {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}
-        if set(sources) != names:
+        if set(sources) != _IUPHAR_SOURCE_CSVS:
             raise ValueError("invalid extended candidate source set")
-        for name in sorted(names):
+        for name in sorted(_IUPHAR_SOURCE_CSVS):
             source = _mapping(sources[name])
             relative = f"2026.3.1/sources/reviewed/{name}"
             if (
@@ -109,7 +113,7 @@ class CandidateDependencyHandlers:
         self.reference(path.parent, document["reviewed_inputs"])
         self.reference(path.parent, document["admission_policy"])
         sources = _mapping(document["supplemental_csvs"])
-        if set(sources) != {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}:
+        if set(sources) != _IUPHAR_SOURCE_CSVS:
             raise ValueError("unsupported extended candidate sources")
         for reference in sources.values():
             self.reference(path.parent, reference)
@@ -277,7 +281,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
         _header(document, "bioetl_iuphar_exact_scope_reference", (1,))
         self.reference(path.parent, document.get("reviewed_inputs"))
         sources = _mapping(document.get("sources"))
-        if set(sources) != {"_IUPHAR_target.csv", "_IUPHAR_family.csv"}:
+        if set(sources) != _IUPHAR_SOURCE_CSVS:
             raise ValueError(
                 "target reference bundle requires both supplemental sources"
             )

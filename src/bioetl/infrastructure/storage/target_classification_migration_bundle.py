@@ -246,17 +246,24 @@ def _assert_rollback_renames_supported(paths: dict[str, Path]) -> None:
             _rename_no_replace(moved, live_dir / "returned")
 
 
+_PRESERVE_EXISTS = "rollback candidate preservation path already exists"
+
+
+def _path_present(path: Path) -> bool:
+    return path.exists() or path.is_symlink()
+
+
 def _preserve_displaced(
     live: Path, displaced: Path, name: str, hashes: dict[str, str]
 ) -> None:
-    if displaced.exists() or displaced.is_symlink():
-        raise ValueError("rollback candidate preservation path already exists")
+    if _path_present(displaced):
+        raise ValueError(_PRESERVE_EXISTS)
     if not _matches_hashes(live, name, hashes):
         raise ValueError("live rollback bytes changed or state is ambiguous")
     try:
         _rename_no_replace(live, displaced)
     except FileExistsError as exc:
-        raise ValueError("rollback candidate preservation path already exists") from exc
+        raise ValueError(_PRESERVE_EXISTS) from exc
     if not _matches_hashes(displaced, name, hashes):
         raise ValueError("preserved rollback candidate bytes changed")
 
@@ -285,6 +292,48 @@ def _verify_recovery_copies(
         raise ValueError("physical rollback backup bytes changed")
 
 
+def _assert_live_candidate(
+    live: Path,
+    name: str,
+    *,
+    displaced_present: bool,
+    candidate_hashes: dict[str, str],
+) -> None:
+    if displaced_present:
+        raise ValueError(_PRESERVE_EXISTS)
+    if not _matches_hashes(live, name, candidate_hashes):
+        raise ValueError("live rollback bytes changed or state is ambiguous")
+
+
+def _decide_restore_source(
+    live: Path,
+    name: str,
+    state: TargetMigrationJournal,
+    *,
+    original_present: bool,
+    live_present: bool,
+    displaced_present: bool,
+    original_hashes: dict[str, str],
+    candidate_hashes: dict[str, str],
+) -> Literal["live", "original", "copy"]:
+    if name in state.get("restored", []):
+        if original_present or not _matches_hashes(live, name, original_hashes):
+            raise ValueError("restored rollback bytes changed or state is ambiguous")
+        return "live"
+    if not original_present and _matches_hashes(live, name, original_hashes):
+        # The move may have been journaled before it happened, or the original
+        # may have reached the live path before the restoration journal save.
+        return "live"
+    if live_present:
+        _assert_live_candidate(
+            live,
+            name,
+            displaced_present=displaced_present,
+            candidate_hashes=candidate_hashes,
+        )
+    return "original" if original_present else "copy"
+
+
 def _restore_source(
     paths: dict[str, Path], state: TargetMigrationJournal, name: str
 ) -> Literal["live", "original", "copy"]:
@@ -293,30 +342,24 @@ def _restore_source(
     live = paths[name]
     original = backup / ("original-" + name)
     displaced = backup / ("failed-" + name)
-    original_present = original.exists() or original.is_symlink()
-    live_present = live.exists() or live.is_symlink()
-    displaced_present = displaced.exists() or displaced.is_symlink()
+    original_present = _path_present(original)
+    live_present = _path_present(live)
+    displaced_present = _path_present(displaced)
     original_hashes = state["original_hashes"][name]
     candidate_hashes = state["candidate_hashes"][name]
 
     if original_present and not _matches_hashes(original, name, original_hashes):
         raise ValueError("original rollback bytes changed")
-    if name in state.get("restored", []):
-        if original_present or not _matches_hashes(live, name, original_hashes):
-            raise ValueError("restored rollback bytes changed or state is ambiguous")
-        source: Literal["live", "original", "copy"] = "live"
-    elif not original_present and _matches_hashes(live, name, original_hashes):
-        # The move may have been journaled before it happened, or the original
-        # may have reached the live path before the restoration journal save.
-        source = "live"
-    else:
-        if live_present:
-            if displaced_present:
-                raise ValueError("rollback candidate preservation path already exists")
-            if not _matches_hashes(live, name, candidate_hashes):
-                raise ValueError("live rollback bytes changed or state is ambiguous")
-        source = "original" if original_present else "copy"
-
+    source = _decide_restore_source(
+        live,
+        name,
+        state,
+        original_present=original_present,
+        live_present=live_present,
+        displaced_present=displaced_present,
+        original_hashes=original_hashes,
+        candidate_hashes=candidate_hashes,
+    )
     _verify_recovery_copies(
         backup, name, source, displaced_present, original_hashes, candidate_hashes
     )

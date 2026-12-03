@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import shutil
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
@@ -154,6 +155,59 @@ async def _prepare_candidates(
     return new_silver, new_gold
 
 
+def _write_sealed_candidates(
+    request: CompositeCandidateRequest,
+    paths: Mapping[str, Path],
+    source: _SourceCohorts,
+    new_silver: list[dict[str, object]],
+    new_gold: list[dict[str, object]],
+    *,
+    policy: CompositeRuntimePolicy,
+    targets: MergedTransactionTargets,
+    identity: Any,
+    dependency_hashes: Mapping[tuple[str, str], str],
+) -> dict[str, object]:
+    metadata = {
+        layer: MergedTransactionMetadata(
+            identity.run_id,
+            identity.attempt_id,
+            identity.seal_digest,
+            layer,
+            getattr(targets, f"{layer}_table"),
+        )
+        for layer in ("silver", "gold")
+    }
+    for layer, rows, fields in (
+        ("silver", new_silver, policy.silver_fields),
+        ("gold", new_gold, policy.gold_fields),
+    ):
+        _write_candidate(
+            paths[f"candidate_composite_{layer}"],
+            source.tables[layer],
+            rows,
+            fields,
+            metadata[layer],
+        )
+    if not verify_merged_commits(
+        targets.silver_uri,
+        targets.gold_uri,
+        silver=metadata["silver"],
+        gold=metadata["gold"],
+    ):
+        raise ValueError("Composite candidate commit identities are not verified")
+    validation = validate_composite_target_candidate(
+        paths,
+        source_profile=request.source_profile,
+        source_profile_sha256=request.source_profile_sha256,
+        candidate_profile_sha256=request.profile.profile_sha256,
+        classification_oracle=request.classification_oracle,
+        source_anchor_oracle=request.source_anchor_oracle,
+        runtime_policy=policy,
+    )
+    _check_frozen(request, dependency_hashes=dependency_hashes)
+    return validation
+
+
 async def _commit_candidates(
     request: CompositeCandidateRequest,
     stage: Any,
@@ -183,44 +237,18 @@ async def _commit_candidates(
         nonlocal validation
         if identity is None:
             raise ValueError("Composite evidence seal is required")
-        metadata = {
-            layer: MergedTransactionMetadata(
-                identity.run_id,
-                identity.attempt_id,
-                identity.seal_digest,
-                layer,
-                getattr(targets, f"{layer}_table"),
-            )
-            for layer in ("silver", "gold")
-        }
-        for layer, rows, fields in (
-            ("silver", new_silver, policy.silver_fields),
-            ("gold", new_gold, policy.gold_fields),
-        ):
-            _write_candidate(
-                paths[f"candidate_composite_{layer}"],
-                source.tables[layer],
-                rows,
-                fields,
-                metadata[layer],
-            )
-        if not verify_merged_commits(
-            targets.silver_uri,
-            targets.gold_uri,
-            silver=metadata["silver"],
-            gold=metadata["gold"],
-        ):
-            raise ValueError("Composite candidate commit identities are not verified")
-        validation = validate_composite_target_candidate(
+        validation = await asyncio.to_thread(
+            _write_sealed_candidates,
+            request,
             paths,
-            source_profile=request.source_profile,
-            source_profile_sha256=request.source_profile_sha256,
-            candidate_profile_sha256=request.profile.profile_sha256,
-            classification_oracle=request.classification_oracle,
-            source_anchor_oracle=request.source_anchor_oracle,
-            runtime_policy=policy,
+            source,
+            new_silver,
+            new_gold,
+            policy=policy,
+            targets=targets,
+            identity=identity,
+            dependency_hashes=dependency_hashes,
         )
-        _check_frozen(request, dependency_hashes=dependency_hashes)
 
     try:
         # Recovery takes this same pair lock when it verifies a sealed attempt.

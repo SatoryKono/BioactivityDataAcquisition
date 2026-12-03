@@ -57,11 +57,12 @@ def code_digest(repo: Path = _REPO) -> str:
     )
     digest = hashlib.sha256()
     for path in files:
-        _reject_links(path)
-        name = path.relative_to(repo).as_posix().encode()
+        safe = confined_io_path(path, root=repo)
+        _reject_links(safe)
+        name = safe.relative_to(repo).as_posix().encode()
         digest.update(len(name).to_bytes(4, "big"))
         digest.update(name)
-        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        digest.update(hashlib.sha256(safe.read_bytes()).digest())
     return digest.hexdigest()
 
 
@@ -71,8 +72,14 @@ def _assert_workspace_path(path: Path, workspace: Path, *, label: str) -> Path:
     if not path.is_relative_to(workspace):
         raise ValueError(f"{label} escapes the approved workspace")
     _reject_environment(path)
-    _reject_links(path)
-    return confined_io_path(path, root=workspace)
+    # Confine before filesystem probes so link/junction checks cannot diverge
+    # into OSError variants outside the approved workspace.
+    safe = confined_io_path(path, root=workspace)
+    try:
+        _reject_links(safe)
+    except OSError as exc:
+        raise ValueError(f"{label} is not a usable workspace path") from exc
+    return safe
 
 
 def _spec_path(values: dict[str, object], workspace: Path, name: str) -> Path:
