@@ -122,13 +122,10 @@ def optional_exact_scope_overlay(
     *,
     root: Path,
     snapshot_id: str,
-    require_acceptance: bool,
 ) -> ExactScopeReference | None:
-    """Load a shadow ExactScope overlay; refuse under production enrich."""
+    """Load the pinned ExactScope overlay after receipt verification."""
     if document.get("extended_reference") is None:
         return None
-    if require_acceptance:
-        raise ValueError("exact-scope overlay has no production acceptance contract")
     return load_exact_scope_reference(
         root, document.get("extended_reference"), snapshot_id=snapshot_id
     )

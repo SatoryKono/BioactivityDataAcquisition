@@ -393,3 +393,88 @@ def test_full_v2_producer_binds_actual_replay_dependencies(
     for reference in receipt["artifact_references"]:
         actual = Path(url2pathname(urlsplit(reference["immutable_uri"]).path))
         assert sha256_file(actual) == reference["sha256"]
+
+
+def test_full_v3_producer_binds_overlay_bytes(
+    tmp_path, acceptance_inputs, reference_inputs
+):
+    from iuphar_target_class.integration_acceptance import run_integration_acceptance
+
+    old_request, snapshot = acceptance_inputs
+    cohort, _, spec = reference_inputs
+    overlay = canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 1,
+            "snapshot_id": snapshot.snapshot_id,
+            "dictionary_version": "fixture",
+            "memberships": [
+                {
+                    "target_id": "1",
+                    "family_id": "320",
+                    "taxon": "9606",
+                    "entity": "protein",
+                    "provenance": {
+                        "origin_group": "fixture",
+                        "source_row": "1",
+                        "source_hash": "fixture",
+                        "decision_ref": "fixture",
+                    },
+                }
+            ],
+            "type_assertions": [],
+            "family_names": [
+                {
+                    "family_id": "320",
+                    "name": "Fixture family",
+                    "provenance": {
+                        "origin_group": "fixture",
+                        "source_row": "1",
+                        "source_hash": "fixture",
+                        "decision_ref": "fixture",
+                    },
+                }
+            ],
+            "limits": {"max_records": 20, "max_candidates": 20},
+        }
+    )
+    spec["schema_version"] = 3
+    spec["snapshot_manifest_sha256"] = old_request.snapshot_manifest_sha256
+    spec["cases"][0]["expected"]["iuphar_family_id"] = "320"
+    labels = tmp_path / "labels-v3.json"
+    labels.write_bytes(canonical_json_bytes(spec))
+    request = replace(
+        old_request,
+        stage0_manifest=tmp_path / "stage0/manifest.json",
+        expected_labels=labels,
+        expected_labels_sha256=sha256_file(labels),
+        extended_reference_bytes=overlay,
+    )
+    proof = _stored_proof(
+        tmp_path / "v3-proof",
+        snapshot,
+        request.provenance,
+        row_id=cohort.rows[0].input_row_id,
+        rows=cohort.rows,
+        extended_reference=request.extended_reference,
+    )
+    report = json.loads(old_request.pipeline_report.read_bytes())
+    report["observations"]["Target Classification"]["facts"].update(
+        evidence_manifest_uri=proof.as_uri(),
+        evidence_manifest_sha256=sha256_file(proof),
+    )
+    report_path = tmp_path / "v3-report.json"
+    report_path.write_bytes(canonical_json_bytes(report))
+    request = replace(request, pipeline_proof=proof, pipeline_report=report_path)
+    receipt = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "v3-output"
+    )
+    assert receipt["status"] == "PASS", receipt
+    assert receipt["extended_reference_sha256"] == sha256_bytes(overlay)
+    assert receipt["reference_cases_schema_version"] == 3
+    assert (tmp_path / "v3-output/extended-reference.json").read_bytes() == overlay
+    from bioetl.infrastructure.adapters.iuphar import validate_acceptance_receipt
+
+    validate_acceptance_receipt(
+        receipt, snapshot_manifest_sha256=request.snapshot_manifest_sha256
+    )

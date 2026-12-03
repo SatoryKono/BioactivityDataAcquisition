@@ -428,10 +428,68 @@ def test_load_profile_rejects_exact_scope_overlay_for_production_enrich(tmp_path
     document = json.loads(_profile_path(profile).read_bytes())
     document["extended_reference"] = reference
     pin = _write(root, "profile-with-reference.json", document)
-    with pytest.raises(ValueError, match="no production acceptance contract"):
+    with pytest.raises(ValueError, match="production acceptance contract"):
         load_profile(root / pin["path"], pin["sha256"], require_acceptance=True)
     loaded = load_profile(root / pin["path"], pin["sha256"], require_acceptance=False)
     assert loaded.extended_reference is not None
+
+
+def test_production_overlay_requires_matching_receipt_and_bytes(tmp_path):
+    profile = _profile(tmp_path, accepted=True)
+    root = _profile_path(profile).parent
+    document = json.loads(_profile_path(profile).read_bytes())
+    overlay = _write(
+        root,
+        "exact-scope.json",
+        _exact_scope_document(profile.snapshot.snapshot.snapshot_id),
+    )
+    document["extended_reference"] = overlay
+    receipt = json.loads((root / document["acceptance"]["path"]).read_bytes())
+    receipt["extended_reference_sha256"] = overlay["sha256"]
+    receipt["reference_cases_schema_version"] = 3
+    receipt["artifact_references"].append(
+        {
+            "kind": "extended_reference",
+            "immutable_uri": (root / overlay["path"]).as_uri(),
+            "sha256": overlay["sha256"],
+        }
+    )
+    document["acceptance"] = _write(root, "bound-acceptance.json", receipt)
+    pin = _write(root, "bound-profile.json", document)
+    loaded = load_profile(root / pin["path"], pin["sha256"])
+    assert loaded.extended_reference is not None
+
+    receipt["artifact_references"][-1]["sha256"] = "0" * 64
+    document["acceptance"] = _write(root, "bad-bound-acceptance.json", receipt)
+    bad_pin = _write(root, "bad-bound-profile.json", document)
+    with pytest.raises(ValueError, match="artifact does not match"):
+        load_profile(root / bad_pin["path"], bad_pin["sha256"])
+    document["acceptance"] = _write(
+        root,
+        "bound-acceptance.json",
+        {
+            **receipt,
+            "artifact_references": [
+                *receipt["artifact_references"][:-1],
+                {**receipt["artifact_references"][-1], "sha256": overlay["sha256"]},
+            ],
+        },
+    )
+    pin = _write(root, "bound-profile.json", document)
+
+    (root / overlay["path"]).write_bytes((root / overlay["path"]).read_bytes() + b" ")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        load_profile(root / pin["path"], pin["sha256"])
+    overlay["sha256"] = hashlib.sha256(
+        (root / overlay["path"]).read_bytes()
+    ).hexdigest()
+    pin = _write(root, "repinned-profile.json", document)
+    with pytest.raises(ValueError, match="production acceptance contract"):
+        load_profile(root / pin["path"], pin["sha256"])
+    del document["extended_reference"]
+    pin = _write(root, "overlay-removed-profile.json", document)
+    with pytest.raises(ValueError, match="overlay is missing"):
+        load_profile(root / pin["path"], pin["sha256"])
 
 
 def test_load_profile_rejects_mismatched_exact_scope_snapshot(tmp_path):

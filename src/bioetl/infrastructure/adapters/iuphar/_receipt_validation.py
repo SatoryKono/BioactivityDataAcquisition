@@ -55,6 +55,26 @@ def validate_acceptance_receipt(
         )
 
         validate_reference_coverage_receipt(document)
+    if (
+        "extended_reference_sha256" in document
+        or "reference_cases_schema_version" in document
+    ):
+        if (
+            receipt_version != 2
+            or type(document.get("reference_cases_schema_version")) is not int
+            or document.get("reference_cases_schema_version") != 3
+        ):
+            raise ValueError("invalid exact-scope acceptance contract")
+        digest = require_sha256(document.get("extended_reference_sha256"))
+        references = document.get("artifact_references")
+        if not isinstance(references, list) or [
+            item.get("sha256")
+            for item in references
+            if isinstance(item, dict) and item.get("kind") == "extended_reference"
+        ] != [digest]:
+            raise ValueError(
+                "exact-scope acceptance artifact does not match its digest"
+            )
     text(document, "run_id")
     text(document, "reviewer_reference")
 

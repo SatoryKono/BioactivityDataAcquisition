@@ -7,6 +7,11 @@ import sys
 from pathlib import Path
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
+from bioetl.infrastructure.adapters.iuphar._manifest import (
+    checked_bytes,
+    checked_document,
+    referenced_path,
+)
 from iuphar_target_class.delivery_verification import publish_acceptance_reports
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
@@ -29,6 +34,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     profile = load_profile(args.profile, args.profile_sha256, require_acceptance=False)
+    profile_document = checked_document(args.profile, args.profile_sha256)
+    overlay_bytes = None
+    if profile_document.get("extended_reference") is not None:
+        overlay_path, overlay_digest = referenced_path(
+            args.profile.resolve().parent, profile_document["extended_reference"]
+        )
+        overlay_bytes = checked_bytes(overlay_path, overlay_digest)
     if not profile.snapshot.completeness.publishable:
         parser.error("reference acceptance requires a publishable snapshot")
     provenance = RunProvenance(
@@ -50,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         args.pipeline_proof,
         args.pipeline_report,
         species_taxon_ids=profile.snapshot.species_taxon_ids,
-        extended_reference=profile.extended_reference,
+        extended_reference_bytes=overlay_bytes,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

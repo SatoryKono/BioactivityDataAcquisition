@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -20,9 +22,20 @@ def test_iuphar_target_acceptance_help_imports_load_profile() -> None:
 
 def test_iuphar_target_acceptance_forwards_matching_policy(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
 ) -> None:
     matching_policy = "rf002-uniprot-roles-2026-11-23"
-    extended_reference = object()
+    overlay = b'{"fixture": true}'
+    (tmp_path / "overlay.json").write_bytes(overlay)
+    profile_bytes = json.dumps(
+        {
+            "extended_reference": {
+                "path": "overlay.json",
+                "sha256": hashlib.sha256(overlay).hexdigest(),
+            }
+        }
+    ).encode()
+    (tmp_path / "profile.json").write_bytes(profile_bytes)
     profile = SimpleNamespace(
         snapshot=SimpleNamespace(
             snapshot=SimpleNamespace(snapshot_id="test-snapshot"),
@@ -35,7 +48,6 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
         rules_version="local-rules-2026.11.23",
         classification_schema_version="3.1.0",
         matching_policy_version=matching_policy,
-        extended_reference=extended_reference,
     )
     requests = []
 
@@ -56,9 +68,9 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     result = main(
         [
             "--profile",
-            "profile.json",
+            str(tmp_path / "profile.json"),
             "--profile-sha256",
-            "a" * 64,
+            hashlib.sha256(profile_bytes).hexdigest(),
             "--stage0-manifest",
             "stage0.json",
             "--expected-labels",
@@ -77,4 +89,4 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert result == 0
     assert len(requests) == 1
     assert requests[0].provenance.matching_policy_version == matching_policy
-    assert requests[0].extended_reference is extended_reference
+    assert requests[0].extended_reference_bytes == overlay

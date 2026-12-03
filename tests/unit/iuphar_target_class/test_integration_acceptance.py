@@ -384,7 +384,9 @@ def acceptance_inputs(tmp_path):
     return request, snapshot
 
 
-def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
+def _stored_proof(
+    tmp_path, snapshot, provenance, row_id="r1", *, rows=None, extended_reference=None
+):
     """Use actual kernel outputs and the actual persistence/finalization path."""
     from bioetl.domain.entities.target_classification_boundary import (
         TargetClassificationArtifact,
@@ -407,6 +409,8 @@ def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
         snapshot=snapshot,
         provenance=provenance,
         run_id=run_id,
+        extended_reference=extended_reference,
+        require_extended_reference=extended_reference is not None,
     )
     store = LocalTargetClassificationEvidenceStore(
         tmp_path / "actual-store",
@@ -423,7 +427,11 @@ def _stored_proof(tmp_path, snapshot, provenance, row_id="r1", *, rows=None):
         {"target_class_profile_sha256": "b" * 64},
         tuple(
             TargetClassificationArtifact(name, raw)
-            for name, raw in render_batch(batch).items()
+            for name, raw in render_batch(
+                batch,
+                output_version="3.3.0" if extended_reference is not None else "3.1.0",
+                extended_reference=extended_reference,
+            ).items()
         ),
     )
     store.publish_result(result, run_id=run_id, batch_id="batch-0")
@@ -573,6 +581,58 @@ def test_schema3_public_path_requires_extended_reference(tmp_path, acceptance_in
     assert "extended reference" in str(report.get("reason", "")).lower()
 
 
+def test_schema3_binds_exact_overlay_bytes_before_admission(
+    tmp_path, acceptance_inputs
+):
+    request, snapshot = acceptance_inputs
+    labels = json.loads(request.expected_labels.read_bytes())
+    labels["schema_version"] = 3
+    labels["cases"][0]["reference_status"] = "real_reference"
+    labels["cases"][0]["expected"]["iuphar_family_id"] = "123"
+    overlay = canonical_json_bytes(
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 1,
+            "snapshot_id": snapshot.snapshot_id,
+            "dictionary_version": "fixture",
+            "memberships": [],
+            "type_assertions": [],
+            "family_names": [],
+            "limits": {"max_records": 20, "max_candidates": 20},
+        }
+    )
+    request = replace(
+        request,
+        extended_reference_bytes=overlay,
+        expected_labels_sha256=_write(request.expected_labels, labels),
+    )
+    report = run_integration_acceptance(
+        request, snapshot=snapshot, output_dir=tmp_path / "overlay"
+    )
+    assert report["status"] != "PASS"  # V1 fixture cannot pass V2 stage admission.
+    assert report["extended_reference_sha256"] == sha256_bytes(overlay)
+    assert report["reference_cases_schema_version"] == 3
+    wrong_snapshot = overlay.replace(
+        snapshot.snapshot_id.encode(), b"different-snapshot"
+    )
+    report = run_integration_acceptance(
+        replace(request, extended_reference_bytes=wrong_snapshot),
+        snapshot=snapshot,
+        output_dir=tmp_path / "wrong",
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "different snapshot" in report["reason"]
+    assert "extended_reference_sha256" not in report
+    duplicate = b'{"artifact":"x","artifact":"y"}'
+    report = run_integration_acceptance(
+        replace(request, extended_reference_bytes=duplicate),
+        snapshot=snapshot,
+        output_dir=tmp_path / "duplicate",
+    )
+    assert report["status"] == "BLOCKED_INPUT"
+    assert "duplicate JSON key" in report["reason"]
+
+
 def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from time import perf_counter
 
@@ -582,41 +642,48 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
         _record_pipeline_acceptance,
         _verify_batch_outputs,
     )
-    from iuphar_target_class.reference_annotations import (
-        ExactScopeReference,
-        FamilyName,
-    )
-    from iuphar_target_class.reference_catalog import (
-        Limits,
-        Membership,
-        Provenance,
-        ReferenceCatalog,
-        TypeAssertion,
-    )
 
     request, snapshot = acceptance_inputs
-    provenance = Provenance("fixture", "row", "hash", "decision")
-    extended = ExactScopeReference(
-        "synthetic-fixture",
-        "test-dictionary-v1",
-        ReferenceCatalog(
-            (),
-            (Membership("1", "0320", "9606", "protein", None, provenance),),
-            (),
-            (
-                TypeAssertion(
-                    "1", "Receptor", "1-02", "9606", "protein", None, provenance
-                ),
-            ),
-            (),
-            (),
-            Limits(20, 20),
-        ),
-        (FamilyName("0320", "Family", provenance),),
-    )
+    provenance = {
+        "origin_group": "fixture",
+        "source_row": "row",
+        "source_hash": "hash",
+        "decision_ref": "decision",
+    }
+    extended = json.dumps(
+        {
+            "artifact": "bioetl_iuphar_exact_scope_reference",
+            "schema_version": 1,
+            "snapshot_id": "synthetic-fixture",
+            "dictionary_version": "test-dictionary-v1",
+            "limits": {"max_records": 20, "max_candidates": 20},
+            "memberships": [
+                {
+                    "target_id": "1",
+                    "family_id": "0320",
+                    "taxon": "9606",
+                    "entity": "protein",
+                    "provenance": provenance,
+                }
+            ],
+            "type_assertions": [
+                {
+                    "target_id": "1",
+                    "type_name": "Receptor",
+                    "type_index": "1-02",
+                    "taxon": "9606",
+                    "entity": "protein",
+                    "provenance": provenance,
+                }
+            ],
+            "family_names": [
+                {"family_id": "0320", "name": "Family", "provenance": provenance}
+            ],
+        }
+    ).encode()
     request = replace(
         request,
-        extended_reference=extended,
+        extended_reference_bytes=extended,
         require_extended_reference=True,
     )
     cohort = _admit_acceptance_cohort(request, snapshot, _verified_labels(request))

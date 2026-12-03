@@ -14,6 +14,7 @@ from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import target_input_eligibility
+from .exact_scope_reference import parse_exact_scope_reference
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -118,8 +119,31 @@ class IntegrationAcceptanceRequest:
     pipeline_proof: Path | None = None
     pipeline_report: Path | None = None
     species_taxon_ids: frozenset[str] | None = None
-    extended_reference: ExactScopeReference | None = None
+    extended_reference_bytes: bytes | None = None
     require_extended_reference: bool = False
+
+    @property
+    def extended_reference(self) -> ExactScopeReference | None:
+        """Parse the actual immutable bytes used by every classification pass."""
+        if self.extended_reference_bytes is None:
+            return None
+        if not isinstance(self.extended_reference_bytes, bytes):
+            raise ValueError("exact-scope reference must be immutable bytes")
+
+        def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            result: dict[str, object] = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate JSON key")
+                result[key] = value
+            return result
+
+        document = json.loads(
+            self.extended_reference_bytes, object_pairs_hook=unique_pairs
+        )
+        if not isinstance(document, dict):
+            raise ValueError("exact-scope reference must be an object")
+        return parse_exact_scope_reference(document)
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -315,6 +339,25 @@ def _execute_acceptance(
         raise ValueError(
             "schema 3 acceptance requires an extended reference for the snapshot"
         )
+    if request.extended_reference_bytes is not None:
+        if spec["schema_version"] != 3:
+            raise ValueError("exact-scope overlay requires schema 3 reference cases")
+        reference = request.extended_reference
+        if reference is None or reference.snapshot_id != snapshot.snapshot_id:
+            raise ValueError("exact-scope reference belongs to a different snapshot")
+        if not any(
+            case.get("reference_status") == "real_reference"
+            and bool(
+                set(case.get("expected", {}))
+                & (EXTENDED_REFERENCE_FIELDS - SUPPORTED_REFERENCE_FIELDS)
+            )
+            for case in spec.get("cases", [])
+        ):
+            raise ValueError("exact-scope acceptance needs a reviewed extended outcome")
+        receipt["extended_reference_sha256"] = sha256_bytes(
+            request.extended_reference_bytes
+        )
+        receipt["reference_cases_schema_version"] = 3
     cohort = _admit_acceptance_cohort(request, snapshot, spec)
     if spec["schema_version"] in {2, 3}:
         _prepare_reference_scope(request, cohort, spec, receipt)
@@ -421,6 +464,13 @@ def _write_execution_config(
             else None
         ),
     }
+    if request.extended_reference_bytes is not None:
+        config["extended_reference_sha256"] = sha256_bytes(
+            request.extended_reference_bytes
+        )
+        (output_dir / "extended-reference.json").write_bytes(
+            request.extended_reference_bytes
+        )
     (output_dir / "execution-config.json").write_bytes(canonical_json_bytes(config))
 
 
@@ -592,6 +642,14 @@ def _publication_references(
             "expected_labels", request.expected_labels, request.expected_labels_sha256
         ),
     ]
+    if request.extended_reference_bytes is not None:
+        references.append(
+            _artifact_reference(
+                "extended_reference",
+                output_dir / "extended-reference.json",
+                sha256_bytes(request.extended_reference_bytes),
+            )
+        )
     for kind, path in (
         ("pipeline_proof", request.pipeline_proof),
         ("pipeline_report", request.pipeline_report),

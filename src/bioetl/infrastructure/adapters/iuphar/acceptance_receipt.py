@@ -86,7 +86,7 @@ def _load_acceptance(
     snapshot: LoadedIupharSnapshot,
     required: bool,
     reference_pins: Mapping[str, str],
-) -> tuple[str, str, tuple[str, str, str, str]] | None:
+) -> tuple[str, str, tuple[str, str, str, str], Mapping[str, object]] | None:
     reference = document.get("acceptance")
     if reference is None:
         if required:
@@ -107,7 +107,7 @@ def _load_acceptance(
         text(receipt, "classification_schema_version"),
         text(receipt, "matching_policy_version"),
     )
-    return digest, path.as_uri(), versions
+    return digest, path.as_uri(), versions, receipt
 
 
 def _require_reviewed_inputs(
@@ -208,11 +208,27 @@ def load_profile(
     acceptance_hash = None
     acceptance_uri = None
     if loaded_acceptance is not None:
-        acceptance_hash, acceptance_uri, receipt_versions = loaded_acceptance
+        acceptance_hash, acceptance_uri, receipt_versions, receipt = loaded_acceptance
         if receipt_versions != versions:
             raise ValueError(
                 "acceptance versions differ from the selected IUPHAR profile"
             )
+        overlay = document.get("extended_reference")
+        bound_digest = receipt.get("extended_reference_sha256")
+        if require_acceptance and overlay is not None:
+            _, overlay_digest = referenced_path(path.parent, overlay)
+            if (
+                receipt.get("schema_version") != 2
+                or receipt.get("reference_cases_schema_version") != 3
+                or bound_digest != overlay_digest
+            ):
+                raise ValueError(
+                    "exact-scope overlay has no matching production acceptance contract"
+                )
+        elif require_acceptance and bound_digest is not None:
+            raise ValueError("accepted exact-scope overlay is missing from profile")
+    elif require_acceptance and document.get("extended_reference") is not None:
+        raise ValueError("exact-scope overlay requires acceptance")
     return LoadedIupharProfile(
         snapshot,
         require_sha256(expected_sha256),
@@ -231,6 +247,5 @@ def load_profile(
             document,
             root=path.parent,
             snapshot_id=snapshot.snapshot.snapshot_id,
-            require_acceptance=require_acceptance,
         ),
     )
