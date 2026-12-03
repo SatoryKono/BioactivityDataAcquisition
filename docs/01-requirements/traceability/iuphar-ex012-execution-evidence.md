@@ -90,6 +90,30 @@ login during this review. The collision is therefore a hypothesis, not a proven
 cause. The above review does not change the draft ledger or establish the
 remaining 140 observations, full T-ID coverage or production admission.
 
+### Family 0104 source-consistency review
+
+The `target_family_type_mismatch` selection has 127 ledger records: 126
+target records and family record 101. The target records cover 13 distinct
+target IDs. Comparing each target ID and normalized target name against the
+pinned raw 2026.3.1 acquisition CSV found all 126 target records represented
+under raw family `104`, named Lanosterol biosynthesis pathway. The raw
+family number and the supplemental `0104` are compared as numeric labels;
+this comparison does not establish a general zero-padding rule.
+
+The raw source calls all these targets `enzyme`, whereas the supplemental
+target records contain 81 `Enzyme.Transferase` and 45
+`Enzyme.Oxidoreductase` assertions; family record 101 says
+`Enzyme.Isomerase`. Raw coarse type does not decide which subtype is
+correct. In particular, target `639` has both Transferase and
+Oxidoreductase supplemental records. This is a bounded consistency review,
+not independent biological adjudication: no subtype, ledger rejection or
+production admission follows from matching the raw family label.
+
+At branch head `cc6b70b732acfd73ebcde394bb8787e8c04e4d11`, rerunning the
+five-module command in the local execution section above completed with exit
+code 0: 159 tests passed, including three Delta-engine deprecation warnings.
+Those engineering tests are not a qualification receipt for the 127 records.
+
 ### Bounded CI execution receipt
 
 PR #13703 head `2d34b30c7075cf1240d6bb91cee85c5886554d22` has a successful
