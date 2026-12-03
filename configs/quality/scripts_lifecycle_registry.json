@@ -1405,6 +1405,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
     },
+    "scripts/engineering/qa/iuphar_ex013_self_qualify.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep this as the implementation behind python -m scripts.engineering.qa iuphar-ex013-self-qualify. It produces isolated engineering evidence, not release admission or a final profile.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-01-03"
+    },
     "scripts/engineering/qa/iuphar_snapshot_build.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain behind python -m scripts.engineering.qa so active_script_count_max stays unchanged.",

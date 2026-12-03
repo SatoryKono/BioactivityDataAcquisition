@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-03T19:43:31.044873+00:00",
+  "generated_at": "2026-12-03T20:14:54.295978+00:00",
   "summary": {
     "total_scripts": 788,
     "status_counts": {
-      "active": 336,
-      "supporting": 450,
+      "active": 335,
+      "supporting": 451,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -14085,7 +14085,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1984,
+          "line": 1992,
           "source_group": "tests",
           "text": "[\"scripts/engineering/dev/setup_bioetl_wsl.ps1\"], repo_root=root"
         },
@@ -17484,7 +17484,7 @@
     {
       "path": "scripts/engineering/qa/iuphar_ex013_self_qualify.py",
       "type": "py",
-      "status": "active",
+      "status": "supporting",
       "agent_usage": [],
       "reference_count": 3,
       "references": [
@@ -17506,7 +17506,11 @@
           "source_group": "tests",
           "text": "from scripts.engineering.qa import iuphar_ex013_self_qualify as producer"
         }
-      ]
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2027-01-03",
+      "next_step": "Keep this as the implementation behind python -m scripts.engineering.qa iuphar-ex013-self-qualify. It produces isolated engineering evidence, not release admission or a final profile."
     },
     {
       "path": "scripts/engineering/qa/iuphar_ledger_report.py",
@@ -23602,7 +23606,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py",
-          "line": 1966,
+          "line": 1974,
           "source_group": "tests",
           "text": "\"scripts/engineering/repo/process_supervisor.py\","
         },

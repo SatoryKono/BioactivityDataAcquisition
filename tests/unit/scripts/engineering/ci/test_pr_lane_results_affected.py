@@ -1884,6 +1884,9 @@ def test_shadow_compare_routes_codex_launchers_and_guidance(changed_file: str) -
             )
             for review_name in (
                 "external_resource_inventory_pr13400_cache_review.json",
+                "external_resource_inventory_pr13724_review.json",
+                "external_resource_inventory_pr13724_sonar_review.json",
+                "external_resource_inventory_pr13724_ci_review.json",
                 "external_resource_inventory_pr13061_review.json",
                 "external_resource_inventory_pr13266_review.json",
                 "external_resource_inventory_pr13281_review.json",
@@ -1905,6 +1908,11 @@ def test_shadow_compare_routes_codex_launchers_and_guidance(changed_file: str) -
                 "external_resource_inventory_pr13113_s5886_tip_review.json",
             )
         ],
+        (
+            "tests/unit/scripts/ai/mcp/support/test_uv_resolver.sh",
+            {"tests/unit/scripts/ai/mcp/support/test_uv_resolver.py"},
+            "configs/quality/external_resource_inventory_pr0_unreviewed.json",
+        ),
         (
             "docs/reports/dashboard-ux-checks/2026-11-11.md",
             {"tests/integration/test_dashboard_ux_report_freshness.py"},
@@ -1984,26 +1992,3 @@ def test_wsl_setup_routes_to_installer_integrity_regression():
         ["scripts/engineering/dev/setup_bioetl_wsl.ps1"], repo_root=root
     )
     assert "tests/unit/scripts/test_wsl_uv_install_integrity.py" in json.dumps(report)
-
-
-@pytest.mark.parametrize(
-    "path",
-    [
-        "configs/quality/external_resource_inventory_pr13724_review.json",
-        "configs/quality/external_resource_inventory_pr13724_sonar_review.json",
-        "configs/quality/external_resource_inventory_pr13724_ci_review.json",
-    ],
-)
-def test_pr13724_inventory_reviews_select_bounded_integrity_checks(path: str) -> None:
-    repo_root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare([path], repo_root=repo_root)
-    assert _INVENTORY_REVIEW_OWNERS <= set(report["selected"])
-    assert report["covers_full_suite"] is False
-
-
-def test_uv_resolver_shell_harness_selects_its_pytest_runner() -> None:
-    repo_root = Path(__file__).resolve().parents[5]
-    path = "tests/unit/scripts/ai/mcp/support/test_uv_resolver.sh"
-    report = build_shadow_compare([path], repo_root=repo_root)
-    assert "tests/unit/scripts/ai/mcp/support/test_uv_resolver.py" in report["selected"]
-    assert report["covers_full_suite"] is False
