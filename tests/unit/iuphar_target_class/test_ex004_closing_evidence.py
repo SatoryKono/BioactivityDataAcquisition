@@ -311,7 +311,7 @@ def test_production_admission_fail_closed_for_draft_extended_v1(tmp_path: Path) 
     }
     digest = write_fixture_json(root / "draft-profile.json", profile)
     with pytest.raises(
-        ValueError, match="requires executed IUPHAR reference acceptance"
+        ValueError, match="no source-verified production acceptance contract"
     ):
         load_profile(root / "draft-profile.json", digest, require_acceptance=True)
     # Even shadow loading cannot treat the candidate profile as an overlay artifact.

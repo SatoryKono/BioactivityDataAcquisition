@@ -112,7 +112,7 @@ OWNER_REMAINDER_PASSPORT: Final[tuple[Disposition, ...]] = (
         EXECUTED,
         "test_ex004_closing_evidence.test_production_admission_fail_closed_for_draft_extended_v1"
         " (DRAFT extended-v1 reviewed-inputs/admission-policy/candidate acceptance=null;"
-        " load_profile requires an executed receipt and refuses the draft candidate;"
+        " load_profile refuses the draft candidate without a source-verified bundle;"
         " conversion ledger biological_accuracy_accepted=False)."
         " Self-qualified under п.312: EX-004 production gate is fail-closed without"
         " inventing approved computational tuples.",
