@@ -171,7 +171,10 @@ def test_collects_complete_typed_closure_and_preserves_raw_bytes(deployment):
     )
 
 
-def test_independent_expected_case_proofs_enter_backup_closure(tmp_path):
+@pytest.mark.parametrize("schema_version", [2, 3])
+def test_independent_expected_case_proofs_enter_backup_closure(
+    tmp_path, schema_version
+):
     proof = tmp_path / "independent-review.txt"
     proof.write_bytes(b"Synthetic frozen expected-case evidence")
     labels = tmp_path / "expected.json"
@@ -179,7 +182,7 @@ def test_independent_expected_case_proofs_enter_backup_closure(tmp_path):
         labels,
         {
             "artifact": "bioetl_iuphar_reference_cases",
-            "schema_version": 2,
+            "schema_version": schema_version,
             "cases": [
                 {"source_references": [{"path": proof.name, "sha256": _sha(proof)}]}
             ],
