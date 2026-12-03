@@ -156,7 +156,10 @@ def _validate_profile(profile: Mapping[str, object]) -> None:
             "sources",
         }
         or profile.get("data_version") != "extended-v1"
-        or profile.get("rule_version") != "ex-007-csv-literal-v2"
+        or type(profile.get("schema_version")) is not int
+        or profile.get("schema_version") not in (2, 3)
+        or profile.get("rule_version")
+        != f"ex-007-csv-literal-v{profile.get('schema_version')}"
         or profile.get("deterministic") is not True
         or profile.get("provenance_tracked") is not True
         or profile.get("curator_reviewed") is not False
@@ -218,11 +221,13 @@ def load_isolated_extended_candidate(
         raise ValueError("extended candidate requires isolated_qualification usage")
     path = path.resolve()
     profile = checked_document(path, expected_sha256)
-    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2,))
+    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2, 3))
     _validate_profile(profile)
     snapshot_raw, snapshot_hash = _load_snapshot(path, profile)
     raw_sources, sources = _load_sources(path, profile)
-    rebuilt = _rebuild_extended_candidate(raw_sources, sources)
+    version = profile["schema_version"]
+    assert type(version) is int
+    rebuilt = _rebuild_extended_candidate(raw_sources, sources, version=version)
     if snapshot_raw != rebuilt:
         raise ValueError("extended candidate differs from deterministic CSV rebuild")
     reference = _verified_reference(snapshot_raw, limits)

@@ -2,13 +2,30 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
+import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
 from bioetl.infrastructure.adapters.iuphar import (
     load_isolated_extended_qualification,
+)
+from bioetl.infrastructure.adapters.iuphar.canonical_target_rows import (
+    render_canonical_target_rows,
+)
+from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
+    CANONICAL_FORMAT_V2,
+    KERNEL_EXTENDED_V1,
+    NORMALIZED_TARGET_SCHEMA,
+    CohortExportRequest,
+    columns_for_input_contract,
+)
+from bioetl.infrastructure.config.target_classification_profile import (
+    target_classification_fields_for_version,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
@@ -17,6 +34,7 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 from iuphar_target_class.candidate_projection_validation import (
     validate_saved_candidate_projections,
 )
+from iuphar_target_class.identity_channels import strip_classifier_owned_fields
 from iuphar_target_class.models import RunProvenance
 from iuphar_target_class.pipeline_io import (
     read_bioetl_target_kernel_csv_v2,
@@ -93,6 +111,129 @@ def _read_pinned(path: Path, digest: str) -> bytes:
     if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("candidate qualification dependency digest mismatch")
     return raw
+
+
+def _silver_business_rows(silver: Path) -> dict[str, dict[str, object]]:
+    """Read all physical rows and reject ambiguous Silver identities."""
+    from bioetl.infrastructure.storage.target_migration_row_ops import (
+        business_fields,
+        read_delta,
+    )
+
+    physical = read_delta(silver)
+    identities = [row.get("target_id") for row in physical]
+    if not identities or any(
+        not isinstance(value, str) or not value for value in identities
+    ):
+        raise ValueError("Silver target_id must be nonempty")
+    if len(set(identities)) != len(identities):
+        raise ValueError("duplicate physical Silver target_id")
+    classifier_fields = frozenset(target_classification_fields_for_version("3.3.0"))
+    return {
+        str(row["target_id"]): {
+            key: value
+            for key, value in strip_classifier_owned_fields(
+                business_fields(row)
+            ).items()
+            if key not in classifier_fields
+        }
+        for row in physical
+    }
+
+
+def _declared_source_metadata(row: dict[str, str]) -> tuple[str, int]:
+    """Read producer declarations, without treating them as source attestation."""
+    try:
+        channels = json.loads(row["identity_channels"])
+        if not isinstance(channels, list) or not channels:
+            raise ValueError("missing identity channels")
+        metadata = {(item["source_hash"], item["source_record"]) for item in channels}
+        if len(metadata) != 1:
+            raise ValueError("inconsistent identity channel metadata")
+        source_hash, source_record = metadata.pop()
+        if (
+            not isinstance(source_hash, str)
+            or re.fullmatch(r"[0-9a-f]{64}", source_hash) is None
+        ):
+            raise ValueError("invalid source hash")
+        if (
+            not isinstance(source_record, str)
+            or re.fullmatch(r"[1-9][0-9]*", source_record) is None
+        ):
+            raise ValueError("invalid source record")
+        return source_hash, int(source_record)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise ValueError("ambiguous qualification producer metadata") from exc
+
+
+def _ordered_qualification_rows(
+    cohort_rows: list[dict[str, str]], indexed: dict[str, dict[str, object]]
+) -> tuple[list[dict[str, object]], str]:
+    """Resolve the declared order only when it covers the complete Silver table."""
+    ordered: dict[int, dict[str, object]] = {}
+    hashes: set[str] = set()
+    for row in cohort_rows:
+        identity = row.get("input_row_id", "")
+        if not identity.startswith("chembl.target:") or identity[14:] not in indexed:
+            raise ValueError("qualification cohort differs from physical Silver")
+        source_hash, number = _declared_source_metadata(row)
+        if number in ordered:
+            raise ValueError("duplicate qualification source record")
+        ordered[number] = indexed[identity[14:]]
+        hashes.add(source_hash)
+    if (
+        len(ordered) != len(indexed)
+        or set(ordered) != set(range(1, len(indexed) + 1))
+        or len(hashes) != 1
+    ):
+        raise ValueError("qualification cohort is not the complete physical Silver")
+    return [ordered[index] for index in range(1, len(ordered) + 1)], next(iter(hashes))
+
+
+def verify_qualification_silver_binding(
+    workspace: Path, silver: Path, request: CandidateQualificationInput
+) -> None:
+    """Reproduce a full extended cohort from physical Silver, without provenance claims.
+
+    Channel source hashes and record numbers are producer declarations used only
+    for byte reproduction; they do not authenticate an external source file.
+    Only the default direct-identity mapping and complete table are supported.
+    """
+    root = workspace.resolve(strict=True)
+    cohort = _local_path(root, str(request.cohort), base=root)
+    raw = _read_pinned(cohort, request.cohort_sha256)
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8"), newline=""))
+    expected_columns = tuple(
+        dict.fromkeys(
+            (
+                *columns_for_input_contract(KERNEL_EXTENDED_V1),
+                "ensembl_gene_id",
+                "entrez_gene_id",
+            )
+        )
+    )
+    if (
+        tuple(reader.fieldnames or ()) != expected_columns
+        or request.target_kind != "protein"
+    ):
+        raise ValueError("unsupported qualification cohort contract")
+    cohort_rows = list(reader)
+    ordered, source_hash = _ordered_qualification_rows(
+        cohort_rows, _silver_business_rows(silver)
+    )
+    export = CohortExportRequest(
+        source_path=Path("declared-source"),
+        source_sha256=source_hash,
+        source_format="chembl_target_silver_arrow_ipc_v1",
+        source_schema_version=NORMALIZED_TARGET_SCHEMA,
+        approval_reference="reproduction-only",
+        environment="reproduction-only",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+    )
+    canonical, _, _ = render_canonical_target_rows(ordered, request=export)
+    if canonical != raw:
+        raise ValueError("qualification canonical cohort differs from physical Silver")
 
 
 def verify_candidate_qualification(

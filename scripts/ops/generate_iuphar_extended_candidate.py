@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "configs/reference/iuphar/2026.3.1/sources/reviewed"
 OUTPUT = ROOT / "configs/reference/iuphar/extended-v1"
 VERSION = "extended-v1"
-RULE = "ex-007-csv-literal-v2"
+RULE = "ex-007-csv-literal-v3"
 HEADERS = {
     "_IUPHAR_family.csv": (
         "family_id",
@@ -114,6 +114,40 @@ def _collect_facts(content: dict[str, bytes]) -> tuple[dict, dict]:
     return facts, ledger
 
 
+def _identity_facts(content: bytes, source_hash: str) -> list[dict]:
+    filename = "_IUPHAR_target.csv"
+    reader = csv.DictReader(
+        io.StringIO(content.decode("utf-8-sig"), newline=""), strict=True
+    )
+    fields = (
+        "target_id",
+        "ensembl_gene",
+        "entrez_gene",
+        "swissprot",
+        "subunit_id",
+        "HGNC_NAME",
+        "HGNC_ID",
+        "gene_name",
+        "name",
+        "target_name",
+        "synonyms",
+    )
+    return [
+        {
+            "values": {field: row[field] for field in fields},
+            "status": "unresolved",
+            "provenance": {
+                "source": f"../2026.3.1/sources/reviewed/{filename}",
+                "source_sha256": source_hash,
+                "source_records": [number],
+                "rule_version": RULE,
+                "data_version": VERSION,
+            },
+        }
+        for number, row in enumerate(reader, 2)
+    ]
+
+
 def _render_records(
     facts: dict, ledger: dict, hashes: dict[str, str]
 ) -> tuple[list, list]:
@@ -176,18 +210,21 @@ def build(source: Path) -> tuple[dict, dict]:
     }
     snapshot = {
         "artifact": "bioetl_iuphar_extended_candidate_snapshot",
-        "schema_version": 2,
+        "schema_version": 3,
         "data_version": VERSION,
         **status,
         "source_record_numbering": "one-based CSV record number; header is record 1",
         "identity_edges": [],
+        "source_identity_facts": _identity_facts(
+            content["_IUPHAR_target.csv"], hashes["_IUPHAR_target.csv"]
+        ),
         "coverage": [],
         "relations": relations,
         "type_ledger": type_ledger,
     }
     profile = {
         "artifact": "bioetl_iuphar_extended_candidate_profile",
-        "schema_version": 2,
+        "schema_version": 3,
         "data_version": VERSION,
         "rule_version": RULE,
         **status,

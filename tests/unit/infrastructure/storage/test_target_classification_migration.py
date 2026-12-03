@@ -10,12 +10,25 @@ import shutil
 import subprocess
 import sys
 
+import pyarrow as pa
 import pytest
 import yaml
+from deltalake import write_deltalake
 
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
+)
+from bioetl.infrastructure.adapters.iuphar.canonical_target_rows import (
+    render_canonical_target_rows,
+)
+from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
+    ARROW_SOURCE_FORMAT,
+    CANONICAL_FORMAT_V2,
+    KERNEL_EXTENDED_V1,
+    NORMALIZED_TARGET_SCHEMA,
+    CohortExportRequest,
 )
 from bioetl.infrastructure.storage import target_classification_migration as migration
 from bioetl.infrastructure.storage.target_candidate_qualification import (
@@ -189,7 +202,36 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
         migration.promote_target_migration(paths)
 
 
-def test_migration_replays_saved_candidate_qualification(paths):
+def test_migration_replays_saved_candidate_qualification(paths, monkeypatch):
+    binding_calls = []
+    verify_binding = migration.verify_qualification_silver_binding
+
+    def checked_binding(*args):
+        binding_calls.append(args[1])
+        return verify_binding(*args)
+
+    monkeypatch.setattr(
+        migration, "verify_qualification_silver_binding", checked_binding
+    )
+    business = {
+        "target_id": "CHEMBL1",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "pref_name": "Target",
+        "organism": "Homo sapiens",
+        "component_accessions": ["P12345"],
+        "target_gene_synonyms": ["GENE1"],
+    }
+    silver_row = {
+        **business,
+        "entity_id": "technical",
+        "content_hash": "hash",
+        "_run_id": "run",
+        **dict.fromkeys(TARGET_CLASSIFICATION_FIELDS, "old-output"),
+        "iuphar_target_id": "3",
+    }
+    shutil.rmtree(paths.silver)
+    write_deltalake(str(paths.silver), pa.Table.from_pylist([silver_row]))
     root = paths.workspace / "iuphar"
     source = root / "2026.3.1/sources/reviewed"
     source.mkdir(parents=True)
@@ -227,11 +269,18 @@ def test_migration_replays_saved_candidate_qualification(paths):
         "2026-01-01",
     )
     cohort = root / "cohort.csv"
-    cohort.write_text(
-        "input_row_id,target_kind,target_chembl_id,target_id,uniprot,organism,name,"
-        "ensembl_gene_id,entrez_gene_id,hgnc_name,gene_name\n"
-        "r1,protein,,3,,,Target,,,,\n"
+    export = CohortExportRequest(
+        source_path=Path("declared-source.arrow"),
+        source_sha256="a" * 64,
+        source_format=ARROW_SOURCE_FORMAT,
+        source_schema_version=NORMALIZED_TARGET_SCHEMA,
+        approval_reference="test",
+        environment="test",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        canonical_format_version=CANONICAL_FORMAT_V2,
     )
+    canonical, _, _ = render_canonical_target_rows([business], request=export)
+    cohort.write_bytes(canonical)
     rows = read_bioetl_target_kernel_csv_v2(
         cohort.read_bytes(), source_path="iuphar/cohort.csv", target_kind="protein"
     )
@@ -244,9 +293,6 @@ def test_migration_replays_saved_candidate_qualification(paths):
         source_snapshot=qualification.candidate.snapshot_bytes,
         provenance=provenance,
         run_id="run",
-    )
-    assert (
-        json.loads(output.read_bytes())["classification"][0]["iuphar_family_id"] == "01"
     )
     ledger = json.loads(output.read_bytes())["reference_companion"]["source_snapshot"][
         "type_ledger"
@@ -281,7 +327,9 @@ def test_migration_replays_saved_candidate_qualification(paths):
     )
     original = output.read_bytes()
     altered_projection = json.loads(original)
-    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = "9606"
+    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = (
+        "10090"
+    )
     output.write_bytes(encoded(altered_projection))
     with pytest.raises(ValueError, match="projection scope mismatch"):
         migration.prepare_target_migration(
@@ -306,6 +354,36 @@ def test_migration_replays_saved_candidate_qualification(paths):
         )
     assert not paths.backup.exists()
     output.write_bytes(original)
+    changed_cohort, _, _ = render_canonical_target_rows(
+        [{**business, "pref_name": "Other"}], request=export
+    )
+    cohort.write_bytes(changed_cohort)
+    changed_rows = read_bioetl_target_kernel_csv_v2(
+        changed_cohort, source_path="iuphar/cohort.csv", target_kind="protein"
+    )
+    output.unlink()
+    changed_output_hash = write_isolated_candidate_qualification(
+        output,
+        root=paths.workspace,
+        rows=changed_rows,
+        snapshot=qualification.snapshot,
+        source_snapshot=qualification.candidate.snapshot_bytes,
+        provenance=provenance,
+        run_id="run",
+    )
+    with pytest.raises(ValueError, match="differs from physical Silver"):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            candidate_qualification=replace(
+                request,
+                cohort_sha256=migration.sha256_file(cohort),
+                output_sha256=changed_output_hash,
+            ),
+        )
+    assert not paths.backup.exists()
+    cohort.write_bytes(canonical)
+    output.write_bytes(original)
     state = migration.prepare_target_migration(
         paths, legacy_include_fields=("target_id",), candidate_qualification=request
     )
@@ -313,10 +391,19 @@ def test_migration_replays_saved_candidate_qualification(paths):
     output.write_bytes(encoded(altered))
     with pytest.raises(ValueError, match="digest mismatch"):
         migration.promote_target_migration(paths)
-    assert (paths.silver / "part.parquet").read_bytes() == b"silver"
     output.write_bytes(original)
+    write_deltalake(
+        str(paths.silver),
+        pa.Table.from_pylist([{**silver_row, "pref_name": "Modified"}]),
+        mode="overwrite",
+    )
+    with pytest.raises(ValueError, match="differs from physical Silver"):
+        migration.promote_target_migration(paths)
+    shutil.rmtree(paths.silver)
+    shutil.copytree(paths.backup / "copy-silver", paths.silver)
     state = migration.promote_target_migration(paths)
     assert state["phase"] == "promoted"
+    assert binding_calls == [paths.silver] * 4
 
 
 @pytest.mark.parametrize("mode", ["shadow", "enrich"])
