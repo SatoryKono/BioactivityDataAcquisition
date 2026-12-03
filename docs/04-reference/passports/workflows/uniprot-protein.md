@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:uniprot_protein`
 - Schema: `1.0.0`
-- Source revision: `sha256:04bbc67900e7112d245957b8d8c691373e6362e9eb272d3cd3c33bcb18c2afca`
+- Source revision: `sha256:9f3b88a42e32d2d6fcb0e64703f33bdf8cffb9fa3e523e877348a12e2ecbfafb`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:6722ab88df38bcb8dad15251c9ebea51c66bffd4066abbde0b019fdb15c70875",
-    "source_revision": "sha256:04bbc67900e7112d245957b8d8c691373e6362e9eb272d3cd3c33bcb18c2afca"
+    "source_revision": "sha256:9f3b88a42e32d2d6fcb0e64703f33bdf8cffb9fa3e523e877348a12e2ecbfafb"
   },
   "source_references": [
     {
