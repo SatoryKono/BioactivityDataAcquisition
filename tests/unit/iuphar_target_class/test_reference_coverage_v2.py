@@ -443,12 +443,21 @@ def test_full_v3_producer_binds_overlay_bytes(
     spec["cases"][0]["expected"]["iuphar_family_id"] = "320"
     labels = tmp_path / "labels-v3.json"
     labels.write_bytes(canonical_json_bytes(spec))
+    shadow_profile = canonical_json_bytes(
+        {
+            "extended_reference": {
+                "path": "overlay.json",
+                "sha256": sha256_bytes(overlay),
+            }
+        }
+    )
     request = replace(
         old_request,
         stage0_manifest=tmp_path / "stage0/manifest.json",
         expected_labels=labels,
         expected_labels_sha256=sha256_file(labels),
         extended_reference_bytes=overlay,
+        shadow_profile_bytes=shadow_profile,
     )
     proof = _stored_proof(
         tmp_path / "v3-proof",
@@ -457,11 +466,13 @@ def test_full_v3_producer_binds_overlay_bytes(
         row_id=cohort.rows[0].input_row_id,
         rows=cohort.rows,
         extended_reference=request.extended_reference,
+        profile_sha256=sha256_bytes(shadow_profile),
     )
     report = json.loads(old_request.pipeline_report.read_bytes())
     report["observations"]["Target Classification"]["facts"].update(
         evidence_manifest_uri=proof.as_uri(),
         evidence_manifest_sha256=sha256_file(proof),
+        profile_sha256=sha256_bytes(shadow_profile),
     )
     report_path = tmp_path / "v3-report.json"
     report_path.write_bytes(canonical_json_bytes(report))
@@ -469,6 +480,38 @@ def test_full_v3_producer_binds_overlay_bytes(
     receipt = run_integration_acceptance(
         request, snapshot=snapshot, output_dir=tmp_path / "v3-output"
     )
+    different_shadow = canonical_json_bytes(
+        {
+            "extended_reference": {
+                "path": "overlay.json",
+                "sha256": sha256_bytes(overlay),
+            },
+            "other": True,
+        }
+    )
+    rejected = run_integration_acceptance(
+        replace(request, shadow_profile_bytes=different_shadow),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-wrong-shadow",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "shadow profile digest mismatch" in rejected["reason"]
+    rejected = run_integration_acceptance(
+        replace(request, shadow_profile_bytes=None),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-missing-shadow",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "requires immutable shadow profile" in rejected["reason"]
+    rejected = run_integration_acceptance(
+        replace(
+            request, shadow_profile_bytes=b'{"extended_reference":{"sha256":"wrong"}}'
+        ),
+        snapshot=snapshot,
+        output_dir=tmp_path / "v3-wrong-overlay-pin",
+    )
+    assert rejected["status"] == "BLOCKED_INPUT"
+    assert "overlay digest mismatch" in rejected["reason"]
     assert receipt["status"] == "PASS", receipt
     assert receipt["extended_reference_sha256"] == sha256_bytes(overlay)
     assert receipt["reference_cases_schema_version"] == 3

@@ -121,6 +121,7 @@ class IntegrationAcceptanceRequest:
     species_taxon_ids: frozenset[str] | None = None
     extended_reference_bytes: bytes | None = None
     require_extended_reference: bool = False
+    shadow_profile_bytes: bytes | None = None
 
     @property
     def extended_reference(self) -> ExactScopeReference | None:
@@ -268,6 +269,7 @@ def verify_pipeline_proof(
     provenance: RunProvenance | None = None,
     expected_row_ids: tuple[str, ...] | None = None,
     expected_execution: tuple[PipelineExecutionBinding, ...] | None = None,
+    expected_profile_sha256: str | None = None,
 ) -> str:
     """Require a verified row-store occurrence and its source-bound run report."""
     if provenance is None:
@@ -279,6 +281,7 @@ def verify_pipeline_proof(
         provenance,
         expected_row_ids=expected_row_ids,
         expected_execution=expected_execution,
+        expected_profile_sha256=expected_profile_sha256,
     )
 
 
@@ -342,6 +345,29 @@ def _execute_acceptance(
     if request.extended_reference_bytes is not None:
         if spec["schema_version"] != 3:
             raise ValueError("exact-scope overlay requires schema 3 reference cases")
+        if not isinstance(request.shadow_profile_bytes, bytes):
+            raise ValueError(
+                "exact-scope acceptance requires immutable shadow profile bytes"
+            )
+
+        def unique_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            result: dict[str, object] = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate JSON key")
+                result[key] = value
+            return result
+
+        shadow = json.loads(
+            request.shadow_profile_bytes, object_pairs_hook=unique_pairs
+        )
+        overlay_pin = (
+            shadow.get("extended_reference") if isinstance(shadow, dict) else None
+        )
+        if not isinstance(overlay_pin, dict) or overlay_pin.get(
+            "sha256"
+        ) != sha256_bytes(request.extended_reference_bytes):
+            raise ValueError("shadow profile overlay digest mismatch")
         reference = request.extended_reference
         if reference is None or reference.snapshot_id != snapshot.snapshot_id:
             raise ValueError("exact-scope reference belongs to a different snapshot")
@@ -611,6 +637,11 @@ def _record_pipeline_acceptance(
     """Attach only a verified real pipeline occurrence to the receipt."""
     if request.pipeline_proof is None:
         raise ValueError("actual target pipeline integration proof is missing")
+    expected_profile_sha256 = None
+    if request.extended_reference_bytes is not None:
+        if not isinstance(request.shadow_profile_bytes, bytes):
+            raise ValueError("exact-scope pipeline proof requires shadow profile bytes")
+        expected_profile_sha256 = sha256_bytes(request.shadow_profile_bytes)
     receipt["pipeline_proof_sha256"] = verify_pipeline_proof(
         request.pipeline_proof,
         request.snapshot_manifest_sha256,
@@ -623,6 +654,7 @@ def _record_pipeline_acceptance(
             request.species_taxon_ids,
             extended=request.extended_reference is not None,
         ),
+        expected_profile_sha256=expected_profile_sha256,
     )
     if request.pipeline_report is not None:
         receipt["pipeline_report_sha256"] = sha256_file(request.pipeline_report)

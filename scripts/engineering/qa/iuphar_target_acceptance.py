@@ -9,7 +9,7 @@ from pathlib import Path
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.adapters.iuphar._manifest import (
     checked_bytes,
-    checked_document,
+    object_document,
     referenced_path,
 )
 from iuphar_target_class.delivery_verification import publish_acceptance_reports
@@ -34,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
     profile = load_profile(args.profile, args.profile_sha256, require_acceptance=False)
-    profile_document = checked_document(args.profile, args.profile_sha256)
+    profile_bytes = checked_bytes(args.profile, args.profile_sha256)
+    profile_document = object_document(profile_bytes)
     overlay_bytes = None
     if profile_document.get("extended_reference") is not None:
         overlay_path, overlay_digest = referenced_path(
@@ -63,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         args.pipeline_report,
         species_taxon_ids=profile.snapshot.species_taxon_ids,
         extended_reference_bytes=overlay_bytes,
+        shadow_profile_bytes=profile_bytes,
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(

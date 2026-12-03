@@ -358,12 +358,17 @@ def verify_stored_pipeline_proof(
     *,
     expected_row_ids: tuple[str, ...] | None = None,
     expected_execution: tuple[PipelineExecutionBinding, ...] | None = None,
+    expected_profile_sha256: str | None = None,
 ) -> str:
     """Bind bytes, rows, versions and report occurrence; allow shadow profile identity."""
     content = path.read_bytes()
     proof_hash = sha256_bytes(content)
     proof = document(content)
     run_id, profile, rows = _require_occurrence(proof, snapshot_sha256, provenance)
+    if expected_profile_sha256 is not None and profile != _digest(
+        expected_profile_sha256
+    ):
+        raise ValueError("pipeline proof shadow profile digest mismatch")
     if expected_execution is not None:
         bound_ids = tuple(item.input_row_id for item in expected_execution)
         if len(set(bound_ids)) != len(bound_ids):

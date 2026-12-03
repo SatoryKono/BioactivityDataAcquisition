@@ -385,7 +385,14 @@ def acceptance_inputs(tmp_path):
 
 
 def _stored_proof(
-    tmp_path, snapshot, provenance, row_id="r1", *, rows=None, extended_reference=None
+    tmp_path,
+    snapshot,
+    provenance,
+    row_id="r1",
+    *,
+    rows=None,
+    extended_reference=None,
+    profile_sha256="b" * 64,
 ):
     """Use actual kernel outputs and the actual persistence/finalization path."""
     from bioetl.domain.entities.target_classification_boundary import (
@@ -416,7 +423,7 @@ def _stored_proof(
         tmp_path / "actual-store",
         mode="shadow",
         snapshot_manifest_sha256="a" * 64,
-        profile_sha256="b" * 64,
+        profile_sha256=profile_sha256,
         normalization_version=provenance.normalization_version,
         rules_version=provenance.rules_version,
         classification_schema_version=provenance.schema_version,
@@ -424,7 +431,7 @@ def _stored_proof(
     )
     result = TargetClassificationResult(
         row_id,
-        {"target_class_profile_sha256": "b" * 64},
+        {"target_class_profile_sha256": profile_sha256},
         tuple(
             TargetClassificationArtifact(name, raw)
             for name, raw in render_batch(
@@ -604,6 +611,9 @@ def test_schema3_binds_exact_overlay_bytes_before_admission(
     request = replace(
         request,
         extended_reference_bytes=overlay,
+        shadow_profile_bytes=canonical_json_bytes(
+            {"extended_reference": {"sha256": sha256_bytes(overlay)}}
+        ),
         expected_labels_sha256=_write(request.expected_labels, labels),
     )
     report = run_integration_acceptance(
@@ -616,7 +626,13 @@ def test_schema3_binds_exact_overlay_bytes_before_admission(
         snapshot.snapshot_id.encode(), b"different-snapshot"
     )
     report = run_integration_acceptance(
-        replace(request, extended_reference_bytes=wrong_snapshot),
+        replace(
+            request,
+            extended_reference_bytes=wrong_snapshot,
+            shadow_profile_bytes=canonical_json_bytes(
+                {"extended_reference": {"sha256": sha256_bytes(wrong_snapshot)}}
+            ),
+        ),
         snapshot=snapshot,
         output_dir=tmp_path / "wrong",
     )
@@ -625,7 +641,13 @@ def test_schema3_binds_exact_overlay_bytes_before_admission(
     assert "extended_reference_sha256" not in report
     duplicate = b'{"artifact":"x","artifact":"y"}'
     report = run_integration_acceptance(
-        replace(request, extended_reference_bytes=duplicate),
+        replace(
+            request,
+            extended_reference_bytes=duplicate,
+            shadow_profile_bytes=canonical_json_bytes(
+                {"extended_reference": {"sha256": sha256_bytes(duplicate)}}
+            ),
+        ),
         snapshot=snapshot,
         output_dir=tmp_path / "duplicate",
     )
@@ -639,6 +661,7 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
     from iuphar_target_class.integration_acceptance import (
         _admit_acceptance_cohort,
         _execute_cohort,
+        _execution_bindings,
         _record_pipeline_acceptance,
         _verify_batch_outputs,
     )
@@ -698,8 +721,18 @@ def test_execute_cohort_applies_extended_reference(acceptance_inputs):
         request, snapshot, cohort.rows, batch, _verified_labels(request), {}
     )
     assert json.loads(outputs["classification.json"])[0]["iuphar_family_id"] == "0320"
-    with pytest.raises(ValueError, match="pipeline proof result differs"):
+    with pytest.raises(ValueError, match="pipeline proof requires shadow profile"):
         _record_pipeline_acceptance(request, {}, cohort, batch)
+    with pytest.raises(ValueError, match="pipeline proof result differs"):
+        verify_pipeline_proof(
+            request.pipeline_proof,
+            request.snapshot_manifest_sha256,
+            request.pipeline_report,
+            provenance=request.provenance,
+            expected_execution=_execution_bindings(
+                cohort, batch, request.species_taxon_ids, extended=True
+            ),
+        )
 
 
 def test_reference_mismatch_is_fail_not_an_invented_pass(tmp_path, acceptance_inputs):

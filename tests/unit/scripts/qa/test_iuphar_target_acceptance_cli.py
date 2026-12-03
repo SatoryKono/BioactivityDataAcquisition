@@ -90,3 +90,4 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert len(requests) == 1
     assert requests[0].provenance.matching_policy_version == matching_policy
     assert requests[0].extended_reference_bytes == overlay
+    assert requests[0].shadow_profile_bytes == profile_bytes
