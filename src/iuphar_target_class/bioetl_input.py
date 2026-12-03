@@ -11,6 +11,7 @@ from typing import Literal
 from iuphar_target_class.effective_policy import name_keyword_class
 from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
+    EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICIES,
     REVIEWED_CLASS_POLICY_VERSION,
     TRANSCRIPTION_FACTOR_POLICIES,
@@ -43,6 +44,15 @@ InputContractVersion = Literal[
 ]
 KERNEL_V1 = "chembl_target_kernel_v1"
 KERNEL_EXTENDED_V1 = "chembl_target_kernel_extended_v1"
+
+
+def input_contract_for_policy(
+    matching_policy_version: str | None,
+) -> InputContractVersion:
+    """Map matching policy to the kernel input contract version."""
+    if matching_policy_version == EXTENDED_POLICY_VERSION:
+        return KERNEL_EXTENDED_V1
+    return KERNEL_V1
 
 
 def _text(value: object) -> str | None:
@@ -199,25 +209,46 @@ def project_target_fields(
     }
     # Source-owned extended identity only when the producer supplied the keys.
     # HGNC xref IDs are not HGNC_NAME; gene synonyms never become gene_name.
-    if input_contract_version == KERNEL_EXTENDED_V1:
-        keyword_ids = "|".join(_tokens(clean.get("controlled_keyword_ids"))) or None
-        if keyword_ids is not None:
-            projected["keywords"] = keyword_ids
-    else:
-        projected.update(_declared_projection_fields(clean))
-    if input_contract_version == KERNEL_EXTENDED_V1:
-        channels = _extended_identity_channels(
-            clean,
-            taxon=taxon,
-            source_record=source_record,
-            source_hash=source_hash or digest_source_payload(plain_target_value(clean)),
-        )
-        projected.update(_channel_value_fields(channels))
-        projected["identity_channels"] = channels_to_json(channels)
-        projected["input_contract_version"] = KERNEL_EXTENDED_V1
-        if family_assertion is not None:
-            projected["independent_family_assertion"] = family_assertion
+    _apply_contract_identity_fields(
+        projected,
+        clean,
+        input_contract_version=input_contract_version,
+        taxon=taxon,
+        source_record=source_record,
+        source_hash=source_hash,
+        family_assertion=family_assertion,
+    )
     return projected
+
+
+def _apply_contract_identity_fields(
+    projected: dict[str, str | None],
+    clean: Mapping[str, object],
+    *,
+    input_contract_version: InputContractVersion,
+    taxon: str | None,
+    source_record: str | None,
+    source_hash: str | None,
+    family_assertion: str | None,
+) -> None:
+    """Attach contract-specific identity fields to the kernel projection."""
+    if input_contract_version != KERNEL_EXTENDED_V1:
+        projected.update(_declared_projection_fields(clean))
+        return
+    keyword_ids = "|".join(_tokens(clean.get("controlled_keyword_ids"))) or None
+    if keyword_ids is not None:
+        projected["keywords"] = keyword_ids
+    channels = _extended_identity_channels(
+        clean,
+        taxon=taxon,
+        source_record=source_record,
+        source_hash=source_hash or digest_source_payload(plain_target_value(clean)),
+    )
+    projected.update(_channel_value_fields(channels))
+    projected["identity_channels"] = channels_to_json(channels)
+    projected["input_contract_version"] = KERNEL_EXTENDED_V1
+    if family_assertion is not None:
+        projected["independent_family_assertion"] = family_assertion
 
 
 def _extended_identity_channels(
@@ -378,6 +409,7 @@ def _taxonomy_name_ineligibility(taxon: str | None, organism: object) -> str | N
 __all__ = [
     "KERNEL_EXTENDED_V1",
     "KERNEL_V1",
+    "input_contract_for_policy",
     "plain_target_value",
     "project_target_fields",
     "target_gene_aliases",

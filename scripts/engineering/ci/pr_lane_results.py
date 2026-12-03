@@ -214,6 +214,9 @@ MCP_WRAPPER_CONTRACTS_TEST = (
 AMP_ORB_SETUP_TEST = "tests/unit/repo_backed/scripts/ai/mcp/test_amp_orb_setup.py"
 PUBLIC_FETCH_TEST = "tests/unit/repo_backed/scripts/ai/mcp/test_public_fetch.py"
 CURSOR_SKILL_SYNC_TEST = "tests/architecture/test_cursor_skill_sync_safety.py"
+GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST = (
+    "tests/architecture/test_gitignore_secret_and_agents_policy.py"
+)
 SYNC_CURSOR_RULES_TEST = "tests/unit/scripts/test_sync_cursor_rules.py"
 ROOT_HYGIENE_REVIEW_REGISTRY_TEST = (
     "tests/architecture/test_root_hygiene_review_registry.py"
@@ -601,6 +604,19 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
 
 AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ".agents/setup": (AMP_ORB_SETUP_TEST, PUBLIC_FETCH_TEST),
+    **dict.fromkeys(
+        (
+            ".agents/skills/source-command-post-change/SKILL.md",
+            ".agents/skills/source-command-pre-commit/SKILL.md",
+            ".agents/skills/source-command-qodo-sync/SKILL.md",
+            ".agents/skills/source-command-review/SKILL.md",
+        ),
+        (
+            CURSOR_SKILL_SYNC_TEST,
+            GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
+            TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+        ),
+    ),
     ".amp/settings.json": (
         AMP_ORB_SETUP_TEST,
         PUBLIC_FETCH_TEST,
@@ -940,7 +956,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             RUNTIME_AGENT_DOCS_DRIFT_TEST,
             CODEX_NATIVE_RUNTIME_TEST,
             JUNIE_RUNTIME_CI_TEST,
-            "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+            GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
             TECH_DEBT_ISSUE_6038_GOVERNANCE_TAXONOMY_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
@@ -1673,6 +1689,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_pr13606_ex004_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    # EX-004 (#13517) cursor inventory receipt; keep owners identical to sibling reviews.
+    "configs/quality/external_resource_inventory_pr13517_ex004_cursor_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13642_ex004_rematch_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -2801,7 +2826,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     ".gitignore": (
-        "tests/architecture/test_gitignore_secret_and_agents_policy.py",
+        GITIGNORE_SECRET_AND_AGENTS_POLICY_TEST,
         *BENCHMARK_EVIDENCE_TESTS,
     ),
     "docs/reports/ci/stage0_closure.json": (STAGE0_EVIDENCE_TEST,),
