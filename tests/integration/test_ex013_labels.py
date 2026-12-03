@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -145,3 +146,28 @@ def test_human_hgnc_candidate_cohort_is_reproducible_and_source_bound():
         and "expected" not in row
         for row in cohort["candidates"]
     )
+
+
+def test_human_hgnc_source_comparison_preserves_inconclusive_cases():
+    source = (ROOT / builder.SOURCE).read_bytes()
+    cohort = (DIRECTORY / "self-qualification-hgnc-cohort.json").read_bytes()
+    uniprot = gzip.decompress(
+        (
+            DIRECTORY / "self-review-evidence/uniprot-human-hgnc-gtopdb.tsv.gz"
+        ).read_bytes()
+    )
+    comparison = json.loads(
+        (DIRECTORY / "self-qualification-hgnc-source-comparison.json").read_bytes()
+    )
+    assert comparison == builder.build_hgnc_source_comparison(source, cohort, uniprot)
+    cases = comparison["cases"]
+    assert Counter(case["comparison"] for case in cases) == {
+        "hgnc_accession_and_gtopdb_xref": 240,
+        "hgnc_and_accession_only": 157,
+        "no_single_gtopdb_accession": 3,
+    }
+    fpr1 = next(case for case in cases if case["target_id"] == "222")
+    assert (fpr1["hgnc_id"], fpr1["accessions"]) == ("3826", ["P21462"])
+    assert all("expected" not in case for case in cases)
+    with pytest.raises(ValueError, match="unexpected UniProt response bytes"):
+        builder.build_hgnc_source_comparison(source, cohort, uniprot + b" ")
