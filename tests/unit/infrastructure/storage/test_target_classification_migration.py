@@ -393,6 +393,37 @@ def test_rollback_preserves_existing_displaced_config(paths):
     assert (paths.backup / "original-config").exists()
 
 
+@pytest.mark.parametrize("name", ["silver", "gold", "config"])
+@pytest.mark.parametrize("candidate_move", [False, True])
+def test_promotion_rename_failure_restores_original_bundle(
+    paths, monkeypatch, name, candidate_move
+):
+    original = {
+        key: migration._tree_hashes(getattr(paths, key))
+        for key in ("silver", "gold", "config")
+    }
+    migration.prepare_target_migration(paths, legacy_include_fields=("target_id",))
+    rename = Path.rename
+    failed_source = getattr(paths, ("candidate_" if candidate_move else "") + name)
+
+    def interrupted(source, destination):
+        if source == failed_source:
+            raise PermissionError("simulated promotion failure")
+        return rename(source, destination)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", interrupted)
+        with pytest.raises(PermissionError, match="simulated promotion failure"):
+            migration.promote_target_migration(paths)
+
+    for key, hashes in original.items():
+        assert migration._tree_hashes(getattr(paths, key)) == hashes
+    assert (
+        json.loads((paths.backup / "journal.json").read_bytes())["phase"]
+        == "rolled_back"
+    )
+
+
 def test_full_cohort_required_and_new_class_does_not_change_legacy_hash():
     fields = ("target_id", "pref_name")
     identity = EntityIdentityGenerator(content_hash_include_fields=set(fields))
