@@ -14,7 +14,7 @@ import yaml
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
 )
-from bioetl.composition.bootstrap.cli.config import (
+from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
     bind_target_synthetic_v33_rehearsal,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
@@ -263,10 +263,10 @@ def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
         load_target_runtime_profile,
     )
     from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
-    from bioetl.composition.bootstrap.cli import (
-        config as target_synthetic_rehearsal_binding,
+    from bioetl.infrastructure.storage import (
+        target_synthetic_rehearsal_binding as target_synthetic_rehearsal_binding,
     )
-    from bioetl.composition.bootstrap.cli.config import (
+    from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
         read_synthetic_v33_old_profile,
     )
     from bioetl.infrastructure.adapters.iuphar.adapter import (

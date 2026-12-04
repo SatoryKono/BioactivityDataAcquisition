@@ -27,7 +27,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     build_composite_candidates,
 )
 from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
-from bioetl.composition.bootstrap.cli.config import (
+from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
     bind_target_synthetic_v33_rehearsal,
 )
 from bioetl.domain.composite.enriched_target_features import (
