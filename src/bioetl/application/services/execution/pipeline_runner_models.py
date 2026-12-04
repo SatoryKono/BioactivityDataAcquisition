@@ -7,7 +7,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from bioetl.domain.context import MISSING_RUNTIME_TIMESTAMP
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.run_reports.models import StageFunnelRow, StageId
 
 

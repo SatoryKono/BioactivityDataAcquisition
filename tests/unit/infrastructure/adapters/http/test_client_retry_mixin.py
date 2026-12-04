@@ -39,7 +39,7 @@ from bioetl.domain.exceptions import (
     CriticalError,
     ServiceUnavailableError,
 )
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.resilience import RetryConfig
 from bioetl.infrastructure.adapters.chembl import ChemblAdapter
 from bioetl.infrastructure.adapters.http.client import UnifiedHTTPClient

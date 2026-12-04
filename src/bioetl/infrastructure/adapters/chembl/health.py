@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, cast
 import httpx
 
 from bioetl.domain.exceptions import CriticalError
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.types import HealthStatus, JsonDict
 from bioetl.infrastructure.adapters.chembl._health_probe import (
     extract_http_status_code,

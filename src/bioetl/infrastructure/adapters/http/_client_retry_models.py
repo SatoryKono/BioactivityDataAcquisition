@@ -8,11 +8,11 @@ from typing import TYPE_CHECKING, Protocol
 import httpx
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError, RetryExhaustedError
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.infrastructure.adapters.http.client_retry_policy import parse_retry_after
 
 if TYPE_CHECKING:
-    from bioetl.domain.exceptions.network.request_failure import RequestFailureReason
+    from bioetl.domain.exceptions.network.service import RequestFailureReason
     from bioetl.domain.ports import LoggerPort, TracingPort
     from bioetl.domain.resilience import RetryConfig
     from bioetl.domain.types import JsonDict, RunID

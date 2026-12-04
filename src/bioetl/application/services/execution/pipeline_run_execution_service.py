@@ -11,7 +11,7 @@ from bioetl.application.runtime_timestamps import (
     derive_completion_timestamp,
 )
 from bioetl.domain.exceptions.base import BioETLError
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.exceptions.pipeline_shutdown import (
     CheckpointedShutdownError,
     PipelineShutdownError,

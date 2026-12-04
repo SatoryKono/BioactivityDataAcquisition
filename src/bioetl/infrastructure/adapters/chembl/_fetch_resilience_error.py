@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, NoReturn, Protocol
 
-from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.infrastructure.adapters.common.error_bundles import (
     COMMON_ADAPTER_FETCH_RESILIENCE_ERRORS,
 )
