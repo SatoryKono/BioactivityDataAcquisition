@@ -12,12 +12,8 @@ from typing import cast
 
 import orjson
 
-from bioetl.infrastructure.storage import (
-    target_classification_migration_ops as migration_ops,
-)
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
-    add_candidate_qualification,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
@@ -30,6 +26,7 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
 )
 from bioetl.infrastructure.storage.target_classification_migration_ops import (
     _assert_candidate_qualification,
+    _prepare_qualification_inputs,
 )
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
@@ -240,16 +237,9 @@ def prepare_target_migration(
             rehearsal_evidence,
             synthetic=synthetic,
         )
-        qualification = add_candidate_qualification(
-            paths.workspace, dependencies, candidate_qualification
+        qualification = _prepare_qualification_inputs(
+            paths.workspace, checked, dependencies, candidate_qualification
         )
-        if candidate_qualification is not None:
-            migration_ops.verify_qualification_frozen_binding(
-                paths.workspace, checked["silver"], candidate_qualification
-            )
-            migration_ops.verify_qualification_silver_binding(
-                paths.workspace, checked["silver"], candidate_qualification
-            )
         validate_rehearsal_dependencies(
             checked,
             dependencies,

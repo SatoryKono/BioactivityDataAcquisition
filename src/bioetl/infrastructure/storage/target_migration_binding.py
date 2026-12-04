@@ -34,9 +34,6 @@ from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_pa
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
 )
-from bioetl.infrastructure.storage.target_migration_path_guards import (
-    _check_path,
-)
 from bioetl.infrastructure.storage.target_composite_rehearsal_candidates import (
     CompositeTargetRehearsalReplay,
     build_composite_target_rehearsal_candidates,
@@ -45,6 +42,9 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_deployment_binding,
     validate_rehearsal_paths,
+)
+from bioetl.infrastructure.storage.target_migration_path_guards import (
+    _check_path,
 )
 from iuphar_target_class.stage0.io import (
     canonical_json_bytes,

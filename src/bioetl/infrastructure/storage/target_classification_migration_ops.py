@@ -6,6 +6,7 @@ from pathlib import Path
 
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
+    add_candidate_qualification,
     qualification_from_record,
     verify_candidate_qualification,
     verify_qualification_frozen_binding,
@@ -77,6 +78,26 @@ def _backup_prepared_bundle(
     if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
         raise ValueError("physical Silver changed during qualification binding")
     return before, dependency_backups
+
+
+def _prepare_qualification_inputs(
+    workspace: Path,
+    checked: dict[str, Path],
+    dependencies: dict[str, str],
+    candidate_qualification: CandidateQualificationInput | None,
+) -> dict[str, object] | None:
+    """Record the qualification and pin live silver to its frozen inputs."""
+    qualification = add_candidate_qualification(
+        workspace, dependencies, candidate_qualification
+    )
+    if candidate_qualification is not None:
+        verify_qualification_frozen_binding(
+            workspace, checked["silver"], candidate_qualification
+        )
+        verify_qualification_silver_binding(
+            workspace, checked["silver"], candidate_qualification
+        )
+    return qualification
 
 
 def _assert_candidate_qualification(
