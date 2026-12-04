@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T14:24:48.469071+00:00",
+  "generated_at": "2026-12-04T15:16:00.936499+00:00",
   "summary": {
-    "total_scripts": 789,
+    "total_scripts": 790,
     "status_counts": {
-      "active": 335,
+      "active": 336,
       "supporting": 452,
       "temporary_diagnostic": 2
     },
@@ -12,11 +12,11 @@
       "agents": 13,
       "build": 18,
       "ci": 77,
-      "docs": 312,
+      "docs": 313,
       "other": 22,
-      "scripts": 682,
+      "scripts": 683,
       "skills": 13,
-      "tests": 607
+      "tests": 608
     }
   },
   "scripts": [
@@ -271,7 +271,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 156,
+          "line": 159,
           "source_group": "scripts",
           "text": "\"diagnose-codex-wsl\": \"../ai/codex/diagnose_wsl.sh\","
         },
@@ -1985,7 +1985,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 157,
+          "line": 160,
           "source_group": "scripts",
           "text": "\"setup-agents\": \"../ai/codex/setup_agents.sh\","
         },
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2928,
+          "line": 2932,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4088,7 +4088,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2900,
+          "line": 2904,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4275,7 +4275,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2904,
+          "line": 2908,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4342,7 +4342,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2903,
+          "line": 2907,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4375,7 +4375,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2899,
+          "line": 2903,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4430,7 +4430,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2898,
+          "line": 2902,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5439,7 +5439,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2924,
+          "line": 2928,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5999,7 +5999,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2920,
+          "line": 2924,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6156,7 +6156,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2919,
+          "line": 2923,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -11792,7 +11792,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2888,
+          "line": 2892,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -11963,7 +11963,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2751,
+          "line": 2755,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/presubmit_gate.py\": ("
         },
@@ -12006,7 +12006,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2947,
+          "line": 2951,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -12963,7 +12963,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 338,
+      "reference_count": 341,
       "references": [
         {
           "path": "docs/00-project/ai/skills/_references/local/gh-fix-ci/scripts/inspect_pr_checks.py",
@@ -14441,7 +14441,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2311,
+          "line": 2314,
           "source_group": "scripts",
           "text": "\"scripts/engineering/dev/zed_mypy.py\","
         },
@@ -17521,7 +17521,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1529,
+          "line": 1563,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17571,9 +17571,9 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1502,
+          "line": 1536,
           "source_group": "docs",
-          "text": "- [Acceptance CLI](../../../scripts/engineering/qa/iuphar_target_acceptance.py)"
+          "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
         {
           "path": "scripts/engineering/qa/__main__.py",
@@ -22571,7 +22571,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3103,
+          "line": 3107,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -24100,7 +24100,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 86,
+      "reference_count": 87,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -24725,7 +24725,7 @@
         },
         {
           "path": "tests/unit/infrastructure/storage/test_target_classification_migration.py",
-          "line": 62,
+          "line": 59,
           "source_group": "tests",
           "text": "from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded"
         },
@@ -25977,7 +25977,7 @@
         },
         {
           "path": "tests/integration/test_incident_explanations.py",
-          "line": 246,
+          "line": 249,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }
@@ -26638,7 +26638,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 132,
+          "line": 135,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase25_srs_prr_budget\""
         },
@@ -26705,7 +26705,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 135,
+          "line": 138,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase2_remainder\""
         },
@@ -26736,7 +26736,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 138,
+          "line": 141,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_dead_vars\""
         },
@@ -26767,7 +26767,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 141,
+          "line": 144,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.apply_phase4_reflow\""
         },
@@ -26934,7 +26934,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3385,
+          "line": 3389,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -27300,7 +27300,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 144,
+          "line": 147,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.lint_dashboard_phase2\""
         },
@@ -27455,7 +27455,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 129,
+          "line": 132,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.refresh_router_delivery\""
         }
@@ -27704,7 +27704,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 126,
+          "line": 129,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_managed_image\""
         },
@@ -27765,7 +27765,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 123,
+          "line": 126,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.grafana.router_rootfs\""
         },
@@ -28163,7 +28163,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 117,
+          "line": 120,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.promote_router_host_release\""
         },
@@ -28188,7 +28188,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 120,
+          "line": 123,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.refresh_router_host_provenance\""
         },
@@ -28293,7 +28293,7 @@
       "references": [
         {
           "path": "scripts/ops/__main__.py",
-          "line": 147,
+          "line": 150,
           "source_group": "scripts",
           "text": "\"scripts.ops.observability.seed_dc6_pipeline_run_report\""
         },
@@ -28538,7 +28538,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 162,
+          "line": 165,
           "source_group": "scripts",
           "text": "\"deploy\": \"runtime/deploy/deploy-bioetl.sh\","
         }
@@ -28596,7 +28596,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3412,
+          "line": 3416,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -30300,7 +30300,7 @@
         },
         {
           "path": "scripts/ops/__main__.py",
-          "line": 160,
+          "line": 163,
           "source_group": "scripts",
           "text": "\"check-skills\": \"support/skills/check_ai_skills_layout.sh\","
         },
@@ -30362,7 +30362,7 @@
       "references": [
         {
           "path": "scripts/ops/target_classification_migration.py",
-          "line": 41,
+          "line": 74,
           "source_group": "scripts",
           "text": "from scripts.ops.target_classification_contour import ("
         },
@@ -30383,7 +30383,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 13,
+      "reference_count": 14,
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
@@ -30405,15 +30405,15 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1503,
+          "line": 1537,
           "source_group": "docs",
-          "text": "- [Physical migration and journal](../../../src/bioetl/infrastructure/storage/target_classification_migration.py)"
+          "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1506,
+          "line": 1540,
           "source_group": "docs",
-          "text": "- [Physical migration CLI](../../../scripts/ops/target_classification_migration.py)"
+          "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
         {
           "path": "scripts/ops/__main__.py",
@@ -30428,8 +30428,8 @@
           "text": "from scripts.ops import target_classification_migration as cli"
         },
         {
-          "path": "tests/unit/composition/test_target_migration_rehearsal.py",
-          "line": 445,
+          "path": "tests/integration/infrastructure/storage/test_iuphar_v33_rehearsal.py",
+          "line": 76,
           "source_group": "tests",
           "text": "from scripts.ops import target_classification_migration as cli"
         }
@@ -30438,6 +30438,39 @@
       "lifecycle_decision": "shared_helper_module",
       "review_by": "2027-02-10",
       "next_step": "Retain behind python -m scripts.ops so active_script_count_max stays unchanged."
+    },
+    {
+      "path": "scripts/ops/target_classification_rehearsal_receipt.py",
+      "type": "py",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 4,
+      "references": [
+        {
+          "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
+          "line": 1099,
+          "source_group": "docs",
+          "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
+        },
+        {
+          "path": "scripts/ops/__main__.py",
+          "line": 117,
+          "source_group": "scripts",
+          "text": "\"scripts.ops.target_classification_rehearsal_receipt\""
+        },
+        {
+          "path": "tests/integration/infrastructure/storage/test_iuphar_v33_rehearsal.py",
+          "line": 77,
+          "source_group": "tests",
+          "text": "from scripts.ops.target_classification_rehearsal_receipt import main as receipt_main"
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_target_classification_rehearsal_receipt.py",
+          "line": 11,
+          "source_group": "tests",
+          "text": "from scripts.ops import target_classification_rehearsal_receipt as receipt"
+        }
+      ]
     },
     {
       "path": "scripts/ops/target_fk_repair.py",
