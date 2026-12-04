@@ -34,7 +34,7 @@ from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_pa
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
 )
-from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+from bioetl.infrastructure.storage.target_migration_path_guards import (
     _check_path,
 )
 from bioetl.infrastructure.storage.target_composite_rehearsal_candidates import (

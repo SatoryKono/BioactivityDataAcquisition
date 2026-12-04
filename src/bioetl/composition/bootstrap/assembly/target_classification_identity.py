@@ -41,7 +41,7 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v32_schema_hash,
     target_v33_schema_hash,
 )
-from bioetl.infrastructure.config.composite_config_api import (
+from bioetl.infrastructure.config._composite_runtime_policy import (
     build_composite_runtime_policy as build_composite_runtime_policy,
 )
 

@@ -6,8 +6,6 @@ from pathlib import Path
 
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationRecord,
-    qualification_from_record,
-    verify_candidate_qualification,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _matches_hashes,
@@ -103,18 +101,6 @@ def _verify_prepared_bytes(
             != state["candidate_hashes"][name]
         ):
             raise ValueError("candidate bytes changed since validation")
-
-
-def _verify_prepared_qualification(
-    workspace: Path, state: TargetMigrationJournal
-) -> None:
-    qualification = state.get("candidate_qualification")
-    if qualification is not None:
-        replayed, _ = verify_candidate_qualification(
-            workspace, qualification_from_record(qualification)
-        )
-        if replayed != qualification:
-            raise ValueError("candidate qualification journal changed")
 
 
 def _record_preparation_extras(
