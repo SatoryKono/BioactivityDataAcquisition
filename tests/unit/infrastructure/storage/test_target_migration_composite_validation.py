@@ -1,5 +1,7 @@
 """Bounded checks for isolated composite target snapshots."""
 
+from __future__ import annotations
+
 from pathlib import Path
 from types import SimpleNamespace
 from datetime import UTC, datetime

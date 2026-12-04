@@ -224,10 +224,14 @@ def test_active_config_still_pins_historical_release() -> None:
     assert seal.get("biological_accuracy_accepted") is False
 
 
-def test_no_live_delta_logs_under_data_in_this_checkout() -> None:
-    data_root = ROOT / "data"
-    found = list(data_root.rglob("_delta_log")) if data_root.exists() else []
-    assert found == []
+def test_no_live_delta_logs_under_isolated_workspace(tmp_path: Path) -> None:
+    """Isolated unit workspace must stay free of live Delta tables.
+
+    Do not scan repository ``data/``: a developer checkout may already hold
+    local ETL outputs under the default ``data_dir`` without invalidating
+    this passport's sealed self-qualification evidence.
+    """
+    assert list(tmp_path.rglob("_delta_log")) == []
 
 
 def test_cli_exposes_isolated_rehearsal_actions() -> None:

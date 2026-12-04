@@ -1297,134 +1297,141 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
     token = bind_target_classification_dependency(
         {"target_config": classifier_config.model_dump(mode="json")}
     )
-    monkeypatch.setattr(
-        mapping,
-        "_mapping_data",
-        mapping.ProteinClassTargetTypeMappingData(
-            "captured-v1",
-            (mapping.ProteinClassTopLevelMappingEntry("enzyme", "enzyme", True),),
-        ),
-    )
-    timestamp = datetime(2026, 10, 3, tzinfo=UTC)
-    run_id = "22222222-2222-4222-8222-222222222222"
-    logger = NoOpLogger()
-    source = tmp_path / "source"
-    inputs = _target_v33_replay_inputs(profile_sha256)
-    for table, row in inputs.items():
-        write_deltalake(source / table, pa.Table.from_pylist([row]))
-    successful = {
-        "chembl_target_protein_classification",
-        "uniprot_idmapping",
-        "uniprot_protein",
-    }
-    dependencies = {
-        dep.pipeline: (
-            DependencyResult.success(dep.pipeline, 1, 1)
-            if dep.pipeline in successful
-            else DependencyResult(dep.pipeline, DependencyStatus.FAILED)
-        )
-        for dep in config.dependencies
-    }
-    merge_request = build_merge_execution_request(
-        seed_table=config.seed.silver_table,
-        seed_pipeline=config.seed.pipeline,
-        enrichers=config.enrichers,
-        enrichment_results={},
-        dependencies=config.dependencies,
-        dependency_results=dependencies,
-        run_id=run_id,
-        metadata_timestamp=timestamp,
-    )
-    required = required_replay_tables(merge_request)
-    assert required == set(inputs)
-    capture_root = tmp_path / "captured"
-    capture = CompositeInputCapture(capture_root, DeltaReader(source, logger))
-    for table in sorted(required):
-        await capture.read_table(table)
-    digest = capture.seal(required_tables=required)
-    reader = CompositeReplayInputReader(capture_root, envelope_sha256=digest)
-    reader.validate_required_tables(required)
-    settings = Settings.model_validate(
-        {"data_dir": tmp_path / "output", "report_root": tmp_path / "reports"}
-    )
-    storage = bootstrap_storage_adapter(
-        run_context=RunContext(
-            run_id=RunID(UUID(run_id)),
-            run_type=RunType.REBUILD,
-            started_at=timestamp,
-            pipeline_name=config.name,
-            provider="composite",
-            entity="target",
-        ),
-        logger=logger,
-        metrics=NoOpMetrics(),
-        tracing=NoOpTracing(),
-        settings=settings,
-    )
-    capture = CompositeTargetReplayRecorder(max_rows=1)
-    with pytest.raises(ValueError, match="capture is incomplete"):
-        capture.snapshot()
-    field_groups = _load_field_group_registry(config.name, logger)
-    reader, replay_hook = prepare_assay_replay(
-        config=config,
-        reader=reader,
-        storage=storage,
-        settings=settings,
-        logger=logger,
-        field_group_registry=field_groups,
-    )
-    merger = build_composite_merge_service(
-        config=config,
-        storage=storage,
-        resolve_gold_schema=resolve_composite_gold_schema,
-        delta_reader=reader,
-        classification_settings=settings,
-        classification_capture=capture,
-        field_group_registry=field_groups,
-        cross_validator=None,
-        logger=logger,
-        system_columns_to_drop=CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP,
-        normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
-        execution_hook=replay_hook,
-        clock=FixedClock(timestamp),
-    )
-    stage = merger._target_classification_stage
-    assert stage is not None
     try:
-        result = await merger.execute_request(merge_request)
-        assert result.records_merged == 1
-        trace = capture.snapshot()
-        silver_path = storage.get_table_path(
-            output_table_name(config.merge.output_silver_path, "silver"), layer="silver"
+        monkeypatch.setattr(
+            mapping,
+            "_mapping_data",
+            mapping.ProteinClassTargetTypeMappingData(
+                "captured-v1",
+                (mapping.ProteinClassTopLevelMappingEntry("enzyme", "enzyme", True),),
+            ),
         )
-        gold_path = storage.get_table_path(
-            output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
+        timestamp = datetime(2026, 10, 3, tzinfo=UTC)
+        run_id = "22222222-2222-4222-8222-222222222222"
+        logger = NoOpLogger()
+        source = tmp_path / "source"
+        inputs = _target_v33_replay_inputs(profile_sha256)
+        for table, row in inputs.items():
+            write_deltalake(source / table, pa.Table.from_pylist([row]))
+        successful = {
+            "chembl_target_protein_classification",
+            "uniprot_idmapping",
+            "uniprot_protein",
+        }
+        dependencies = {
+            dep.pipeline: (
+                DependencyResult.success(dep.pipeline, 1, 1)
+                if dep.pipeline in successful
+                else DependencyResult(dep.pipeline, DependencyStatus.FAILED)
+            )
+            for dep in config.dependencies
+        }
+        merge_request = build_merge_execution_request(
+            seed_table=config.seed.silver_table,
+            seed_pipeline=config.seed.pipeline,
+            enrichers=config.enrichers,
+            enrichment_results={},
+            dependencies=config.dependencies,
+            dependency_results=dependencies,
+            run_id=run_id,
+            metadata_timestamp=timestamp,
         )
-        silver = DeltaTable(str(silver_path)).to_pyarrow_table().to_pylist()
-        gold = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
-        _assert_target_v33_replay(
-            silver, gold, trace, classifier_config, run_id, timestamp
+        required = required_replay_tables(merge_request)
+        assert required == set(inputs)
+        capture_root = tmp_path / "captured"
+        capture = CompositeInputCapture(capture_root, DeltaReader(source, logger))
+        for table in sorted(required):
+            await capture.read_table(table)
+        digest = capture.seal(required_tables=required)
+        reader = CompositeReplayInputReader(capture_root, envelope_sha256=digest)
+        reader.validate_required_tables(required)
+        settings = Settings.model_validate(
+            {"data_dir": tmp_path / "output", "report_root": tmp_path / "reports"}
         )
-        manifest = (
-            stage._session.evidence._run_root(composite_classification_run_id(run_id))
-            / "manifest.json"
+        storage = bootstrap_storage_adapter(
+            run_context=RunContext(
+                run_id=RunID(UUID(run_id)),
+                run_type=RunType.REBUILD,
+                started_at=timestamp,
+                pipeline_name=config.name,
+                provider="composite",
+                entity="target",
+            ),
+            logger=logger,
+            metrics=NoOpMetrics(),
+            tracing=NoOpTracing(),
+            settings=settings,
         )
-        assert json.loads(manifest.read_bytes())["status"] == "complete"
-        replay_root = (
-            settings.report_root / "pipeline" / config.name / run_id / "replay"
-        )
-        await _assert_composite_rehearsal_candidates(
-            tmp_path,
-            profile_path,
-            profile_sha256,
-            trace,
-            silver_path,
-            gold_path,
-            replay_root,
-            monkeypatch,
-        )
+        try:
+            capture = CompositeTargetReplayRecorder(max_rows=1)
+            with pytest.raises(ValueError, match="capture is incomplete"):
+                capture.snapshot()
+            field_groups = _load_field_group_registry(config.name, logger)
+            reader, replay_hook = prepare_assay_replay(
+                config=config,
+                reader=reader,
+                storage=storage,
+                settings=settings,
+                logger=logger,
+                field_group_registry=field_groups,
+            )
+            merger = build_composite_merge_service(
+                config=config,
+                storage=storage,
+                resolve_gold_schema=resolve_composite_gold_schema,
+                delta_reader=reader,
+                classification_settings=settings,
+                classification_capture=capture,
+                field_group_registry=field_groups,
+                cross_validator=None,
+                logger=logger,
+                system_columns_to_drop=(
+                    CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP
+                ),
+                normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
+                execution_hook=replay_hook,
+                clock=FixedClock(timestamp),
+            )
+            stage = merger._target_classification_stage
+            assert stage is not None
+            result = await merger.execute_request(merge_request)
+            assert result.records_merged == 1
+            trace = capture.snapshot()
+            silver_path = storage.get_table_path(
+                output_table_name(config.merge.output_silver_path, "silver"),
+                layer="silver",
+            )
+            gold_path = storage.get_table_path(
+                output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
+            )
+            silver = DeltaTable(str(silver_path)).to_pyarrow_table().to_pylist()
+            gold = DeltaTable(str(gold_path)).to_pyarrow_table().to_pylist()
+            _assert_target_v33_replay(
+                silver, gold, trace, classifier_config, run_id, timestamp
+            )
+            manifest = (
+                stage._session.evidence._run_root(
+                    composite_classification_run_id(run_id)
+                )
+                / "manifest.json"
+            )
+            assert json.loads(manifest.read_bytes())["status"] == "complete"
+            replay_root = (
+                settings.report_root / "pipeline" / config.name / run_id / "replay"
+            )
+            await _assert_composite_rehearsal_candidates(
+                tmp_path,
+                profile_path,
+                profile_sha256,
+                trace,
+                silver_path,
+                gold_path,
+                replay_root,
+                monkeypatch,
+            )
+        finally:
+            await storage.aclose()
     finally:
-        await storage.aclose()
         reset_target_classification_dependency(token)
 
 

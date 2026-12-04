@@ -1,5 +1,7 @@
 """Physical four-table rehearsal; admission is intentionally stubbed here."""
 
+from __future__ import annotations
+
 import json
 import subprocess
 import sys
