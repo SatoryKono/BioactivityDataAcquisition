@@ -24,9 +24,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_identity import
     build_composite_runtime_policy,
 )
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-    CompositeCandidateRequest,
     build_composite_candidates,
-    freeze_composite_inputs,
 )
 from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
 from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
@@ -55,6 +53,10 @@ from bioetl.infrastructure.storage.target_classification_migration import (
     prepare_target_migration,
     promote_target_migration,
     rollback_target_migration,
+)
+from bioetl.infrastructure.storage.target_composite_candidates import (
+    CompositeCandidateRequest,
+    freeze_composite_inputs,
 )
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
