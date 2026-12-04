@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ad444702c5b5fb73239fcfdb751b7fca462cc3bb",
+  "source_ref": "64fdd0efbb59689588b000f7b4a5f47eec278639",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": "EX-014 #13527 Sonar S1192 tip: ruff format only. Existing open/read_bytes sites retained at the same lines; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_deployment_binding.py": "EX-014 #13527 Sonar S1192 tip: extract _INVALID_REHEARSAL_DEPENDENCY constant. No file/network acquisition sites in this module; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-014 #13527 Sonar S1192 tip: ruff format shifted hard-link helper acquisition lines. Existing read_bytes/open sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "EX-014 #13527 Sonar S1192 tip: ruff format only. Existing paths['config'].read_text site retained at the same line/expression; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": "EX-014 #13527 Sonar S1192 tip: extract completed four-table receipt constant and ruff format. Existing journal read_bytes and DeltaTable sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py": "EX-014 #13527 Sonar S1192 tip: remove TYPE_CHECKING block, reuse _CANONICAL_TARGET_ENTITY, and import runtime Settings/LoadedIupharProfile. Existing path.read_bytes site retained with a line remap only; no new acquisition owner."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {
+      "162": 164,
+      "202": 204,
+      "206": 208,
+      "213": 215
+    },
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": {
+      "113": 110,
+      "147": 144
+    },
+    "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py": {
+      "71": 66
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
