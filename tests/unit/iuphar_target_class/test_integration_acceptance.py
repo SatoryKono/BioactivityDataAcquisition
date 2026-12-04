@@ -31,6 +31,7 @@ from iuphar_target_class.pipeline_proof import (
     _bind_executed_cohort,
     _bind_semantics,
     _classification_input_projection,
+    _reconcile_extended_input,
     execution_semantics,
 )
 from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
@@ -146,6 +147,40 @@ def test_classification_input_projection_equates_null_and_absent_business_fields
     projected = _classification_input_projection(silver_side)
     assert "protein_classifications" not in json.loads(
         projected["source_business_data"]
+    )
+
+
+def test_extended_pipeline_proof_reconciles_keywords_against_pinned_business_data():
+    from iuphar_target_class.bioetl_input import (
+        input_contract_for_policy,
+        project_target_fields,
+    )
+    from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+
+    business = {"target_id": "CHEMBL1", "controlled_keyword_ids": ["KW-001", "KW-002"]}
+    contract = input_contract_for_policy(EXTENDED_POLICY_VERSION)
+    source = ("a" * 64, "1")
+    canonical = dict(
+        project_target_fields(
+            business,
+            None,
+            input_contract_version=contract,
+            source_hash=source[0],
+            source_record=source[1],
+        )
+    )
+    runtime = dict(
+        project_target_fields(business, None, input_contract_version=contract)
+    )
+    canonical.pop("keywords")
+    for name in ("ensembl_gene", "entrez_gene"):
+        canonical[name + "_id"] = canonical.get(name)
+    binding = PipelineExecutionBinding("r1", canonical, {}, source)
+    assert runtime["keywords"] == "KW-001|KW-002"
+    assert _reconcile_extended_input(runtime, binding)
+    assert not _reconcile_extended_input({**runtime, "keywords": "KW-999"}, binding)
+    assert not _reconcile_extended_input(
+        runtime, replace(binding, raw_fields={**canonical, "keywords": "KW-999"})
     )
 
 

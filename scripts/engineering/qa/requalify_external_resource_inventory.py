@@ -160,8 +160,17 @@ def _locate(snapshot: Snapshot, selector: dict[str, Any]) -> dict[str, Any]:
         "call": ast.unparse(node.func),
         "creator": selector["scope"],
         "creation_mode": "call",
-        "context_manager": False,
+        "context_manager": _used_as_context_manager(tree, node),
     }
+
+
+def _used_as_context_manager(tree: ast.AST, node: ast.Call) -> bool:
+    return any(
+        item.context_expr is node
+        for statement in ast.walk(tree)
+        if isinstance(statement, (ast.With, ast.AsyncWith))
+        for item in statement.items
+    )
 
 
 def _relocate(
@@ -193,6 +202,14 @@ def _relocate(
             f"Reference relocation needs an explicit unambiguous review: {path}:{line}"
         )
     ref["line"] = candidates[0]
+    if "context_manager" in ref and ref.get("creation_mode", "call") == "call":
+        ref["context_manager"] = any(
+            _used_as_context_manager(new_tree, node)
+            for node in ast.walk(new_tree)
+            if isinstance(node, ast.Call)
+            and node.lineno == ref["line"]
+            and ast.unparse(node) == ref["expression"]
+        )
     if "source_segment" in ref:
         ref["source_segment"] = (
             new.sources[path].decode().splitlines()[ref["line"] - 1].strip()
@@ -259,6 +276,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "line_updates",
         "reference_moves",
         "exclusion_moves",
+        "promoted_exclusions",
         "operation_alias_moves",
         "resource_updates",
         "additional_bindings",
@@ -272,6 +290,30 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         raise ValueError("Unsupported review schema")
 
 
+def _promote_exclusions(
+    payload: dict[str, Any], review: dict[str, Any], new: Snapshot
+) -> set[tuple[str, int, str]]:
+    """Remove exact historical exclusions only if a reviewed acquisition replaces them."""
+    exclusions = payload["delegations_and_exclusions"]
+    promoted = set()
+    for move in review.get("promoted_exclusions", []):
+        source = move["from"]
+        if (
+            set(source) != {"file", "line", "expression"}
+            or type(move["count"]) is not int
+        ):
+            raise ValueError("Invalid promoted exclusion selector")
+        matching = [
+            row for row in exclusions if all(row.get(k) == v for k, v in source.items())
+        ]
+        if not matching or len(matching) != move["count"]:
+            raise ValueError("Promoted exclusion count differs from reviewed source")
+        exclusions[:] = [row for row in exclusions if row not in matching]
+        site = _locate(new, move["to"])
+        promoted.add((site["file"], site["line"], site["expression"]))
+    return promoted
+
+
 def _apply_exclusion_moves(
     payload: dict[str, Any], review: dict[str, Any], new: Snapshot
 ) -> None:
@@ -283,7 +325,14 @@ def _apply_exclusion_moves(
         if set(move) != {"from", "to"}:
             raise ValueError("Invalid exclusion move schema")
         source = move["from"]
-        if set(source) - {"file", "line", "expression", "call", "source_segment"}:
+        if set(source) - {
+            "file",
+            "line",
+            "expression",
+            "call",
+            "source_segment",
+            "reason",
+        }:
             raise ValueError("Invalid exclusion move source selector")
         matches = [
             index
@@ -389,11 +438,18 @@ def _move_matching_references(
         binding = {
             key: value for key, value in ref.items() if key.startswith("binding_")
         }
-        caller = binding.get("binding_caller")
         module = (
             target["file"].removeprefix("src/").removesuffix(".py").replace("/", ".")
         )
-        if caller is not None and caller != module + "." + target["scope"]:
+        expected_caller = module + "." + target["scope"]
+        if "binding_caller" in target:
+            if target["binding_caller"] != expected_caller:
+                raise ValueError(
+                    "Reviewed binding_caller must match the relocated module scope"
+                )
+            binding["binding_caller"] = target["binding_caller"]
+        caller = binding.get("binding_caller")
+        if caller is not None and caller != expected_caller:
             raise ValueError(
                 "A reference move cannot silently change its binding caller"
             )
@@ -619,6 +675,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
             "Every changed source requires an explicit review; no extra or missing decisions"
         )
     payload = deepcopy(original)
+    promoted = _promote_exclusions(payload, review, new)
     _apply_reference_moves(payload, review, new)
     for ref in inventory._references(payload):
         if ref["file"] in changed and ref.get("source_commit") != new.commit:
@@ -672,6 +729,8 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
         for row in payload["resources"]
         for s in row["creation_sites"]
     )
+    if not promoted.issubset(map(tuple, payload["accepted_site_keys"])):
+        raise ValueError("Promoted exclusions require a recorded acquisition site")
     if (
         payload["prior_candidate_dispositions"]
         != original["prior_candidate_dispositions"]

@@ -24,6 +24,9 @@ from bioetl.infrastructure.config._composite_gold_schema_registry import (
     DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY,
     resolve_composite_target_gold_schema,
 )
+from bioetl.infrastructure.config._composite_runtime_policy import (
+    build_composite_runtime_policy,
+)
 from bioetl.infrastructure.config._composite_shared_policy_externalization import (
     merge_external_shared_policy,
 )
@@ -34,6 +37,7 @@ from bioetl.infrastructure.schemas.composite_config import (
 __all__ = [
     "DEFAULT_COMPOSITE_CONFIG_DIR",
     "DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY",
+    "build_composite_runtime_policy",
     "list_composite_config_names",
     "load_composite_config",
     "merge_external_dq_overrides",
@@ -106,7 +110,6 @@ def load_composite_config(
     dq_override_merger(mutable_payload, config_path)
 
     try:
-        schema = validate_payload(mutable_payload)
-        return schema.to_domain()
+        return validate_payload(mutable_payload).to_domain()
     except (ValidationError, TypeError, ValueError) as error:
         raise ValueError(f"Invalid composite config '{name}': {error}") from error

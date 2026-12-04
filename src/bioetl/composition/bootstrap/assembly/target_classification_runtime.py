@@ -8,17 +8,17 @@ from contextvars import ContextVar, Token
 from dataclasses import dataclass
 from pathlib import Path
 
-from bioetl.application.core.wiring.registry import (
-    TargetClassifiedTransformer,
-    TargetTransformer,
-)
-from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
 )
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
 )
+from bioetl.application.core.wiring.registry import (
+    TargetClassifiedTransformer,
+    TargetTransformer,
+)
+from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.services.target_runtime.scope import (
     bind_target_classification_dependency,
     get_target_classification_dependency,
@@ -27,6 +27,9 @@ from bioetl.composition.bootstrap.assembly.storage import (
     build_target_classification_session,
     hydrate_target_runtime_config,
     load_target_runtime_profile,
+)
+from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
+    build_composite_candidates as build_composite_candidates,
 )
 from bioetl.composition.runtime_builders.config_access import (
     get_settings,
@@ -42,17 +45,18 @@ from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
 )
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+from bioetl.infrastructure.schemas.pipeline_contract_policy import (
+    PipelineContractPolicy,
+)
 from bioetl.infrastructure.storage.composite_replay_bundle import (
     SUPPORTED_COMPOSITES,
     TARGET_CLASSIFICATION_CONFIG,
     load_verified_json,
     restore_target_classification_config,
 )
-from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-from bioetl.infrastructure.schemas.pipeline_contract_policy import (
-    PipelineContractPolicy,
-)
 
+PIPELINE_COMPOSITE_TARGET = "composite_target"
 STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
 COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
@@ -288,9 +292,6 @@ def configure_target_transformer(
         )
         if session is not None:
             transformer.configure_target_classification(session)
-
-
-PIPELINE_COMPOSITE_TARGET = "composite_target"
 
 
 def bind_target_replay(

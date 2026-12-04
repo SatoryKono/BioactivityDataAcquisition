@@ -19,6 +19,10 @@ from bioetl.domain.config.composite_classification_features import (
     OPTIONAL_ENRICHED_FEATURES,
     composite_classification_row_id,
     composite_classification_run_id,
+    composite_target_scope,
+    first_present,
+    first_text,
+    text_value,
 )
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -97,7 +101,11 @@ __all__ = [
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",
+    "composite_target_scope",
+    "first_present",
+    "first_text",
     "hierarchy_fields_are_equivalent",
     "hierarchy_mapping_records",
     "target_classification_fields_for_version",
+    "text_value",
 ]

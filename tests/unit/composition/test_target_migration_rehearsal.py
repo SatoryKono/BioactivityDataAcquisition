@@ -40,14 +40,12 @@ from bioetl.infrastructure.storage.target_classification_migration import (
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_deployment_binding,
 )
+from bioetl.infrastructure.storage import target_migration_writer_commands
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import read_delta
-from bioetl.infrastructure.storage import (
-    target_migration_validation,
-    target_migration_writer_arguments,
-)
+from bioetl.infrastructure.storage import target_migration_validation
 from iuphar_target_class.stage0.io import sha256_file
 from tests.unit.infrastructure.storage.test_target_migration_admission import (
     _gold,
@@ -56,6 +54,7 @@ from tests.unit.infrastructure.storage.test_target_migration_admission import (
 from tests.unit.infrastructure.storage.test_target_migration_dependencies import (
     deployment as make_dependency_fixture,
 )
+from tests.helpers.ex013_seal import plant_ex013_seal
 
 pytestmark = pytest.mark.unit
 
@@ -64,20 +63,30 @@ pytestmark = pytest.mark.unit
 def rehearsal(tmp_path, monkeypatch):
     # This fixture has typed expected labels, row manifests, all six outputs,
     # actual source proof bytes and receipt closure. No validator is mocked.
-    workspace, _, bundle, _ = make_dependency_fixture.__wrapped__(tmp_path)
+    workspace, _, bundle, _ = make_dependency_fixture.__wrapped__(
+        tmp_path, "reports/local/rehearsal-occurrence/inputs"
+    )
     # Model a quiescent test process scope. Actual writer recognition/refusal
     # has independent tests; candidate/deployment/loader validation stays real.
     monkeypatch.setattr(
-        target_migration_writer_arguments.psutil, "process_iter", lambda _: ()
+        target_migration_writer_commands.psutil, "process_iter", lambda _: ()
     )
     repository = Path(__file__).resolve().parents[3]
     active = workspace / "configs"
-    # The test pins its own synthetic profile bundle, not reference snapshots.
+
+    def ignore_unused_configs(directory, names):
+        ignored = set(ignore_patterns(".env*", "*.env", "reference")(directory, names))
+        if Path(directory) == repository / "configs/quality":
+            # Composite target loads its DQ YAML; QA inventories are unrelated.
+            ignored.update(set(names) - {"entities"})
+        return ignored
+
     copytree(
         repository / "configs",
         active,
-        ignore=ignore_patterns(".env*", "*.env", "reference"),
+        ignore=ignore_unused_configs,
     )
+    plant_ex013_seal(workspace)
     # This occurrence starts with a historical V30 config and physical V30 tables.
     active_target = active / "entities/chembl/target.yaml"
     document = yaml.safe_load(active_target.read_bytes())
@@ -139,6 +148,7 @@ def _build_rehearsal_candidates(paths, fields, binding, source_profile="V30"):
         legacy_include_fields=fields,
         output=frozen,
         source_profile=source_profile,
+        deployment=binding,
     )
     return build_target_candidates(
         TargetCandidateBuildRequest(
@@ -303,7 +313,11 @@ def _build_v33_rehearsal(rehearsal):
     )
     frozen = occurrence / "v33-frozen.json"
     freeze_target_inputs(
-        standalone, legacy_include_fields=fields, output=frozen, source_profile="V31"
+        standalone,
+        legacy_include_fields=fields,
+        output=frozen,
+        source_profile="V31",
+        deployment=standalone_binding,
     )
     prior_tables = {
         name: DeltaTable(str(getattr(full, name))) for name in ("silver", "gold")
@@ -812,7 +826,7 @@ def test_v33_rehearsal_recovery_after_process_loss(
 
 
 def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):
-    paths, occurrence, _, active, _, fields, profile = rehearsal
+    paths, occurrence, copied, active, settings, fields, profile = rehearsal
     original = {
         name: _tree_hashes(getattr(paths, name))
         for name in ("silver", "gold", "assay", "config")
@@ -864,13 +878,21 @@ def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):
     )
     assert sha256_file(active_config) == active_before
     assert all(sha256_file(path) == digest for path, digest in profile_before.items())
-    rolled_back = rollback_target_migration(paths)
+    recovered = bind_target_rehearsal_recovery(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        active_configs_root=active,
+        settings=settings,
+    )
+    assert recovered == binding
+    rolled_back = rollback_target_migration(paths, deployment=recovered)
     assert rolled_back["phase"] == "rolled_back"
     for name, hashes in original.items():
         assert _tree_hashes(getattr(paths, name)) == hashes
     assert (paths.backup / "failed-silver").is_dir()
     assert (paths.backup / "failed-config").is_file()
-    with _lock(paths.workspace):
+    with _lock(occurrence):
         pass
     assert sha256_file(active_config) == active_before
 
@@ -935,7 +957,7 @@ def test_v31_refresh_promotes_and_restores_the_previous_enrich_bundle(rehearsal)
         ) == {binding.profile_sha256}
 
     restored = rollback_target_migration(
-        paths, source_profile="V31", destination_profile="V31"
+        paths, source_profile="V31", destination_profile="V31", deployment=binding
     )
     assert restored["phase"] == "rolled_back"
     for name, hashes in original.items():
@@ -943,11 +965,189 @@ def test_v31_refresh_promotes_and_restores_the_previous_enrich_bundle(rehearsal)
     assert sha256_file(active_config) == active_before
 
 
+def test_rehearsal_refuses_dependency_outside_its_occurrence(rehearsal):
+    paths, _, _, _, _, fields, profile = rehearsal
+    external_bundle = paths.workspace / "external-bundle"
+    copytree(profile.parent, external_bundle)
+    external_profile = external_bundle / profile.name
+    document = yaml.safe_load(paths.candidate_config.read_bytes())
+    classification = document["pipeline"]["target_classification"]
+    classification["snapshot_manifest"] = external_profile.relative_to(
+        paths.workspace
+    ).as_posix()
+    paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    binding = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, binding)
+    with pytest.raises(ValueError, match="dependency escapes the rehearsal root"):
+        prepare_target_migration(
+            paths, legacy_include_fields=fields, deployment=binding
+        )
+    assert not paths.backup.exists()
+    assert sha256_file(external_profile) == binding.profile_sha256
+
+
+def test_rehearsal_rollback_refuses_external_dependency_in_journal(rehearsal):
+    paths, _, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, binding)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=binding)
+    promote_target_migration(paths, deployment=binding)
+    journal_path = paths.backup / "journal.json"
+    original_journal = journal_path.read_bytes()
+    journal = orjson.loads(original_journal)
+    external = paths.workspace / "external-dependency"
+    backup = paths.backup / "dependencies" / external.name
+    backup.write_bytes(b"outside the rehearsal")
+    digest = sha256_file(backup)
+    journal["dependencies"][external.name] = digest
+    journal["dependency_backups"][backup.relative_to(paths.workspace).as_posix()] = (
+        digest
+    )
+    journal_path.write_bytes(orjson.dumps(journal))
+    before = _tree_hashes(paths.silver)
+    with pytest.raises(ValueError, match="dependency escapes the rehearsal root"):
+        rollback_target_migration(paths, deployment=binding)
+    assert _tree_hashes(paths.silver) == before
+    assert not external.exists()
+    journal_path.write_bytes(original_journal)
+    assert (
+        rollback_target_migration(paths, deployment=binding)["phase"] == "rolled_back"
+    )
+
+
+def test_rehearsal_rollback_rejects_downgraded_binding(rehearsal):
+    paths, _, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, binding)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=binding)
+    promote_target_migration(paths, deployment=binding)
+    journal_path = paths.backup / "journal.json"
+    journal = orjson.loads(journal_path.read_bytes())
+    external = paths.workspace / "external-dependency"
+    backup = paths.backup / "dependencies" / external.name
+    backup.write_bytes(b"outside the rehearsal")
+    digest = sha256_file(backup)
+    journal["dependencies"][external.name] = digest
+    journal["dependency_backups"][backup.relative_to(paths.workspace).as_posix()] = (
+        digest
+    )
+    journal["deployment_binding"] = {}
+    journal_path.write_bytes(orjson.dumps(journal))
+    before = _tree_hashes(paths.silver)
+    with pytest.raises(ValueError, match="binding"):
+        rollback_target_migration(paths, deployment=binding)
+    with pytest.raises(ValueError, match="binding"):
+        rollback_target_migration(paths)
+    assert _tree_hashes(paths.silver) == before
+    assert not external.exists()
+
+
+def test_rehearsal_lock_and_freeze_cannot_escape_occurrence(rehearsal):
+    paths, occurrence, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    outside = paths.workspace / "outside-inputs.json"
+    with pytest.raises(ValueError, match="binding"):
+        freeze_target_inputs(paths, legacy_include_fields=fields, output=outside)
+    assert not outside.exists()
+    _build_rehearsal_candidates(paths, fields, binding)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=binding)
+    assert (occurrence.parent / ".bioetl-target-migration.lock").is_file()
+    assert not (paths.workspace / ".bioetl-target-migration.lock").exists()
+
+
+def test_nested_rehearsal_roots_share_a_lock(rehearsal):
+    from bioetl.infrastructure.storage.target_deployment_binding import (
+        migration_lock_root,
+    )
+
+    paths, occurrence, _, _, _, _, _ = rehearsal
+    binding = _bind(rehearsal)
+    nested = occurrence / "nested"
+    nested.mkdir()
+    nested_paths = {
+        "silver": nested / "silver",
+        "gold": nested / "gold",
+        "config": nested / "config",
+    }
+    inner = replace(binding, rehearsal_root=str(nested))
+    outer_lock = migration_lock_root(
+        nested_paths, workspace=paths.workspace, binding=binding
+    )
+    inner_lock = migration_lock_root(
+        nested_paths, workspace=paths.workspace, binding=inner
+    )
+    assert outer_lock == inner_lock == occurrence.parent
+    with _lock(outer_lock), pytest.raises(OSError):
+        with _lock(inner_lock):
+            pytest.fail("nested rehearsal acquired a different lock")
+
+
+def test_rehearsal_lock_refuses_symlink(rehearsal):
+    paths, occurrence, _, _, _, _, _ = rehearsal
+    sentinel = paths.workspace / "outside-lock"
+    sentinel.write_bytes(b"")
+    (occurrence / ".bioetl-target-migration.lock").symlink_to(sentinel)
+    with pytest.raises((OSError, ValueError)):
+        with _lock(occurrence):
+            pytest.fail("migration acquired a redirected lock")
+    assert sentinel.read_bytes() == b""
+
+
+def test_rehearsal_journal_temp_symlink_cannot_write_outside(rehearsal):
+    paths, _, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, binding)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=binding)
+    promote_target_migration(paths, deployment=binding)
+    sentinel = paths.workspace / "outside-journal"
+    sentinel.write_bytes(b"unchanged")
+    (paths.backup / "journal.tmp").symlink_to(sentinel)
+    assert (
+        rollback_target_migration(paths, deployment=binding)["phase"] == "rolled_back"
+    )
+    assert sentinel.read_bytes() == b"unchanged"
+
+
+def test_rehearsal_candidate_evidence_stays_in_occurrence(rehearsal):
+    paths, occurrence, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    outside_manifest = paths.workspace / "outside-inputs.json"
+    with pytest.raises(ValueError, match="inside the rehearsal root"):
+        freeze_target_inputs(
+            paths,
+            legacy_include_fields=fields,
+            output=outside_manifest,
+            deployment=binding,
+        )
+    assert not outside_manifest.exists()
+    frozen = occurrence / "frozen-output.json"
+    freeze_target_inputs(
+        paths, legacy_include_fields=fields, output=frozen, deployment=binding
+    )
+    outside = paths.workspace / "outside-evidence"
+    request = TargetCandidateBuildRequest(
+        paths,
+        frozen,
+        sha256_file(frozen),
+        outside,
+        fields,
+        "synthetic-output-rehearsal",
+        "2026-11-16T00:00:00Z",
+        binding,
+    )
+    with pytest.raises(ValueError, match="inside the rehearsal root"):
+        build_target_candidates(request)
+    assert not outside.exists()
+    assert not paths.candidate_silver.exists()
+
+
 def test_source_version_change_between_phases_blocks_promotion(rehearsal):
     paths, occurrence, _, _, _, fields, _ = rehearsal
     binding = _bind(rehearsal)
     frozen = occurrence / "frozen-version.json"
-    freeze_target_inputs(paths, legacy_include_fields=fields, output=frozen)
+    freeze_target_inputs(
+        paths, legacy_include_fields=fields, output=frozen, deployment=binding
+    )
     build_target_candidates(
         TargetCandidateBuildRequest(
             paths,
@@ -970,11 +1170,34 @@ def test_source_version_change_between_phases_blocks_promotion(rehearsal):
     assert journal["phase"] == "prepared"
 
 
+@pytest.mark.parametrize("missing", ["silver", "all"])
+def test_promotion_rejects_incomplete_delta_version_pins(rehearsal, missing):
+    paths, _, _, _, _, fields, _ = rehearsal
+    binding = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, binding)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=binding)
+    original = _tree_hashes(paths.silver)
+    journal_path = paths.backup / "journal.json"
+    journal = orjson.loads(journal_path.read_bytes())
+    if missing == "all":
+        journal["table_versions"] = {}
+    else:
+        journal["table_versions"].pop(missing)
+    journal_path.write_bytes(orjson.dumps(journal))
+
+    with pytest.raises(ValueError, match="source table version pins are incomplete"):
+        promote_target_migration(paths, deployment=binding)
+    assert _tree_hashes(paths.silver) == original
+    assert orjson.loads(journal_path.read_bytes())["phase"] == "prepared"
+
+
 def test_assay_cohort_change_on_a_full_copy_blocks_promotion(rehearsal):
     paths, occurrence, _, _, _, fields, _ = rehearsal
     binding = _bind(rehearsal)
     frozen = occurrence / "frozen-assay.json"
-    freeze_target_inputs(paths, legacy_include_fields=fields, output=frozen)
+    freeze_target_inputs(
+        paths, legacy_include_fields=fields, output=frozen, deployment=binding
+    )
     build_target_candidates(
         TargetCandidateBuildRequest(
             paths,
@@ -1219,7 +1442,10 @@ def _same_shape(row: dict[str, object], target_id: str) -> dict[str, object]:
     return updated
 
 
-def test_restored_assay_target_closes_migration_without_changing_assay(rehearsal):
+def test_restored_assay_target_closes_migration_without_changing_assay(
+    rehearsal, monkeypatch
+):
+    from bioetl.infrastructure.storage import target_candidates
     from bioetl.infrastructure.storage.target_fk_restoration import (
         publish_target_fk_restoration,
     )
@@ -1297,11 +1523,13 @@ def test_restored_assay_target_closes_migration_without_changing_assay(rehearsal
     assert _tree_hashes(paths.assay) == assay_gap
     assert _tree_hashes(paths.silver) == silver_before
     assert _tree_hashes(paths.gold) == gold_before
+    binding = _bind(rehearsal)
     with pytest.raises(ValueError, match="foreign-key closure"):
         freeze_target_inputs(
             paths,
             legacy_include_fields=fields,
             output=occurrence / "frozen-open.json",
+            deployment=binding,
         )
     frozen = occurrence / "frozen-restored.json"
     freeze_target_inputs(
@@ -1309,20 +1537,39 @@ def test_restored_assay_target_closes_migration_without_changing_assay(rehearsal
         legacy_include_fields=fields,
         output=frozen,
         restoration_manifest=manifest,
+        deployment=binding,
     )
-    binding = _bind(rehearsal)
-    built = build_target_candidates(
-        TargetCandidateBuildRequest(
-            paths,
-            frozen,
-            sha256_file(frozen),
-            occurrence / "build-restored",
-            fields,
-            "synthetic-fk-restoration",
-            "2026-11-23T00:00:00Z",
-            binding,
+    request = TargetCandidateBuildRequest(
+        paths,
+        frozen,
+        sha256_file(frozen),
+        occurrence / "build-restored",
+        fields,
+        "synthetic-fk-restoration",
+        "2026-11-23T00:00:00Z",
+        binding,
+    )
+    classify = target_candidates._classify_candidate_rows
+
+    def corrupt_restored_gold(*args, **kwargs):
+        projections, silver, gold, row_ids = classify(*args, **kwargs)
+        next(row for row in gold if row["target_id"] == "CHEMBL2237")["pref_name"] = (
+            "not the verified restoration"
         )
-    )
+        return projections, silver, gold, row_ids
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            target_candidates, "_classify_candidate_rows", corrupt_restored_gold
+        )
+        with pytest.raises(ValueError, match="restored target changed"):
+            build_target_candidates(
+                replace(request, output_dir=occurrence / "build-restored-tampered")
+            )
+    assert not paths.candidate_silver.exists()
+    assert not paths.candidate_gold.exists()
+
+    built = build_target_candidates(request)
     assert built["status"] == "complete"
     gold_ids = {
         row["target_id"]
@@ -1466,3 +1713,165 @@ def test_rehearsal_protects_active_destinations_from_overlap(rehearsal):
         metrics._protect_active_resources(
             {"candidate_composite_config": active / "composites/target.yaml"}, active
         )
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_rehearsal_refuses_active_composite_storage(rehearsal, monkeypatch, layer):
+    from bioetl.composition.bootstrap.cli import metrics
+    from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
+
+    _, occurrence, _, active, _, _, _ = rehearsal
+    active_settings = Settings(
+        _env_file=None, test_mode=True, data_dir=occurrence / "live"
+    )
+    monkeypatch.setattr(
+        target_rehearsal_protection, "get_settings", lambda: active_settings
+    )
+    table = getattr(active_settings, f"{layer}_path") / "composite/target"
+    table.mkdir(parents=True)
+    sentinel = table / "sentinel"
+    sentinel.write_bytes(b"active composite")
+    with pytest.raises(ValueError, match="overlap active canonical"):
+        metrics._protect_active_resources(
+            {
+                "composite_silver": table
+                if layer == "silver"
+                else occurrence / "isolated-silver",
+                "composite_gold": table
+                if layer == "gold"
+                else occurrence / "isolated-gold",
+            },
+            active,
+        )
+    assert sentinel.read_bytes() == b"active composite"
+
+
+def test_synthetic_v33_binding_is_confined_and_not_runtime_admission(rehearsal):
+    from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
+        bind_target_synthetic_v33_rehearsal,
+    )
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.iuphar_target_class.test_v33_producer_loader import (
+        _synthetic_shadow_profile,
+    )
+
+    paths, occurrence, copied, active, settings, _, _ = rehearsal
+    root, profile_document = _synthetic_shadow_profile(occurrence / "v33-profile")
+    profile = root / "p0.json"
+    digest = write_fixture_json(profile, profile_document)
+    document = yaml.safe_load(paths.candidate_config.read_bytes())
+    document["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": profile.relative_to(paths.workspace).as_posix(),
+        "snapshot_manifest_sha256": digest,
+    }
+    paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="requires executed.*acceptance"):
+        load_profile(profile, digest, require_acceptance=True)
+    binding = bind_target_synthetic_v33_rehearsal(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        settings=settings,
+        active_configs_root=active,
+    )
+    assert binding.role == "rehearsal"
+    assert binding.qualification == "synthetic"
+    assert binding.profile_sha256 == digest
+    assert binding.sealed_profile_sha256
+    assert binding.sealed_biological_accuracy_accepted == "false"
+    assert binding.sealed_live_admitted == "false"
+    validate_deployment_binding(paths.checked(), binding)
+    with pytest.raises(ValueError, match="restricted to rehearsal"):
+        validate_deployment_binding(
+            paths.checked(),
+            replace(
+                binding, role="deployment", rehearsal_root="", approved_workspace=""
+            ),
+        )
+
+
+def test_synthetic_v33_binding_refuses_profile_outside_occurrence(rehearsal):
+    from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
+        bind_target_synthetic_v33_rehearsal,
+    )
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.iuphar_target_class.test_v33_producer_loader import (
+        _synthetic_shadow_profile,
+    )
+
+    paths, occurrence, copied, active, settings, _, _ = rehearsal
+    root, profile_document = _synthetic_shadow_profile(paths.workspace / "outside")
+    profile = root / "p0.json"
+    digest = write_fixture_json(profile, profile_document)
+    document = yaml.safe_load(paths.candidate_config.read_bytes())
+    document["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": profile.relative_to(paths.workspace).as_posix(),
+        "snapshot_manifest_sha256": digest,
+    }
+    paths.candidate_config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    with pytest.raises(ValueError, match="profile escapes the rehearsal root"):
+        bind_target_synthetic_v33_rehearsal(
+            paths,
+            rehearsal_root=occurrence,
+            configs_root=copied,
+            settings=settings,
+            active_configs_root=active,
+        )
+
+
+def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
+    rehearsal,
+):
+    from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
+        bind_target_synthetic_v33_rehearsal,
+    )
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from tests.helpers.iuphar_snapshot import write_fixture_json
+    from tests.unit.iuphar_target_class.test_v33_producer_loader import (
+        _synthetic_shadow_profile,
+    )
+
+    paths, occurrence, copied, active, settings, fields, _ = rehearsal
+    initial = _bind(rehearsal)
+    _build_rehearsal_candidates(paths, fields, initial)
+    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial)
+    promote_target_migration(paths, deployment=initial)
+    (active / "entities/chembl/target.yaml").write_bytes(paths.config.read_bytes())
+
+    root, document = _synthetic_shadow_profile(occurrence / "v33-profile")
+    profile = root / "p0.json"
+    digest = write_fixture_json(profile, document)
+    deployment = yaml.safe_load(paths.config.read_bytes())
+    deployment["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.3.0",
+        "snapshot_manifest": profile.relative_to(paths.workspace).as_posix(),
+        "snapshot_manifest_sha256": digest,
+    }
+    paths.candidate_config.write_text(yaml.safe_dump(deployment), encoding="utf-8")
+    paths = replace(paths, backup=occurrence / "v33-backup")
+    binding = bind_target_synthetic_v33_rehearsal(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        settings=settings,
+        active_configs_root=active,
+    )
+    built = _build_rehearsal_candidates(paths, fields, binding, source_profile="V31")
+    assert built["status"] == "complete"
+    assert built["validation"]["qualification"] == "synthetic_not_admitted"
+    assert (
+        DeltaTable(paths.candidate_silver).version()
+        == DeltaTable(paths.silver).version() + 1
+    )
+    assert (
+        DeltaTable(paths.candidate_gold).version()
+        == DeltaTable(paths.gold).version() + 1
+    )
+    with pytest.raises(ValueError, match="requires executed.*acceptance"):
+        load_profile(profile, digest, require_acceptance=True)

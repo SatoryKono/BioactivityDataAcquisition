@@ -39,7 +39,7 @@ Canonical machine sources:
 | `legacy_iuphar_class` | Legacy comparison | Historical M/Excel value for comparison only. |
 
 Nine additive V31 business columns (enrich only): see
-[`TARGET_CLASSIFICATION_FIELDS`](../../../../src/bioetl/domain/config/target_classification.py)
+`TARGET_CLASSIFICATION_FIELDS` in `src/bioetl/domain/config/target_classification.py`
 and [chembl_target_v3.1.json](../../contracts/gold/chembl_target_v3.1.json).
 
 ## Statuses
@@ -158,7 +158,7 @@ are implied by this page.
   does **not** elevate `annotation_capability` above `family_only`.
   `local:` / `synthetic:` / `legacy:` IDs stay outside the official numeric
   family graph. Coverage matrix:
-  [`data/iuphar_target_class/rf005/coverage_matrix.json`](../../../../data/iuphar_target_class/rf005/coverage_matrix.json).
+  `data/iuphar_target_class/rf005/coverage_matrix.json`.
 - Missing markers currently: `#n/a`, `N/A`, `n/a`, `""`, plus null and
   whitespace-only. `missing_markers_version` remains unset (`не утверждено`).
 - **Other Protein Target** is allowed only from an approved direct/family
@@ -178,7 +178,7 @@ are implied by this page.
 
 ## Baseline manifest
 
-[`data/iuphar_target_class/rf001/baseline_manifest.json`](../../../../data/iuphar_target_class/rf001/baseline_manifest.json)
+`data/iuphar_target_class/rf001/baseline_manifest.json`
 pins **immutable** stage-0 / acceptance / upstream hashes under
 `pinned_artifacts`. Live configs, docs, and source contracts are listed under
 `mutable_surfaces` (path + role only) so comment-level edits do not invalidate

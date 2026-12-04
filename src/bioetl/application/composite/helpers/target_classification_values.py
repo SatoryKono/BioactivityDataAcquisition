@@ -10,20 +10,21 @@ from typing import Final
 
 import polars as pl
 
+from bioetl.domain.composite.enriched_target_features import (
+    first_present as first_present,
+)
+from bioetl.domain.composite.enriched_target_features import (
+    first_text as first_text,
+)
+from bioetl.domain.composite.enriched_target_features import (
+    text_value as text_value,
+)
 from bioetl.domain.types import JsonDict
 
 _KEYWORD_ID: Final = re.compile(r"^(?:KW-\d+|\d+)$")
 _SHA256: Final = re.compile(r"^[0-9a-f]{64}$")
 _HIERARCHY_PARTS: Final = ("id", "name", "desc")
 _HIERARCHY_LEVELS: Final = (1, 2, 3, 4, 5)
-
-
-def text_value(value: object) -> str | None:
-    """Return a stripped string, or none for a blank or non-string value."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    return text or None
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:
@@ -38,20 +39,6 @@ def sha256_text(value: object) -> str | None:
     if text is None or _SHA256.fullmatch(text) is None:
         return None
     return text
-
-
-def first_present(
-    row: Mapping[str, object], columns: Sequence[str]
-) -> tuple[str | None, object]:
-    """Return the first populated column and its value."""
-    for column in columns:
-        if column not in row:
-            continue
-        value = row.get(column)
-        if value is None or (isinstance(value, str) and not value.strip()):
-            continue
-        return column, value
-    return None, None
 
 
 def first_ec(
@@ -73,14 +60,6 @@ def _has_ec_tokens(value: object) -> bool:
     if value.lstrip().startswith("["):
         return _has_ec_tokens(_json_items(value))
     return any(text_value(item) not in (None, "unknown") for item in _json_items(value))
-
-
-def first_text(
-    row: Mapping[str, object], columns: Sequence[str]
-) -> tuple[str | None, str | None]:
-    """Return the first populated text column."""
-    column, value = first_present(row, columns)
-    return column, text_value(value)
 
 
 def controlled_keyword_ids(value: object) -> tuple[str, ...]:
