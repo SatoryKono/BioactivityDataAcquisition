@@ -328,6 +328,7 @@ MEMORY_BASELINE_TEST_TARGETS: tuple[str, ...] = (
     "tests/integration/memory/test_workflow_partial_retrieval.py",
     "tests/integration/memory/test_workflow_tooling.py",
     "tests/unit/memory/graph/importers/test_expanded_json.py",
+    "tests/unit/memory/graph/test_build_expanded.py",
     "tests/unit/memory/test_artifact_readiness.py",
     "tests/unit/memory/test_atomic_storage.py",
     "tests/unit/memory/test_backup_recovery.py",
@@ -893,6 +894,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "src/bioetl_engineering/toolchain_identity.py": (TOOLCHAIN_IDENTITY_TEST,),
     "configs/quality/engineering_release_set.json": (TOOLCHAIN_IDENTITY_TEST,),
+    "src/memory/graph/build_expanded.py": (
+        "tests/unit/memory/graph/test_build_expanded.py",
+        "tests/unit/memory/graph/importers/test_expanded_json.py",
+        "tests/unit/memory/test_graph_relation_importer.py",
+    ),
     "src/memory/fs_confine.py": (
         "tests/security/test_memory_path_confinement.py",
         EXTERNAL_TOOLKIT_CONTEXT_TEST,
