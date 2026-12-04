@@ -16,7 +16,7 @@ import pickle
 from collections import defaultdict
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -868,8 +868,7 @@ def _in_scan(module_name: str, prefixes: frozenset[str]) -> bool:
 
 
 def _clear_name(state: _BindState, name: str) -> _BindState:
-    return replace(
-        state,
+    return _BindState(
         flag_names=state.flag_names - {name},
         typing_modules=state.typing_modules - {name},
         import_module_names=state.import_module_names - {name},
@@ -879,15 +878,19 @@ def _clear_name(state: _BindState, name: str) -> _BindState:
 
 
 def _add_kind(state: _BindState, name: str, kind: str) -> _BindState:
-    if kind == "flag":
-        return replace(state, flag_names=state.flag_names | {name})
-    if kind == "typing_module":
-        return replace(state, typing_modules=state.typing_modules | {name})
-    if kind == "importlib_module":
-        return replace(state, importlib_modules=state.importlib_modules | {name})
-    if kind == "import_module":
-        return replace(state, import_module_names=state.import_module_names | {name})
-    return state
+    if kind not in {"flag", "typing_module", "import_module", "importlib_module"}:
+        return state
+
+    def bind(names: frozenset[str], expected_kind: str) -> frozenset[str]:
+        return names | {name} if kind == expected_kind else names
+
+    return _BindState(
+        flag_names=bind(state.flag_names, "flag"),
+        typing_modules=bind(state.typing_modules, "typing_module"),
+        import_module_names=bind(state.import_module_names, "import_module"),
+        importlib_modules=bind(state.importlib_modules, "importlib_module"),
+        dunder_import_bound=state.dunder_import_bound,
+    )
 
 
 def _iter_target_names(target: ast.AST) -> list[str]:
