@@ -275,7 +275,9 @@ def test_live_promotion_still_rejects_v33(v33_plan, capsys):
     )
 
 
-@pytest.mark.parametrize("primary", [RuntimeError("promotion failed"), KeyboardInterrupt()])
+@pytest.mark.parametrize(
+    "primary", [RuntimeError("promotion failed"), KeyboardInterrupt()]
+)
 def test_rehearsal_cycle_preserves_failure_if_rollback_fails(
     tmp_path, monkeypatch, primary
 ):

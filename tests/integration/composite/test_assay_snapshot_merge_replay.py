@@ -1396,7 +1396,8 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
             assert result.records_merged == 1
             trace = capture.snapshot()
             silver_path = storage.get_table_path(
-                output_table_name(config.merge.output_silver_path, "silver"), layer="silver"
+                output_table_name(config.merge.output_silver_path, "silver"),
+                layer="silver",
             )
             gold_path = storage.get_table_path(
                 output_table_name(config.merge.output_gold_path, "gold"), layer="gold"
@@ -1407,7 +1408,9 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
                 silver, gold, trace, classifier_config, run_id, timestamp
             )
             manifest = (
-                stage._session.evidence._run_root(composite_classification_run_id(run_id))
+                stage._session.evidence._run_root(
+                    composite_classification_run_id(run_id)
+                )
                 / "manifest.json"
             )
             assert json.loads(manifest.read_bytes())["status"] == "complete"
