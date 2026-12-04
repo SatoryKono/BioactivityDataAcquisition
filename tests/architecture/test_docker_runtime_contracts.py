@@ -1041,9 +1041,12 @@ def test_retired_ci_helper_cannot_replace_canonical_docker_workflow() -> None:
 def test_readiness_and_build_tools_fail_closed() -> None:
     main = _load_yaml(ROOT / "docker-compose.yml")
     monitoring = _load_yaml(ROOT / "docker-compose.monitoring.yml")
+    build = main["services"]["bioetl"]["build"]
     main_health = " ".join(map(str, main["services"]["bioetl"]["healthcheck"]["test"]))
     renderer_health = monitoring["services"]["renderer"]["healthcheck"]["test"]
 
+    assert build["provenance"] == "mode=max,version=v1"
+    assert build["sbom"] is True
     assert "/health/live" in main_health
     assert "/health/ready" not in main_health
     # Opt-in monitoring is Prom/Grafana/renderer only (Loki/Promtail/Tempo removed).
@@ -1515,48 +1518,123 @@ def test_docker_push_uses_environment_and_does_not_publish_latest_on_main() -> N
     assert "bioetl-scanned-image-${{ inputs.source-sha }}" in rendered
     assert "docker buildx imagetools inspect --raw" in rendered
     publish = next(step for step in job["steps"] if step.get("id") == "publish")
-    assert "remote_config" in publish["run"]
+    assert '[[ "${digest}" != "${expected_id}" ]]' in publish["run"]
     assert 'docker push "${branch_ref}"' not in publish["run"]
 
 
 @pytest.mark.parametrize(
-    ("identity", "config_is_valid", "error"),
+    ("case", "error"),
     [
-        ("manifest", True, None),
-        ("config", True, None),
-        ("unrelated", True, "do not match the scanned image ID"),
-        ("manifest", False, "does not contain a valid image config digest"),
+        ("valid", None),
+        ("legacy-attestation", None),
+        ("unrelated-index", "does not match the scanned image ID"),
+        ("single-manifest", "one linux/amd64 manifest and attestations linked"),
+        ("additional-platform", "one linux/amd64 manifest and attestations linked"),
+        ("swapped-platform", "does not match the platform manifest digest"),
+        ("invalid-config", "does not contain a valid OCI image config"),
+        ("wrong-reference", "one linux/amd64 manifest and attestations linked"),
+        ("wrong-subject", "Invalid in-toto attestation manifest"),
+        ("swapped-attestation", "does not match the attestation descriptor digest"),
+        ("missing-sbom", "lacks BuildKit SLSA v1 provenance or SPDX SBOM"),
     ],
 )
 def test_ghcr_publish_verifies_scanned_image_identity(
-    tmp_path: Path, identity: str, config_is_valid: bool, error: str | None
+    tmp_path: Path, case: str, error: str | None
 ) -> None:
     bash = shutil.which("bash")
+    jq_setup = ""
     if os.name == "nt":
         git = shutil.which("git")
         git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
         bash = str(git_bash) if git_bash and git_bash.is_file() else None
+        # Match the Linux runner's LF output when using native jq.exe.
+        jq_setup = 'jq() { command jq -b "$@"; }\n'
     if not bash or not shutil.which("jq"):
         pytest.skip("Bash and jq are required to execute the publish step")
 
-    config_digest = "sha256:" + "c" * 64
-    manifest = json.dumps(
+    image_manifest = "application/vnd.oci.image.manifest.v1+json"
+    platform_bytes = json.dumps(
         {
             "schemaVersion": 2,
-            "mediaType": "application/vnd.oci.image.manifest.v1+json",
-            "config": {"digest": config_digest if config_is_valid else "invalid"},
+            "mediaType": image_manifest,
+            "config": {
+                "mediaType": "application/vnd.oci.image.config.v1+json",
+                "digest": "invalid"
+                if case == "invalid-config"
+                else "sha256:" + "b" * 64,
+            },
             "layers": [],
         }
     ).encode()
-    (tmp_path / "registry-manifest.json").write_bytes(manifest)
-    manifest_digest = "sha256:" + hashlib.sha256(manifest).hexdigest()
+    platform_digest = "sha256:" + hashlib.sha256(platform_bytes).hexdigest()
+    (tmp_path / "registry-platform.json").write_bytes(
+        b"{}" if case == "swapped-platform" else platform_bytes
+    )
+    subject_digest = (
+        "sha256:" + "c" * 64 if case == "wrong-subject" else platform_digest
+    )
+    attestation: dict[str, Any] = {
+        "schemaVersion": 2,
+        "mediaType": image_manifest,
+        "layers": [
+            {
+                "mediaType": "application/vnd.in-toto+json",
+                "annotations": {"in-toto.io/predicate-type": predicate},
+            }
+            for predicate in (
+                "https://slsa.dev/provenance/v1",
+                "https://spdx.dev/Document",
+            )
+            if not (case == "missing-sbom" and predicate == "https://spdx.dev/Document")
+        ],
+    }
+    if case != "legacy-attestation":
+        attestation["subject"] = {"digest": subject_digest}
+    attestation_bytes = json.dumps(attestation).encode()
+    attestation_digest = "sha256:" + hashlib.sha256(attestation_bytes).hexdigest()
+    (tmp_path / "registry-attestation.json").write_bytes(
+        b"{}" if case == "swapped-attestation" else attestation_bytes
+    )
+
+    platform = {
+        "mediaType": image_manifest,
+        "digest": platform_digest,
+        "platform": {"os": "linux", "architecture": "amd64"},
+    }
+    attestation_descriptor = {
+        "mediaType": image_manifest,
+        "digest": attestation_digest,
+        "platform": {"os": "unknown", "architecture": "unknown"},
+        "annotations": {
+            "vnd.docker.reference.type": "attestation-manifest",
+            "vnd.docker.reference.digest": (
+                attestation_digest if case == "wrong-reference" else platform_digest
+            ),
+        },
+    }
+    manifests = [platform, attestation_descriptor]
+    if case == "additional-platform":
+        manifests.append(
+            {
+                **platform,
+                "digest": "sha256:" + "e" * 64,
+                "platform": {"os": "linux", "architecture": "arm64"},
+            }
+        )
+    index = json.dumps(
+        {"schemaVersion": 2, "mediaType": image_manifest}
+        if case == "single-manifest"
+        else {
+            "schemaVersion": 2,
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "manifests": manifests,
+        }
+    ).encode()
+    (tmp_path / "registry-index.json").write_bytes(index)
+    index_digest = "sha256:" + hashlib.sha256(index).hexdigest()
     scanned = tmp_path / "scanned-image"
     scanned.mkdir()
-    expected_id = {
-        "manifest": manifest_digest,
-        "config": config_digest,
-        "unrelated": "sha256:" + "d" * 64,
-    }[identity]
+    expected_id = "sha256:" + "d" * 64 if case == "unrelated-index" else index_digest
     (scanned / "bioetl-image-id.txt").write_bytes((expected_id + "\n").encode())
 
     workflow = _load_yaml(ROOT / ".github/workflows/docker-publish.yml")
@@ -1570,14 +1648,19 @@ gh() { printf '%s\\n' "$SOURCE_SHA"; }
 docker() {
   case "$1" in
     tag|push) return 0 ;;
-    buildx) cat registry-manifest.json ;;
+    buildx)
+      case "${5}" in
+        *@"$PLATFORM_DIGEST") cat registry-platform.json ;;
+        *@*) cat registry-attestation.json ;;
+        *) cat registry-index.json ;;
+      esac ;;
     *) return 99 ;;
   esac
 }
 """
     sha = "a" * 40
     result = subprocess.run(
-        [bash, "--noprofile", "--norc", "-c", commands + publish["run"]],
+        [bash, "--noprofile", "--norc", "-c", jq_setup + commands + publish["run"]],
         cwd=tmp_path,
         env={
             **os.environ,
@@ -1586,6 +1669,7 @@ docker() {
             "REPOSITORY": "owner/repo",
             "IMAGE_REF": f"bioetl:{sha}",
             "IMAGE_BASE": "ghcr.io/owner/bioactivitydataacquisition",
+            "PLATFORM_DIGEST": platform_digest,
             "GITHUB_OUTPUT": "output.txt",
         },
         capture_output=True,
@@ -1596,7 +1680,7 @@ docker() {
     output = tmp_path / "output.txt"
     if error is None:
         assert result.returncode == 0, result.stdout + result.stderr
-        assert output.read_text(encoding="utf-8") == f"digest={manifest_digest}\n"
+        assert output.read_text(encoding="utf-8") == f"digest={index_digest}\n"
     else:
         assert result.returncode == 1, result.stdout + result.stderr
         assert error in result.stdout
@@ -1924,6 +2008,17 @@ def test_docker_security_baseline_is_uploaded_with_bounded_retention() -> None:
 def test_docker_build_metadata_is_part_of_reproducible_security_baseline() -> None:
     workflow = _load_yaml(ROOT / ".github/workflows/docker.yml")
     steps = workflow["jobs"]["docker-build"]["steps"]
+    build = next(step for step in steps if step.get("id") == "build")
+    verify = next(
+        step
+        for step in steps
+        if step["name"] == "Verify BuildKit OCI blobs and attestation subjects"
+    )
+    load = next(
+        step
+        for step in steps
+        if step["name"] == "Load exact OCI index for the security scan"
+    )
     metadata = next(
         step
         for step in steps
@@ -1940,7 +2035,21 @@ def test_docker_build_metadata_is_part_of_reproducible_security_baseline() -> No
         if step.get("name") == "Upload reproducible security baseline"
     )
 
-    assert metadata["env"]["BUILD_IMAGE_ID"] == "${{ steps.build.outputs.imageid }}"
+    build_inputs = build["with"]
+    assert build_inputs["outputs"] == (
+        "type=oci,name=bioetl:${{ github.sha }},dest=${{ runner.temp }}/bioetl.oci.tar"
+    )
+    assert build_inputs["platforms"] == "linux/amd64"
+    assert build_inputs["provenance"] == "mode=max,version=v1"
+    assert build_inputs["sbom"] is True
+    assert build_inputs["push"] is False
+    assert not build_inputs.get("load")
+    assert steps.index(build) < steps.index(verify) < steps.index(load)
+    assert steps.index(load) < steps.index(metadata)
+    assert verify["env"]["OCI_ARCHIVE"] == load["env"]["OCI_ARCHIVE"]
+    assert verify["env"]["BUILD_DIGEST"] == load["env"]["BUILD_DIGEST"]
+    assert 'docker load --input "${OCI_ARCHIVE}"' in load["run"]
+    assert '[[ "${actual_id}" != "${BUILD_DIGEST}" ]]' in load["run"]
     assert metadata["env"]["BUILD_DIGEST"] == "${{ steps.build.outputs.digest }}"
     # Provenance metadata embeds full commit history and exceeds the runner
     # exec env limit (E2BIG) when passed as BUILD_METADATA. The step must
@@ -1957,7 +2066,8 @@ def test_docker_build_metadata_is_part_of_reproducible_security_baseline() -> No
     assert "docker-build-action-metadata-v1" in rendered
     assert '"from": "type=gha"' in rendered
     assert '"to_policy": "trusted main/nightly only: type=gha,mode=max"' in rendered
-    assert "docker build action did not emit imageid" in rendered
+    assert 'Path("reports/security/bioetl-image-id.txt").read_text' in rendered
+    assert 'payload["image_id"] != payload["digest"]' in rendered
     assert "reports/security/docker-build-metadata.json" in validate["run"]
     assert "reports/security/docker-build-metadata.json" in upload["with"]["path"]
 

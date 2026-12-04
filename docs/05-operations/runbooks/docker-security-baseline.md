@@ -93,6 +93,76 @@ shell-less, has no package manager, and runs as the `bioetl` non-root account
 `0700`, preventing cross-user writes while preserving Python temporary-file
 support.
 
+### Local Compose attestations
+
+The default `bioetl` build records SLSA provenance v1 and attaches an SPDX
+SBOM. Use a Compose plugin that supports the `provenance` and `sbom` build
+keys, a BuildKit builder that supports SLSA v1, and a containerd image store.
+The classic image store cannot retain attestation manifests. Max-mode
+provenance records build argument values. Supply credentials through BuildKit
+secret mounts if a build needs them.
+
+Run from the same clean source tree as the baseline. The project name below
+gives the verification image a separate tag.
+
+```powershell
+$baselineSha = git rev-parse HEAD
+$project = "bioetl-scout-$($baselineSha.Substring(0, 12))"
+$candidate = "${project}-bioetl"
+docker compose -p $project -f docker-compose.yml config --quiet
+docker compose -p $project -f docker-compose.yml build --pull --no-cache bioetl
+docker image inspect $candidate --format '{{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}}'
+docker scout policy "local://$candidate" --only-policy "Supply chain attestations" --exit-code
+docker scout policy "local://$candidate"
+```
+
+Save the source SHA, image ID, digest, platform, and Scout output together.
+Require `Supply chain attestations` to report zero deviations. Inspect the
+attached statements for predicates `https://slsa.dev/provenance/v1` and
+`https://spdx.dev/Document` and confirm that each subject matches the image
+manifest for the recorded platform. Review the base image policies in the full
+Scout output with the provenance available.
+
+For a development build on a host that uses the classic image store, pass a
+Compose override on standard input:
+
+```powershell
+@'
+services:
+  bioetl:
+    build:
+      provenance: false
+      sbom: false
+'@ | docker compose -p $project -f docker-compose.yml -f - build bioetl
+```
+
+Use an attested build for supply-chain acceptance.
+
+### Package license review
+
+Keep the complete, unmodified Docker Scout policy output for the candidate
+digest. Record the package-specific distribution review alongside it in the
+gitignored security evidence directory. Record the source SHA, manifest digest,
+platform, scan date, and the SBOM checksum.
+
+1. Group duplicate records by exact PURL and keep the original SPDX rows.
+   Compare both APK inventories with the merged image filesystem, including
+   symlinks, libraries, documentation, and configuration files. For wheels,
+   inspect the installed `.dist-info/RECORD`, license files, and native modules.
+1. Verify declared licenses against the files shipped and the matching source.
+   For Wolfi, record the APK origin and packaging commit from the installed
+   database. Use the packaged SBOM to verify the exact recipe and upstream
+   revision and check whether the downstream patches are available. Record
+   the evidence and decision per package. Keep the package metadata needed
+   by Trivy when changing image contents.
+1. For distribution, verify the applicable license texts, notices, matching
+   source access or other required materials for each retained component.
+   Record unresolved terms, missing materials, and any owner decision. The
+   unmodified Scout result remains the reported result for its default policy.
+1. If the shipped files change, collect a new SBOM and rerun Scout and the
+   canonical Trivy gate for the new digest. Check native imports and the related
+   runtime behavior when changing libraries or trust stores.
+
 ### Trivy reproduction
 
 The pinned workflow action installs Trivy `v0.70.0`. A local installation of
@@ -114,13 +184,18 @@ the supported Python 3.13 runtime to the pinned Wolfi/scratch image without
 changing the governed data-stack versions; the expected strict-gate result is
 zero findings and exit code `0`.
 
-The SBOM is generated in the same `docker-build` job from the same local image
-reference as the Trivy scan. On `main`, that exact image is exported after the
-blocking gate, transferred as an OCI archive, and loaded without rebuilding.
-The publish job checks the loaded image ID against the scan result. Before
-attestation and promotion of the main tag, it compares that ID with the
-published OCI manifest digest (containerd store) or the config digest
-(legacy Docker store).
+The `docker-build` job loads the named BuildKit OCI archive with the containerd
+image store and checks that the loaded image ID equals the BuildKit index
+digest. Trivy and the standalone SPDX artifact use that local image reference.
+On `main`, the workflow compresses the original OCI archive after the blocking
+gate. That archive carries the scanned `linux/amd64` manifest and the BuildKit
+SLSA v1 and SPDX attestation manifests.
+
+The publish job loads the same archive and verifies the image ID before
+pushing the source SHA tag. It hashes the published OCI index and attestation
+manifests and checks that the SLSA and SPDX predicate descriptors refer to the
+single `linux/amd64` image manifest. GitHub build provenance is attached to the
+verified index digest before promotion of the `main` tag.
 
 ### Output contract
 
@@ -143,15 +218,17 @@ must cite the workflow URL, source SHA, image ID/digest, and artifact name.
 - Strict Trivy gate (`--exit-code 1` on CRITICAL,HIGH,MEDIUM) exits `0`.
 - Closure notes cite workflow URL, source SHA, image ID/digest, and artifact
   name `bioetl-security-baseline-<sha>`.
-- On the `main` publish path, the loaded image ID matches the scanned image ID.
-  The registry manifest or config digest matches that same scanned ID.
+- On the `main` publish path, the BuildKit index digest, the image ID used
+  for the scan, the image ID loaded by the publish job, and the published OCI
+  index digest match. Both BuildKit predicate descriptors are attached to the
+  `linux/amd64` manifest.
 
 ## Rollback/Recovery
 
-Stop promotion if neither the registry manifest nor its config digest matches
-the scanned local image ID. Discard local `bioetl:<sha>` / `bioetl-builder:<sha>`
-tags from a failed measurement and rebuild from the same commit. Do not unpin
-the Wolfi base digest or direct package versions to force a green scan.
+Stop promotion if the registry index digest differs from the scanned image ID
+or an expected predicate descriptor is absent from the `linux/amd64` manifest's
+attestations. Discard local `bioetl:<sha>` / `bioetl-builder:<sha>` tags from a
+failed measurement and rebuild from the same commit with pins intact.
 
 ## Post-incident
 
