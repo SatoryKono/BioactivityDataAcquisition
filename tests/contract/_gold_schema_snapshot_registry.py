@@ -37,9 +37,6 @@ import re
 from typing import Any, cast
 
 from bioetl.domain.contracts import gold as gold_contracts
-from bioetl.domain.contracts.gold.composite_bioassay import (
-    COMPOSITE_TARGET_GOLD_VERSION,
-)
 from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
@@ -49,17 +46,18 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     ChEMBLTargetGoldSchemaV33,
 )
 from bioetl.domain.transformations import canonical_json_dumps
+from bioetl.infrastructure.config.contract_registry_loader import (
+    load_contract_registry_entries,
+    resolve_contract_registry_path,
+    select_contract_registry_identity,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLD_SNAPSHOT_REGISTRY_PATH = (
     ROOT / "tests" / "fixtures" / "golden" / "gold" / "schema_registry.v1.json"
 )
-DEFAULT_CONTRACT_VERSION = "1.0.0"
-ENTITY_CONTRACT_VERSIONS: dict[str, str] = {
-    "chembl_target": "3.0.0",
-    "chembl_target_protein_classification": "2.2.0",
-    "composite_target": COMPOSITE_TARGET_GOLD_VERSION,
-}
+SNAPSHOT_FORMAT_VERSION = "1.0.0"
+CONTRACT_REGISTRY_PATH = resolve_contract_registry_path(repo_root=ROOT)
 # Explicitly bounded to versions with existing classes and published contracts.
 VERSIONED_GOLD_SCHEMAS: dict[tuple[str, str], tuple[type[Any], str]] = {
     ("chembl_target", "3.1.0"): (
@@ -261,10 +259,26 @@ def _gold_schema_classes() -> dict[str, type[Any]]:
     return dict(sorted(schema_classes.items()))
 
 
-def _published_contract_path(entity: str) -> str:
-    version = ENTITY_CONTRACT_VERSIONS.get(entity, DEFAULT_CONTRACT_VERSION)
-    major_minor = ".".join(version.split(".")[:2])
-    return f"docs/04-reference/contracts/gold/{entity}_v{major_minor}.json"
+def _active_gold_artifact(entity: str, entry: dict[str, object]) -> tuple[str, str]:
+    """Match the active identity to exactly one registered published JSON."""
+    version = select_contract_registry_identity(entry)["contract_version"]
+    if entry["status"] != "active" or not isinstance(version, str) or not version:
+        raise ValueError(f"{entity}: missing active contract identity")
+    artifacts = entry["published_artifacts"]
+    if not isinstance(artifacts, list):
+        raise ValueError(f"{entity}: published_artifacts must be a list")
+
+    matches: list[str] = []
+    for artifact in artifacts:
+        path = (CONTRACT_REGISTRY_PATH.parent / artifact).resolve()
+        relative_path = path.relative_to(ROOT)
+        if json.loads(path.read_text(encoding="utf-8"))["$version"] == version:
+            matches.append(relative_path.as_posix())
+    if len(matches) != 1:
+        raise ValueError(
+            f"{entity}: expected one published contract for {version}, got {matches}"
+        )
+    return version, matches[0]
 
 
 def _canonical_dtype_name(dtype: object) -> str:
@@ -319,15 +333,15 @@ def build_iuphar_extended_snapshot() -> dict[str, Any]:
 
 def build_gold_schema_snapshot_registry() -> dict[str, Any]:
     entities: dict[str, Any] = {}
+    registry = load_contract_registry_entries(CONTRACT_REGISTRY_PATH)
     for entity, schema_cls in _gold_schema_classes().items():
+        contract_ref = entity.replace("_", ".", 1)
+        version, path = _active_gold_artifact(entity, registry[contract_ref])
         strict = bool(getattr(getattr(schema_cls, "Config", None), "strict", False))
         entities[entity] = {
-            "contract_version": ENTITY_CONTRACT_VERSIONS.get(
-                entity,
-                DEFAULT_CONTRACT_VERSION,
-            ),
+            "contract_version": version,
             "schema_class": schema_cls.__name__,
-            "published_contract_path": _published_contract_path(entity),
+            "published_contract_path": path,
             "strict": strict,
             "fields": _field_snapshot(schema_cls),
         }
@@ -335,7 +349,7 @@ def build_gold_schema_snapshot_registry() -> dict[str, Any]:
     return {
         "surface": "gold_schema_snapshots",
         "version": 1,
-        "contract_version": DEFAULT_CONTRACT_VERSION,
+        "contract_version": SNAPSHOT_FORMAT_VERSION,
         "dq_bundle_policy": _DQ_BUNDLE_POLICY,
         "entities": entities,
         "dq_sensitive_outputs": _DQ_SENSITIVE_OUTPUTS,
@@ -361,7 +375,7 @@ def gold_schema_entities() -> dict[str, type[Any]]:
 def assert_gold_schema_snapshot_registry_shape(snapshot: Mapping[str, Any]) -> None:
     assert snapshot.get("surface") == "gold_schema_snapshots"
     assert snapshot.get("version") == 1
-    assert snapshot.get("contract_version") == DEFAULT_CONTRACT_VERSION
+    assert snapshot.get("contract_version") == SNAPSHOT_FORMAT_VERSION
     dq_bundle_policy = snapshot.get("dq_bundle_policy")
     assert isinstance(dq_bundle_policy, dict)
     assert dq_bundle_policy.get("scope") == "dq_sensitive_outputs"
