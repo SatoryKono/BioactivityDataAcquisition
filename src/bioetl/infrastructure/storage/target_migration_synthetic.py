@@ -107,16 +107,22 @@ def recovery_config_pair(
     from iuphar_target_class.stage0.io import sha256_file
 
     original, original_digest = _original_recovery_config(checked, workspace)
-    candidates = []
+    candidates: dict[str, Path] = {}
     for path in (
         checked["candidate_config"],
         checked["config"],
         checked["backup"] / "failed-config",
     ):
         safe = _local_path(workspace, str(path), base=workspace)
-        if safe.is_file() and sha256_file(safe) != original_digest:
-            candidates.append(safe)
-    if not candidates and expected_candidate_sha256 is not None:
+        if safe.is_file():
+            candidates.setdefault(sha256_file(safe), safe)
+    candidates.pop(original_digest, None)
+    if expected_candidate_sha256 is None:
+        if len(candidates) == 1:
+            return original, next(iter(candidates.values()))
+    elif expected_candidate_sha256 in candidates:
+        return original, candidates[expected_candidate_sha256]
+    else:
         relative = checked["candidate_config"].relative_to(workspace)
         copy = _local_path(
             workspace,
@@ -124,14 +130,8 @@ def recovery_config_pair(
             base=workspace,
         )
         if copy.is_file() and sha256_file(copy) == expected_candidate_sha256:
-            candidates.append(copy)
-    candidate_digests = {sha256_file(path) for path in candidates}
-    if len(candidate_digests) != 1 or (
-        expected_candidate_sha256 is not None
-        and expected_candidate_sha256 not in candidate_digests
-    ):
-        raise ValueError("recovery cannot independently identify candidate config")
-    return original, candidates[0]
+            return original, copy
+    raise ValueError("recovery cannot independently identify candidate config")
 
 
 def qualify_synthetic_profile_digest(

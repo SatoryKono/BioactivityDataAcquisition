@@ -65,6 +65,11 @@ def test_recover_missing_candidate_yaml_requires_independent_digest(tmp_path):
         original,
         copy,
     )
+    checked["config"].write_bytes(b"damaged active YAML")
+    assert recovery_config_pair(
+        checked, tmp_path, expected_candidate_sha256=digest
+    ) == (original, copy)
+    assert checked["config"].read_bytes() == b"damaged active YAML"
     copy.write_bytes(b"changed")
     with pytest.raises(ValueError, match="identify candidate config"):
         recovery_config_pair(checked, tmp_path, expected_candidate_sha256=digest)
@@ -391,13 +396,14 @@ def test_interrupted_rename_is_recoverable_from_persisted_journal(
         assert migration._tree_hashes(getattr(paths, name)) == originals[name]
 
 
-def _exit_after_rename(paths, binding, source, action):
+def _exit_after_rename(paths, binding, source, action, *, no_replace=False):
     # A separate process exits after rename but before journal acknowledgement.
     # Its admission is stubbed, as in the other physical recovery tests.
     program = """
 import json, os, sys
 from pathlib import Path
 from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage import target_classification_migration_bundle as bundle_ops
 from bioetl.infrastructure.storage import target_classification_migration_rehearsal as admitted
 from bioetl.infrastructure.storage import target_migration_writer_commands as writer_commands
 from bioetl.infrastructure.storage.target_deployment_binding import TargetDeploymentBinding
@@ -406,13 +412,14 @@ paths = migration.TargetMigrationPaths(**{k: Path(v) for k, v in json.loads(sys.
 binding = TargetDeploymentBinding(**json.loads(sys.argv[2]))
 writer_commands.assert_no_managed_writers = lambda: None
 admitted.validate_target_candidate = lambda *a, **kw: {"stubbed": True, "profile_sha256": "1" * 64}
-rename = Path.rename
+owner, operation = (bundle_ops, "_rename_no_replace") if sys.argv[5] == "no-replace" else (Path, "rename")
+rename = getattr(owner, operation)
 def crash_after_rename(path, target):
     result = rename(path, target)
     if path == Path(sys.argv[3]):
         os._exit(73)
     return result
-Path.rename = crash_after_rename
+setattr(owner, operation, crash_after_rename)
 getattr(migration, sys.argv[4] + "_target_migration")(paths, deployment=binding)
 """
     result = subprocess.run(
@@ -424,6 +431,7 @@ getattr(migration, sys.argv[4] + "_target_migration")(paths, deployment=binding)
             json.dumps(asdict(binding)),
             str(source),
             action,
+            "no-replace" if no_replace else "rename",
         ],
         capture_output=True,
         text=True,
@@ -471,7 +479,9 @@ def test_interrupted_rollback_can_be_retried(bundle, after_displacement):
         if after_displacement
         else paths.backup / "original-composite_gold"
     )
-    _exit_after_rename(paths, binding, source, "rollback")
+    _exit_after_rename(
+        paths, binding, source, "rollback", no_replace=after_displacement
+    )
     assert (
         migration.rollback_target_migration(paths, deployment=binding)["phase"]
         == "rolled_back"
