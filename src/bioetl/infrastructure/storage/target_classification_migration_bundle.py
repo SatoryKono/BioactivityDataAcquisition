@@ -141,7 +141,6 @@ def _tree_hashes(path: Path) -> dict[str, str]:
 def _backup_canonical_tables(
     checked: dict[str, Path], before: dict[str, dict[str, str]]
 ) -> None:
-    """Preserve and verify every original before creating the journal."""
     for name in before:
         source = checked[name]
         target = checked["backup"] / ("copy-" + name)
@@ -170,7 +169,6 @@ def _preserve_displaced(live: Path, displaced: Path) -> None:
 def _restore_one_pair(
     name: str, paths: dict[str, Path], state: TargetMigrationJournal
 ) -> None:
-    """Restore one journaled live path and preserve any displaced candidate."""
     backup = paths["backup"]
     live = paths[name]
     original = backup / ("original-" + name)
@@ -186,7 +184,6 @@ def _restore_one_pair(
 
 
 def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
-    """Move original directories back; preserve every displaced candidate."""
     restored = state.setdefault("restored", [])
     for name in reversed(state["moved"]):
         if name not in restored:

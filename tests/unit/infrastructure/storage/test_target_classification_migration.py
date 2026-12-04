@@ -221,15 +221,19 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
 @pytest.fixture
 def qualification_candidate_sources(paths, monkeypatch, include_raw):
     """Build the Silver row and reviewed/raw candidate profiles for replay."""
+    from bioetl.infrastructure.storage import (
+        target_classification_migration_ops as migration_ops,
+    )
+
     binding_calls = []
-    verify_binding = migration.verify_qualification_silver_binding
+    verify_binding = migration_ops.verify_qualification_silver_binding
 
     def checked_binding(*args):
         binding_calls.append(args[1])
         return verify_binding(*args)
 
     monkeypatch.setattr(
-        migration, "verify_qualification_silver_binding", checked_binding
+        migration_ops, "verify_qualification_silver_binding", checked_binding
     )
     business = {
         "target_id": "CHEMBL1",
