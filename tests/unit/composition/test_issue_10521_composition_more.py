@@ -89,7 +89,7 @@ def test_metrics_refresh_disabled_and_logged_failure(
             raise RuntimeError("refresh boom")
 
     monkeypatch.setattr(
-        "bioetl.composition.bootstrap.cli.service_builders.ControlPlaneIntegrityMetricsService",
+        "bioetl.composition.bootstrap.cli.metrics.ControlPlaneIntegrityMetricsService",
         _Boom,
     )
     logger = MagicMock()

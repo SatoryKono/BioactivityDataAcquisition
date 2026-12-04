@@ -284,10 +284,10 @@ def test_partial_write_requires_recovery_and_never_completes_evidence(
 
     write = candidate_io._write_candidate
 
-    def fail_gold(path, source, rows, fields, metadata):
+    def fail_gold(path, source, data, metadata):
         if metadata.layer == "gold":
             raise OSError("simulated Gold commit failure")
-        return write(path, source, rows, fields, metadata)
+        return write(path, source, data, metadata)
 
     monkeypatch.setattr(candidate_io, "_write_candidate", fail_gold)
     monkeypatch.setattr(

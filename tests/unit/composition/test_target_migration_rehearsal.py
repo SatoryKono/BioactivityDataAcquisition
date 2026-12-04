@@ -1732,7 +1732,17 @@ def test_rehearsal_refuses_active_composite_storage(rehearsal, monkeypatch, laye
     sentinel = table / "sentinel"
     sentinel.write_bytes(b"active composite")
     with pytest.raises(ValueError, match="overlap active canonical"):
-        metrics._protect_active_resources({"composite": table}, active)
+        metrics._protect_active_resources(
+            {
+                "composite_silver": table
+                if layer == "silver"
+                else occurrence / "isolated-silver",
+                "composite_gold": table
+                if layer == "gold"
+                else occurrence / "isolated-gold",
+            },
+            active,
+        )
     assert sentinel.read_bytes() == b"active composite"
 
 

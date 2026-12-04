@@ -308,7 +308,7 @@ def _synthetic_rollback_protection(
 ) -> None:
     """Validate recovery journal dependency pins and extend active-path guards."""
     journal_path = _local_path(
-        workspace, str(checked["backup"] / "journal.json"), base=workspace
+        workspace, str(checked["backup"] / _JOURNAL_JSON), base=workspace
     )
     journal = json.loads(journal_path.read_bytes())
     if not isinstance(journal, dict):
@@ -602,7 +602,7 @@ def _print_migration_status(
         json.dumps(
             {
                 "phase": state["phase"],
-                "journal": str(paths.backup / "journal.json"),
+                "journal": str(paths.backup / _JOURNAL_JSON),
                 **migration_status(state),
             }
         )

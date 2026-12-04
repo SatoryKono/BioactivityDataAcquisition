@@ -196,6 +196,32 @@ def _assert_promotion_contract(
         assert_live_promotion_allowed(plan)
 
 
+def _validate_admitted_history(paths: dict[str, Path]) -> None:
+    from bioetl.infrastructure.storage.target_migration_delta_history import (
+        _validate_v33_delta_history,
+    )
+
+    for layer in ("silver", "gold", "composite_silver", "composite_gold"):
+        if layer in paths:
+            _validate_v33_delta_history(paths[layer], paths["candidate_" + layer])
+
+
+def _validation_profile(
+    paths: dict[str, Path],
+    workspace: Path | None,
+    synthetic_binding: TargetDeploymentBinding | None,
+) -> LoadedIupharProfile:
+    if synthetic_binding is None:
+        return _load_candidate_profile(paths, workspace=workspace)
+    if workspace is None:
+        raise ValueError("synthetic validation requires a workspace")
+    from bioetl.infrastructure.storage.target_migration_synthetic import (
+        load_synthetic_rehearsal_profile,
+    )
+
+    return load_synthetic_rehearsal_profile(paths, workspace, synthetic_binding)
+
+
 def validate_target_candidate(
     paths: dict[str, Path],
     legacy_include_fields: tuple[str, ...],
@@ -206,28 +232,13 @@ def validate_target_candidate(
     synthetic_binding: TargetDeploymentBinding | None = None,
 ) -> dict[str, object]:
     """Validate strict schemas and cohorts, with explicit rehearsal isolation."""
-    if synthetic_binding is None:
-        profile = _load_candidate_profile(paths, workspace=workspace)
-    else:
-        from bioetl.infrastructure.storage.target_migration_synthetic import (
-            load_synthetic_rehearsal_profile,
-        )
-
-        if workspace is None:
-            raise ValueError("synthetic validation requires a workspace")
-        profile = load_synthetic_rehearsal_profile(paths, workspace, synthetic_binding)
+    profile = _validation_profile(paths, workspace, synthetic_binding)
     contract = _candidate_table_contract(paths)
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
     if migrate_v33 and synthetic_binding is None:
-        from bioetl.infrastructure.storage.target_migration_delta_history import (
-            _validate_v33_delta_history,
-        )
-
-        for layer in ("silver", "gold", "composite_silver", "composite_gold"):
-            if layer in paths:
-                _validate_v33_delta_history(paths[layer], paths["candidate_" + layer])
+        _validate_admitted_history(paths)
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema, gold_schema = _candidate_schemas(contract)
     additions = _restoration_additions(
