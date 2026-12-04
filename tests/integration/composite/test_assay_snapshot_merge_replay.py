@@ -1385,9 +1385,7 @@ async def test_target_v33_replay_validates_real_join_and_physical_outputs(
                 field_group_registry=field_groups,
                 cross_validator=None,
                 logger=logger,
-                system_columns_to_drop=(
-                    CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP
-                ),
+                system_columns_to_drop=CompositeSupportServicesFactory._SYSTEM_COLUMNS_TO_DROP,
                 normalization_policies=JOIN_KEY_NORMALIZATION_POLICIES,
                 execution_hook=replay_hook,
                 clock=FixedClock(timestamp),

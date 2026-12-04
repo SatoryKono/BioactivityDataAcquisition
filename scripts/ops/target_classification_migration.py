@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import json
 import re
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -366,31 +365,22 @@ def _run_rehearsal_cycle(
             destination_profile=destination_profile,
         )
         promoted = _verify_rehearsal_versions(paths, prepared, candidate=True)
-    except BaseException:
-        journal = json.loads((paths.backup / _JOURNAL_JSON).read_bytes())
-        if journal["phase"] in {"promoting", "promoted"}:
-            try:
+    except BaseException as error:
+        journal_path = paths.backup / _JOURNAL_JSON
+        try:
+            journal = json.loads(journal_path.read_bytes())
+            if journal["phase"] in {"promoting", "promoted"}:
                 rollback_target_migration(
                     paths,
                     deployment=binding,
                     source_profile=source_profile,
                     destination_profile=destination_profile,
                 )
-            except BaseException as rollback_error:
-                print(
-                    json.dumps(
-                        {
-                            "status": "rollback_failed",
-                            "journal": str(paths.backup / _JOURNAL_JSON),
-                            "rollback_error": (
-                                f"{type(rollback_error).__name__}: {rollback_error}"
-                            ),
-                            "recovery_hint": "rehearsal-recover",
-                        },
-                        sort_keys=True,
-                    ),
-                    file=sys.stderr,
-                )
+        except BaseException as recovery_error:
+            error.add_note(
+                f"Rehearsal recovery failed ({type(recovery_error).__name__}: "
+                f"{recovery_error}). Journal preserved at {journal_path}."
+            )
         raise
     rollback_target_migration(
         paths,

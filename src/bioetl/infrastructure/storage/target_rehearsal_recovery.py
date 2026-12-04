@@ -248,13 +248,6 @@ def _require_recovery_configurations(
     )
     profile = load_profile(future)
     assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
-    composite_paths, candidate_composite_digest = _validate_rehearsal_composite(
-        composite_original,
-        composite_candidate,
-        configs_root=copied,
-        settings=settings,
-        loader_root=active,
-    )
     if (
         profile is None
         or profile.profile_sha256 != binding.profile_sha256
@@ -262,8 +255,14 @@ def _require_recovery_configurations(
         or tuple(path.resolve() for path in resolve_table_paths(settings, future))
         != (checked["silver"], checked["gold"])
         or resolve_table_paths(settings, assay)[1].resolve() != checked["assay"]
-        or composite_paths != (checked["composite_silver"], checked["composite_gold"])
-        or candidate_composite_digest != binding.candidate_composite_config_sha256
+        or _validate_rehearsal_composite(
+            composite_original,
+            composite_candidate,
+            configs_root=copied,
+            settings=settings,
+            loader_root=active,
+        )
+        != (checked["composite_silver"], checked["composite_gold"])
     ):
         raise ValueError("recovery configurations differ from the prepared occurrence")
 

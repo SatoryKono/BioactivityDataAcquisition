@@ -120,13 +120,9 @@ def _rehearsal_future(
     checked: dict[str, Path], configs_root: Path
 ) -> tuple[PipelineYamlConfig, str]:
     original = _entity_document(checked["config"])
-    candidate_bytes = checked["candidate_config"].read_bytes()
-    deployment_value = yaml.safe_load(candidate_bytes)
-    if not isinstance(deployment_value, dict) or not isinstance(
-        deployment_value.get("pipeline"), dict
-    ):
-        raise ValueError("migration configuration must be a complete entity YAML")
-    deployment = cast("EntityDocument", deployment_value)
+    candidate = checked["candidate_config"]
+    payload = candidate.read_bytes()
+    deployment = _entity_document(candidate, payload=payload)
     if _without_classification(original) != _without_classification(deployment):
         raise ValueError("deployment YAML may change only target_classification")
     pipeline = cast("EntityDocument", deployment["pipeline"])
@@ -145,10 +141,8 @@ def _rehearsal_future(
         _PIPELINE_TARGET, configs_root=configs_root
     )
     future = baseline.model_copy(update={"target_classification": classification})
-    return (
-        resolve_target_classification_profile(future).resolved_yaml_config,
-        sha256_bytes(candidate_bytes),
-    )
+    resolved = resolve_target_classification_profile(future).resolved_yaml_config
+    return resolved, sha256_bytes(payload)
 
 
 def _composite_target_paths(
@@ -158,14 +152,15 @@ def _composite_target_paths(
     return _composite_paths(settings, config)
 
 
-def _load_complete_composite_yaml(path: Path) -> tuple[dict[str, object], bytes]:
-    raw = path.read_bytes()
-    document = yaml.safe_load(raw)
+def _load_complete_composite_yaml(
+    path: Path, *, payload: bytes | None = None
+) -> dict[str, object]:
+    document = yaml.safe_load(path.read_bytes() if payload is None else payload)
     if not isinstance(document, dict) or not isinstance(
         document.get("composite"), dict
     ):
         raise ValueError(_ERR_COMPLETE_COMPOSITE_YAML)
-    return document, raw
+    return document
 
 
 def _require_gold_contract_only_change(
@@ -213,10 +208,11 @@ def _validate_rehearsal_composite(
     configs_root: Path,
     settings: Settings,
     loader_root: Path | None = None,
-) -> tuple[tuple[Path, Path], str]:
+    candidate_payload: bytes | None = None,
+) -> tuple[Path, Path]:
     """Validate the two YAML documents and their effective Gold contracts."""
-    old, _ = _load_complete_composite_yaml(original)
-    future, candidate_bytes = _load_complete_composite_yaml(candidate)
+    old = _load_complete_composite_yaml(original)
+    future = _load_complete_composite_yaml(candidate, payload=candidate_payload)
     _require_gold_contract_only_change(old, future)
 
     # Resolve external policy relative to the future canonical location, not
@@ -232,7 +228,7 @@ def _validate_rehearsal_composite(
         for config in (loaded, merged[1])
     ):
         raise ValueError("rehearsal changes composite target destinations")
-    return source_paths, sha256_bytes(candidate_bytes)
+    return source_paths
 
 
 def _protect_active_resources(
@@ -309,11 +305,14 @@ def _resolve_rehearsal_composite(
 ) -> tuple[tuple[Path, Path] | tuple[()], str]:
     if _COMPOSITE_SILVER not in checked:
         return (), ""
-    composite, candidate_digest = _validate_rehearsal_composite(
+    candidate = checked[_CANDIDATE_COMPOSITE_CONFIG]
+    payload = candidate.read_bytes()
+    composite = _validate_rehearsal_composite(
         checked[_COMPOSITE_CONFIG],
-        checked[_CANDIDATE_COMPOSITE_CONFIG],
+        candidate,
         configs_root=copied,
         settings=settings,
+        candidate_payload=payload,
     )
     assay = load_pipeline_config_uncached(_PIPELINE_ASSAY, configs_root=copied)
     assay_gold = resolve_table_paths(settings, assay)[1].resolve()
@@ -321,7 +320,7 @@ def _resolve_rehearsal_composite(
         raise ValueError("rehearsal resolves a different physical assay destination")
     if composite != (checked[_COMPOSITE_SILVER], checked[_COMPOSITE_GOLD]):
         raise ValueError("rehearsal resolves different composite target destinations")
-    return composite, candidate_digest
+    return composite, sha256_bytes(payload)
 
 
 def _rehearsal_binding(
@@ -334,14 +333,14 @@ def _rehearsal_binding(
     rehearsal_root: Path,
     workspace: Path,
     composite: tuple[Path, Path] | tuple[()],
-    deployment_config_sha256: str,
+    candidate_config_sha256: str,
     candidate_composite_config_sha256: str,
 ) -> TargetDeploymentBinding:
     composite_config = checked[_COMPOSITE_CONFIG] if composite else None
     return TargetDeploymentBinding(
         str(checked["config"]),
         sha256_file(checked["config"]),
-        deployment_config_sha256,
+        candidate_config_sha256,
         str(silver.resolve()),
         str(gold.resolve()),
         profile_sha256,
@@ -375,14 +374,14 @@ def _bind_target_rehearsal(
         paths, rehearsal_root, configs_root, settings, active_configs_root
     )
     protect_active_resources(checked, active)
-    future, deployment_digest = _rehearsal_future(checked, copied)
+    future, candidate_config_sha256 = _rehearsal_future(checked, copied)
     profile = load_profile(future)
     if profile is None:
         raise ValueError("rehearsal has no admitted profile")
     silver, gold = resolve_table_paths(settings, future)
     if (silver.resolve(), gold.resolve()) != (checked["silver"], checked["gold"]):
         raise ValueError("rehearsal resolves different physical target destinations")
-    composite, candidate_composite_digest = _resolve_rehearsal_composite(
+    composite, candidate_composite_config_sha256 = _resolve_rehearsal_composite(
         checked,
         copied=copied,
         settings=settings,
@@ -404,6 +403,6 @@ def _bind_target_rehearsal(
         rehearsal_root=rehearsal_root,
         workspace=paths.workspace,
         composite=composite,
-        deployment_config_sha256=deployment_digest,
-        candidate_composite_config_sha256=candidate_composite_digest,
+        candidate_config_sha256=candidate_config_sha256,
+        candidate_composite_config_sha256=candidate_composite_config_sha256,
     )

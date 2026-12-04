@@ -283,14 +283,7 @@ def _apply_exclusion_moves(
         if set(move) != {"from", "to"}:
             raise ValueError("Invalid exclusion move schema")
         source = move["from"]
-        if set(source) - {
-            "file",
-            "line",
-            "expression",
-            "call",
-            "source_segment",
-            "reason",
-        }:
+        if set(source) - {"file", "line", "expression", "call", "source_segment"}:
             raise ValueError("Invalid exclusion move source selector")
         matches = [
             index
