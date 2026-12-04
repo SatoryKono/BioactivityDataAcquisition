@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "68985b731004751e18fb099df14a346cb4b5455c",
+  "source_ref": "e71c8cf548e312623264ecd0c93d935b8a50b8e8",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": "EX-014 #13527 Sonar CC storage tip: extract candidate build policy/normalization helpers and reuse _candidate_source_policy. Existing open/read_bytes sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "EX-014 #13527 Sonar CC storage tip: extract classification profile and contract assertion helpers. Existing DeltaTable and path.iterdir sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": "EX-014 #13527 Sonar CC storage tip: move nested value equality into target_migration_row_ops.same_values. Existing DeltaTable acquisition retained with a line remap only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-014 #13527 Sonar CC storage tip: extract hard-link and isolated-profile helpers. Existing read_bytes/open sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "EX-014 #13527 Sonar CC storage tip: extract taxonomy coercion and policy-id helpers. Existing DeltaTable/write_deltalake/iterdir/copytree sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "EX-014 #13527 Sonar CC storage tip: extract source-policy assertion helpers. Existing paths['config'].read_text site retained at the same line/expression; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": "EX-014 #13527 Sonar CC storage tip: extract rolled-back journal assertion helpers. Existing journal read_bytes and DeltaTable sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": "EX-014 #13527 Sonar CC storage tip: host same_values beside shared row helpers for composite equality. Existing DeltaTable acquisition retained with a line remap only; no new acquisition owner."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": {
+      "160": 161,
+      "171": 172,
+      "306": 307
+    },
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": {
+      "114": 138,
+      "118": 142
+    },
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": {
+      "132": 134
+    },
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {
+      "138": 162,
+      "183": 202,
+      "187": 206,
+      "194": 213
+    },
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": {
+      "201": 224,
+      "215": 238,
+      "223": 246,
+      "289": 312,
+      "291": 314
+    },
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": {
+      "55": 113,
+      "107": 147
+    },
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": {
+      "141": 171
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
