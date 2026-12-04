@@ -31,6 +31,9 @@ if TYPE_CHECKING:
     from bioetl.domain.types import BronzeRecord
 
 
+_SIGNAL_SHUTDOWN_REASONS = (ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM)
+
+
 class BatchProcessingServiceProtocol(Protocol):
     """Minimal extraction contract required by loop orchestration."""
 
@@ -139,11 +142,7 @@ class BatchExtractionLoopService:
                     raise
                 if (
                     self._shutdown_signal.is_requested
-                    and self._shutdown_signal.reason
-                    in (
-                        ShutdownReason.SIGNAL_SIGINT,
-                        ShutdownReason.SIGNAL_SIGTERM,
-                    )
+                    and self._shutdown_signal.reason in _SIGNAL_SHUTDOWN_REASONS
                 ):
                     await flush_remaining_batch(
                         loop_state=loop_state,
@@ -167,10 +166,7 @@ class BatchExtractionLoopService:
 
                 aclose_fn = cast(Callable[[], Awaitable[object]], aclose)
                 await aclose_fn()
-        if self._shutdown_signal.reason not in (
-            ShutdownReason.SIGNAL_SIGINT,
-            ShutdownReason.SIGNAL_SIGTERM,
-        ):
+        if self._shutdown_signal.reason not in _SIGNAL_SHUTDOWN_REASONS:
             await ensure_extraction_not_shutdown(
                 shutdown_requested=self._shutdown_signal.is_requested,
                 checkpoint_recovery_service=self._checkpoint_recovery_service,
