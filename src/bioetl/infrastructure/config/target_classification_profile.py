@@ -30,7 +30,9 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v32_schema_hash,
     target_v33_schema_hash,
 )
-from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+    validate_adapter_compatibility,
+)
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
