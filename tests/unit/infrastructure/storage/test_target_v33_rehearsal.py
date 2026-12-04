@@ -20,6 +20,12 @@ from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
 )
 from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage import (
+    target_classification_migration_rehearsal as admitted,
+)
+from bioetl.infrastructure.storage import (
+    target_migration_writer_commands as writer_commands,
+)
 from bioetl.infrastructure.storage import target_classification_migration_pins as pins
 from bioetl.infrastructure.storage.delta.table_ops import resolve_parquet_file_uri
 from bioetl.infrastructure.storage.target_deployment_binding import (
@@ -155,10 +161,10 @@ def bundle(tmp_path, monkeypatch):
         rehearsal_root=str(root),
         approved_workspace=str(tmp_path),
     )
-    monkeypatch.setattr(migration, "assert_no_managed_writers", lambda: None)
+    monkeypatch.setattr(writer_commands, "assert_no_managed_writers", lambda: None)
     # This test proves journal/physical recovery, not candidate admission.
     monkeypatch.setattr(
-        migration,
+        admitted,
         "validate_target_candidate",
         lambda *args, **kwargs: {"stubbed": True, "profile_sha256": _PROFILE},
     )
@@ -392,12 +398,14 @@ def _exit_after_rename(paths, binding, source, action):
 import json, os, sys
 from pathlib import Path
 from bioetl.infrastructure.storage import target_classification_migration as migration
+from bioetl.infrastructure.storage import target_classification_migration_rehearsal as admitted
+from bioetl.infrastructure.storage import target_migration_writer_commands as writer_commands
 from bioetl.infrastructure.storage.target_deployment_binding import TargetDeploymentBinding
 
 paths = migration.TargetMigrationPaths(**{k: Path(v) for k, v in json.loads(sys.argv[1]).items()})
 binding = TargetDeploymentBinding(**json.loads(sys.argv[2]))
-migration.assert_no_managed_writers = lambda: None
-migration.validate_target_candidate = lambda *a, **kw: {"stubbed": True, "profile_sha256": "1" * 64}
+writer_commands.assert_no_managed_writers = lambda: None
+admitted.validate_target_candidate = lambda *a, **kw: {"stubbed": True, "profile_sha256": "1" * 64}
 rename = Path.rename
 def crash_after_rename(path, target):
     result = rename(path, target)
@@ -491,12 +499,12 @@ def test_rehearsal_rollback_does_not_restore_external_dependencies(bundle, monke
     external = paths.workspace / "external-profile.json"
     external.write_text("{}", encoding="utf-8")
     digest = migration.sha256_file(external)
-    collect = migration.collect_target_dependencies
+    collect = admitted.collect_target_dependencies
 
     def dependencies(*args, **kwargs):
         return {**collect(*args, **kwargs), external.name: digest}
 
-    monkeypatch.setattr(migration, "collect_target_dependencies", dependencies)
+    monkeypatch.setattr(admitted, "collect_target_dependencies", dependencies)
     _prepare(paths, binding)
     migration.promote_target_migration(paths, deployment=binding)
     external.unlink()
@@ -692,7 +700,7 @@ def test_rollback_checks_original_bytes_before_restoring_any_pair(bundle, monkey
     names = _BUNDLE
     dependency = paths.config.parent / "rehearsal-dependency.json"
     dependency.write_text("{}", encoding="utf-8")
-    collect = migration.collect_target_dependencies
+    collect = admitted.collect_target_dependencies
 
     def dependencies(*args, **kwargs):
         return {
@@ -702,7 +710,7 @@ def test_rollback_checks_original_bytes_before_restoring_any_pair(bundle, monkey
             ),
         }
 
-    monkeypatch.setattr(migration, "collect_target_dependencies", dependencies)
+    monkeypatch.setattr(admitted, "collect_target_dependencies", dependencies)
     _prepare(paths, binding)
     migration.promote_target_migration(paths, deployment=binding)
     live = {name: migration._tree_hashes(getattr(paths, name)) for name in names}

@@ -63,16 +63,12 @@ class TargetMigrationPaths:
             "composite_config": self.composite_config,
             "candidate_composite_config": self.candidate_composite_config,
         }
-        if isolated_rehearsal:
-            _check_composite_paths(
-                {**table_composite, **config_composite},
-                isolated_rehearsal=True,
-            )
-            selected = {**table_composite, **config_composite}
+        if isolated_rehearsal or not allow_composite:
+            composite = {**table_composite, **config_composite}
+            _check_composite_paths(composite, isolated_rehearsal=isolated_rehearsal)
+            selected = composite if isolated_rehearsal else {}
         else:
-            has_tables = _check_composite_selection(
-                tuple(table_composite.values()), allow_composite
-            )
+            has_tables = _check_composite_selection(tuple(table_composite.values()))
             if any(path is not None for path in config_composite.values()):
                 raise ValueError(
                     "composite configuration paths require isolated_rehearsal=True"

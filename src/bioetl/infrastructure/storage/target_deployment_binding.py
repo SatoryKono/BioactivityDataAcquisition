@@ -348,18 +348,10 @@ __all__ = [
 ]
 
 
-def _check_composite_selection(
-    composite: tuple[Path | None, ...], allow_composite: bool
-) -> bool:
+def _check_composite_selection(composite: tuple[Path | None, ...]) -> bool:
     has_composite = any(path is not None for path in composite)
-    if has_composite:
-        if any(path is None for path in composite):
-            raise ValueError("composite migration requires all four composite paths")
-        if not allow_composite:
-            raise ValueError(
-                "four-table promotion is disabled: composite Delta version, history, "
-                "binding and maintenance authority validation are not integrated"
-            )
+    if has_composite and any(path is None for path in composite):
+        raise ValueError("composite migration requires all four composite paths")
     return has_composite
 
 
