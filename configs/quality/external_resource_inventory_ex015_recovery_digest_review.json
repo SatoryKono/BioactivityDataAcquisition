@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "15faedf2719c33c9f88b2d7ada7e4371c3ab2191",
+  "source_ref": "15faedf2719c33c9f88b2d7ada7e4371c3ab2191",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "EX-015: unpack validated candidate digest from _rehearsal_future and compare it to the bound deployment digest; no new external acquisition."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
