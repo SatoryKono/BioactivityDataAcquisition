@@ -208,10 +208,11 @@ def _validate_rehearsal_composite(
     configs_root: Path,
     settings: Settings,
     loader_root: Path | None = None,
+    original_payload: bytes | None = None,
     candidate_payload: bytes | None = None,
 ) -> tuple[Path, Path]:
     """Validate the two YAML documents and their effective Gold contracts."""
-    old = _load_complete_composite_yaml(original)
+    old = _load_complete_composite_yaml(original, payload=original_payload)
     future = _load_complete_composite_yaml(candidate, payload=candidate_payload)
     _require_gold_contract_only_change(old, future)
 

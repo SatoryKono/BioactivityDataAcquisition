@@ -31,12 +31,12 @@ from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _rehearsal_settings_digest,
     _validate_rehearsal_composite,
 )
-from iuphar_target_class.stage0.io import sha256_file
+from iuphar_target_class.stage0.io import sha256_bytes, sha256_file
 
 
 def _recovery_config_files(
     checked: dict[str, Path], name: str, original_digest: str, candidate_digest: str
-) -> tuple[Path, Path]:
+) -> tuple[tuple[Path, bytes], tuple[Path, bytes]]:
     """Find both pinned files before, during, or after their rename."""
     live = checked[name]
     original_backup = checked["backup"] / ("original-" + name)
@@ -49,12 +49,19 @@ def _recovery_config_files(
     )
     if not candidate.exists() and not candidate.is_symlink():
         candidate = displaced if displaced.exists() or displaced.is_symlink() else live
+    snapshots: list[tuple[Path, bytes]] = []
     for path, digest in ((original, original_digest), (candidate, candidate_digest)):
-        if path.is_symlink() or not path.is_file() or sha256_file(path) != digest:
+        if path.is_symlink() or not path.is_file():
             raise ValueError(
                 "recovery configuration bytes differ from the prepared occurrence"
             )
-    return original, candidate
+        payload = path.read_bytes()
+        if sha256_bytes(payload) != digest:
+            raise ValueError(
+                "recovery configuration bytes differ from the prepared occurrence"
+            )
+        snapshots.append((path, payload))
+    return snapshots[0], snapshots[1]
 
 
 def _require_isolated_recovery_layout(
@@ -225,13 +232,19 @@ def _require_recovery_configurations(
     load_profile: ProfileLoader,
     resolve_table_paths: TablePathResolver,
 ) -> None:
-    original, candidate = _recovery_config_files(
+    (original, _), (candidate, _) = _recovery_config_files(
         checked,
         "config",
         binding.original_config_sha256,
         binding.deployment_config_sha256,
     )
-    composite_original, composite_candidate = _recovery_config_files(
+    (
+        (composite_original, composite_original_bytes),
+        (
+            composite_candidate,
+            composite_candidate_bytes,
+        ),
+    ) = _recovery_config_files(
         checked,
         "composite_config",
         binding.composite_config_sha256,
@@ -261,6 +274,8 @@ def _require_recovery_configurations(
             configs_root=copied,
             settings=settings,
             loader_root=active,
+            original_payload=composite_original_bytes,
+            candidate_payload=composite_candidate_bytes,
         )
         != (checked["composite_silver"], checked["composite_gold"])
     ):
