@@ -1,0 +1,402 @@
+{
+  "catalog_ref": "0c4dad2f71a0e3b3d7dc91162b851324944a17cf",
+  "schema_version": 1,
+  "source_ref": "0c4dad2f71a0e3b3d7dc91162b851324944a17cf",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_decisions.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/application/composite/helpers/target_classification_replay.py": "Isolated composite target replay capture/support for EX-015 rehearsal; no new production network/resource ownership.",
+    "src/bioetl/application/composite/helpers/target_classification_stage.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "EX-015 source delta supporting isolated target classification rehearsal; no independent production resource acquisition ownership change.",
+    "src/bioetl/composition/bootstrap/runtime/_assay_replay_support.py": "Isolated composite target replay capture/support for EX-015 rehearsal; no new production network/resource ownership.",
+    "src/bioetl/composition/bootstrap/runtime/assay_replay.py": "Isolated composite target replay capture/support for EX-015 rehearsal; no new production network/resource ownership.",
+    "src/bioetl/composition/bootstrap/runtime/composite_merge_service_builder.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/domain/config/composite_classification_features.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/domain/ports/target_classification.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/infrastructure/config/composite_config_api.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/infrastructure/storage/composite_replay_inputs.py": "EX-015 composite/target-classification wiring for isolated rehearsal; no new external endpoints; existing resource lifetimes unchanged where referenced.",
+    "src/bioetl/infrastructure/storage/target_candidate_schema.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_deployment_binding.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_migration_binding.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_replay.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_validation.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_binding.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "EX-015 isolated V33 rehearsal/migration binding and candidate validation; acquisitions stay local Delta/path scoped under rehearsal workspace."
+  },
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_candidates.py": {
+      "write_deltalake(str(destination), output, mode='overwrite' if refresh_v31 else 'error', partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if refresh_v31 else None)": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)"
+    },
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": {
+      "path.open('a+b')": "os.open(path, flags, 384)"
+    }
+  },
+  "segment_updates": {},
+  "line_updates": {},
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/composition/bootstrap/cli/metrics.py",
+        "line": 150,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+        "scope": "_entity_document",
+        "call": "path.read_bytes",
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 251,
+        "expression": "shutil.copytree(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 253,
+        "expression": "shutil.copyfile(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copyfile",
+        "expression": "shutil.copyfile(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 176,
+        "expression": "source.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "scope": "_restore_occurrence_dependency",
+        "call": "source.read_bytes",
+        "expression": "source.read_bytes()"
+      }
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "line": 64,
+        "call": "pa.ipc.open_file"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "scope": "CompositeInputCapture.read_table",
+        "segment": "self._tables[table_path] = table_from_bytes(frozen)",
+        "reason": "Arrow IPC read delegated to table_from_bytes over owned bytes; no external handle."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "line": 167,
+        "call": "pa.ipc.open_file"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+        "scope": "CompositeReplayInputReader._read_captured_input",
+        "segment": "self._tables[name] = table_from_bytes(content)",
+        "reason": "Arrow IPC read delegated to table_from_bytes over confined replay bytes; no external handle."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 306,
+        "call": "destination.iterdir"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_preserve_history_destination",
+        "call": "destination.iterdir",
+        "expression": "destination.iterdir()",
+        "reason": "Local freshness check for the refresh candidate directory; no independent external resource owner."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 308,
+        "call": "shutil.copytree"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_preserve_history_destination",
+        "call": "shutil.copytree",
+        "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)",
+        "reason": "Local copy of an existing Delta table for the refresh candidate; no independent external resource owner."
+      }
+    }
+  ],
+  "resource_updates": {
+    "iuphar.bioetl.composition.bootstrap.cli.config.file": {
+      "owner": "bioetl.infrastructure.storage.target_migration_binding owns this file acquisition for opt-in IUPHAR target classification",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_binding -> _entity_document -> path.read_bytes"
+      ]
+    },
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy": {
+      "creator": [
+        "_backup_bundle"
+      ],
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration_bundle -> _backup_bundle -> shutil.copytree",
+        "bioetl.infrastructure.storage.target_classification_migration_bundle -> _backup_bundle -> shutil.copyfile"
+      ]
+    }
+  },
+  "additional_bindings": {},
+  "new_resources": [
+    {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_rehearsal_candidates -> _write_candidate -> DeltaTable/write_deltalake"
+      ],
+      "closer": "DeltaTable and write_deltalake finish the native table operation before return; no table handle is stored on a process-global owner.",
+      "configuration_predicates": [],
+      "creator": [
+        "_write_candidate"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_rehearsal_candidates.delta",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.storage.target_composite_rehearsal_candidates owns local Delta reads/writes for isolated composite-target rehearsal candidates",
+      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_by_site": {},
+      "shutdown_contract": "DeltaTable and write_deltalake finish the native table operation before return; no table handle is stored on a process-global owner.",
+      "type": "delta",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "scope": "_write_candidate",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(source))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "scope": "_write_candidate",
+          "call": "write_deltalake",
+          "expression": "write_deltalake(str(destination), output, mode='overwrite', schema_mode='merge' if additions else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))"
+        }
+      ],
+      "binding_selectors": [],
+      "cleanup_selectors": []
+    },
+    {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_rehearsal_candidates -> _write_candidate -> shutil.copytree"
+      ],
+      "closer": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+      "configuration_predicates": [],
+      "creator": [
+        "_write_candidate"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_rehearsal_candidates.file-copy",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.storage.target_composite_rehearsal_candidates owns local Delta directory copy for isolated composite-target rehearsal candidates",
+      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_by_site": {},
+      "shutdown_contract": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+      "type": "file-copy",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "scope": "_write_candidate",
+          "call": "shutil.copytree",
+          "expression": "shutil.copytree(source, destination)"
+        }
+      ],
+      "binding_selectors": [],
+      "cleanup_selectors": []
+    }
+  ],
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/storage/composite_replay_inputs.py",
+      "scope": "table_from_bytes",
+      "call": "pa.ipc.open_file",
+      "expression": "pa.ipc.open_file(pa.BufferReader(content))",
+      "reason": "Arrow IPC read over in-memory BufferReader inside table_from_bytes; no external handle."
+    }
+  ],
+  "additional_sites": {
+    "iuphar.bioetl.composition.bootstrap.cli.config.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+          "scope": "build_target_rehearsal_from_replay",
+          "call": "confined_path(root, name).read_bytes",
+          "expression": "confined_path(root, name).read_bytes()",
+          "line": 238
+        },
+        "shutdown": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_binding.py",
+          "scope": "_load_complete_composite_yaml",
+          "call": "path.read_bytes",
+          "expression": "path.read_bytes()",
+          "line": 152
+        },
+        "shutdown": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+          "scope": "_lock",
+          "call": "os.fdopen",
+          "expression": "os.fdopen(descriptor, 'r+b')",
+          "line": 119
+        },
+        "shutdown": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+      },
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py",
+          "scope": "_load_recovery_journal",
+          "call": "(checked['backup'] / 'journal.json').read_bytes",
+          "expression": "(checked['backup'] / 'journal.json').read_bytes()",
+          "line": 78
+        },
+        "shutdown": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "scope": "_assert_rehearsal_files_local",
+          "call": "root.rglob",
+          "expression": "root.rglob('*')",
+          "line": 115
+        },
+        "shutdown": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained."
+      }
+    ],
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.delta": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "scope": "_assert_rehearsal_files_local",
+          "call": "DeltaTable",
+          "expression": "DeltaTable(str(root))",
+          "line": 117
+        },
+        "shutdown": "DeltaTable is constructed locally for schema, version, and metadata reads. deltalake>=0.18,<1.0 is not cited as a guarantee that the native handle is released before _delta_pin returns; release follows the Python wrapper lifetime. Failures before allocation have no close obligation."
+      }
+    ]
+  }
+}
