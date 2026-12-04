@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "6b438bd8fa12fbdf531298e6a155da87b0400a1a",
+  "source_ref": "4e0b6711c5dda457766751ceb60e15c72cc923a5",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/cli/service_builders.py": "EX-014 #13527 mypy typing tip: annotate MetricsService builder signatures. Existing MetricsServerAdapter production_binding segment retained with a line remap only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "EX-014 #13527 mypy typing tip: explicit reexports via `as` aliases plus sorted __all__ for RUF022. Existing TemporaryDirectory/rglob/write_bytes sites retained at the same lines; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_io.py": "EX-014 #13527 mypy typing tip: import same_values as _same without TYPE_CHECKING. Existing write_deltalake site retained at the same line/expression; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_candidate_restoration.py": "EX-014 #13527 mypy typing tip: import TargetMigrationPaths and annotate restoration paths. No file/network acquisition sites in this module; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-014 #13527 mypy typing tip: Mapping annotations and explicit reexports shift hard-link helper acquisition lines. Existing read_bytes/open sites retained with line remaps only; no new acquisition owner.",
+    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": "EX-014 #13527 mypy typing tip: add Callable import and annotate load_profile_bytes. Existing paths['candidate_config'].read_bytes site retained with a line remap only; no new acquisition owner."
+  },
+  "expression_updates": {},
+  "segment_updates": {},
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/cli/service_builders.py": {
+      "295": 299
+    },
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": {
+      "164": 168,
+      "204": 208,
+      "208": 212,
+      "215": 219
+    },
+    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": {
+      "41": 42
+    }
+  },
+  "reference_moves": [],
+  "exclusion_moves": [],
+  "resource_updates": {},
+  "additional_bindings": {},
+  "additional_sites": {},
+  "new_resources": [],
+  "new_exclusions": []
+}
