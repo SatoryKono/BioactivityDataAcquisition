@@ -466,10 +466,12 @@ def apply_workflow_scope(payload: dict) -> None:
                     "border-left:4px solid #6b7280;font-size:16px;line-height:1.2;"
                     'overflow-wrap:anywhere">'
                     "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
-                    "Run ID does not filter this card. GLOBAL tables cover all pipelines; "
-                    "suspects are not verified causes. VALID EMPTY is an empty suspect list, "
-                    "not a healthy fleet.</div>"
+                    "Run ID does not filter GLOBAL tables.</div>"
                 )
+                cause_note = "Suspects are not verified causes."
+                description = panel.get("description", "")
+                if cause_note not in description:
+                    panel["description"] = f"{description} {cause_note}".strip()
             else:
                 panel["options"]["content"] = (
                     '<div style="padding:4px 10px;border-left:4px solid #6b7280;'

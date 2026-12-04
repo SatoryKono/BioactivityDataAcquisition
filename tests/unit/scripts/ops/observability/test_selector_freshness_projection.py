@@ -25,6 +25,21 @@ pytestmark = pytest.mark.unit
         ([{"text": "today", "value": "run-1"}], [{"text": "today", "value": "run-1"}]),
         (
             [
+                {
+                    "text": "2026-12-02 14:33 UTC · chembl_activity · success · "
+                    "ee0b65c3-2441-5dc2-be44-e2aab3c2d9f3 [STALE catalog]",
+                    "value": "ee0b65c3-2441-5dc2-be44-e2aab3c2d9f3",
+                }
+            ],
+            [
+                {
+                    "text": "2026-12-02 14:33 UTC · chembl_acti… · success · ee0b65c3",
+                    "value": "ee0b65c3-2441-5dc2-be44-e2aab3c2d9f3",
+                }
+            ],
+        ),
+        (
+            [
                 {"text": "old [STALE catalog]", "value": "r1", "extra": 7},
                 {"text": "today", "value": "r2"},
             ],

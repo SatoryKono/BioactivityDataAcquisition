@@ -623,8 +623,9 @@ def test_rerender_builds_playwright_env_with_sidecar_node_modules(
 
 
 def test_rerender_builds_playwright_env_with_default_sidecar_runtime(
-    monkeypatch: Any, tmp_path: Path
+    monkeypatch: Any, grafana_render_repo: Path
 ) -> None:
+    tmp_path = grafana_render_repo
     node_modules = tmp_path / "runtime" / "node_modules"
     (node_modules / "playwright").mkdir(parents=True)
     (node_modules / "playwright" / "package.json").write_text("{}", encoding="utf-8")
@@ -645,7 +646,6 @@ def test_rerender_builds_playwright_env_with_default_sidecar_runtime(
     monkeypatch.delenv("BIOETL_PLAYWRIGHT_LIBRARY_PATH", raising=False)
     # Force the tool defaults path: ignore host-local AppData installs.
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
-    monkeypatch.setattr(rerender_subject, "_repo_root", lambda: tmp_path)
     monkeypatch.setattr(
         rerender_subject, "DEFAULT_TOOL_PLAYWRIGHT_NODE_MODULES", node_modules
     )
@@ -671,6 +671,9 @@ def test_rerender_builds_playwright_env_with_default_sidecar_runtime(
     assert env["PLAYWRIGHT_BROWSERS_PATH"] == str(browsers)
     assert env["BIOETL_PLAYWRIGHT_LIBRARY_PATH"] == str(local_libs)
     assert env["LD_LIBRARY_PATH"].startswith(str(local_libs))
+    assert json.loads(env["GRAFANA_VIEWPORT_STRADDLE_KEYS"]) == [
+        "bioetl-run-explorer-v1:3010"
+    ]
 
 
 def test_rerender_builds_playwright_env_with_service_account_token(
@@ -936,8 +939,9 @@ if (blankUnstarted.classification !== "blank") throw new Error(blankUnstarted.cl
 
 
 def test_rerender_playwright_fallback_streams_output_from_repo_root(
-    monkeypatch: Any, tmp_path: Path
+    monkeypatch: Any, grafana_render_repo: Path
 ) -> None:
+    tmp_path = grafana_render_repo
     script_path = tmp_path / "rerender_grafana_screenshots.cjs"
     script_path.write_text("// noop\n", encoding="utf-8")
     captured: dict[str, object] = {}
@@ -951,7 +955,6 @@ def test_rerender_playwright_fallback_streams_output_from_repo_root(
     monkeypatch.setattr(
         rerender_subject, "_resolve_node_executable", lambda: "/usr/bin/node"
     )
-    monkeypatch.setattr(rerender_subject, "_repo_root", lambda: tmp_path)
 
     def fake_run(command: list[str], **kwargs: object) -> _Result:
         captured["command"] = command

@@ -25,14 +25,14 @@
     },
     {
       "evidence_metrics": {
-        "source_module_count": 2735,
+        "source_module_count": 2759,
         "uncovered_module_count": 0
       },
       "id": "ddd_invariants",
       "name": "DDD / aggregates / invariants",
-      "score": 1.8,
+      "score": 4.8,
       "weight": 0.09,
-      "weighted_score": 0.162
+      "weighted_score": 0.432
     },
     {
       "evidence_metrics": {
@@ -78,7 +78,7 @@
       "evidence_metrics": {
         "compatibility_test_file_count": 0,
         "uncovered_module_count": 0,
-        "unmeasured_module_count": 11
+        "unmeasured_module_count": 7
       },
       "id": "test_strategy_testability",
       "name": "Test strategy / testability",
@@ -183,7 +183,7 @@
     }
   },
   "generated_by": "scripts.engineering.quality.architecture_quality_scorecard",
-  "integral_score": 8.06,
+  "integral_score": 8.33,
   "interpretation": "satisfactory_system_refactoring_required",
   "metrics": {
     "accepted_adr_count": 61,
@@ -214,13 +214,13 @@
     "retained_public_export_facade_count": 3,
     "runtime_cardinality_review_required_count": 0,
     "runtime_cardinality_threshold_violation_count": 0,
-    "source_module_count": 2735,
+    "source_module_count": 2759,
     "sunset_compat_count": 0,
     "total_duplicate_clusters": 0,
     "transition_compat_count": 0,
     "twin_pair_count": 0,
     "uncovered_module_count": 0,
-    "unmeasured_module_count": 11
+    "unmeasured_module_count": 7
   },
   "schema_version": 2,
   "source_artifacts": {
@@ -250,7 +250,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "d6cec96e1813f7be9178218d4daa6a0c7eb781fac6db0ec4004a90f88f98ded4"
+      "source_fingerprint": "ce87ae0d6109fffd03687545d1bdf8dbf8991966dae251a3065b31c9b5179b03"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
@@ -269,7 +269,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "6a880397669d69694da4705e4515188186ef0166adaafb26e0fe06ef27e2bc98"
+      "source_tree_sha256": "1d33e38e3e77bb04344e6592a326db7b95a54cbf926162cc383245cb7598c00b"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,

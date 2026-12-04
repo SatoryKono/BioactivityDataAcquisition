@@ -27,6 +27,14 @@ on:
       - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/plugin.json"
       - ".github/workflows/dashboard-adaptive-profile.yml"
       - "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+      - "docker-compose.monitoring.yml"
+      - "docs/03-guides/dashboards/contracts/layout-budgets.yaml"
+      - "docs/03-guides/dashboards/contracts/navigation-links.yaml"
+      - "tests/integration/_dashboard_layout_budgets.py"
+      - "tests/integration/test_dashboard_first_window_noscroll.py"
+      - "tests/integration/test_dashboard_geometry_and_purpose_contracts.py"
+      - "tests/integration/test_dashboard_static_fill_gates.py"
+      - "tests/integration/test_grafana_dashboard_first_screen_contract.py"
       - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
       - "tests/architecture/test_dashboard_scenes_contract.py"
   pull_request:
@@ -45,6 +53,14 @@ on:
       - "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/plugin.json"
       - ".github/workflows/dashboard-adaptive-profile.yml"
       - "tests/unit/scripts/test_adaptive_dashboard_profile.py"
+      - "docker-compose.monitoring.yml"
+      - "docs/03-guides/dashboards/contracts/layout-budgets.yaml"
+      - "docs/03-guides/dashboards/contracts/navigation-links.yaml"
+      - "tests/integration/_dashboard_layout_budgets.py"
+      - "tests/integration/test_dashboard_first_window_noscroll.py"
+      - "tests/integration/test_dashboard_geometry_and_purpose_contracts.py"
+      - "tests/integration/test_dashboard_static_fill_gates.py"
+      - "tests/integration/test_grafana_dashboard_first_screen_contract.py"
       - "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py"
       - "tests/architecture/test_dashboard_scenes_contract.py"
   workflow_dispatch:
@@ -150,3 +166,97 @@ jobs:
             reports/observability/scenes-parity-ledger.md
           if-no-files-found: error
           retention-days: 30
+
+  dashboard-geometry:
+    name: Dashboard geometry (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [canonical, adaptive]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python + uv
+        uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.13"
+
+      - name: Check geometry of the provisioned Grafana model
+        env:
+          BIOETL_GRAFANA_LAYOUT_PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          settings="$(uv run --frozen --no-build python - <<'PY'
+          import os
+          from pathlib import Path
+
+          import yaml
+
+          from tests.integration._dashboard_layout_budgets import load_layout_budgets
+
+          compose = yaml.safe_load(Path("docker-compose.monitoring.yml").read_text())
+          profile = load_layout_budgets()["profiles"][os.environ["BIOETL_GRAFANA_LAYOUT_PROFILE"]]
+          print(compose["services"]["grafana"]["image"], profile["directory"], profile["provider"])
+          PY
+          )"
+          read -r image dashboard_dir provider <<< "$settings"
+          export GF_SECURITY_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          export GRAFANA_PASSWORD="$GF_SECURITY_ADMIN_PASSWORD"
+          export GRAFANA_USERNAME=admin
+          tls_dir="$(mktemp -d)"
+          cleanup() {
+            docker rm --force --volumes grafana-layout >/dev/null 2>&1 || true
+            rm -f -- "$tls_dir/server.key" "$tls_dir/server.crt"
+            rmdir -- "$tls_dir"
+          }
+          trap cleanup EXIT
+          (
+            umask 077
+            openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 \
+              -subj /CN=127.0.0.1 -addext 'subjectAltName=IP:127.0.0.1' \
+              -keyout "$tls_dir/server.key" -out "$tls_dir/server.crt"
+            # Only the runner can traverse tls_dir. Grafana reads the bind-mounted
+            # key through its supplementary group without running as root.
+            chmod 0640 "$tls_dir/server.key"
+            chmod 0644 "$tls_dir/server.crt"
+          )
+          docker run --detach --name grafana-layout --entrypoint /run.sh \
+            --publish 127.0.0.1::3000 \
+            --group-add "$(id -g)" \
+            --env GF_SECURITY_ADMIN_PASSWORD \
+            --env GF_SERVER_PROTOCOL=https \
+            --env GF_SERVER_CERT_FILE=/run/bioetl-layout-server.crt \
+            --env GF_SERVER_CERT_KEY=/run/bioetl-layout-server.key \
+            --volume "$tls_dir/server.crt:/run/bioetl-layout-server.crt:ro" \
+            --volume "$tls_dir/server.key:/run/bioetl-layout-server.key:ro" \
+            --env GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel \
+            --volume "$PWD/$provider:/etc/grafana/provisioning/dashboards/bioetl.yaml:ro" \
+            --volume "$PWD/$dashboard_dir:/var/lib/$dashboard_dir:ro" \
+            --volume "$PWD/grafana/plugins/bioetl-selectorshell-panel/dist-adaptive:/var/lib/grafana/plugins/bioetl-selectorshell-panel:ro" \
+            "$image"
+          export BIOETL_GRAFANA_LAYOUT_URL="https://$(docker port grafana-layout 3000/tcp)"
+          ready=false
+          for _ in $(seq 1 480); do
+            if curl --fail --silent --output /dev/null --max-time 2 \
+              --cacert "$tls_dir/server.crt" --user "$GRAFANA_USERNAME:$GRAFANA_PASSWORD" \
+              "$BIOETL_GRAFANA_LAYOUT_URL/api/dashboards/uid/bioetl-overview-v2"; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            docker logs --tail 30 grafana-layout
+            exit 1
+          fi
+          SSL_CERT_FILE="$tls_dir/server.crt" uv run --frozen --no-build pytest \
+            tests/integration/test_dashboard_first_window_noscroll.py \
+            tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
+            tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \
+            tests/integration/test_grafana_dashboard_first_screen_contract.py \
+            -q --tb=short

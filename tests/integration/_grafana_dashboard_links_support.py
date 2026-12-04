@@ -1264,6 +1264,9 @@ def _assert_first_action_cta_entry(
     )
     url = str(link.get("url", ""))
     assert url, f"{source_uid} First Action CTA '{title}' must define URL"
+    view_panel = entry.get("expected_view_panel")
+    if view_panel is not None:
+        assert dict(parse_qsl(urlsplit(url).query)).get("viewPanel") == str(view_panel)
     if expected_target_uid.startswith("grafana-"):
         _assert_first_action_app_cta(
             source_uid=source_uid,

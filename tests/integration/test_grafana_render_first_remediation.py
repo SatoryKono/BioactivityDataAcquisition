@@ -23,6 +23,8 @@ import yaml
 
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
+    ROOT_PANEL_GEOMETRY,
+    root_panel_geometry,
     collapsed_row_above_fold,
 )
 
@@ -144,7 +146,7 @@ def test_rf001_headline_status_is_evidence_aware() -> None:
     )
     assert _mapping_text(_panel(runtime, 18940), "1") == "UNKNOWN"
 
-    assert "run_id=${selected_run_id}" in str(_panel(dq, 9406).get("targets"))
+    assert "run_id=${run_id}" in str(_panel(dq, 9406).get("targets"))
     provenance = str(_panel(dq, 9400).get("description", ""))
     assert "SELECTED RUN" in provenance
     assert all(
@@ -203,7 +205,7 @@ def _shared_frame_source(dashboard, panel_id, source_id, frame):
         for rule in transform["options"]["filters"]
     )
     assert source["datasource"]["uid"] == "bioetl-ops-http"
-    assert "run_id=${selected_run_id}" in source["targets"][0]["url"]
+    assert "run_id=${run_id}" in source["targets"][0]["url"]
     return source["targets"][0]
 
 
@@ -229,6 +231,30 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
         assert "/d/bioetl-overview-v2/" in content
         assert "viewPanel=9300" in content
         assert "${run_id:queryparam}" in content
+
+
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) -> None:
+    """The full failure reason wraps in the first-window status panel."""
+    path = Path("grafana") / directory / "bioetl-dq-v2.json"
+    panel = _panel(json.loads(path.read_text(encoding="utf-8")), 9406)
+    overrides = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"]["id"] == "byName"
+    }
+    assert {
+        field: overrides[field]["custom.width"]
+        for field in ("Processing", "Overall verdict", "Trust")
+    } == {"Processing": 112, "Overall verdict": 138, "Trust": 140}
+    assert "custom.width" not in overrides["Reason"]
+    assert overrides["Reason"]["custom.cellOptions"] == {
+        "type": "auto",
+        "wrapText": True,
+    }
+    assert overrides["Reason"]["custom.inspect"] is True
 
 
 def test_iteration_2_active_alert_severity_is_not_overridden_by_count() -> None:
@@ -373,9 +399,8 @@ def test_rf003_1024_layout_prioritizes_actions_and_readability() -> None:
     status = _panel(overview, 9603)
     inputs = _panel(overview, 9002)
     assert inputs["title"] == "Review Run Domains"
-    # F-05/F-07: subtitle is nav-bus chrome; nav h=3 shifts mid/table by +1.
-    assert status["gridPos"]["y"] == 6
-    assert inputs["gridPos"]["y"] == 11
+    assert status["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
+    assert inputs["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
     assert inputs["gridPos"]["y"] + inputs["gridPos"]["h"] <= FIRST_WINDOW_Y
     assert inputs["gridPos"]["w"] >= 8
     assert status["gridPos"]["y"] < FIRST_WINDOW_Y
@@ -853,7 +878,10 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert impact.get("gridPos", {}).get("y", 0) >= (
         history_grid.get("y", 0) + history_grid.get("h", 0)
     )
-    assert current_alerts.get("gridPos") == {"h": 5, "w": 24, "x": 0, "y": 12}
+    assert (
+        current_alerts["gridPos"]
+        == root_panel_geometry("canonical")["bioetl-incident-v1.json"][2005]
+    )
     assert "ALERTS" in str(history.get("targets", [{}])[0].get("expr", ""))
     assert str(history.get("targets", [{}])[0].get("legendFormat", "")).startswith(
         "{{alertname}}"
@@ -1380,7 +1408,7 @@ def test_overview_routes_and_timelines_exclude_inactive_fallbacks() -> None:
         panel.get("id") for panel in _iter_panels(list(overview.get("panels", [])))
     }
     assert {215, 9018, 9019, 9020}.isdisjoint(present)
-    assert "run_id=${selected_run_id}" in _panel(overview, 9002)["targets"][0]["url"]
+    assert "run_id=${run_id}" in _panel(overview, 9002)["targets"][0]["url"]
 
 
 def test_runtime_evidence_validator_rejects_scraping_as_health() -> None:

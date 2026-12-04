@@ -13,6 +13,33 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
+def test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required for the native catalog evidence contract")
+    code = r"""
+const assert = require('node:assert/strict');
+const {nativeCatalogRunIds,requireEmptyNativeCatalog} =
+  require('./scripts/ops/observability/grafana/capture_table_pages.cjs');
+const expected='f27b61c2-1234-1234-1234-123456789abc';
+const stale='f27b61c2-abcd-abcd-abcd-abcd12345678';
+const evidence = (label, runId) => ({cells: [
+  {role:'columnheader', column:'1', text:'Run ID'},
+  {role:'gridcell', row:'2', column:'1', text:label,
+   links:runId ? [{href:'https://grafana.test/d/run?var-run_id='+runId}] : []},
+]});
+const seen=evidence('f27b61c2…',expected);
+assert.deepEqual(nativeCatalogRunIds([seen], [expected]), [expected]);
+assert.throws(() => nativeCatalogRunIds([evidence('f27b61c2…')], [expected]), /exact pinned/);
+const previous=evidence('f27b61c2…',stale);
+assert.throws(() => nativeCatalogRunIds([previous,seen],[expected]), /exact pinned/);
+requireEmptyNativeCatalog(evidence('—'));
+assert.throws(() => requireEmptyNativeCatalog(previous), /still contains a run/);
+assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still contains a run/);
+"""
+    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
+
+
 @pytest.mark.parametrize(
     "positions,passes",
     [
@@ -68,24 +95,28 @@ def test_detail_and_unpaginated_tables_are_captured(
     program = r"""
 const fs=require('fs');
 const {captureTablePages}=require(process.argv[1]);
-let active; const states={1:0,2:0};
+const states={1:0,2:0};
 const stalled=process.argv[3]==='true';
 const captureError=process.argv[3]==='capture_error';
 const roots=Object.fromEntries([1,2].map(id=>[id,{
   first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
-  locator:()=>({count:async()=>0}),
-  innerText:async()=>`${id}:${states[id]}`,
+  locator:selector=>selector==='[role="navigation"]'?{
+    locator:()=>({filter:({hasText})=>({waitFor:async({timeout})=>{
+      if(!(timeout>0))throw Error('unbounded transition timeout');
+      if(!hasText.test(String(states[id]+1)))throw Error('page did not advance');
+    }})}),
+    getByRole:()=>({press:async()=>{states[id]=0;}})
+  }:{count:async()=>0},
   evaluate:async()=>({cells:[{text:`row ${states[id]+1}`}],summary:null,scrollers:[]}),
   screenshot:async options=>{if(captureError && states[id]===1)throw Error('capture failed');const b=Buffer.from('test');fs.writeFileSync(options.path,b);return b;},
   getByRole:(role,{name})=>({count:async()=>id===1?1:0,
     isDisabled:async()=>name==='next page'?states[id]===1:states[id]===0,
-    focus:async()=>{active=id;},click:async()=>{states[id]--;}})
+    press:async key=>{
+      if(key!=='Enter')throw Error('wrong pagination key');
+      if(!stalled)states[id]++;
+    }})
 }]));
-const page={locator:selector=>roots[Number(selector.match(/panel-(\d+)/)[1])],
-  keyboard:{press:async()=>{states[active]++;}},
-  waitForTimeout:async()=>{},waitForFunction:async(fn,args,options)=>{
-    if(!(options.timeout>0))throw Error('unbounded transition timeout');
-    if(stalled)throw Error('page did not advance');}};
+const page={locator:selector=>roots[Number(selector.match(/panel-(\d+)/)[1])]};
 (async()=>{
  try {
   const results=await captureTablePages(page,{dashboard:{uid:'test',firstWindowPanels:[],
@@ -209,7 +240,22 @@ console.log(JSON.stringify(result));
 
 
 @pytest.mark.parametrize(
-    "failure", ["none", "stalled", "details", "screenshot", "changed_total"]
+    "failure",
+    [
+        "none",
+        "stalled",
+        "details",
+        "screenshot",
+        "changed_total",
+        "pager_remounts",
+        "catalog_stable",
+        "catalog_dialog_closed_after_capture",
+        "catalog_dialog_lost_once",
+        "catalog_dialog_lost_twice",
+        "catalog_dialog_lost_scope_change",
+        "catalog_substitution",
+        "catalog_reorder",
+    ],
 )
 def test_compact_capture_reads_every_row_and_full_field_then_restores(
     tmp_path, failure
@@ -222,43 +268,83 @@ const fs=require('fs'),path=require('path');
 const {captureTablePages}=require(process.argv[1]);
 const zoom=require(path.join(path.dirname(process.argv[1]),'native_browser_zoom.cjs'));
 const failure=process.argv[3];
-let row=2, direction=0, modal=false,total=2;
+const catalogMode=failure.startsWith('catalog_');
+const pinned={status:'READY',runIds:['run-a','run-b']};
+let catalog=pinned;
+let visibleIds=[...pinned.runIds];
+const initialRow=failure==='pager_remounts'?1:2;
+let row=initialRow, modal=false, total=2, pagerHidden=false, pagerRemounted=false;
+const opened={1:0,2:0},closed={1:0,2:0};
 const shots=[];
 zoom.captureElementScreenshot=async(page,root,options)=>{
  if(failure==='screenshot' && options.path.endsWith('detail-2.png'))throw Error('capture failed');
  if(failure==='changed_total' && options.path.endsWith('page-2-detail-3.png'))total=3;
+ const interrupted=options.path.endsWith('page-1-detail-2.png') && (
+  failure==='catalog_dialog_lost_twice' ||
+  (opened[1]===1 && ['catalog_dialog_lost_once','catalog_dialog_lost_scope_change'].includes(failure))
+ );
+ if (interrupted || (failure==='catalog_dialog_closed_after_capture' && options.path.endsWith('page-1-detail-3.png'))) {
+  modal=false;
+  if(failure==='catalog_dialog_lost_scope_change')catalog={...pinned};
+ }
  shots.push({row,path:options.path});const b=Buffer.from('capture');fs.writeFileSync(options.path,b);return b;
 };
 const names=['Pipeline','Context','Full Run ID'];
 const values={count:async()=>failure==='details'?2:3,nth:index=>({
- scrollIntoViewIfNeeded:async()=>{},evaluate:async()=>({text:`row-${row}-full-field-${index}`,links:[{href:`https://example.test/${row}/${index}`}]}),
+ scrollIntoViewIfNeeded:async()=>{},evaluate:async()=>({
+  text:catalogMode&&index===2?visibleIds[row-1]:`row-${row}-full-field-${index}`,
+  links:[{href:`https://example.test/${row}/${index}`}],
+ }),
 })};
-const dialog={last(){return this;},waitFor:async({state})=>{
+const dialog={last(){return this;},isVisible:async()=>modal,waitFor:async({state})=>{
  if((state==='visible')!==modal)throw Error('wrong modal visibility');
 },locator:selector=>selector==='dl dt'?{allTextContents:async()=>names}:values,
-getByRole:()=>({last(){return this;},click:async()=>{modal=false;}})};
+getByRole:()=>({last(){return this;},click:async()=>{
+ if(!modal)throw Error('Close clicked after Details disappeared');
+ modal=false;closed[row]++;
+}})};
+const pager={filter:({hasText})=>({waitFor:async({timeout})=>{
+ if(!(timeout>0))throw Error('unbounded wait');
+ if(total!==2)throw Error('page count changed');
+ if(pagerHidden){
+  await new Promise(resolve=>setImmediate(resolve));
+  pagerHidden=false;
+  pagerRemounted=true;
+ }
+ if(!hasText.test(`${row} / ${total}`))throw Error('page did not advance');
+}})};
 const root={first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
- locator:selector=>selector.includes('data-bioetl-adaptive-table')?{count:async()=>1}:{allTextContents:async()=>['Pipeline',`summary-${row}`]},
- evaluate:async()=>({page:row,total,text:`${row} / ${total}`}),
+ locator:selector=>{
+  if(selector.includes('data-bioetl-adaptive-table'))return{count:async()=>1};
+  if(selector.startsWith('nav'))return pager;
+  return{allTextContents:async()=>['Pipeline',`summary-${row}`]};
+ },
+ evaluate:async probe=>{
+  if(probe.name==='compactRunId')return visibleIds[row-1];
+  if(pagerHidden)return {page:1,total:1,text:''};
+  return {page:row,total,text:`${row} / ${total}`};
+ },
  getByRole:(role,{name})=>{
-  if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;}};
+  if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;opened[row]++;}};
   const step=name.test('Next row')?1:-1;
   return{count:async()=>1,isDisabled:async()=>row+step<1||row+step>2,
-    focus:async()=>{direction=step;}};
+   press:async key=>{
+    if(key!=='Enter')throw Error('wrong pagination key');
+    if(failure!=='stalled')row+=step;
+    if(failure==='pager_remounts' && step===-1 && opened[2])pagerHidden=true;
+    if(row===2 && step===1 && failure==='catalog_substitution')visibleIds=['run-a','run-c'];
+    if(row===2 && step===1 && failure==='catalog_reorder')visibleIds=['run-b','run-a'];
+   }};
  }};
-const page={locator:()=>root,getByRole:()=>dialog,
- keyboard:{press:async()=>{if(failure!=='stalled')row+=direction;}},
- waitForFunction:async(fn,{before},{timeout})=>{
-  if(!(timeout>0))throw Error('unbounded wait');
-  if(`${row} / 2`===before)throw Error('page did not advance');
- }};
+const page={locator:()=>root,getByRole:()=>dialog};
 (async()=>{
  try {
-  const results=await captureTablePages(page,{dashboard:{uid:'test',tablePanels:[
-   {id:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
-  ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0});
-  console.log(JSON.stringify({results,row,modal,shots}));
- }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots}));}
+  const results=await captureTablePages(page,{dashboard:{uid:catalogMode?'bioetl-run-explorer-v1':'test',tablePanels:[
+   {id:catalogMode?3010:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
+  ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0,
+  readRunCatalog:catalogMode?()=>catalog:undefined});
+  console.log(JSON.stringify({results,row,modal,shots,opened,closed,pagerRemounted}));
+ }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots,opened,closed}));}
 })();
 """
     result = subprocess.run(
@@ -280,23 +366,42 @@ const page={locator:()=>root,getByRole:()=>dialog,
         timeout=15,
     )
     evidence = json.loads(result.stdout)
-    assert evidence["row"] == 2
+    assert evidence["row"] == (1 if failure == "pager_remounts" else 2)
     assert not evidence["modal"]
-    if failure != "none":
+    if failure == "pager_remounts":
+        assert evidence["pagerRemounted"]
+    if failure not in {
+        "none",
+        "pager_remounts",
+        "catalog_stable",
+        "catalog_dialog_closed_after_capture",
+        "catalog_dialog_lost_once",
+    }:
         assert (
             evidence["error"]
             == {
                 "stalled": "page did not advance",
                 "details": "Compact table details are incomplete",
                 "screenshot": "capture failed",
-                "changed_total": "Compact table pagination changed during capture",
+                "changed_total": "page count changed",
+                "catalog_dialog_lost_twice": "Compact table details disappeared twice on page 1",
+                "catalog_dialog_lost_scope_change": "Run Explorer catalog scope changed during capture",
+                "catalog_substitution": "Run Explorer catalog occurrence changed on page 2",
+                "catalog_reorder": "Run Explorer catalog occurrence changed on page 2",
             }[failure]
         )
         assert "results" not in evidence
+        if failure == "catalog_dialog_lost_scope_change":
+            assert evidence["opened"] == {"1": 1, "2": 0}
+        if failure == "catalog_dialog_lost_twice":
+            assert evidence["opened"] == {"1": 2, "2": 0}
         return
     capture = evidence["results"][0]
     assert capture["status"] == "COMPLETE"
     assert [page["page"] for page in capture["pages"]] == [1, 2]
+    if failure.startswith("catalog_"):
+        assert capture["catalogSnapshot"]["runIds"] == ["run-a", "run-b"]
+        assert [page["runId"] for page in capture["pages"]] == ["run-a", "run-b"]
     for row, page in enumerate(capture["pages"], 1):
         assert [field["name"] for field in page["details"]["fields"]] == [
             "Pipeline",
@@ -304,10 +409,319 @@ const page={locator:()=>root,getByRole:()=>dialog,
             "Full Run ID",
         ]
         for index, field in enumerate(page["details"]["fields"]):
-            assert field["text"] == f"row-{row}-full-field-{index}"
+            if failure.startswith("catalog_") and index == 2:
+                assert field["text"] == page["runId"]
+            else:
+                assert field["text"] == f"row-{row}-full-field-{index}"
             assert field["links"] == [{"href": f"https://example.test/{row}/{index}"}]
             assert (tmp_path / field["file"]).is_file()
-    assert len(evidence["shots"]) == 8
+    expected_attempts = 2 if failure == "catalog_dialog_lost_once" else 1
+    assert evidence["opened"] == {"1": expected_attempts, "2": 1}
+    assert evidence["closed"] == {
+        "1": 0 if failure == "catalog_dialog_closed_after_capture" else 1,
+        "2": 1,
+    }
+    assert len(evidence["shots"]) == (10 if expected_attempts == 2 else 8)
+
+
+def test_run_catalog_pins_one_response_per_exact_scope() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const {pinRunCatalog}=require(process.argv[1]);
+const base='http://grafana.test';
+let handler, fetches=0, forwarded=0;
+const page={route:async(pattern,callback)=>{handler=callback;}};
+function query(runId,{intervalMs=1000, datasource='bioetl-ops-http', shifted=false}={}) {
+  const filters=shifted?`run_id=${runId}&view=recent&limit=20`:`limit=20&view=recent&run_id=${runId}`;
+  return {
+    url:()=>base+'/api/ds/query',
+    method:()=> 'POST',
+    postDataJSON:()=>({
+      from:shifted?'11':'10',to:shifted?'21':'20',
+      queries:[{datasource:{uid:datasource},refId:'A',intervalMs,
+        url:'/ops/observability/pipeline-run-reports?'+filters}],
+    }),
+  };
+}
+async function fetchThrough(request, refId) {
+  let served;
+  await handler({request:()=>request,
+    continue:async()=>{forwarded++;},
+    fetch:async()=>{
+      fetches++;
+      const fields=[{name:'run_id'}];
+      const values=[[refId+'-a',refId+'-b']];
+      const payload={results:{A:{status:200,frames:[{schema:{fields},data:{values}}]}}};
+      return {ok:()=>true,body:async()=>Buffer.from(JSON.stringify(payload))};
+    },
+    fulfill:async({response})=>{served=JSON.parse(await response.body());},
+  });
+  return served?.results.A.frames[0].data.values[0] ?? null;
+}
+(async()=>{
+  const snapshot=await pinRunCatalog(page,base,5000);
+  const [before,parallel]=await Promise.all([
+    fetchThrough(query('scope-1'),'first'),
+    fetchThrough(query('scope-1'),'parallel'),
+  ]);
+  const firstSnapshot=snapshot();
+  const repeated=await fetchThrough(query('scope-1',{intervalMs:2000,shifted:true}),'changed-live');
+  const sameSnapshot=firstSnapshot===snapshot();
+  const other=await fetchThrough(query('scope-2'),'new-run');
+  const differentSnapshot=firstSnapshot.scopeSha256!==snapshot().scopeSha256;
+  await fetchThrough(query('scope-2',{datasource:'other'}),'irrelevant');
+  console.log(JSON.stringify({before,parallel,repeated,other,sameSnapshot,differentSnapshot,fetches,forwarded}));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert json.loads(result.stdout) == {
+        "before": ["first-a", "first-b"],
+        "parallel": ["first-a", "first-b"],
+        "repeated": ["first-a", "first-b"],
+        "other": ["new-run-a", "new-run-b"],
+        "sameSnapshot": True,
+        "differentSnapshot": True,
+        "fetches": 2,
+        "forwarded": 1,
+    }
+
+
+def test_audit_disables_refresh_via_picker_and_validates_runtime_state() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const assert=require('node:assert/strict');
+const {disableDashboardAutoRefresh}=require(process.argv[1]);
+let off=false, pickerClicks=0, offClicks=0;
+const control={
+  waitFor:async()=>{},
+  click:async()=>{pickerClicks++;},
+  and:role=>role,
+};
+const page={
+  getByTestId:testId=>{
+    assert.equal(testId,'data-testid RefreshPicker interval button');
+    return control;
+  },
+  getByRole:(role,options)=>{
+    if(role==='button'){
+      assert.ok(options.name.test('Auto refresh turned off. Choose refresh time interval'));
+      return {isVisible:async()=>off,waitFor:async()=>assert.ok(off)};
+    }
+    assert.equal(role,'menu');
+    return {getByText:(text,{exact})=>{
+      assert.equal(text,'Off');assert.ok(exact);
+      return {click:async()=>{off=true;offClicks++;}};
+    }};
+  },
+  waitForURL:async matches=>{
+    assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=1m')),false);
+    assert.ok(matches(new URL('https://example.test/?kiosk=1')));
+  },
+};
+(async()=>{
+  assert.equal(await disableDashboardAutoRefresh(page,1000),'off');
+  assert.equal(await disableDashboardAutoRefresh(page,1000),'off');
+  assert.equal(pickerClicks,1);assert.equal(offClicks,1);
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "stable",
+        "stable_tooltip",
+        "row_remounted_once",
+        "row_remounted_twice",
+        "identity_changed_once",
+        "reorder",
+        "substitution",
+        "same_prefix_substitution",
+    ],
+)
+def test_native_run_catalog_binds_each_page_to_ordered_runs(
+    tmp_path: Path, scenario: str
+) -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const fs=require('node:fs'),path=require('node:path');
+const {captureTablePages}=require(process.argv[1]);
+const zoom=require(path.join(path.dirname(process.argv[1]),'native_browser_zoom.cjs'));
+const scenario=process.argv[3];
+const runIds=['aaaaaaaa-0000-0000-0000-000000000000','bbbbbbbb-0000-0000-0000-000000000000'];
+const visibleIds=scenario==='reorder'?[...runIds].reverse():[...runIds];
+if(scenario==='substitution')visibleIds[1]='cccccccc-0000-0000-0000-000000000000';
+if(scenario==='same_prefix_substitution')visibleIds[1]='bbbbbbbb-0000-0000-0000-000000000001';
+const catalogSnapshot={status:'READY',runIds};
+let row=0, menuOpen=false, usedAction;
+let shots=0, mountGeneration=0, identityRead=false;
+zoom.captureElementScreenshot=async(_, __, options)=>{
+  shots++;
+  if((scenario==='row_remounted_once' && shots===1) || scenario==='row_remounted_twice') mountGeneration++;
+  const png=Buffer.from('test');
+  fs.writeFileSync(options.path,png);
+  return png;
+};
+const root={
+  first(){return this;},
+  evaluateHandle:async()=>{
+    const generation=mountGeneration;
+    return {evaluate:async()=>generation===mountGeneration,dispose:async()=>{}};
+  },
+  scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
+  locator:selector=>{
+    if(selector==='[role="navigation"]')return {
+      locator:()=>({filter:({hasText})=>({waitFor:async()=>{
+        if(!hasText.test(String(row+1)))throw Error('wrong pager position');
+      }})}),
+      getByRole:()=>({press:async()=>{row=0;}}),
+    };
+    return selector.includes('aria-haspopup')?{
+      scrollIntoViewIfNeeded:async()=>{},
+      boundingBox:async()=>({x:2,y:6,width:20,height:20}),
+      dispatchEvent:async(type, coordinates)=>{
+        if(type!=='click'||coordinates.clientX!==12||coordinates.clientY!==16)throw Error('wrong data link activation');
+        menuOpen=true;
+      },
+    }:{count:async()=>0};
+  },
+  getByRole:(role,{name})=>({
+    count:async()=>1,press:async()=>{row++;},
+    isDisabled:async()=>name==='next page'?row===1:row===0,
+  }),
+  evaluate:async()=>{
+    let id = visibleIds[row];
+    if(scenario==='identity_changed_once' && shots===1 && row===0 && !identityRead) {
+      identityRead = true;
+      id = runIds[1];
+    }
+    return {scrollers:[],cells:[
+      {role:'columnheader',column:'1',text:'Run ID'},
+      {role:'cell',row:'2',column:'1',text:id.slice(0,8)+'…',catalogMenu:row===1,
+        links:row===0?[{href:'https://example.test/d/run?var-run_id='+id}]:[]},
+    ]};
+  },
+};
+const nativeAction=source=>({
+  waitFor:async({state})=>{
+    if(menuOpen!==(state==='visible'))throw Error('wrong popup state');
+  },
+  evaluate:async()=>{
+    usedAction=source;
+    return 'https://example.test/d/run?var-run_id='+visibleIds[row];
+  },
+});
+const page={
+  locator:()=>root,
+  getByRole:(role,{name,exact})=>{
+    if(role!=='menuitem'||name!=='Select this run'||!exact)throw Error('wrong menu item');
+    return nativeAction('menu');
+  },
+  getByTestId:testId=>{
+    if(testId!=='data-testid Data links actions tooltip wrapper')throw Error('wrong tooltip');
+    return {locator:selector=>{
+      if(selector!=='a[href]')throw Error('wrong tooltip anchor');
+      return {filter:({hasText})=>{
+        if(!hasText.test('Select this run')||hasText.test('Other link'))throw Error('wrong anchor text');
+        return {or:legacy=>scenario==='stable_tooltip'?nativeAction('tooltip'):legacy};
+      }};
+    }};
+  },
+  keyboard:{press:async(key)=>{if(key==='Escape')menuOpen=false;else row++;}},
+  waitForFunction:async()=>{},waitForTimeout:async()=>{}};
+(async()=>{
+  try {
+    const [table]=await captureTablePages(page,{
+      dashboard:{uid:'bioetl-run-explorer-v1',tablePanels:[{id:3010,type:'table'}]},
+      outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
+      readRunCatalog:()=>catalogSnapshot,
+    });
+    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen,usedAction,shots}));
+  } catch(error) {
+    console.log(JSON.stringify({error:error.message,row,menuOpen,shots}));
+  }
+})();
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+            str(tmp_path),
+            scenario,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    evidence = json.loads(result.stdout)
+    assert evidence["row"] == 0
+    assert not evidence["menuOpen"]
+    if scenario in {
+        "stable",
+        "stable_tooltip",
+        "row_remounted_once",
+        "identity_changed_once",
+    }:
+        assert evidence["shots"] == (2 if scenario.startswith("stable") else 3)
+        assert evidence["status"] == "COMPLETE"
+        assert evidence["usedAction"] == (
+            "tooltip" if scenario == "stable_tooltip" else "menu"
+        )
+        assert evidence["ids"] == [
+            ["aaaaaaaa-0000-0000-0000-000000000000"],
+            ["bbbbbbbb-0000-0000-0000-000000000000"],
+        ]
+    elif scenario == "row_remounted_twice":
+        assert evidence["shots"] == 2
+        assert "rows changed while taking a screenshot" in evidence["error"]
+    elif scenario == "reorder":
+        assert "catalog occurrence changed on page 1" in evidence["error"]
+    else:
+        assert "no exact pinned catalog identity" in evidence["error"]
 
 
 @pytest.mark.parametrize("managed", [False, True])
@@ -394,7 +808,7 @@ const {captureInspectedValues}=require(process.argv[1]);
 const raw=process.argv[3];
 const displayed=process.argv[4];
 const cell={count:async()=>1,evaluate:async()=> displayed,scrollIntoViewIfNeeded:async()=>{},hover:async()=>{},
-  getByRole:()=>({count:async()=>1,click:async()=>{}})};
+  getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}})};
 const root={locator:()=>({filter:({hasText})=>{
   if(!hasText.test(displayed) || hasText.test(displayed+'-extra'))throw Error('Non-exact cell lookup');
   return {first:()=>cell};}})};
@@ -478,7 +892,7 @@ let inspecting=null;
 const cellFor=text=>({
   count:async()=>1,evaluate:async()=>text,
   scrollIntoViewIfNeeded:async()=>{scrollY=999;inspecting=text;},
-  hover:async()=>{},getByRole:()=>({count:async()=>1,click:async()=>{}}),
+  hover:async()=>{},getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}}),
 });
 const root={
   first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
@@ -572,7 +986,7 @@ let mounted=false;
 const cell={
   count:async()=>mounted?1:0,evaluate:async()=>'delayed',
   scrollIntoViewIfNeeded:async()=>{},hover:async()=>{},
-  getByRole:()=>({count:async()=>1,click:async()=>{}}),
+  getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}}),
 };
 const root={locator:()=>({filter:()=>({first:()=>cell})})};
 const pre={waitFor:async()=>{},innerText:async()=>'delayed'};

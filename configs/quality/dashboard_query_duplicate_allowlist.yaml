@@ -47,8 +47,11 @@ near_duplicates:
   rationale: >
     Current cross-panel audited baseline is five reviewed near-duplicate
     families. Growth beyond five or a panel-set change requires review.
-  reviewed_groups:
+  resolved_groups:
     - id: overview-l0-domain-status-input-variants
+      linked_issue: "#13759"
+      resolution: retired_panel_references
+      resolution_reason: The original Overview domain-status panels were consolidated into Review Run Domains.
       disposition: retain_semantic_variants
       recording_rule_decision: rejected_distinct_input_selectors
       rationale: >
@@ -61,6 +64,9 @@ near_duplicates:
         - "bioetl-overview-v2.json :: Review Runtime Status"
         - "bioetl-overview-v2.json :: Review Workflow Status"
     - id: processed-record-stage-range-variants
+      linked_issue: "#13759"
+      resolution: retired_panel_references
+      resolution_reason: The original per-stage and filtered-out panel references are no longer shipped.
       disposition: retain_semantic_variants
       recording_rule_decision: rejected_distinct_stage_and_range_binding
       rationale: >
@@ -73,6 +79,9 @@ near_duplicates:
         - "bioetl-dq-v2.json :: Monitor Gold Records"
         - "bioetl-overview-v2.json :: Track Silver Rejects"
     - id: silver-filter-reject-no-data-range-variants
+      linked_issue: "#13759"
+      resolution: retired_panel_references
+      resolution_reason: The reviewed Silver reject panels are no longer shipped under these references.
       disposition: retain_shared_diagnostic_absence
       recording_rule_decision: rejected_cross_dashboard_range_binding
       rationale: DQ and Overview show the same selected-range filtered-out evidence and intentionally preserve missing telemetry as No data instead of synthesizing a healthy zero.
@@ -80,12 +89,16 @@ near_duplicates:
         - "bioetl-dq-v2.json :: Monitor Silver Filter Rejects"
         - "bioetl-overview-v2.json :: Track Silver Rejects"
     - id: provider-http-error-class-variants
+      linked_issue: "#13759"
+      resolution: retired_panel_references
+      resolution_reason: Provider Health was retired from the shipped dashboard portfolio.
       disposition: retain_semantic_variants
       recording_rule_decision: rejected_distinct_error_taxonomy
       rationale: Timeout/network and rate-limit regex classes are intentionally distinct operator diagnoses; merging them would erase cause semantics.
       panel_refs:
         - "bioetl-provider-health-v2.json :: Track Network & Timeout Errors"
         - "bioetl-provider-health-v2.json :: Track Rate-Limit Errors"
+  reviewed_groups:
     - id: runtime-blocker-topk-depth-variants
       disposition: retain_presentation_variants
       recording_rule_decision: rejected_topk_is_consumer_specific

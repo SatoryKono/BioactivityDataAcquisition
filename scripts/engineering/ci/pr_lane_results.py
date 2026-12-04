@@ -94,6 +94,7 @@ MYPY_TARGET_CONTRACT_TEST = "tests/architecture/test_mypy_target_contract.py"
 DOCUMENTATION_SYNC_TEST = "tests/architecture/test_documentation_sync.py"
 PROOF_OR_STOP_TEST = "tests/unit/scripts/engineering/qa/test_proof_or_stop.py"
 RUNTIME_AGENT_DOCS_DRIFT_TEST = "tests/architecture/test_runtime_agent_docs_drift.py"
+OBSERVABILITY_DOCS_DRIFT_TEST = "tests/architecture/test_observability_docs_drift.py"
 CODEX_NATIVE_RUNTIME_TEST = "tests/architecture/test_codex_native_runtime.py"
 REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
@@ -104,6 +105,12 @@ ADAPTIVE_DASHBOARD_PROFILE_TEST = (
 )
 DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST = (
     "tests/integration/test_dashboard_first_window_noscroll.py"
+)
+DASHBOARD_LAYOUT_CONTRACT_TESTS = (
+    DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+    "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
+    "tests/integration/test_dashboard_static_fill_gates.py",
+    "tests/integration/test_grafana_dashboard_first_screen_contract.py",
 )
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
@@ -712,7 +719,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/config/test_pipeline_config_loader_extended.py",
     ),
     "docs/03-guides/metrics-monitoring.md": (
-        "tests/architecture/test_observability_docs_drift.py",
+        OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metadata_contract.py",
     ),
     "docs/03-guides/workflows.md": (
@@ -729,7 +736,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     "docs/04-reference/observability/metrics-catalog.md": (
-        "tests/architecture/test_observability_docs_drift.py",
+        OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
     ),
     "tests/fixtures/golden/observability/prometheus_metric_inventory.json": (
@@ -740,6 +747,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         HOOK_RECEIPTS_TEST,
         "tests/architecture/test_config_discrepancy_report_drift.py",
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "docs/03-guides/dashboards/contracts/layout-budgets.yaml",
+            "docs/03-guides/dashboards/contracts/navigation-links.yaml",
+            "tests/integration/_dashboard_layout_budgets.py",
+            "scripts/ops/observability/grafana/_audit_presentation.py",
+            "scripts/ops/observability/grafana/_incident_explanations.py",
+            "scripts/ops/observability/grafana/_overview_global_alerts.py",
+            "scripts/ops/observability/grafana/_overview_identity.py",
+        ),
+        DASHBOARD_LAYOUT_CONTRACT_TESTS,
     ),
     "docs/03-guides/dashboards/contracts/run-explorer-http-catalog.yaml": (
         DOCUMENTATION_SYNC_TEST,
@@ -1427,6 +1446,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
     ),
+    "docs/03-guides/dashboard-guide.md": (
+        OBSERVABILITY_DOCS_DRIFT_TEST,
+        "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1": (
+        "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
+        "tests/unit/scripts/ops/observability/test_grafana_render_contract.py",
+    ),
     "docs/05-operations/01-monitoring-guide.md": (
         "tests/integration/test_grafana_dashboard_links.py",
         "tests/unit/scripts/ops/observability/test_check_published_observability_endpoints.py",
@@ -1770,6 +1798,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_pr13724_review_followup.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_pr13764_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -2239,13 +2271,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
-        DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     ".github/workflows/skills-consistency.yml": (
@@ -3261,6 +3294,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         GRAFANA_VARIABLE_REFERENCE_TEST,
     ),
     "grafana/dashboards/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         DASHBOARD_SCENES_CONTRACT_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         "tests/integration/test_grafana_config.py",
@@ -3272,6 +3306,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Optional adaptive projection keeps the native dashboard contracts and its profile checks.
     "grafana/dashboards-adaptive/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,
@@ -3284,6 +3319,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Prometheus-only mirror: shipped dashboard owners plus its provisioning contract.
     "grafana/dashboards-prometheus-only/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         DASHBOARD_SCENES_CONTRACT_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         "tests/integration/test_grafana_config.py",

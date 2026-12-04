@@ -128,9 +128,10 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 ## Review Run Context — LA-12 (#12946)
 
-Panel `99` shows AUTO or EXPLICIT, the actual Run ID, execution state, saved
-verdict and Context checked at (Grafana query evaluation time). AUTO includes unfinished latest runs; an
-explicit unavailable run stays bound rather than falling back to another run.
+Panel `99` shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
+requested Run ID, execution state, saved verdict and Context checked at
+(Grafana query evaluation time). The request stays bound to that ID when its
+evidence is unavailable.
 The context reuses the same donor frame as saved evidence, so it adds no HTTP
 request and cannot describe a different snapshot. The clock is not run start,
 a browser click, server cache load or catalog freshness. The block stays in

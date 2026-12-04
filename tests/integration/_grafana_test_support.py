@@ -29,7 +29,11 @@ import re
 from functools import cache
 from pathlib import Path
 
-from scripts.ops.observability.grafana._selected_run_panels import SELECTOR_ROWS
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
+    SELECTOR_ROWS,
+)
 from typing import Any
 
 import yaml
@@ -619,7 +623,7 @@ def _assert_pipeline_filter_options_shell(
 
 
 def _assert_run_id_infinity_shell(
-    dashboard_path: Path, run_id_var: dict[str, object]
+    run_id_var: dict[str, object], catalog_var: dict[str, object]
 ) -> None:
     assert run_id_var.get("type") == "query"
     assert run_id_var.get("datasource") == {
@@ -636,14 +640,19 @@ def _assert_run_id_infinity_shell(
     assert isinstance(infinity_query, dict)
     assert infinity_query.get("format") == "table"
     assert infinity_query.get("parser") == "backend"
-    assert infinity_query.get("root_selector") == SELECTOR_ROWS
-    assert infinity_query.get("url_options", {}).get("method") == "GET"
+    assert infinity_query.get("source") == "inline"
+    assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
+    assert infinity_query.get("root_selector") == "items"
     columns = infinity_query.get("columns")
     assert isinstance(columns, list)
     selectors = {(item.get("selector"), item.get("text")) for item in columns}
     assert ("text", "__text") in selectors
     assert ("value", "__value") in selectors
-    _assert_run_id_filter_options_url(str(infinity_query.get("url", "")))
+    snapshot = catalog_var["query"]["infinityQuery"]
+    assert snapshot["source"] == "url"
+    assert snapshot["url_options"]["method"] == "GET"
+    assert snapshot["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+    _assert_run_id_filter_options_url(snapshot["url"])
 
 
 def _assert_operator_context_shell_contract(
@@ -655,7 +664,7 @@ def _assert_operator_context_shell_contract(
     assert run_id_var is not None, (
         f"Dashboard {dashboard_path.name} must define shared 'run_id' identity context"
     )
-    _assert_run_id_infinity_shell(dashboard_path, run_id_var)
+    _assert_run_id_infinity_shell(run_id_var, variable_map["run_catalog_status"])
 
 
 def _assert_prom_datasource_object(

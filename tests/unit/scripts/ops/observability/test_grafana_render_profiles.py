@@ -137,14 +137,23 @@ def test_browser_kiosk_closes_menu_only_when_requested():
 const {applyRequestedKioskUi} = require(process.argv[1]);
 (async () => {
   let clicks = 0;
+  const kioskModes = [];
   const page = {getByRole:(role,options) => {
     if (role !== 'button' || options.name !== 'Close menu' || !options.exact) throw new Error('unexpected control');
     return {count:async()=>1,isVisible:async()=>true,click:async()=>{clicks++},waitFor:async()=>{}};
-  },waitForTimeout:async()=>{}};
+  },waitForTimeout:async()=>{},
+    evaluate:async(_,mode)=>{kioskModes.push(mode);},
+    waitForURL:async predicate=>{
+      const mode=kioskModes.at(-1);
+      if (!predicate(new URL('https://grafana.test/d/test?kiosk='+mode))) throw Error('mode not verified');
+    }
+  };
   await applyRequestedKioskUi(page,'off');
   const offClicks = clicks;
   await applyRequestedKioskUi(page,'tv');
-  process.stdout.write(JSON.stringify({offClicks,tvClicks:clicks}));
+  const tvClicks = clicks;
+  await applyRequestedKioskUi(page,'full');
+  process.stdout.write(JSON.stringify({offClicks,tvClicks,kioskModes}));
 })().catch(error=>{console.error(error);process.exitCode=1});
 """
     result = subprocess.run(
@@ -154,7 +163,11 @@ const {applyRequestedKioskUi} = require(process.argv[1]);
         check=True,
         timeout=20,
     )
-    assert json.loads(result.stdout) == {"offClicks": 0, "tvClicks": 1}
+    assert json.loads(result.stdout) == {
+        "offClicks": 0,
+        "tvClicks": 1,
+        "kioskModes": ["tv", "true"],
+    }
 
 
 def test_kiosk_gate_distinguishes_menu_toggle_from_an_open_sidebar():

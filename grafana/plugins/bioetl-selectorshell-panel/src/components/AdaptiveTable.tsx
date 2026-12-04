@@ -244,15 +244,29 @@ function selectDetailFields(
   );
 }
 
+function unchangedRow(before: DataFrame, after: DataFrame, row: number): boolean {
+  return row < after.length && before.fields.length === after.fields.length
+    && before.fields.every((field, index) => {
+      const next = after.fields[index];
+      return field.name === next.name && field.type === next.type && label(field) === label(next)
+        && Object.is(field.values[row], next.values[row]);
+    });
+}
+
 const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
   const { data, width, height, options, fieldConfig, timeRange } = props;
   const rawFrame = data.series.find((item) => item.length > 0);
   const [page, setPage] = useState(0);
   const [selection, setSelection] = useState<{ frame: DataFrame | undefined; row: number | null }>({ frame: rawFrame, row: null });
-  // An index belongs to one response, including evidence without run_id.
-  // Clear it before committing a replacement frame with a different row order.
+  let detailRow = selection.row;
   if (selection.frame !== rawFrame) {
-    setSelection({ frame: rawFrame, row: null });
+    // Identical evidence can be reissued as a new frame while Details is open.
+    // A changed row or field must clear the selection before the frame renders.
+    if (!selection.frame || !rawFrame || detailRow === null
+        || !unchangedRow(selection.frame, rawFrame, detailRow)) {
+      detailRow = null;
+    }
+    setSelection({ frame: rawFrame, row: detailRow });
   }
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [bounds, setBounds] = useState<{ width: number; height: number } | null>(null);
@@ -329,7 +343,7 @@ const AdaptiveTableView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) =>
           timeRange={timeRange}
         />
       )}
-      <RunDetails fields={detailFields} row={selection.frame === rawFrame ? selection.row : null} isRuns={isRuns}
+      <RunDetails fields={detailFields} row={detailRow} isRuns={isRuns}
         onDismiss={() => setSelection({ frame: rawFrame, row: null })} />
     </div>
   );

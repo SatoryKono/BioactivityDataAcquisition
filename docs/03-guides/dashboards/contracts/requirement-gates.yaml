@@ -51,7 +51,7 @@ first_window_inspect_tables:
 - dashboard: bioetl-dq-v2.json
   id: 9406
   owner: '@bioetl-observability'
-  rationale: Selected-run status is the Data Quality answer. Run ID is always set on this page.
+  rationale: Selected-run status is the Data Quality answer. The panel prompts for an exact Run ID until selected.
   retire_when: 9406 leaves the first window
 operator_question:
   bioetl-control-plane-v1.json:

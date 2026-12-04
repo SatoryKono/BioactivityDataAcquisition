@@ -21,6 +21,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import yaml
+
 from bioetl.infrastructure.storage.support.atomic_ops import (
     atomic_write_bytes,
     atomic_write_text,
@@ -435,6 +437,31 @@ def _dashboard_dir(profile: str = "native") -> Path:
     if profile not in directories:
         raise ValueError(f"Unknown dashboard profile: {profile}")
     return _repo_root() / "grafana" / directories[profile]
+
+
+def load_viewport_straddle_keys() -> frozenset[str]:
+    """Read the exact UID and panel pairs eligible to cross the bottom fold."""
+    path = _repo_root() / "docs/03-guides/dashboards/contracts/layout-budgets.yaml"
+    payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+    entries = payload["allowlists"]["straddle"]
+    if not isinstance(entries, list):
+        raise ValueError("layout-budgets.yaml allowlists.straddle must be a list")
+    keys: set[str] = set()
+    for entry in entries:
+        dashboard, panel_id = entry["dashboard"], entry["id"]
+        if (
+            not isinstance(dashboard, str)
+            or re.fullmatch(r"bioetl-[a-z0-9-]+\.json", dashboard) is None
+            or not isinstance(panel_id, int)
+            or isinstance(panel_id, bool)
+            or panel_id < 1
+        ):
+            raise ValueError("invalid viewport straddle dashboard or panel ID")
+        key = f"{Path(dashboard).stem}:{panel_id}"
+        if key in keys:
+            raise ValueError(f"duplicate viewport straddle entry: {key}")
+        keys.add(key)
+    return frozenset(keys)
 
 
 def _describe_grafana_auth_failure(config: RenderConfig) -> str:
@@ -1178,6 +1205,9 @@ def _resolve_node_executable() -> str | None:
 
 def _playwright_env(config: RenderConfig) -> dict[str, str]:
     env = os.environ.copy()
+    env["GRAFANA_VIEWPORT_STRADDLE_KEYS"] = json.dumps(
+        sorted(load_viewport_straddle_keys())
+    )
     env["GRAFANA_BASE_URL"] = config.base_url
     env["GRAFANA_USERNAME"] = config.username
     env["GRAFANA_PASSWORD"] = config.password

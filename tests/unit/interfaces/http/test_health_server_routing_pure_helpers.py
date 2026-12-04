@@ -612,6 +612,56 @@ async def test_filter_options_deadline_does_not_send_late_success(monkeypatch) -
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("reason", "source_http_status"),
+    [("capacity_exhausted", 503), ("deadline_exceeded", 504)],
+)
+async def test_dashboard_run_catalog_returns_explicit_unavailable_snapshot(
+    monkeypatch: pytest.MonkeyPatch, reason: str, source_http_status: int
+) -> None:
+    host = _RoutingHost()
+    received = []
+
+    async def unavailable(_cache, query, *_args, **_kwargs):
+        received.append(query)
+        raise ForensicEndpointUnavailable(reason=reason, status_code=source_http_status)
+
+    monkeypatch.setattr(type(host._selector_catalog.options), "read", unavailable)
+    scope = {
+        "allow_stale": "1",
+        "dimension": "run_id",
+        "response_shape": "options",
+        "workflow": "example-workflow",
+        "pipeline": "chembl_activity",
+        "run_type": "incremental",
+        "timezone": "UTC",
+    }
+    await routing_support.handle_control_plane_filter_options(host, _Writer(), scope)
+    assert host.sent[-1][1] == source_http_status
+    strict_payload = host.sent[-1][2]
+    assert strict_payload["status"] == "unavailable"
+    assert strict_payload["reason"] == reason
+
+    await routing_support.handle_control_plane_filter_options(
+        host, _Writer(), {**scope, "dashboard_snapshot": "1"}
+    )
+    assert host.sent[-1][1] == 200
+    assert host.sent[-1][2] == {
+        **strict_payload,
+        "catalog": {"state": "unavailable"},
+        "source_http_status": source_http_status,
+    }
+
+    non_run = {**scope, "dimension": "pipeline"}
+    await routing_support.handle_control_plane_filter_options(
+        host, _Writer(), {**non_run, "dashboard_snapshot": "1"}
+    )
+    assert host.sent[-1][1] == source_http_status
+    assert host.sent[-1][2] == strict_payload
+    assert received == [scope, scope, non_run]
+
+
+@pytest.mark.asyncio
 async def test_selector_context_deadline_returns_typed_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

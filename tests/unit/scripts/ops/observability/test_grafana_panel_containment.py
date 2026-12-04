@@ -565,6 +565,35 @@ console.log(JSON.stringify(evaluatePanelContainment(panel)));
     assert "outside-first-viewport" in result["reasons"]
 
 
+def test_viewport_straddle_allows_only_the_bottom_fold_of_the_exact_panel() -> None:
+    output = _node_eval("""
+const {evaluatePanelContainment}=require(process.argv[1]);
+const panel={uid:'bioetl-run-explorer-v1',id:3010,type:'table',gridPos:{y:3},
+  clientHeight:200,scrollHeight:200,clientWidth:600,scrollWidth:600,
+  bbox:{x:0,y:150,width:600,height:1000},fold:768,enforceFold:true};
+const policy={viewportStraddleKeys:['bioetl-run-explorer-v1:3010']};
+const cases=[
+  panel,
+  {...panel,uid:'bioetl-incident-v1'},
+  {...panel,id:1},
+  {...panel,bbox:{...panel.bbox,y:-8}},
+  {...panel,bbox:{...panel.bbox,y:800}},
+  {...panel,scrollHeight:225,scrollWidth:700},
+  {...panel,missing:true},
+];
+console.log(JSON.stringify(cases.map(item=>evaluatePanelContainment(item,policy).reasons)));
+""")
+    assert json.loads(output) == [
+        [],
+        ["outside-first-viewport"],
+        ["outside-first-viewport"],
+        ["outside-first-viewport"],
+        ["outside-first-viewport"],
+        ["vertical-overflow", "horizontal-overflow"],
+        ["missing-panel"],
+    ]
+
+
 def test_graphic_contrast_does_not_promote_canvas_or_translucency() -> None:
     output = _node_eval("""
 const {graphicsMeasurementsFromDom} = require(process.argv[1]);

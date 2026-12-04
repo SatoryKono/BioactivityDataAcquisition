@@ -37,16 +37,18 @@ RUN_SELECTION_CONTEXT = (
     "$savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() "
     "? $floor(($millis() - $savedMillis) / 1000) : null) : null; "
     "[{'_bioetl_frame':'selection_context', "
-    "'context': $auto ? ($hasRun ? 'AUTO · latest run in scope' : "
+    "'context': reason = 'exact_run_required' ? 'SELECT RUN' : "
+    "$auto ? ($hasRun ? 'AUTO · latest run in scope' : "
     "(reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) "
-    ": ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' "
-    ": 'EXPLICIT · requested Run ID'), "
+    ": ($pipelineMismatch ? 'EXPLICIT · Override' "
+    ": 'EXPLICIT · Run ID'), "
     "'run_id': $type(run_id) = 'string' ? run_id : $requested, "
     "'execution_state': $type(execution_state) = 'string' and execution_state != '' "
     "? execution_state : 'UNKNOWN', "
     "'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', "
     "'context_checked_at': $now(), "
-    "'saved_assessment_at': $savedAt, 'assessment_age_seconds': $savedAge, "
+    "'saved_assessment_at': $exists($savedAt) ? $savedAt : null, "
+    "'assessment_age_seconds': $savedAge, "
     "'evidence_freshness': ($cache := status_cache; "
     "$saved := summary[0].evaluation_at; "
     "($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') "
@@ -68,41 +70,27 @@ def stamp_run_selection_context(payload: dict) -> None:
         return
     panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
     grid = dict(panel["gridPos"])
-    old_bottom = grid["y"] + grid["h"]
-    delta = 5 - grid["h"]
     if payload["uid"] == "bioetl-dq-v2":
-        for other in payload["panels"]:
-            if other["gridPos"]["y"] >= old_bottom:
-                other["gridPos"]["y"] += delta
-                _shift_children(other, delta)
-    else:
-        # Only the domains under the left-hand banner need to move. Preserve
-        # the right-hand status/identity stack so all five identity rows fit.
-        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"]["y"] = (
-            grid["y"] + 5
-        )
-        # Retain the compact eight-row budget; full reasons remain inspectable.
-        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"]["h"] = 8
-    if payload["uid"] == "bioetl-dq-v2":
-        # GD-27: keep identity at y=18; pack processed under status h>=6.
-        status = next(p for p in payload["panels"] if p["id"] == 9406)
-        processed = next(p for p in payload["panels"] if p["id"] == 9403)
-        identity = next(p for p in payload["panels"] if p["id"] == 9402)
-        status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
-        identity["gridPos"]["y"] = 18
-        processed["gridPos"]["y"] = int(status["gridPos"]["y"]) + int(
-            status["gridPos"]["h"]
-        )
-        processed["gridPos"]["h"] = max(
-            1, int(identity["gridPos"]["y"]) - int(processed["gridPos"]["y"])
-        )
-        # Anchor disclosure below identity; repeated generation must not drift.
-        disclosure = next(p for p in payload["panels"] if p["id"] == 9450)
+        grid["h"] = 2
+        by_id = {p["id"]: p for p in payload["panels"]}
+        status_y = grid["y"] + grid["h"]
+        status_height = 6
+        by_id[9406]["gridPos"].update(y=status_y, h=status_height)
+        by_id[9403]["gridPos"].update(x=0, y=status_y + status_height, w=24, h=5)
+        # Leave the browser fold margin after processed records.
+        identity = by_id[9402]
+        identity["gridPos"].update(x=0, y=18, w=24, h=3)
+        disclosure = by_id[9450]
         target_y = identity["gridPos"]["y"] + identity["gridPos"]["h"]
         disclosure_delta = target_y - disclosure["gridPos"]["y"]
         disclosure["gridPos"]["y"] = target_y
         _shift_children(disclosure, disclosure_delta)
-    grid["h"] = 5
+    else:
+        grid["h"] = 5
+        # Only the domains under the context banner move in this pass.
+        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"].update(
+            y=grid["y"] + grid["h"], h=8
+        )
     panel.clear()
     panel.update(
         {
@@ -112,10 +100,10 @@ def stamp_run_selection_context(payload: dict) -> None:
             "gridPos": grid,
             "datasource": {"type": "datasource", "uid": "-- Dashboard --"},
             "description": (
-                "SELECTED RUN · AUTO shows the latest run by start time in the current "
-                "scope, including unfinished runs. EXPLICIT keeps the requested Run ID "
+                "SELECTED RUN · SELECT RUN prompts for an exact Run ID. "
+                "EXPLICIT keeps the requested Run ID "
                 "and shows evidence for that run only. An explicit Run ID takes precedence "
-                "over Pipeline; an overridden Pipeline filter is identified in Context. "
+                "over Pipeline. EXPLICIT · Override marks this case in Context. "
                 "Context checked at is this Grafana query evaluation time, not run "
                 "start, browser click, server cache load or catalog freshness. Refresh "
                 "re-evaluates the displayed context. UNKNOWN is missing evidence; request failure "
@@ -268,8 +256,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                     [
                         "Context",
                         "Read at",
-                        "Saved assessment at",
-                        "Saved age · not source age",
+                        "Saved at",
+                        "Saved age",
                     ],
                     strict=True,
                 )
@@ -281,7 +269,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                 "properties": [{"id": "unit", "value": _OPERATOR_TIME_UNIT}],
             },
             {
-                "matcher": {"id": "byName", "options": "Saved assessment at"},
+                "matcher": {"id": "byName", "options": "Saved at"},
                 "properties": [
                     {"id": "unit", "value": _OPERATOR_TIME_UNIT},
                     {"id": "noValue", "value": "Not recorded"},
@@ -290,7 +278,7 @@ def stamp_run_selection_context(payload: dict) -> None:
             {
                 "matcher": {
                     "id": "byName",
-                    "options": "Saved age · not source age",
+                    "options": "Saved age",
                 },
                 "properties": [
                     {"id": "unit", "value": "s"},
@@ -301,7 +289,24 @@ def stamp_run_selection_context(payload: dict) -> None:
         ]
     )
     panel["description"] += (
-        " Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. "
+        " Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. "
         "No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. "
         "The reader cache policy does not establish source freshness and is available only in raw context inspection."
     )
+    if panel_id == 9400:
+        # Keep the four field labels and values visible without a table header.
+        panel["type"] = "stat"
+        panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
+        panel["options"] = {
+            "graphMode": "none",
+            "orientation": "vertical",
+            "wideLayout": True,
+            "textMode": "value_and_name",
+            "text": {"titleSize": 14, "valueSize": 16},
+            "colorMode": "value",
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/.*/",
+                "values": False,
+            },
+        }

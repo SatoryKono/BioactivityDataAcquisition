@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     get_dashboard_panels,
     load_dashboard,
@@ -114,7 +115,7 @@ def test_provider_health_fleet_cause_tables_are_retired() -> None:
         ]
         assert targets
         assert all("expr" not in target for target in targets)
-        assert all("run_id=${selected_run_id}" in target["url"] for target in targets)
+        assert all("run_id=${run_id}" in target["url"] for target in targets)
 
 
 def test_provider_cause_contract_declares_unknown_beside_valid_empty() -> None:
@@ -156,7 +157,7 @@ def test_dq_10253_selected_run_summary_is_first_window() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-dq-v2.json"))
     root = {panel.get("id"): panel for panel in dashboard.get("panels") or []}
     summary = root[9406]
-    assert summary.get("gridPos") == {"h": 6, "w": 24, "x": 0, "y": 7}
+    assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9406]
     organize = next(
         item
         for item in summary.get("transformations") or []
