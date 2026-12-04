@@ -274,6 +274,23 @@ The classifier emits the evidence for each applied assignment. This policy
 requires its own executed RF-008 acceptance and the pinned reviewed inputs for
 `enrich`.
 
+## Effective-class policy `hgnc-uniprot-reviewed-target-class-v2`
+
+V2 runs the complete V1 policy first, including its reviewed assignments.
+For an eligible single protein whose effective class is still empty, it
+looks for the literal substring `exchanger` in the ChEMBL preferred name
+(`pref_name`), ignoring case. A hit assigns the exact local and effective
+class `Transporters.SLC superfamily of solute carriers` with
+`effective_source=keyword_rule`. The evidence records the matched term and
+the preferred name. Synonyms and descriptions are outside this rule's scope.
+The IUPHAR identity, direct class, and match status retain their existing
+provenance. For example, an exchanger already classified by EC as
+`Enzyme.Oxidoreductase` keeps that class.
+
+Use the V2 matching-policy version when building its profile and obtain a
+separate executed RF-008 receipt for enrichment. Use the V1 envelope and
+its original digest to replay V1 results.
+
 ## Trigger
 
 Use this runbook to validate an offline IUPHAR classification dependency,
