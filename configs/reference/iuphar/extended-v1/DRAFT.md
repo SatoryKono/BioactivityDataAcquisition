@@ -1,4 +1,4 @@
-# IUPHAR extended-v1 — DRAFT, unapproved
+# IUPHAR extended-v1 — draft observations
 
 This is a compact review queue, not a biological reference, qualification,
 admission, or authorization to activate a snapshot. Source hashes
@@ -26,10 +26,11 @@ overlapping rules share a single entry. Hashes pin the two files in
 `configs/reference/iuphar/2026.3.1/sources/reviewed/`.
 
 This intentionally fails closed against `parse_extended_reviewed_inputs`.
-The candidate builder instead verifies this format explicitly, requires a
-DRAFT policy, and exposes no accepted facts or coverage. Do not strip the
-status or relabel the artifact to bypass that distinction. An offline candidate
-does not authorize live enrichment.
+The candidate builder instead verifies this format explicitly with a draft or
+approved policy and exposes no accepted facts or coverage. Policy approval does
+not change the observations. Do not strip the status or relabel the artifact to
+bypass that distinction. An offline candidate does not authorize live
+enrichment.
 
 ## Selection rules
 
@@ -63,18 +64,17 @@ record 1120 / target 2435 has family 0104 and Enzyme.Transferase, whereas
 the exact family record reports Enzyme.Isomerase. None is an adjudication.
 Neither CSV has a species column and every target `subunit_id` is empty;
 neither implies that species or components are absent. CALM/2351 rows do not
-establish biological identity. Owner review and independent evidence remain
-necessary.
+establish biological identity. Scoped evidence and adjudication, including
+the owner's authorized self-review, remain necessary.
 
 ## Admission policy
 
-`admission-policy.json` retains schema v1, `status: DRAFT`, and a null reviewer
-in the pinned artifact. The owner subsequently approved the policy in issue
-#13518, comment 7345174774; that decision does not change the artifact bytes.
-The experimental validator preserves the recorded draft status; validation is
-not itself approval. Never invent a reviewer merely to pass validation. The
-approved policy specifies maximum error 0.01, a one-sided 95% Clopper–Pearson
-upper bound, minimum support 300, and resource limits 100 records / 5 candidates.
+`admission-policy.json` retains schema v1 and records `status: APPROVED` with
+the owner's approval reference in `reviewer`. The method and scope strings
+retain their original draft labels; recording the approval does not define new
+method semantics or assert a qualification result. The policy specifies maximum
+error 0.01, a one-sided 95% Clopper–Pearson upper bound, minimum support 300,
+and resource limits 100 records / 5 candidates.
 Support must mean independently adjudicated examples within the defined scope;
 300 zero-error examples give an upper bound approximately 0.00994. Qualification
 still needs defined sampling, outcome, independence, multiplicity and method
@@ -86,7 +86,7 @@ do not prove accuracy or complete coverage.
 From the repository root, the following rebuilds the entire selection and
 compares each entry, ordering, per-record hash, and source hash. It also checks
 that the reviewed-input parser rejects the draft observations format and that
-the policy validator preserves its draft status.
+the policy validator preserves its recorded approval and reference.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python - <<'PY'
@@ -142,7 +142,8 @@ assert d['blanket_policy'] == {'status': 'unreviewed', 'scope': 'all source reco
 assert d['ledger'] == expected
 assert len(expected) == 158
 policy = json.loads((p / 'admission-policy.json').read_bytes())
-assert policy['status'] == 'DRAFT' and policy['reviewer'] is None
+assert policy['status'] == 'APPROVED'
+assert policy['reviewer'] == 'https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13518#issuecomment-7345174774'
 try:
     parse_extended_reviewed_inputs((p / 'reviewed-inputs.json').read_bytes(), sources=raw)
 except ValueError as e:
@@ -150,7 +151,7 @@ except ValueError as e:
 else:
     raise AssertionError('reviewed-inputs validator changed; reassess DRAFT safety')
 parsed_policy = validate_admission_policy(policy)
-assert parsed_policy.status == 'DRAFT' and parsed_policy.reviewer is None
+assert parsed_policy.status == 'APPROVED' and parsed_policy.reviewer == policy['reviewer']
 print('Verified source-bound unresolved entries:', len(expected))
 PY
 ```

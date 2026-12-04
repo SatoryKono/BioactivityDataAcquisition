@@ -51,6 +51,11 @@ from tests.contract._gold_schema_snapshot_registry import (
 
 UPDATE_SNAPSHOTS = os.environ.get("UPDATE_SNAPSHOTS", "0") == "1"
 ROOT = Path(__file__).resolve().parents[2]
+# Published hashes at the EX-012 issue's pre-change baseline, 854c924a1a7e.
+RETAINED_TARGET_HASHES = {
+    "3.1.0": "1f61df01d647acb3f12913d81e8a8d529cfa3747a0731274bb2780331f1239c3",
+    "3.2.0": "8339d5b219317f3dbfd56531e02a3415e1785eae2e5fb484f04bbab432c2ad06",
+}
 
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 
@@ -129,6 +134,8 @@ def test_versioned_gold_schema_matches_published_contract(
     ).hexdigest()
     assert contract["$version"] == version
     assert contract["x-bioetl-schema-sha256"] == digest
+    if entity == "chembl_target" and version in RETAINED_TARGET_HASHES:
+        assert digest == RETAINED_TARGET_HASHES[version]
 
 
 @pytest.mark.parametrize(
