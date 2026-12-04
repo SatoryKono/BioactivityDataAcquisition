@@ -426,7 +426,20 @@ def _build_v33_rehearsal(rehearsal):
     return full, binding, prior_tables, prior_snapshots
 
 
-def _prepare_v33_rehearsal_cli(rehearsal, monkeypatch, active, occurrence, copied, settings, fields, full, binding, prior_tables, prior_snapshots, fault):
+def _prepare_v33_rehearsal_cli(
+    rehearsal,
+    monkeypatch,
+    active,
+    occurrence,
+    copied,
+    settings,
+    fields,
+    full,
+    binding,
+    prior_tables,
+    prior_snapshots,
+    fault,
+):
     from dataclasses import asdict
 
     from scripts.ops import target_classification_migration as cli
@@ -553,8 +566,7 @@ def _run_lost_v33_recovery_checks(
                 state["phase"] == "promoting"
                 and activated
                 and (
-                    fault == "lost-midpromotion"
-                    or activated[-1] == "composite_config"
+                    fault == "lost-midpromotion" or activated[-1] == "composite_config"
                 )
             ):
                 raise KeyboardInterrupt("simulated process loss")
@@ -797,7 +809,6 @@ def test_v33_rehearsal_recovery_after_process_loss(
         _tree_hashes(getattr(full, name)) == hashes
         for name, hashes in originals.items()
     )
-
 
 
 def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):

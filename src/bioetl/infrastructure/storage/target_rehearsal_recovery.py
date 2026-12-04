@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import fields
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import orjson
 
@@ -12,12 +11,19 @@ from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
+from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.storage.target_classification_migration import (
+    TargetMigrationPaths,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     validate_rehearsal_paths,
 )
 from bioetl.infrastructure.storage.target_migration_binding import (
     _CANONICAL_TARGET_ENTITY,
+    ActiveResourceProtector,
+    ProfileLoader,
+    TablePathResolver,
 )
 from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _CANONICAL_TARGET_COMPOSITE,
@@ -26,17 +32,6 @@ from bioetl.infrastructure.storage.target_rehearsal_binding import (
     _validate_rehearsal_composite,
 )
 from iuphar_target_class.stage0.io import sha256_file
-
-if TYPE_CHECKING:
-    from bioetl.infrastructure.config.settings_api import Settings
-    from bioetl.infrastructure.storage.target_classification_migration import (
-        TargetMigrationPaths,
-    )
-    from bioetl.infrastructure.storage.target_migration_binding import (
-        ActiveResourceProtector,
-        ProfileLoader,
-        TablePathResolver,
-    )
 
 
 def _recovery_config_files(
@@ -167,10 +162,9 @@ def _require_recovery_hash_fields(
     validation: dict[str, object],
     dependencies: dict[str, object],
 ) -> None:
-    if (
-        original_hashes.get("config") != {".": binding.original_config_sha256}
-        or candidate_hashes.get("config") != {".": binding.deployment_config_sha256}
-    ):
+    if original_hashes.get("config") != {
+        ".": binding.original_config_sha256
+    } or candidate_hashes.get("config") != {".": binding.deployment_config_sha256}:
         raise ValueError(_ERR_RECOVERY_BINDING)
     composite_config = checked["composite_config"]
     if (

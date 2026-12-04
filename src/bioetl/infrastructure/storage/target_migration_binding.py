@@ -5,17 +5,23 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import Protocol, cast
 
 import yaml
 
+from bioetl.domain.composite import CompositeConfig
+from bioetl.domain.ports import LoggerPort
+from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
+from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
 )
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
@@ -26,6 +32,9 @@ from bioetl.infrastructure.storage.composite_replay_bundle import (
 )
 from bioetl.infrastructure.storage.composite_replay_inputs import table_from_bytes
 from bioetl.infrastructure.storage.delta.table_ops import resolve_delta_table_path
+from bioetl.infrastructure.storage.target_classification_migration import (
+    TargetMigrationPaths,
+)
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _check_path,
 )
@@ -44,25 +53,17 @@ from iuphar_target_class.stage0.io import (
     sha256_file,
 )
 
-if TYPE_CHECKING:
-    from bioetl.application.composite.helpers.target_classification_replay import (
-        CompositeTargetReplayRecorder,
-    )
-    from bioetl.domain.composite import CompositeConfig
-    from bioetl.domain.ports import LoggerPort
-    from bioetl.domain.types import JsonDict
-    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
-    from bioetl.infrastructure.config.settings_api import Settings
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-    from bioetl.infrastructure.storage.target_classification_migration import (
-        TargetMigrationPaths,
-    )
+type ProfileLoader = Callable[[PipelineYamlConfig], LoadedIupharProfile | None]
+type TablePathResolver = Callable[[Settings, PipelineYamlConfig], tuple[Path, Path]]
+type SettingsLoader = Callable[[], Settings]
+type ActiveResourceProtector = Callable[[dict[str, Path], Path], None]
+type ReplayAssay = Callable[..., Awaitable[JsonDict]]
 
-    type ProfileLoader = Callable[[PipelineYamlConfig], LoadedIupharProfile | None]
-    type TablePathResolver = Callable[[Settings, PipelineYamlConfig], tuple[Path, Path]]
-    type SettingsLoader = Callable[[], Settings]
-    type ActiveResourceProtector = Callable[[dict[str, Path], Path], None]
-    type ReplayAssay = Callable[..., Awaitable[JsonDict]]
+
+class CompositeTargetReplayCapture(Protocol):
+    """Minimal capture surface used when building rehearsal candidates."""
+
+    def snapshot(self) -> object: ...
 
 
 EntityDocument = dict[str, object]
@@ -190,7 +191,7 @@ async def build_target_rehearsal_from_replay(
     deployment: TargetDeploymentBinding,
     max_rows: int,
     replay_assay: ReplayAssay,
-    capture_factory: Callable[[int], CompositeTargetReplayRecorder],
+    capture_factory: Callable[[int], CompositeTargetReplayCapture],
     logger: LoggerPort | None = None,
 ) -> dict[str, object]:
     """Replay and build Composite candidates within an isolated rehearsal.

@@ -61,6 +61,7 @@ _WRITER_VALUE_OPTIONS = frozenset(
     ]
 )
 
+
 def assert_no_managed_writers() -> None:
     """Refuse migration while known pipeline or orchestrated writers live."""
     for process in psutil.process_iter(["pid", "name", "cmdline"]):
@@ -113,5 +114,3 @@ def _managed_writer_command(argv: Sequence[str]) -> bool:
     return bool({"run", "debug"}.intersection(args)) and (
         "chembl_target" in args or "--pipeline=chembl_target" in args
     )
-
-

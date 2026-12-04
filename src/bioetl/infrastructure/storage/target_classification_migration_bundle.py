@@ -188,9 +188,7 @@ def _is_promoted_config(paths: TargetMigrationPaths, destination: Path) -> bool:
     )
 
 
-def _restore_external_dependency(
-    workspace: Path, relative: str, digest: str
-) -> None:
+def _restore_external_dependency(workspace: Path, relative: str, digest: str) -> None:
     try:
         verify_target_dependencies(workspace, {relative: digest})
     except FileNotFoundError as error:
@@ -243,9 +241,7 @@ def _restore_dependencies(
         if root is not None and not destination.resolve().is_relative_to(root):
             _restore_external_dependency(workspace, relative, digest)
             continue
-        _restore_occurrence_dependency(
-            paths, workspace, root, relative, digest, state
-        )
+        _restore_occurrence_dependency(paths, workspace, root, relative, digest, state)
 
 
 def _recorded_restoration(

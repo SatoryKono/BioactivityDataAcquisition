@@ -6,7 +6,9 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from bioetl.domain.ports.target_classification import TargetClassificationInput
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from bioetl.domain.types import JsonDict
 
 

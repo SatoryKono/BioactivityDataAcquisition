@@ -113,7 +113,9 @@ def _validate_binding_role(
         raise ValueError(_ERR_MIXED_ROLE)
 
 
-def _config_overlaps_other_paths(config_path: Path, paths: dict[str, Path], name: str) -> bool:
+def _config_overlaps_other_paths(
+    config_path: Path, paths: dict[str, Path], name: str
+) -> bool:
     return any(
         config_path == other.resolve()
         or config_path.is_relative_to(other.resolve())

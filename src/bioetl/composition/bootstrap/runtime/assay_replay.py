@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-
-from collections.abc import Iterator
-from contextlib import contextmanager
-from contextvars import Token
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, cast
 from uuid import UUID
@@ -29,10 +25,16 @@ from bioetl.application.services.run_reports.observations import (
     reset_run_observations,
 )
 from bioetl.application.services.target_runtime.scope import (
-    bind_target_classification_dependency,
     reset_target_classification_dependency,
 )
 from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
+from bioetl.composition.bootstrap.runtime._assay_replay_support import (
+    _PIPELINE_COMPOSITE_TARGET,
+    _bind_target_replay,
+    _capture_scope,
+    _validate_capture_envelope,
+    _validate_replay_config,
+)
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
     SYSTEM_COLUMNS_TO_DROP,
     build_composite_merge_service,
@@ -52,12 +54,9 @@ from bioetl.infrastructure.config.settings_api import Settings
 import bioetl.infrastructure.config.protein_class_target_type_loader as mapping
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
 from bioetl.infrastructure.storage.composite_replay_bundle import (
-    SUPPORTED_COMPOSITES,
-    TARGET_CLASSIFICATION_CONFIG,
     digest_bytes,
     load_verified_json,
     publish_json,
-    restore_target_classification_config,
     verify_bundle,
 )
 from bioetl.infrastructure.storage.composite_replay_evidence import (
@@ -74,15 +73,7 @@ if TYPE_CHECKING:
     from bioetl.application.composite.merger_orchestration import MergeExecutionRequest
     from bioetl.composition.factories.storage import StorageBundle
 
-_TARGET_DEPENDENCY = "target-dependency.json"
-_PIPELINE_COMPOSITE_TARGET = "composite_target"
-_ERR_TARGET_DEP_MISSING = "composite_replay_target_dependency_missing"
-_ERR_TARGET_DEP_INVALID = "composite_replay_target_dependency_invalid"
-_ERR_TARGET_DEP_MISMATCH = "composite_replay_target_dependency_mismatch"
-_ERR_REPLAY_UNSUPPORTED = "assay_replay_config_not_supported"
 _FIELD_GROUPS = "field-groups.json"
-_TARGET_CONFIG = "target_config"
-_TARGET_CLASSIFICATION = "target_classification"
 
 
 def bootstrap_replay_storage(
@@ -107,70 +98,6 @@ def bootstrap_replay_storage(
         tracing=NoOpTracing(),
         settings=settings,
     )
-
-
-def _require_target_dependency_dicts(
-    payload: JsonDict, sealed_config: JsonDict
-) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
-    original = payload.get(_TARGET_CONFIG)
-    if not isinstance(original, dict):
-        raise ValueError(_ERR_TARGET_DEP_INVALID)
-    original_classification = original.get(_TARGET_CLASSIFICATION)
-    sealed_classification = sealed_config.get(_TARGET_CLASSIFICATION)
-    if not isinstance(original_classification, dict) or not isinstance(
-        sealed_classification, dict
-    ):
-        raise ValueError(_ERR_TARGET_DEP_INVALID)
-    return original, original_classification, sealed_classification
-
-
-def _bind_target_replay(
-    root: Path, envelope: JsonDict
-) -> Token[dict[str, object] | None] | None:
-    if envelope["pipeline"] != _PIPELINE_COMPOSITE_TARGET:
-        return None
-    objects = envelope["objects"]
-    if _TARGET_DEPENDENCY not in objects or TARGET_CLASSIFICATION_CONFIG not in objects:
-        raise ValueError(_ERR_TARGET_DEP_MISSING)
-    payload = load_verified_json(root, _TARGET_DEPENDENCY, objects[_TARGET_DEPENDENCY])
-    sealed_config = load_verified_json(
-        root, TARGET_CLASSIFICATION_CONFIG, objects[TARGET_CLASSIFICATION_CONFIG]
-    )
-    original, original_classification, sealed_classification = (
-        _require_target_dependency_dicts(payload, sealed_config)
-    )
-    sealed_classification["snapshot_manifest"] = original_classification.get(
-        "snapshot_manifest"
-    )
-    if sealed_config != original:
-        raise ValueError(_ERR_TARGET_DEP_MISMATCH)
-    pinned = restore_target_classification_config(root, envelope["objects"])
-    if pinned is None:
-        raise ValueError(_ERR_TARGET_DEP_MISSING)
-    payload["replay_mode"] = "historical"
-    payload[_TARGET_CONFIG] = pinned
-    return bind_target_classification_dependency(payload)
-
-
-@contextmanager
-def _capture_scope(
-    capture: CompositeTargetReplayRecorder | None,
-) -> Iterator[None]:
-    if capture is not None:
-        capture.defer_snapshot()
-    try:
-        yield
-        if capture is not None:
-            capture.release_snapshot()
-    except BaseException:
-        if capture is not None:
-            capture.discard()
-        raise
-
-
-def _validate_capture_envelope(envelope: JsonDict, *, capture_enabled: bool) -> None:
-    if capture_enabled and envelope["pipeline"] != _PIPELINE_COMPOSITE_TARGET:
-        raise ValueError("target replay capture requires composite_target")
 
 
 async def replay_assay(
@@ -273,11 +200,3 @@ async def replay_assay(
                     if target_token is not None:
                         reset_target_classification_dependency(target_token)
                     reset_run_observations(observation_token)
-
-
-def _validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:
-    """Reject foreign families and legacy envelopes with uncaptured dependencies."""
-    if config.name not in SUPPORTED_COMPOSITES or config.name != envelope["pipeline"]:
-        raise ValueError(_ERR_REPLAY_UNSUPPORTED)
-    if envelope["version"] == "assay-parent-replay-v1" and config.dependencies:
-        raise ValueError(_ERR_REPLAY_UNSUPPORTED)

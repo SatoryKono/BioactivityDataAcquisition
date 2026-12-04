@@ -23,7 +23,9 @@ from bioetl.domain.config.composite_classification_features import (
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
-from bioetl.domain.ports.target_classification import TargetClassificationInput
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,
@@ -375,13 +377,16 @@ def _validate_silver_hash_payload(
 ) -> None:
     """Compare sealed business inputs and verify the persisted writer hash."""
     payload = {
-        n: v for n, v in hash_row.items() if n != "content_hash" and not n.startswith("_")
+        n: v
+        for n, v in hash_row.items()
+        if n != "content_hash" and not n.startswith("_")
     }
     persisted = {
         n: v for n, v in row.items() if n != "content_hash" and not n.startswith("_")
     }
     if payload.keys() != persisted.keys() or any(
-        type(v) is not type(persisted[n]) or v != persisted[n] for n, v in payload.items()
+        type(v) is not type(persisted[n]) or v != persisted[n]
+        for n, v in payload.items()
     ):
         raise ValueError("composite Silver hash inputs differ from sealed frame")
     payload["source_content_hash"] = expected_anchor

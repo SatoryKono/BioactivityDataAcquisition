@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 import yaml
 
@@ -18,14 +18,19 @@ from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
+from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
 )
 from bioetl.infrastructure.schemas.composite_config import (
     validate_composite_config_payload,
 )
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
+)
+from bioetl.infrastructure.storage.target_classification_migration import (
+    TargetMigrationPaths,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
@@ -33,6 +38,11 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.storage.target_migration_binding import (
     _CANONICAL_TARGET_ENTITY,
+    ActiveResourceProtector,
+    EntityDocument,
+    ProfileLoader,
+    SettingsLoader,
+    TablePathResolver,
     _composite_paths,
     _entity_document,
     _require_enrich_v31,
@@ -43,21 +53,6 @@ from iuphar_target_class.stage0.io import (
     sha256_bytes,
     sha256_file,
 )
-
-if TYPE_CHECKING:
-    from bioetl.infrastructure.config.settings_api import Settings
-    from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
-    from bioetl.infrastructure.storage.target_classification_migration import (
-        TargetMigrationPaths,
-    )
-    from bioetl.infrastructure.storage.target_migration_binding import (
-        ActiveResourceProtector,
-        EntityDocument,
-        ProfileLoader,
-        SettingsLoader,
-        TablePathResolver,
-    )
-
 
 _CANONICAL_TARGET_COMPOSITE = "composites/target.yaml"
 _COMPOSITE_SILVER = "composite_silver"
@@ -139,7 +134,9 @@ def _rehearsal_future(
             raise ValueError("four-table rehearsal requires enrich contract 3.3.0")
     else:
         classification = _require_enrich_v31(pipeline)
-    baseline = load_pipeline_config_uncached(_PIPELINE_TARGET, configs_root=configs_root)
+    baseline = load_pipeline_config_uncached(
+        _PIPELINE_TARGET, configs_root=configs_root
+    )
     future = baseline.model_copy(update={"target_classification": classification})
     return resolve_target_classification_profile(future).resolved_yaml_config
 
@@ -153,7 +150,9 @@ def _composite_target_paths(
 
 def _load_complete_composite_yaml(path: Path) -> dict[str, object]:
     document = yaml.safe_load(path.read_bytes())
-    if not isinstance(document, dict) or not isinstance(document.get("composite"), dict):
+    if not isinstance(document, dict) or not isinstance(
+        document.get("composite"), dict
+    ):
         raise ValueError(_ERR_COMPLETE_COMPOSITE_YAML)
     return document
 
