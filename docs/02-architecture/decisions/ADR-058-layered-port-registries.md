@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: Accepted
 Class: published
 Owner: BioETL Team
-Last verified: '2026-08-25'
+Last verified: '2026-12-04'
 
 ______________________________________________________________________
 
@@ -21,6 +21,9 @@ Composition declared 62 `Protocol` classes across 37 modules, parallel to
 `domain/ports`. CLI and factories used these as a second contract system.
 Putting application orchestration types into `domain/ports` would pollute
 the domain dictionary.
+
+On 2026-11-03 the migration inventory contained 77 declarations at
+[revision `5e252f311140`](https://github.com/SatoryKono/BioactivityDataAcquisition/blob/5e252f311140144fb78b222df2ce992ff09d518d/configs/quality/composition_protocol_inventory.yaml#L4).
 
 ## Decision
 
@@ -43,8 +46,10 @@ gate.
 - New public surface `bioetl.application.ports` (breaking for importers
   that depended on composition-private Protocols).
 - Remaining composition Protocol declarations decrease only.
-- Inventory `configs/quality/composition_protocol_inventory.yaml` must
-  stay complete: 77 = domain + application + composition_contracts.
+- The [protocol inventory](../../../configs/quality/composition_protocol_inventory.yaml)
+  sets the current `expected_total` for declarations in the migration scope.
+  Both the inventory entries and the declarations found in the source tree
+  must match that total across `domain`, `application` and `composition_contracts`.
 
 ## Rollback
 

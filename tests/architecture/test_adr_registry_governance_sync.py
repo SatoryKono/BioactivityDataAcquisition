@@ -95,6 +95,19 @@ def test_rules_and_requirements_do_not_publish_stale_adr_ceiling() -> None:
     assert "ADR-062" in decisions_index_text
 
 
+def test_adr_058_protocol_count_uses_the_inventory_field() -> None:
+    adr = DECISIONS_INDEX.with_name("ADR-058-layered-port-registries.md")
+    text = adr.read_text(encoding="utf-8")
+    consequences = text.split("## Consequences\n", 1)[1].split("\n## ", 1)[0]
+    inventory_bullets = [
+        bullet
+        for bullet in consequences.split("\n- ")
+        if "configs/quality/composition_protocol_inventory.yaml" in bullet
+    ]
+    assert len(inventory_bullets) == 1
+    assert "`expected_total`" in inventory_bullets[0]
+
+
 def test_filters_docs_keep_adr_050_as_canonical_boundary() -> None:
     text = FILTERS_README.read_text(encoding="utf-8")
 
