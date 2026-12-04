@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T21:30:36.649993+00:00",
+  "generated_at": "2026-12-04T21:40:44.988544+00:00",
   "summary": {
     "total_scripts": 790,
     "status_counts": {
@@ -3302,7 +3302,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1661,
+          "line": 1663,
           "source_group": "tests",
           "text": "[\"scripts/ai/mcp/amp_memory_wrapper.sh\"], repo_root=root"
         }
@@ -5124,7 +5124,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1687,
+          "line": 1689,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/public_fetch_wrapper.sh\","
         }
@@ -5308,7 +5308,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1688,
+          "line": 1690,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/setup_public_fetch.sh\","
         }
@@ -5870,7 +5870,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1691,
+          "line": 1693,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_runtime.py\","
         }
@@ -5925,7 +5925,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1689,
+          "line": 1691,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_stdio.py\","
         }
@@ -5962,7 +5962,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1690,
+          "line": 1692,
           "source_group": "tests",
           "text": "\"scripts/ai/mcp/support/public_fetch_transport.py\","
         }
@@ -23979,7 +23979,7 @@
         },
         {
           "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results.py",
-          "line": 1539,
+          "line": 1541,
           "source_group": "tests",
           "text": "\"scripts/memory/run_workflow.sh\","
         }
