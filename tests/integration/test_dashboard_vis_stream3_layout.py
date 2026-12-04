@@ -21,7 +21,10 @@ from pathlib import Path
 
 import pytest
 
-from tests.integration._dashboard_layout_budgets import FIRST_WINDOW_Y, root_panel_geometry
+from tests.integration._dashboard_layout_budgets import (
+    FIRST_WINDOW_Y,
+    root_panel_geometry,
+)
 from tests.integration._grafana_test_support import get_dashboard_panels, load_dashboard
 
 pytestmark = pytest.mark.integration

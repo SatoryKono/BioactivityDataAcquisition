@@ -204,9 +204,7 @@ def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
             if panel_type == "table" and not nested and is_first_window_panel(panel):
                 minimum = summary_heights.get(key, minimum)
             if panel_type == "stat" and not nested:
-                slot = geometry.get(dashboard_path.name, {}).get(
-                    panel.get("id")
-                )
+                slot = geometry.get(dashboard_path.name, {}).get(panel.get("id"))
                 if slot is not None:
                     minimum = slot["h"]
             if key in MIN_HEIGHT_ALLOWLIST:

@@ -302,5 +302,9 @@ def stamp_run_selection_context(payload: dict) -> None:
             "textMode": "value_and_name",
             "text": {"titleSize": 16, "valueSize": 18},
             "colorMode": "value",
-            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "/.*/", "values": False},
+            "reduceOptions": {
+                "calcs": ["lastNotNull"],
+                "fields": "/.*/",
+                "values": False,
+            },
         }
