@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2757`
-- Internal import edges (raw): `9424`
+- Internal import edges (raw): `9425`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -22,7 +22,7 @@ flowchart LR
     composition[composition]
     interfaces[interfaces]
     application -->|1719 OK| application
-    application -->|1191 OK| domain
+    application -->|1192 OK| domain
     composition -->|271 OK| application
     composition -->|702 OK| composition
     composition -->|342 OK| domain
@@ -41,7 +41,7 @@ flowchart LR
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1719 | allowed |
-| `application`    | `domain`         |    1191 | allowed |
+| `application`    | `domain`         |    1192 | allowed |
 | `composition`    | `application`    |     271 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     342 | allowed |
@@ -90,11 +90,11 @@ flowchart LR
 | `composition.factories`        | `infrastructure.adapters`      |      27 |
 | `infrastructure.adapters`      | `domain.ports`                 |      26 |
 | `infrastructure.config`        | `domain.types`                 |      26 |
+| `application.core`             | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.exceptions`            |      25 |
 | `application.services`         | `domain.value_objects`         |      25 |
 | `composition.runtime_builders` | `infrastructure.config`        |      25 |
 | `interfaces.http`              | `application.services`         |      25 |
-| `application.core`             | `domain.exceptions`            |      24 |
 | `application.pipelines`        | `domain.entities`              |      23 |
 | `composition.factories`        | `infrastructure.storage`       |      23 |
 | `interfaces.cli`               | `composition.runtime_builders` |      23 |

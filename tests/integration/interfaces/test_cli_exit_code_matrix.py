@@ -106,18 +106,23 @@ class TestCliExitCodeMatrix:
             )
             assert result.exit_code == ExitCode.SIGINT
 
-            mock_execute.return_value = RunResult(
-                status=PipelineRunResult.FAILED,
-                pipeline_name="chembl_activity",
-                run_id="test-run-id",
-                run_type="incremental",
-                error_type="DataQualityError",
-            )
-            result = cli_runner.invoke(
-                _get_cli(),
-                ["run", "--pipeline", "chembl_activity"],
-            )
-            assert result.exit_code == ExitCode.DATA_QUALITY_ERROR
+            for error_type, expected in (
+                ("DataQualityError", ExitCode.DATA_QUALITY_ERROR),
+                ("LockAcquisitionError", ExitCode.LOCK_ERROR),
+                ("LockLostError", ExitCode.LOCK_ERROR),
+            ):
+                mock_execute.return_value = RunResult(
+                    status=PipelineRunResult.FAILED,
+                    pipeline_name="chembl_activity",
+                    run_id="test-run-id",
+                    run_type="incremental",
+                    error_type=error_type,
+                )
+                result = cli_runner.invoke(
+                    _get_cli(),
+                    ["run", "--pipeline", "chembl_activity"],
+                )
+                assert result.exit_code == expected
 
             mock_execute.side_effect = PipelineNotFoundError(
                 "chembl_activity",

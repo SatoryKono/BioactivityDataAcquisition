@@ -13,6 +13,7 @@ from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
     ShutdownSignal,
 )
+from bioetl.domain.exceptions.internal_lock import LockAcquisitionError
 from bioetl.domain.locking import (
     FencingToken,
     LockContext,
@@ -144,7 +145,12 @@ async def enter_lock_context[LockRuntimeHostT: _LockRuntimeHostProtocol](
     """Acquire the lock for async context-manager usage and start heartbeat."""
     token = await acquire_lock(host)
     if token is None:
-        raise PipelineShutdownError(f"Lock acquisition failed: {host._config.lock_key}")
+        if host._shutdown_signal.is_requested:
+            raise PipelineShutdownError(
+                "Shutdown requested while acquiring the pipeline lock",
+                reason=host._shutdown_signal.reason,
+            )
+        raise LockAcquisitionError(host._config.lock_key)
     reset_lock_release_barriers()
     try:
         await start_heartbeat(host)

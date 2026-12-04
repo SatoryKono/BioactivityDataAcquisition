@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import asyncio
 import signal
+from itertools import count
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
 from tests.helpers.deterministic_ids import deterministic_run_uuid_from_callsite
@@ -706,15 +707,14 @@ class TestPipelineRunnerRun:
         runner._lock_runtime_service.__aexit__.assert_called_once()
 
     @pytest.mark.asyncio
-    async def test_lock_refusal_reports_shutdown_after_cleanup(
+    async def test_lock_refusal_records_failed_run_after_cleanup(
         self, runner, mock_services, mock_executor, mock_logger
     ):
         from bioetl.application.services.execution.pipeline_run_execution_service import (
             PipelineRunExecutionService,
         )
-        from bioetl.composition.bootstrap.runtime.pipeline_context_builder import (
-            SystemClock,
-        )
+        from tests.helpers.clock import fixed_test_clock
+        from tests.helpers.control_plane import InMemoryRunLedgerStore
 
         mock_services.lock.acquire.return_value = None
         runner._lock_runtime_service = LockRuntimeService(
@@ -724,19 +724,35 @@ class TestPipelineRunnerRun:
             logger=mock_logger,
             shutdown_signal=runner.shutdown_signal,
         )
-        ledger = MagicMock(spec=RunLedgerService)
-        runner.attach_run_ledger_service(ledger)
+        clock = fixed_test_clock()
+        store = InMemoryRunLedgerStore()
+        entry_ids = count()
+        runner.attach_run_ledger_service(
+            RunLedgerService(
+                ledger_port=store,
+                manifest_id="lock-refusal",
+                run_id=runner._context.run_id,
+                _entry_id_factory=lambda: f"entry-{next(entry_ids)}",
+                _occurred_at_factory=clock.now,
+            )
+        )
         extractor = MagicMock()
         extractor.extract_metrics.return_value = {}
-        result = await PipelineRunExecutionService(clock=SystemClock()).execute(
+        result = await PipelineRunExecutionService(clock=clock).execute(
             runner=runner, run_logger=mock_logger, metrics_extractor=extractor
         )
-        assert result.status == "shutdown"
+        assert (result.status, result.error_type) == ("failed", "LockAcquisitionError")
+        terminal = [
+            entry
+            for entry in store.items
+            if entry.status in {"failed", "shutdown", "success"}
+        ]
+        assert [(entry.event_type, entry.error_type) for entry in terminal] == [
+            ("run_failed", "LockAcquisitionError")
+        ]
 
         mock_executor.execute.assert_not_awaited()
         mock_services.lock.release.assert_not_awaited()
-        ledger.record_run_shutdown.assert_called_once()
-        ledger.record_run_finished.assert_not_called()
         runner._postrun_service.cleanup.assert_awaited_once()
 
     @pytest.mark.asyncio

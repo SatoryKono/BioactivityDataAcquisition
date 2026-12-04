@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5262f2fe01051d47ecb4605312abc6a4ed0deeec",
+  "source_ref": "f1326b44375eb3bd50e37205079d2e31c26f3d93",
+  "source_reviews": {
+    "src/bioetl/application/core/lifecycle/lock_lifecycle.py": "The denied acquisition branch raises LockAcquisitionError unless shutdown was requested. It starts no heartbeat or cleanup task, and releases no lock. The three registered references still point to the existing asyncio.create_task(_cleanup()) in release_lock. The cleanup task continues to drain barriers and release the held lock under shield."
+  }
+}
