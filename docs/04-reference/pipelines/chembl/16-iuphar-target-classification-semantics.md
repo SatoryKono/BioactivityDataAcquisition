@@ -77,8 +77,12 @@ end-to-end qualification, migration, or activation. T01–T80 require actual
 execution evidence rather than an inferred result from issue status.
 
 The current standalone config selects `enrich`, table contract `3.1.0`, and the
-pinned `configs/reference/iuphar/2026.3.1/profile.json`; that profile selects
-`hgnc-uniprot-reviewed-target-class-v1`. Its base contract/hash settings describe
+pinned `configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json`. Its
+`hgnc-uniprot-reviewed-target-class-v2` policy assigns
+`Transporters.SLC superfamily of solute carriers` when a single protein has
+no effective class after all V1 rules and its preferred name contains
+`exchanger` (case-insensitive). The assignment has local keyword provenance.
+The base contract/hash settings describe
 historical V30 and shadow runs; the classifier selects the active write/hash
 contract from `table_contract`. The extended policy is not selected by this
 active configuration. Preserve the historical profile and its snapshot, acceptance and raw
