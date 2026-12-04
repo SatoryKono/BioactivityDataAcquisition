@@ -20,6 +20,7 @@ import pytest
 import yaml
 
 from tests.integration._dashboard_requirement_coverage import (
+    SYNTHETIC_ZERO_POLICY_PATH,
     assert_data_panels_name_empty_state,
     assert_first_screen_decision_contract,
     assert_forensic_rows_collapsed_and_below_fold,
@@ -131,7 +132,17 @@ def test_dash_data_001_fails_closed_on_invented_series_and_off_allowlist_url() -
 def test_dash_state_001_zero_001_synthetic_zero_allowlist() -> None:
     """#9215: verdict/status/trust panels must not mask absence as zero."""
     allowlist = load_synthetic_zero_allowlist()
-    assert allowlist, "DASH-ZERO-001 allowlist must be non-empty and governed"
+    policy = yaml.safe_load(SYNTHETIC_ZERO_POLICY_PATH.read_text(encoding="utf-8"))
+    required_root_panels = policy["first_screen_no_synthetic_zero"]
+    for directory in ("dashboards", "dashboards-adaptive"):
+        for dashboard_name, panel_id in allowlist:
+            dashboard = load_dashboard(Path("grafana", directory, dashboard_name))
+            assert _panel_by_id(dashboard, panel_id)
+        for entry in required_root_panels:
+            uid = entry["dashboard"]
+            dashboard = load_dashboard(Path("grafana", directory, f"{uid}.json"))
+            root_ids = {panel["id"] for panel in dashboard["panels"]}
+            assert set(entry["panels"]) <= root_ids, (directory, uid)
     assert_synthetic_zero_policy()
 
 

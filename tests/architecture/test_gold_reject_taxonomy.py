@@ -82,12 +82,13 @@ def test_dq_dashboard_gold_reject_panel_is_not_silver_alias_surface() -> None:
     assert panel["title"] == "Inspect Processed Records"
     targets = panel["targets"]
     assert targets[0]["url"].startswith("/ops/observability/processed-records?")
-    # A2-aligned identity: same selected_* scope as StageInput sibling query.
-    assert "run_id=${selected_run_id}" in targets[0]["url"]
+    # Both sources use the same explicit Run ID and resolved pipeline.
+    assert "run_id=${run_id}" in targets[0]["url"]
     assert "pipeline=${selected_pipeline}" in targets[0]["url"]
     stage_input = next(target for target in targets if target["refId"] == "StageInput")
-    assert "run_id=${selected_run_id}" in stage_input["url"]
+    assert "run_id=${run_id}" in stage_input["url"]
     assert "pipeline=${selected_pipeline}" in stage_input["url"]
+    assert "require_exact_run=1" in stage_input["url"]
     assert stage_input["parser"] == "backend"
     assert "uql" not in stage_input
     projection = stage_input["root_selector"]

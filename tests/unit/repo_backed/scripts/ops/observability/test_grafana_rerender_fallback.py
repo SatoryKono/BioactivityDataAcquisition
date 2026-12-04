@@ -56,8 +56,9 @@ def test_rerender_auto_fallback_skips_frontend_probe_on_render_failure(
 
 
 def test_rerender_playwright_fallback_splits_and_merges_multi_dashboard_runs(
-    monkeypatch: Any, tmp_path: Path
+    monkeypatch: Any, grafana_render_repo: Path
 ) -> None:
+    tmp_path = grafana_render_repo
     script_path = tmp_path / "rerender_grafana_screenshots.cjs"
     script_path.write_text("// noop\n", encoding="utf-8")
     calls: list[str] = []
@@ -71,7 +72,6 @@ def test_rerender_playwright_fallback_splits_and_merges_multi_dashboard_runs(
     monkeypatch.setattr(
         rerender_subject, "_resolve_node_executable", lambda: "/usr/bin/node"
     )
-    monkeypatch.setattr(rerender_subject, "_repo_root", lambda: tmp_path)
     monkeypatch.setattr(
         rerender_subject,
         "_load_dashboards",
@@ -92,6 +92,9 @@ def test_rerender_playwright_fallback_splits_and_merges_multi_dashboard_runs(
     def fake_run(command: list[str], **kwargs: object) -> _Result:
         env = kwargs["env"]
         assert isinstance(env, dict)
+        assert json.loads(env["GRAFANA_VIEWPORT_STRADDLE_KEYS"]) == [
+            "bioetl-run-explorer-v1:3010"
+        ]
         uid = str(env["GRAFANA_SCREENSHOT_UIDS"])
         calls.append(uid)
         # Varied PNG-like payload keeps blank-screenshot validation meaningful.

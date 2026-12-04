@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
+
 import pytest
 
 from scripts.ops.observability.grafana._evidence_readability import (
@@ -54,13 +56,11 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert summary["gridPos"]["y"] < domains["gridPos"]["y"]
     assert domains["gridPos"]["x"] == 10
     assert domains["gridPos"]["w"] == 14
-    assert summary["gridPos"]["x"] == 0
-    assert summary["gridPos"]["w"] == 10
-    assert summary["gridPos"]["h"] == 5
+    assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
     # Domains follow the context table; F-05/F-07 subtitle is nav chrome
     # (nav h=3) so first-window domains keep F-30 table_h=7 within max(y+h)≤18.
     assert domains["gridPos"]["h"] == 7
-    assert domains["gridPos"]["y"] + domains["gridPos"]["h"] <= (
+    assert domains["gridPos"]["y"] + domains["gridPos"]["h"] == (
         panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"]
     )
     assert 9301 not in panels
@@ -206,7 +206,7 @@ def test_provider_first_window_preserves_full_fleet_with_pagination():
     # Phase 2.5: provider evidence reuses donor 9002 via Dashboard DS.
     assert provider["targets"][0].get("panelId") == 9002
     donor = panels[9002]["targets"][0]
-    assert "pipeline=${selected_pipeline}&run_id=${selected_run_id}" in donor["url"]
+    assert "pipeline=${selected_pipeline}&run_id=${run_id}" in donor["url"]
     assert all("expr" not in t for t in provider["targets"])
     assert "not live fleet health" in panels[9481]["description"]
 

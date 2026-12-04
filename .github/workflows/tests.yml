@@ -547,6 +547,9 @@ jobs:
             tests/integration/test_dashboard_no_data_policy.py \
             tests/integration/test_dashboard_operator_readability.py \
             tests/integration/test_dashboard_first_window_noscroll.py \
+            tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
+            tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \
+            tests/integration/test_grafana_dashboard_first_screen_contract.py \
             tests/integration/test_dashboard_qa_check_gates.py \
             tests/integration/test_dashboard_requirement_coverage.py \
             tests/integration/test_dashboard_requirement_gates.py \

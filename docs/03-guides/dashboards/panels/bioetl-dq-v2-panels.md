@@ -21,10 +21,10 @@ a stage without tracked removals stays UNKNOWN. These columns do not use
 current telemetry.
 
 ### Review Run Context
-- **Type:** Table
+- **Type:** Stat
 - **Panel ID:** `9400`
-- Shows AUTO (latest run in scope, including unfinished runs) or EXPLICIT
-  (requested Run ID), actual Run ID, execution, verdict and Context checked at.
+- Shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
+  requested Run ID, execution, verdict and Context checked at.
 - Uses the same donor frame as Review Selected Run Status, without an extra
   HTTP request. The clock records the Grafana query evaluation, not run start,
   browser click, server cache load or catalog freshness. TIME RANGE telemetry
@@ -61,7 +61,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Review Run Context | table |
+| 9400 | Review Run Context | stat |
 | 9406 | Review Selected Run Status | table |
 | 9402 | Inspect Run Identity | text |
 | 9403 | Inspect Processed Records | table |

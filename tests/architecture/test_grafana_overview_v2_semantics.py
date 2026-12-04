@@ -93,7 +93,11 @@ def test_overview_v2_semantics_contract():
     # F-05/F-07: subtitle lives in nav-bus chrome (no dedicated panel 1001).
     assert 1001 not in by_id
     assert "bioetl-nav-subtitle" in nav_content
-    assert "Saved run outcome" in nav_content
+    assert "Saved run and fleet status differ." in nav_content
+    assert (
+        "Saved run outcome and current pipeline health are separate; "
+        "review global alerts below."
+    ) in nav["description"]
 
     for current_title in [
         "Monitor Scope Health",

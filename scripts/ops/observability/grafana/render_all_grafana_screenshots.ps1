@@ -169,6 +169,11 @@ Write-Host "Output dir: $ResolvedOutputDir"
 
 Push-Location $RepoRoot
 try {
+    $StraddleKeys = & $PythonCommand -B -c 'import json; from scripts.ops.observability.grafana.rerender_grafana_screenshots import load_viewport_straddle_keys; print(json.dumps(sorted(load_viewport_straddle_keys())))'
+    if ($LASTEXITCODE -ne 0) {
+        throw "Could not load viewport straddle policy from layout-budgets.yaml."
+    }
+    $env:GRAFANA_VIEWPORT_STRADDLE_KEYS = $StraddleKeys
     & $NodeToolchain.NodeExe $PlaywrightScript
 
     if ($LASTEXITCODE -ne 0) {

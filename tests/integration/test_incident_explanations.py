@@ -100,7 +100,9 @@ def test_global_context_and_row_action_do_not_inherit_selected_history():
 
 def test_verification_is_presentation_only_and_not_health():
     panels = _panels()
-    assert "Rule triggered; cause not confirmed" in panels[2001]["options"]["content"]
+    description = panels[2001]["description"]
+    assert "Cause is not confirmed." in description
+    assert "PENDING has not fired." in description
     confidence = _properties(panels[2010], "Confidence")
     assert confidence["displayName"] == "Cause verification"
     assert confidence["mappings"][0]["options"]["UNVERIFIED"]["text"] == "Not verified"
@@ -155,10 +157,12 @@ def test_measurements_keep_stage_and_do_not_claim_event_freshness():
 def test_triage_points_at_the_fleet_row_on_this_page() -> None:
     panels = _panels()
     content = panels[2001]["options"]["content"]
-    assert "Rule triggered; cause not confirmed" in content
-    assert "Pipeline fleet and range on this page" in content
+    assert "Inspect ranked suspects" in content
+    assert "Stage metrics" in content
+    assert "viewPanel=22011" in content
     assert "Open Pipeline Diagnostics" not in content
     assert "Fleet blockers" in panels[2001]["description"]
+    assert "Pipeline fleet and range on this page" in panels[2001]["description"]
     for panel_id in (2020, 32010, 32005, 9700):
         assert panels[panel_id]["description"]
 

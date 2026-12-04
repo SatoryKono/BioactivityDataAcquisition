@@ -14,7 +14,7 @@
       }
     ]
   },
-  "description": "SELECTED RUN. Run ID '-' resolves AUTO to the latest run in scope; an explicit UUID stays selected. The first screen shows the saved data-quality status, identity, and processed records for that run. CURRENT pipeline status and TIME RANGE scores are not on this page. A time-range value never proves this run. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock.",
+  "description": "SELECTED RUN. Choose a Run ID to inspect its saved evidence. The first screen shows the saved data-quality status, identity, and processed records for that run. CURRENT pipeline status and TIME RANGE scores are not on this page. A time-range value never proves this run. Canonical presentation contract: dashboard-2.0; UID v1/v2 suffixes are stable compatibility identifiers. Shared selectors are Workflow, Pipeline, Run Type and Run ID; local lookup, derived selectors and diagnostic views have role-specific scope. Saved outcomes, current alert urgency, coverage and replay readiness are distinct state vocabularies. Saved refresh is 1m (60 seconds), matching the refresh selector. CURRENT managed panels use their own clock.",
   "editable": true,
   "gnetId": null,
   "graphTooltip": 1,
@@ -47,7 +47,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
-        "description": "Workflow values come from the shared control-plane run catalog. All includes every workflow. A [STALE catalog] label identifies an option served from a stale catalog snapshot; it does not describe source-data freshness.",
+        "description": "Workflow values come from the shared control-plane run catalog. All includes every workflow.",
         "hide": 0,
         "includeAll": true,
         "label": "Workflow",
@@ -60,7 +60,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -116,7 +116,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -147,7 +147,7 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false,
-        "description": "Core scope: pipeline option list from the local control-plane catalog (/ops/control-plane/filter-options?dimension=pipeline), not the Prometheus universe. PromQL current-state panels still match $pipeline against the shared universe metrics. Single-select unless this board documents All. Default selection is All pipelines until the operator narrows to a concrete pipeline. A pasted var-pipeline value that exists in the catalog remains selectable even when Prometheus has no series. A [STALE catalog] label indicates a stale catalog snapshot, not source-data freshness."
+        "description": "Core scope: pipeline option list from the local control-plane catalog (/ops/control-plane/filter-options?dimension=pipeline), not the Prometheus universe. PromQL current-state panels still match $pipeline against the shared universe metrics. Single-select unless this board documents All. Default selection is All pipelines until the operator narrows to a concrete pipeline. A pasted var-pipeline value that exists in the catalog remains selectable even when Prometheus has no series."
       },
       {
         "allValue": ".*",
@@ -173,7 +173,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -204,7 +204,61 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false,
-        "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence. A [STALE catalog] label indicates a stale catalog snapshot, not source-data freshness."
+        "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence."
+      },
+      {
+        "name": "run_catalog_status",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+        "description": "Run ID options and catalog status from a single snapshot.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
+            "type": "json",
+            "source": "url",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
       },
       {
         "allValue": null,
@@ -217,8 +271,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
-        "description": "Run ID from the control-plane catalog. A [STALE catalog] label indicates a stale catalog snapshot; run dates describe execution, not catalog or source-data freshness. Refresh the dashboard to request an updated list.",
+        "definition": "${run_catalog_status:raw}",
+        "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Labels show the short Run ID; the full ID is retained. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
         "label": "Run ID",
@@ -237,14 +291,10 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "items",
             "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
+            "source": "inline",
+            "url": "",
             "columns": [
               {
                 "selector": "text",
@@ -256,7 +306,8 @@
                 "text": "__value",
                 "type": "string"
               }
-            ]
+            ],
+            "data": "${run_catalog_status:raw}"
           }
         },
         "refresh": 1,
@@ -431,7 +482,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: workflow=All, pipeline=All, run type=All, selected run cleared, Run ID search cleared; preserves time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"4. Data Quality (Data Quality)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">4. Data Quality</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"1. Run Explorer (Run Explorer). Scope reset: workflow=All, pipeline=All, run type=All, selected run cleared, Run ID search cleared; preserves time range.\" href=\"/d/bioetl-run-explorer-v1/1-run-explorer?var-workflow=.*&amp;var-pipeline=.*&amp;var-run_type=.*&amp;var-run_id=-&amp;var-lookup_run_id=&amp;${__url_time_range}\">1. Run Explorer</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"4. Data Quality (Data Quality)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">4. Data Quality</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"Run ID catalog cache: ${run_catalog_status:text}\" aria-label=\"Run ID catalog cache: ${run_catalog_status:text}\" style=\"display:inline-block;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;align-self:center;text-align:center;white-space:nowrap;font:600 16px/20px Arial;border:1px solid currentColor;border-radius:3px\">${run_catalog_status:text}</span></div>"
       },
       "title": "",
       "description": "Sanitizer-compatible navigation bus with native keyboard focus. Shared five-dashboard bus, numbered 1-5 (flex-wrap chips): 1. Run Explorer / 2. Replay Readiness / 3. Run Overview / 4. Data Quality / 5. Incident Workspace. Slugs are the Grafana title slugs. Current workspace is a non-interactive <span class=\"bioetl-nav-current\"> (aria-current=page, underlined) so active state is not color-only and is not a link. Handoffs open same-tab, preserve current time range, and document scope reset or context mapping on cross-scope transitions. Chips wrap at narrow and 200% CSS budgets without horizontal clipping. Chip colors are theme-safe for dark and light.",
@@ -490,9 +541,9 @@
     {
       "id": 9400,
       "title": "Review Run Context",
-      "type": "table",
+      "type": "stat",
       "gridPos": {
-        "h": 5,
+        "h": 2,
         "w": 24,
         "x": 0,
         "y": 2
@@ -501,7 +552,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · AUTO shows the latest run by start time in the current scope, including unfinished runs. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline; an overridden Pipeline filter is identified in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence; request failure is Source unavailable. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Empty is a coverage gap, not a pass. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -514,10 +565,21 @@
         }
       ],
       "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false
+        "graphMode": "none",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "textMode": "value_and_name",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 16
+        },
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
         }
       },
       "fieldConfig": {
@@ -531,6 +593,9 @@
               "type": "auto",
               "wrapText": true
             }
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": [
@@ -599,7 +664,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Saved assessment at"
+              "options": "Saved at"
             },
             "properties": [
               {
@@ -615,7 +680,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Saved age · not source age"
+              "options": "Saved age"
             },
             "properties": [
               {
@@ -702,8 +767,8 @@
             "renameByName": {
               "context": "Context",
               "context_checked_at": "Read at",
-              "saved_assessment_at": "Saved assessment at",
-              "assessment_age_seconds": "Saved age · not source age"
+              "saved_assessment_at": "Saved at",
+              "assessment_age_seconds": "Saved age"
             }
           }
         }
@@ -715,10 +780,10 @@
       "type": "bioetl-selectorshell-panel",
       "title": "Review Selected Run Status",
       "gridPos": {
-        "h": 4,
+        "h": 6,
         "w": 24,
         "x": 0,
-        "y": 7
+        "y": 4
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -787,6 +852,10 @@
                 }
               },
               {
+                "id": "custom.width",
+                "value": 138
+              },
+              {
                 "id": "links",
                 "value": []
               },
@@ -846,6 +915,10 @@
                   "type": "auto",
                   "wrapText": false
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 140
               },
               {
                 "id": "links",
@@ -942,6 +1015,10 @@
             },
             "properties": [
               {
+                "id": "custom.width",
+                "value": 112
+              },
+              {
                 "id": "links",
                 "value": []
               },
@@ -987,8 +1064,8 @@
           "source": "url",
           "parser": "backend",
           "format": "table",
-          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append([$merge([presentation_summary[0], {'status_display': ($s := presentation_summary[0]; $exists($s.status_display) and $s.status_display != null and $s.status_display != '' ? $s.status_display : ($s.verdict = 'QUERY ERROR' ? ($s.reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : ($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' ? 'SOURCE QUEUE' : $s.verdict)) : $s.verdict)), 'saved_trust': presentation_trust[0].trust_status, 'reason_display': ($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : ((presentation_summary[0].verdict = 'OK' or presentation_summary[0].verdict = 'SELECT RUN' or presentation_summary[0].verdict = 'NO RUNS') ? (presentation_trust[0].reasons_display ? presentation_trust[0].reasons_display : presentation_summary[0].reason) : presentation_summary[0].reason)), '_bioetl_frame': 'status'}])], $map(presentation_domains, function($row){$merge([$row, {'_bioetl_frame': 'domains'}])})), ($r := function($s,$o){$exists($s.removals[outcome=$o]) ? $sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; $funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $diags := $exists(stage_diagnostics) ? stage_diagnostics : []; $map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; $merge([$d, {'quarantined': $exists($s) ? $r($s,'quarantined') : null, 'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, 'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, 'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, '_bioetl_frame': 'stages'}]))}))), ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $map(['01 bronze_records','02 silver_valid_records','03 silver_filtered_out_records','04 silver_quarantined_records','06 silver_deduplicated_records','07 gold_written_records','08 gold_excluded_by_contract_records','09 gold_quarantined_records','11 gold_deduplicated_records'], function($p) { ($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); {'parameter': $p, 'count in': $f[stage_id = $layerName].records_in, '_bioetl_frame': 'stageinput'}) }))), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $pipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $pipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($pipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' : 'EXPLICIT · requested Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $savedAt, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
-          "url": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}",
+          "root_selector": "($schema := {'_bioetl_frame': null, 'domain': null, 'verdict': null, 'status': null, 'detail': null, 'reason': null, 'reason_display': null, 'domain_reason_brief': null, 'run_reason_brief': null, 'status_display': null, 'run_execution': null, 'run_verdict': null, 'saved_trust': null, 'run_reason': null, 'parameter': null, 'value': null, 'provider': null, 'data_source': null, 'check_performed': null, 'check_result': null, 'check_result_display': null, 'provider_check_note': null, 'evidence': null, 'observed_at': null, 'observed_display': null, 'report_label': null, 'stage_id': null, 'stage_name': null, 'tracking': null, 'records_in': null, 'records_out': null, 'removals': null, 'execution_state': null, 'workflow': null, 'pipeline': null, 'run_type': null, 'run_id': null, 'started_at': null, 'completed_at': null, 'reasons_count': null, 'reasons_display': null, 'trust_status': null, 'trust_reasons_action': null, 'trust_action_note': null, 'result': null, 'step_id': null, 'mode': null, 'scope': null, 'pins': null, 'limit': null, 'meaning': null, 'check_id': null, 'replay_ready': null, 'readiness': null, 'Run duration': null, 'trust': null, 'context': null, 'context_checked_at': null}; $map($append($append($append($append([$merge([presentation_summary[0], {'status_display': ($s := presentation_summary[0]; $exists($s.status_display) and $s.status_display != null and $s.status_display != '' ? $s.status_display : ($s.verdict = 'QUERY ERROR' ? ($s.reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : ($s.reason = 'capacity_exhausted' or $s.reason = 'shutting_down' ? 'SOURCE QUEUE' : $s.verdict)) : $s.verdict)), 'saved_trust': presentation_trust[0].trust_status, 'reason_display': ($issues := presentation_domains[verdict != 'OK' and verdict != 'N/A' and verdict != 'SELECT RUN' and verdict != 'NO RUNS']; $count($issues) > 0 ? $join($map($issues, function($d) { $d.domain & ': ' & ($d.reason = 'run_observation_missing' ? 'Result not recorded' : $d.reason_display) }), '; ') : ((presentation_summary[0].verdict = 'OK' or presentation_summary[0].verdict = 'SELECT RUN' or presentation_summary[0].verdict = 'NO RUNS') ? (presentation_trust[0].reasons_display ? presentation_trust[0].reasons_display : presentation_summary[0].reason) : presentation_summary[0].reason)), '_bioetl_frame': 'status'}])], $map(presentation_domains, function($row){$merge([$row, {'_bioetl_frame': 'domains'}])})), ($r := function($s,$o){$exists($s.removals[outcome=$o]) ? $sum($s.removals[outcome=$o].count) : ($s.tracking = 'full' ? 0 : null)}; $funnel := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $diags := $exists(stage_diagnostics) ? stage_diagnostics : []; $map($diags, function($d){($s := $funnel[stage_id=$d.stage_id][0]; $merge([$d, {'quarantined': $exists($s) ? $r($s,'quarantined') : null, 'excluded': $exists($s) ? $r($s,'excluded_by_contract') : null, 'deduplicated': $exists($s) ? $r($s,'deduplicated') : null, 'filtered_out': $exists($s) ? $r($s,'filtered_out') : null, '_bioetl_frame': 'stages'}]))}))), ($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $map(['01 bronze_records','02 silver_valid_records','03 silver_filtered_out_records','04 silver_quarantined_records','06 silver_deduplicated_records','07 gold_written_records','08 gold_excluded_by_contract_records','09 gold_quarantined_records','11 gold_deduplicated_records'], function($p) { ($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); {'parameter': $p, 'count in': $f[stage_id = $layerName].records_in, '_bioetl_frame': 'stageinput'}) }))), ($requested := \"${run_id:percentencode}\"; $auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; $hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; $requestedPipeline := \"${pipeline:percentencode}\"; $pipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; $pipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($pipelineAll) and $encodeUrlComponent(pipeline) != $requestedPipeline; $savedAt := summary[0].evaluation_at; $secs := function($t){( $tail := $substring($t, 19); $rest := $substring($tail, 0, 1) = '.' ? $substringAfter($tail, '.') : ''; $zone := $contains($rest, 'Z') ? 'Z' : ($contains($rest, 'z') ? 'z' : ($contains($rest, '+') ? '+' : '-')); $digits := $rest != '' ? $substringBefore($rest, $zone) : ''; $frac := $digits != '' ? $number('0.' & $digits) : 0; $sign := $contains($tail, '+') ? 1 : ($contains($tail, '-') ? -1 : 0); $off := $sign = 0 ? '' : ($contains($tail, '+') ? $substringAfter($tail, '+') : $substringAfter($tail, '-')); $oh := $off != '' ? $number($substring($off, 0, 2)) : 0; $om := $length($off) >= 4 ? $number($substring($off, $contains($off, ':') ? 3 : 2, 2)) : 0; $toMillis($substring($t, 0, 10))/1000 + $number($substring($t,11,2))*3600 + $number($substring($t,14,2))*60 + $number($substring($t,17,2)) + $frac - $sign * ($oh*3600 + $om*60) )}; $savedMillis := $type($savedAt) = 'string' ? ($savedAt != '' ? $secs($savedAt) * 1000 : null) : null; $savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() ? $floor(($millis() - $savedMillis) / 1000) : null) : null; [{'_bioetl_frame':'selection_context', 'context': reason = 'exact_run_required' ? 'SELECT RUN' : $auto ? ($hasRun ? 'AUTO · latest run in scope' : (reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) : ($pipelineMismatch ? 'EXPLICIT · Override' : 'EXPLICIT · Run ID'), 'run_id': $type(run_id) = 'string' ? run_id : $requested, 'execution_state': $type(execution_state) = 'string' and execution_state != '' ? execution_state : 'UNKNOWN', 'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', 'context_checked_at': $now(), 'saved_assessment_at': $exists($savedAt) ? $savedAt : null, 'assessment_age_seconds': $savedAge, 'evidence_freshness': ($cache := status_cache; $saved := summary[0].evaluation_at; ($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') & ($type($cache.fresh_seconds)='number' ? ' (fresh < ' & $string($cache.fresh_seconds) & ' s)' : '') & '; saved ' & ($saved ? $substring($saved,0,10) & ' ' & $substring($saved,11,5) & ' ' & ($substring($saved,-1)='Z' ? 'UTC' : $substring($saved,-6)) : 'Not recorded'))}])), function($row){$merge([$schema, $row])}))",
+          "url": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
           "url_options": {
             "method": "GET",
             "data": ""
@@ -1088,7 +1165,7 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 10,
         "w": 24,
         "h": 5
       },
@@ -1592,7 +1669,7 @@
           "root_selector": "rows",
           "source": "url",
           "type": "json",
-          "url": "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${selected_run_id}",
+          "url": "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}",
           "url_options": {
             "data": "",
             "method": "GET"
@@ -1609,7 +1686,7 @@
           "parser": "backend",
           "format": "table",
           "root_selector": "($f := $exists(quality_evidence.funnel) ? quality_evidence.funnel : []; $map(['01 bronze_records','02 silver_valid_records','03 silver_filtered_out_records','04 silver_quarantined_records','06 silver_deduplicated_records','07 gold_written_records','08 gold_excluded_by_contract_records','09 gold_quarantined_records','11 gold_deduplicated_records'], function($p) { ($layerName := $contains($p, 'bronze') ? 'bronze' : ($contains($p, 'silver') ? 'silver' : 'gold'); {'parameter': $p, 'count in': $f[stage_id = $layerName].records_in}) }))",
-          "url": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}",
+          "url": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1",
           "url_options": {
             "method": "GET",
             "data": ""

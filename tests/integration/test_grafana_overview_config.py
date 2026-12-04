@@ -15,10 +15,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.ops.observability.grafana._selected_run_panels import SELECTOR_ROWS
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
+)
 
 import pytest
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     get_dashboard_panels,
     get_panel_expressions,
@@ -80,7 +84,7 @@ def test_overview_dashboard_identity_and_primary_question() -> None:
     assert "unknown" in content.lower()
 
 
-def test_overview_uses_frozen_v3_selector_set() -> None:
+def test_overview_uses_shipped_selector_order() -> None:
     variables = {
         variable.get("name"): variable
         for variable in _dashboard().get("templating", {}).get("list", [])
@@ -91,6 +95,7 @@ def test_overview_uses_frozen_v3_selector_set() -> None:
         "workflow",
         "pipeline",
         "run_type",
+        "run_catalog_status",
         "run_id",
         "selected_run_id",
         "selected_pipeline",
@@ -168,9 +173,13 @@ def test_run_id_selector_is_control_plane_backed_table_query() -> None:
     assert isinstance(infinity_query, dict)
     assert infinity_query.get("format") == "table"
     assert infinity_query.get("parser") == "backend"
-    assert infinity_query.get("root_selector") == SELECTOR_ROWS
-    assert infinity_query.get("url_options", {}).get("method") == "GET"
-    query_url = str(infinity_query.get("url", ""))
+    assert infinity_query.get("source") == "inline"
+    assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
+    assert infinity_query.get("root_selector") == "items"
+    snapshot = variables["run_catalog_status"]["query"]["infinityQuery"]
+    assert snapshot["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+    assert snapshot["url_options"]["method"] == "GET"
+    query_url = snapshot["url"]
     assert "/ops/control-plane/filter-options" in query_url
     assert "dimension=run_id" in query_url
     assert "response_shape=options" in query_url
@@ -187,10 +196,10 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert "Monitor Scope Health" not in panels
     assert "Review First Action" not in panels
     assert panels["Review Run Domains"].get("id") == 9002
-    # F-05/F-07: subtitle is nav-bus chrome; mid-row evidence stays at y=6.
-    assert panels["Review Run Context"].get("gridPos", {}).get("y") == 6
+    budget = ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"]
+    assert panels["Review Run Context"]["gridPos"] == budget[99]
     assert panels["Review Selected Run Status"].get("id") == 9603
-    assert panels["Review Selected Run Status"].get("gridPos", {}).get("y") == 6
+    assert panels["Review Selected Run Status"]["gridPos"] == budget[9603]
     assert (
         panels["Review Run Domains"]["gridPos"]["y"]
         == panels["Review Run Context"]["gridPos"]["y"]
@@ -225,7 +234,7 @@ def test_review_domain_status_uses_exact_persisted_evidence() -> None:
     assert not summary_expr
     target = summary["targets"][0]
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in target["url"]
     )
     assert "presentation_domains" in target["root_selector"]
@@ -253,7 +262,7 @@ def test_identity_panel_uses_run_id_without_leaking_to_prometheus_queries() -> N
     assert target.get("withTransforms") is False
     donor = domains["targets"][0]
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in donor["url"]
     )
     assert donor["parser"] == "backend"
@@ -347,7 +356,7 @@ def test_overview_queries_are_backed_by_expected_records_and_metrics() -> None:
     )
 
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in all_expressions
     )
     # Stages use the canonical diagnostics projection with exact selected identity.
@@ -390,7 +399,12 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     for panel_id in kept:
         assert panel_id in panels
     assert "including without a selected run" in str(_dashboard().get("description"))
-    # F-05/F-07: subtitle folded into nav bus; nav h=3 shifts mid/table by +1.
-    assert panels[9603]["gridPos"]["y"] == 6
-    assert panels[9002]["gridPos"]["y"] == 11
+    stat_bottom = max(
+        panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
+        for panel_id in (9604, 9605, 9606)
+    )
+    assert panels[9603]["gridPos"]["y"] == panels[99]["gridPos"]["y"] == stat_bottom
+    assert panels[9002]["gridPos"]["y"] == (
+        panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
+    )
     assert panels[9603]["gridPos"]["y"] < 12

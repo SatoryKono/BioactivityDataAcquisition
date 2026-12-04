@@ -15,7 +15,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.ops.observability.grafana._selected_run_panels import SELECTOR_ROWS
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
+    RUN_CATALOG_STATUS_VARIABLE,
+    SELECTOR_ROWS,
+)
 
 import pytest
 import yaml
@@ -558,7 +563,7 @@ def test_provider_health_selector_follows_selected_run() -> None:
     query = donor["targets"][0]["url"]
     assert query.startswith("/ops/observability/selected-run-status?")
     assert "pipeline=${selected_pipeline}" in query
-    assert "run_id=${selected_run_id}" in query
+    assert "run_id=${run_id}" in query
     assert "saved" in panel["description"].lower()
 
 
@@ -575,7 +580,13 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
             assert "response_shape=options" in infinity["url"], path.name
             assert infinity["url"].count("allow_stale=1") == 1, path.name
             assert infinity["parser"] == "backend", path.name
-            assert infinity["root_selector"] == SELECTOR_ROWS, path.name
+            assert "label_style=" not in infinity["url"], path.name
+            expected_rows = (
+                RUN_CATALOG_SNAPSHOT_ROWS
+                if variable["name"] == RUN_CATALOG_STATUS_VARIABLE
+                else SELECTOR_ROWS
+            )
+            assert infinity["root_selector"] == expected_rows, path.name
             # A2 empty catalog (rev7 §3.2): client fallback matches API label.
             assert "NO RUNS" in SELECTOR_ROWS
             assert "NO MATCHES" not in SELECTOR_ROWS
@@ -583,3 +594,82 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
                 {"selector": field, "text": f"__{field}", "type": "string"}
                 for field in ("text", "value")
             ], path.name
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> None:
+    for path in sorted((Path("grafana") / profile).glob("bioetl-*.json")):
+        dashboard = load_dashboard(path)
+        variables = {item["name"]: item for item in dashboard["templating"]["list"]}
+        options = variables["run_id"]["query"]["infinityQuery"]
+        status = variables[RUN_CATALOG_STATUS_VARIABLE]
+        assert status["hide"] == 2
+        assert status["skipUrlSync"] is True
+        assert status["allowCustomValue"] is False
+        assert status["current"]["text"] == "N/A"
+        assert json.loads(status["current"]["value"]) == {
+            "items": [{"text": "Catalog unavailable", "value": "-"}]
+        }
+        assert list(variables).index(RUN_CATALOG_STATUS_VARIABLE) < list(
+            variables
+        ).index("run_id")
+        snapshot_queries = [
+            options_query
+            for variable in variables.values()
+            if isinstance(query := variable.get("query"), dict)
+            if (options_query := query.get("infinityQuery", {}))
+            if "/ops/control-plane/filter-options?dimension=run_id"
+            in options_query.get("url", "")
+        ]
+        assert snapshot_queries == [status["query"]["infinityQuery"]]
+        assert snapshot_queries[0]["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+        for parameter in (
+            "workflow=${workflow}",
+            "pipeline=${pipeline}",
+            "run_type=${run_type:csv}",
+            "timezone=${__timezone}",
+            "allow_stale=1",
+            "dashboard_snapshot=1",
+        ):
+            assert parameter in snapshot_queries[0]["url"]
+        assert "status_only=" not in snapshot_queries[0]["url"]
+        assert options["source"] == "inline"
+        assert options["data"] == RUN_CATALOG_INLINE_DATA
+        assert options["root_selector"] == "items"
+        assert not options["url"]
+        nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
+        content = nav["options"]["content"]
+        assert 'class="bioetl-run-catalog-status"' in content
+        assert "width:64px;min-width:64px;max-width:64px" in content
+        assert "font:600 16px/20px Arial" in content
+        assert "${run_catalog_status:text}" in content
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_saved_status_targets_use_the_visible_run_selection(profile: str) -> None:
+    decisions = _SELECTOR_CONTRACT["default_selection_policy"]["decisions"]
+    board_panels = decisions["explicit_selected_run_status"]
+    for uid, panel_ids in board_panels.items():
+        dashboard = load_dashboard(Path("grafana") / profile / f"{uid}.json")
+        panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+        for panel_id in panel_ids:
+            urls = [target.get("url", "") for target in panels[panel_id]["targets"]]
+            status_urls = [
+                url
+                for url in urls
+                if url.startswith("/ops/observability/selected-run-status?")
+            ]
+            assert len(status_urls) == 1
+            query = status_urls[0].partition("?")[2].split("&")
+            assert "require_exact_run=1" in query
+            assert any(
+                item in {"run_id=${run_id}", "run_id=${run_id:percentencode}"}
+                for item in query
+            )
+            if panel_id == 9403:
+                processed_url = next(
+                    url
+                    for url in urls
+                    if url.startswith("/ops/observability/processed-records?")
+                )
+                assert "run_id=${run_id}" in processed_url

@@ -58,13 +58,13 @@ def test_context_uses_uri_encoded_variable_in_backend_only(uid, donor_id):
         (
             "finished",
             {"run_id": "finished", "execution_state": "SUCCESS", "verdict": "OK"},
-            "EXPLICIT · requested Run ID",
+            "EXPLICIT · Run ID",
         ),
-        (["finished"], {"run_id": "finished"}, "EXPLICIT · requested Run ID"),
+        (["finished"], {"run_id": "finished"}, "EXPLICIT · Run ID"),
         (
             "id\"; $error('injection'); \"",
             {"run_id": "missing", "verdict": "UNKNOWN"},
-            "EXPLICIT · requested Run ID",
+            "EXPLICIT · Run ID",
         ),
         ("-", {"run_id": "-", "reason": "no_runs_in_scope"}, "NO RUN · empty scope"),
         ("-", {"run_id": None, "reason": "request_failed"}, "Context unavailable"),
@@ -117,6 +117,10 @@ def _assert_query_context(requested, payload, expected, requested_pipeline="$__a
         row["context_checked_at"].replace("Z", "+00:00")
     )
     assert checked_at == checked_clock
+    summary = payload.get("summary") or []
+    assert row["saved_assessment_at"] == (
+        summary[0].get("evaluation_at") if summary else None
+    )
     assert "selection_context" not in payload
     return row
 
@@ -135,6 +139,16 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     disclosure["gridPos"]["y"] = 25
     disclosure["panels"][0]["gridPos"]["y"] = 26
     stamp_run_selection_context(payload)
+    context = next(p for p in payload["panels"] if p["id"] == 9400)
+    assert context["type"] == "stat"
+    assert context["options"]["reduceOptions"]["fields"] == "/.*/"
+    organized = next(t for t in context["transformations"] if t["id"] == "organize")
+    assert list(organized["options"]["renameByName"].values()) == [
+        "Context",
+        "Read at",
+        "Saved at",
+        "Saved age",
+    ]
     first = deepcopy(payload)
     assert disclosure["gridPos"]["y"] == 21
     assert disclosure["panels"][0]["gridPos"]["y"] == 22
@@ -145,10 +159,10 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
 @pytest.mark.parametrize(
     ("pipeline", "expected"),
     [
-        ("chembl_activity", "EXPLICIT · requested Run ID"),
-        ("$__all", "EXPLICIT · requested Run ID"),
-        ("chembl_assay", "EXPLICIT · Run ID overrides Pipeline filter"),
-        ('id"; $error("injection"); "', "EXPLICIT · Run ID overrides Pipeline filter"),
+        ("chembl_activity", "EXPLICIT · Run ID"),
+        ("$__all", "EXPLICIT · Run ID"),
+        ("chembl_assay", "EXPLICIT · Override"),
+        ('id"; $error("injection"); "', "EXPLICIT · Override"),
     ],
 )
 def test_exact_uuid_context_discloses_overridden_pipeline(pipeline, expected):

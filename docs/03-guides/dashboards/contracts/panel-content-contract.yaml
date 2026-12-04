@@ -357,9 +357,13 @@ dashboards:
         evidence_source: ops_http
         empty_state_class: select_run
         state_model:
-        - VALID_EMPTY
+        - OK
+        - WARN
+        - CRIT
         - UNKNOWN
+        - INCOMPLETE
         - ERROR
+        - VALID_EMPTY
         - TELEMETRY_ABSENT
         required_copy:
         - evidence_scope
@@ -372,8 +376,8 @@ dashboards:
         required_columns:
         - Context
         - Read at
-        - Saved assessment at
-        - Saved age · not source age
+        - Saved at
+        - Saved age
       '9402':
         title: Inspect Run Identity
         role: guidance
@@ -3049,8 +3053,8 @@ dashboards:
         required_columns:
         - Context
         - Read at
-        - Saved assessment at
-        - Saved age · not source age
+        - Saved at
+        - Saved age
       '1000':
         title: ''
         role: navigation

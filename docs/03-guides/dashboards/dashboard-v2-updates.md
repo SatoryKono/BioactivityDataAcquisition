@@ -1,3 +1,9 @@
+## Grafana audit fixes, 2026-12-04
+
+The profile geometry, Overview and DQ first-window layout, exact Run ID
+selection and Run Explorer capture changes are recorded in the dated UX check
+report `docs/reports/dashboard-ux-checks/2026-12-04.md`.
+
 ## CI contract corrections — 2026-11-17
 
 Alert completeness, missing-sample semantics, repeatable CURRENT evidence and

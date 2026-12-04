@@ -486,9 +486,13 @@ def test_required_critical_panel_links_by_uid_contract() -> None:
             )
 
 
-def test_cross_scope_links_use_explicit_reset_or_context_markers() -> None:
+@pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
+def test_cross_scope_links_use_explicit_reset_or_context_markers(profile: str) -> None:
     """Cross-scope links must expose explicit marker in title/tooltip."""
-    dashboards = _load_dashboards_by_uid()
+    dashboards = {
+        path.stem: load_dashboard(path)
+        for path in Path("grafana", profile).glob("bioetl-*.json")
+    }
     for transition, marker, _marker_key, tooltip_tokens in _cross_scope_marker_specs():
         base_transition = transition.split("#", 1)[0]
         from_uid, to_uid = base_transition.split("->", 1)
@@ -508,8 +512,9 @@ def test_cross_scope_links_use_explicit_reset_or_context_markers() -> None:
         )
 
 
-def test_first_action_rows_match_navigation_contract() -> None:
-    """First Action rows must match contract-defined panel ids and outgoing CTAs."""
+@pytest.mark.parametrize("profile", ("dashboards", "dashboards-adaptive"))
+def test_first_action_rows_match_navigation_contract(profile: str) -> None:
+    """Root first actions and nested pipeline triage have distinct contracts."""
     transition_contract = _NAV_LINK_CONTRACT.get("navigation_transition_contract")
     assert isinstance(transition_contract, dict), (
         "navigation_transition_contract must be mapping"
@@ -518,13 +523,27 @@ def test_first_action_rows_match_navigation_contract() -> None:
     assert isinstance(first_action_contract, dict), (
         "first_action_contract must be mapping"
     )
-    dashboards_by_uid = _load_dashboards_by_uid()
-    for source_uid, spec in first_action_contract.items():
-        _assert_first_action_source_contract(
-            source_uid=source_uid,
-            spec=spec,
-            dashboards_by_uid=dashboards_by_uid,
-        )
+    dashboards_by_uid = {
+        path.stem: load_dashboard(path)
+        for path in Path("grafana", profile).glob("bioetl-*.json")
+    }
+    for contract_name in ("first_action_contract", "pipeline_triage_contract"):
+        contract = transition_contract[contract_name]
+        assert isinstance(contract, dict) and contract, contract_name
+        for source_uid, spec in contract.items():
+            _assert_first_action_source_contract(
+                source_uid=source_uid,
+                spec=spec,
+                dashboards_by_uid=dashboards_by_uid,
+            )
+            root_ids = {
+                panel.get("id") for panel in dashboards_by_uid[source_uid]["panels"]
+            }
+            assert (spec["panel_id"] in root_ids) == (
+                contract_name == "first_action_contract"
+            )
+    incident = first_action_contract["bioetl-incident-v1"]
+    assert incident["panel_id"] == 2001
 
 
 def test_dashboard_links_forbid_universal_handoff_patterns() -> None:

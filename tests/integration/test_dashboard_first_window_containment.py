@@ -13,6 +13,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from typing import Any
 
 import pytest
@@ -309,7 +311,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
     """#8923: first-window scope copy must not conflate CURRENT / RANGE / SELECTED RUN."""
     required = {
         "bioetl-overview-v2.json": (
-            "AUTO shows the latest run",
+            "SELECT RUN prompts for an exact Run ID",
             "EXPLICIT keeps the requested Run ID",
         ),
         "bioetl-dq-v2.json": ("SELECTED RUN", "TIME RANGE", "never proves this run"),
@@ -329,7 +331,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
             f"{panel.get('title', '')}\n{panel.get('description', '')}\n"
             f"{((panel.get('options') or {}).get('content') or '')}"
             for panel in first_window
-            if panel.get("type") in {"text", "table"}
+            if panel.get("type") in {"text", "table", "stat"}
         )
         for token in tokens:
             if token not in blob:
@@ -344,7 +346,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
         if panel.get("type") in {"text", "table"}
     )
     assert "TIME RANGE = Domain Status" not in overview_blob
-    assert "AUTO shows the latest run" in overview_blob
+    assert "SELECT RUN prompts for an exact Run ID" in overview_blob
 
 
 def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
@@ -356,11 +358,12 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
         panels[9002]["gridPos"]["y"]
         == panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
     )
-    # F-05/F-07: subtitle lives in nav-bus chrome; mid-band stays at y=6.
     assert 1001 not in panels
     assert "bioetl-nav-subtitle" in panels[1000]["options"]["content"]
     assert panels[1000]["gridPos"]["h"] == 3
-    assert panels[9603]["gridPos"]["y"] == 6
+    assert (
+        panels[9603]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
+    )
     panel = panels[9002]
     assert panel_declared_row_cap(panel) == 6
     assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= FIRST_WINDOW_Y

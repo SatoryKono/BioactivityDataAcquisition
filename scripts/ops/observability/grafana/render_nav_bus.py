@@ -25,6 +25,7 @@ from scripts.ops.observability.grafana._latest_complete_run_panel import (
     stamp_latest_complete_run_panel,
 )
 from scripts.ops.observability.grafana._selected_run_panels import (
+    render_run_catalog_badge,
     stamp_selected_run_panels,
     stamp_selector_columns,
 )
@@ -96,7 +97,7 @@ def _atomic_write_text(path: Path, content: str) -> None:
     """Write UTF-8 text via temp → os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(content, encoding="utf-8")
+    tmp.write_text(content, encoding="utf-8", newline="\n")
     os.replace(tmp, path)
 
 
@@ -243,7 +244,9 @@ def write_dashboard_source(path: Path, serialized: str, *, root: Path) -> None:
     stamp_audit_presentation(payload)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
 
@@ -463,6 +466,11 @@ def nav_link_tooltip(*, source_uid: str, target: dict[str, str]) -> str:
             f"{base}. Scope reset: workflow=All, pipeline=All, run type=All, "
             "selected run cleared, Run ID search cleared; preserves time range."
         )
+    if source_uid == _RUN_EXPLORER_UID and target_uid == "bioetl-overview-v2":
+        return (
+            f"{base}. {_PRESERVE_SCOPE_TOOLTIP} Context mapping: selected Run ID "
+            "opens saved-run evidence; Run ID search stays in Run Explorer."
+        )
     resets: list[str] = []
     preserved: list[str] = ["time range"]
     if target_uid == "bioetl-provider-health-v2":
@@ -512,7 +520,7 @@ def render_html(*, current_uid: str) -> str:
         if item["uid"] in _NAV_HIDDEN_UIDS:
             continue
         parts.append(_chip_html(item, current_uid=current_uid, source_uid=current_uid))
-    parts.append("</div>")
+    parts.extend((render_run_catalog_badge(), "</div>"))
     return "".join(parts)
 
 
@@ -557,6 +565,45 @@ def _document_required_http_evidence(payload: dict[str, Any]) -> None:
             description = str(panel.get("description", ""))
             if explanation not in description:
                 panel["description"] = description + explanation
+
+
+_SOURCE_COPY_PANELS = {
+    "bioetl-control-plane-v1": {9406, 9413, 9414},
+    "bioetl-dq-v2": {9400},
+    "bioetl-incident-v1": {9463},
+    "bioetl-overview-v2": {99},
+}
+_COVERAGE_GAP_COPY = (
+    "Empty is a coverage gap: required saved evidence is missing, not a pass."
+)
+
+
+def _normalize_required_source_copy(payload: dict[str, Any]) -> None:
+    """Use one evidence-gap explanation and the operator-facing source labels."""
+    from scripts.ops.observability.grafana._source_ui_states import SOURCE_FAILURE_BRIEF
+
+    selected_ids = _SOURCE_COPY_PANELS.get(payload.get("uid"), set())
+    if not selected_ids:
+        return
+    for panel in _walk_panels(payload.get("panels", [])):
+        if panel.get("id") not in selected_ids:
+            continue
+        description = panel["description"]
+        for stale in (
+            SOURCE_FAILURE_BRIEF,
+            _COVERAGE_GAP_COPY,
+            "Empty is a coverage gap, not a pass.",
+            "Request failure is QUERY ERROR.",
+            "Request failure is Source unavailable.",
+        ):
+            description = description.replace(stale, "")
+        description = description.replace(
+            "UNKNOWN is missing evidence; request failure is Source unavailable.",
+            "UNKNOWN is missing evidence.",
+        )
+        panel["description"] = " ".join(
+            f"{description} {_COVERAGE_GAP_COPY} {SOURCE_FAILURE_BRIEF}".split()
+        )
 
 
 def _walk_panels(panels: list[object]) -> list[dict[str, Any]]:
@@ -2484,7 +2531,9 @@ def _pack_fleet_children(row: dict[str, Any]) -> None:
     for child in children:
         grid = child["gridPos"]
         width = min(24, max(1, int(grid.get("w") or 24)))
-        height = max(1, int(grid.get("h") or 4))
+        # Stage Progress must fit multiple rows per page in a full render.
+        min_height = 7 if child.get("id") == 2460 else 1
+        height = max(min_height, int(grid.get("h") or 4))
         if x and x + width > 24:
             y += row_height
             x = 0
@@ -3014,6 +3063,13 @@ def apply_to_dashboard(
     )
 
     stamp_exact_replay_queries(payload)
+    _normalize_required_source_copy(payload)
+    if current_uid == "bioetl-incident-v1":
+        from scripts.ops.observability.grafana._audit_presentation import (
+            align_native_incident_fold,
+        )
+
+        align_native_incident_fold(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:
@@ -3026,6 +3082,7 @@ def apply_to_dashboard(
     write_path.write_text(  # NOSONAR - write_path confined under DASH_DIR
         serialized,
         encoding="utf-8",
+        newline="\n",
     )
     return True
 

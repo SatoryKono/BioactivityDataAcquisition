@@ -26,7 +26,8 @@ _INCIDENT_URL = build_handoff_url(
 # domains keep F-30 h∈[7,8] with table_h=7 and first-window ≤18.
 OVERVIEW_ALERT_SUBTITLE_ID = 1001  # legacy id; panel is removed on rebuild
 OVERVIEW_NAV_HEIGHT = 3
-OVERVIEW_ALERT_SUBTITLE_TEXT = (
+OVERVIEW_ALERT_SUBTITLE_TEXT = "Saved run and fleet status differ."
+_OVERVIEW_ALERT_GUIDANCE = (
     "Saved run outcome and current pipeline health are separate; "
     "review global alerts below."
 )
@@ -36,20 +37,23 @@ OVERVIEW_ALERT_SUBTITLE_HTML = (
     f'max-width:96ch;text-align:left;align-self:center">'
     f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
 )
+_PREVIOUS_SUBTITLE_HTML = OVERVIEW_ALERT_SUBTITLE_HTML.replace(
+    OVERVIEW_ALERT_SUBTITLE_TEXT, _OVERVIEW_ALERT_GUIDANCE
+)
 _LEGACY_SUBTITLE_HTML = (
     '<div class="bioetl-nav-subtitle" style="font-size:16px;line-height:18px;'
     f'overflow-wrap:anywhere;white-space:normal;max-width:96ch">'
-    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>"
+    f"{_OVERVIEW_ALERT_GUIDANCE}</div>"
 )
 _STALE_FULL_WIDTH_SUBTITLE_HTML = (
     f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:16px;'
     f"line-height:18px;overflow-wrap:anywhere;white-space:normal;"
     f'max-width:96ch;text-align:left">'
-    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>",
+    f"{_OVERVIEW_ALERT_GUIDANCE}</div>",
     f'<div class="bioetl-nav-subtitle" style="flex:1 1 100%;font-size:14px;'
     f"line-height:16px;overflow-wrap:anywhere;white-space:normal;"
     f'max-width:96ch;text-align:left">'
-    f"{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>",
+    f"{_OVERVIEW_ALERT_GUIDANCE}</div>",
 )
 
 
@@ -94,11 +98,15 @@ def _ensure_alert_subtitle(panels: list[dict[str, Any]]) -> None:
     content = str(navigation.get("options", {}).get("content", ""))
     for stale in (
         OVERVIEW_ALERT_SUBTITLE_HTML,
+        _PREVIOUS_SUBTITLE_HTML,
         _LEGACY_SUBTITLE_HTML,
         *_STALE_FULL_WIDTH_SUBTITLE_HTML,
-        f'<div style="font-size:16px;line-height:18px">{OVERVIEW_ALERT_SUBTITLE_TEXT}</div>',
+        f'<div style="font-size:16px;line-height:18px">{_OVERVIEW_ALERT_GUIDANCE}</div>',
     ):
         content = content.replace(stale, "")
+    description = str(navigation.get("description", ""))
+    if _OVERVIEW_ALERT_GUIDANCE not in description:
+        navigation["description"] = f"{description} {_OVERVIEW_ALERT_GUIDANCE}".strip()
     # Drop the legacy dedicated subtitle panel (T-07 h=1 / allowlist debt).
     panels[:] = [
         panel for panel in panels if panel.get("id") != OVERVIEW_ALERT_SUBTITLE_ID

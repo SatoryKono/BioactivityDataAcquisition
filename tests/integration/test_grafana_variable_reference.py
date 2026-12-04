@@ -10,6 +10,7 @@
 # PD5 test mock/fixture surface — product NewTypes/Ports stay strict (#6997+#6998+#6999+#7000).
 """Unified Grafana variable inventory and behavior contract."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -43,6 +44,7 @@ def test_variable_reference_documents_all_shipped_dashboard_variables() -> None:
         "$pipeline_context",
         "$adapter",
         "$run_id",
+        "$run_catalog_status",
         "$quarantine_run_id",
         "$payload_hash",
         "$workflow",
@@ -94,6 +96,14 @@ def test_variable_defaults_follow_repo_aligned_contract() -> None:
         # Phase-1 A2 detail resolve from selector-context.
         "selected_pipeline",
         "selected_run_id",
+        "run_catalog_status",
+    }
+    catalog_status = overview["run_catalog_status"]
+    assert catalog_status["hide"] == 2
+    assert catalog_status["skipUrlSync"] is True
+    assert catalog_status["current"]["text"] == "N/A"
+    assert json.loads(catalog_status["current"]["value"]) == {
+        "items": [{"text": "Catalog unavailable", "value": "-"}]
     }
     assert overview["workflow"].get("includeAll") is True
     assert overview["workflow"].get("multi") is False
