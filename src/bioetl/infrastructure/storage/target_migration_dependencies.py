@@ -15,18 +15,20 @@ from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _DependencyCollector as _DependencyCollector,
 )
 from bioetl.infrastructure.storage.target_candidate_dependencies import (
-    _digest,
-    _mapping,
+    _local_path as _local_path,
+)
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    _reject_links as _reject_links,
+)
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _safe_path,
     _sha256,
     _text,
     _workspace,
 )
-from bioetl.infrastructure.storage.target_candidate_dependencies import (
-    _local_path as _local_path,
-)
-from bioetl.infrastructure.storage.target_candidate_dependencies import (
-    _reject_links as _reject_links,
+from bioetl.infrastructure.storage.target_candidate_dependency_handlers import (
+    _digest,
+    _mapping,
 )
 
 
