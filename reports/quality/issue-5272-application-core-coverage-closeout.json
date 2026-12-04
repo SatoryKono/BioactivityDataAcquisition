@@ -3412,7 +3412,7 @@
     }
   ],
   "current_binding_refresh": {
-    "source_tree_sha256": "f88d4066b893e1bba8dc553e747061480f605d65601bef6deef44207dd36bccc",
+    "source_tree_sha256": "7093ee446799eb7c6736b778f41ee6f869d76f88a52d14502bc2bb80213ca35b",
     "evidence": "reports/quality/module-coverage-inventory.json",
     "semantics": "Accepted inventory binding only; no new measurement or CI acceptance claimed."
   },

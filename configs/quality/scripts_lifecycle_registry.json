@@ -2024,8 +2024,8 @@
       "review_by": "2026-09-30"
     },
     "scripts/ops/generate_iuphar_raw_species_candidate.py": {
-      "decision": "internal_helper_orphan",
-      "next_step": "Сохранить ручной генератор для воспроизведения исходного кандидата EX-007 из локального CSV. Перед следующим обзором проверить, нужен ли операторский вызов с явным каталогом вывода.",
+      "decision": "shared_helper_module",
+      "next_step": "Retain the direct module invocation used by EX-007 companion generation and roundtrip verification against the pinned source CSV.",
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },

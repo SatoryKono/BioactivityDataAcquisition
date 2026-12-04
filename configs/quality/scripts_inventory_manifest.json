@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T10:28:25.765269+00:00",
+  "generated_at": "2026-12-04T10:43:04.075296+00:00",
   "summary": {
     "total_scripts": 789,
     "status_counts": {
@@ -16,7 +16,7 @@
       "other": 22,
       "scripts": 681,
       "skills": 13,
-      "tests": 605
+      "tests": 606
     }
   },
   "scripts": [
@@ -7494,7 +7494,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 77,
+      "reference_count": 78,
       "references": [
         {
           "path": ".github/workflows/diagram-nightly.yml",
@@ -9456,7 +9456,7 @@
         "ORCHESTRATION",
         "py-doc-bot"
       ],
-      "reference_count": 215,
+      "reference_count": 216,
       "references": [
         {
           "path": ".codex/agents/ORCHESTRATION.md",
@@ -9706,7 +9706,7 @@
       "agent_usage": [
         "py-doc-bot"
       ],
-      "reference_count": 41,
+      "reference_count": 42,
       "references": [
         {
           "path": ".codex/skills/py-doc-bot/SKILL.md",
@@ -11148,7 +11148,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 35,
+      "reference_count": 36,
       "references": [
         {
           "path": ".github/workflows/import-linter.yml",
@@ -11635,7 +11635,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 10,
+      "reference_count": 12,
       "references": [
         {
           "path": ".github/workflows/tests.yml",
@@ -15198,7 +15198,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 376,
+      "reference_count": 380,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -19461,7 +19461,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 15,
+      "reference_count": 17,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -20791,13 +20791,19 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 1,
+      "reference_count": 2,
       "references": [
         {
           "path": "tests/unit/scripts/engineering/qa/test_verify_quality_move.py",
           "line": 14,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.verify_quality_move import main as verify_quality_move_main"
+        },
+        {
+          "path": "tests/unit/scripts/engineering/qa/test_verify_quality_move.py",
+          "line": 219,
+          "source_group": "tests",
+          "text": "\"scripts.engineering.qa.verify_quality_move\","
         }
       ],
       "owner": "@bioetl-platform",
@@ -22129,7 +22135,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 96,
+      "reference_count": 97,
       "references": [
         {
           "path": ".github/workflows/branch-hygiene.yml",
@@ -24088,7 +24094,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 83,
+      "reference_count": 84,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -24736,12 +24742,19 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 0,
-      "references": [],
+      "reference_count": 1,
+      "references": [
+        {
+          "path": "tests/unit/infrastructure/adapters/iuphar/test_raw_candidate_qualification.py",
+          "line": 1109,
+          "source_group": "tests",
+          "text": "\"scripts.ops.generate_iuphar_raw_species_candidate\","
+        }
+      ],
       "owner": "@bioetl-platform",
-      "lifecycle_decision": "internal_helper_orphan",
+      "lifecycle_decision": "shared_helper_module",
       "review_by": "2027-02-10",
-      "next_step": "Сохранить ручной генератор для воспроизведения исходного кандидата EX-007 из локального CSV. Перед следующим обзором проверить, нужен ли операторский вызов с явным каталогом вывода."
+      "next_step": "Retain the direct module invocation used by EX-007 companion generation and roundtrip verification against the pinned source CSV."
     },
     {
       "path": "scripts/ops/install-codex-cmd.bat",
@@ -30705,7 +30718,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 8,
+      "reference_count": 9,
       "references": [
         {
           "path": "docs/02-architecture/decisions/ADR-037-canonical-schema-generation.md",
@@ -30732,6 +30745,12 @@
           "text": "\"generate-contracts\": \"scripts.schema.generation.generate_contracts\","
         },
         {
+          "path": "scripts/schema/generation/generate_schema_artifacts.py",
+          "line": 239,
+          "source_group": "scripts",
+          "text": "[sys.executable, \"-m\", \"scripts.schema.generation.generate_contracts\"],"
+        },
+        {
           "path": "tests/contract/test_gold_schema_snapshot_registry.py",
           "line": 40,
           "source_group": "tests",
@@ -30748,12 +30767,6 @@
           "line": 70,
           "source_group": "tests",
           "text": "/ \"generate_contracts.py\""
-        },
-        {
-          "path": "tests/unit/scripts/test_generate_contracts.py",
-          "line": 9,
-          "source_group": "tests",
-          "text": "from scripts.schema.generation import generate_contracts as generator"
         }
       ]
     },

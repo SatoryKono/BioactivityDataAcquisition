@@ -215,6 +215,45 @@ def test_security_review_evidence_does_not_hide_authored_config_duplicates(
     } == authored_names
 
 
+def test_reference_matches_retain_authored_blocks_in_duplication_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reference = tmp_path / "configs/reference/iuphar"
+    reference.mkdir(parents=True)
+    source = {"sha256": "reference-data-" * 20}
+    policy = {"configuration": "independent-policy-" * 20}
+    for name in ("original", "sealed"):
+        (reference / f"{name}.json").write_text(
+            json.dumps(
+                {
+                    "artifact": "bioetl_iuphar_snapshot",
+                    "supplemental_csvs": source,
+                    "policy": policy,
+                }
+            ),
+            encoding="utf-8",
+        )
+    monkeypatch.setattr(backlog_report, "ROOT", tmp_path)
+    monkeypatch.setattr(
+        backlog_report, "DUPLICATION_SURFACE_ROOT", tmp_path / "configs"
+    )
+    monkeypatch.setattr(backlog_report, "GENERATED_DUPLICATION_SURFACE_DIRS", ())
+    monkeypatch.setattr(backlog_report, "GENERATED_DUPLICATION_SURFACE_FILES", ())
+    audit = backlog_report._build_duplication_audit()
+    assert [row["block_path"] for row in audit["reference_evidence_overlaps"]] == [
+        "supplemental_csvs"
+    ]
+    assert [row["block_path"] for row in audit["clusters"]] == ["policy"]
+
+    # The same bytes in an independently authored runtime setting are actionable.
+    (tmp_path / "configs/settings.json").write_text(
+        json.dumps({"binding": source}), encoding="utf-8"
+    )
+    mixed = backlog_report._build_duplication_audit()
+    assert mixed["reference_evidence_overlaps"] == []
+    assert mixed["summary"]["duplicate_cluster_count"] == 2
+
+
 def test_entity_residual_partial_keys_are_intentional_only() -> None:
     """Residual entity drift must fall into documented intentional categories."""
     backlog = _load_json(BACKLOG_PATH)

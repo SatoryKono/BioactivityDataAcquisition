@@ -2,164 +2,6 @@
   "duplication_audit": {
     "clusters": [
       {
-        "block_path": "reference_coverage.categories.ambiguous",
-        "fingerprint": "a1176423654c",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 28,
-        "occurrences": [
-          {
-            "block_path": "reference_coverage.categories.ambiguous",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_family",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_type",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.identity_conflict",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.local_vs_direct",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.non_applicable",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.taxonomy_boundary",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.ambiguous",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_family",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_type",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.identity_conflict",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.local_vs_direct",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.non_applicable",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.taxonomy_boundary",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.ambiguous",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.direct_family",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.direct_type",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.identity_conflict",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.local_vs_direct",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.non_applicable",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.taxonomy_boundary",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.ambiguous",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_family",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.direct_type",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.identity_conflict",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.local_vs_direct",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.non_applicable",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.taxonomy_boundary",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 296,
-        "surface_kind_counts": {
-          "other_config": 28
-        }
-      },
-      {
         "block_path": "composite.normalized_anchor_policy",
         "fingerprint": "e46c148477ca",
         "governance": {
@@ -200,496 +42,6 @@
         "serialized_bytes": 743,
         "surface_kind_counts": {
           "composite_config": 5
-        }
-      },
-      {
-        "block_path": "excluded_targets",
-        "fingerprint": "ebf616ded643",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "excluded_targets",
-            "path": "configs/reference/iuphar/2026.3.1/projection-audit.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope.excluded_targets",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "excluded_targets",
-            "path": "configs/reference/iuphar/extended-v1/publishable/projection-audit.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope.excluded_targets",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 18963,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "reference_coverage.categories",
-        "fingerprint": "4dc73a2ac11f",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "reference_coverage.categories",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 2876,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "scope_declaration",
-        "fingerprint": "982e80ee4756",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "scope_declaration",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 757,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "scope_declaration.limitations",
-        "fingerprint": "271d3a81cea4",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "scope_declaration.limitations",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration.limitations",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration.limitations",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_declaration.limitations",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 382,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "reference_coverage.categories.partial_direct",
-        "fingerprint": "7d317bd40330",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "reference_coverage.categories.partial_direct",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.partial_direct",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.partial_direct",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.partial_direct",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 342,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "reference_coverage.categories.unmatched",
-        "fingerprint": "59ea8f9eff7c",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 4,
-        "occurrences": [
-          {
-            "block_path": "reference_coverage.categories.unmatched",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.unmatched",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_matrix.unmatched",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage.categories.unmatched",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 289,
-        "surface_kind_counts": {
-          "other_config": 4
-        }
-      },
-      {
-        "block_path": "reference_coverage",
-        "fingerprint": "67b223f29505",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 3,
-        "occurrences": [
-          {
-            "block_path": "reference_coverage",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "reference_coverage",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 3098,
-        "surface_kind_counts": {
-          "other_config": 3
-        }
-      },
-      {
-        "block_path": "output_sha256",
-        "fingerprint": "7ab56cd00625",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 3,
-        "occurrences": [
-          {
-            "block_path": "output_sha256",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "output_sha256",
-            "path": "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "output_sha256",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 522,
-        "surface_kind_counts": {
-          "other_config": 3
-        }
-      },
-      {
-        "block_path": "included_source_records",
-        "fingerprint": "52e808eb62e1",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "included_source_records",
-            "path": "configs/reference/iuphar/2026.3.1/projection-audit.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "included_source_records",
-            "path": "configs/reference/iuphar/extended-v1/publishable/projection-audit.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 48879,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "scope",
-        "fingerprint": "be5fcb14f74e",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "scope",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 43513,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "direct_reference_result",
-        "fingerprint": "db9aff162207",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "direct_reference_result",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "direct_reference_result",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 24688,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "direct_reference_result.cases",
-        "fingerprint": "b60e6a2c51c0",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "direct_reference_result.cases",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "direct_reference_result.cases",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 24493,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "scope.included_target_ids",
-        "fingerprint": "b2c610293b6f",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "scope.included_target_ids",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope.included_target_ids",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 24162,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "uncovered_species",
-        "fingerprint": "f56599e135ae",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "uncovered_species",
-            "path": "configs/reference/iuphar/2026.3.1/projection-audit.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "uncovered_species",
-            "path": "configs/reference/iuphar/extended-v1/publishable/projection-audit.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 17681,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "artifact_references",
-        "fingerprint": "292758cedede",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "artifact_references",
-            "path": "configs/reference/iuphar/extended-v1/acceptance.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "artifact_references",
-            "path": "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 3932,
-        "surface_kind_counts": {
-          "other_config": 2
         }
       },
       {
@@ -836,90 +188,6 @@
           "composite_config": 1,
           "entity_config": 1
         }
-      },
-      {
-        "block_path": "provenance",
-        "fingerprint": "5c97408ffabd",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "provenance",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "provenance",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 1266,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "scope_result",
-        "fingerprint": "c45be41da7d1",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "scope_result",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "scope_result",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 1133,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
-      },
-      {
-        "block_path": "orthology",
-        "fingerprint": "580fb96eaef9",
-        "governance": {
-          "decision": "review_required",
-          "linked_issue": "#5568",
-          "owner": "@bioetl-architecture",
-          "rationale": "Exact structured config duplication is measured and requires explicit owner review before it can be retained or removed.",
-          "review_date": "2026-09-30"
-        },
-        "occurrence_count": 2,
-        "occurrences": [
-          {
-            "block_path": "orthology",
-            "path": "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          },
-          {
-            "block_path": "orthology",
-            "path": "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json",
-            "surface_kind": "other_config"
-          }
-        ],
-        "serialized_bytes": 878,
-        "surface_kind_counts": {
-          "other_config": 2
-        }
       }
     ],
     "notes": [
@@ -928,9 +196,276 @@
       "External-resource inventory review manifests are evidence inputs, not authored runtime configuration; their repeated review fields are excluded from the duplication debt count.",
       "The identical observations envelope in the pipeline and workflow report schemas is one shared wire contract, governed by schema compatibility checks rather than the authored-config debt count.",
       "The generated test telemetry baseline is excluded because repeated duration maps are captured observations, not maintained config debt.",
+      "reference_evidence_overlaps records repeated IUPHAR reference data, source pins and qualification evidence. A match involving an authored configuration block remains in the duplication audit.",
       "Clusters report exact canonical JSON subtree duplicates only; near-duplicate prose and comment drift stay out of scope.",
       "The audit is report-only and exists to make YAML/JSON governance duplication reviewable in CI-visible artifacts.",
       "Every reported duplicate cluster carries owner/rationale metadata so retained duplication is explicit debt rather than implicit residue."
+    ],
+    "reference_evidence_overlaps": [
+      {
+        "block_path": "supplemental_csvs",
+        "fingerprint": "0a3d340cbf95",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/snapshot.json",
+          "configs/reference/iuphar/extended-v1/publishable/snapshot.json"
+        ]
+      },
+      {
+        "block_path": "scope_declaration.limitations",
+        "fingerprint": "271d3a81cea4",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "artifact_references",
+        "fingerprint": "292758cedede",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "scope_result.held_valid_species_variants",
+        "fingerprint": "33f1b3689fc2",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories",
+        "fingerprint": "4dc73a2ac11f",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "provenance.delta_tables",
+        "fingerprint": "4e4d1a228456",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "included_source_records",
+        "fingerprint": "52e808eb62e1",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/projection-audit.json",
+          "configs/reference/iuphar/extended-v1/publishable/projection-audit.json"
+        ]
+      },
+      {
+        "block_path": "orthology",
+        "fingerprint": "580fb96eaef9",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "scope_result.exclusions_by_reason",
+        "fingerprint": "587d5e5fffac",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.unmatched",
+        "fingerprint": "59ea8f9eff7c",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "raw_artifacts.targets_csv",
+        "fingerprint": "5b2d282efc86",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/acquisition/acquisition.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/acquisition/acquisition.json"
+        ]
+      },
+      {
+        "block_path": "provenance",
+        "fingerprint": "5c97408ffabd",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "sources",
+        "fingerprint": "669a038b88b3",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0000-stage0_manifest/cohort_manifest.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0004-cohort_manifest-c7bed22a87cde7ad.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage",
+        "fingerprint": "67b223f29505",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "raw_artifacts",
+        "fingerprint": "71797b65ae48",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/acquisition/acquisition.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/acquisition/acquisition.json"
+        ]
+      },
+      {
+        "block_path": "output_sha256",
+        "fingerprint": "7ab56cd00625",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.partial_direct",
+        "fingerprint": "7d317bd40330",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "scope_declaration",
+        "fingerprint": "982e80ee4756",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.ambiguous",
+        "fingerprint": "a1176423654c",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
+          "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+          "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "uniprot_evidence",
+        "fingerprint": "affa206407ea",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/self-review-calm.json",
+          "configs/reference/iuphar/extended-v1/self-review-hmgcr.json"
+        ]
+      },
+      {
+        "block_path": "scope.included_target_ids",
+        "fingerprint": "b2c610293b6f",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json"
+        ]
+      },
+      {
+        "block_path": "direct_reference_result.cases",
+        "fingerprint": "b60e6a2c51c0",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "scope",
+        "fingerprint": "be5fcb14f74e",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json"
+        ]
+      },
+      {
+        "block_path": "scope_result",
+        "fingerprint": "c45be41da7d1",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "limitations",
+        "fingerprint": "cb6185fe90df",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "direct_reference_result",
+        "fingerprint": "db9aff162207",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "sources",
+        "fingerprint": "e70d3ecd4b94",
+        "paths": [
+          "configs/reference/iuphar/extended-v1/candidate-profile.json",
+          "configs/reference/iuphar/extended-v3/candidate-profile.json"
+        ]
+      },
+      {
+        "block_path": "excluded_targets",
+        "fingerprint": "ebf616ded643",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/projection-audit.json",
+          "configs/reference/iuphar/2026.3.1/sources/coverage/coverage.json",
+          "configs/reference/iuphar/extended-v1/publishable/projection-audit.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/coverage.json"
+        ]
+      },
+      {
+        "block_path": "supplemental_targets",
+        "fingerprint": "eff77d314cfb",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/reviewed-inputs.json",
+          "configs/reference/iuphar/extended-v1/publishable/reviewed-inputs.json"
+        ]
+      },
+      {
+        "block_path": "reviewed_supplement",
+        "fingerprint": "f3f463128b41",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
+          "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "uncovered_species",
+        "fingerprint": "f56599e135ae",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/projection-audit.json",
+          "configs/reference/iuphar/extended-v1/publishable/projection-audit.json"
+        ]
+      }
     ],
     "scope": {
       "excluded_generated_files": [
@@ -976,10 +511,10 @@
       "structured_block_min_bytes": 200
     },
     "summary": {
-      "affected_file_count": 32,
-      "duplicate_cluster_count": 37,
-      "duplicate_occurrence_count": 117,
-      "reported_cluster_count": 25
+      "affected_file_count": 10,
+      "duplicate_cluster_count": 6,
+      "duplicate_occurrence_count": 15,
+      "reported_cluster_count": 6
     }
   },
   "entity_effective": {

@@ -589,14 +589,54 @@ def _module_file_candidates(module_path: Path) -> tuple[str, str]:
     )
 
 
-def _discover_relative_import_refs(
+def _subprocess_module_arg(node: ast.Call) -> ast.Constant | None:
+    """Return the module token of an explicit subprocess Python -m command."""
+    if not isinstance(node.func, ast.Attribute) or not isinstance(
+        node.func.value, ast.Name
+    ):
+        return None
+    if node.func.value.id != "subprocess" or node.func.attr not in {
+        "run",
+        "Popen",
+        "call",
+        "check_call",
+        "check_output",
+    }:
+        return None
+    argv = (
+        node.args[0]
+        if node.args
+        else next(
+            (keyword.value for keyword in node.keywords if keyword.arg == "args"), None
+        )
+    )
+    if not isinstance(argv, (ast.List, ast.Tuple)) or len(argv.elts) < 3:
+        return None
+    command, flag, module = argv.elts[:3]
+    if ast.unparse(command) != "sys.executable" and not (
+        isinstance(command, ast.Constant)
+        and command.value in ("python", "python3", "py")
+    ):
+        return None
+    if not (
+        isinstance(flag, ast.Constant)
+        and flag.value == "-m"
+        and isinstance(module, ast.Constant)
+        and isinstance(module.value, str)
+        and _is_script_module(module.value)
+    ):
+        return None
+    return module
+
+
+def _discover_python_ast_refs(
     *,
     rel: str,
     text: str,
     source_group: str,
     script_set: set[str],
 ) -> list[tuple[str, RefEvidence]]:
-    """Resolve package-relative Python imports to inventoried helper modules."""
+    """Resolve concrete Python imports and subprocess module invocations."""
     if not rel.endswith(".py"):
         return []
     try:
@@ -608,6 +648,22 @@ def _discover_relative_import_refs(
     lines = text.splitlines()
     discovered: list[tuple[str, RefEvidence]] = []
     for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and (module := _subprocess_module_arg(node)) is not None
+        ):
+            module_path = str(module.value).replace(".", "/")
+            evidence = _make_ref_evidence(
+                rel=rel,
+                line_no=module.lineno,
+                raw_line=lines[module.lineno - 1],
+                source_group=source_group,
+            )
+            discovered.extend(
+                (path, evidence)
+                for path in (f"{module_path}/__main__.py", f"{module_path}.py")
+                if path in script_set and path != rel
+            )
         if not isinstance(node, ast.ImportFrom):
             continue
         discovered.extend(
@@ -690,6 +746,12 @@ def _discover_refs_in_file(
         rel.endswith(".py")
         and ABSOLUTE_SCRIPT_IMPORT_CANDIDATE_PATTERN.search(text) is not None
     )
+    has_subprocess_module_refs = (
+        rel.endswith(".py")
+        and "subprocess." in text
+        and "-m" in text
+        and MODULE_STRING_REF_PATTERN.search(text) is not None
+    )
     has_dispatcher_module_refs = _has_dispatcher_module_refs(rel, normalized_text)
     has_basename_refs = _line_has_basename_script_candidate(
         normalized_text, basename_map
@@ -700,6 +762,7 @@ def _discover_refs_in_file(
         or has_relative_import_refs
         or has_absolute_script_import_refs
         or has_dispatcher_module_refs
+        or has_subprocess_module_refs
         or has_basename_refs
     ):
         return []
@@ -712,9 +775,13 @@ def _discover_refs_in_file(
         source_group=source_group,
         script_set=script_set,
     )
-    if has_relative_import_refs or has_absolute_script_import_refs:
+    if (
+        has_relative_import_refs
+        or has_absolute_script_import_refs
+        or has_subprocess_module_refs
+    ):
         discovered.extend(
-            _discover_relative_import_refs(
+            _discover_python_ast_refs(
                 rel=rel,
                 text=text,
                 source_group=source_group,

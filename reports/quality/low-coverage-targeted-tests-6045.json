@@ -10,7 +10,7 @@
   },
   "debt_budget_policy": "flat_or_decreasing_only",
   "issue": 6045,
-  "module_coverage_inventory_source_tree_sha256": "f88d4066b893e1bba8dc553e747061480f605d65601bef6deef44207dd36bccc",
+  "module_coverage_inventory_source_tree_sha256": "7093ee446799eb7c6736b778f41ee6f869d76f88a52d14502bc2bb80213ca35b",
   "reviewed_on": "2026-07-20",
   "schema_version": "low-coverage-targeted-tests-6045-v1",
   "source_binding_refresh": {
