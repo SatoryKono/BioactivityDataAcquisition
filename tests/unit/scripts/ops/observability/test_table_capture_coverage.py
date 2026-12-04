@@ -68,24 +68,28 @@ def test_detail_and_unpaginated_tables_are_captured(
     program = r"""
 const fs=require('fs');
 const {captureTablePages}=require(process.argv[1]);
-let active; const states={1:0,2:0};
+const states={1:0,2:0};
 const stalled=process.argv[3]==='true';
 const captureError=process.argv[3]==='capture_error';
 const roots=Object.fromEntries([1,2].map(id=>[id,{
   first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
-  locator:()=>({count:async()=>0}),
-  innerText:async()=>`${id}:${states[id]}`,
+  locator:selector=>selector==='[role="navigation"]'?{
+    locator:()=>({filter:({hasText})=>({waitFor:async({timeout})=>{
+      if(!(timeout>0))throw Error('unbounded transition timeout');
+      if(!hasText.test(String(states[id]+1)))throw Error('page did not advance');
+    }})}),
+    getByRole:()=>({press:async()=>{states[id]=0;}})
+  }:{count:async()=>0},
   evaluate:async()=>({cells:[{text:`row ${states[id]+1}`}],summary:null,scrollers:[]}),
   screenshot:async options=>{if(captureError && states[id]===1)throw Error('capture failed');const b=Buffer.from('test');fs.writeFileSync(options.path,b);return b;},
   getByRole:(role,{name})=>({count:async()=>id===1?1:0,
     isDisabled:async()=>name==='next page'?states[id]===1:states[id]===0,
-    focus:async()=>{active=id;},click:async()=>{states[id]--;}})
+    press:async key=>{
+      if(key!=='Enter')throw Error('wrong pagination key');
+      if(!stalled)states[id]++;
+    }})
 }]));
-const page={locator:selector=>roots[Number(selector.match(/panel-(\d+)/)[1])],
-  keyboard:{press:async()=>{states[active]++;}},
-  waitForTimeout:async()=>{},waitForFunction:async(fn,args,options)=>{
-    if(!(options.timeout>0))throw Error('unbounded transition timeout');
-    if(stalled)throw Error('page did not advance');}};
+const page={locator:selector=>roots[Number(selector.match(/panel-(\d+)/)[1])]};
 (async()=>{
  try {
   const results=await captureTablePages(page,{dashboard:{uid:'test',firstWindowPanels:[],
@@ -565,13 +569,25 @@ zoom.captureElementScreenshot=async(_, __, options)=>{
 const root={
   first(){return this;},
   scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
-  locator:selector=>selector.includes('aria-haspopup')
-    ?{click:async()=>{menuOpen=true;}}:{count:async()=>0},
-  innerText:async()=>visibleIds[row],
+  locator:selector=>{
+    if(selector==='[role="navigation"]')return {
+      locator:()=>({filter:({hasText})=>({waitFor:async()=>{
+        if(!hasText.test(String(row+1)))throw Error('wrong pager position');
+      }})}),
+      getByRole:()=>({press:async()=>{row=0;}}),
+    };
+    return selector.includes('aria-haspopup')?{
+      scrollIntoViewIfNeeded:async()=>{},
+      boundingBox:async()=>({x:2,y:6,width:20,height:20}),
+      dispatchEvent:async(type, coordinates)=>{
+        if(type!=='click'||coordinates.clientX!==12||coordinates.clientY!==16)throw Error('wrong data link activation');
+        menuOpen=true;
+      },
+    }:{count:async()=>0};
+  },
   getByRole:(role,{name})=>({
-    count:async()=>1,focus:async()=>{},
+    count:async()=>1,press:async()=>{row++;},
     isDisabled:async()=>name==='next page'?row===1:row===0,
-    click:async()=>{row--;},
   }),
   evaluate:async()=>({scrollers:[],cells:[
     {role:'columnheader',column:'1',text:'Run ID'},

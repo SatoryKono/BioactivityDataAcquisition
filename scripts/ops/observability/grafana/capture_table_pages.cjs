@@ -496,7 +496,11 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
     }
     const next = root.getByRole('button', {name:'next page', exact:true});
     const paginated = (await next.count()) > 0;
-    const previous = root.getByRole('button', {name:'previous page', exact:true});
+    const pager = root.locator('[role="navigation"]');
+    async function waitForNativePage(index) {
+      if (!paginated) return;
+      await pager.locator('button[aria-current="page"]').filter({hasText:new RegExp(`^${index}$`)}).waitFor({state:'visible',timeout:transitionTimeout});
+    }
     const catalogSnapshot = readCatalog?.();
     const catalogTerminalState = dashboard.preCaptureTerminalStateValidation?.panelStates
       ?.find(state => state.id === panel.id)?.classification;
@@ -507,7 +511,8 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       : undefined;
     const pages = [];
     async function capturePage(index) {
-      if(index>100)throw new Error('Table capture incomplete: pagination exceeded 100 pages');
+      if (index > 100) throw new Error(`Table ${panel.id} capture exceeds 100 pages`);
+      await waitForNativePage(index);
       const evidence = await root.evaluate(tableEvidence);
       const dir=path.join(outputDir,'panels',dashboard.uid,String(panel.id));
       await fs.promises.mkdir(dir,{recursive:true});
@@ -552,29 +557,33 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
         file:path.relative(outputDir,file),...pngEvidence(bytes),
         viewportTiles:(bytes.viewportTiles || []).map(t=>({...t,file:path.relative(outputDir,t.file)})),
       });
+      await waitForNativePage(index);
       if (!paginated || await next.isDisabled()) {
         return {incompleteInspect};
       }
-      const before = await root.innerText();
-      await next.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(({id,before}) =>
-        document.querySelector(`[data-viz-panel-key="panel-${id}"]`)?.innerText !== before,
-        {id:panel.id,before},{timeout:transitionTimeout});
+      await next.press('Enter', {timeout:transitionTimeout});
       const nested = await capturePage(index+1);
       return {incompleteInspect: incompleteInspect || nested.incompleteInspect};
     }
-    async function restorePage(remaining) {
-      if(remaining<=0 || await previous.isDisabled())return;
-      await previous.click(); await page.waitForTimeout(100);
-      await restorePage(remaining-1);
+    async function restoreFirstPage() {
+      if (!paginated || await root.getByRole('button', {name:'previous page', exact:true}).isDisabled()) return;
+      await pager.getByRole('button', {name:'1', exact:true}).press('Enter', {timeout:transitionTimeout});
+      await waitForNativePage(1);
     }
     let incompleteInspect = false;
+    let captureError;
     try {
       const outcome = await capturePage(1);
       incompleteInspect = Boolean(outcome?.incompleteInspect);
+    } catch (error) {
+      captureError = error;
+      throw error;
+    } finally {
+      await restoreFirstPage().catch(error => {
+        if (!captureError) throw error;
+        captureError.restoreError = error;
+      });
     }
-    finally {if(paginated)await restorePage(100);}
     const explicitNoRows = ['explicit-error', 'valid-empty', 'not-applicable']
       .includes(catalogTerminalState);
     if (readCatalog &&
@@ -715,7 +724,13 @@ async function addNativeCatalogMenuLinks(page, root, evidence, timeout) {
   );
   await sequential(menuCells, async cell => {
     const selector = `[role="row"][aria-rowindex="${cell.row}"] [aria-colindex="${cell.column}"] [aria-haspopup="menu"]`;
-    await root.locator(selector).click({timeout});
+    const trigger = root.locator(selector);
+    await trigger.scrollIntoViewIfNeeded({timeout});
+    // Hover previews can cover adjacent virtualized cells. Activate the exact
+    // mounted link and read the real popup to verify this occurrence.
+    const box = await trigger.boundingBox({timeout});
+    if (!box) throw new Error(`Run Explorer native row ${cell.row} has no visible link control`);
+    await trigger.dispatchEvent('click', {clientX:box.x + box.width/2, clientY:box.y + box.height/2}, {timeout});
     // TableNG exposes an anchor in a data-links tooltip instead of a menu item.
     const tooltipLink = page.getByTestId('data-testid Data links actions tooltip wrapper')
       .locator('a[href]').filter({hasText: /^\s*Select this run\s*$/});
