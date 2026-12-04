@@ -152,7 +152,11 @@ def _load_plan(
         parser,
         document,
         synthetic_rehearsal=synthetic_rehearsal,
-        isolated_rehearsal=action in _REHEARSAL_ACTIONS,
+        isolated_rehearsal=action in _REHEARSAL_ACTIONS
+        and not (
+            action == "rehearsal-recover"
+            and document.get("destination_profile") == "V31"
+        ),
     )
     if (
         action == "promote"
@@ -834,7 +838,14 @@ def _recover_rehearsal(
         source_profile=source_profile,
         destination_profile=destination_profile,
     )
-    restored = _verify_rehearsal_versions(paths, state, candidate=False)
+    restored = (
+        _verify_rehearsal_versions(paths, state, candidate=False)
+        if paths.composite_config is not None
+        else {
+            name: state["original_hashes"][name]
+            for name in ("silver", "gold", "config")
+        }
+    )
     print(
         json.dumps(
             {

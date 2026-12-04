@@ -826,7 +826,7 @@ def test_v33_rehearsal_recovery_after_process_loss(
 
 
 def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):
-    paths, occurrence, _, active, _, fields, profile = rehearsal
+    paths, occurrence, copied, active, settings, fields, profile = rehearsal
     original = {
         name: _tree_hashes(getattr(paths, name))
         for name in ("silver", "gold", "assay", "config")
@@ -878,7 +878,15 @@ def test_actual_build_prepare_promote_and_physical_rollback_on_copy(rehearsal):
     )
     assert sha256_file(active_config) == active_before
     assert all(sha256_file(path) == digest for path, digest in profile_before.items())
-    rolled_back = rollback_target_migration(paths, deployment=binding)
+    recovered = bind_target_rehearsal_recovery(
+        paths,
+        rehearsal_root=occurrence,
+        configs_root=copied,
+        active_configs_root=active,
+        settings=settings,
+    )
+    assert recovered == binding
+    rolled_back = rollback_target_migration(paths, deployment=recovered)
     assert rolled_back["phase"] == "rolled_back"
     for name, hashes in original.items():
         assert _tree_hashes(getattr(paths, name)) == hashes

@@ -18,10 +18,21 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _restore_source,
     _verify_restore_pairs,
 )
+from bioetl.infrastructure.storage.target_classification_migration_pins import (
+    _assert_plan_profiles,
+)
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    TargetDeploymentBinding,
+    is_synthetic_rehearsal,
+    validate_rehearsal_dependencies,
+)
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     verify_target_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import _save, _sync_copy
+from bioetl.infrastructure.storage.target_migration_prepared_checks import (
+    _verify_bound_recovery,
+)
 
 
 def _restore_original_pair(
@@ -137,12 +148,56 @@ def _restore_dependencies(
             restored.append(relative)
             _save(backup, state)
 
-def restore_migration_bundle(paths: TargetMigrationPaths, checked: dict[str, Path], state: TargetMigrationJournal) -> None:
+
+def restore_migration_bundle(
+    paths: TargetMigrationPaths, checked: dict[str, Path], state: TargetMigrationJournal
+) -> None:
     """Compensate table moves even when the dependency closure cannot yet be restored."""
     try:
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
         _restore_dependencies(paths, state)
     except (OSError, ValueError):
-        _restore_pairs(checked, state, tables_only=True)
+        if state["phase"] == "promoting":
+            _restore_pairs(checked, state, tables_only=True)
         raise
     _restore_pairs(checked, state)
+
+
+def restore_recorded_bundle(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    deployment: TargetDeploymentBinding | None,
+    source_profile: str | None,
+    destination_profile: str | None,
+) -> TargetMigrationJournal:
+    """Validate persisted recovery state and restore beneath the held migration lock."""
+    if state.get("schema_version") not in {1, 2}:
+        raise ValueError("unsupported target migration journal")
+    if deployment is not None:
+        if state.get("deployment_binding") != deployment.document():
+            raise ValueError("rollback binding differs from the prepared bundle")
+    elif state.get("deployment_binding", {}).get("role") == "rehearsal":
+        raise ValueError("rehearsal rollback requires an independent binding")
+    _assert_plan_profiles(state, source_profile, destination_profile)
+    if state["phase"] not in {"promoted", "promoting", "rolled_back"}:
+        raise ValueError("migration has no activated bundle to restore")
+    if state["paths"] != {k: str(v) for k, v in checked.items()}:
+        raise ValueError("rollback paths differ from the prepared bundle")
+    validate_rehearsal_dependencies(
+        checked,
+        state["dependencies"] | state["dependency_backups"],
+        workspace=paths.workspace,
+        binding=state["deployment_binding"],
+    )
+    if is_synthetic_rehearsal(deployment) and deployment is not None:
+        _verify_bound_recovery(checked, state, deployment)
+    _verify_restore_pairs(checked, state)
+    if state["phase"] == "rolled_back":
+        if set(state.get("restored", [])) != set(state["moved"]):
+            raise ValueError("rolled back journal has incomplete restored pairs")
+        _restore_dependencies(paths, state)
+        verify_target_dependencies(paths.workspace, state["dependencies"])
+        return state
+    restore_migration_bundle(paths, checked, state)
+    return state

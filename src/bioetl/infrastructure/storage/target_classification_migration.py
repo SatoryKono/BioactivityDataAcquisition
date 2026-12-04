@@ -26,7 +26,6 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _migration_resource_names,
     _rename_no_replace,
     _tree_hashes,
-    _verify_restore_pairs,
 )
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
@@ -75,7 +74,6 @@ from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _assert_prepared_identity,
     _record_preparation_extras,
     _recorded_restoration,
-    _verify_bound_recovery,
     _verify_prepared_bytes,
     _verify_prepared_qualification,
 )
@@ -87,8 +85,8 @@ from bioetl.infrastructure.storage.target_migration_rehearsal import (
     validate_composite_rehearsal,
 )
 from bioetl.infrastructure.storage.target_migration_restore_pairs import (
-    _restore_dependencies,
     restore_migration_bundle,
+    restore_recorded_bundle,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
     assert_no_managed_writers,
@@ -433,32 +431,6 @@ def rollback_target_migration(
             "TargetMigrationJournal",
             orjson.loads((checked["backup"] / _JOURNAL_JSON).read_bytes()),
         )
-        if state.get("schema_version") not in {1, 2}:
-            raise ValueError("unsupported target migration journal")
-        if deployment is not None:
-            if state.get("deployment_binding") != deployment.document():
-                raise ValueError("rollback binding differs from the prepared bundle")
-        elif state.get("deployment_binding", {}).get("role") == "rehearsal":
-            raise ValueError("rehearsal rollback requires an independent binding")
-        _assert_plan_profiles(state, source_profile, destination_profile)
-        if state["phase"] not in {"promoted", "promoting", "rolled_back"}:
-            raise ValueError("migration has no activated bundle to restore")
-        if state["paths"] != {k: str(v) for k, v in checked.items()}:
-            raise ValueError("rollback paths differ from the prepared bundle")
-        validate_rehearsal_dependencies(
-            checked,
-            state["dependencies"] | state["dependency_backups"],
-            workspace=paths.workspace,
-            binding=state["deployment_binding"],
+        return restore_recorded_bundle(
+            paths, checked, state, deployment, source_profile, destination_profile
         )
-        if is_synthetic_rehearsal(deployment) and deployment is not None:
-            _verify_bound_recovery(checked, state, deployment)
-        _verify_restore_pairs(checked, state)
-        if state["phase"] == "rolled_back":
-            if set(state.get("restored", [])) != set(state["moved"]):
-                raise ValueError("rolled back journal has incomplete restored pairs")
-            _restore_dependencies(paths, state)
-            verify_target_dependencies(paths.workspace, state["dependencies"])
-            return state
-        restore_migration_bundle(paths, checked, state)
-        return state

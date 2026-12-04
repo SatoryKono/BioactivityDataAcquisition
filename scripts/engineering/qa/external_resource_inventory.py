@@ -37,7 +37,7 @@ _COMPONENT_TEXT_FIELDS = (
 )
 _ACQUISITION_NAMES = frozenset(
     "AsyncClient ThreadPoolExecutor ProcessPoolExecutor Thread create_task "
-    "ensure_future start_server Popen popen_factory DeltaTable _DeltaTable "
+    "ensure_future start_server Popen popen_factory DeltaTable _DeltaTable ParquetFile "
     "write_deltalake _write_deltalake open fdopen mkstemp NamedTemporaryFile "
     "TemporaryFile TemporaryDirectory FileHandler TracerProvider BatchSpanProcessor "
     "ConsoleSpanExporter exporter_class read_text read_bytes write_text write_bytes "
