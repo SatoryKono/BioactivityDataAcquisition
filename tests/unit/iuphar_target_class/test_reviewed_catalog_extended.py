@@ -19,6 +19,8 @@ from iuphar_target_class.reference_catalog import (
 )
 from iuphar_target_class.reviewed_catalog import merge_reviewed_catalog
 
+pytestmark = pytest.mark.unit
+
 
 def reference(*, edges=(), memberships=(), types=(), coverage=(), ledger=()):
     return ReferenceCatalog(

@@ -10,6 +10,8 @@ from bioetl.infrastructure.storage.target_migration_physical import (
     validate_physical_projection,
 )
 
+pytestmark = pytest.mark.unit
+
 
 class EmptyModel(DataFrameModel):
     """Permissive model isolates the physical column checks."""

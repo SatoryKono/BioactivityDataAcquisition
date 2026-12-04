@@ -56,6 +56,8 @@ from tests.unit.infrastructure.storage.test_target_migration_admission import (
     _synthetic_profile,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def row(entity_id: str = "chembl:CHEMBL1") -> dict[str, object]:
     return {

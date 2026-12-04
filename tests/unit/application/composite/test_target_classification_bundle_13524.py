@@ -19,6 +19,8 @@ from bioetl.domain.composite.enriched_target_features import (
     composite_classification_run_id,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_joined_gene_sources_remain_separate_and_scoped() -> None:
     business = feature_bundle(

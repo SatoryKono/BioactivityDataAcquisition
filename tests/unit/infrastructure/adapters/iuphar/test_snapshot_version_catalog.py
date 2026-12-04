@@ -13,6 +13,8 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
     acceptance_contract,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_catalog_matches_existing_receipt_admissions() -> None:
     historical = {

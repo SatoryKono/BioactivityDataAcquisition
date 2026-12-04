@@ -47,6 +47,8 @@ from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
 
+pytestmark = pytest.mark.unit
+
 ROOT = Path(__file__).resolve().parents[4]
 
 

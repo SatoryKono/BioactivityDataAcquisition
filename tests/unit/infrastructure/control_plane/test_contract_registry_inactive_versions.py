@@ -17,6 +17,8 @@ from bioetl.infrastructure.control_plane.file_contract_registry_store import (
     FileContractRegistryStore,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_inactive_versions_roundtrip(tmp_path):
     identity = ContractIdentity(

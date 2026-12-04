@@ -138,7 +138,7 @@ HONEST_LIMITATIONS: Final[tuple[str, ...]] = (
 )
 
 
-def test_issue_acceptance_passport_is_fully_executed() -> None:
+def test_ex005_issue_acceptance_passport_is_fully_executed() -> None:
     assert {item[0] for item in ISSUE_ACCEPTANCE_PASSPORT} == {
         "legacy_hashes_and_parser_isolation",
         "byte_pin_and_unknown_schema_fail_closed",
@@ -201,7 +201,7 @@ def test_full_closeout_passport_has_no_blocked_or_named_remainder() -> None:
     assert "REMAINDER" not in joined
 
 
-def test_honest_limitations_are_explicit_and_non_blocking() -> None:
+def test_ex005_honest_limitations_are_explicit_and_non_blocking() -> None:
     assert len(HONEST_LIMITATIONS) == 3
     joined = " ".join(HONEST_LIMITATIONS)
     assert "SCOPED_SELF_REVIEW_NOT_RUNTIME_ADMISSION" in joined

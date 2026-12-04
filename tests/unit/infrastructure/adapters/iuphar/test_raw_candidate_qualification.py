@@ -66,6 +66,8 @@ from iuphar_target_class.reference_catalog import (
     Scope,
 )
 
+pytestmark = pytest.mark.unit
+
 RAW = (
     Path(__file__).resolve().parents[5]
     / "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"

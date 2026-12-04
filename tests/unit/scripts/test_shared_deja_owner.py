@@ -20,6 +20,8 @@ import pytest
 
 from scripts.ops.runtime.mcp import shared_deja_owner as deja
 
+pytestmark = pytest.mark.unit
+
 _KEY = b"fixture-only"
 _GENERATION = "1" * 32
 

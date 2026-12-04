@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from iuphar_target_class.identifier_normalization import (
     decode_token_escapes,
     normalize_text,
@@ -12,6 +14,8 @@ from iuphar_target_class.identifier_normalization import (
     split_tokens,
 )
 from iuphar_target_class.identity_channels import parse_channel_tokens
+
+pytestmark = pytest.mark.unit
 
 
 def test_ensembl_preserves_raw_and_version_without_cross_namespace() -> None:
