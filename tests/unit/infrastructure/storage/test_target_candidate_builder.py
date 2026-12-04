@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pyarrow as pa
 import pytest
@@ -15,6 +17,9 @@ from pandera.typing import Series
 
 from bioetl.infrastructure.storage import target_candidates as builder
 from bioetl.infrastructure.storage import target_migration_validation as validation
+from bioetl.infrastructure.storage.target_candidate_qualification import (
+    verify_qualification_frozen_binding,
+)
 from bioetl.infrastructure.storage.delta.schema_ops import coerce_null_types_for_delta
 from bioetl.infrastructure.storage.target_migration_row_ops import scoped_target_hash
 from bioetl.infrastructure.storage.target_classification_migration import (
@@ -32,6 +37,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 )
 from bioetl.infrastructure.schemas.silver_chembl_core import CHEMBL_TARGET_SCHEMA
 from iuphar_target_class.stage0.io import sha256_file
+from iuphar_target_class.stage0.io import canonical_json_bytes
 from tests.unit.infrastructure.storage.test_target_migration_admission import (
     _old_row,
     _gold,
@@ -112,6 +118,25 @@ def source_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request):
         binding,
     )
     return request
+
+
+def test_qualification_binds_real_migration_freeze(source_bundle):
+    request = source_bundle
+    pin = SimpleNamespace(
+        frozen_inputs=request.input_manifest,
+        frozen_inputs_sha256=request.input_manifest_sha256,
+    )
+    verify_qualification_frozen_binding(
+        request.paths.workspace, request.paths.silver, pin
+    )
+    document = json.loads(request.input_manifest.read_bytes())
+    document["inputs"]["silver"]["version"] += 1
+    request.input_manifest.write_bytes(canonical_json_bytes(document))
+    pin.frozen_inputs_sha256 = sha256_file(request.input_manifest)
+    with pytest.raises(ValueError, match="differs from frozen migration inputs"):
+        verify_qualification_frozen_binding(
+            request.paths.workspace, request.paths.silver, pin
+        )
 
 
 def test_frozen_rows_build_real_candidates_and_pass_validator(source_bundle):

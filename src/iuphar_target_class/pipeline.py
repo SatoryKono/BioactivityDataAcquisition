@@ -179,6 +179,34 @@ class IndexedSnapshot:
             return None
         return self.reference_catalog.search(scope, value, stable_id=stable_id)
 
+    def with_isolated_reference(self, catalog: ReferenceCatalog) -> IndexedSnapshot:
+        """Attach a raw reference without treating its species as approved."""
+        if self.complete or self.admission_complete is not False:
+            raise ValueError("raw references require an incomplete isolated snapshot")
+        return IndexedSnapshot(
+            snapshot_id=self.snapshot_id,
+            mapping_version=self.mapping_version,
+            complete=self.complete,
+            catalog=self.catalog,
+            lookup=self.lookup,
+            annotations=self.annotations,
+            families=self.families,
+            type_to_class=self.type_to_class,
+            family_to_class=self.family_to_class,
+            identifier_catalog=self.identifier_catalog,
+            complex_ids=self.complex_ids,
+            species_annotations=self.species_annotations,
+            admission_complete=self.admission_complete,
+            type_to_subclass=self.type_to_subclass,
+            family_to_subclass=self.family_to_subclass,
+            graph_defect=self.graph_defect,
+            reviewed_classes=self.reviewed_classes,
+            reviewed_anchors=self.reviewed_anchors,
+            official_species=frozenset(),
+            accepted_reference=self.accepted_reference,
+            reference_catalog=catalog,
+        )
+
     @classmethod
     def from_approved_gtopdb(
         cls,
@@ -478,6 +506,9 @@ class BatchResult:
 
 
 def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
+    text_values = (*row.names, *row.synonyms, *(row.full_names or ()))
+    # Keep legacy raw keys separate; extended searches use both raw canonical
+    # values and this auxiliary bucket for values needing normalization.
     return (
         ("id", row.target_id),
         *(("uniprot", value) for value in row.uniprot_ids),
@@ -489,9 +520,11 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
         *(("ensembl_gene", value) for value in row.ensembl_gene_ids),
         *(("entrez_gene", value) for value in row.entrez_gene_ids),
         *(("gene_name", normalize_text(value)) for value in row.gene_names),
+        *(("text", value) for value in text_values),
         *(
-            ("text", value)
-            for value in (*row.names, *row.synonyms, *(row.full_names or ()))
+            ("text_normalized", normalized)
+            for value in text_values
+            if (normalized := normalize_text(value)) != value
         ),
         *(("gene_id", row.gene_id) for _ in (0,) if row.gene_id),
         *(("gene_symbol", row.gene_symbol) for _ in (0,) if row.gene_symbol),
@@ -499,38 +532,37 @@ def _channels(row: CatalogTarget) -> tuple[tuple[str, str], ...]:
 
 
 def _shortlist(query: MatchQuery, ctx: IndexedSnapshot) -> tuple[CatalogTarget, ...]:
-    hgnc_name_keys = (
+    # Legacy policy still reports candidate evidence for unsupported channels;
+    # collecting those rows must not turn the fail-closed result into a match.
+    hgnc_names = (
+        _extended_hgnc_name_values(query)
+        if query.extended_policy
+        else query.approved_hgnc_symbols
+    )
+    hgnc_name_keys = tuple(
+        ("hgnc_name", approved_symbol_key(value)) for value in hgnc_names
+    )
+    text_values = (*query.synonyms, *((query.name,) if query.name is not None else ()))
+    text_keys = (
         tuple(
-            ("hgnc_name", approved_symbol_key(value))
-            for value in _extended_hgnc_name_values(query)
+            (kind, normalize_text(value))
+            for value in text_values
+            for kind in ("text", "text_normalized")
         )
         if query.extended_policy
-        else ()
+        else tuple(("text", value) for value in text_values)
     )
     keys = (
         ("id", query.target_id),
         ("gene_id", query.gene_id),
         ("gene_symbol", query.gene_symbol),
-        ("text", query.name),
+        *text_keys,
         *(("uniprot", value) for value in query.uniprot_ids),
         *(("hgnc", value) for value in query.hgnc_ids),
         *hgnc_name_keys,
-        *(
-            ("ensembl_gene", value)
-            for value in query.ensembl_gene_ids
-            if query.extended_policy
-        ),
-        *(
-            ("entrez_gene", value)
-            for value in query.entrez_gene_ids
-            if query.extended_policy
-        ),
-        *(
-            ("gene_name", normalize_text(value))
-            for value in query.gene_names
-            if query.extended_policy
-        ),
-        *(("text", value) for value in query.synonyms),
+        *(("ensembl_gene", value) for value in query.ensembl_gene_ids),
+        *(("entrez_gene", value) for value in query.entrez_gene_ids),
+        *(("gene_name", normalize_text(value)) for value in query.gene_names),
     )
     indexes = {i for k, v in keys if v is not None for i in ctx.lookup.get((k, v), ())}
     return tuple(ctx.catalog[i] for i in sorted(indexes))
@@ -1371,6 +1403,7 @@ def _fallback_effective_class(
     match: MatchResult,
     outcome: Resolution,
     local: LocalInference,
+    hits: tuple[Candidate, ...],
     *,
     ranked: bool,
 ) -> tuple[Resolution, str] | None:
@@ -1381,6 +1414,16 @@ def _fallback_effective_class(
         return None
     candidate_ids = (
         match.candidate_target_ids if ranked else outcome.candidate_target_ids
+    )
+    # The legacy policy retains new-channel hits as diagnostics only. They
+    # cannot veto EC fallback unless an eligible legacy channel also hit.
+    unsupported = {ENSEMBL_GENE, ENTREZ_GENE, HGNC_NAME, GENE_NAME}
+    diagnostic_only = {hit.target_id for hit in hits if hit.match_method in unsupported}
+    eligible = {hit.target_id for hit in hits if hit.match_method not in unsupported}
+    candidate_ids = tuple(
+        candidate
+        for candidate in candidate_ids
+        if candidate not in diagnostic_only or candidate in eligible
     )
     if _has_channel_candidate(row, snapshot, outcome, candidate_ids):
         return None
@@ -1445,6 +1488,7 @@ def _effective_policy(
     outcome: Resolution,
     local: LocalInference,
     reviewed: ReviewedClass | None,
+    hits: tuple[Candidate, ...],
 ) -> tuple[Resolution, EvidenceDraft | None]:
     policy = row.provenance.matching_policy_version
     if (
@@ -1458,7 +1502,13 @@ def _effective_policy(
         content = "Ion Channel and Enzyme in the matched annotation or supported local evidence"
     else:
         fallback = _fallback_effective_class(
-            row, snapshot, match, outcome, local, ranked=policy in RANKED_CLASS_POLICIES
+            row,
+            snapshot,
+            match,
+            outcome,
+            local,
+            hits,
+            ranked=policy in RANKED_CLASS_POLICIES,
         )
         if (
             fallback is None
@@ -1547,7 +1597,7 @@ def _complete(
     )
     reviewed = _reviewed_decision(row, snapshot, match)
     outcome, policy_evidence = _effective_policy(
-        row, snapshot, match, outcome, local, reviewed
+        row, snapshot, match, outcome, local, reviewed, hits
     )
     reviewed_evidence = _reviewed_anchor_evidence(row, match, snapshot)
     if (

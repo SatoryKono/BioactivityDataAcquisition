@@ -1,0 +1,16 @@
+{
+  "acceptance": null,
+  "artifact": "bioetl_iuphar_raw_species_candidate_profile",
+  "complete": false,
+  "curator_reviewed": false,
+  "rule_version": "raw-species-v2",
+  "schema_version": 2,
+  "snapshot": {
+    "path": "snapshot.json",
+    "sha256": "f1c0eac58ded9ad4b02dff6a813999fec308179a19c94c24d753177b4afc144a"
+  },
+  "source": {
+    "path": "../2026.3.1/sources/acquisition/raw/targets_and_families.csv",
+    "sha256": "9e91ae4eed1e147f0c5b01dd2e0645c2d57edb39442114d3128c70232b0d39fb"
+  }
+}

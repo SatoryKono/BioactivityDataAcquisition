@@ -6,7 +6,7 @@ from pathlib import Path
 
 from deltalake import DeltaTable
 
-from bioetl.infrastructure.storage.target_classification_migration import (
+from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,
     _tree_hashes,
 )

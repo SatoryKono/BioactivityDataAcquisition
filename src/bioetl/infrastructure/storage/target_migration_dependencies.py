@@ -135,6 +135,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
             "snapshot": self.snapshot,
             "reference_bundle": self.reference_bundle,
             "candidate_profile": self.candidate_profile,
+            "raw_candidate_profile": self.raw_candidate_profile,
             "candidate_snapshot": self.candidate_snapshot,
             "acquisition": self.acquisition,
             "coverage": self.coverage,
@@ -228,9 +229,8 @@ class _DependencyCollector(CandidateDependencyHandlers):
 
     def acceptance(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_acceptance", (1, 2))
-        # Historical shadow receipts bind hashes without a typed file closure.
-        # Preserve their pinned bytes; load_profile still validates the receipt
-        # and requires schema 2 whenever the configuration activates enrich.
+        # Legacy shadow receipts bind hashes only; load_profile validates them
+        # and requires schema 2 when the configuration activates enrich.
         if document["schema_version"] == 1 or not self.include_acceptance_proofs:
             return
         references = document.get("artifact_references")
@@ -300,11 +300,8 @@ class _DependencyCollector(CandidateDependencyHandlers):
         if not artifacts:
             raise ValueError("target proof has no artifact byte references")
         for name, digest in artifacts.items():
-            kind = (
-                "row_manifest"
-                if rows and Path(name).name == "row-manifest.json"
-                else None
-            )
+            is_row = rows and Path(name).name == "row-manifest.json"
+            kind = "row_manifest" if is_row else None
             self.reference(root, {"path": name, "sha256": digest}, kind)
 
 
@@ -360,15 +357,18 @@ def collect_target_dependencies(
 
 
 def collect_target_candidate_dependencies(
-    *, workspace: Path, profile: Path, profile_sha256: str
+    *,
+    workspace: Path,
+    profile: Path,
+    profile_sha256: str,
+    raw_profile: Path | None = None,
+    raw_profile_sha256: str | None = None,
 ) -> dict[str, str]:
     """Collect a pinned experimental candidate without admitting it for runtime use."""
     collector = _DependencyCollector(_workspace(workspace))
-    collector.document(
-        _safe_path(collector.workspace, profile),
-        "candidate_profile",
-        _digest(profile_sha256),
-    )
+    candidate = _safe_path(collector.workspace, profile)
+    raw = _safe_path(collector.workspace, raw_profile) if raw_profile else None
+    collector.add_candidate_profiles(candidate, profile_sha256, raw, raw_profile_sha256)
     return dict(sorted(collector.dependencies.items()))
 
 
