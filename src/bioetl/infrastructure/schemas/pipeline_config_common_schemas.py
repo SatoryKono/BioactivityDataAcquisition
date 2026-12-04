@@ -115,6 +115,12 @@ class ScdConfigYamlConfig(BaseModel):
         description="Column storing SCD version number.",
     )
 
+    @model_validator(mode="after")
+    def validate_column_roles(self) -> ScdConfigYamlConfig:
+        """Check explicit keys and metadata names against the domain contract."""
+        self.to_domain()
+        return self
+
     def to_domain(
         self,
         *,

@@ -155,6 +155,23 @@ def test_scd_config_from_mapping_resolves_keys_and_columns() -> None:
     assert config.valid_from_col == "_valid_from"
 
 
+@pytest.mark.parametrize(
+    "column", ["valid_from_col", "valid_to_col", "current_flag_col", "version_col"]
+)
+def test_scd_config_rejects_metadata_in_composite_business_key(column: str) -> None:
+    with pytest.raises(
+        ValueError, match="business key overlaps metadata columns: entity_id"
+    ):
+        ScdConfig.from_mapping(
+            {"business_key": ["provider", "entity_id"], column: " entity_id "}
+        )
+
+
+def test_scd_config_requires_distinct_metadata_without_business_key() -> None:
+    with pytest.raises(ValueError, match="metadata columns must be distinct"):
+        ScdConfig(valid_to_col=" version ")
+
+
 def test_scd_config_uses_composite_primary_keys_when_business_key_missing() -> None:
     config = ScdConfig.from_mapping({}, primary_keys=("provider", "entity_id"))
 
