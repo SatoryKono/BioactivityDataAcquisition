@@ -35,6 +35,7 @@ from bioetl.infrastructure.adapters.iuphar import (
     LocalTargetClassificationEvidenceStore,
 )
 from bioetl.infrastructure.config.composite_config_api import (
+    build_composite_runtime_policy,
     resolve_composite_gold_schema,
 )
 from bioetl.infrastructure.storage import (
@@ -61,9 +62,6 @@ from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
     select_target_classification_versions,
-)
-from bioetl.infrastructure.storage.target_composite_candidates import (
-    build_composite_runtime_policy,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (

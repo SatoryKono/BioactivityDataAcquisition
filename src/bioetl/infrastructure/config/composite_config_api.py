@@ -4,12 +4,27 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Protocol, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 import yaml
+from pandera.pandas import DataFrameModel
 from pydantic import ValidationError
 
 from bioetl.domain.composite import CompositeConfig
+from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+    COMPOSITE_CLASSIFICATION_V12_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    composite_classification_row_id,
+)
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    TARGET_ID_COLUMNS,
+    composite_target_classification_hash,
+)
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
+)
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.config._composite_config_paths import (
     DEFAULT_COMPOSITE_CONFIG_DIR,
@@ -31,9 +46,15 @@ from bioetl.infrastructure.schemas.composite_config import (
     validate_composite_config_payload,
 )
 
+if TYPE_CHECKING:
+    from bioetl.infrastructure.storage.target_migration_composite import (
+        CompositeRuntimePolicy,
+    )
+
 __all__ = [
     "DEFAULT_COMPOSITE_CONFIG_DIR",
     "DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY",
+    "build_composite_runtime_policy",
     "list_composite_config_names",
     "load_composite_config",
     "resolve_composite_config_dir",
@@ -73,6 +94,39 @@ def resolve_composite_gold_schema(
         return resolve_composite_target_gold_schema(version)
     registry = schema_registry or DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY
     return registry.get(key)
+
+
+def build_composite_runtime_policy() -> CompositeRuntimePolicy:
+    """Bind trusted Composite classification constants for storage validators."""
+    # Local import keeps config free of a storage module edge at import time.
+    from bioetl.infrastructure.storage.target_migration_composite import (
+        CompositeRuntimePolicy as runtime_policy_cls,
+    )
+
+    silver = target_classification_fields_for_version("3.3.0")
+    gold = COMPOSITE_CLASSIFICATION_V12_FIELDS
+    schema_cls = resolve_composite_gold_schema("target", version="1.2.0")
+    if schema_cls is None:
+        raise ValueError("composite target Gold schema 1.2.0 is required")
+    schema = cast(type[DataFrameModel], schema_cls).to_schema()
+
+    def source_fields(profile: str) -> frozenset[str]:
+        version = "3.1.0" if profile == "V31" else "3.2.0"
+        return frozenset(target_classification_fields_for_version(version))
+
+    return runtime_policy_cls(
+        SOURCE_HASH_FIELD,
+        TARGET_ID_COLUMNS,
+        composite_target_classification_hash,
+        COMPOSITE_CLASSIFICATION_OWNER,
+        silver,
+        gold,
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        source_fields,
+        lambda frame: schema.validate(frame, lazy=True),
+        lambda frame: schema.select_columns(list(gold)).validate(frame, lazy=True),
+        composite_classification_row_id,
+    )
 
 
 def load_composite_config(

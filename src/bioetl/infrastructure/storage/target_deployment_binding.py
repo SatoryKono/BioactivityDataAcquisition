@@ -127,54 +127,53 @@ def migration_lock_root(
     return local
 
 
-def validate_rehearsal_dependencies(
-    paths: dict[str, Path],
-    dependencies: Mapping[str, str],
-    *,
-    workspace: Path,
-    binding: Mapping[str, str],
-) -> None:
-    """Keep files that rollback may restore within the isolated occurrence."""
-    role = binding.get("role", "deployment")
-    qualification = binding.get("qualification", "")
+def _reject_relative_escape(relative: str) -> Path:
+    """Reject absolute, empty, or parent-traversal dependency strings before join."""
+    if not relative or relative.strip() != relative:
+        raise ValueError("invalid rehearsal dependency path")
+    part = Path(relative)
+    if part.is_absolute() or not relative or ".." in part.parts:
+        raise ValueError("invalid rehearsal dependency path")
+    return part
+
+
+def _lexical_under_root(relative: Path, *, approved: Path, root: Path) -> Path:
+    """Join under the approved workspace and require lexical containment in root."""
+    lexical = approved.joinpath(*relative.parts)
+    if lexical == root or not lexical.is_relative_to(root):
+        raise ValueError("rehearsal dependency escapes the rehearsal root")
+    # Rebuild from the trusted root so later probes do not carry a tainted Path.
+    return root.joinpath(*lexical.relative_to(root).parts)
+
+
+def _probe_confined_dependency(path: Path, *, root: Path) -> None:
+    """Run symlink/resolve probes only after lexical confinement; unify errors."""
+    try:
+        _unredirected_absolute(path)
+        resolved = path.resolve()
+    except OSError as exc:
+        raise ValueError("invalid rehearsal dependency path") from exc
+    if resolved == root or not resolved.is_relative_to(root):
+        raise ValueError("rehearsal dependency escapes the rehearsal root")
+
+
+def _require_supported_qualification(role: str, qualification: str) -> None:
     if qualification not in {"", "synthetic"} or (
         qualification and role != "rehearsal"
     ):
         raise ValueError("synthetic qualification is restricted to rehearsal")
-    if role != "rehearsal":
-        if (
-            role != "deployment"
-            or binding.get("rehearsal_root")
-            or binding.get("approved_workspace")
-        ):
-            raise ValueError("unsupported or mixed target deployment binding role")
-        return
-    approved = Path(binding.get("approved_workspace", ""))
-    if approved != workspace.resolve(strict=True):
-        raise ValueError("rehearsal dependency workspace differs from the binding")
-    root = validate_rehearsal_paths(
-        paths,
-        workspace=approved,
-        rehearsal_root=Path(binding.get("rehearsal_root", "")),
-    )
-    for relative in dependencies:
-        part = Path(relative)
-        if part.is_absolute() or not relative or ".." in part.parts:
-            raise ValueError("invalid rehearsal dependency path")
-        path = approved / part
-        _unredirected_absolute(path)
-        resolved = path.resolve()
-        if resolved == root or not resolved.is_relative_to(root):
-            raise ValueError("rehearsal dependency escapes the rehearsal root")
 
 
-def _validate_binding_role(
-    paths: dict[str, Path], binding: TargetDeploymentBinding
+def _require_deployment_or_rehearsal_role(
+    role: str, *, rehearsal_root: str, approved_workspace: str
 ) -> None:
-    if binding.qualification not in {"", "synthetic"} or (
-        binding.qualification and binding.role != "rehearsal"
-    ):
-        raise ValueError("synthetic qualification is restricted to rehearsal")
+    if role == "rehearsal":
+        return
+    if role != "deployment" or rehearsal_root or approved_workspace:
+        raise ValueError("unsupported or mixed target deployment binding role")
+
+
+def _validate_synthetic_seal(binding: TargetDeploymentBinding) -> None:
     seal_values = sealed_profile_fields(binding)
     has_seal = any(seal_values.values())
     if binding.qualification == "synthetic":
@@ -187,20 +186,62 @@ def _validate_binding_role(
             raise ValueError(
                 "synthetic rehearsal seal must remain biologically unadmitted"
             )
-    elif has_seal:
+        return
+    if has_seal:
         raise ValueError("EX-013 seal pins are restricted to synthetic rehearsal")
+
+
+def validate_rehearsal_dependencies(
+    paths: dict[str, Path],
+    dependencies: Mapping[str, str],
+    *,
+    workspace: Path,
+    binding: Mapping[str, str],
+) -> None:
+    """Keep files that rollback may restore within the isolated occurrence."""
+    role = binding.get("role", "deployment")
+    qualification = binding.get("qualification", "")
+    _require_supported_qualification(role, qualification)
+    _require_deployment_or_rehearsal_role(
+        role,
+        rehearsal_root=binding.get("rehearsal_root", ""),
+        approved_workspace=binding.get("approved_workspace", ""),
+    )
+    if role != "rehearsal":
+        return
+    approved = Path(binding.get("approved_workspace", ""))
+    try:
+        if approved != workspace.resolve(strict=True):
+            raise ValueError("rehearsal dependency workspace differs from the binding")
+        root = validate_rehearsal_paths(
+            paths,
+            workspace=approved,
+            rehearsal_root=Path(binding.get("rehearsal_root", "")),
+        )
+    except OSError as exc:
+        raise ValueError("invalid rehearsal dependency path") from exc
+    for relative in dependencies:
+        part = _reject_relative_escape(relative)
+        confined = _lexical_under_root(part, approved=approved, root=root)
+        _probe_confined_dependency(confined, root=root)
+
+
+def _validate_binding_role(
+    paths: dict[str, Path], binding: TargetDeploymentBinding
+) -> None:
+    _require_supported_qualification(binding.role, binding.qualification)
+    _validate_synthetic_seal(binding)
+    _require_deployment_or_rehearsal_role(
+        binding.role,
+        rehearsal_root=binding.rehearsal_root,
+        approved_workspace=binding.approved_workspace,
+    )
     if binding.role == "rehearsal":
         validate_rehearsal_paths(
             paths,
             workspace=Path(binding.approved_workspace),
             rehearsal_root=Path(binding.rehearsal_root),
         )
-    elif (
-        binding.role != "deployment"
-        or binding.rehearsal_root
-        or binding.approved_workspace
-    ):
-        raise ValueError("unsupported or mixed target deployment binding role")
 
 
 def validate_deployment_binding(

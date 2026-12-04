@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2734,
-    "total_internal_imports": 9234,
+    "total_internal_imports": 9233,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
-    "cross_layer_group_edges_total": 331,
+    "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "ef4e9d11f020257aec0d7707e4468675e3ea71bae86e6910c37ed66652dcb34e"
+    "source_fingerprint": "5ba22ece8ca3e42408b9a570bbd9a20b2200a3231f80aebf5c0b63791281b31e"
   },
   "layer_edges": [
     {
@@ -42,7 +42,7 @@
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 389,
+      "imports": 388,
       "allowed": true
     },
     {
@@ -152,17 +152,17 @@
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.config",
-      "imports": 47
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 44
+      "imports": 48
     },
     {
       "source": "infrastructure.storage",
       "target": "domain.value_objects",
       "imports": 44
+    },
+    {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.storage",
+      "imports": 42
     },
     {
       "source": "composition.runtime_builders",

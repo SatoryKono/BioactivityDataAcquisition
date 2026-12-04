@@ -6,10 +6,10 @@
 ## Summary
 
 - Scanned modules: `2734`
-- Internal import edges (raw): `9234`
+- Internal import edges (raw): `9233`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
-- Cross-layer module-group edges (total): `331`
+- Cross-layer module-group edges (total): `330`
 - Cross-layer module-group edges (top 55): `55`
 
 ## Layer Dependency Graph
@@ -26,7 +26,7 @@ flowchart LR
     composition -->|265 OK| application
     composition -->|702 OK| composition
     composition -->|339 OK| domain
-    composition -->|389 OK| infrastructure
+    composition -->|388 OK| infrastructure
     domain -->|1346 OK| domain
     infrastructure -->|864 OK| domain
     infrastructure -->|1669 OK| infrastructure
@@ -45,7 +45,7 @@ flowchart LR
 | `composition`    | `application`    |     265 | allowed |
 | `composition`    | `composition`    |     702 | allowed |
 | `composition`    | `domain`         |     339 | allowed |
-| `composition`    | `infrastructure` |     389 | allowed |
+| `composition`    | `infrastructure` |     388 | allowed |
 | `domain`         | `domain`         |    1346 | allowed |
 | `infrastructure` | `domain`         |     864 | allowed |
 | `infrastructure` | `infrastructure` |    1669 | allowed |
@@ -70,9 +70,9 @@ flowchart LR
 | `application.pipelines`        | `domain.types`                 |      58 |
 | `application.composite`        | `domain.ports`                 |      55 |
 | `composition.factories`        | `application.core`             |      50 |
-| `composition.bootstrap`        | `infrastructure.config`        |      47 |
-| `composition.bootstrap`        | `infrastructure.storage`       |      44 |
+| `composition.bootstrap`        | `infrastructure.config`        |      48 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
+| `composition.bootstrap`        | `infrastructure.storage`       |      42 |
 | `composition.runtime_builders` | `domain.control_plane`         |      42 |
 | `application.composite`        | `domain.exceptions`            |      39 |
 | `composition.bootstrap`        | `domain.ports`                 |      37 |
