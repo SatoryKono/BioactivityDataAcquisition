@@ -208,7 +208,7 @@ def _stamp_panel_presentation(dashboard: dict[str, Any], panel: dict[str, Any]) 
     if uid != "bioetl-overview-v2":
         return
     if panel_id == 9604:
-        panel.setdefault("options", {})["text"] = {"valueSize": 24}
+        panel.setdefault("options", {})["text"] = {"valueSize": 18}
         return
     if panel_id == 9603:
         _stamp_overview_widths(panel)

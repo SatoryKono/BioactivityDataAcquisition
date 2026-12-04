@@ -965,9 +965,17 @@ _NO_RUNS_LABEL = "NO RUNS"
 SELECTOR_ROWS = (
     "$exists(items) and $count(items) = 0 ? "
     f'[{{"text":"{_NO_RUNS_LABEL}","value":"-"}}] : '
-    "[$map(items, function($item) { $type($item.text) = 'string' ? "
-    r"$merge([$item, {'text': $replace($item.text, / \[STALE catalog\]$/, '')}]) "
-    ": $item })]"
+    "[$map(items, function($item) { $type($item.text) = 'string' ? ("
+    r"$label := $replace($item.text, / \[STALE catalog\]$/, ''); "
+    "$parts := $split($label, ' · '); "
+    "$run := $item.value; "
+    "$catalogRun := $count($parts) = 4 and $parts[3] = $run "
+    "and $type($run) = 'string' and $length($run) = 36; "
+    "$owner := $parts[1]; "
+    "$ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; "
+    "$compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), "
+    "$ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; "
+    "$merge([$item, {'text': $compactLabel}])) : $item })]"
 )
 
 
@@ -1055,7 +1063,8 @@ def _stamp_run_catalog_snapshot(
     run_selector["regex"] = ""
     run_selector["description"] = (
         "Run ID from the control-plane catalog. See the badge for the state "
-        "of this options snapshot. Run dates describe execution."
+        "of this options snapshot. Labels show the short Run ID; the full ID is retained. "
+        "Run dates describe execution."
     )
 
 

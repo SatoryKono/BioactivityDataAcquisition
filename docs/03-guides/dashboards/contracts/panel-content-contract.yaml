@@ -376,8 +376,8 @@ dashboards:
         required_columns:
         - Context
         - Read at
-        - Saved assessment at
-        - Saved age · not source age
+        - Saved at
+        - Saved age
       '9402':
         title: Inspect Run Identity
         role: guidance
@@ -3053,8 +3053,8 @@ dashboards:
         required_columns:
         - Context
         - Read at
-        - Saved assessment at
-        - Saved age · not source age
+        - Saved at
+        - Saved age
       '1000':
         title: ''
         role: navigation

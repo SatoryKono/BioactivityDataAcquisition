@@ -87,7 +87,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -144,7 +144,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -192,7 +192,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? ($label := $replace($item.text, / \\[STALE catalog\\]$/, ''); $parts := $split($label, ' · '); $run := $item.value; $catalogRun := $count($parts) = 4 and $parts[3] = $run and $type($run) = 'string' and $length($run) = 36; $owner := $parts[1]; $ownerLabel := $length($owner) > 11 ? $substring($owner, 0, 11) & '…' : $owner; $compactLabel := $catalogRun ? $join([$substring($parts[0], 0, 21), $ownerLabel, $substring($parts[2], 0, 10), $substring($run, 0, 8)], ' · ') : $label; $merge([$item, {'text': $compactLabel}])) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
             "type": "json",
             "source": "url",
             "url_options": {
@@ -243,7 +243,7 @@
           "uid": "bioetl-ops-http"
         },
         "definition": "${run_catalog_status:raw}",
-        "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Run dates describe execution.",
+        "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Labels show the short Run ID; the full ID is retained. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
         "label": "Run ID",

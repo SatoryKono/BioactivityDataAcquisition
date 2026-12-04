@@ -1638,11 +1638,7 @@ function dashboardRenderUrl(dashboard) {
       params.set(key, value);
     }
   }
-  if (CONFIG.kioskMode === "full") {
-    params.set("kiosk", "1");
-  } else if (CONFIG.kioskMode === "tv") {
-    params.set("kiosk", "tv");
-  }
+  params.delete("kiosk");
   return `${CONFIG.baseUrl}${dashboard.url}?${params.toString()}`;
 }
 
@@ -1676,14 +1672,22 @@ async function applyBrowserZoom(page) {
 
 async function applyRequestedKioskUi(page, mode) {
   if (mode === "off") return;
-  // A docked mega-menu can survive Grafana's kiosk URL parameter. Use the
-  // native control; the later DOM gate still verifies the resulting mode.
+  // Collapse the docked menu while its control is still visible.
   const closeMenu = page.getByRole("button", { name: "Close menu", exact: true });
   if ((await closeMenu.count()) > 0 && (await closeMenu.isVisible())) {
     await closeMenu.click();
     await closeMenu.waitFor({ state: "hidden", timeout: 10000 });
     await page.waitForTimeout(500);
   }
+  const kiosk = mode === "full" ? "true" : "tv";
+  // Keep the active dashboard and verified refresh state through the URL change.
+  await page.evaluate(value => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("kiosk", value);
+    window.history.replaceState(window.history.state, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+  }, kiosk);
+  await page.waitForURL(url => url.searchParams.get("kiosk") === kiosk);
 }
 
 function browserAndKioskStateFromDom({ requestedZoom, requestedKiosk, physicalViewport }) {

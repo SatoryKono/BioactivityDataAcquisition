@@ -512,13 +512,22 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
     const pages = [];
     async function capturePage(index) {
       if (index > 100) throw new Error(`Table ${panel.id} capture exceeds 100 pages`);
-      await waitForNativePage(index);
-      const evidence = await root.evaluate(tableEvidence);
       const dir=path.join(outputDir,'panels',dashboard.uid,String(panel.id));
       await fs.promises.mkdir(dir,{recursive:true});
       const file=path.join(dir,`page-${index}.png`);
-      const bytes=await require('./native_browser_zoom.cjs').captureElementScreenshot(page,root,
-        {path:file,animations:'disabled',timeout});
+      const captureMountedPage = async () => {
+        await waitForNativePage(index);
+        const evidence = await root.evaluate(tableEvidence);
+        const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(page,root,
+          {path:file,animations:'disabled',timeout});
+        return {evidence, bytes};
+      };
+      const {evidence, bytes} = await captureMountedPage().catch(async error => {
+        if (!String(error?.message).includes('Element is not attached to the DOM')) throw error;
+        // Grafana can briefly remount the current page while scrolling a tile.
+        await root.waitFor({state:'visible',timeout:transitionTimeout});
+        return captureMountedPage();
+      });
       const afterScreenshot = expectedRunIds ? await root.evaluate(tableEvidence) : null;
       if (observeCatalogMenus) await observeCatalogMenus(afterScreenshot);
       const seen = new Set();
