@@ -17,13 +17,8 @@ import pyarrow.parquet as pq
 import pytest
 from deltalake import DeltaTable, write_deltalake
 
-from bioetl.application.composite.helpers.target_classification_features import (
-    SOURCE_HASH_FIELD,
-    TARGET_ID_COLUMNS,
-)
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
-    _row_hash,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
@@ -41,14 +36,12 @@ from bioetl.domain.contracts.gold.composite_target_v120 import (
     CompositeTargetGoldSchemaV120,
 )
 from bioetl.infrastructure.observability.noop_logger import NoOpLogger
-from bioetl.infrastructure.storage import target_migration_composite
 from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
 )
 from bioetl.infrastructure.storage.target_migration_composite import (
-    CompositeRuntimePolicy,
     validate_composite_target_candidate,
 )
 
