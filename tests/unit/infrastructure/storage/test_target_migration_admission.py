@@ -32,7 +32,9 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_loader import (
 )
 from iuphar_target_class.identifier_roles import MATCHING_POLICY_VERSION
 from bioetl.infrastructure.storage import target_migration_validation as validation
-from bioetl.infrastructure.storage import target_migration_writer_arguments as writer_args
+from bioetl.infrastructure.storage import (
+    target_migration_writer_arguments as writer_args,
+)
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     hash_input,
     scoped_target_hash,
