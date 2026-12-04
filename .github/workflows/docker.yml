@@ -46,12 +46,13 @@ jobs:
           uv-extras: "dev"
           enable-pytest-cache: "true"
           pytest-cache-prefix: "docker-runtime-contracts"
-          pytest-cache-fingerprint: ${{ hashFiles('tests/architecture/test_docker_runtime_contracts.py', 'tests/unit/repo_backed/scripts/ops/docker/**', 'tests/unit/repo_backed/scripts/engineering/qa/test_run_docker_stability_campaign.py', 'scripts/ops/runtime/docker/**', 'scripts/engineering/qa/docker_stability_campaign/**', 'configs/quality/docker_runtime_contracts.yaml') }}
+          pytest-cache-fingerprint: ${{ hashFiles('tests/architecture/test_docker_runtime_contracts.py', 'tests/architecture/test_docker_oci_publication_contracts.py', 'tests/unit/repo_backed/scripts/ops/docker/**', 'tests/unit/repo_backed/scripts/engineering/qa/test_run_docker_stability_campaign.py', 'scripts/ops/runtime/docker/**', 'scripts/engineering/qa/docker_stability_campaign/**', 'configs/quality/docker_runtime_contracts.yaml') }}
 
       - name: Run Docker runtime static and unit contracts
         run: |
           uv run --frozen --no-build pytest -q --tb=line \
             tests/architecture/test_docker_runtime_contracts.py \
+            tests/architecture/test_docker_oci_publication_contracts.py \
             tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager.py \
             tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager_recovery_networks.py \
             tests/unit/repo_backed/scripts/ops/docker/test_docker_runtime_probe.py \
