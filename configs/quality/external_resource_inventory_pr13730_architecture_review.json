@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "3a472e233c1f6a90d4c7a97e24a522094aeadc90",
-  "source_ref": "6466878340dd5ddae77bc968d2bf2b906a425764",
+  "source_ref": "8ce72349f24ace12b3957cf415c4fde9bf2f1fbf",
   "source_reviews": {
     "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Restored the assembly entry points for verified replay and retained the public import of the composite candidate builder. The runtime module acquires no new handles.",
     "src/bioetl/composition/bootstrap/runtime/composite_merge_dependency_builder.py": "Assembles the existing classifier and candidate writer with build_composite_runtime_policy from the public configuration API. Underlying writers retain their existing lifetimes.",
@@ -12,7 +12,7 @@
     "src/bioetl/infrastructure/storage/target_migration_prepared_checks.py": "Rechecks versions, dependency digests, qualification, target and assay bytes before promotion. The helper invokes previously qualified readers without taking ownership of a new resource.",
     "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "Uses the shared composite target scope projection from the domain configuration module. Existing Delta history and local dependency reads retain their previous scope.",
     "src/bioetl/composition/bootstrap/assembly/target_classification_composite_stage.py": "Consolidated the replay and candidate assembly functions into their existing composition owners. This deleted module contained no independent resource acquisition.",
-    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": "Rechecked recovery_config_pair, including the prepared dependency copy of the candidate YAML. Its path is confined to the workspace and only its independently pinned digest can authorize fallback. The digest helper closes its file on return.",
+    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": "Reviewed original-copy agreement in _original_recovery_config and independently pinned candidate backup selection in recovery_config_pair. All selected paths remain confined and the digest helper closes each stream.",
     "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py": "The recovery binder now passes the expected candidate digest from the caller's independent deployment binding. Existing reads of the two entity documents and the active configuration keep their established owners.",
     "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Distinguishes the six-resource admitted path contract, the explicit four-table synthetic contract, and the default paired migration before resolving workspace paths. File hashing and journal operations retain their existing scopes.",
     "src/bioetl/infrastructure/storage/target_deployment_binding.py": "The completeness check now validates only the four paths of an explicitly enabled synthetic rehearsal. Admission and filesystem checks stay with their existing owners."

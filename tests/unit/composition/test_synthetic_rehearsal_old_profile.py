@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 from shutil import copytree
@@ -234,9 +235,14 @@ def test_rejects_hardlinked_old_profile_copy(external_old_profile):
 def test_rejects_redirected_copy_root(external_old_profile):
     _, occurrence, _, _, _, old_profile, _ = external_old_profile
     before = old_profile.read_bytes()
-    (occurrence / ".synthetic-old-profile-closure").symlink_to(
-        old_profile.parent, target_is_directory=True
-    )
+    try:
+        (occurrence / ".synthetic-old-profile-closure").symlink_to(
+            old_profile.parent, target_is_directory=True
+        )
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("the Windows test process cannot create symbolic links")
+        raise
     with pytest.raises(ValueError, match="symlink|overlap active"):
         _bind(external_old_profile)
     assert old_profile.read_bytes() == before
@@ -256,6 +262,9 @@ def test_cannot_reintroduce_old_source_as_rehearsal_evidence(external_old_profil
         )
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32", reason="synthetic V33 requires secure POSIX renames"
+)
 def test_real_v31_config_four_table_promotion_and_rollback_stay_isolated(
     rehearsal, monkeypatch
 ):
