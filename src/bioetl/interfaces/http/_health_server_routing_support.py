@@ -118,6 +118,16 @@ async def handle_control_plane_filter_options(
     query: dict[str, str],
 ) -> None:
     """Handle control-plane-backed selector options for Grafana variables."""
+    dashboard_snapshot = (
+        _read_truthy_query_param(query, "dashboard_snapshot")
+        and _read_truthy_query_param(query, "allow_stale")
+        and query.get("dimension") == "run_id"
+        and query.get("response_shape") == "options"
+    )
+    if "dashboard_snapshot" in query:
+        query = {
+            key: value for key, value in query.items() if key != "dashboard_snapshot"
+        }
     if _read_truthy_query_param(query, "status_only"):
         await host._send_payload_response(
             writer,
@@ -148,14 +158,18 @@ async def handle_control_plane_filter_options(
                 endpoint="/ops/control-plane/filter-options",
             )
     except ForensicEndpointUnavailable as exc:
-        await host._send_payload_response(
-            writer,
-            exc.status_code,
-            forensic_unavailable_payload(
-                endpoint="/ops/control-plane/filter-options",
-                reason=exc.reason,
-            ),
+        payload = forensic_unavailable_payload(
+            endpoint="/ops/control-plane/filter-options",
+            reason=exc.reason,
         )
+        status_code = exc.status_code
+        if dashboard_snapshot:
+            # Grafana retains the previous variable value on query errors.
+            # Supply an explicit unavailable snapshot to clear the previous scope.
+            payload["catalog"] = {"state": "unavailable"}
+            payload["source_http_status"] = status_code
+            status_code = 200
+        await host._send_payload_response(writer, status_code, payload)
         return
     await host._send_payload_response(writer, 200, payload)
 
