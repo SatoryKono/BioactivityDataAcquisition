@@ -27,13 +27,23 @@
 # PD5 test mock/fixture surface — product NewTypes/Ports stay strict (#6997+#6998+#6999+#7000).
 """Unit tests for HTTP client retry mixin refactoring."""
 
+import asyncio
 from datetime import datetime, UTC
 from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 import pytest
 
+from bioetl.domain.exceptions import (
+    CircuitBreakerOpenError,
+    CriticalError,
+    ServiceUnavailableError,
+)
+from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
 from bioetl.domain.resilience import RetryConfig
+from bioetl.infrastructure.adapters.chembl import ChemblAdapter
+from bioetl.infrastructure.adapters.http.client import UnifiedHTTPClient
+from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
 import bioetl.infrastructure.adapters.http.client_retry_policy as retry_policy_module
 import bioetl.infrastructure.adapters.http.client_retry_mixin as retry_mixin_module
 
@@ -229,3 +239,137 @@ async def test_retry_after_supports_seconds_and_http_date_deterministically(
 
     assert delay == pytest.approx(expected_delay)
     sleep.assert_awaited_once_with(expected_delay)
+
+
+def _chembl_page_client(
+    threshold: int, recovery_timeout: float = 60
+) -> tuple[UnifiedHTTPClient, ChemblAdapter]:
+    client = UnifiedHTTPClient(
+        provider="chembl",
+        rate_limiter=AsyncMock(),
+        circuit_breaker=CircuitBreakerGuard(
+            provider="chembl",
+            failure_threshold=threshold,
+            recovery_timeout=recovery_timeout,
+        ),
+        retry_config=RetryConfig(max_attempts=4, base_delay=0, jitter_range=(0, 0)),
+    )
+    return client, ChemblAdapter(http_client=client, logger=MagicMock())
+
+
+@pytest.mark.asyncio
+async def test_report_tracks_page_scoped_headers_through_timeout_and_local_rejection():
+    client, adapter = _chembl_page_client(threshold=2)
+    sent = []
+
+    async def respond(request: httpx.Request) -> httpx.Response:
+        offset = int(request.url.params["offset"])
+        sent.append(offset)
+        if offset == 0:
+            return httpx.Response(
+                200, json={"targets": [], "page_meta": {"next": None}}
+            )
+        if len(sent) == 2:
+            return httpx.Response(
+                500, headers={"Retry-After": "0"}, content=b"provider detail"
+            )
+        raise httpx.ReadTimeout("request detail", request=request)
+
+    endpoint = "https://chembl.example.test/target"
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        await adapter._fetch_page(endpoint, {"offset": 0}, "target")
+        with pytest.raises(ServiceUnavailableError) as captured:
+            await adapter._fetch_page(endpoint, {"offset": 500}, "target")
+        failure = captured.value.request_failure
+        assert isinstance(failure, ProviderRequestFailure)
+        assert (failure.page_offset, failure.last_http_status) == (500, 500)
+        assert (failure.requests_sent, failure.retries_scheduled) == (2, 2)
+        assert (failure.terminal_reason, failure.circuit_state) == (
+            "circuit_open",
+            "OPEN",
+        )
+        assert failure.provider_retry_after_seconds == 0
+        assert 0 < failure.circuit_cooldown_seconds <= 60
+        assert isinstance(captured.value.__cause__, CircuitBreakerOpenError)
+        assert isinstance(captured.value.__cause__.__cause__, httpx.ReadTimeout)
+
+        with pytest.raises(ServiceUnavailableError) as blocked:
+            await adapter._fetch_page(endpoint, {"offset": 500}, "target")
+        next_failure = blocked.value.request_failure
+        assert next_failure.requests_sent == next_failure.retries_scheduled == 0
+        assert next_failure.last_http_status is None
+        assert next_failure.provider_retry_after_seconds is None
+
+        with pytest.raises(CriticalError) as early:
+            await anext(adapter.fetch("target", limit=1000))
+        assert early.value.request_failure == ProviderRequestFailure(
+            terminal_reason="adapter_unhealthy",
+            requests_sent=0,
+            retries_scheduled=0,
+            circuit_state="OPEN",
+        )
+
+    assert sent == [0, 500, 500]
+
+
+@pytest.mark.asyncio
+async def test_failure_after_response_headers_reports_status_before_body_timeout():
+    client, adapter = _chembl_page_client(threshold=1)
+
+    class FailingBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b"partial"
+            raise httpx.ReadTimeout("body timed out")
+
+    async def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, headers={"Retry-After": "0"}, stream=FailingBody())
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(ServiceUnavailableError) as captured:
+            await adapter._fetch_page(
+                "https://chembl.example.test/target", {"offset": 0}, "target"
+            )
+
+    failure = captured.value.request_failure
+    assert (failure.requests_sent, failure.last_http_status) == (1, 503)
+    assert failure.provider_retry_after_seconds == 0
+    assert failure.terminal_reason == "circuit_open"
+
+
+@pytest.mark.asyncio
+async def test_competing_recovery_has_no_upstream_status_or_retry_delay():
+    client, adapter = _chembl_page_client(threshold=1, recovery_timeout=0)
+    guard = client.circuit_breaker
+    guard.force_open()
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    async def recover():
+        entered.set()
+        await release.wait()
+
+    owner = asyncio.create_task(guard.call(recover))
+    try:
+        await entered.wait()
+        # This request competes at the guard and must not reach the transport.
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(
+                lambda _request: pytest.fail("unexpected upstream request")
+            )
+        ) as transport:
+            client._client = transport
+            with pytest.raises(ServiceUnavailableError) as blocked:
+                await adapter._fetch_page(
+                    "https://chembl.example.test/target", {"offset": 500}, "target"
+                )
+        assert blocked.value.request_failure == ProviderRequestFailure(
+            terminal_reason="recovery_in_progress",
+            requests_sent=0,
+            retries_scheduled=0,
+            page_offset=500,
+            circuit_state="HALF_OPEN",
+        )
+    finally:
+        release.set()
+        await owner

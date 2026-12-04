@@ -1,0 +1,190 @@
+"""A failed ChEMBL page keeps its transport evidence through JSON and the CLI."""
+
+from __future__ import annotations
+
+import json
+from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock
+
+import httpx
+import pytest
+
+from bioetl.application.core.batch_execution import BatchExecutionContext
+from bioetl.application.core.batch_extraction_loop_service import (
+    BatchExtractionLoopService,
+)
+from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
+from bioetl.application.services.execution._pipeline_runner_support import (
+    build_pipeline_run_result,
+    finalize_pipeline_run_report,
+)
+from bioetl.application.services.execution.pipeline_run_execution_service import (
+    PipelineRunExecutionService,
+)
+from bioetl.domain.resilience import AdapterConfig, RetryConfig
+from bioetl.infrastructure.adapters.chembl import ChemblAdapter
+from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
+from bioetl.infrastructure.adapters.http.client import UnifiedHTTPClient
+from bioetl.infrastructure.adapters.http.rate_limiter import TokenBucketRateLimiter
+from bioetl.infrastructure.storage.run_report_store_adapter import (
+    FileRunReportStoreAdapter,
+)
+from bioetl.interfaces.cli.commands.domains.run.result_presenter import echo_run_result
+from tests.helpers.clock import FIXED_TEST_TIME, fixed_test_clock
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scenario", "primed", "page", "sent", "status", "reason", "fetched", "bronze"),
+    [
+        ("first_page", 2, 0, 1, 500, "circuit_open", 0, 0),
+        ("second_page", 0, 500, 3, 500, "circuit_open", 500, 300),
+        ("mixed", 1, 0, 2, 500, "circuit_open", 0, 0),
+        ("before_send", 0, 0, 0, None, "circuit_open", 0, 0),
+        ("before_params", 0, None, 0, None, "adapter_unhealthy", 0, 0),
+        ("persist_failure", 0, None, 0, None, None, 0, 0),
+    ],
+)
+async def test_page_failure_reaches_disk_and_cli(
+    scenario, primed, page, sent, status, reason, fetched, bronze, tmp_path, capsys
+):
+    guard = CircuitBreakerGuard(provider="chembl", failure_threshold=3)
+    limiter = TokenBucketRateLimiter(10000, 10)
+    if scenario == "before_send":
+        limiter.acquire = AsyncMock(side_effect=guard.force_open)
+    if scenario == "before_params":
+        guard.force_open()
+    client = UnifiedHTTPClient(
+        rate_limiter=limiter,
+        circuit_breaker=guard,
+        provider="chembl",
+        logger=MagicMock(),
+        retry_config=RetryConfig(max_attempts=5, base_delay=0.001, max_delay=0.01),
+    )
+    adapter = ChemblAdapter(
+        http_client=client,
+        logger=client.logger,
+        adapter_config=AdapterConfig(page_size=500),
+    )
+    offsets = []
+
+    def respond(request):
+        if request.url.path == "/prime":
+            return httpx.Response(500)
+        offset = int(request.url.params["offset"])
+        offsets.append(offset)
+        if scenario in {"second_page", "persist_failure"} and offset == 0:
+            rows = [{"target_chembl_id": f"CHEMBL{i}"} for i in range(500)]
+            return httpx.Response(
+                200, json={"targets": rows, "page_meta": {"next": "/next"}}
+            )
+        if scenario == "mixed" and len(offsets) == 2:
+            raise httpx.ReadTimeout("private transport detail")
+        return httpx.Response(500, text="private provider response")
+
+    state = SimpleNamespace(
+        records_fetched=0, records_bronze=0, records_silver=0, records_filtered_out=0
+    )
+    memory = MagicMock()
+    memory.get_check_interval.return_value = 100
+    memory.check_pressure.side_effect = lambda size, *_: size
+    memory.maybe_recover.side_effect = lambda size: size
+    loop = BatchExtractionLoopService(
+        batch_processing_service=SimpleNamespace(
+            extract_records=partial(adapter.fetch, "target")
+        ),
+        shutdown_signal=ShutdownSignal(),
+        memory_manager=memory,
+        progress_service=MagicMock(),
+        checkpoint_recovery_service=AsyncMock(),
+        checkpoint_interval=1000,
+    )
+
+    async def persist(records, _start_index):
+        if scenario == "persist_failure":
+            raise ValueError("write failed")
+        state.records_bronze += len(records)
+
+    async def run():
+        await loop.run(
+            BatchExecutionContext(limit=1000, query=None, offset=None, resume_offset=0),
+            batch_size=300,
+            process_batch=persist,
+            progress_state=state,
+        )
+
+    runner = SimpleNamespace(run=run)
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        for _ in range(primed):
+            with pytest.raises(httpx.HTTPStatusError):
+                await client.get_once("https://example.test/prime")
+        outcome = await PipelineRunExecutionService(clock=fixed_test_clock()).execute(
+            runner=runner,
+            run_logger=MagicMock(),
+            metrics_extractor=SimpleNamespace(extract_metrics=lambda _: vars(state)),
+        )
+    store = FileRunReportStoreAdapter()
+    result = build_pipeline_run_result(
+        outcome=outcome,
+        runner=runner,
+        pipeline_name="chembl_target",
+        run_id="test-target",
+        run_type="backfill",
+        started_at=FIXED_TEST_TIME,
+        store=store,
+        write_report=False,
+    )
+    result = finalize_pipeline_run_report(
+        result=result, report_root=tmp_path, store=store
+    )
+    assert result.run_report_error is None
+    report = json.loads(Path(result.run_report_json_path).read_text(encoding="utf-8"))
+    failure = report["failure"]
+    if scenario == "persist_failure":
+        assert failure["failed_stage"] is None
+        assert failure["error_type"] == "ValueError"
+        assert "requests_sent" not in failure
+        assert "quarantine" in failure["exit_hint"]
+        echo_run_result(result)
+        captured = capsys.readouterr()
+        assert "write failed" in captured.err and "Page offset" not in captured.out
+        return
+    assert failure["error_type"] == (
+        "CriticalError" if scenario == "before_params" else "ServiceUnavailableError"
+    )
+    assert failure["failed_stage"] == "extract"
+    assert failure["page_offset"] == page
+    assert failure["requests_sent"] == sent == offsets.count(page)
+    assert failure["last_http_status"] == status
+    assert failure["terminal_reason"] == reason
+    assert failure["circuit_state"] == "OPEN"
+    assert failure["retries_scheduled"] == sent
+    if reason == "circuit_open":
+        assert failure["circuit_cooldown_seconds"] > 0
+    assert failure["provider_retry_after_seconds"] is None
+    assert failure["records_fetched"] == fetched
+    assert failure["records_bronze"] == bronze
+    assert failure["records_silver"] == failure["records_gold"] == 0
+    if scenario == "second_page":
+        extract = next(row for row in report["funnel"] if row["stage_id"] == "extract")
+        assert extract["records_out"] == bronze
+    md = Path(result.run_report_markdown_path).read_text(encoding="utf-8")
+    assert "terminal_reason" in md and reason in md
+
+    echo_run_result(result)
+    captured = capsys.readouterr()
+    assert f"Requests sent: {sent}" in captured.out
+    assert f"Terminal reason: {reason}" in captured.out
+    assert f"Bronze={bronze}" in captured.out
+    assert ("Page offset:" in captured.out) == (page is not None)
+    assert ("Last HTTP status:" in captured.out) == (status is not None)
+    if page is not None:
+        assert f"Page offset: {page}" in captured.out
+    if status is not None:
+        assert f"Last HTTP status: {status}" in captured.out
+    for output in (json.dumps(failure), captured.out, captured.err):
+        assert "private" not in output and "https://" not in output

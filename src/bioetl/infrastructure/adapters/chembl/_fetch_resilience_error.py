@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING, NoReturn, Protocol
 
+from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
 from bioetl.infrastructure.adapters.common.error_bundles import (
     COMMON_ADAPTER_FETCH_RESILIENCE_ERRORS,
 )
@@ -32,12 +34,14 @@ def handle_fetch_error(
     host: ChemblErrorHost,
     error: Exception,
     context: str,
+    page_offset: int | None = None,
 ) -> NoReturn:
     """Handle errors with unified classification."""
     failure_count = host.http_client.circuit_breaker.get_failure_count()
     health_status = host._get_health_status()
+    circuit_state = host.http_client.circuit_breaker.get_state().value
     error_context = {
-        "circuit_breaker_state": host.http_client.circuit_breaker.get_state().value,
+        "circuit_breaker_state": circuit_state,
         "circuit_breaker_failures": failure_count,
         "health_status": health_status.value,
     }
@@ -47,4 +51,15 @@ def handle_fetch_error(
         operation=context,
         context=error_context,
     )
+    evidence = getattr(error, "request_failure", None)
+    if isinstance(evidence, ProviderRequestFailure):
+        wrapped.with_context(
+            request_failure=replace(
+                evidence,
+                page_offset=page_offset
+                if page_offset is not None
+                else evidence.page_offset,
+                circuit_state=evidence.circuit_state or circuit_state,
+            )
+        )
     raise wrapped from error

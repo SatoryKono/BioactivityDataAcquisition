@@ -533,3 +533,98 @@ class TestCircuitBreakerDecoratorRecoveryTimeout:
 
         assert len(records) == 2
         assert mock_data_source._fetch_call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_stream_reserves_before_delegate_and_releases_on_close():
+    from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
+
+    entered, produce = asyncio.Event(), asyncio.Event()
+    closed = asyncio.Event()
+    starts = []
+
+    class Source(MockDataSource):
+        async def fetch(self, **kwargs):
+            starts.append(kwargs["entity_type"])
+            entered.set()
+            try:
+                await produce.wait()
+                yield {"id": 1}
+                yield {"id": 2}
+            finally:
+                closed.set()
+
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=0)
+    guard.force_open()
+    wrapped = CircuitBreakerDataSourceDecorator(Source(), guard)
+    stream = wrapped.fetch("target")
+    first = asyncio.create_task(anext(stream))
+    await entered.wait()
+    with pytest.raises(CircuitBreakerOpenError) as busy:
+        await anext(wrapped.fetch("assay"))
+    assert busy.value.recovery_in_progress
+    assert starts == ["target"]
+    produce.set()
+    assert await first == {"id": 1}
+    with pytest.raises(CircuitBreakerOpenError):
+        await anext(wrapped.fetch("assay"))
+    await stream.aclose()
+    assert closed.is_set()
+    assert guard.get_state() is CircuitBreakerState.HALF_OPEN
+    assert not guard.snapshot().recovery_in_progress
+    assert await collect_async_iterator(wrapped.fetch("assay")) == [
+        {"id": 1},
+        {"id": 2},
+    ]
+    assert starts == ["target", "assay"]
+    assert guard.get_state() is CircuitBreakerState.CLOSED
+
+
+@pytest.mark.asyncio
+async def test_shared_guard_wrapped_health_uses_one_http_owner():
+    import httpx
+
+    from bioetl.infrastructure.adapters.chembl import ChemblAdapter
+    from bioetl.infrastructure.adapters.http import (
+        CircuitBreakerGuard,
+        TokenBucketRateLimiter,
+        UnifiedHTTPClient,
+    )
+
+    sends = []
+    entered, finish = asyncio.Event(), asyncio.Event()
+    metrics = MagicMock()
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=0, metrics=metrics)
+    client = UnifiedHTTPClient(
+        provider="chembl",
+        rate_limiter=TokenBucketRateLimiter(1000, 10),
+        circuit_breaker=guard,
+        logger=MagicMock(),
+    )
+    source = ChemblAdapter(http_client=client, logger=client.logger)
+    wrapped = CircuitBreakerDataSourceDecorator(source, guard)
+
+    async def upstream(request):
+        sends.append(request.url.path)
+        entered.set()
+        await finish.wait()
+        return httpx.Response(200, json={"status": "UP"})
+
+    guard.force_open()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as http:
+        client._client = http
+        owner = asyncio.create_task(wrapped.health_check())
+        await asyncio.wait_for(entered.wait(), timeout=2)
+        assert await wrapped.health_check() is HealthStatus.UNHEALTHY
+        with pytest.raises(CircuitBreakerOpenError):
+            await client.get_once("https://example.test/target")
+        finish.set()
+        assert await owner is HealthStatus.HEALTHY
+    assert sends == ["/chembl/api/data/status"]
+    assert guard.get_state() is CircuitBreakerState.CLOSED
+    successes = [
+        c
+        for c in metrics.increment_counter.call_args_list
+        if c.args[0] == "bioetl_circuit_breaker_success_total"
+    ]
+    assert len(successes) == 1

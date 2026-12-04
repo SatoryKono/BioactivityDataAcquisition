@@ -61,17 +61,16 @@ async def close_delegated_data_source(data_source: DataSourcePort) -> None:
     await data_source.aclose()
 
 
-async def iter_delegated_fetch(
+def iter_delegated_fetch(
     data_source: DataSourcePort,
     request: DataSourceFetchRequest,
 ) -> AsyncIterator[JsonDict]:
     """Iterate a fetch request through the wrapped data source."""
-    async for record in data_source.fetch(
+    return data_source.fetch(
         entity_type=request.entity_type,
         limit=request.limit,
         query=request.query,
         filter_ids=request.filter_ids,
         filter_field=request.filter_field,
         offset=request.offset,
-    ):
-        yield record
+    )

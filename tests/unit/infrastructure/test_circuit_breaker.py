@@ -32,6 +32,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError
@@ -568,3 +569,173 @@ class TestCircuitBreakerErrorNarrowing:
 
         assert cb.get_state() == CircuitBreakerState.OPEN
         assert cb.get_failure_count() == 1
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("outcome", ["success", "503", "timeout"])
+async def test_only_recovery_owner_dispatched_and_accounted(monkeypatch, outcome):
+    now = 100.0
+    monkeypatch.setattr(
+        "bioetl.infrastructure.adapters.http.circuit_breaker._now", lambda: now
+    )
+    metrics = MagicMock(spec=MetricsPort)
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=10, metrics=metrics)
+    entered, release = asyncio.Event(), asyncio.Event()
+    starts = []
+
+    async def send():
+        starts.append(now)
+        entered.set()
+        await release.wait()
+        if outcome == "timeout":
+            raise httpx.ReadTimeout("upstream")
+        return httpx.Response(503 if outcome == "503" else 200)
+
+    guard.force_open()
+    with pytest.raises(CircuitBreakerOpenError) as early:
+        await guard.call(send)
+    assert early.value.retry_after == 10
+    assert starts == []
+    now += 10
+    owner = asyncio.create_task(guard.call(send))
+    await entered.wait()
+    with pytest.raises(CircuitBreakerOpenError) as busy:
+        await guard.call(send)
+    assert busy.value.retry_after is None
+    assert busy.value.state is CircuitBreakerState.HALF_OPEN
+    assert busy.value.recovery_in_progress
+    assert "in progress" in str(busy.value)
+    assert starts == [110]
+    now += 4
+    release.set()
+    if outcome == "timeout":
+        with pytest.raises(httpx.ReadTimeout):
+            await owner
+    else:
+        assert (await owner).status_code == (503 if outcome == "503" else 200)
+    if outcome == "success":
+        assert guard.get_state() is CircuitBreakerState.CLOSED
+        assert guard.get_failure_count() == 0
+        assert guard.get_trips_total() == 1
+    else:
+        assert guard.get_state() is CircuitBreakerState.OPEN
+        assert guard.get_failure_count() == 1
+        assert guard.get_last_failure_time() == 114
+        assert guard.get_trips_total() == 2
+        with pytest.raises(CircuitBreakerOpenError) as cooldown:
+            await guard.call(send)
+        assert cooldown.value.retry_after == 10
+    assert [c.args[1] for c in metrics.set_gauge.call_args_list] == [
+        0.0,
+        2.0,
+        1.0,
+        0.0 if outcome == "success" else 2.0,
+    ]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("completion", ["success", "failure", "cancel"])
+@pytest.mark.parametrize("invalidate", ["trip", "reset", "force_open"])
+async def test_stale_call_cannot_resolve_newer_probe(completion, invalidate):
+    guard = CircuitBreakerGuard("chembl", failure_threshold=1, recovery_timeout=0)
+    entered, release = asyncio.Event(), asyncio.Event()
+    started_new, finish_new = asyncio.Event(), asyncio.Event()
+
+    async def fail():
+        raise RuntimeError("upstream failure")
+
+    async def old_call():
+        entered.set()
+        await release.wait()
+        if completion == "failure":
+            await fail()
+        return "old response"
+
+    async def new_call():
+        started_new.set()
+        await finish_new.wait()
+        return "new response"
+
+    if invalidate != "trip":
+        guard.force_open()
+    old = asyncio.create_task(guard.call(old_call))
+    await entered.wait()
+    if invalidate == "trip":
+        with pytest.raises(RuntimeError):
+            await guard.call(fail)
+    elif invalidate == "reset":
+        guard.reset()
+        with pytest.raises(RuntimeError):
+            await guard.call(fail)
+    else:
+        guard.force_open()
+    current = asyncio.create_task(guard.call(new_call))
+    await started_new.wait()
+    snapshot = guard.snapshot()
+    trips = guard.get_trips_total()
+    if completion == "cancel":
+        old.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await old
+    else:
+        release.set()
+        if completion == "failure":
+            with pytest.raises(RuntimeError):
+                await old
+        else:
+            assert await old == "old response"
+    assert guard.snapshot() == snapshot
+    assert guard.get_trips_total() == trips
+    with pytest.raises(CircuitBreakerOpenError):
+        await guard.call(fail)
+    finish_new.set()
+    assert await current == "new response"
+    assert guard.get_state() is CircuitBreakerState.CLOSED
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("abandon", ["cancel", "value_error", "cancel_commit"])
+async def test_abandoned_owner_leaves_one_recovery_slot(abandon):
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=0)
+    guard.force_open()
+    entered, release = asyncio.Event(), asyncio.Event()
+    ready_to_commit = asyncio.Event()
+
+    async def probe():
+        entered.set()
+        await release.wait()
+        if abandon == "value_error":
+            raise ValueError("bad input")
+        ready_to_commit.set()
+
+    owner = asyncio.create_task(guard.call(probe))
+    await entered.wait()
+    if abandon == "cancel_commit":
+        async with guard._lock:
+            release.set()
+            await ready_to_commit.wait()
+            owner.cancel()
+    elif abandon == "cancel":
+        owner.cancel()
+    else:
+        release.set()
+    with pytest.raises(
+        ValueError if abandon == "value_error" else asyncio.CancelledError
+    ):
+        await owner
+    assert guard.get_failure_count() == 0
+    assert guard.get_trips_total() == 1
+    assert guard.get_state() is CircuitBreakerState.HALF_OPEN
+    await_first, finish_first = asyncio.Event(), asyncio.Event()
+
+    async def retry():
+        await_first.set()
+        await finish_first.wait()
+
+    retry_owner = asyncio.create_task(guard.call(retry))
+    await await_first.wait()
+    with pytest.raises(CircuitBreakerOpenError):
+        await guard.call(retry)
+    finish_first.set()
+    await retry_owner
+    assert guard.get_state() is CircuitBreakerState.CLOSED

@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 
 from bioetl.domain.types import HealthStatus
 from bioetl.infrastructure.adapters.chembl.constants import CHEMBL_STATUS_URL
+from bioetl.infrastructure.adapters.http.request_timing import (
+    HealthProbeDeadlineExceeded,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -77,6 +80,7 @@ async def probe_chembl_status(
                 CHEMBL_STATUS_URL,
                 headers={"Accept": "application/json"},
                 request_timeout=timeout_seconds,
+                diagnostic_probe=True,
             )
         return handle_response(response)
     except health_errors as exc:
@@ -95,7 +99,11 @@ async def probe_chembl_status(
             logger.warning(
                 "health_check_degraded",
                 provider=provider_name,
-                reason="transient_network_error",
+                reason=(
+                    "local_probe_deadline"
+                    if isinstance(exc, HealthProbeDeadlineExceeded)
+                    else "transient_network_error"
+                ),
                 error_type=type(exc).__name__,
                 error_message=str(exc),
             )

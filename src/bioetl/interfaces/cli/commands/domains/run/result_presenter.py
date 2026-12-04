@@ -6,6 +6,8 @@ from bioetl.application.services.execution.pipeline_runner_models import (
     PipelineRunResult,
     RunResult,
 )
+from bioetl.application.services.run_reports.enrichment import build_failure_block
+from bioetl.domain.run_reports.models import StageId
 from bioetl.interfaces.cli.formatters import echo_error, echo_info, echo_warning
 
 __all__ = ["echo_run_result"]
@@ -43,6 +45,32 @@ def echo_run_result(result: RunResult) -> None:
             result.error_message or "Unknown error",
         )
         echo_info(f"  - Processed before failure: {result.records_fetched}")
+        if result.failed_stage is StageId.EXTRACT:
+            _echo_extract_failure(result)
+
+
+def _echo_extract_failure(result: RunResult) -> None:
+    """Show confirmed extraction progress and the failing request when available."""
+    block = build_failure_block(result) or {}
+    labels = {
+        "failed_stage": "Failed stage",
+        "page_offset": "Page offset",
+        "last_http_status": "Last HTTP status",
+        "requests_sent": "Requests sent",
+        "retries_scheduled": "Retries scheduled",
+        "terminal_reason": "Terminal reason",
+        "circuit_state": "Circuit state",
+        "provider_retry_after_seconds": "Provider Retry-After (s)",
+        "circuit_cooldown_seconds": "Local circuit cooldown (s)",
+    }
+    for key, label in labels.items():
+        if block.get(key) is not None:
+            echo_info(f"  - {label}: {block[key]}")
+    echo_info(
+        f"  - Persisted records: Bronze={result.records_bronze}, "
+        f"Silver={result.records_silver}, Gold={result.records_gold}"
+    )
+    echo_info(f"  - {block['exit_hint']}")
 
 
 def _echo_success_result(result: RunResult, *, short_run_id: str) -> None:

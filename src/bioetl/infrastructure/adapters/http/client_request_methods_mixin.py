@@ -111,6 +111,7 @@ class HTTPClientRequestMethodsMixin:
         headers: dict[str, str] | None = None,
         *,
         request_timeout: float | None = None,
+        diagnostic_probe: bool = False,
     ) -> httpx.Response:
         """Send single GET request without retry loop.
 
@@ -130,6 +131,7 @@ class HTTPClientRequestMethodsMixin:
             url,
             {"params": params, "headers": headers},
             request_timeout=request_timeout,
+            diagnostic_probe=diagnostic_probe,
         )
         # circuit_breaker.call is typed to return httpx.Response for this path.
         response.raise_for_status()

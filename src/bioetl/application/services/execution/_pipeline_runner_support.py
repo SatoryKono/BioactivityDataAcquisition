@@ -255,6 +255,8 @@ def build_pipeline_run_result(
         completed_at=outcome.completed_at,
         error_message=outcome.error_message,
         error_type=outcome.error_type,
+        failed_stage=outcome.failed_stage,
+        request_failure=outcome.request_failure,
         debug_export_uri=getattr(runner, "debug_export_uri", None),
         debug_export_hash=getattr(runner, "debug_export_hash", None),
     )

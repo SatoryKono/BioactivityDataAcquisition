@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from bioetl.application.services.run_reports.artifact_digest import file_sha256
+from bioetl.domain.run_reports.models import StageId
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.pipeline_runner_models import (
@@ -85,12 +87,23 @@ def build_failure_block(
     message = result.error_message
     if not message:
         message = result.error_type
-    return {
+    block: dict[str, Any] = {  # Any: JSON failure details
         "error_type": result.error_type,
         "error_message": message,
-        "failed_stage": None,
+        "failed_stage": result.failed_stage.value if result.failed_stage else None,
         "exit_hint": _exit_hint(status, result.error_type),
     }
+    if result.failed_stage is StageId.EXTRACT:
+        block.update(
+            exit_hint="Inspect source availability and extract request diagnostics before resuming.",
+            records_fetched=result.records_fetched,
+            records_bronze=result.records_bronze,
+            records_silver=result.records_silver,
+            records_gold=result.records_gold,
+        )
+        if result.request_failure is not None:
+            block.update(asdict(result.request_failure))
+    return block
 
 
 def _exit_hint(status: str, error_type: str | None) -> str:

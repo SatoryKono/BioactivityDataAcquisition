@@ -77,8 +77,11 @@ class ChemblFetchPagingMixin(_ChemblFetchPagingFilteredMixin):
             self._clear_probe_degraded_state_on_success()  # pyright: ignore[reportAttributeAccessIssue]
             return records, has_next
         except CHEMBL_ADAPTER_ERRORS as error:
-            handle_error = cast("Callable[[Exception], NoReturn]", self._handle_error)  # pyright: ignore[reportAttributeAccessIssue]
-            handle_error(error)
+            offset = params.get("offset")
+            handle_error = cast(
+                "Callable[[Exception, str, int | None], NoReturn]", self._handle_error
+            )  # pyright: ignore[reportAttributeAccessIssue]
+            handle_error(error, "fetch", offset if type(offset) is int else None)
 
     def _calculate_page_limit(
         self, params: JsonDict, limit: int | None, records_yielded: int

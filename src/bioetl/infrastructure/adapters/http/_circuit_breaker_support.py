@@ -11,10 +11,8 @@ from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerSnapshot,
     CircuitBreakerTransitionEvent,
-    evaluate_attempt,
     on_failure_transition,
     on_success_transition,
-    retry_after_seconds,
 )
 from bioetl.infrastructure.observability.circuit_breaker_mapping import (
     CIRCUIT_BREAKER_STATE_VALUES,
@@ -69,36 +67,6 @@ def emit_counter_metric(
         1,
         {"adapter": provider},
     )
-
-
-def decide_attempt_state(
-    *,
-    state: CircuitBreakerState,
-    last_failure_time: float,
-    recovery_timeout: int,
-    now: float,
-    metrics: MetricsPort | None,
-    provider: str,
-    state_metric_name: str,
-) -> tuple[bool, CircuitBreakerState]:
-    """Return whether request execution is allowed and the next circuit state."""
-    decision = evaluate_attempt(
-        CircuitBreakerSnapshot(
-            state=state,
-            failure_count=0,
-            recovery_timeout=float(recovery_timeout),
-            last_failure_time=last_failure_time,
-        ),
-        now=now,
-    )
-    if decision.event == CircuitBreakerTransitionEvent.HALF_OPENED:
-        emit_state_metric(
-            metrics,
-            provider=provider,
-            state=decision.next_state,
-            metric_name=state_metric_name,
-        )
-    return decision.allow_request, decision.next_state
 
 
 def record_success(
@@ -168,25 +136,6 @@ def record_failure(
             metric_name=trip_metric_name,
         )
     return transition.next_state, transition.failure_count, transition.trips_delta
-
-
-def time_until_retry(
-    *,
-    state: CircuitBreakerState,
-    last_failure_time: float,
-    recovery_timeout: int,
-    now: float,
-) -> float:
-    """Calculate time remaining until the next OPEN-state retry is allowed."""
-    return retry_after_seconds(
-        CircuitBreakerSnapshot(
-            state=state,
-            failure_count=0,
-            recovery_timeout=float(recovery_timeout),
-            last_failure_time=last_failure_time,
-        ),
-        now=now,
-    )
 
 
 def is_circuit_breaker_error(exc: Exception) -> bool:

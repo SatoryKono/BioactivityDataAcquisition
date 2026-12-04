@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import time
+from contextlib import AbstractAsyncContextManager
+from typing import Protocol, runtime_checkable
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError
 from bioetl.domain.ports import CircuitBreakerPort, LoggerPort
@@ -13,6 +15,15 @@ from bioetl.infrastructure.adapters.circuit_breaker_contract import (
 from bioetl.infrastructure.adapters.decorators._circuit_breaker_snapshot import (
     snapshot_from_port,
 )
+
+
+@runtime_checkable
+class StreamCircuitBreaker(Protocol):
+    """Optional whole-operation admission for guards supporting streamed calls."""
+
+    def protect(self) -> AbstractAsyncContextManager[object]:
+        """Reserve admission until the stream exits."""
+        ...
 
 
 def raise_if_circuit_open(
@@ -38,6 +49,7 @@ def raise_if_circuit_open(
     raise CircuitBreakerOpenError(
         provider=provider_name,
         retry_after=decision.retry_after,
+        state=decision.next_state,
     )
 
 

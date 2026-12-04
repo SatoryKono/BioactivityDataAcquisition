@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any, cast
 import httpx
 
 from bioetl.domain.exceptions import CriticalError
+from bioetl.domain.exceptions.network.request_failure import ProviderRequestFailure
 from bioetl.domain.types import HealthStatus, JsonDict
 from bioetl.infrastructure.adapters.chembl._health_probe import (
     extract_http_status_code,
@@ -190,7 +191,13 @@ class ChemblHealthMixin:
         if health_status == HealthStatus.UNHEALTHY:
             raise CriticalError(
                 f"ChEMBL adapter is UNHEALTHY after {failure_count} "
-                f"consecutive errors (circuit breaker)"
+                f"consecutive errors (circuit breaker)",
+                request_failure=ProviderRequestFailure(
+                    terminal_reason="adapter_unhealthy",
+                    requests_sent=0,
+                    retries_scheduled=0,
+                    circuit_state=self.http_client.circuit_breaker.get_state().value,
+                ),
             )
         if health_status == HealthStatus.DEGRADED:
             reduced = min(self._page_size, max(100, self._page_size // 2))
