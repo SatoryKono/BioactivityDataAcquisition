@@ -184,8 +184,21 @@ Optional graph export during refresh:
 python -m memory.tooling.refresh_all --include-graph-export
 ```
 
-Optional file-, module-, and entity-level relation projection import from an
-expanded graph snapshot:
+Generate the expanded relation snapshot from committed Python modules in
+`src/bioetl`, `src/memory`, and `tests`, plus the base, entity, and composite
+pipeline configurations. Run from the checkout root:
+
+```bash
+python -m memory.graph.build_expanded --root .
+python -m memory.graph.build_expanded --root . --check
+```
+
+The snapshot records the source commit and tree. To stage it, choose an
+untracked JSON output under the checkout, pass the same `--output <path>` to
+both commands, and use that path as the importer's `--expanded-graph-path`.
+Choose a new path or an existing snapshot produced by this generator.
+
+Import its file, module, and entity relations:
 
 ```bash
 python -m memory.tooling.refresh_all \

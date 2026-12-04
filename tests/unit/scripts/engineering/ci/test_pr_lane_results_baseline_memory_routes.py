@@ -75,6 +75,17 @@ def test_reviewed_memory_change_executes_the_memory_suite(path: str) -> None:
     assert shadow["covers_full_suite"] is False
 
 
+def test_expanded_graph_generator_selects_its_generator_and_importer_tests() -> None:
+    report = build_shadow_compare(
+        ["src/memory/graph/build_expanded.py"], repo_root=ROOT
+    )
+    assert set(report["selected"]) == {
+        "tests/unit/memory/graph/test_build_expanded.py",
+        "tests/unit/memory/graph/importers/test_expanded_json.py",
+        "tests/unit/memory/test_graph_relation_importer.py",
+    }
+
+
 def test_baseline_resource_review_executes_both_qualification_checks() -> None:
     expected = {
         "tests/architecture/test_external_resource_inventory_catalog.py",
