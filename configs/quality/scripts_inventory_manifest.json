@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T12:30:41.279426+00:00",
+  "generated_at": "2026-12-04T14:00:31.192159+00:00",
   "summary": {
     "total_scripts": 789,
     "status_counts": {
@@ -15705,7 +15705,7 @@
         },
         {
           "path": "tests/integration/test_grafana_render_first_remediation.py",
-          "line": 1388,
+          "line": 1391,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.check_dashboard_visual_semantics import ("
         },
@@ -18661,7 +18661,7 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 158,
+          "line": 168,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
@@ -25669,7 +25669,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3015,
+          "line": 3017,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._apply_dsa_residual import ("
         },
@@ -25696,7 +25696,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 16,
+      "reference_count": 17,
       "references": [
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
@@ -25742,7 +25742,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2632,
+          "line": 2634,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._audit_presentation import ("
         }
@@ -25773,7 +25773,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2700,
+          "line": 2702,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import ("
         },
@@ -25804,7 +25804,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2999,
+          "line": 3001,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
@@ -25843,17 +25843,23 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 6,
       "references": [
         {
+          "path": "scripts/ops/observability/grafana/_audit_presentation.py",
+          "line": 481,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
+        },
+        {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2756,
+          "line": 2758,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3126,
+          "line": 3134,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -25902,7 +25908,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2753,
+          "line": 2755,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
         },
@@ -25947,7 +25953,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1121,
+          "line": 1120,
           "source_group": "scripts",
           "text": "from ._incident_explanations import explain_incident"
         },
@@ -26033,7 +26039,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3028,
+          "line": 3030,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
@@ -26082,7 +26088,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2806,
+          "line": 2808,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         },
@@ -26118,25 +26124,25 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2775,
+          "line": 2777,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2784,
+          "line": 2786,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2801,
+          "line": 2803,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2867,
+          "line": 2869,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         }
@@ -26155,13 +26161,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2813,
+          "line": 2815,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2858,
+          "line": 2860,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
@@ -26192,25 +26198,25 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 1130,
+          "line": 1129,
           "source_group": "scripts",
           "text": "from ._replay_readiness_design import apply_replay_readiness_design"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2814,
+          "line": 2816,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2859,
+          "line": 2861,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3059,
+          "line": 3061,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
@@ -26243,7 +26249,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2770,
+          "line": 2772,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_explorer_columns import ("
         },
@@ -26280,7 +26286,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2991,
+          "line": 2993,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26292,7 +26298,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_run_selection_context_projection.py",
-          "line": 126,
+          "line": 128,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         }
@@ -26341,7 +26347,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2792,
+          "line": 2794,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -26378,7 +26384,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_evidence_readability.py",
-          "line": 747,
+          "line": 746,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._source_ui_states import ("
         },
@@ -26433,7 +26439,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3011,
+          "line": 3013,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._table_wrapping import apply_table_wrapping"
         },
@@ -26489,13 +26495,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2748,
+          "line": 2750,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3047,
+          "line": 3049,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         }
@@ -26514,7 +26520,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 628,
+          "line": 630,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_freshness import ("
         }
@@ -26533,7 +26539,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2764,
+          "line": 2766,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_scope import apply_workflow_scope"
         },
@@ -26656,7 +26662,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3100,
+          "line": 3108,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
@@ -26705,7 +26711,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3107,
+          "line": 3115,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase2_remainder import ("
         },
@@ -26767,13 +26773,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3018,
+          "line": 3020,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3149,
+          "line": 3157,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
@@ -27144,7 +27150,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2692,
+          "line": 2694,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.dashboard_context_links import ("
         }
@@ -27226,7 +27232,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3312,
+          "line": 3320,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.generate_prometheus_only_dashboards import ("
         },
@@ -28418,7 +28424,7 @@
         },
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
-          "line": 161,
+          "line": 171,
           "source_group": "tests",
           "text": "from scripts.ops.observability.validate_live_observability import ("
         },

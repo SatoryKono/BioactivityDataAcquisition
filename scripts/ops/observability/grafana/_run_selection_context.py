@@ -47,7 +47,8 @@ RUN_SELECTION_CONTEXT = (
     "? execution_state : 'UNKNOWN', "
     "'verdict': $type(verdict) = 'string' and verdict != '' ? verdict : 'UNKNOWN', "
     "'context_checked_at': $now(), "
-    "'saved_assessment_at': $savedAt, 'assessment_age_seconds': $savedAge, "
+    "'saved_assessment_at': $exists($savedAt) ? $savedAt : null, "
+    "'assessment_age_seconds': $savedAge, "
     "'evidence_freshness': ($cache := status_cache; "
     "$saved := summary[0].evaluation_at; "
     "($cache.state = 'fresh' ? 'Cache FRESH' : $cache.state = 'stale' ? 'Cache STALE' : 'Cache UNKNOWN') "
@@ -299,6 +300,7 @@ def stamp_run_selection_context(payload: dict) -> None:
         panel["options"] = {
             "graphMode": "none",
             "textMode": "value_and_name",
+            "text": {"titleSize": 16, "valueSize": 18},
             "colorMode": "value",
             "reduceOptions": {"calcs": ["lastNotNull"], "fields": "/.*/", "values": False},
         }

@@ -85,12 +85,12 @@ def test_pipeline_runtime_dashboard_uid_is_bioetl_runtime() -> None:
 
 def test_pipeline_runtime_has_required_variables() -> None:
     variables = {
-        variable.get("name")
+        variable["name"]: variable
         for variable in _dashboard().get("templating", {}).get("list", [])
         if variable.get("name")
     }
     # Phase 4.5: unused selected_* dropped from Incident (kept on Overview/DQ).
-    assert variables == {
+    assert set(variables) == {
         "workflow",
         "pipeline",
         "run_type",
@@ -98,7 +98,10 @@ def test_pipeline_runtime_has_required_variables() -> None:
         "provider",
         "read_latency_quantile",
         "workflow_evidence_freshness",
+        "run_catalog_status",
     }
+    assert variables["run_catalog_status"]["hide"] == 2
+    assert variables["run_id"]["definition"] == "${run_catalog_status:raw}"
 
 
 def test_pipeline_runtime_variables_use_runtime_universe() -> None:

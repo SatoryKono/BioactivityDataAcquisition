@@ -117,6 +117,8 @@ def _assert_query_context(requested, payload, expected, requested_pipeline="$__a
         row["context_checked_at"].replace("Z", "+00:00")
     )
     assert checked_at == checked_clock
+    summary = payload.get("summary") or []
+    assert row["saved_assessment_at"] == (summary[0].get("evaluation_at") if summary else None)
     assert "selection_context" not in payload
     return row
 
