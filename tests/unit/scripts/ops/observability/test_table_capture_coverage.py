@@ -17,10 +17,10 @@ def test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_sta
     node = shutil.which("node")
     if not node:
         pytest.skip("Node is required for the native catalog evidence contract")
-    script = Path("scripts/ops/observability/grafana/capture_table_pages.cjs").resolve()
     code = r"""
 const assert = require('node:assert/strict');
-const {nativeCatalogRunIds,requireEmptyNativeCatalog}=require(process.argv[1]);
+const {nativeCatalogRunIds,requireEmptyNativeCatalog} =
+  require('./scripts/ops/observability/grafana/capture_table_pages.cjs');
 const expected='f27b61c2-1234-1234-1234-123456789abc';
 const stale='f27b61c2-abcd-abcd-abcd-abcd12345678';
 const evidence = (label, runId) => ({cells: [
@@ -38,7 +38,7 @@ assert.throws(() => requireEmptyNativeCatalog(previous), /still contains a run/)
 assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still contains a run/);
 """
     subprocess.run(
-        [node, "-e", code, str(script)], check=True, timeout=15, capture_output=True
+        [node, "-e", code], check=True, timeout=15, capture_output=True
     )
 
 
