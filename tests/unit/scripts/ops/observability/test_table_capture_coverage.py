@@ -37,9 +37,7 @@ requireEmptyNativeCatalog(evidence('—'));
 assert.throws(() => requireEmptyNativeCatalog(previous), /still contains a run/);
 assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still contains a run/);
 """
-    subprocess.run(
-        [node, "-e", code], check=True, timeout=15, capture_output=True
-    )
+    subprocess.run([node, "-e", code], check=True, timeout=15, capture_output=True)
 
 
 @pytest.mark.parametrize(
