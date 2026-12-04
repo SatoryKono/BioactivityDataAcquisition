@@ -357,9 +357,13 @@ dashboards:
         evidence_source: ops_http
         empty_state_class: select_run
         state_model:
-        - VALID_EMPTY
+        - OK
+        - WARN
+        - CRIT
         - UNKNOWN
+        - INCOMPLETE
         - ERROR
+        - VALID_EMPTY
         - TELEMETRY_ABSENT
         required_copy:
         - evidence_scope

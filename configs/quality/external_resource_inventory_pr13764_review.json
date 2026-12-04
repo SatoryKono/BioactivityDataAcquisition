@@ -1,9 +1,8 @@
 {
   "schema_version": 1,
-  "catalog_ref": "edcf3260392653581fc96ef8b760582977934c5f",
-  "source_ref": "8036c57c787d0796dd6811e28192ab6edae88eab",
+  "catalog_ref": "c1f36d3b4bde53d15b0aeff9adb29dbd9689fcd8",
+  "source_ref": "5195ccafe4cd6754427e688df1b028d87b987e60",
   "source_reviews": {
-    "src/bioetl/interfaces/http/_health_server_routing_support.py": "F-15 (#13747) builds an explicit unavailable snapshot for the opt-in Grafana Run ID variable. It removes the presentation flag before looking up the same cache; existing HTTP writers, resource calls, acquisition ownership, and shutdown contracts are preserved.",
-    "src/bioetl/interfaces/http/run_report_index.py": "F-11 (#13758) changes the catalog's fallback text, with no resource acquisitions or resource ownership change."
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "F-15 (#13747) simplifies selector flag handling inside the LOC limit. The accepted Grafana projection, cache key, handling of source failures, resource ownership and calls are unchanged."
   }
 }

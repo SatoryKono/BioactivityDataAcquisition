@@ -68,6 +68,18 @@ it('queries now without historical input and retains units and the original quer
   expect(screen.getByTestId('current-native')).toHaveTextContent('"unit":"s"');
   expect(screen.getByText('2026-11-13 20:00 UTC · 1 row')).toBeInTheDocument();
 });
+it('keeps the evaluation clock and value inline in a short stat card', () => {
+  const panel = props();
+  panel.height = 26;
+  panel.width = 450;
+  panel.options.currentView!.pluginId = 'stat';
+  render(<CurrentPanel {...panel} />);
+  act(() => done(0, 42));
+  const clock = screen.getByText('2026-11-13 20:00 UTC');
+  expect(clock.parentElement).toHaveStyle({ flexDirection: 'row' });
+  expect(clock).toHaveStyle({ width: '190px' });
+  expect(screen.getByTestId('current-native')).toHaveTextContent('"values":[42]');
+});
 it('keeps the current clock when only the historical period changes', () => {
   const panel = props();
   const view = render(<CurrentPanel {...panel} />);

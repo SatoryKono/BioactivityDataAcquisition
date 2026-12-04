@@ -213,6 +213,19 @@ it('clears an old page and full detail when the dashboard scope changes', () => 
   expect(screen.getByText('1 / 3')).toBeInTheDocument();
 });
 
+it('keeps Details open when a replacement frame retains the same row', () => {
+  const panel = props();
+  const frame = panel.data.series[0];
+  const view = render(<AdaptiveTable {...panel} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+  const details = screen.getByRole('dialog');
+  const snapshot = details.textContent;
+  const duplicate = { ...frame, fields: frame.fields.map((field) => ({ ...field, values: [...field.values] })) };
+  view.rerender(<AdaptiveTable {...panel} data={{ ...panel.data, series: [duplicate] }} />);
+  expect(screen.getByRole('dialog')).toBe(details);
+  expect(details.textContent).toBe(snapshot);
+});
+
 it('closes details when evidence without run_id is replaced or reordered', () => {
   const panel = props();
   panel.options = { ...panel.options, viewMode: 'rows' };

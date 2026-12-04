@@ -136,7 +136,13 @@ def test_run_id_selector_and_recent_runs_do_not_label_uuid_as_count() -> None:
         ("text", "__text"),
         ("value", "__value"),
     }
-    assert "response_shape=options" in query["url"]
+    assert query["source"] == "inline"
+    assert query["data"] == "${run_catalog_status:raw}"
+    snapshot = next(
+        v for v in dashboard["templating"]["list"] if v["name"] == "run_catalog_status"
+    )
+    url = snapshot["query"]["infinityQuery"]["url"]
+    assert "response_shape=options" in url and "dashboard_snapshot=1" in url
     recent = _panel(dashboard, 3010)
     organize = next(
         t["options"] for t in recent["transformations"] if t["id"] == "organize"

@@ -587,6 +587,9 @@
               "type": "auto",
               "wrapText": true
             }
+          },
+          "color": {
+            "mode": "thresholds"
           }
         },
         "overrides": [

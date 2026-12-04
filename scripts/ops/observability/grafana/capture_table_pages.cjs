@@ -340,8 +340,8 @@ async function captureCompactDetails(page, root, options) {
       throw new Error('Compact table details are incomplete');
     }
     const fields = [];
-    for (const [field, name] of names.entries()) {
-      if (!(await dialog.isVisible())) return null;
+    await sequential(names.map((name, field) => ({name, field})), async ({field, name}) => {
+      if (!(await dialog.isVisible())) throw new Error('Compact table details closed during capture');
       const value = values.nth(field);
       await value.scrollIntoViewIfNeeded({timeout});
       const observed = await value.evaluate(el => ({
@@ -353,7 +353,7 @@ async function captureCompactDetails(page, root, options) {
         page, value, {path:file, animations:'disabled', timeout});
       fields.push({name, ...observed, file:path.relative(outputDir,file),
         ...pngEvidence(bytes), viewportTiles:(bytes.viewportTiles || []).map(t=>({...t,file:path.relative(outputDir,t.file)}))});
-    }
+    });
     return {fields};
   } catch (error) {
     // Only a dialog that was seen open and has since disappeared is retryable.
@@ -364,12 +364,11 @@ async function captureCompactDetails(page, root, options) {
   }
 }
 
-async function captureStableCompactDetails(page, root, options, verifyRow) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const details = await captureCompactDetails(page, root, options);
-    await verifyRow();
-    if (details) return details;
-  }
+async function captureStableCompactDetails(page, root, options, verifyRow, retry = true) {
+  const details = await captureCompactDetails(page, root, options);
+  await verifyRow();
+  if (details) return details;
+  if (retry) return captureStableCompactDetails(page, root, options, verifyRow, false);
   throw new Error(`Compact table details disappeared twice on page ${options.index}`);
 }
 

@@ -6,6 +6,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
+
 import pytest
 import yaml
 
@@ -123,7 +125,9 @@ def test_subtitle_lives_on_nav_bus_chrome_without_extra_panel() -> None:
     assert nav["gridPos"]["h"] == 3
     place_overview_evidence(panels)
     assert panels[9604]["gridPos"]["y"] == 3
-    assert panels[9300]["gridPos"]["h"] == 5
+    assert (
+        panels[9300]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9300]
+    )
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert panels[9002]["gridPos"]["y"] + panels[9002]["gridPos"]["h"] <= 18
 

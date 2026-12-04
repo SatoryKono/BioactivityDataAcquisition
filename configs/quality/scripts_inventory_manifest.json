@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T12:08:44.547959+00:00",
+  "generated_at": "2026-12-04T12:25:40.941565+00:00",
   "summary": {
     "total_scripts": 789,
     "status_counts": {
@@ -26039,13 +26039,13 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
-          "line": 13,
+          "line": 15,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
-          "line": 103,
+          "line": 105,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         }
@@ -26088,7 +26088,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_overview_global_alerts.py",
-          "line": 108,
+          "line": 110,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }

@@ -141,13 +141,19 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
     ? snapshot.data.series[0].length : undefined;
   const rowUnit = rowCount === 1 ? 'row' : 'rows';
   const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
+  // A short stat card has room for the status and its evaluation clock inline.
+  const inlineClock = view.pluginId === 'stat' && props.height < 2 * HEADER_HEIGHT + 8;
+  const clockWidth = inlineClock ? Math.min(190, Math.floor(props.width / 2)) : 0;
   return (
-    <div data-bioetl-current-query="verified" style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'} style={{ fontSize: 16, lineHeight: `${HEADER_HEIGHT}px`, height: HEADER_HEIGHT, flexShrink: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+    <div
+      data-bioetl-current-query="verified"
+      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: inlineClock ? 'row' : 'column', minHeight: 0 }}
+    >
+      <div title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'} style={{ width: clockWidth || undefined, fontSize: 16, lineHeight: `${HEADER_HEIGHT}px`, height: HEADER_HEIGHT, flexShrink: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
         {clock.slice(0, 16).replace('T', ' ') + ' UTC'}
         {rowSummary}
       </div>
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
         <PanelRenderer
           pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
           data={snapshot.data}
@@ -157,8 +163,8 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
             : view.options}
           fieldConfig={props.fieldConfig}
           timeZone={props.timeZone}
-          width={props.width}
-          height={Math.max(0, props.height - HEADER_HEIGHT)}
+          width={props.width - clockWidth}
+          height={inlineClock ? props.height : Math.max(0, props.height - HEADER_HEIGHT)}
         />
       </div>
     </div>

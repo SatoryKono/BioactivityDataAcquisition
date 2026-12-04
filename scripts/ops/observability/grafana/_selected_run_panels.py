@@ -1009,7 +1009,6 @@ def _run_catalog_status_variable(run_selector: dict, query: dict) -> dict:
         infinity["url"] += "&dashboard_snapshot=1"
     infinity["root_selector"] = RUN_CATALOG_SNAPSHOT_ROWS
     current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
-    current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
     return {
         "name": RUN_CATALOG_STATUS_VARIABLE,
         "type": "query",

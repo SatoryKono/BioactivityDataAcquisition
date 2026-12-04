@@ -295,6 +295,7 @@ def stamp_run_selection_context(payload: dict) -> None:
     if panel_id == 9400:
         # Keep the four field labels and values visible without a table header.
         panel["type"] = "stat"
+        panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
         panel["options"] = {
             "graphMode": "none",
             "textMode": "value_and_name",
