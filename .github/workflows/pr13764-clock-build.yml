@@ -1,0 +1,34 @@
+name: Verify adaptive clock build for PR 13764
+on:
+  push:
+    branches: ["evidence/pr13764-clock-build-c2ea6344"]
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Report compiled output
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import gzip, base64
+          for name in ('build-provenance.json', 'module.js', 'module.js.map'):
+              payload = base64.b64encode(gzip.compress((Path('dist-adaptive') / name).read_bytes(),mtime=0)).decode()
+              for n in range(0,len(payload),1500):
+                  print(f'OUTPUT {name} {n:06d} {payload[n:n+1500]}')
+          PY

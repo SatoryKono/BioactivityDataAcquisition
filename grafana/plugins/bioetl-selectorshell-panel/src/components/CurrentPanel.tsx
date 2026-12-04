@@ -26,12 +26,12 @@ function currentPanelLayout(pluginId: string, width: number, height: number) {
   };
 }
 
-function CurrentClock({ evaluatedAt, rowCount, compact, width }: {
+function CurrentClock({ evaluatedAt, rowCount, compact, width }: Readonly<{
   evaluatedAt: number;
   rowCount?: number;
   compact: boolean;
   width?: number;
-}) {
+}>) {
   const clock = new Date(evaluatedAt).toISOString();
   const rowUnit = rowCount === 1 ? 'row' : 'rows';
   const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
