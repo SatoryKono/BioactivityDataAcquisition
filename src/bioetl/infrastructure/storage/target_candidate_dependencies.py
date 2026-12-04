@@ -137,6 +137,7 @@ class _DependencyCollector(CandidateDependencyHandlers):
             "snapshot": self.snapshot,
             "reference_bundle": self.reference_bundle,
             "candidate_profile": self.candidate_profile,
+            "raw_candidate_profile": self.raw_candidate_profile,
             "candidate_snapshot": self.candidate_snapshot,
             "acquisition": self.acquisition,
             "coverage": self.coverage,

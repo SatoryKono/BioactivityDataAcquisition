@@ -131,13 +131,15 @@ def _lock(root: Path) -> Iterator[None]:
         if sys.platform == "win32":
             path = root.resolve(strict=True) / name
             descriptor = os.open(path, flags, 0o600)
-            handle = stack.enter_context(os.fdopen(descriptor, "r+b"))
+            stack.callback(os.close, descriptor)
+            handle = stack.enter_context(os.fdopen(descriptor, "r+b", closefd=False))
             entry = path.lstat()
         else:
             directory = stack.enter_context(_open_directory(root))
             fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
-            handle = stack.enter_context(os.fdopen(descriptor, "r+b"))
+            stack.callback(os.close, descriptor)
+            handle = stack.enter_context(os.fdopen(descriptor, "r+b", closefd=False))
             entry = os.stat(name, dir_fd=directory, follow_symlinks=False)
         opened = os.fstat(handle.fileno())
         if (

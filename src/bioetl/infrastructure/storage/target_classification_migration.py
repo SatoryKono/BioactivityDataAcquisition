@@ -27,6 +27,10 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _rename_no_replace,
     _tree_hashes,
 )
+from bioetl.infrastructure.storage.target_classification_migration_ops import (
+    _assert_candidate_qualification,
+    bind_qualification_source,
+)
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
     _assert_recorded_candidates,
@@ -75,7 +79,6 @@ from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _record_preparation_extras,
     _recorded_restoration,
     _verify_prepared_bytes,
-    _verify_prepared_qualification,
 )
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
@@ -262,6 +265,9 @@ def prepare_target_migration(
             workspace=paths.workspace,
             binding=deployment.document() if deployment else {},
         )
+        bound_silver = bind_qualification_source(
+            paths.workspace, checked["silver"], candidate_qualification
+        )
         _mkdir_durable(checked["backup"])
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
@@ -269,6 +275,8 @@ def prepare_target_migration(
             destination=checked["backup"] / "dependencies",
         )
         before = backup_originals(checked)
+        if bound_silver is not None and before["silver"] != bound_silver:
+            raise ValueError("physical Silver changed during qualification backup")
         state = build_prepared_state(
             paths,
             checked,
@@ -354,7 +362,9 @@ def promote_target_migration(
         )
         verify_target_dependencies(paths.workspace, state["dependencies"])
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
-        _verify_prepared_qualification(paths.workspace, state)
+        _assert_candidate_qualification(
+            paths.workspace, state, silver=checked["silver"]
+        )
         _verify_prepared_bytes(checked, state)
         if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
             raise ValueError("assay reference cohort changed since preparation")

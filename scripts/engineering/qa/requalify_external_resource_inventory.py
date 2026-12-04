@@ -276,6 +276,7 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
         "line_updates",
         "reference_moves",
         "exclusion_moves",
+        "promoted_exclusions",
         "operation_alias_moves",
         "resource_updates",
         "additional_bindings",
@@ -287,6 +288,30 @@ def _validate_review_schema(review: dict[str, Any]) -> None:
     }
     if review["schema_version"] != 1 or set(review) - allowed:
         raise ValueError("Unsupported review schema")
+
+
+def _promote_exclusions(
+    payload: dict[str, Any], review: dict[str, Any], new: Snapshot
+) -> set[tuple[str, int, str]]:
+    """Remove exact historical exclusions only if a reviewed acquisition replaces them."""
+    exclusions = payload["delegations_and_exclusions"]
+    promoted = set()
+    for move in review.get("promoted_exclusions", []):
+        source = move["from"]
+        if (
+            set(source) != {"file", "line", "expression"}
+            or type(move["count"]) is not int
+        ):
+            raise ValueError("Invalid promoted exclusion selector")
+        matching = [
+            row for row in exclusions if all(row.get(k) == v for k, v in source.items())
+        ]
+        if not matching or len(matching) != move["count"]:
+            raise ValueError("Promoted exclusion count differs from reviewed source")
+        exclusions[:] = [row for row in exclusions if row not in matching]
+        site = _locate(new, move["to"])
+        promoted.add((site["file"], site["line"], site["expression"]))
+    return promoted
 
 
 def _apply_exclusion_moves(
@@ -650,6 +675,7 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
             "Every changed source requires an explicit review; no extra or missing decisions"
         )
     payload = deepcopy(original)
+    promoted = _promote_exclusions(payload, review, new)
     _apply_reference_moves(payload, review, new)
     for ref in inventory._references(payload):
         if ref["file"] in changed and ref.get("source_commit") != new.commit:
@@ -703,6 +729,8 @@ def build_requalification(root: Path, review: dict[str, Any]) -> dict[str, Any]:
         for row in payload["resources"]
         for s in row["creation_sites"]
     )
+    if not promoted.issubset(map(tuple, payload["accepted_site_keys"])):
+        raise ValueError("Promoted exclusions require a recorded acquisition site")
     if (
         payload["prior_candidate_dispositions"]
         != original["prior_candidate_dispositions"]

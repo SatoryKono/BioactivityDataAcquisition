@@ -65,15 +65,18 @@ def collect_target_dependencies(
 
 
 def collect_target_candidate_dependencies(
-    *, workspace: Path, profile: Path, profile_sha256: str
+    *,
+    workspace: Path,
+    profile: Path,
+    profile_sha256: str,
+    raw_profile: Path | None = None,
+    raw_profile_sha256: str | None = None,
 ) -> dict[str, str]:
     """Collect a pinned experimental candidate without admitting it for runtime use."""
     collector = _DependencyCollector(_workspace(workspace))
-    collector.document(
-        _safe_path(collector.workspace, profile),
-        "candidate_profile",
-        _digest(profile_sha256),
-    )
+    candidate = _safe_path(collector.workspace, profile)
+    raw = _safe_path(collector.workspace, raw_profile) if raw_profile else None
+    collector.add_candidate_profiles(candidate, profile_sha256, raw, raw_profile_sha256)
     return dict(sorted(collector.dependencies.items()))
 
 
