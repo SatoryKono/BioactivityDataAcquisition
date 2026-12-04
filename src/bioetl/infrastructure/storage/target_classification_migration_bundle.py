@@ -381,9 +381,9 @@ def _verify_restore_pairs(
 
 
 __all__ = [
+    "_JOURNAL_JSON",
     "TargetMigrationJournal",
     "TargetMigrationPaths",
-    "_JOURNAL_JSON",
     "_assert_rollback_renames_supported",
     "_matches_hashes",
     "_migration_resource_names",
