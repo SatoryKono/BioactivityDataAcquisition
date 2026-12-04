@@ -46,12 +46,13 @@ jobs:
           uv-extras: "dev"
           enable-pytest-cache: "true"
           pytest-cache-prefix: "docker-runtime-contracts"
-          pytest-cache-fingerprint: ${{ hashFiles('tests/architecture/test_docker_runtime_contracts.py', 'tests/unit/repo_backed/scripts/ops/docker/**', 'tests/unit/repo_backed/scripts/engineering/qa/test_run_docker_stability_campaign.py', 'scripts/ops/runtime/docker/**', 'scripts/engineering/qa/docker_stability_campaign/**', 'configs/quality/docker_runtime_contracts.yaml') }}
+          pytest-cache-fingerprint: ${{ hashFiles('tests/architecture/test_docker_runtime_contracts.py', 'tests/architecture/test_docker_oci_publication_contracts.py', 'tests/unit/repo_backed/scripts/ops/docker/**', 'tests/unit/repo_backed/scripts/engineering/qa/test_run_docker_stability_campaign.py', 'scripts/ops/runtime/docker/**', 'scripts/engineering/qa/docker_stability_campaign/**', 'configs/quality/docker_runtime_contracts.yaml') }}
 
       - name: Run Docker runtime static and unit contracts
         run: |
           uv run --frozen --no-build pytest -q --tb=line \
             tests/architecture/test_docker_runtime_contracts.py \
+            tests/architecture/test_docker_oci_publication_contracts.py \
             tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager.py \
             tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager_recovery_networks.py \
             tests/unit/repo_backed/scripts/ops/docker/test_docker_runtime_probe.py \
@@ -133,8 +134,11 @@ jobs:
           context: .
           file: Dockerfile.bioetl
           push: false
-          load: true
-          tags: "bioetl:${{ github.sha }}"
+          platforms: linux/amd64
+          provenance: mode=max,version=v1
+          sbom: true
+          # The Docker exporter would discard or reject the attestation index.
+          outputs: type=oci,name=bioetl:${{ github.sha }},dest=${{ runner.temp }}/bioetl.oci.tar
           cache-from: type=gha
           # Caller github.event_name is preserved (push, schedule,
           # workflow_dispatch), not rewritten to workflow_call. cache-write
@@ -148,10 +152,112 @@ jobs:
       - name: Prepare security reports directory
         run: mkdir -p reports/security
 
+      - name: Verify BuildKit OCI blobs and attestation subjects
+        env:
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+          OCI_ARCHIVE: ${{ runner.temp }}/bioetl.oci.tar
+        run: |
+          python3 - "${OCI_ARCHIVE}" "${BUILD_DIGEST}" <<'PY'
+          import hashlib
+          import json
+          import re
+          import sys
+          import tarfile
+
+          INDEX = "application/vnd.oci.image.index.v1+json"
+          MANIFEST = "application/vnd.oci.image.manifest.v1+json"
+          CONFIG = "application/vnd.oci.image.config.v1+json"
+          REQUIRED = {"https://slsa.dev/provenance/v1", "https://spdx.dev/Document"}
+
+          def require(condition, message):
+              if not condition:
+                  raise SystemExit(f"Invalid BuildKit OCI archive: {message}")
+
+          def read_member(archive, path, descriptor=None):
+              member = archive.getmember(path)
+              require(member.isfile(), f"{path} must be a regular file")
+              if descriptor is None:
+                  return json.load(archive.extractfile(member))
+              digest = descriptor["digest"]
+              require(member.size == descriptor["size"], f"size mismatch for {digest}")
+              with archive.extractfile(member) as stream:
+                  if descriptor["mediaType"].startswith("application/vnd.oci.image.layer."):
+                      content_hash = hashlib.file_digest(stream, "sha256").hexdigest()
+                      require(f"sha256:{content_hash}" == digest, f"digest mismatch for {digest}")
+                      return None
+                  data = stream.read()
+              require(f"sha256:{hashlib.sha256(data).hexdigest()}" == digest, f"digest mismatch for {digest}")
+              return json.loads(data)
+
+          def blob(archive, descriptor, media_type=None):
+              digest = descriptor["digest"]
+              require(re.fullmatch(r"sha256:[0-9a-f]{64}", digest), "malformed descriptor digest")
+              require(media_type is None or descriptor["mediaType"] == media_type, f"unexpected media type for {digest}")
+              return read_member(archive, "blobs/sha256/" + digest.removeprefix("sha256:"), descriptor)
+
+          def attestation(descriptor):
+              return descriptor.get("annotations", {}).get("vnd.docker.reference.type") == "attestation-manifest"
+
+          with tarfile.open(sys.argv[1], "r:") as archive:
+              top = read_member(archive, "index.json")["manifests"]
+              require(len(top) == 1 and top[0]["digest"] == sys.argv[2], "archive index differs from the BuildKit digest")
+              index = blob(archive, top[0], INDEX)
+              require(index["schemaVersion"] == 2 and index["mediaType"] == INDEX, "invalid image index")
+              images = [entry for entry in index["manifests"] if not attestation(entry)]
+              require(len(images) == 1, "expected exactly one runnable image manifest")
+              image = images[0]
+              require(image["platform"]["os"] == "linux" and image["platform"]["architecture"] == "amd64", "expected linux/amd64")
+              platform_digest = image["digest"]
+              manifest = blob(archive, image, MANIFEST)
+              require(manifest["schemaVersion"] == 2 and manifest["mediaType"] == MANIFEST, "invalid platform manifest")
+              config = blob(archive, manifest["config"], CONFIG)
+              require(config["os"] == "linux" and config["architecture"] == "amd64", "image config is not linux/amd64")
+              for descriptor in manifest["layers"]:
+                  require(descriptor["mediaType"].startswith("application/vnd.oci.image.layer."), "invalid image layer")
+                  blob(archive, descriptor)
+
+              predicates = set()
+              for entry in index["manifests"]:
+                  if not attestation(entry):
+                      continue
+                  require(entry["platform"] == {"os": "unknown", "architecture": "unknown"}, "invalid attestation platform")
+                  require(entry["annotations"]["vnd.docker.reference.digest"] == platform_digest, "attestation does not reference the platform manifest")
+                  attachment = blob(archive, entry, MANIFEST)
+                  require(attachment["schemaVersion"] == 2 and attachment["mediaType"] == MANIFEST, "invalid attestation manifest")
+                  require("subject" not in attachment or attachment["subject"]["digest"] == platform_digest, "attestation manifest subject does not match the platform")
+                  blob(archive, attachment["config"])
+                  for layer in attachment["layers"]:
+                      statement = blob(archive, layer, "application/vnd.in-toto+json")
+                      kind = statement["predicateType"]
+                      expected_kind = layer["annotations"]["in-toto.io/predicate-type"]
+                      require(kind == expected_kind and isinstance(statement["predicate"], dict), "invalid in-toto predicate")
+                      require(statement["_type"] in {"https://in-toto.io/Statement/v0.1", "https://in-toto.io/Statement/v1"}, "invalid in-toto statement type")
+                      subjects = statement["subject"]
+                      require(subjects and all(subject["digest"].get("sha256") == platform_digest.removeprefix("sha256:") for subject in subjects), "in-toto subject does not match the platform")
+                      predicates.add(kind)
+              require(REQUIRED <= predicates, "missing SLSA v1 or SPDX SBOM statement")
+              print(f"Verified linux/amd64 manifest and both BuildKit attestation subjects: {platform_digest}")
+          PY
+
+      - name: Load exact OCI index for the security scan
+        env:
+          BUILD_DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGE_REF: bioetl:${{ github.sha }}
+          OCI_ARCHIVE: ${{ runner.temp }}/bioetl.oci.tar
+        run: |
+          set -euo pipefail
+          [[ "${BUILD_DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          docker load --input "${OCI_ARCHIVE}"
+          actual_id="$(docker image inspect "${IMAGE_REF}" --format '{{.Id}}')"
+          if [[ "${actual_id}" != "${BUILD_DIGEST}" ]]; then
+            echo "::error::Docker must load the complete BuildKit OCI index using the containerd image store."
+            exit 1
+          fi
+          printf '%s\n' "${actual_id}" > reports/security/bioetl-image-id.txt
+
       - name: Capture Docker build action metadata
         env:
           BUILD_DIGEST: ${{ steps.build.outputs.digest }}
-          BUILD_IMAGE_ID: ${{ steps.build.outputs.imageid }}
           IMAGE_REF: bioetl:${{ github.sha }}
         # The build metadata output embeds full provenance (git history with
         # commit messages) and can exceed the runner exec env limit (E2BIG:
@@ -181,7 +287,7 @@ jobs:
               "run_id": os.environ.get("GITHUB_RUN_ID", ""),
               "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
               "image_ref": os.environ["IMAGE_REF"],
-              "image_id": os.environ.get("BUILD_IMAGE_ID", ""),
+              "image_id": Path("reports/security/bioetl-image-id.txt").read_text(encoding="utf-8").strip(),
               "digest": os.environ.get("BUILD_DIGEST", ""),
               "metadata": metadata,
               "cache": {
@@ -189,8 +295,8 @@ jobs:
                   "to_policy": "trusted main/nightly only: type=gha,mode=max",
               },
           }
-          if not payload["image_id"]:
-              raise SystemExit("docker build action did not emit imageid")
+          if payload["image_id"] != payload["digest"]:
+              raise SystemExit("loaded image ID does not equal the BuildKit index digest")
           Path("reports/security/docker-build-metadata.json").write_text(
               json.dumps(payload, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
@@ -212,8 +318,6 @@ jobs:
             docker run --rm --entrypoint python "${IMAGE_REF}" --version
             docker run --rm --entrypoint python "${IMAGE_REF}" -c 'import grp, importlib.util, os, pwd, shutil, stat, sys, tempfile; assert sys.version_info[:3] == (3, 13, 18); assert (os.getuid(), os.getgid()) == (999, 999); assert pwd.getpwuid(999).pw_name == "bioetl"; assert pwd.getpwuid(999).pw_shell == "/sbin/nologin"; assert grp.getgrgid(999).gr_name == "bioetl"; assert importlib.util.find_spec("pip") is None; assert stat.S_IMODE(os.stat("/tmp").st_mode) == 0o700; assert (os.stat("/tmp").st_uid, os.stat("/tmp").st_gid) == (999, 999); assert (os.stat("/app/configs").st_uid, os.stat("/app/configs").st_gid) == (0, 0); assert not os.access("/app/configs", os.W_OK); forbidden_paths = ("/bin/sh", "/bin/ash", "/bin/bash", "/bin/busybox", "/usr/bin/sh", "/usr/bin/ash", "/usr/bin/bash", "/usr/bin/busybox", "/sbin/apk", "/usr/bin/apk"); assert not any(os.path.lexists(path) for path in forbidden_paths); assert all(shutil.which(name) is None for name in ("sh", "ash", "bash", "busybox", "apk", "pip", "pip3", "pip3.13")); handle = tempfile.NamedTemporaryFile(dir="/tmp", delete=True); handle.close(); marker = "/app/logs/.runtime-security-probe"; open(marker, "wb").close(); os.unlink(marker); print("python=3.13.18 uid=999 gid=999 identity=bioetl shell=absent apk=absent pip=absent tmp=00700 tmp_owner=999:999 configs=root-readonly logs=writable")'
           } > reports/security/bioetl-image-provenance.txt 2>&1
-          docker image inspect "${IMAGE_REF}" --format '{{.Id}}' \
-            > reports/security/bioetl-image-id.txt
           docker run --rm --entrypoint python "${IMAGE_REF}" -c 'from importlib.metadata import distributions; print("\n".join(sorted("{}=={}".format(d.metadata["Name"], d.version) for d in distributions())))' \
             > reports/security/bioetl-pip-freeze.txt
 
@@ -396,8 +500,8 @@ jobs:
       - name: Export exact scanned image for publication
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_call')
         env:
-          IMAGE_REF: bioetl:${{ github.sha }}
-        run: docker save "${IMAGE_REF}" | zstd -T0 -10 -o reports/security/bioetl-scanned-image.tar.zst
+          OCI_ARCHIVE: ${{ runner.temp }}/bioetl.oci.tar
+        run: zstd -T0 -10 "${OCI_ARCHIVE}" -o reports/security/bioetl-scanned-image.tar.zst
 
       - name: Transfer exact scanned image to publish job
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_call')
