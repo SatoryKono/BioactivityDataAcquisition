@@ -58,7 +58,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:668b8650301346ef70e9a7ed872709bc59f856cd0641aa34754788051e015f16",
-    "source_revision": "sha256:eb7b7811118e75ce6bbc5fd632f9ca1f5a813c19239f40016e014b9a54b23ae7"
+    "source_revision": "72e3e55ffffe86154aa9d04e7ccb269c32838e7d"
   },
   "source_references": [
     {
