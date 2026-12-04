@@ -49,9 +49,7 @@ def _assert_v32_source(source_profile: str, migrate_v33: bool) -> None:
         raise ValueError("V32 source requires contract 3.3.0")
 
 
-def _assert_v33_unchanged(
-    migrate_v33: bool, restoration_manifest: Path | None
-) -> None:
+def _assert_v33_unchanged(migrate_v33: bool, restoration_manifest: Path | None) -> None:
     if migrate_v33 and restoration_manifest is not None:
         raise ValueError("V33 source validation requires unchanged cohorts")
 

@@ -43,6 +43,9 @@ from iuphar_target_class.stage0.io import (
 
 _TABLES = ("silver", "gold", "composite_silver", "composite_gold")
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_COMPLETED_FOUR_TABLE_RECEIPT = (
+    "receipt requires a completed four-table promotion and rollback"
+)
 
 
 def _assert_journal_identity(state: TargetMigrationJournal) -> None:
@@ -53,9 +56,7 @@ def _assert_journal_identity(state: TargetMigrationJournal) -> None:
         or state.get("source_profile") not in {"V31", "V32"}
         or state.get("destination_profile") != "V33"
     ):
-        raise ValueError(
-            "receipt requires a completed four-table promotion and rollback"
-        )
+        raise ValueError(_COMPLETED_FOUR_TABLE_RECEIPT)
 
 
 def _assert_journal_order(state: TargetMigrationJournal, order: list[str]) -> None:
@@ -65,9 +66,7 @@ def _assert_journal_order(state: TargetMigrationJournal, order: list[str]) -> No
         or state.get("activated") != order
         or state.get("restored") != list(reversed(order))
     ):
-        raise ValueError(
-            "receipt requires a completed four-table promotion and rollback"
-        )
+        raise ValueError(_COMPLETED_FOUR_TABLE_RECEIPT)
 
 
 def _assert_journal_binding(
@@ -75,12 +74,10 @@ def _assert_journal_binding(
     binding: TargetDeploymentBinding,
     checked: dict[str, Path],
 ) -> None:
-    if state.get("deployment_binding") != binding.document() or state.get(
-        "paths"
-    ) != {key: str(value) for key, value in checked.items()}:
-        raise ValueError(
-            "receipt requires a completed four-table promotion and rollback"
-        )
+    if state.get("deployment_binding") != binding.document() or state.get("paths") != {
+        key: str(value) for key, value in checked.items()
+    }:
+        raise ValueError(_COMPLETED_FOUR_TABLE_RECEIPT)
 
 
 def _assert_rolled_back_journal(

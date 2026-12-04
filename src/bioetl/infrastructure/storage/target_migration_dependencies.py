@@ -91,7 +91,9 @@ def verify_target_dependencies(workspace: Path, dependencies: dict[str, str]) ->
         collector.add(path, _digest(digest))
 
 
-def _assert_single_nlink(root: Path, names: dict[str, str], *, existing_only: bool) -> None:
+def _assert_single_nlink(
+    root: Path, names: dict[str, str], *, existing_only: bool
+) -> None:
     for name in names:
         path = _local_path(root, name, base=root)
         if existing_only and not path.exists():

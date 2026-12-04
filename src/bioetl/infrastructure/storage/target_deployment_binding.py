@@ -18,6 +18,7 @@ _SEAL_BINDING_FIELDS = (
     "sealed_biological_accuracy_accepted",
     "sealed_live_admitted",
 )
+_INVALID_REHEARSAL_DEPENDENCY = "invalid rehearsal dependency path"
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,10 +131,10 @@ def migration_lock_root(
 def _reject_relative_escape(relative: str) -> Path:
     """Reject absolute, empty, or parent-traversal dependency strings before join."""
     if not relative or relative.strip() != relative:
-        raise ValueError("invalid rehearsal dependency path")
+        raise ValueError(_INVALID_REHEARSAL_DEPENDENCY)
     part = Path(relative)
     if part.is_absolute() or not relative or ".." in part.parts:
-        raise ValueError("invalid rehearsal dependency path")
+        raise ValueError(_INVALID_REHEARSAL_DEPENDENCY)
     return part
 
 
@@ -152,7 +153,7 @@ def _probe_confined_dependency(path: Path, *, root: Path) -> None:
         _unredirected_absolute(path)
         resolved = path.resolve()
     except OSError as exc:
-        raise ValueError("invalid rehearsal dependency path") from exc
+        raise ValueError(_INVALID_REHEARSAL_DEPENDENCY) from exc
     if resolved == root or not resolved.is_relative_to(root):
         raise ValueError("rehearsal dependency escapes the rehearsal root")
 
@@ -219,7 +220,7 @@ def validate_rehearsal_dependencies(
             rehearsal_root=Path(binding.get("rehearsal_root", "")),
         )
     except OSError as exc:
-        raise ValueError("invalid rehearsal dependency path") from exc
+        raise ValueError(_INVALID_REHEARSAL_DEPENDENCY) from exc
     for relative in dependencies:
         part = _reject_relative_escape(relative)
         confined = _lexical_under_root(part, approved=approved, root=root)

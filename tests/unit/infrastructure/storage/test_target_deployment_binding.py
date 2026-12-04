@@ -42,7 +42,9 @@ def _rehearsal_binding(workspace: Path, root: Path) -> dict[str, str]:
     }
 
 
-def test_validate_rehearsal_dependencies_accepts_confined_relative(tmp_path: Path) -> None:
+def test_validate_rehearsal_dependencies_accepts_confined_relative(
+    tmp_path: Path,
+) -> None:
     workspace, root, paths = _workspace(tmp_path)
     dependency = root / "artifact.json"
     dependency.write_text("{}", encoding="utf-8")

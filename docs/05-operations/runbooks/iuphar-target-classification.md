@@ -383,7 +383,7 @@ CI ran, and it does not mean biological accuracy was accepted.
 ### Configure the pinned dependency
 
 The canonical setting is under `pipeline` in
-[`configs/entities/chembl/target.yaml`](../../../configs/entities/chembl/target.yaml):
+`configs/entities/chembl/target.yaml`:
 
 ```yaml
 pipeline:
@@ -443,7 +443,7 @@ coarse direct class with annotation status `partial`. RF-005 keeps that
 capability: subclasses and all intact `root_to_leaf` hierarchy paths are
 persisted from the approved dictionary and merged multi-parent family graph
 without claiming full direct-type coverage. See
-[`data/iuphar_target_class/rf005/coverage_matrix.json`](../../../data/iuphar_target_class/rf005/coverage_matrix.json)
+`data/iuphar_target_class/rf005/coverage_matrix.json`
 and the path policy notes in
 [16-iuphar-target-classification-semantics.md](../../04-reference/pipelines/chembl/16-iuphar-target-classification-semantics.md).
 
@@ -1430,20 +1430,20 @@ acceptance evidence are available and reviewed.
 
 ## Source owners
 
-- [Profile and snapshot admission](../../../src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py)
-- [Official snapshot builder](../../../src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py)
-- [Canonical cohort exporter](../../../src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py)
-- [Stage0 V2 roles and immutable copies](../../../src/iuphar_target_class/stage0/v2.py)
-- [Bounded reference coverage contract](../../../src/iuphar_target_class/reference_coverage.py)
-- [Workflow/runtime dependency binding](../../../src/bioetl/composition/bootstrap/runtime/publication_vocab_init.py)
-- [Schema and hash profile selection](../../../src/bioetl/infrastructure/config/target_classification_profile.py)
-- [Evidence publication](../../../src/bioetl/infrastructure/adapters/iuphar/evidence_store.py)
-- [Acceptance implementation](../../../src/iuphar_target_class/integration_acceptance.py)
-- [Acceptance CLI](../../../scripts/engineering/qa/iuphar_target_acceptance.py)
-- [Physical migration and journal](../../../src/bioetl/infrastructure/storage/target_classification_migration.py)
-- [Full persisted-cohort candidate builder](../../../src/bioetl/infrastructure/storage/target_candidates.py)
-- [Deployment configuration binding](../../../src/bioetl/composition/bootstrap/runtime/composite_runtime_management_bundle.py)
-- [Physical migration CLI](../../../scripts/ops/target_classification_migration.py)
+- Profile and snapshot admission: `src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py`
+- Official snapshot builder: `src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py`
+- Canonical cohort exporter: `src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py`
+- Stage0 V2 roles and immutable copies: `src/iuphar_target_class/stage0/v2.py`
+- Bounded reference coverage contract: `src/iuphar_target_class/reference_coverage.py`
+- Workflow/runtime dependency binding: `src/bioetl/composition/bootstrap/runtime/publication_vocab_init.py`
+- Schema and hash profile selection: `src/bioetl/infrastructure/config/target_classification_profile.py`
+- Evidence publication: `src/bioetl/infrastructure/adapters/iuphar/evidence_store.py`
+- Acceptance implementation: `src/iuphar_target_class/integration_acceptance.py`
+- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`
+- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`
+- Full persisted-cohort candidate builder: `src/bioetl/infrastructure/storage/target_candidates.py`
+- Deployment configuration binding: `src/bioetl/composition/bootstrap/runtime/composite_runtime_management_bundle.py`
+- Physical migration CLI: `scripts/ops/target_classification_migration.py`
 
 ## Audit remediation 2026-11-23
 

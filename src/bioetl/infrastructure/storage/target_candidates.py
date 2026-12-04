@@ -402,9 +402,7 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         refresh_v31=refresh_v31 or migrate_v33,
     )
     _verified_inputs(request, checked)
-    validation_gold = _validation_gold_rows(
-        new_gold, columns, migrate_v33=migrate_v33
-    )
+    validation_gold = _validation_gold_rows(new_gold, columns, migrate_v33=migrate_v33)
     _verify_built_cohorts(
         request,
         checked,

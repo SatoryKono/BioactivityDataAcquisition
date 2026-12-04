@@ -6,12 +6,13 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 import yaml
 
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_models import (
+    LoadedIupharProfile,
     validate_adapter_compatibility,
 )
 from bioetl.infrastructure.config.composite_config_api import load_composite_config
@@ -22,7 +23,7 @@ from bioetl.infrastructure.config.config_root import (
 from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_uncached,
 )
-from bioetl.infrastructure.config.settings_api import get_settings
+from bioetl.infrastructure.config.settings_api import Settings, get_settings
 from bioetl.infrastructure.config.target_classification_profile import (
     resolve_target_classification_profile,
 )
@@ -56,12 +57,6 @@ from iuphar_target_class.stage0.io import (
     sha256_bytes,
     sha256_file,
 )
-
-if TYPE_CHECKING:
-    from bioetl.infrastructure.adapters.iuphar.snapshot_loader import (
-        LoadedIupharProfile,
-    )
-    from bioetl.infrastructure.config.settings_api import Settings
 
 EntityDocument = dict[str, object]
 _CANONICAL_TARGET_ENTITY = "entities/chembl/target.yaml"
@@ -122,7 +117,7 @@ def _protect_active_resources(
     protected = tuple(
         path.resolve()
         for path in (
-            active_configs_root / "entities/chembl/target.yaml",
+            active_configs_root / _CANONICAL_TARGET_ENTITY,
             settings.data_dir,
             silver_root,
             gold_root,
@@ -313,7 +308,7 @@ def _finish_synthetic_bind(
     if not recovery:
         isolate_synthetic_old_dependencies(
             workspace=workspace,
-            config=active / "entities/chembl/target.yaml",
+            config=active / _CANONICAL_TARGET_ENTITY,
             config_sha256=original_digest,
             rehearsal_root=rehearsal_root,
             create=True,
@@ -357,7 +352,7 @@ def read_synthetic_v33_old_profile(
         if sha256_file(config_path) != deployment.original_config_sha256:
             raise ValueError("old-profile replay requires the original configuration")
         configs_root = config_path.parents[2]
-        if config_path != configs_root / "entities/chembl/target.yaml":
+        if config_path != configs_root / _CANONICAL_TARGET_ENTITY:
             raise ValueError("old-profile replay requires the bound target config")
         config = load_pipeline_config_uncached(
             "chembl_target", configs_root=configs_root
