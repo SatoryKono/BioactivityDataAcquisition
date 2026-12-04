@@ -478,8 +478,22 @@ def _adapt_dq(dashboard: dict) -> None:
 
 def align_native_incident_fold(dashboard: dict) -> None:
     """Keep the native table heights and share the scope band with triage."""
+    from scripts.ops.observability.grafana._evidence_readability import _table
+
     root = dashboard["panels"]
     panels = {panel["id"]: panel for panel in root}
+    _table(
+        panels[2010],
+        {
+            "Rank": 52,
+            "Severity": 76,
+            "Confidence": 95,
+            "Pipeline": 100,
+            "Action": 78,
+            "Status": 78,
+            "Event freshness": 112,
+        },
+    )
     panels[9400]["gridPos"].update(w=11)
     panels[9401]["gridPos"].update(x=11, w=6)
     panels[2001]["gridPos"].update(x=17, y=2, w=7, h=3)

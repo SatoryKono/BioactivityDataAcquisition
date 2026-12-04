@@ -464,7 +464,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Understand Incident Scope",
-        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; Run ID does not filter this card. GLOBAL tables cover all pipelines; suspects are not verified causes. VALID EMPTY is an empty suspect list, not a healthy fleet.</div>"
+        "content": "<div style=\"max-width:96ch;white-space:normal;padding:4px 10px;border-left:4px solid #6b7280;font-size:16px;line-height:1.2;overflow-wrap:anywhere\">CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; Run ID does not filter GLOBAL tables.</div>"
       },
       "links": []
     },
@@ -618,7 +618,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Start Incident Triage",
-        "content": "<div style=\"font-size:16px;line-height:1.2\">Read the ranked suspect first. Confirm the cause. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage lag/backlog measurements</a>.</div>"
+        "content": "<div style=\"font-size:16px;line-height:1.2\">Inspect ranked suspects. <a href=\"/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011&amp;${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">Stage metrics</a>.</div>"
       },
       "links": [
         {
@@ -712,7 +712,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 52
               }
             ]
           },
@@ -732,10 +732,6 @@
               {
                 "id": "custom.hidden",
                 "value": false
-              },
-              {
-                "id": "custom.width",
-                "value": 85
               },
               {
                 "id": "displayName",
@@ -762,6 +758,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 76
               }
             ]
           },
@@ -778,10 +778,6 @@
               {
                 "id": "displayName",
                 "value": "Cause verification"
-              },
-              {
-                "id": "custom.width",
-                "value": 155
               },
               {
                 "id": "noValue",
@@ -810,6 +806,10 @@
                     }
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 95
               }
             ]
           },
@@ -825,7 +825,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 140
+                "value": 100
               }
             ]
           },
@@ -1007,10 +1007,6 @@
                 "value": false
               },
               {
-                "id": "custom.width",
-                "value": 90
-              },
-              {
                 "id": "mappings",
                 "value": [
                   {
@@ -1048,6 +1044,10 @@
                     "includeVars": false
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 78
               }
             ]
           },
@@ -1099,7 +1099,7 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 90
+                "value": 78
               }
             ]
           },
@@ -1208,10 +1208,6 @@
                 "value": false
               },
               {
-                "id": "custom.width",
-                "value": 140
-              },
-              {
                 "id": "mappings",
                 "value": [
                   {
@@ -1230,6 +1226,10 @@
                   "type": "auto",
                   "wrapText": true
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 112
               }
             ]
           }
@@ -4765,7 +4765,7 @@
             "x": 0,
             "y": 62,
             "w": 24,
-            "h": 5
+            "h": 7
           },
           "id": 2460,
           "options": {
@@ -4825,7 +4825,7 @@
           "description": "SELECTED RUN · Completed at minus started at, as in Run Explorer. This is the entire run, not individual stage timing. No selection stays SELECT RUN; missing timestamps stay UNKNOWN. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
           "gridPos": {
             "x": 0,
-            "y": 67,
+            "y": 69,
             "w": 24,
             "h": 3
           },
@@ -5008,7 +5008,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 70,
+            "y": 72,
             "w": 24,
             "h": 10
           },
@@ -5089,7 +5089,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 80,
+            "y": 82,
             "w": 12,
             "h": 6
           },
@@ -5185,7 +5185,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 80,
+            "y": 82,
             "w": 12,
             "h": 6
           },
@@ -5242,7 +5242,7 @@
           "title": "Review Runtime Escalation",
           "gridPos": {
             "x": 0,
-            "y": 86,
+            "y": 88,
             "w": 24,
             "h": 3
           },
@@ -5301,7 +5301,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 89,
+            "y": 91,
             "w": 8,
             "h": 4
           },
@@ -5405,7 +5405,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 89,
+            "y": 91,
             "w": 8,
             "h": 4
           },
@@ -5505,7 +5505,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 89,
+            "y": 91,
             "w": 8,
             "h": 4
           },
@@ -5597,7 +5597,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 93,
+            "y": 95,
             "w": 10,
             "h": 4
           },
@@ -5702,7 +5702,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 93,
+            "y": 95,
             "w": 14,
             "h": 4
           },
@@ -5787,7 +5787,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 97,
+            "y": 99,
             "w": 10,
             "h": 4
           },
@@ -5892,7 +5892,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 97,
+            "y": 99,
             "w": 14,
             "h": 4
           },
@@ -5993,7 +5993,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 101,
+            "y": 103,
             "w": 10,
             "h": 4
           },
@@ -6164,7 +6164,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 101,
+            "y": 103,
             "w": 14,
             "h": 6
           },
@@ -6325,7 +6325,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 107,
+            "y": 109,
             "w": 13,
             "h": 6
           },
@@ -6451,7 +6451,7 @@
             "h": 4,
             "w": 5,
             "x": 13,
-            "y": 107
+            "y": 109
           },
           "id": 891,
           "options": {
@@ -6553,7 +6553,7 @@
             "h": 4,
             "w": 6,
             "x": 18,
-            "y": 107
+            "y": 109
           },
           "id": 892,
           "options": {
@@ -6689,7 +6689,7 @@
             "h": 4,
             "w": 24,
             "x": 0,
-            "y": 113
+            "y": 115
           },
           "id": 893,
           "options": {
@@ -6747,7 +6747,7 @@
           "title": "Review Cross-Domain Handoffs",
           "gridPos": {
             "x": 0,
-            "y": 117,
+            "y": 119,
             "w": 24,
             "h": 3
           },
@@ -6865,7 +6865,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 120,
+            "y": 122,
             "w": 24,
             "h": 10
           },
@@ -6949,7 +6949,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 130,
+            "y": 132,
             "w": 8,
             "h": 4
           },
@@ -7045,7 +7045,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 130,
+            "y": 132,
             "w": 8,
             "h": 4
           },
@@ -7135,7 +7135,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 130,
+            "y": 132,
             "w": 8,
             "h": 4
           },
@@ -7193,7 +7193,7 @@
             "h": 2,
             "w": 24,
             "x": 0,
-            "y": 134
+            "y": 136
           },
           "options": {
             "mode": "html",
@@ -7277,7 +7277,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 136,
+            "y": 138,
             "w": 24,
             "h": 4
           },
@@ -7363,7 +7363,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 140,
+            "y": 142,
             "w": 24,
             "h": 4
           },
@@ -7469,7 +7469,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 144,
+            "y": 146,
             "w": 12,
             "h": 4
           },
@@ -7574,7 +7574,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 144,
+            "y": 146,
             "w": 12,
             "h": 3
           },
@@ -7691,7 +7691,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 148,
+            "y": 150,
             "w": 14,
             "h": 3
           },
@@ -7792,7 +7792,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 148,
+            "y": 150,
             "w": 10,
             "h": 3
           },
@@ -7892,7 +7892,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 151,
+            "y": 153,
             "w": 8,
             "h": 3
           },
@@ -7992,7 +7992,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 151,
+            "y": 153,
             "w": 8,
             "h": 3
           },
@@ -8085,7 +8085,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 151,
+            "y": 153,
             "w": 8,
             "h": 3
           },
@@ -8201,7 +8201,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 154,
+            "y": 156,
             "w": 24,
             "h": 9
           },
@@ -8400,7 +8400,7 @@
           "description": "CURRENT · Expected stage coverage for Pipeline / Run Type. Missing lag/backlog signals are listed individually. Undefined expected stages are UNKNOWN. VALID EMPTY requires a recorded complete stage catalog and every expected signal. Query failures are QUERY ERROR. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "gridPos": {
             "x": 0,
-            "y": 163,
+            "y": 165,
             "w": 24,
             "h": 14
           },
@@ -8539,7 +8539,7 @@
           "title": "Review Global Process Signals",
           "gridPos": {
             "x": 0,
-            "y": 177,
+            "y": 179,
             "w": 24,
             "h": 3
           },
@@ -8610,7 +8610,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 180,
+            "y": 182,
             "w": 24,
             "h": 6
           },
@@ -8701,7 +8701,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 186,
+            "y": 188,
             "w": 8,
             "h": 3
           },
@@ -8802,7 +8802,7 @@
           },
           "gridPos": {
             "x": 8,
-            "y": 186,
+            "y": 188,
             "w": 8,
             "h": 3
           },
@@ -8902,7 +8902,7 @@
           },
           "gridPos": {
             "x": 16,
-            "y": 186,
+            "y": 188,
             "w": 8,
             "h": 3
           },
@@ -9065,7 +9065,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 189,
+            "y": 191,
             "w": 24,
             "h": 6
           },
@@ -9172,7 +9172,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 195,
+            "y": 197,
             "w": 12,
             "h": 3
           },
@@ -9289,7 +9289,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 195,
+            "y": 197,
             "w": 12,
             "h": 3
           },
@@ -9379,7 +9379,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 198,
+            "y": 200,
             "w": 14,
             "h": 6
           },
@@ -9473,7 +9473,7 @@
           },
           "gridPos": {
             "x": 14,
-            "y": 198,
+            "y": 200,
             "w": 10,
             "h": 3
           },
@@ -9590,7 +9590,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 204,
+            "y": 206,
             "w": 10,
             "h": 3
           },
@@ -9680,7 +9680,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 204,
+            "y": 206,
             "w": 14,
             "h": 6
           },
@@ -9774,7 +9774,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 210,
+            "y": 212,
             "w": 24,
             "h": 3
           },
@@ -9874,7 +9874,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 213,
+            "y": 215,
             "w": 24,
             "h": 3
           },
@@ -9958,7 +9958,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 216,
+            "y": 218,
             "w": 24,
             "h": 10
           },
@@ -10027,7 +10027,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 226,
+            "y": 228,
             "w": 24,
             "h": 9
           },
@@ -10117,7 +10117,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 235,
+            "y": 237,
             "w": 24,
             "h": 3
           },
@@ -10188,7 +10188,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 238,
+            "y": 240,
             "w": 24,
             "h": 7
           },
@@ -10259,7 +10259,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 245,
+            "y": 247,
             "w": 24,
             "h": 6
           },
@@ -10298,7 +10298,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 251,
+            "y": 253,
             "w": 24,
             "h": 10
           },
@@ -10469,7 +10469,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 261,
+            "y": 263,
             "w": 24,
             "h": 6
           },
@@ -10527,7 +10527,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 267,
+            "y": 269,
             "w": 24,
             "h": 7
           },
@@ -10602,7 +10602,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 274,
+            "y": 276,
             "w": 24,
             "h": 6
           },
@@ -10660,7 +10660,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 280,
+            "y": 282,
             "w": 24,
             "h": 12
           },
@@ -10954,7 +10954,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 292,
+            "y": 294,
             "w": 24,
             "h": 9
           },
@@ -11076,7 +11076,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 301,
+            "y": 303,
             "w": 24,
             "h": 7
           },
@@ -11173,7 +11173,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 308,
+            "y": 310,
             "w": 24,
             "h": 7
           },
@@ -11269,7 +11269,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 315,
+            "y": 317,
             "w": 24,
             "h": 7
           },
@@ -11366,7 +11366,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 322,
+            "y": 324,
             "w": 24,
             "h": 7
           },
@@ -11466,7 +11466,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 329,
+            "y": 331,
             "w": 24,
             "h": 3
           },
@@ -11528,7 +11528,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 332,
+            "y": 334,
             "w": 24,
             "h": 6
           },

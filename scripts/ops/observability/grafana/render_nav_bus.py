@@ -2531,7 +2531,9 @@ def _pack_fleet_children(row: dict[str, Any]) -> None:
     for child in children:
         grid = child["gridPos"]
         width = min(24, max(1, int(grid.get("w") or 24)))
-        height = max(1, int(grid.get("h") or 4))
+        # Stage Progress must fit multiple rows per page in a full render.
+        min_height = 7 if child.get("id") == 2460 else 1
+        height = max(min_height, int(grid.get("h") or 4))
         if x and x + width > 24:
             y += row_height
             x = 0

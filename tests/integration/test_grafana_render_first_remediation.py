@@ -24,6 +24,7 @@ import yaml
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
     ROOT_PANEL_GEOMETRY,
+    root_panel_geometry,
     collapsed_row_above_fold,
 )
 
@@ -853,7 +854,9 @@ def test_incident_alert_history_has_readable_full_width_layout() -> None:
     assert impact.get("gridPos", {}).get("y", 0) >= (
         history_grid.get("y", 0) + history_grid.get("h", 0)
     )
-    assert current_alerts.get("gridPos") == {"h": 5, "w": 24, "x": 0, "y": 12}
+    assert current_alerts["gridPos"] == root_panel_geometry("canonical")[
+        "bioetl-incident-v1.json"
+    ][2005]
     assert "ALERTS" in str(history.get("targets", [{}])[0].get("expr", ""))
     assert str(history.get("targets", [{}])[0].get("legendFormat", "")).startswith(
         "{{alertname}}"
