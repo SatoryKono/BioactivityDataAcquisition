@@ -237,10 +237,7 @@ def prepare_target_migration(
             )
         names = _bundle_names(isolated_rehearsal)
         before, dependency_backups = _backup_bundle(paths, checked, dependencies, names)
-        if (
-            bound_silver_hashes is not None
-            and before["silver"] != bound_silver_hashes
-        ):
+        if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
             raise ValueError("physical Silver changed during qualification binding")
         if isolated_rehearsal:
             _verify_rehearsal_backup(checked, rehearsal_pins, rehearsal_hashes)
