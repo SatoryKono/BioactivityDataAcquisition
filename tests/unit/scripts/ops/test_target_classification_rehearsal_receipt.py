@@ -118,3 +118,22 @@ def test_load_spec_accepts_bound_workspace(tmp_path: Path) -> None:
 
     assert paths.workspace == tmp_path
     assert Path(binding.approved_workspace) == tmp_path
+
+
+def test_code_digest_pins_shared_receipt_path_helpers(tmp_path: Path) -> None:
+    shared = tmp_path / "scripts/engineering/common/repo_paths.py"
+    shared.parent.mkdir(parents=True)
+    paths = (
+        "scripts/__init__.py",
+        "scripts/engineering/__init__.py",
+        "scripts/engineering/common/__init__.py",
+        "pyproject.toml",
+        "uv.lock",
+    )
+    for path in paths:
+        (tmp_path / path).write_bytes(b"")
+    shared.write_bytes(b"# original")
+    original = receipt.code_digest(tmp_path)
+
+    shared.write_bytes(b"# changed")
+    assert receipt.code_digest(tmp_path) != original

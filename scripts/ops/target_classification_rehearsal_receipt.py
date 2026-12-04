@@ -51,6 +51,10 @@ def code_digest(repo: Path = _REPO) -> str:
             *repo.joinpath("src").rglob("*.py"),
             *repo.joinpath("tests").rglob("*.py"),
             *repo.joinpath("scripts/ops").rglob("*.py"),
+            repo / "scripts/__init__.py",
+            repo / "scripts/engineering/__init__.py",
+            repo / "scripts/engineering/common/__init__.py",
+            repo / "scripts/engineering/common/repo_paths.py",
             repo / "pyproject.toml",
             repo / "uv.lock",
         ]
