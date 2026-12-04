@@ -226,19 +226,14 @@ def prepare_target_migration(
         qualification = add_candidate_qualification(
             paths.workspace, dependencies, candidate_qualification
         )
-        bound_silver_hashes = None
-        if candidate_qualification is not None:
-            bound_silver_hashes = _tree_hashes(checked["silver"])
-            verify_qualification_frozen_binding(
-                paths.workspace, checked["silver"], candidate_qualification
-            )
-            verify_qualification_silver_binding(
-                paths.workspace, checked["silver"], candidate_qualification
-            )
         names = _bundle_names(isolated_rehearsal)
-        before, dependency_backups = _backup_bundle(paths, checked, dependencies, names)
-        if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
-            raise ValueError("physical Silver changed during qualification binding")
+        before, dependency_backups = _backup_prepared_bundle(
+            paths,
+            checked,
+            dependencies,
+            names,
+            candidate_qualification=candidate_qualification,
+        )
         if isolated_rehearsal:
             _verify_rehearsal_backup(checked, rehearsal_pins, rehearsal_hashes)
         validate_deployment_binding(checked, deployment)
@@ -266,6 +261,30 @@ def prepare_target_migration(
             _record_restoration_manifest(state, paths.workspace, restoration_manifest)
         _save(checked["backup"], state)
         return state
+
+
+def _backup_prepared_bundle(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    dependencies: dict[str, str],
+    names: tuple[str, ...],
+    *,
+    candidate_qualification: CandidateQualificationInput | None,
+) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
+    """Verify optional qualification binding, then back up the prepared bundle."""
+    bound_silver_hashes = None
+    if candidate_qualification is not None:
+        bound_silver_hashes = _tree_hashes(checked["silver"])
+        verify_qualification_frozen_binding(
+            paths.workspace, checked["silver"], candidate_qualification
+        )
+        verify_qualification_silver_binding(
+            paths.workspace, checked["silver"], candidate_qualification
+        )
+    before, dependency_backups = _backup_bundle(paths, checked, dependencies, names)
+    if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
+        raise ValueError("physical Silver changed during qualification binding")
+    return before, dependency_backups
 
 
 def _assert_candidate_qualification(
