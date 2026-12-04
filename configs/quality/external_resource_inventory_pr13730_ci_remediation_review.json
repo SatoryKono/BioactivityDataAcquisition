@@ -1,0 +1,653 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2c39a816a1fffde838f924daa8e6a9771af1496c",
+  "source_ref": "1f4bd26c256b4d60252d5d2f58a99e091f2bcfe7",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "EX-014 application helper for composite target classification bundles; in-repo composition wiring, no new external endpoints.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "EX-014 application helper for classification feature projection; in-repo data shaping, no new external acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_composite_stage.py": "CI-remediation split: composite replay binding moved verbatim from target_classification_runtime; same-package import, no new external acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "EX-014 composition assembly wiring for contract identity; re-export now sourced from the helper module, no new external endpoints.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "EX-014 composition assembly wiring split; imports narrowed to used helpers, no new external acquisition.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "EX-014 CLI metrics wiring for rehearsal protection; local reporting only, no new external endpoints.",
+    "src/bioetl/composition/bootstrap/cli/service_builders.py": "EX-014 CLI service wiring for the rehearsal flow; in-repo wiring, no new external endpoints.",
+    "src/bioetl/domain/composite/target_classification_hash.py": "EX-014 domain hash helpers for target classification; pure computation, no IO.",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "EX-014 config helper owning the composite runtime policy; already reviewed as the helper backing the config seam, no external acquisition.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "EX-014 profile loading for V33 target classification; reads the pinned in-repo profile, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "EX-014 closure collection split: handler validators moved to a helper module; pins only in-repo bytes, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidate_dependency_handlers.py": "CI-remediation split: candidate handler validators moved verbatim from target_candidate_dependencies; same-package import, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "EX-014 candidate output writer; Delta/local-file writes only, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_candidate_schema.py": "Removed: superseded V31/V32 schema helper left unreferenced by the EX-014 migration rewrite; no callers in src, tests, or scripts.",
+    "src/bioetl/infrastructure/storage/target_candidate_source_validation.py": "EX-014 source validation for candidate inputs; validates pinned in-repo bytes, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "EX-014 candidate freezing rewrite on the migration bundle seam; Delta/local-file IO only, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "EX-014 guard for target table compatibility; pure contract checks, no IO.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "EX-014 migration driver: re-exports restored binding checks, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "EX-014 migration bundle split into path-guard and physical-ops modules; same-package imports, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "EX-014 pin helpers for rehearsal table versions; reads pinned in-repo state, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py": "EX-014 preparation helpers for migration bundles; local journal/Delta IO, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "Removed: rehearsal validation superseded by target_migration_rehearsal_* modules; zero references in src, tests, or scripts.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "EX-014 journal/profile state definitions; import order only, no behavior or IO change.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_io.py": "EX-014 composite candidate IO helpers; Delta/local-file IO only, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py": "EX-014 composite candidate source wiring; re-exports the local _tree_hashes helper, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_composite_candidates.py": "EX-014 composite candidate publishing; Delta/local-file writes only, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_deployment_binding.py": "EX-014 deployment binding for rehearsal paths; validates in-repo paths, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_binding.py": "EX-014 binding helpers; import retargeted to the path-guard module, no behavior or IO change.",
+    "src/bioetl/infrastructure/storage/target_migration_candidate_restoration.py": "EX-014 candidate restoration from backups; local-file copies only, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "EX-014 classification field checks; pure validation, no IO.",
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": "EX-014 composite migration helpers; Delta/local-file IO only, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": "EX-014 composite validation checks; pure validation, no IO.",
+    "src/bioetl/infrastructure/storage/target_migration_delta_history.py": "EX-014 Delta history helpers; reads local Delta logs, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "EX-014 dependency collection with restored raw-candidate kwargs; pins in-repo bytes, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py": "EX-014 EX-013 seal constants for rehearsal receipts; constant digests, no IO.",
+    "src/bioetl/infrastructure/storage/target_migration_journal_io.py": "EX-014 journal IO helpers; local-file journal reads/writes, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_path_guards.py": "CI-remediation split: path-guard dataclass and validators moved verbatim from the migration bundle; same-package import, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "EX-014 physical migration helpers; local Delta/file moves, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_physical_ops.py": "CI-remediation split: physical copy/rename/restore verification moved verbatim from the migration bundle; same-package import, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_prepared_checks.py": "EX-014 prepared-state checks with restored promote-time binding gate; same-package validation, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "EX-014 profile validation for migration sources; validates pinned in-repo bytes, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "EX-014 isolated rehearsal flow; synthetic copies under the workspace, no production writes and no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py": "EX-014 rehearsal access helpers; workspace-confined reads, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": "EX-014 rehearsal receipt builder/verifier; canonical JSON over local bytes, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py": "EX-014 restore-pair helpers; local-file renames, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": "EX-014 Delta row-operation helpers; local Delta reads, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": "EX-014 synthetic rehearsal helpers; isolated synthetic tables, no production writes and no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "EX-014 validation entry points for the migration flow; pure validation, no IO.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_arguments.py": "Removed: CLI writer-detection helper left unreferenced by the EX-014 migration rewrite; no callers in src, tests, or scripts.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_commands.py": "EX-014 writer-command vocabulary replacing the removed writer-arguments helper; local argv classification, no new external acquisition.",
+    "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py": "EX-014 synthetic rehearsal binding; workspace-confined rehearsal wiring, no new external endpoints.",
+    "src/bioetl/infrastructure/storage/target_table_paths.py": "EX-014 table-path helpers; in-repo path mapping, no IO.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_ops.py": "CI-remediation: restored the promote-time live-silver binding assertion plus prepare-time qualification binding dropped by the EX-014 rewrite; same-module helpers, no new external acquisition."
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.delta",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 261
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_write_layer",
+        "call": "DeltaTable",
+        "line": 238
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.delta",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 269
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_write_layer",
+        "call": "write_deltalake",
+        "line": 246
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.directory-enumeration",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 327
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_check_candidate_destinations",
+        "call": "checked[name].iterdir",
+        "line": 224
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.file",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 428
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_finalize_candidate_build",
+        "call": "(request.output_dir / 'build-manifest.json').open",
+        "line": 307
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.directory-enumeration",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 134
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical_ops.py",
+        "scope": "_tree_hashes",
+        "call": "path.rglob",
+        "line": 29
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 159
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_save",
+        "call": "handle.write",
+        "line": 58
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 117
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "os.open",
+        "line": 100
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 119
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "os.fdopen",
+        "line": 101
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 137
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "msvcrt.locking",
+        "line": 122
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 139
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "fcntl.flock",
+        "line": 124
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_dependencies.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+        "line": 113
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidate_dependencies.py",
+        "scope": "_DependencyCollector.add",
+        "call": "path.read_bytes",
+        "line": 112
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.file",
+      "fields": [
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 428
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_finalize_candidate_build",
+        "call": "(request.output_dir / 'build-manifest.json').open",
+        "line": 307
+      }
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 293
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_candidate_layer_schema",
+        "call": "shutil.copytree",
+        "line": 314,
+        "reason": "Local copy of an existing Delta table for the refresh candidate; no independent external resource owner."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 289
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_candidate_layer_schema",
+        "call": "destination.iterdir",
+        "line": 312,
+        "reason": "Local freshness check for the refresh candidate directory; no independent external resource owner."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "line": 395,
+        "expression": "DeltaTable(str(source))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "scope": "_validate_candidate_layer",
+        "call": "_read_delta",
+        "line": 319,
+        "reason": "Synchronous local Delta Lake open of the source table for V31 silver/gold and V33 silver/gold/composite refresh history readback inside the approved workspace; no network acquisition."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "line": 395,
+        "expression": "DeltaTable(str(candidate))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "scope": "_validate_candidate_layer",
+        "call": "_read_delta",
+        "line": 320,
+        "reason": "Synchronous local Delta Lake open of the candidate table for V31 silver/gold and V33 silver/gold/composite refresh history readback inside the approved workspace; no network acquisition."
+      }
+    }
+  ],
+  "expression_updates": {
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": {
+      "DeltaTable(str(source))": "_read_delta(paths[name])",
+      "DeltaTable(str(candidate))": "_read_delta(paths[\"candidate_\" + name])"
+    }
+  },
+  "new_exclusions": [
+    {
+      "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+      "scope": "backup_originals",
+      "call": "shutil.copytree",
+      "line": 36,
+      "reason": "Local backup copy of a workspace table directory before migration; same-directory backup, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+      "scope": "backup_originals",
+      "call": "shutil.copyfile",
+      "line": 38,
+      "reason": "Local backup copy of a workspace table file before migration; same-directory backup, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_composite_candidate_io.py",
+      "scope": "_write_candidate",
+      "call": "write_deltalake",
+      "line": 48,
+      "reason": "Local workspace write of the composite candidate Delta table; same in-repo Delta operations, no new external endpoints."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+      "scope": "_freeze_composite_inputs",
+      "call": "DeltaTable",
+      "line": 53,
+      "reason": "Synchronous local Delta Lake open of a frozen workspace table for composite input freezing; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+      "scope": "_load_sources",
+      "call": "DeltaTable",
+      "line": 153,
+      "reason": "Synchronous local Delta Lake open of workspace composite tables for source loading; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+      "scope": "_commit_candidates.write",
+      "call": "asyncio.to_thread",
+      "line": 260,
+      "reason": "Duplicate asyncio.default-executor offload census site; thread-pool owner remains asyncio.default-executor, offloaded work is local Delta writes already inventoried for selector to_thread calls."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+      "scope": "build_composite_candidates",
+      "call": "shutil.copytree",
+      "line": 333,
+      "reason": "Local copy of a workspace composite table into the candidate directory; no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_composite.py",
+      "scope": "_prepare_candidate_inputs",
+      "call": "DeltaTable",
+      "line": 134,
+      "reason": "Synchronous local Delta Lake open of workspace tables for candidate input preparation; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_composite_checks.py",
+      "scope": "_check_log_references",
+      "call": "log.open",
+      "line": 102,
+      "reason": "Local Delta log read for composite reference checks; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+      "scope": "_validate_refresh_history",
+      "call": "DeltaTable",
+      "line": 16,
+      "reason": "Synchronous local Delta Lake open for refresh history validation inside the approved workspace; no network acquisition.",
+      "expression": "DeltaTable(str(source))"
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+      "scope": "_validate_refresh_history",
+      "call": "DeltaTable",
+      "line": 16,
+      "reason": "Synchronous local Delta Lake open for refresh history validation inside the approved workspace; no network acquisition.",
+      "expression": "DeltaTable(str(candidate))"
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+      "scope": "_validate_v33_delta_history",
+      "call": "DeltaTable",
+      "line": 42,
+      "reason": "Synchronous local Delta Lake open for V33 refresh history validation inside the approved workspace; no network acquisition.",
+      "expression": "DeltaTable(str(source))"
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+      "scope": "_validate_v33_delta_history",
+      "call": "DeltaTable",
+      "line": 42,
+      "reason": "Synchronous local Delta Lake open for V33 refresh history validation inside the approved workspace; no network acquisition.",
+      "expression": "DeltaTable(str(candidate))"
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+      "scope": "isolate_synthetic_old_dependencies",
+      "call": "source_config.read_bytes",
+      "line": 171,
+      "reason": "Local read of a pinned workspace manifest; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+      "scope": "load_ex013_seal_binding",
+      "call": "meta.read_bytes",
+      "line": 118,
+      "reason": "Local read of the pinned EX-013 seal binding document; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+      "scope": "load_ex013_seal_binding",
+      "call": "acceptance.read_bytes",
+      "line": 128,
+      "reason": "Local read of the pinned EX-013 acceptance document; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_open_directory",
+      "call": "os.open",
+      "line": 36,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_open_directory",
+      "call": "os.open",
+      "line": 39,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_save",
+      "call": "os.open",
+      "line": 55,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_save",
+      "call": "os.fdopen",
+      "line": 57,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_save",
+      "call": "tempfile.NamedTemporaryFile",
+      "line": 71,
+      "reason": "Atomic NamedTemporaryFile journal write with fsync then replace; temporary handle closes before return, not a retained connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_lock",
+      "call": "fcntl.flock",
+      "line": 105,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_lock",
+      "call": "os.open",
+      "line": 106,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+      "scope": "_lock",
+      "call": "os.fdopen",
+      "line": 107,
+      "reason": "Local journal directory, file, and lock mechanics inside the workspace; no retained external connection."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_physical_ops.py",
+      "scope": "_assert_rollback_renames_supported",
+      "call": "tempfile.TemporaryDirectory",
+      "line": 100,
+      "reason": "Rollback-probe temporary directory and marker files inside the workspace; removed after use, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_physical_ops.py",
+      "scope": "_assert_rollback_renames_supported",
+      "call": "tempfile.TemporaryDirectory",
+      "line": 103,
+      "reason": "Rollback-probe temporary directory and marker files inside the workspace; removed after use, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_physical_ops.py",
+      "scope": "_assert_rollback_renames_supported",
+      "call": "path.write_bytes",
+      "line": 113,
+      "reason": "Rollback-probe temporary directory and marker files inside the workspace; removed after use, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_physical_ops.py",
+      "scope": "_assert_rollback_renames_supported",
+      "call": "(source / 'content').write_bytes",
+      "line": 120,
+      "reason": "Rollback-probe temporary directory and marker files inside the workspace; removed after use, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "_read_document",
+      "call": "path.read_bytes",
+      "line": 136,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "_verify_composite_evidence",
+      "call": "(attempt / 'outcome.json').read_bytes",
+      "line": 191,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "_verify_cross_table_cohorts",
+      "call": "DeltaTable",
+      "line": 217,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "_verify_cross_table_cohorts",
+      "call": "DeltaTable",
+      "line": 219,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "validate_composite_rehearsal",
+      "call": "paths['config'].read_bytes",
+      "line": 293,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "validate_composite_rehearsal",
+      "call": "DeltaTable",
+      "line": 305,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "validate_composite_rehearsal",
+      "call": "DeltaTable",
+      "line": 317,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "collect_synthetic_rehearsal_dependencies",
+      "call": "paths['candidate_config'].read_bytes",
+      "line": 355,
+      "reason": "Local read of a pinned workspace manifest; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+      "scope": "collect_synthetic_rehearsal_dependencies",
+      "call": "attempt.rglob",
+      "line": 373,
+      "reason": "Isolated rehearsal workspace read for V33 evidence verification; no production reads and no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py",
+      "scope": "_reader_state",
+      "call": "journal.read_bytes",
+      "line": 34,
+      "reason": "Local read of the rehearsal journal for reader state; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+      "scope": "_verified_state",
+      "call": "(checked['backup'] / 'journal.json').read_bytes",
+      "line": 110,
+      "reason": "Local read of the backed-up journal for restoration verification; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+      "scope": "_verify_restored_resources",
+      "call": "DeltaTable",
+      "line": 144,
+      "reason": "Synchronous local Delta Lake open of restored tables for receipt verification; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+      "scope": "_restore_copy_pair",
+      "call": "tempfile.TemporaryDirectory",
+      "line": 53,
+      "reason": "Local staging directory for atomic restore inside the workspace backup; removed after use, no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+      "scope": "_restore_copy_pair",
+      "call": "shutil.copyfile",
+      "line": 57,
+      "reason": "Local staging copy for atomic restore inside the workspace backup; no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+      "scope": "_restore_copy_pair",
+      "call": "shutil.copytree",
+      "line": 59,
+      "reason": "Local staging copy for atomic restore inside the workspace backup; no independent external resource owner."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+      "scope": "_restore_dependencies",
+      "call": "source.read_bytes",
+      "line": 121,
+      "reason": "Local workspace file or Delta candidate IO for assay-target migration and V33 rehearsal. Same pathlib and deltalake operations as the existing migration writer; no new external endpoints."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_migration_synthetic.py",
+      "scope": "load_synthetic_rehearsal_profile",
+      "call": "paths['candidate_config'].read_bytes",
+      "line": 42,
+      "reason": "Local read of a pinned workspace manifest; no network acquisition."
+    },
+    {
+      "file": "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py",
+      "scope": "_entity_document",
+      "call": "path.read_bytes",
+      "line": 66,
+      "reason": "Local read of a pinned workspace manifest; no network acquisition."
+    }
+  ]
+}

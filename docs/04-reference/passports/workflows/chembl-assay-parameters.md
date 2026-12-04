@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:chembl_assay_parameters`
 - Schema: `1.0.0`
-- Source revision: `sha256:2cff3a17523427849664067aa7e52a7083dddcee583b5387deca8b9f62581812`
+- Source revision: `sha256:f62009824728ed5d05a15d3514c240ffb74906aa6e337b6a6ccc9c9a058a88f9`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:0b3142f418b4eebb5c1f722ff652e9023a54425ef25f0e018cd65dcb41edc0b2",
-    "source_revision": "sha256:2cff3a17523427849664067aa7e52a7083dddcee583b5387deca8b9f62581812"
+    "source_revision": "sha256:f62009824728ed5d05a15d3514c240ffb74906aa6e337b6a6ccc9c9a058a88f9"
   },
   "source_references": [
     {

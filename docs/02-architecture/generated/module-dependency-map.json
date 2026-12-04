@@ -1,12 +1,12 @@
 {
   "summary": {
-    "scanned_modules": 2733,
-    "total_internal_imports": 9193,
+    "scanned_modules": 2756,
+    "total_internal_imports": 9383,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "68821d2b2188e0ca1ae0015d61cf52d593af113e4998a60a71acc6c09363242c"
+    "source_fingerprint": "daa77b1c0d0b18aa22bca59f4c60a0d3fd566b122808842f169ec91b4c5125f1"
   },
   "layer_edges": [
     {
@@ -18,49 +18,49 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1181,
+      "imports": 1183,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "application",
-      "imports": 265,
+      "imports": 273,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "composition",
-      "imports": 698,
+      "imports": 705,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "domain",
-      "imports": 340,
+      "imports": 342,
       "allowed": true
     },
     {
       "source": "composition",
       "target": "infrastructure",
-      "imports": 374,
+      "imports": 389,
       "allowed": true
     },
     {
       "source": "domain",
       "target": "domain",
-      "imports": 1345,
+      "imports": 1348,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 863,
+      "imports": 872,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1644,
+      "imports": 1788,
       "allowed": true
     },
     {
@@ -102,7 +102,7 @@
     {
       "source": "application.composite",
       "target": "domain.composite",
-      "imports": 122
+      "imports": 124
     },
     {
       "source": "application.core",
@@ -112,7 +112,7 @@
     {
       "source": "infrastructure.storage",
       "target": "domain.types",
-      "imports": 92
+      "imports": 95
     },
     {
       "source": "application.services",
@@ -127,7 +127,7 @@
     {
       "source": "composition.bootstrap",
       "target": "application.services",
-      "imports": 63
+      "imports": 66
     },
     {
       "source": "application.services",
@@ -150,6 +150,11 @@
       "imports": 50
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.config",
+      "imports": 44
+    },
+    {
       "source": "infrastructure.storage",
       "target": "domain.value_objects",
       "imports": 44
@@ -161,7 +166,7 @@
     },
     {
       "source": "composition.bootstrap",
-      "target": "infrastructure.config",
+      "target": "infrastructure.storage",
       "imports": 41
     },
     {
@@ -178,11 +183,6 @@
       "source": "composition.factories",
       "target": "domain.ports",
       "imports": 37
-    },
-    {
-      "source": "composition.bootstrap",
-      "target": "infrastructure.storage",
-      "imports": 36
     },
     {
       "source": "infrastructure.control_plane",
@@ -215,19 +215,19 @@
       "imports": 32
     },
     {
-      "source": "infrastructure.storage",
-      "target": "domain.medallion",
+      "source": "composition.bootstrap",
+      "target": "application.composite",
       "imports": 31
     },
     {
       "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
-      "imports": 30
+      "imports": 31
     },
     {
-      "source": "composition.bootstrap",
-      "target": "application.composite",
-      "imports": 27
+      "source": "infrastructure.storage",
+      "target": "domain.medallion",
+      "imports": 31
     },
     {
       "source": "composition.factories",
@@ -320,6 +320,11 @@
       "imports": 20
     },
     {
+      "source": "composition.bootstrap",
+      "target": "infrastructure.observability",
+      "imports": 19
+    },
+    {
       "source": "infrastructure.schemas",
       "target": "domain.config",
       "imports": 19
@@ -357,11 +362,6 @@
     {
       "source": "infrastructure.storage",
       "target": "domain.exceptions",
-      "imports": 17
-    },
-    {
-      "source": "interfaces.http",
-      "target": "domain.ports",
       "imports": 17
     }
   ],
