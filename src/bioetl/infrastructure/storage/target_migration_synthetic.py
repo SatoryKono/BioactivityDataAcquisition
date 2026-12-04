@@ -79,7 +79,10 @@ def load_synthetic_rehearsal_profile(
 
 
 def recovery_config_pair(
-    checked: dict[str, Path], workspace: Path
+    checked: dict[str, Path],
+    workspace: Path,
+    *,
+    expected_candidate_sha256: str | None = None,
 ) -> tuple[Path, Path]:
     """Find original and candidate bytes regardless of the interrupted rename."""
     from iuphar_target_class.stage0.io import sha256_file
@@ -105,7 +108,20 @@ def recovery_config_pair(
         safe = _local_path(workspace, str(path), base=workspace)
         if safe.is_file() and sha256_file(safe) != original_digest:
             candidates.append(safe)
-    if not candidates or len({sha256_file(path) for path in candidates}) != 1:
+    if not candidates and expected_candidate_sha256 is not None:
+        relative = checked["candidate_config"].relative_to(workspace)
+        copy = _local_path(
+            workspace,
+            str(checked["backup"] / "dependencies" / relative),
+            base=workspace,
+        )
+        if copy.is_file() and sha256_file(copy) == expected_candidate_sha256:
+            candidates.append(copy)
+    candidate_digests = {sha256_file(path) for path in candidates}
+    if len(candidate_digests) != 1 or (
+        expected_candidate_sha256 is not None
+        and expected_candidate_sha256 not in candidate_digests
+    ):
         raise ValueError("recovery cannot independently identify candidate config")
     return original, candidates[0]
 

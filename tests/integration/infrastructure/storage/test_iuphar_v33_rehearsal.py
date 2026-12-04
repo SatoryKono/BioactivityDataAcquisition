@@ -90,7 +90,12 @@ from tests.unit.iuphar_target_class.test_v33_producer_loader import (
 )
 
 pytest_plugins = ("tests.unit.composition.test_target_migration_rehearsal",)
-pytestmark = pytest.mark.integration
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(
+        sys.platform == "win32", reason="synthetic V33 requires secure POSIX renames"
+    ),
+]
 _STARTED = datetime(2026, 11, 23, tzinfo=UTC)
 
 
@@ -607,6 +612,8 @@ def test_cli_recovers_original_binding_and_missing_profile(
         with pytest.raises(ValueError, match="independently identify original"):
             cli.main(["rollback", *common])
         original_config.write_bytes(original_bytes)
+        # Recover the activated YAML from its independently pinned dependency copy.
+        paths.config.unlink()
     canonical = active / "entities/chembl/target.yaml"
     canonical.write_bytes(canonical.read_bytes() + b"\n# operator annotation\n")
     (paths.workspace / binding.sealed_profile_path).with_name("meta.json").unlink()
@@ -884,7 +891,6 @@ def test_promote_failure_restores_candidate_dependency_and_can_retry(
     )
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="POSIX symlink traversal guard")
 def test_lock_refuses_replaced_parent_without_writing_active_data(
     tmp_path, monkeypatch
 ):

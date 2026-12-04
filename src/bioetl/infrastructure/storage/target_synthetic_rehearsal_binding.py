@@ -230,7 +230,13 @@ def _bind_synthetic_v33(
     workspace = paths.workspace.resolve(strict=True)
     initial = paths.checked(allow_composite=True)
     original_config, candidate_config = (
-        recovery_config_pair(initial, workspace)
+        recovery_config_pair(
+            initial,
+            workspace,
+            expected_candidate_sha256=(
+                recovery_binding.deployment_config_sha256 if recovery_binding else None
+            ),
+        )
         if recovery
         else (initial["config"], initial["candidate_config"])
     )

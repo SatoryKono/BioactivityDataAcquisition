@@ -28,11 +28,40 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     classification_fields,
 )
+from bioetl.infrastructure.storage.target_migration_synthetic import (
+    recovery_config_pair,
+)
 
 pytestmark = pytest.mark.unit
 _PROFILE = "1" * 64
 _TABLES = ("silver", "gold", "composite_silver", "composite_gold")
 _BUNDLE = (*_TABLES, "composite_config", "config")
+
+
+def test_recover_missing_candidate_yaml_requires_independent_digest(tmp_path):
+    occurrence = tmp_path / "rehearsal"
+    checked = {
+        "config": occurrence / "target.yaml",
+        "candidate_config": occurrence / "candidate.yaml",
+        "backup": occurrence / "backup",
+    }
+    original = checked["backup"] / "copy-config"
+    copy = checked["backup"] / "dependencies" / "rehearsal" / "candidate.yaml"
+    copy.parent.mkdir(parents=True)
+    original.write_bytes(b"original")
+    copy.write_bytes(b"candidate")
+    digest = migration.sha256_file(copy)
+    with pytest.raises(ValueError, match="identify candidate config"):
+        recovery_config_pair(checked, tmp_path)
+    assert recovery_config_pair(
+        checked, tmp_path, expected_candidate_sha256=digest
+    ) == (
+        original,
+        copy,
+    )
+    copy.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="identify candidate config"):
+        recovery_config_pair(checked, tmp_path, expected_candidate_sha256=digest)
 
 
 @pytest.fixture
