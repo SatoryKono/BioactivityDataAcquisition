@@ -598,16 +598,20 @@ async def test_only_recovery_owner_dispatched_and_accounted(monkeypatch, outcome
     assert starts == []
     now += 10
     owner = asyncio.create_task(guard.call(send))
-    await entered.wait()
-    with pytest.raises(CircuitBreakerOpenError) as busy:
-        await guard.call(send)
-    assert busy.value.retry_after is None
-    assert busy.value.state is CircuitBreakerState.HALF_OPEN
-    assert busy.value.recovery_in_progress
-    assert "in progress" in str(busy.value)
-    assert starts == [110]
-    now += 4
-    release.set()
+    try:
+        async with asyncio.timeout(2):
+            await entered.wait()
+            with pytest.raises(CircuitBreakerOpenError) as busy:
+                await guard.call(send)
+            assert busy.value.retry_after is None
+            assert busy.value.state is CircuitBreakerState.HALF_OPEN
+            assert busy.value.recovery_in_progress
+            assert "in progress" in str(busy.value)
+            assert starts == [110]
+            now += 4
+    finally:
+        release.set()
+        await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
     if outcome == "timeout":
         with pytest.raises(httpx.ReadTimeout):
             await owner
@@ -733,9 +737,12 @@ async def test_abandoned_owner_leaves_one_recovery_slot(abandon):
         await finish_first.wait()
 
     retry_owner = asyncio.create_task(guard.call(retry))
-    await await_first.wait()
-    with pytest.raises(CircuitBreakerOpenError):
-        await guard.call(retry)
-    finish_first.set()
-    await retry_owner
+    try:
+        async with asyncio.timeout(2):
+            await await_first.wait()
+            with pytest.raises(CircuitBreakerOpenError):
+                await guard.call(retry)
+    finally:
+        finish_first.set()
+        await asyncio.wait_for(retry_owner, 2)
     assert guard.get_state() is CircuitBreakerState.CLOSED

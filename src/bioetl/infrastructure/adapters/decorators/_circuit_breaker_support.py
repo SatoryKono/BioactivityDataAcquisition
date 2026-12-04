@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import time
-from contextlib import AbstractAsyncContextManager
-from typing import Protocol, runtime_checkable
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError
 from bioetl.domain.ports import CircuitBreakerPort, DataSourcePort, LoggerPort
@@ -24,15 +22,6 @@ def uses_transport_guard(source: DataSourcePort, guard: CircuitBreakerPort) -> b
         source = source.data_source
     http = getattr(source, "http_client", None)
     return getattr(http, "circuit_breaker", None) is guard
-
-
-@runtime_checkable
-class StreamCircuitBreaker(Protocol):
-    """Optional whole-operation admission for guards supporting streamed calls."""
-
-    def protect(self) -> AbstractAsyncContextManager[object]:
-        """Reserve admission until the stream exits."""
-        ...
 
 
 def raise_if_circuit_open(

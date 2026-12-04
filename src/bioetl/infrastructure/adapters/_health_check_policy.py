@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 from httpx import HTTPStatusError, RequestError
 
+from bioetl.domain.exceptions import CircuitBreakerOpenError
 from bioetl.domain.ports import CircuitBreakerPort
 from bioetl.domain.types import HealthStatus, JsonDict
 from bioetl.infrastructure.adapters.health_check_contract import (
@@ -31,7 +32,10 @@ def resolve_failure_health_status(
     fallback_status: HealthStatus,
 ) -> HealthStatus:
     """Resolve final health status for failed probe without masking issues."""
-    if fallback_status == HealthStatus.UNHEALTHY:
+    if (
+        isinstance(error, CircuitBreakerOpenError)
+        or fallback_status == HealthStatus.UNHEALTHY
+    ):
         return HealthStatus.UNHEALTHY
     if fallback_status == HealthStatus.HEALTHY:
         return HealthStatus.DEGRADED

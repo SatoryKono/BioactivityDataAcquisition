@@ -278,15 +278,15 @@ class TestRecoveryUnderLoad:
         # Start probe
         probe_task = asyncio.create_task(cb.call(slow_probe))
 
-        # Wait for probe to start
-        await asyncio.wait_for(probe_started.wait(), timeout=1.0)
-
-        with pytest.raises(CircuitBreakerOpenError) as blocked:
-            await cb.call(slow_probe)
-        assert blocked.value.recovery_in_progress
-
-        probe_complete.set()
-        await probe_task
+        try:
+            async with asyncio.timeout(2):
+                await probe_started.wait()
+                with pytest.raises(CircuitBreakerOpenError) as blocked:
+                    await cb.call(slow_probe)
+                assert blocked.value.recovery_in_progress
+        finally:
+            probe_complete.set()
+            await asyncio.wait_for(probe_task, 2)
 
         # Circuit should be CLOSED now
         assert cb.get_state() == CircuitBreakerState.CLOSED
@@ -548,15 +548,19 @@ class TestConcurrentHalfOpenProbes:
                 await cb.call(fail)
 
         owner = asyncio.create_task(cb.call(succeed))
-        await entered.wait()
-        results = await asyncio.gather(
-            *(cb.call(succeed) for _ in range(49)), return_exceptions=True
-        )
-        assert len(results) == 49
-        assert all(isinstance(r, CircuitBreakerOpenError) for r in results)
-        assert sends == 1
-        finish.set()
-        assert await owner == "ok"
+        try:
+            async with asyncio.timeout(2):
+                await entered.wait()
+                results = await asyncio.gather(
+                    *(cb.call(succeed) for _ in range(49)), return_exceptions=True
+                )
+                assert len(results) == 49
+                assert all(isinstance(r, CircuitBreakerOpenError) for r in results)
+                assert sends == 1
+        finally:
+            finish.set()
+            await asyncio.wait_for(owner, 2)
+        assert owner.result() == "ok"
         assert cb.get_state() == CircuitBreakerState.CLOSED
 
 

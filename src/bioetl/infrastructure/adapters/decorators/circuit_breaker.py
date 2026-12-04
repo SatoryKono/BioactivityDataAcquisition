@@ -5,14 +5,12 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator, AsyncIterator
 from contextlib import aclosing, nullcontext
 from dataclasses import dataclass
-from functools import partial
 from types import TracebackType
 from typing import TYPE_CHECKING, Self
 
 from bioetl.domain.exceptions import BioETLError, CircuitBreakerOpenError
 from bioetl.domain.types import CircuitBreakerState, HealthStatus, JsonDict
 from bioetl.infrastructure.adapters.decorators._circuit_breaker_support import (
-    StreamCircuitBreaker,
     log_failure_recorded,
     log_manual_reset,
     raise_if_circuit_open,
@@ -28,6 +26,7 @@ from bioetl.infrastructure.adapters.decorators._data_source_delegation import (
     enter_delegated_data_source,
     exit_delegated_data_source,
     iter_delegated_fetch,
+    stream_protection,
 )
 from bioetl.infrastructure.adapters.decorators._fetch_request_builder import (
     build_data_source_fetch_request,
@@ -162,25 +161,18 @@ class CircuitBreakerDataSourceDecorator:
     ) -> AsyncGenerator[JsonDict]:  # Any: untyped API JSON record
         """Reserve before entering the delegate and keep its iterator lazy."""
         guard = self.circuit_breaker
-        http_owns_guard = uses_transport_guard(self.data_source, self.circuit_breaker)
         scope = (
-            guard.protect()
-            if isinstance(guard, StreamCircuitBreaker) and not http_owns_guard
-            else nullcontext()
+            nullcontext()
+            if uses_transport_guard(self.data_source, guard)
+            else stream_protection(guard)
         )
         try:
             async with (
                 scope,
                 aclosing(iter_delegated_fetch(self.data_source, request)) as records,
             ):
-                if http_owns_guard or isinstance(guard, StreamCircuitBreaker):
-                    async for record in records:
-                        yield record
-                else:
-                    # Older CircuitBreakerPort implementations protect individual reads.
-                    pull = partial(anext, records, None)
-                    while (record := await guard.call(pull)) is not None:
-                        yield record
+                async for record in records:
+                    yield record
         except CircuitBreakerOpenError:
             raise
         except BioETLError as exc:

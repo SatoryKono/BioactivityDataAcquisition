@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
+import asyncio
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from types import TracebackType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from bioetl.domain.types import JsonDict
 
 if TYPE_CHECKING:
-    from bioetl.domain.ports import DataSourcePort
+    from bioetl.domain.ports import CircuitBreakerPort, DataSourcePort
 
 
 @dataclass(frozen=True)
@@ -81,3 +83,55 @@ async def iter_delegated_fetch(
         close = getattr(records, "aclose", None)
         if close is not None:
             await close()
+
+
+@runtime_checkable
+class StreamCircuitBreaker(Protocol):
+    """Optional whole-operation admission for guards supporting streamed calls."""
+
+    def protect(self) -> AbstractAsyncContextManager[object]:
+        """Reserve admission until the stream exits."""
+        ...
+
+
+def stream_protection(guard: CircuitBreakerPort) -> AbstractAsyncContextManager[object]:
+    """Hold one native or call-only guard admission until iteration ends."""
+    if isinstance(guard, StreamCircuitBreaker):
+        return guard.protect()
+    return _protect_with_call(guard)
+
+
+@asynccontextmanager
+async def _protect_with_call(guard: CircuitBreakerPort) -> AsyncIterator[None]:
+    """Run the port callback until the lazy consumer finishes or abandons its stream."""
+    entered = asyncio.Event()
+    outcome: asyncio.Future[BaseException | None] = (
+        asyncio.get_running_loop().create_future()
+    )
+
+    async def wait_for_consumer() -> None:
+        entered.set()
+        error = await outcome
+        if error is not None:
+            raise error
+
+    owner = asyncio.create_task(guard.call(wait_for_consumer))
+    owner.add_done_callback(lambda _: entered.set())  # Wake on rejected admission too.
+    try:
+        await entered.wait()
+        if owner.done():
+            await owner  # Propagate rejection before entering the delegate.
+        try:
+            yield
+        except BaseException as exc:
+            if not outcome.done():
+                outcome.set_result(exc)
+            raise
+        else:
+            if not outcome.done():
+                outcome.set_result(None)
+            await owner
+    finally:
+        if not outcome.done():
+            owner.cancel()
+        await asyncio.gather(owner, return_exceptions=True)
