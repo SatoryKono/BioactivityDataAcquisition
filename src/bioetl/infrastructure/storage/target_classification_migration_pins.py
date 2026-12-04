@@ -78,8 +78,13 @@ def _target_ids(table: DeltaTable) -> set[str]:
 
 def _source_pins(checked: dict[str, Path]) -> dict[str, dict[str, object]] | None:
     pins: dict[str, dict[str, object]] = {}
-    for name in ("silver", "gold", "assay"):
-        pin = _delta_pin(checked[name], classify=name != "assay")
+    names = ["silver", "gold", "assay"]
+    if "composite_silver" in checked:
+        names.extend(("composite_silver", "composite_gold"))
+    for name in names:
+        # Composite Gold has its own 1.1/1.2 contract and deliberately omits
+        # standalone V32 detail fields; its shape is checked separately.
+        pin = _delta_pin(checked[name], classify=name in {"silver", "gold"})
         if pin is None:
             return None
         pins[name] = pin
@@ -253,11 +258,18 @@ def _assert_recorded_versions(
 ) -> None:
     recorded = state.get("table_versions") or {}
     if not recorded:
+        if state.get("schema_version") != 1 and (
+            state.get("destination_profile") == "V33"
+            or _source_pins(checked) is not None
+        ):
+            raise ValueError("source table version pins are incomplete")
         return
     current = _source_pins(checked)
     if current is None:
         raise ValueError("recorded source versions are no longer readable")
     live = _public_pins(current)
+    if set(recorded) != set(live):
+        raise ValueError("source table version pins are incomplete")
     for name, previous in recorded.items():
         _assert_one_pin(name, live[name], previous)
     if (state.get("fk_restoration") or {}).get("status") == "closed":

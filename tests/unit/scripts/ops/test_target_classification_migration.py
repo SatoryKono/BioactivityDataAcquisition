@@ -1,13 +1,18 @@
-"""CLI wiring for preservation-only offline target candidates."""
+"""CLI wiring for offline candidates and isolated synthetic rehearsals."""
 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from bioetl.composition.bootstrap.cli import metrics as protection
+from bioetl.infrastructure.storage import target_rehearsal_binding
+from bioetl.infrastructure.config.settings_api import Settings
 from scripts.ops import target_classification_migration as cli
+from tests.helpers.ex013_seal import ex013_seal_binding_fields
 
 pytestmark = pytest.mark.unit
 
@@ -143,159 +148,454 @@ def test_prepare_rejects_symlink_escape(plan, monkeypatch):
 
 
 @pytest.fixture
-def v33_plan(plan):
-    document = json.loads(plan.read_text())
-    document.update(source_profile="V31", destination_profile="V33")
-    plan.write_text(json.dumps(document))
-    return plan
-
-
-def _rehearsal_arguments(plan):
-    return [
-        "rehearsal-build-composite",
-        "--plan",
-        str(plan),
-        "--rehearsal-root",
-        "reports/local/example",
-        "--rehearsal-configs",
-        "reports/local/example/configs",
-        "--rehearsal-data",
-        "reports/local/example/data",
-        "--replay-bundle",
-        "bundles/target",
-        "--replay-sha256",
-        "a" * 64,
-        "--max-replay-rows",
-        "10",
-        "--output",
-        "reports/local/example/replay",
-    ]
-
-
-def test_rehearsal_cli_binds_isolated_settings_and_forwards_replay(
-    v33_plan, monkeypatch, capsys
-):
-    observed = {}
-    binding = object()
-
-    def bind(paths, *, rehearsal_root, configs_root, settings):
-        observed["binding"] = (paths, rehearsal_root, configs_root, settings)
-        return binding
-
-    async def replay(bundle, digest, output, *, paths, deployment, max_rows):
-        observed["replay"] = (bundle, digest, output, paths, deployment, max_rows)
-        return {"status": "isolated"}
-
-    monkeypatch.setattr(cli, "bind_target_rehearsal", bind)
-    monkeypatch.setattr(cli, "build_target_rehearsal_from_replay", replay)
-    assert cli.main(_rehearsal_arguments(v33_plan)) == 0
-    paths, root, configs, settings = observed["binding"]
-    assert root == v33_plan.parent / "reports/local/example"
-    assert configs == root / "configs"
-    assert settings.test_mode is True
-    assert settings.data_dir == root / "data"
-    assert settings.model_config["env_file"] is None
-    assert observed["replay"] == (
-        v33_plan.parent / "bundles/target",
-        "a" * 64,
-        root / "replay",
-        paths,
-        binding,
-        10,
+def synthetic_plan(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "resolve_configs_root", lambda: tmp_path / "configs")
+    monkeypatch.setattr(cli, "_protect_active_resources", lambda *_: None)
+    settings = Settings(_env_file=None, data_dir=tmp_path / "active-data")
+    monkeypatch.setattr(cli, "get_settings", lambda: settings)
+    root = tmp_path / "reports/local/occurrence"
+    root.mkdir(parents=True)
+    names = (
+        "silver",
+        "gold",
+        "assay",
+        "config",
+        "candidate_silver",
+        "candidate_gold",
+        "candidate_config",
+        "backup",
+        "composite_silver",
+        "composite_gold",
+        "candidate_composite_silver",
+        "candidate_composite_gold",
     )
-    assert json.loads(capsys.readouterr().out) == {"status": "isolated"}
+    paths = {name: str(root / name) for name in names}
+    paths["config"] = str(root / "configs/entities/chembl/target.yaml")
+    paths["workspace"] = str(tmp_path)
+    document = {
+        "paths": paths,
+        "legacy_include_fields": ["target_id"],
+        "source_profile": "V31",
+        "destination_profile": "V33",
+        "rehearsal_data_dir": str(root / "data"),
+        "deployment": {
+            "config_path": paths["config"],
+            "original_config_sha256": "a" * 64,
+            "deployment_config_sha256": "b" * 64,
+            "silver_path": paths["silver"],
+            "gold_path": paths["gold"],
+            "profile_sha256": "c" * 64,
+            "settings_sha256": "d" * 64,
+            "role": "rehearsal",
+            "qualification": "synthetic",
+            "rehearsal_root": str(root),
+            "approved_workspace": str(tmp_path),
+            **ex013_seal_binding_fields(),
+        },
+        "rehearsal_evidence": {
+            "input_manifest": str(root / "input.json"),
+            "input_manifest_sha256": "1" * 64,
+            "standalone_manifest": str(root / "standalone.json"),
+            "standalone_manifest_sha256": "2" * 64,
+            "composite_manifest": str(root / "composite.json"),
+            "composite_manifest_sha256": "3" * 64,
+            "composite_attempt_id": "attempt-1",
+            "classification_oracle": {"entity:1": {"effective_class": "Receptor"}},
+            "source_anchor_oracle": {"entity:1": "4" * 64},
+        },
+    }
+    trusted = cli.TargetDeploymentBinding(**document["deployment"])
+
+    def resolve(
+        paths,
+        *,
+        rehearsal_root,
+        configs_root,
+        settings,
+        active_configs_root,
+        recovery_binding=None,
+    ):
+        assert rehearsal_root == root
+        assert configs_root == root / "configs"
+        assert settings.test_mode is True
+        assert settings.data_dir == root / "data"
+        assert active_configs_root == tmp_path / "configs"
+        return trusted
+
+    monkeypatch.setattr(
+        cli.target_synthetic_rehearsal_binding,
+        "bind_target_synthetic_v33_rehearsal",
+        resolve,
+    )
+    monkeypatch.setattr(
+        cli.target_synthetic_rehearsal_binding,
+        "bind_target_synthetic_v33_recovery",
+        resolve,
+        raising=False,
+    )
+    backup = Path(paths["backup"])
+    backup.mkdir()
+    (backup / "journal.json").write_text(
+        json.dumps({"dependencies": {}, "dependency_backups": {}}), encoding="utf-8"
+    )
+    path = root / "plan.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path, document
 
 
+def _write_plan(plan, document):
+    plan.write_text(json.dumps(document), encoding="utf-8")
+
+
+@pytest.mark.parametrize("source", ["V31", "V32"])
 @pytest.mark.parametrize(
-    ("option", "value"),
+    ("action", "phase"),
+    [("prepare", "prepared"), ("promote", "promoted"), ("rollback", "rolled_back")],
+)
+def test_synthetic_forwards_all_phase_inputs(
+    synthetic_plan, monkeypatch, capsys, source, action, phase
+):
+    plan, document = synthetic_plan
+    document["source_profile"] = source
+    if action == "rollback":
+        # A recovery-aware trusted resolver returns the original identity,
+        # without requiring the moved candidate config or evidence in the plan.
+        del document["rehearsal_evidence"]
+    _write_plan(plan, document)
+    seen = {}
+
+    def run(paths, **kwargs):
+        seen["paths"] = paths
+        seen.update(kwargs)
+        return {
+            "phase": phase,
+            **{k: kwargs[k] for k in ("source_profile", "destination_profile")},
+        }
+
+    monkeypatch.setattr(cli, f"{action}_target_migration", run)
+    monkeypatch.setattr(
+        cli, "bind_target_deployment", lambda *_: pytest.fail("live binder called")
+    )
+    assert cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)]) == 0
+    assert json.loads(capsys.readouterr().out)["phase"] == phase
+    assert seen["deployment"].document() == document["deployment"]
+    assert seen["source_profile"] == source
+    assert seen["destination_profile"] == "V33"
+    for name in cli._COMPOSITE_PATHS:
+        assert getattr(seen["paths"], name) == Path(document["paths"][name])
+    assert "cutover_authority" not in seen
+    if action == "rollback":
+        assert "rehearsal_evidence" not in seen
+    else:
+        evidence = seen["rehearsal_evidence"]
+        for name, value in document["rehearsal_evidence"].items():
+            if name in {"input_manifest", "standalone_manifest", "composite_manifest"}:
+                value = Path(value)
+            assert getattr(evidence, name) == value
+    if action == "prepare":
+        assert seen["legacy_include_fields"] == ("target_id",)
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+def test_v33_requires_explicit_synthetic_mode(synthetic_plan, action, capsys):
+    plan, document = synthetic_plan
+    document["cutover_authority"] = "RF-013"
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main([action, "--plan", str(plan)])
+    assert error.value.code == 2
+    assert "unsupported target migration transition" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("role", "deployment"), ("qualification", ""), ("qualification", "live")],
+)
+def test_synthetic_rejects_non_synthetic_binding(synthetic_plan, action, field, value):
+    plan, document = synthetic_plan
+    document["deployment"][field] = value
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+def test_synthetic_rejects_live_resources(synthetic_plan, action):
+    plan, document = synthetic_plan
+    workspace = Path(document["paths"]["workspace"])
+    document["paths"]["silver"] = str(workspace / "data/silver/chembl/target")
+    _write_plan(plan, document)
+    with pytest.raises(ValueError, match="inside the rehearsal root"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+@pytest.mark.parametrize("data_dir", ["root", "parent", "child"])
+def test_synthetic_rejects_active_data_directory_overlap(
+    synthetic_plan, monkeypatch, action, data_dir
+):
+    plan, _ = synthetic_plan
+    root = plan.parent
+    active = {"root": root, "parent": root.parent, "child": root / "active-data"}
+    monkeypatch.setattr(
+        cli, "get_settings", lambda: SimpleNamespace(data_dir=active[data_dir])
+    )
+    with pytest.raises(ValueError, match="overlaps the active data directory"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+@pytest.mark.parametrize(
+    "resource", ["silver", "gold", "assay", "composite_silver", "composite_gold"]
+)
+def test_synthetic_uses_active_canonical_resource_guard(
+    synthetic_plan, monkeypatch, action, resource
+):
+    plan, document = synthetic_plan
+    workspace = Path(document["paths"]["workspace"])
+    overlap = Path(document["paths"][resource])
+    monkeypatch.setattr(
+        cli, "_protect_active_resources", protection._protect_active_resources
+    )
+    monkeypatch.setattr(
+        protection, "get_settings", lambda: SimpleNamespace(data_dir=workspace / "data")
+    )
+    monkeypatch.setattr(
+        target_rehearsal_binding,
+        "load_pipeline_config_uncached",
+        lambda name, **_: name,
+    )
+    monkeypatch.setattr(
+        target_rehearsal_binding,
+        "_composite_target_paths",
+        lambda *_: (
+            overlap
+            if resource == "composite_silver"
+            else workspace / "live-composite-silver",
+            overlap
+            if resource == "composite_gold"
+            else workspace / "live-composite-gold",
+        ),
+    )
+
+    def target_paths(_, name):
+        if name == "chembl_target":
+            return (
+                overlap if resource == "silver" else workspace / "live-silver",
+                overlap if resource == "gold" else workspace / "live-gold",
+            )
+        return workspace / "live-assay-silver", (
+            overlap if resource == "assay" else workspace / "live-assay-gold"
+        )
+
+    monkeypatch.setattr(protection, "resolve_target_table_paths", target_paths)
+    with pytest.raises(ValueError, match="overlap active canonical"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote"])
+def test_synthetic_binding_must_match_actual_config_and_paths(synthetic_plan, action):
+    plan, document = synthetic_plan
+    for name in ("config", "candidate_config"):
+        path = Path(document["paths"][name])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(name, encoding="utf-8")
+    document["deployment"]["config_path"] = str(
+        Path(document["paths"]["workspace"]) / "configs/entities/chembl/target.yaml"
+    )
+    _write_plan(plan, document)
+    with pytest.raises(ValueError, match="binding differs"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote", "rollback"])
+def test_synthetic_rejects_self_proclaimed_binding_before_any_write(
+    synthetic_plan, monkeypatch, action
+):
+    plan, document = synthetic_plan
+    active = (
+        Path(document["paths"]["workspace"]) / "configs/entities/chembl/target.yaml"
+    )
+    active.parent.mkdir(parents=True)
+    active.write_bytes(b"active configuration must not change")
+    journal = Path(document["paths"]["backup"]) / "journal.json"
+    before = journal.read_bytes()
+    document["deployment"]["settings_sha256"] = "f" * 64
+    _write_plan(plan, document)
+    monkeypatch.setattr(
+        cli,
+        f"{action}_target_migration",
+        lambda *a, **kw: pytest.fail("migration must not be called"),
+    )
+    with pytest.raises(ValueError, match="differs from trusted resolution"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+    assert active.read_bytes() == b"active configuration must not change"
+    assert journal.read_bytes() == before
+
+
+@pytest.mark.parametrize("action", ["promote", "rollback"])
+def test_synthetic_fails_closed_without_recovery_resolver(
+    synthetic_plan, monkeypatch, action
+):
+    plan, document = synthetic_plan
+    if action == "rollback":
+        del document["rehearsal_evidence"]
+    _write_plan(plan, document)
+    # metrics re-exports recovery via __getattr__; clear the local attribute so
+    # getattr(..., None) observes a missing recovery-aware binder.
+    monkeypatch.setattr(
+        cli.target_synthetic_rehearsal_binding,
+        "bind_target_synthetic_v33_recovery",
+        None,
+    )
+    monkeypatch.setattr(
+        cli,
+        f"{action}_target_migration",
+        lambda *a, **kw: pytest.fail("called migration without recovery resolver"),
+    )
+    with pytest.raises(ValueError, match="recovery-aware trusted binder"):
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize("action", ["prepare", "promote"])
+@pytest.mark.parametrize(
+    "missing",
     [
-        ("--replay-sha256", "A" * 64),
-        ("--replay-sha256", "bad"),
-        ("--max-replay-rows", "0"),
-        ("--max-replay-rows", "-1"),
+        "input_manifest",
+        "input_manifest_sha256",
+        "standalone_manifest",
+        "standalone_manifest_sha256",
+        "composite_manifest",
+        "composite_manifest_sha256",
+        "composite_attempt_id",
+        "classification_oracle",
+        "source_anchor_oracle",
     ],
 )
-def test_rehearsal_cli_rejects_invalid_limits_and_digest(v33_plan, option, value):
-    arguments = _rehearsal_arguments(v33_plan)
-    arguments[arguments.index(option) + 1] = value
+def test_synthetic_rejects_any_missing_evidence_pin(synthetic_plan, action, missing):
+    plan, document = synthetic_plan
+    del document["rehearsal_evidence"][missing]
+    _write_plan(plan, document)
     with pytest.raises(SystemExit) as error:
-        cli.main(arguments)
+        cli.main([action, "--synthetic-rehearsal", "--plan", str(plan)])
     assert error.value.code == 2
-
-
-@pytest.mark.parametrize("option", ["--replay-bundle", "--output", "--rehearsal-data"])
-def test_rehearsal_cli_rejects_paths_outside_workspace(v33_plan, option, monkeypatch):
-    monkeypatch.setattr(
-        cli, "bind_target_rehearsal", lambda *a, **kw: pytest.fail("called binding")
-    )
-    arguments = _rehearsal_arguments(v33_plan)
-    arguments[arguments.index(option) + 1] = "../outside"
-    with pytest.raises(ValueError, match="outside"):
-        cli.main(arguments)
-
-
-def test_rehearsal_cli_rejects_symlink_escape(v33_plan, monkeypatch):
-    (v33_plan.parent / "link").symlink_to(
-        v33_plan.parent.parent, target_is_directory=True
-    )
-    monkeypatch.setattr(
-        cli, "bind_target_rehearsal", lambda *a, **kw: pytest.fail("called binding")
-    )
-    arguments = _rehearsal_arguments(v33_plan)
-    arguments[arguments.index("--output") + 1] = "link/output"
-    with pytest.raises(ValueError, match="outside"):
-        cli.main(arguments)
-
-
-def test_rehearsal_cli_rejects_unrelated_options(v33_plan):
-    with pytest.raises(SystemExit) as error:
-        cli.main([*_rehearsal_arguments(v33_plan), "--restoration-manifest", "unused"])
-    assert error.value.code == 2
-
-
-def test_rehearsal_cycle_rejects_replay_arguments(v33_plan):
-    with pytest.raises(SystemExit) as error:
-        cli.main(["rehearsal-cycle", "--plan", str(v33_plan), "--replay-bundle", "x"])
-    assert error.value.code == 2
-
-
-def test_rehearsal_cycle_rejects_non_v33_transition(plan, capsys):
-    with pytest.raises(SystemExit) as error:
-        cli.main(["rehearsal-cycle", "--plan", str(plan)])
-    assert error.value.code == 2
-    assert "requires a V33 destination" in capsys.readouterr().err
-
-
-def test_live_promotion_still_rejects_v33(v33_plan, capsys):
-    with pytest.raises(SystemExit) as error:
-        cli.main(["promote", "--plan", str(v33_plan)])
-    assert error.value.code == 2
-    assert (
-        "unsupported target migration transition V31 -> V33" in capsys.readouterr().err
-    )
 
 
 @pytest.mark.parametrize(
-    "primary", [RuntimeError("promotion failed"), KeyboardInterrupt()]
+    ("field", "value"),
+    [
+        ("input_manifest", ""),
+        ("standalone_manifest_sha256", "a" * 63),
+        ("composite_manifest_sha256", "A" * 64),
+        ("composite_attempt_id", "../outside"),
+        ("classification_oracle", {}),
+        ("classification_oracle", {"entity:1": {"field": 1}}),
+        ("source_anchor_oracle", {}),
+        ("source_anchor_oracle", {"entity:1": "invalid"}),
+    ],
 )
-def test_rehearsal_cycle_preserves_failure_if_rollback_fails(
-    tmp_path, monkeypatch, primary
-):
-    paths = SimpleNamespace(backup=tmp_path)
-    journal = tmp_path / cli._JOURNAL_JSON
-    journal.write_text('{"phase": "promoting"}', encoding="utf-8")
+def test_synthetic_rejects_malformed_evidence(synthetic_plan, field, value):
+    plan, document = synthetic_plan
+    document["rehearsal_evidence"][field] = value
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
 
-    def promote(*args, **kwargs):
-        raise primary
 
-    def rollback(*args, **kwargs):
-        raise OSError("restore failed")
+@pytest.mark.parametrize("field", list(cli._COMPOSITE_PATHS))
+@pytest.mark.parametrize("value", [None, "", "missing"])
+def test_synthetic_requires_all_composite_paths(synthetic_plan, field, value):
+    plan, document = synthetic_plan
+    if value == "missing":
+        del document["paths"][field]
+    else:
+        document["paths"][field] = value
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
 
-    monkeypatch.setattr(cli, "prepare_target_migration", lambda *a, **kw: {})
-    monkeypatch.setattr(cli, "promote_target_migration", promote)
-    monkeypatch.setattr(cli, "rollback_target_migration", rollback)
-    with pytest.raises(type(primary)) as error:
-        cli._run_rehearsal_cycle(paths, None, (), "V31", "V33")
-    assert error.value is primary
-    assert "OSError: restore failed" in primary.__notes__[0]
-    assert str(journal) in primary.__notes__[0]
+
+@pytest.mark.parametrize("data_dir", [None, "", "missing"])
+def test_synthetic_requires_an_isolated_settings_data_dir(synthetic_plan, data_dir):
+    plan, document = synthetic_plan
+    if data_dir == "missing":
+        del document["rehearsal_data_dir"]
+    else:
+        document["rehearsal_data_dir"] = data_dir
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
+
+
+def test_synthetic_settings_data_dir_cannot_leave_occurrence(synthetic_plan):
+    plan, document = synthetic_plan
+    document["rehearsal_data_dir"] = str(plan.parent.parent / "other-data")
+    _write_plan(plan, document)
+    with pytest.raises(ValueError, match="inside the rehearsal root"):
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+@pytest.mark.parametrize(
+    "action", ["freeze-inputs", "build-candidates", "contour-report"]
+)
+def test_synthetic_does_not_enable_other_actions(action):
+    with pytest.raises(SystemExit) as error:
+        cli.main([action, "--synthetic-rehearsal"])
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize(
+    ("source", "destination"), [("V30", "V33"), ("V31", "V31"), ("V31", "V32")]
+)
+def test_synthetic_rejects_other_transitions(synthetic_plan, source, destination):
+    plan, document = synthetic_plan
+    document.update(source_profile=source, destination_profile=destination)
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
+
+
+def test_synthetic_rejects_cutover_authority(synthetic_plan):
+    plan, document = synthetic_plan
+    document["cutover_authority"] = "RF-013"
+    _write_plan(plan, document)
+    with pytest.raises(SystemExit) as error:
+        cli.main(["promote", "--synthetic-rehearsal", "--plan", str(plan)])
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize(
+    "field", ["input_manifest", "standalone_manifest", "composite_manifest"]
+)
+def test_synthetic_evidence_cannot_leave_occurrence(synthetic_plan, field):
+    plan, document = synthetic_plan
+    document["rehearsal_evidence"][field] = str(
+        plan.parent.parent / "other" / "evidence.json"
+    )
+    _write_plan(plan, document)
+    with pytest.raises(ValueError, match="dependency escapes"):
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+def test_synthetic_refuses_symlinked_evidence(synthetic_plan):
+    plan, document = synthetic_plan
+    link = plan.parent / "link"
+    link.symlink_to(plan.parent.parent, target_is_directory=True)
+    document["rehearsal_evidence"]["input_manifest"] = str(link / "input.json")
+    _write_plan(plan, document)
+    with pytest.raises(ValueError, match="symlink"):
+        cli.main(["prepare", "--synthetic-rehearsal", "--plan", str(plan)])
+
+
+def test_synthetic_plan_must_stay_inside_occurrence(synthetic_plan):
+    plan, document = synthetic_plan
+    outside = plan.parent.parent / "outside-plan.json"
+    _write_plan(outside, document)
+    with pytest.raises(ValueError, match="inside the rehearsal root"):
+        cli.main(["rollback", "--synthetic-rehearsal", "--plan", str(outside)])

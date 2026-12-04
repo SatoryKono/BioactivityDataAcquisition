@@ -99,9 +99,13 @@ def test_layer_validates_source_and_destination_hashes(
     )
     rows = {"old": [closed, current], "new": [new_closed, new_current]}
     monkeypatch.setattr(validation, "_read_delta", lambda path: rows[path])
-    monkeypatch.setattr(
-        validation, "validate_physical_projection", lambda *args, **kwargs: {}
-    )
+
+    def check_physical(*args, **kwargs):
+        assert kwargs["source_contract"] == contract
+        return {}
+
+    monkeypatch.setattr(validation, "validate_physical_projection", check_physical)
+    monkeypatch.setattr(validation, "_validate_v33_delta_history", lambda *_args: None)
 
     def run():
         result, candidate = validation._validate_candidate_layer(

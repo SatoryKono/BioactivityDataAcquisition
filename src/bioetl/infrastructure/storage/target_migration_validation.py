@@ -6,7 +6,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import yaml
-from deltalake import DeltaTable
 from pandera.pandas import DataFrameModel
 
 from bioetl.domain.config.target_classification import (
@@ -23,6 +22,9 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharPr
 from bioetl.infrastructure.storage.target_contract_transition import (
     assert_live_promotion_allowed,
 )
+from bioetl.infrastructure.storage.target_deployment_binding import (
+    TargetDeploymentBinding,
+)
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _assert_restored_values,
     _compare_single_row,
@@ -37,8 +39,12 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     verify_source_classifications as _verify_source_classifications,
 )
-from bioetl.infrastructure.storage.target_migration_composite_validation import (
-    validate_composite_target_comparison,
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_v33_reference_projections as _verify_v33_reference_projections,
+)
+from bioetl.infrastructure.storage.target_migration_delta_history import (
+    _validate_refresh_history,
+    _validate_v33_delta_history,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
@@ -67,13 +73,22 @@ from bioetl.infrastructure.storage.target_migration_v33_validation import (
 from bioetl.infrastructure.storage.target_migration_v33_validation import (
     _verify_v33_closed_gold_history as _verify_v33_closed_gold_history,
 )
-from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
     _WRITER_VALUE_OPTIONS as _WRITER_VALUE_OPTIONS,
 )
-from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
+    _bioetl_arguments as _bioetl_arguments,
+)
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
+    _managed_batch_writer as _managed_batch_writer,
+)
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
     _managed_writer_command as _managed_writer_command,
 )
-from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
+    _writer_options as _writer_options,
+)
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
     assert_no_managed_writers as assert_no_managed_writers,
 )
 
@@ -143,6 +158,28 @@ def _candidate_table_contract(paths: dict[str, Path]) -> str:
     return resolve_physical_table_contract("enrich", selected)
 
 
+def _candidate_schemas(
+    contract: str,
+) -> tuple[type[DataFrameModel], type[DataFrameModel]]:
+    """Select the physical Silver and Gold schemas for the candidate contract."""
+    from bioetl.domain.schemas.chembl.target import (
+        TargetSchemaV31,
+        TargetSchemaV32,
+        TargetSchemaV33,
+    )
+    from bioetl.infrastructure.config.target_classification_profile import (
+        ChEMBLTargetGoldSchemaV31,
+        ChEMBLTargetGoldSchemaV32,
+        ChEMBLTargetGoldSchemaV33,
+    )
+
+    if contract == "3.2.0":
+        return TargetSchemaV32, ChEMBLTargetGoldSchemaV32
+    if contract == "3.3.0":
+        return TargetSchemaV33, ChEMBLTargetGoldSchemaV33
+    return TargetSchemaV31, ChEMBLTargetGoldSchemaV31
+
+
 def _assert_promotion_contract(
     checked: dict[str, Path],
     state: Mapping[str, object],
@@ -159,34 +196,30 @@ def _assert_promotion_contract(
         assert_live_promotion_allowed(plan)
 
 
-def _validate_v33_histories(paths: dict[str, Path], has_composite: bool) -> None:
-    """Require retained history for each migrated standalone and composite layer."""
-    names: tuple[str, ...] = ("silver", "gold")
-    if has_composite:
-        names += ("composite_silver", "composite_gold")
-    for name in names:
-        _validate_refresh_history(
-            paths[name], paths["candidate_" + name], allow_schema_change=True
-        )
+def _validate_admitted_history(paths: dict[str, Path]) -> None:
+    from bioetl.infrastructure.storage.target_migration_delta_history import (
+        _validate_v33_delta_history,
+    )
+
+    for layer in ("silver", "gold", "composite_silver", "composite_gold"):
+        if layer in paths:
+            _validate_v33_delta_history(paths[layer], paths["candidate_" + layer])
 
 
-def _verify_candidate_layer_hashes(
-    layers: dict[str, list[dict[str, object]]],
-    include_fields: tuple[str, ...],
-    contract: str,
-    migrate_v33: bool,
-) -> None:
-    """Verify each candidate hash, preserving closed Gold history during V33 migration."""
-    hash_profile = {
-        "3.1.0": target_v31_normalization_profile,
-        "3.2.0": target_v32_normalization_profile,
-        "3.3.0": target_v33_normalization_profile,
-    }[contract]()
-    for name in ("silver", "gold"):
-        rows = layers[name]
-        if migrate_v33 and name == "gold":
-            rows = [row for row in rows if row.get("_is_current") is not False]
-        _verify_candidate_hashes(rows, include_fields, hash_profile)
+def _validation_profile(
+    paths: dict[str, Path],
+    workspace: Path | None,
+    synthetic_binding: TargetDeploymentBinding | None,
+) -> LoadedIupharProfile:
+    if synthetic_binding is None:
+        return _load_candidate_profile(paths, workspace=workspace)
+    if workspace is None:
+        raise ValueError("synthetic validation requires a workspace")
+    from bioetl.infrastructure.storage.target_migration_synthetic import (
+        load_synthetic_rehearsal_profile,
+    )
+
+    return load_synthetic_rehearsal_profile(paths, workspace, synthetic_binding)
 
 
 def validate_target_candidate(
@@ -196,48 +229,18 @@ def validate_target_candidate(
     workspace: Path | None = None,
     restoration_manifest: Path | None = None,
     source_profile: str = "V30",
+    synthetic_binding: TargetDeploymentBinding | None = None,
 ) -> dict[str, object]:
-    """Validate standalone admission and optionally compare composite snapshots.
-
-    Composite comparison is partial, not an admission or promotion decision.
-    The caller is responsible for safe paths and stable full snapshots.
-    """
-    from bioetl.domain.schemas.chembl.target import (
-        TargetSchemaV31,
-        TargetSchemaV32,
-        TargetSchemaV33,
-    )
-    from bioetl.infrastructure.config.target_classification_profile import (
-        ChEMBLTargetGoldSchemaV31,
-        ChEMBLTargetGoldSchemaV32,
-        ChEMBLTargetGoldSchemaV33,
-    )
-
-    composite_keys = (
-        "composite_silver",
-        "candidate_composite_silver",
-        "composite_gold",
-        "candidate_composite_gold",
-    )
-    has_composite = any(key in paths for key in composite_keys)
-    if has_composite and any(paths.get(key) is None for key in composite_keys):
-        raise ValueError("composite comparison requires all four composite paths")
-    profile = _load_candidate_profile(paths, workspace=workspace)
+    """Validate strict schemas and cohorts, with explicit rehearsal isolation."""
+    profile = _validation_profile(paths, workspace, synthetic_binding)
     contract = _candidate_table_contract(paths)
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
-    if migrate_v33:
-        _validate_v33_histories(paths, has_composite)
+    if migrate_v33 and synthetic_binding is None:
+        _validate_admitted_history(paths)
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
-    silver_schema: type[DataFrameModel] = TargetSchemaV31
-    gold_schema: type[DataFrameModel] = ChEMBLTargetGoldSchemaV31
-    if contract == "3.2.0":
-        silver_schema = TargetSchemaV32
-        gold_schema = ChEMBLTargetGoldSchemaV32
-    elif contract == "3.3.0":
-        silver_schema = TargetSchemaV33
-        gold_schema = ChEMBLTargetGoldSchemaV33
+    silver_schema, gold_schema = _candidate_schemas(contract)
     additions = _restoration_additions(
         paths, workspace=workspace, manifest=restoration_manifest
     )
@@ -258,21 +261,28 @@ def validate_target_candidate(
             refresh_v31=refresh_v31,
             source_profile=source_profile if migrate_v33 else None,
         )
+    if contract == "3.3.0":
+        _verify_v33_reference_projections(
+            layers, profile, preserve_closed_gold=refresh_v31 or migrate_v33
+        )
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
-    _verify_candidate_layer_hashes(layers, include_fields, contract, migrate_v33)
+    hash_profile = {
+        "3.1.0": target_v31_normalization_profile,
+        "3.2.0": target_v32_normalization_profile,
+        "3.3.0": target_v33_normalization_profile,
+    }[contract]()
+    for name in ("silver", "gold"):
+        rows = layers[name]
+        if migrate_v33 and name == "gold":
+            rows = [row for row in rows if row.get("_is_current") is not False]
+        _verify_candidate_hashes(rows, include_fields, hash_profile)
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256
-    if has_composite:
-        for name in ("silver", "gold"):
-            old = _read_delta(paths["composite_" + name])
-            new = _read_delta(paths["candidate_composite_" + name])
-            validate_composite_target_comparison(old, new)
-        result["composite_partial_comparison"] = {
-            "scope": "cohort and immutable values only; semantics and hashes not verified"
-        }
+    if synthetic_binding is not None:
+        result["qualification"] = "synthetic_not_admitted"
     return result
 
 
@@ -346,8 +356,10 @@ def _validate_candidate_layer(
     """Validate one full layer and its unchanged legacy/hash projection."""
     old = _read_delta(paths[name])
     new = _read_delta(paths["candidate_" + name])
+    source_contract: str | None = None
     if source_profile is not None:
         _require_v33_layer_policy(contract, source_profile, additions, refresh_v31)
+        source_contract = {"V31": "3.1.0", "V32": "3.2.0"}[source_profile]
         result: dict[str, object] = _validate_v33_source_rows(
             name, old, new, legacy_include_fields, source_profile
         )
@@ -368,40 +380,21 @@ def _validate_candidate_layer(
                 str(key), published, current[key], contract=contract
             )
     result["physical_projection"] = validate_physical_projection(
-        name, schema, old, new, contract, refresh_v31=refresh_v31
+        name,
+        schema,
+        old,
+        new,
+        contract,
+        refresh_v31=refresh_v31,
+        source_contract=source_contract,
     )
     if refresh_v31:
         _validate_refresh_history(paths[name], paths["candidate_" + name])
+    elif source_profile is not None:
+        _validate_v33_delta_history(paths[name], paths["candidate_" + name])
     verify_candidate_profile_rows(
         new,
         profile_sha256,
         preserve_closed=refresh_v31 or (source_profile is not None and name == "gold"),
     )
     return result, new
-
-
-def _validate_refresh_history(
-    source: Path, candidate: Path, *, allow_schema_change: bool = False
-) -> None:
-    """Require one new version and retain the source identity and files.
-
-    Schema expansion is allowed for V33, but not for a V31 refresh. This does
-    not authenticate the source or recover files previously removed from it.
-    """
-    from bioetl.infrastructure.storage.target_classification_migration_bundle import (
-        _tree_hashes,
-    )
-
-    previous, refreshed = DeltaTable(str(source)), DeltaTable(str(candidate))
-    if (
-        previous.metadata().id != refreshed.metadata().id
-        or refreshed.version() != previous.version() + 1
-    ):
-        raise ValueError(
-            "candidate must append one version to the existing Delta table"
-        )
-    if not allow_schema_change and previous.schema() != refreshed.schema():
-        raise ValueError("V31 refresh changed the Delta schema")
-    before, after = _tree_hashes(source), _tree_hashes(candidate)
-    if any(after.get(path) != digest for path, digest in before.items()):
-        raise ValueError("candidate changed an original Delta file")

@@ -63,6 +63,7 @@ __all__ = [
     "bootstrap_metrics_service",
     "build_target_rehearsal_from_replay",
     "create_metrics_service",
+    "refresh_control_plane_integrity_metrics",
 ]
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import MISSING, fields
 from pathlib import Path
 
 import orjson
@@ -74,7 +74,10 @@ def _require_isolated_recovery_layout(
     if (
         not copied.is_relative_to(root)
         or checked["config"] != copied / _CANONICAL_TARGET_ENTITY
-        or checked["composite_config"] != copied / _CANONICAL_TARGET_COMPOSITE
+        or (
+            "composite_config" in checked
+            and checked["composite_config"] != copied / _CANONICAL_TARGET_COMPOSITE
+        )
         or not settings.test_mode
         or not settings.data_dir.resolve().is_relative_to(root)
     ):
@@ -115,9 +118,11 @@ def _require_recovery_pins(state: dict[str, object]) -> None:
 
 def _load_recovery_binding(state: dict[str, object]) -> TargetDeploymentBinding:
     record = state.get("deployment_binding")
+    definitions = fields(TargetDeploymentBinding)
+    required = {field.name for field in definitions if field.default is MISSING}
     if (
         not isinstance(record, dict)
-        or set(record) != {field.name for field in fields(TargetDeploymentBinding)}
+        or not required <= set(record) <= {field.name for field in definitions}
         or any(not isinstance(value, str) for value in record.values())
     ):
         raise ValueError("recovery journal has an invalid rehearsal binding")
@@ -282,6 +287,72 @@ def _require_recovery_configurations(
         raise ValueError("recovery configurations differ from the prepared occurrence")
 
 
+def _recover_v31_binding(
+    state: dict[str, object],
+    checked: dict[str, Path],
+    *,
+    workspace: Path,
+    root: Path,
+    copied: Path,
+    active: Path,
+    settings: Settings,
+    load_profile: ProfileLoader,
+    resolve_table_paths: TablePathResolver,
+) -> TargetDeploymentBinding:
+    """Reconstruct a pre-composite occurrence using the admitted configuration."""
+    if state.get("destination_profile") != "V31" or state.get("source_profile") not in {
+        "V30",
+        "V31",
+    }:
+        raise ValueError(_ERR_RECOVERY_BINDING)
+    record = _load_recovery_binding(state)
+    canonical_digest = sha256_file(active / _CANONICAL_TARGET_ENTITY)
+    (original, _), (candidate, _) = _recovery_config_files(
+        checked, "config", canonical_digest, record.deployment_config_sha256
+    )
+    future, candidate_digest = _rehearsal_future(
+        {**checked, "config": original, "candidate_config": candidate}, active
+    )
+    profile = load_profile(future)
+    silver, gold = (p.resolve() for p in resolve_table_paths(settings, future))
+    assay = load_pipeline_config_uncached("chembl_assay", configs_root=copied)
+    if (
+        profile is None
+        or (silver, gold) != (checked["silver"], checked["gold"])
+        or resolve_table_paths(settings, assay)[1].resolve() != checked["assay"]
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+    binding = TargetDeploymentBinding(
+        str(checked["config"]),
+        canonical_digest,
+        candidate_digest,
+        str(silver),
+        str(gold),
+        profile.profile_sha256,
+        _rehearsal_settings_digest(
+            checked,
+            settings=settings,
+            configs_root=copied,
+            rehearsal_root=root,
+            workspace=workspace,
+        ),
+        role="rehearsal",
+        rehearsal_root=str(root),
+        approved_workspace=str(workspace),
+    )
+    if (
+        binding != record
+        or _require_dict_field(state, "original_hashes").get("config")
+        != {".": canonical_digest}
+        or _require_dict_field(state, "candidate_hashes").get("config")
+        != {".": candidate_digest}
+        or _require_dict_field(state, "validation").get("profile_sha256")
+        != profile.profile_sha256
+    ):
+        raise ValueError(_ERR_RECOVERY_BINDING)
+    return binding
+
+
 def _bind_target_rehearsal_recovery(
     paths: TargetMigrationPaths,
     *,
@@ -298,7 +369,7 @@ def _bind_target_rehearsal_recovery(
     The journal is an occurrence record, not evidence of production admission.
     This path is restricted to recovery of an already isolated rehearsal.
     """
-    checked = paths.checked(isolated_rehearsal=True)
+    checked = paths.checked(isolated_rehearsal=paths.composite_silver is not None)
     active = resolve_configs_root(active_configs_root).resolve()
     workspace = paths.workspace.resolve(strict=True)
     if workspace != active.parent:
@@ -312,6 +383,18 @@ def _bind_target_rehearsal_recovery(
     )
     protect_active_resources(checked, active)
     state = _load_recovery_journal(checked)
+    if "composite_config" not in checked:
+        return _recover_v31_binding(
+            state,
+            checked,
+            workspace=workspace,
+            root=root,
+            copied=copied,
+            active=active,
+            settings=settings,
+            load_profile=load_profile,
+            resolve_table_paths=resolve_table_paths,
+        )
     _require_recovery_pins(state)
     binding = _load_recovery_binding(state)
     _require_recovery_binding_match(

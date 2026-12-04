@@ -4,6 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bioetl.infrastructure.storage.target_admitted_rehearsal_bundle import (
+    _assert_rollback_originals,
+    _backup_bundle,
+    _bundle_names,
+    _restore_pairs,
+)
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
     qualification_from_record,
@@ -13,10 +19,6 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,
-    _assert_rollback_originals,
-    _backup_bundle,
-    _bundle_names,
-    _restore_pairs,
     _save,
     _tree_hashes,
 )
@@ -55,6 +57,17 @@ def _prepare_source_pins(
     return rehearsal_pins, rehearsal_hashes, pins, candidate_profiles
 
 
+def bind_qualification_source(
+    workspace: Path, silver: Path, qualification: CandidateQualificationInput | None
+) -> dict[str, str] | None:
+    if qualification is None:
+        return None
+    hashes = _tree_hashes(silver)
+    verify_qualification_frozen_binding(workspace, silver, qualification)
+    verify_qualification_silver_binding(workspace, silver, qualification)
+    return hashes
+
+
 def _backup_prepared_bundle(
     paths: TargetMigrationPaths,
     checked: dict[str, Path],
@@ -64,15 +77,9 @@ def _backup_prepared_bundle(
     candidate_qualification: CandidateQualificationInput | None,
 ) -> tuple[dict[str, dict[str, str]], dict[str, str]]:
     """Verify optional qualification binding, then back up the prepared bundle."""
-    bound_silver_hashes = None
-    if candidate_qualification is not None:
-        bound_silver_hashes = _tree_hashes(checked["silver"])
-        verify_qualification_frozen_binding(
-            paths.workspace, checked["silver"], candidate_qualification
-        )
-        verify_qualification_silver_binding(
-            paths.workspace, checked["silver"], candidate_qualification
-        )
+    bound_silver_hashes = bind_qualification_source(
+        paths.workspace, checked["silver"], candidate_qualification
+    )
     before, dependency_backups = _backup_bundle(paths, checked, dependencies, names)
     if bound_silver_hashes is not None and before["silver"] != bound_silver_hashes:
         raise ValueError("physical Silver changed during qualification binding")

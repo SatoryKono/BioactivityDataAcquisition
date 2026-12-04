@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7a14da46d12a2ea1a38bab3def45ba7b6a4cb039",
+  "source_ref": "31cd85a2639e3b7d6b036eb95e7028106c1601d5",
+  "source_reviews": {
+    "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py": "Reviewed _write_candidate. The existing synchronous Delta write is followed by the V33 history validator in its defining module. The writer, paths, resource lifetime and close behavior remain the same.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Reviewed the imports of _digest and _mapping from their defining module. Both normalize in-memory values. The collector and its YAML reads retain their existing owners and cleanup behavior."
+  }
+}
