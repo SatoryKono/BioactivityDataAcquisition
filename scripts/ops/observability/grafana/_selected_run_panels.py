@@ -972,11 +972,15 @@ SELECTOR_ROWS = (
 
 
 RUN_CATALOG_STATUS_VARIABLE = "run_catalog_status"
-RUN_CATALOG_STATUS_ROWS = (
-    "($state := catalog.state; "
+RUN_CATALOG_SNAPSHOT_ROWS = (
+    '($state := catalog.state; $options := $state = "unavailable" '
+    '? [{"text":"Catalog unavailable","value":"-"}] : '
+    f"({SELECTOR_ROWS}); "
     '$label := $state = "stale" ? "STALE" : $state = "fresh" ? "FRESH" : "N/A"; '
-    '[{"text":$label,"value":$label}])'
+    '[{"text":$label,"value":$string({"items":$options})}])'
 )
+RUN_CATALOG_INLINE_DATA = "${run_catalog_status:raw}"
+_RUN_CATALOG_EMPTY = '{"items":[{"text":"Catalog unavailable","value":"-"}]}'
 SELECTOR_COLUMNS = [
     {"selector": field, "text": f"__{field}", "type": "string"}
     for field in ("text", "value")
@@ -998,24 +1002,62 @@ def render_run_catalog_badge() -> str:
     )
 
 
-def _run_catalog_status_variable(run_selector: dict) -> dict:
-    """Use the exact same option cache scope without triggering a refresh."""
-    query = deepcopy(run_selector["query"])
+def _run_catalog_status_variable(run_selector: dict, query: dict) -> dict:
+    """Fetch one scoped snapshot for the badge text and the visible Run ID list."""
     infinity = query["infinityQuery"]
-    infinity["url"] += "&status_only=1"
-    infinity["root_selector"] = RUN_CATALOG_STATUS_ROWS
+    if "dashboard_snapshot=1" not in infinity["url"]:
+        infinity["url"] += "&dashboard_snapshot=1"
+    infinity["root_selector"] = RUN_CATALOG_SNAPSHOT_ROWS
+    current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
+    current = {"selected": True, "text": "N/A", "value": _RUN_CATALOG_EMPTY}
     return {
         "name": RUN_CATALOG_STATUS_VARIABLE,
         "type": "query",
         "datasource": deepcopy(run_selector["datasource"]),
         "definition": infinity["url"],
-        "description": "Run ID catalog cache status for this scope.",
+        "description": "Run ID options and catalog status from a single snapshot.",
         "query": query,
         "refresh": run_selector["refresh"],
         "hide": 2,
         "skipUrlSync": True,
-        "current": {"selected": True, "text": "N/A", "value": "N/A"},
+        "allowCustomValue": False,
+        "current": current,
+        "options": [dict(current)],
     }
+
+
+def _stamp_run_catalog_snapshot(
+    variables: list[dict],
+    run_selector: dict,
+    previous_snapshot: dict | None,
+) -> None:
+    """Project the Run ID list from the same response that supplies the badge."""
+    query = run_selector.get("query")
+    if not isinstance(query, dict) or "infinityQuery" not in query:
+        return
+    infinity = query["infinityQuery"]
+    if infinity.get("source") == "inline":
+        if previous_snapshot is None:
+            return
+        query = previous_snapshot["query"]
+    target = query["infinityQuery"]
+    if not target.get("url", "").startswith("/ops/control-plane/filter-options?"):
+        return
+    snapshot = _run_catalog_status_variable(run_selector, deepcopy(query))
+    variables.insert(variables.index(run_selector), snapshot)
+    infinity.update(
+        source="inline",
+        url="",
+        data=RUN_CATALOG_INLINE_DATA,
+        root_selector="items",
+    )
+    infinity.pop("url_options", None)
+    run_selector["definition"] = RUN_CATALOG_INLINE_DATA
+    run_selector["regex"] = ""
+    run_selector["description"] = (
+        "Run ID from the control-plane catalog. See the badge for the state "
+        "of this options snapshot. Run dates describe execution."
+    )
 
 
 def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
@@ -1035,50 +1077,46 @@ def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
         )
 
 
+def _stamp_http_selector_columns(variable: dict) -> None:
+    query = variable.get("query")
+    if not isinstance(query, dict):
+        return
+    infinity = query.get("infinityQuery", {})
+    url = infinity.get("url", "")
+    if not url.startswith("/ops/control-plane/filter-options?"):
+        return
+    url = url.replace("response_shape=list", "response_shape=options")
+    if "allow_stale=" not in url:
+        url += "&allow_stale=1"
+    url = url.replace("&label_style=plain", "")
+    infinity["url"] = url
+    infinity["parser"] = "backend"
+    infinity["root_selector"] = SELECTOR_ROWS
+    infinity["columns"] = deepcopy(SELECTOR_COLUMNS)
+    variable["definition"] = url
+    description = variable.get("description", "")
+    for sentence in (
+        " A [STALE catalog] label identifies an option served from a stale "
+        "catalog snapshot; it does not describe source-data freshness.",
+        " A [STALE catalog] label indicates a stale catalog snapshot, "
+        "not source-data freshness.",
+    ):
+        description = description.replace(sentence, "")
+    if description:
+        variable["description"] = description
+
+
 def stamp_selector_columns(payload: dict[str, object]) -> None:
     """Keep Infinity variable frames typed even when the catalog is empty."""
     variables = payload.get("templating", {}).get("list", [])
-    run_selector = None
-    variables[:] = [
-        variable
-        for variable in variables
-        if variable.get("name") != RUN_CATALOG_STATUS_VARIABLE
-    ]
+    by_name = {variable["name"]: variable for variable in variables}
+    previous_snapshot = by_name.get(RUN_CATALOG_STATUS_VARIABLE)
+    if previous_snapshot is not None:
+        variables.remove(previous_snapshot)
     for variable in variables:
         _stamp_requested_identity_variable(variable)
-        if variable.get("name") == "run_id":
-            variable["regex"] = ""
-            variable["description"] = (
-                "Run ID from the control-plane catalog. See the Run ID catalog "
-                "cache badge for snapshot freshness. Run dates describe execution."
-            )
-        query = variable.get("query")
-        if not isinstance(query, dict):
-            continue
-        infinity = query.get("infinityQuery", {})
-        url = infinity.get("url", "")
-        if not url.startswith("/ops/control-plane/filter-options?"):
-            continue
-        url = url.replace("response_shape=list", "response_shape=options")
-        if "allow_stale=" not in url:
-            url += "&allow_stale=1"
-        url = url.replace("&label_style=plain", "")
-        infinity["url"] = url
-        infinity["parser"] = "backend"
-        infinity["root_selector"] = SELECTOR_ROWS
-        infinity["columns"] = deepcopy(SELECTOR_COLUMNS)
-        variable["definition"] = url
-        description = variable.get("description", "")
-        for sentence in (
-            " A [STALE catalog] label identifies an option served from a stale "
-            "catalog snapshot; it does not describe source-data freshness.",
-            " A [STALE catalog] label indicates a stale catalog snapshot, "
-            "not source-data freshness.",
-        ):
-            description = description.replace(sentence, "")
-        if description:
-            variable["description"] = description
-        if variable.get("name") == "run_id":
-            run_selector = variable
+        _stamp_http_selector_columns(variable)
+
+    run_selector = by_name.get("run_id")
     if run_selector is not None:
-        variables.append(_run_catalog_status_variable(run_selector))
+        _stamp_run_catalog_snapshot(variables, run_selector, previous_snapshot)

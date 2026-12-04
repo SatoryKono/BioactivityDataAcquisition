@@ -16,7 +16,8 @@ import json
 from pathlib import Path
 
 from scripts.ops.observability.grafana._selected_run_panels import (
-    RUN_CATALOG_STATUS_ROWS,
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
     RUN_CATALOG_STATUS_VARIABLE,
     SELECTOR_ROWS,
 )
@@ -581,7 +582,7 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
             assert infinity["parser"] == "backend", path.name
             assert "label_style=" not in infinity["url"], path.name
             expected_rows = (
-                RUN_CATALOG_STATUS_ROWS
+                RUN_CATALOG_SNAPSHOT_ROWS
                 if variable["name"] == RUN_CATALOG_STATUS_VARIABLE
                 else SELECTOR_ROWS
             )
@@ -596,7 +597,7 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_run_catalog_badge_uses_hidden_scoped_status(profile: str) -> None:
+def test_run_catalog_badge_and_choices_use_one_scoped_snapshot(profile: str) -> None:
     for path in sorted((Path("grafana") / profile).glob("bioetl-*.json")):
         dashboard = load_dashboard(path)
         variables = {item["name"]: item for item in dashboard["templating"]["list"]}
@@ -604,10 +605,38 @@ def test_run_catalog_badge_uses_hidden_scoped_status(profile: str) -> None:
         status = variables[RUN_CATALOG_STATUS_VARIABLE]
         assert status["hide"] == 2
         assert status["skipUrlSync"] is True
-        assert status["query"]["infinityQuery"]["url"] == (
-            options["url"] + "&status_only=1"
-        )
-        assert "&status_only=" not in options["url"]
+        assert status["allowCustomValue"] is False
+        assert status["current"]["text"] == "N/A"
+        assert json.loads(status["current"]["value"]) == {
+            "items": [{"text": "Catalog unavailable", "value": "-"}]
+        }
+        assert list(variables).index(RUN_CATALOG_STATUS_VARIABLE) < list(
+            variables
+        ).index("run_id")
+        snapshot_queries = [
+            options_query
+            for variable in variables.values()
+            if isinstance(query := variable.get("query"), dict)
+            if (options_query := query.get("infinityQuery", {}))
+            if "/ops/control-plane/filter-options?dimension=run_id"
+            in options_query.get("url", "")
+        ]
+        assert snapshot_queries == [status["query"]["infinityQuery"]]
+        assert snapshot_queries[0]["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+        for parameter in (
+            "workflow=${workflow}",
+            "pipeline=${pipeline}",
+            "run_type=${run_type:csv}",
+            "timezone=${__timezone}",
+            "allow_stale=1",
+            "dashboard_snapshot=1",
+        ):
+            assert parameter in snapshot_queries[0]["url"]
+        assert "status_only=" not in snapshot_queries[0]["url"]
+        assert options["source"] == "inline"
+        assert options["data"] == RUN_CATALOG_INLINE_DATA
+        assert options["root_selector"] == "items"
+        assert not options["url"]
         nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
         content = nav["options"]["content"]
         assert 'class="bioetl-run-catalog-status"' in content

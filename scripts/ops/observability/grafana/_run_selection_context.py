@@ -69,41 +69,27 @@ def stamp_run_selection_context(payload: dict) -> None:
         return
     panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
     grid = dict(panel["gridPos"])
-    old_bottom = grid["y"] + grid["h"]
-    delta = 5 - grid["h"]
     if payload["uid"] == "bioetl-dq-v2":
-        for other in payload["panels"]:
-            if other["gridPos"]["y"] >= old_bottom:
-                other["gridPos"]["y"] += delta
-                _shift_children(other, delta)
-    else:
-        # Only the domains under the left-hand banner need to move. Preserve
-        # the right-hand status/identity stack so all five identity rows fit.
-        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"]["y"] = (
-            grid["y"] + 5
-        )
-        # Retain the compact eight-row budget; full reasons remain inspectable.
-        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"]["h"] = 8
-    if payload["uid"] == "bioetl-dq-v2":
-        # GD-27: keep identity at y=18; pack processed under status h>=6.
-        status = next(p for p in payload["panels"] if p["id"] == 9406)
-        processed = next(p for p in payload["panels"] if p["id"] == 9403)
-        identity = next(p for p in payload["panels"] if p["id"] == 9402)
-        status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
-        identity["gridPos"]["y"] = 18
-        processed["gridPos"]["y"] = int(status["gridPos"]["y"]) + int(
-            status["gridPos"]["h"]
-        )
-        processed["gridPos"]["h"] = max(
-            1, int(identity["gridPos"]["y"]) - int(processed["gridPos"]["y"])
-        )
-        # Anchor disclosure below identity; repeated generation must not drift.
-        disclosure = next(p for p in payload["panels"] if p["id"] == 9450)
+        grid["h"] = 3
+        by_id = {p["id"]: p for p in payload["panels"]}
+        status_y = grid["y"] + grid["h"]
+        status_height = 6
+        by_id[9406]["gridPos"].update(y=status_y, h=status_height)
+        by_id[9403]["gridPos"].update(x=0, y=status_y + status_height, w=24, h=5)
+        # Leave the browser fold margin after processed records.
+        identity = by_id[9402]
+        identity["gridPos"].update(x=0, y=18, w=24, h=3)
+        disclosure = by_id[9450]
         target_y = identity["gridPos"]["y"] + identity["gridPos"]["h"]
         disclosure_delta = target_y - disclosure["gridPos"]["y"]
         disclosure["gridPos"]["y"] = target_y
         _shift_children(disclosure, disclosure_delta)
-    grid["h"] = 5
+    else:
+        grid["h"] = 5
+        # Only the domains under the context banner move in this pass.
+        next(p for p in payload["panels"] if p["id"] == 9002)["gridPos"].update(
+            y=grid["y"] + grid["h"], h=8
+        )
     panel.clear()
     panel.update(
         {
@@ -306,3 +292,12 @@ def stamp_run_selection_context(payload: dict) -> None:
         "No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. "
         "The reader cache policy does not establish source freshness and is available only in raw context inspection."
     )
+    if panel_id == 9400:
+        # Keep the four field labels and values visible without a table header.
+        panel["type"] = "stat"
+        panel["options"] = {
+            "graphMode": "none",
+            "textMode": "value_and_name",
+            "colorMode": "value",
+            "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False},
+        }

@@ -60,19 +60,18 @@ requests for the same query share one refresh. Scope, timezone and selection
 policy are isolated by the cache key.
 
 The filter-options API marks older eligible snapshots by appending
-`[STALE catalog]` to each option's text. Grafana removes this suffix from
-displayed options and keeps the original values. The navigation badge shows
-the cache state for the current Run ID catalog scope. Run dates describe
-execution. The badge tracks catalog availability and age independently of the
-saved evidence.
+`[STALE catalog]` to each option's text. Grafana removes this suffix and keeps the
+original values. One scoped selectors response supplies both the displayed Run
+ID options and the FRESH, STALE or N/A navigation badge. Run dates describe
+execution.
 
 The JSON `catalog` object exposes snapshot identity, age, refresh state and the
-last refresh error. Adding `status_only=1` to the same query inspects this state
-without starting work. A cold or expired catalog still returns typed 503/504;
-it is never converted into `NO MATCHES` or `All`. Callers without the opt-in keep
-strict behavior. Startup prewarms the unscoped workflow options; other scopes
-warm on demand. Shutdown stops new refresh admission and bounds its wait while
-existing disk work drains.
+last refresh error. The Run ID query opts into `dashboard_snapshot=1` together
+with `allow_stale=1`. Typed source failures then include an unavailable catalog
+state and the original failure reason and HTTP status in the response body.
+This clears the previous scope from Grafana and shows `Catalog unavailable`.
+A healthy empty snapshot retains `NO RUNS`. Adding `status_only=1` remains useful
+for independent cache diagnostics without scanning or refreshing the catalog.
 
 Deploy the backend before provisioning the generated dashboard changes. To
 roll back the opt-in, remove `allow_stale=1` in the canonical generator and

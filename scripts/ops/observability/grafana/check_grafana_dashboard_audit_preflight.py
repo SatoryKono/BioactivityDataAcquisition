@@ -59,6 +59,7 @@ _SCREENSHOT_ORDER_HINT = (
     "Run python -m scripts.ops rerender-grafana before the full preflight. "
     "Use --skip-screenshot-check for readiness checks before rendering."
 )
+_MISSING_RENDER_SOURCE_PROVENANCE = "render manifest lacks source provenance"
 _DASHBOARD_DIR = Path("grafana/dashboards")
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -947,7 +948,7 @@ def _validate_manifest_identity(
 ) -> str | None:
     expected_uid_set = set(expected_uids)
     if not isinstance(manifest.get("source"), dict):
-        return "render manifest lacks source provenance"
+        return _MISSING_RENDER_SOURCE_PROVENANCE
     try:
         source_dir = dashboard_directory(manifest, _REPO_ROOT)
     except ValueError as exc:
@@ -989,7 +990,7 @@ def _validate_dashboard_sources(
 ) -> str | None:
     source = manifest.get("source")
     if not isinstance(source, dict):
-        return "render manifest lacks source provenance"
+        return _MISSING_RENDER_SOURCE_PROVENANCE
     commit_sha = source.get("commit_sha")
     if not isinstance(commit_sha, str) or not _COMMIT_SHA_PATTERN.fullmatch(commit_sha):
         return "render manifest commit SHA is missing or invalid"
@@ -1310,7 +1311,7 @@ def _check_screenshot_artifacts(
         return PreflightCheck(
             name="screenshots",
             status="error",
-            detail="render manifest lacks source provenance",
+            detail=_MISSING_RENDER_SOURCE_PROVENANCE,
         )
     actual_profile = source.get("dashboard_profile", "native")
     if actual_profile != dashboard_profile:

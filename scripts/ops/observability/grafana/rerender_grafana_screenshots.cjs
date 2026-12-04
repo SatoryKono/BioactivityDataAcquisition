@@ -598,6 +598,13 @@ function overflowFlags(measurement, tolerance) {
   };
 }
 
+function outsideFirstViewport(measurement, policy, allowKey) {
+  const { y, height } = measurement.bbox;
+  const belowFold = y + height > measurement.fold + policy.tolerance;
+  return y < -policy.tolerance ||
+    (belowFold && !policy.viewportStraddleAllow.has(allowKey));
+}
+
 function containmentReasons(measurement, resolvedPolicy, flags) {
   const firstWindow =
     Number.isInteger(measurement.gridPos?.y) &&
@@ -606,13 +613,11 @@ function containmentReasons(measurement, resolvedPolicy, flags) {
   const allowed = (allowlist) =>
     allowlist.has(allowKey) || allowlist.has(String(measurement.id));
   const reasons = [];
-  if (firstWindow && measurement.enforceFold && measurement.bbox) {
-    const box = measurement.bbox;
-    const belowFold = box.y + box.height > measurement.fold + resolvedPolicy.tolerance;
-    if (box.y < -resolvedPolicy.tolerance ||
-        (belowFold && !resolvedPolicy.viewportStraddleAllow.has(allowKey))) {
-      reasons.push("outside-first-viewport");
-    }
+  if (
+    firstWindow && measurement.enforceFold && measurement.bbox &&
+    outsideFirstViewport(measurement, resolvedPolicy, allowKey)
+  ) {
+    reasons.push("outside-first-viewport");
   }
   if (firstWindow && resolvedPolicy.containedTypes.has(measurement.type)) {
     if (allowed(resolvedPolicy.firstWindowOverflowAllow)) {
@@ -1621,9 +1626,8 @@ async function materializeLazyPanels(page, dashboard, index, total) {
 }
 
 function dashboardRenderUrl(dashboard) {
-  // Freeze dashboard auto-refresh during audit capture. Otherwise a 30s refresh
-  // can restart a subset of 50+ expanded-row queries while terminal-state
-  // validation is polling, producing non-deterministic "loading" evidence.
+  // Some Grafana versions replace the URL hint with the saved refresh interval.
+  // The capture also verifies the actual setting through the dashboard toolbar.
   const params = new URLSearchParams({
     orgId: "1",
     theme: CONFIG.theme,
@@ -1640,6 +1644,21 @@ function dashboardRenderUrl(dashboard) {
     params.set("kiosk", "tv");
   }
   return `${CONFIG.baseUrl}${dashboard.url}?${params.toString()}`;
+}
+
+async function disableDashboardAutoRefresh(page, timeout) {
+  const picker = page.getByTestId("data-testid RefreshPicker interval button");
+  const offPicker = picker.and(
+    page.getByRole("button", { name: /^Auto refresh turned off\b/i }),
+  );
+  await picker.waitFor({ state: "visible", timeout });
+  if (!(await offPicker.isVisible())) {
+    await picker.click({ timeout });
+    await page.getByRole("menu").getByText("Off", { exact: true }).click({ timeout });
+  }
+  await offPicker.waitFor({ state: "visible", timeout });
+  await page.waitForURL(url => !url.searchParams.has("refresh"), { timeout });
+  return "off";
 }
 
 async function applyBrowserZoom(page) {
@@ -2754,6 +2773,7 @@ async function renderDashboard(page, dashboard, index, total) {
         `[${index}/${total}] domcontentloaded timeout for ${dashboard.uid}; continuing with settled page wait`,
       );
     });
+  dashboard.autoRefresh = await disableDashboardAutoRefresh(page, CONFIG.timeoutMs);
   console.log(`[${index}/${total}] waiting for networkidle ${dashboard.uid} ...`);
   // Network idle is advisory: live background requests can remain open. The
   // mandatory terminal-state gate below now runs before the actual capture.
@@ -3032,6 +3052,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  disableDashboardAutoRefresh,
   applyRequestedKioskUi,
   dashboardDir,
   requiredPanelsForCapture,

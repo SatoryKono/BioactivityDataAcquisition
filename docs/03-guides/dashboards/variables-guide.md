@@ -86,5 +86,5 @@ Overview and Data Quality show Review Run Context on the first screen.
 SELECT RUN prompts for an exact Run ID. Choosing an ID changes the context
 to EXPLICIT and keeps that exact request. Execution and Verdict remain distinct.
 Context checked at records the Grafana query evaluation. The navigation badge
-uses the hidden `run_catalog_status` variable to show the current Run ID
-catalog cache state.
+shows the state of the snapshot that supplies the Run ID options. The hidden
+`run_catalog_status` variable carries both from one scoped query.

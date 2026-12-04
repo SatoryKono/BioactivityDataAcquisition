@@ -746,7 +746,11 @@ make monitoring-down
 для GF_SECURITY_ADMIN_PASSWORD и GF_RENDERING_RENDERER_TOKEN. Проверяйте число
 объявлений по именам ключей без вывода значений. Удаляйте дубли только после
 согласования с владельцем среды и подтверждения действующих настроек Grafana
-и renderer.
+и renderer. Из корня проекта выведите только номера строк и имена ключей.
+
+```bash
+rg --no-heading --no-filename -nPo '^\s*(?:export\s+)?\K(?:GF_SECURITY_ADMIN_PASSWORD|GF_RENDERING_RENDERER_TOKEN)(?=\s*=)' .env
+```
 
 ```bash
 # Убедитесь, что в .env:

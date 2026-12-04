@@ -715,15 +715,14 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
-    # F-05/F-07: subtitle in nav-bus chrome needs nav h=3 (chip wrap + note).
-    card_y, mid_y = 3, 6
-    summary_h, context_h = 5, 3
+    # Keep the two seven-row tables above the visible fold. The stat strip
+    # leaves four rows for each one-record table, including its column headers.
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
-    panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=summary_h)
-    panels[9300]["gridPos"].update(x=0, y=mid_y + summary_h, w=10, h=5)
-    panels[99]["gridPos"].update(x=10, y=mid_y, w=14, h=context_h)
-    panels[9002]["gridPos"].update(x=10, y=mid_y + context_h, w=14, h=7)
+        panels[9604]["gridPos"].update(x=0, y=3, w=5, h=2)
+    panels[9603]["gridPos"].update(x=0, y=5, w=10, h=4)
+    panels[9300]["gridPos"].update(x=0, y=9, w=10, h=7)
+    panels[99]["gridPos"].update(x=10, y=5, w=14, h=4)
+    panels[9002]["gridPos"].update(x=10, y=9, w=14, h=7)
 
 
 def apply_overview_evidence_clocks(payload, panels):
@@ -736,9 +735,9 @@ def apply_overview_evidence_clocks(payload, panels):
     _provider_card(panels)
     health = build_fleet_alert_card()
     age = _ingestion_age_card()
-    card_y = int(panels[9604]["gridPos"]["y"]) if 9604 in panels else 2
-    health["gridPos"]["y"] = card_y
-    age["gridPos"]["y"] = card_y
+    card_grid = panels[9604]["gridPos"]
+    health["gridPos"].update(y=card_grid["y"], h=card_grid["h"])
+    age["gridPos"].update(y=card_grid["y"], h=card_grid["h"])
     payload["panels"] = [
         p for p in payload["panels"] if p["id"] not in {9605, 9606}
     ] + [health, age]

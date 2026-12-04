@@ -217,6 +217,10 @@ console.log(JSON.stringify(result));
         "screenshot",
         "changed_total",
         "catalog_stable",
+        "catalog_dialog_closed_after_capture",
+        "catalog_dialog_lost_once",
+        "catalog_dialog_lost_twice",
+        "catalog_dialog_lost_scope_change",
         "catalog_substitution",
         "catalog_reorder",
     ],
@@ -234,12 +238,22 @@ const zoom=require(path.join(path.dirname(process.argv[1]),'native_browser_zoom.
 const failure=process.argv[3];
 const catalogMode=failure.startsWith('catalog_');
 const pinned={status:'READY',runIds:['run-a','run-b']};
+let catalog=pinned;
 let visibleIds=[...pinned.runIds];
 let row=2, direction=0, modal=false,total=2;
+const opened={1:0,2:0},closed={1:0,2:0};
 const shots=[];
 zoom.captureElementScreenshot=async(page,root,options)=>{
  if(failure==='screenshot' && options.path.endsWith('detail-2.png'))throw Error('capture failed');
  if(failure==='changed_total' && options.path.endsWith('page-2-detail-3.png'))total=3;
+ const interrupted=options.path.endsWith('page-1-detail-2.png') && (
+  failure==='catalog_dialog_lost_twice' ||
+  (opened[1]===1 && ['catalog_dialog_lost_once','catalog_dialog_lost_scope_change'].includes(failure))
+ );
+ if (interrupted || (failure==='catalog_dialog_closed_after_capture' && options.path.endsWith('page-1-detail-3.png'))) {
+  modal=false;
+  if(failure==='catalog_dialog_lost_scope_change')catalog={...pinned};
+ }
  shots.push({row,path:options.path});const b=Buffer.from('capture');fs.writeFileSync(options.path,b);return b;
 };
 const names=['Pipeline','Context','Full Run ID'];
@@ -249,15 +263,18 @@ const values={count:async()=>failure==='details'?2:3,nth:index=>({
   links:[{href:`https://example.test/${row}/${index}`}],
  }),
 })};
-const dialog={last(){return this;},waitFor:async({state})=>{
+const dialog={last(){return this;},isVisible:async()=>modal,waitFor:async({state})=>{
  if((state==='visible')!==modal)throw Error('wrong modal visibility');
 },locator:selector=>selector==='dl dt'?{allTextContents:async()=>names}:values,
-getByRole:()=>({last(){return this;},click:async()=>{modal=false;}})};
+getByRole:()=>({last(){return this;},click:async()=>{
+ if(!modal)throw Error('Close clicked after Details disappeared');
+ modal=false;closed[row]++;
+}})};
 const root={first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
  locator:selector=>selector.includes('data-bioetl-adaptive-table')?{count:async()=>1}:{allTextContents:async()=>['Pipeline',`summary-${row}`]},
  evaluate:async probe=>probe.name==='compactRunId'?visibleIds[row-1]:{page:row,total,text:`${row} / ${total}`},
  getByRole:(role,{name})=>{
-  if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;}};
+  if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;opened[row]++;}};
   const step=name.test('Next row')?1:-1;
   return{count:async()=>1,isDisabled:async()=>row+step<1||row+step>2,
     focus:async()=>{direction=step;}};
@@ -277,9 +294,9 @@ const page={locator:()=>root,getByRole:()=>dialog,
   const results=await captureTablePages(page,{dashboard:{uid:catalogMode?'bioetl-run-explorer-v1':'test',tablePanels:[
    {id:catalogMode?3010:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
   ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0,
-  readRunCatalog:catalogMode?()=>pinned:undefined});
-  console.log(JSON.stringify({results,row,modal,shots}));
- }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots}));}
+  readRunCatalog:catalogMode?()=>catalog:undefined});
+  console.log(JSON.stringify({results,row,modal,shots,opened,closed}));
+ }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots,opened,closed}));}
 })();
 """
     result = subprocess.run(
@@ -303,7 +320,12 @@ const page={locator:()=>root,getByRole:()=>dialog,
     evidence = json.loads(result.stdout)
     assert evidence["row"] == 2
     assert not evidence["modal"]
-    if failure not in {"none", "catalog_stable"}:
+    if failure not in {
+        "none",
+        "catalog_stable",
+        "catalog_dialog_closed_after_capture",
+        "catalog_dialog_lost_once",
+    }:
         assert (
             evidence["error"]
             == {
@@ -311,16 +333,22 @@ const page={locator:()=>root,getByRole:()=>dialog,
                 "details": "Compact table details are incomplete",
                 "screenshot": "capture failed",
                 "changed_total": "Compact table pagination changed during capture",
+                "catalog_dialog_lost_twice": "Compact table details disappeared twice on page 1",
+                "catalog_dialog_lost_scope_change": "Run Explorer catalog scope changed during capture",
                 "catalog_substitution": "Run Explorer catalog occurrence changed on page 2",
                 "catalog_reorder": "Run Explorer catalog occurrence changed on page 2",
             }[failure]
         )
         assert "results" not in evidence
+        if failure == "catalog_dialog_lost_scope_change":
+            assert evidence["opened"] == {"1": 1, "2": 0}
+        if failure == "catalog_dialog_lost_twice":
+            assert evidence["opened"] == {"1": 2, "2": 0}
         return
     capture = evidence["results"][0]
     assert capture["status"] == "COMPLETE"
     assert [page["page"] for page in capture["pages"]] == [1, 2]
-    if failure == "catalog_stable":
+    if failure.startswith("catalog_"):
         assert capture["catalogSnapshot"]["runIds"] == ["run-a", "run-b"]
         assert [page["runId"] for page in capture["pages"]] == ["run-a", "run-b"]
     for row, page in enumerate(capture["pages"], 1):
@@ -330,13 +358,19 @@ const page={locator:()=>root,getByRole:()=>dialog,
             "Full Run ID",
         ]
         for index, field in enumerate(page["details"]["fields"]):
-            if failure == "catalog_stable" and index == 2:
+            if failure.startswith("catalog_") and index == 2:
                 assert field["text"] == page["runId"]
             else:
                 assert field["text"] == f"row-{row}-full-field-{index}"
             assert field["links"] == [{"href": f"https://example.test/{row}/{index}"}]
             assert (tmp_path / field["file"]).is_file()
-    assert len(evidence["shots"]) == 8
+    expected_attempts = 2 if failure == "catalog_dialog_lost_once" else 1
+    assert evidence["opened"] == {"1": expected_attempts, "2": 1}
+    assert evidence["closed"] == {
+        "1": 0 if failure == "catalog_dialog_closed_after_capture" else 1,
+        "2": 1,
+    }
+    assert len(evidence["shots"]) == (10 if expected_attempts == 2 else 8)
 
 
 def test_run_catalog_pins_one_response_per_exact_scope() -> None:
@@ -416,6 +450,64 @@ async function fetchThrough(request, refId) {
         "fetches": 2,
         "forwarded": 1,
     }
+
+
+def test_audit_disables_refresh_via_picker_and_validates_runtime_state() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const assert=require('node:assert/strict');
+const {disableDashboardAutoRefresh}=require(process.argv[1]);
+let off=false, pickerClicks=0, offClicks=0;
+const control={
+  waitFor:async()=>{},
+  click:async()=>{pickerClicks++;},
+  and:role=>role,
+};
+const page={
+  getByTestId:testId=>{
+    assert.equal(testId,'data-testid RefreshPicker interval button');
+    return control;
+  },
+  getByRole:(role,options)=>{
+    if(role==='button'){
+      assert.ok(options.name.test('Auto refresh turned off. Choose refresh time interval'));
+      return {isVisible:async()=>off,waitFor:async()=>assert.ok(off)};
+    }
+    assert.equal(role,'menu');
+    return {getByText:(text,{exact})=>{
+      assert.equal(text,'Off');assert.ok(exact);
+      return {click:async()=>{off=true;offClicks++;}};
+    }};
+  },
+  waitForURL:async matches=>{
+    assert.equal(matches(new URL('https://example.test/?kiosk=1&refresh=1m')),false);
+    assert.ok(matches(new URL('https://example.test/?kiosk=1')));
+  },
+};
+(async()=>{
+  assert.equal(await disableDashboardAutoRefresh(page,1000),'off');
+  assert.equal(await disableDashboardAutoRefresh(page,1000),'off');
+  assert.equal(pickerClicks,1);assert.equal(offClicks,1);
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
 
 
 @pytest.mark.parametrize(

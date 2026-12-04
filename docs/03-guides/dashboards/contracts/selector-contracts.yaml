@@ -25,7 +25,10 @@ catalog_availability:
   refresh: single_flight_per_exact_query
   cold_start: bounded_wait_then_typed_503_or_504
   stale_display: '[STALE catalog]'
+  dashboard_snapshot_opt_in: dashboard_snapshot=1
   dashboard_status_badge: run_catalog_status
+  dashboard_snapshot_scope: run_id_options
+  dashboard_snapshot_unavailable: http_200_with_typed_source_failure
   metadata:
   - state
   - snapshot_id
@@ -405,8 +408,8 @@ shipped_selector_registry:
       workflow: prometheus_workflow_runs_total
       pipeline: control_plane_filter_options_api
       run_type: control_plane_filter_options_api
-      run_id: control_plane_filter_options_api
-      run_catalog_status: control_plane_filter_options_status_api
+      run_id: control_plane_filter_options_snapshot_projection
+      run_catalog_status: control_plane_filter_options_api
   bioetl-overview-v2:
     family: hybrid_overview
     visible_selectors: &id003
@@ -428,8 +431,8 @@ shipped_selector_registry:
       workflow: prometheus_workflow_runs_total
       pipeline: control_plane_filter_options_api
       run_type: control_plane_filter_options_api
-      run_id: control_plane_filter_options_api
-      run_catalog_status: control_plane_filter_options_status_api
+      run_id: control_plane_filter_options_snapshot_projection
+      run_catalog_status: control_plane_filter_options_api
       selected_run_id: control_plane_selector_context_api
       selected_pipeline: control_plane_selector_context_api
   bioetl-dq-v2:
@@ -450,8 +453,8 @@ shipped_selector_registry:
       workflow: prometheus_workflow_runs_total
       pipeline: control_plane_filter_options_api
       run_type: control_plane_filter_options_api
-      run_id: control_plane_filter_options_api
-      run_catalog_status: control_plane_filter_options_status_api
+      run_id: control_plane_filter_options_snapshot_projection
+      run_catalog_status: control_plane_filter_options_api
       selected_run_id: control_plane_selector_context_api
       selected_pipeline: control_plane_selector_context_api
   bioetl-incident-v1:
@@ -472,8 +475,8 @@ shipped_selector_registry:
       workflow: prometheus_workflow_runs_total
       pipeline: control_plane_filter_options_api
       run_type: control_plane_filter_options_api
-      run_id: control_plane_filter_options_api
-      run_catalog_status: control_plane_filter_options_status_api
+      run_id: control_plane_filter_options_snapshot_projection
+      run_catalog_status: control_plane_filter_options_api
       provider: prometheus_provider_health_union
       read_latency_quantile: custom
       workflow_evidence_freshness: prometheus_publication_age
@@ -498,8 +501,8 @@ shipped_selector_registry:
       workflow: control_plane_filter_options_api
       pipeline: control_plane_filter_options_api
       run_type: control_plane_filter_options_api
-      run_id: control_plane_filter_options_api
-      run_catalog_status: control_plane_filter_options_status_api
+      run_id: control_plane_filter_options_snapshot_projection
+      run_catalog_status: control_plane_filter_options_api
       lookup_run_id: textbox_exact_run_lookup
 ship_now_selector_contract_by_uid:
   bioetl-control-plane-v1:

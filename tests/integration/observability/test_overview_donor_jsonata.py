@@ -13,6 +13,9 @@ import subprocess
 import pytest
 import yaml
 
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_SNAPSHOT_ROWS,
+)
 from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR
 
 pytestmark = pytest.mark.integration
@@ -70,6 +73,50 @@ def evaluate_donor(payload, expression=_OV_DONOR, *, offset_date_only=False):
         check=True,
     )
     return json.loads(result.stdout)
+
+
+def test_run_catalog_snapshot_preserves_labels_values_and_order_across_freshness():
+    options = [
+        {"text": "SELECT RUN", "value": "-"},
+        {
+            "text": 'long run with "quotes" and \\ path',
+            "value": "run-1",
+            "status": "OK",
+        },
+        {"text": "authored [STALE catalog] inside a label", "value": "run-2"},
+    ]
+    fresh = {"items": options, "catalog": {"state": "fresh"}}
+    stale = {
+        "items": [
+            {**item, "text": f"{item['text']} [STALE catalog]"} for item in options
+        ],
+        "catalog": {"state": "stale"},
+    }
+    fresh_rows = evaluate_donor(fresh, RUN_CATALOG_SNAPSHOT_ROWS)
+    stale_rows = evaluate_donor(stale, RUN_CATALOG_SNAPSHOT_ROWS)
+    assert fresh_rows[0]["text"] == "FRESH"
+    assert stale_rows[0]["text"] == "STALE"
+    assert json.loads(fresh_rows[0]["value"]) == {"items": options}
+    assert json.loads(stale_rows[0]["value"]) == {"items": options}
+
+
+@pytest.mark.parametrize(
+    ("payload", "badge", "sentinel"),
+    [
+        ({"items": [], "catalog": {"state": "fresh"}}, "FRESH", "NO RUNS"),
+        (
+            {"status": "unavailable", "catalog": {"state": "unavailable"}},
+            "N/A",
+            "Catalog unavailable",
+        ),
+    ],
+)
+def test_run_catalog_snapshot_distinguishes_empty_and_unavailable(
+    payload, badge, sentinel
+):
+    rows = evaluate_donor(payload, RUN_CATALOG_SNAPSHOT_ROWS)
+    assert rows[0]["text"] == badge
+    assert json.loads(rows[0]["value"]) == {"items": [{"text": sentinel, "value": "-"}]}
 
 
 @pytest.mark.parametrize("cache_state", ["fresh", "stale", "unavailable"])

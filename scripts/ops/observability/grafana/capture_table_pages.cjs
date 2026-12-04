@@ -314,12 +314,24 @@ async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pn
   });
   return results;
 }
+async function closeCompactDetails(dialog, timeout) {
+  if (await dialog.isVisible()) {
+    try {
+      await dialog.getByRole('button', {name:'Close', exact:true}).last().click({timeout});
+    } catch (error) {
+      // A frame replacement can dismiss the modal while Close is resolving.
+      if (await dialog.isVisible()) throw error;
+    }
+  }
+  await dialog.waitFor({state:'hidden', timeout});
+}
+
 async function captureCompactDetails(page, root, options) {
   const {dir, index, outputDir, pngEvidence, timeout} = options;
   const details = root.getByRole('button', {name: /^(Details|Open full details)$/});
   if (await details.count() !== 1) throw new Error('Compact table requires one full-details control');
-  await details.click();
-  const dialog = page.getByRole('dialog').last();
+  await details.click({timeout});
+  const dialog = page.getByRole('dialog', {name: /^(Run details|Full context)$/}).last();
   await dialog.waitFor({state:'visible', timeout});
   try {
     const names = await dialog.locator('dl dt').allTextContents();
@@ -328,7 +340,8 @@ async function captureCompactDetails(page, root, options) {
       throw new Error('Compact table details are incomplete');
     }
     const fields = [];
-    await sequential(names.map((name, field) => ({name, field})), async ({name, field}) => {
+    for (const [field, name] of names.entries()) {
+      if (!(await dialog.isVisible())) return null;
       const value = values.nth(field);
       await value.scrollIntoViewIfNeeded({timeout});
       const observed = await value.evaluate(el => ({
@@ -340,12 +353,24 @@ async function captureCompactDetails(page, root, options) {
         page, value, {path:file, animations:'disabled', timeout});
       fields.push({name, ...observed, file:path.relative(outputDir,file),
         ...pngEvidence(bytes), viewportTiles:(bytes.viewportTiles || []).map(t=>({...t,file:path.relative(outputDir,t.file)}))});
-    });
+    }
     return {fields};
+  } catch (error) {
+    // Only a dialog that was seen open and has since disappeared is retryable.
+    if (await dialog.isVisible()) throw error;
+    return null;
   } finally {
-    await dialog.getByRole('button', {name:'Close', exact:true}).last().click();
-    await dialog.waitFor({state:'hidden', timeout});
+    await closeCompactDetails(dialog, timeout);
   }
+}
+
+async function captureStableCompactDetails(page, root, options, verifyRow) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const details = await captureCompactDetails(page, root, options);
+    await verifyRow();
+    if (details) return details;
+  }
+  throw new Error(`Compact table details disappeared twice on page ${options.index}`);
 }
 
 async function compactPosition(root) {
@@ -356,6 +381,19 @@ async function compactPosition(root) {
     const match = /^(\d+)\s*\/\s*(\d+)$/.exec(text.trim());
     return match ? {page:Number(match[1]), total:Number(match[2]), text} : {page:0,total:0,text};
   });
+}
+
+async function verifyCompactRow(root, {index, total, cells, runId, catalog, readRunCatalog}) {
+  const current = await compactPosition(root);
+  if (current.page !== index || current.total !== total) {
+    throw new Error(`Compact table row changed during details capture on page ${index}`);
+  }
+  if (readRunCatalog) {
+    requireCatalogOccurrence(runId, await root.evaluate(compactRunId), catalog.runIds[index - 1], index);
+    if (catalog !== readRunCatalog()) throw new Error('Run Explorer catalog scope changed during capture');
+  } else if (JSON.stringify(await root.locator('table th, table td').allTextContents()) !== JSON.stringify(cells)) {
+    throw new Error(`Compact table row changed during details capture on page ${index}`);
+  }
 }
 
 async function captureCompactTable(page, root, panel, options) {
@@ -405,11 +443,13 @@ async function captureCompactTable(page, root, panel, options) {
       const file = path.join(dir,`page-${index}.png`);
       const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(
         page,root,{path:file,animations:'disabled',timeout});
-      const details = await captureCompactDetails(page,root,{dir,index,outputDir,pngEvidence,timeout});
+      const details = await captureStableCompactDetails(
+        page, root, {dir,index,outputDir,pngEvidence,timeout},
+        () => verifyCompactRow(root, {index,total:initial.total,cells,runId,catalog,readRunCatalog}),
+      );
       if (readRunCatalog) {
         const detailsRunId = details.fields.find(field => field.name === 'Full Run ID')?.text;
-        requireCatalogOccurrence(runId, detailsRunId, await root.evaluate(compactRunId), index);
-        if (catalog !== readRunCatalog()) throw new Error('Run Explorer catalog scope changed during capture');
+        requireCatalogOccurrence(runId, detailsRunId, catalog.runIds[index - 1], index);
       }
       pages.push({page:index,cells,details,scrollers:[],scrollTiles:[],inspectedValues:[],
         ...(runId ? { runId } : {}),
@@ -681,24 +721,26 @@ async function addNativeCatalogMenuLinks(page, root, evidence, timeout) {
   });
 }
 
-function nativeCatalogRunIds(observations, expectedIds) {
-  const positions = new Map();
-  for (const evidence of observations) {
-    const runIdColumns = nativeRunIdColumns(evidence);
-    for (const cell of evidence.cells) {
-      const index = Number(cell.row);
-      if (cell.role === 'columnheader' || !Number.isInteger(index) || index < 1) continue;
-      const row = positions.get(index) || { links: new Set(), labels: new Set() };
-      positions.set(index, row);
-      for (const link of cell.links || []) {
-        const runId = catalogLinkRunId(link.href);
-        if (runId && runId !== '-') row.links.add(runId);
-      }
-      if (runIdColumns.has(cell.column)) {
-        row.labels.add(cell.text.replace(/Inspect value$/, '').trim());
-      }
+function recordNativeCatalogRows(evidence, positions) {
+  const runIdColumns = nativeRunIdColumns(evidence);
+  for (const cell of evidence.cells) {
+    const index = Number(cell.row);
+    if (cell.role === 'columnheader' || !Number.isInteger(index) || index < 1) continue;
+    const row = positions.get(index) || { links: new Set(), labels: new Set() };
+    positions.set(index, row);
+    for (const link of cell.links || []) {
+      const runId = catalogLinkRunId(link.href);
+      if (runId && runId !== '-') row.links.add(runId);
+    }
+    if (runIdColumns.has(cell.column)) {
+      row.labels.add(cell.text.replace(/Inspect value$/, '').trim());
     }
   }
+}
+
+function nativeCatalogRunIds(observations, expectedIds) {
+  const positions = new Map();
+  for (const evidence of observations) recordNativeCatalogRows(evidence, positions);
   return Array.from(positions.entries()).sort(([left], [right]) => left - right)
     .map(([index, row]) => {
       const candidates = expectedIds.filter(runId =>

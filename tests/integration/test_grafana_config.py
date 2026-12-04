@@ -16,7 +16,10 @@ from html import unescape
 import json
 from pathlib import Path
 
-from scripts.ops.observability.grafana._selected_run_panels import SELECTOR_ROWS
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
+)
 import re
 
 import pytest
@@ -527,27 +530,34 @@ def _assert_overview_run_id_query_url(run_id_query_url: str) -> None:
     assert "timezone=${__timezone}" in run_id_query_url
 
 
-def _assert_overview_run_id_infinity_query(run_id_query: dict) -> None:
+def _assert_overview_run_id_infinity_query(
+    run_id_query: dict, catalog_query: dict
+) -> None:
     assert run_id_query.get("queryType") == "infinity"
     assert run_id_query.get("refId") == "variable"
     infinity_query = run_id_query.get("infinityQuery", {})
     assert isinstance(infinity_query, dict)
     assert infinity_query.get("format") == "table"
     assert infinity_query.get("parser") == "backend"
-    assert infinity_query.get("root_selector") == SELECTOR_ROWS
-    assert infinity_query.get("url_options", {}).get("method") == "GET"
+    assert infinity_query.get("source") == "inline"
+    assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
+    assert infinity_query.get("root_selector") == "items"
     selectors = {
         (i.get("selector"), i.get("text")) for i in infinity_query.get("columns") or []
     }
     assert selectors >= {("text", "__text"), ("value", "__value")}
-    _assert_overview_run_id_query_url(str(infinity_query.get("url", "")))
+    snapshot = catalog_query["infinityQuery"]
+    assert snapshot["parser"] == "backend"
+    assert snapshot["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+    assert snapshot["url_options"]["method"] == "GET"
+    _assert_overview_run_id_query_url(snapshot["url"])
 
 
-def _assert_overview_run_id_variable(run_id_var: dict) -> None:
+def _assert_overview_run_id_variable(run_id_var: dict, catalog_var: dict) -> None:
     _assert_overview_run_id_variable_flags(run_id_var)
     run_id_query = run_id_var.get("query", {})
     assert isinstance(run_id_query, dict)
-    _assert_overview_run_id_infinity_query(run_id_query)
+    _assert_overview_run_id_infinity_query(run_id_query, catalog_var["query"])
 
 
 def _assert_overview_identity_panel(dashboard: dict) -> None:
@@ -608,7 +618,9 @@ def _assert_overview_variable_sources(
     }
     assert run_type_var.get("current", {}).get("value") == "$__all"
 
-    _assert_overview_run_id_variable(variable_map["run_id"])
+    _assert_overview_run_id_variable(
+        variable_map["run_id"], variable_map["run_catalog_status"]
+    )
     _assert_overview_identity_panel(dashboard)
 
 

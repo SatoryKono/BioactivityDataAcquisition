@@ -178,6 +178,60 @@
         "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence."
       },
       {
+        "name": "run_catalog_status",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+        "description": "Run ID options and catalog status from a single snapshot.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
+            "type": "json",
+            "source": "url",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
+      },
+      {
         "allValue": null,
         "current": {
           "selected": true,
@@ -188,8 +242,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
-        "description": "Run ID from the control-plane catalog. See the Run ID catalog cache badge for snapshot freshness. Run dates describe execution.",
+        "definition": "${run_catalog_status:raw}",
+        "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
         "label": "Run ID",
@@ -208,14 +262,10 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
+            "root_selector": "items",
             "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
+            "source": "inline",
+            "url": "",
             "columns": [
               {
                 "selector": "text",
@@ -227,7 +277,8 @@
                 "text": "__value",
                 "type": "string"
               }
-            ]
+            ],
+            "data": "${run_catalog_status:raw}"
           }
         },
         "refresh": 1,
@@ -330,52 +381,6 @@
           "value": "Not verified"
         },
         "description": "Hidden publication-age heading for scoped workflow evidence (Within threshold / STALE >24h / Not verified). Not a health or navigation selector; excluded from URL sync."
-      },
-      {
-        "name": "run_catalog_status",
-        "type": "query",
-        "datasource": {
-          "type": "yesoreyeram-infinity-datasource",
-          "uid": "bioetl-ops-http"
-        },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&status_only=1",
-        "description": "Run ID catalog cache status for this scope.",
-        "query": {
-          "queryType": "infinity",
-          "refId": "variable",
-          "infinityQuery": {
-            "format": "table",
-            "parser": "backend",
-            "root_selector": "($state := catalog.state; $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$label}])",
-            "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&status_only=1",
-            "columns": [
-              {
-                "selector": "text",
-                "text": "__text",
-                "type": "string"
-              },
-              {
-                "selector": "value",
-                "text": "__value",
-                "type": "string"
-              }
-            ]
-          }
-        },
-        "refresh": 1,
-        "hide": 2,
-        "skipUrlSync": true,
-        "current": {
-          "selected": true,
-          "text": "N/A",
-          "value": "N/A"
-        }
       }
     ]
   },
@@ -11639,10 +11644,10 @@
             {
               "id": "extractFields",
               "options": {
+                "source": "signal",
                 "format": "regexp",
                 "regExp": "/(?<action_detail>.*)/",
-                "replace": false,
-                "source": "signal"
+                "replace": false
               }
             },
             {
@@ -11653,7 +11658,6 @@
                   "Time 1": true,
                   "Time 2": true,
                   "__name__": true,
-                  "action_dashboard_uid": false,
                   "action_target": true,
                   "cause": true,
                   "confidence": false,
@@ -11662,7 +11666,8 @@
                   "reason": true,
                   "row_index": true,
                   "run_type": true,
-                  "severity": true
+                  "severity": true,
+                  "action_dashboard_uid": false
                 },
                 "indexByName": {
                   "Rank": 0,

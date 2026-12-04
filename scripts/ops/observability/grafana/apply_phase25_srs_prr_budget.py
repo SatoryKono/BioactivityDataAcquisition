@@ -48,9 +48,8 @@ SRS_URL = (
 RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
     "${selected_run_id}", "${run_id}"
 )
-EXACT_SRS_URL = (
-    SRS_URL.replace("${selected_run_id}", "${run_id}") + "&require_exact_run=1"
-)
+_REQUIRE_EXACT_RUN = "&require_exact_run=1"
+EXACT_SRS_URL = SRS_URL.replace("${selected_run_id}", "${run_id}") + _REQUIRE_EXACT_RUN
 FRAME = "_bioetl_frame"
 VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
 # Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
@@ -1462,7 +1461,7 @@ def apply_incident(data: dict[str, Any]) -> None:
     donor = _by_id(data, 2101)
     donor["datasource"] = dict(OPS)
     target = _infinity_uql(
-        _INC_DONOR, parser="backend", url=RAW_SRS_URL + "&require_exact_run=1"
+        _INC_DONOR, parser="backend", url=RAW_SRS_URL + _REQUIRE_EXACT_RUN
     )
     target.pop("uql", None)
     donor["targets"] = [target]
@@ -1729,7 +1728,7 @@ def apply_control_plane(data: dict[str, Any]) -> None:
     donor = _by_id(data, 9418)
     donor["datasource"] = dict(OPS)
     target = _infinity_uql(
-        _CP_DONOR, parser="backend", url=RAW_SRS_URL + "&require_exact_run=1"
+        _CP_DONOR, parser="backend", url=RAW_SRS_URL + _REQUIRE_EXACT_RUN
     )
     target.pop("uql", None)
     donor["targets"] = [target]

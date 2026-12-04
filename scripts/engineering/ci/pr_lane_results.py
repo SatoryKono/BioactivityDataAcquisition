@@ -94,6 +94,7 @@ MYPY_TARGET_CONTRACT_TEST = "tests/architecture/test_mypy_target_contract.py"
 DOCUMENTATION_SYNC_TEST = "tests/architecture/test_documentation_sync.py"
 PROOF_OR_STOP_TEST = "tests/unit/scripts/engineering/qa/test_proof_or_stop.py"
 RUNTIME_AGENT_DOCS_DRIFT_TEST = "tests/architecture/test_runtime_agent_docs_drift.py"
+OBSERVABILITY_DOCS_DRIFT_TEST = "tests/architecture/test_observability_docs_drift.py"
 CODEX_NATIVE_RUNTIME_TEST = "tests/architecture/test_codex_native_runtime.py"
 REQUIRED_CHECKS_PROSE_TEST = (
     "tests/architecture/test_required_checks_prose_consistency.py"
@@ -718,7 +719,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/config/test_pipeline_config_loader_extended.py",
     ),
     "docs/03-guides/metrics-monitoring.md": (
-        "tests/architecture/test_observability_docs_drift.py",
+        OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metadata_contract.py",
     ),
     "docs/03-guides/workflows.md": (
@@ -735,7 +736,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     "docs/04-reference/observability/metrics-catalog.md": (
-        "tests/architecture/test_observability_docs_drift.py",
+        OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/infrastructure/observability/test_prometheus_metric_registries.py",
     ),
     "tests/fixtures/golden/observability/prometheus_metric_inventory.json": (
@@ -1446,7 +1447,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
     ),
     "docs/03-guides/dashboard-guide.md": (
-        "tests/architecture/test_observability_docs_drift.py",
+        OBSERVABILITY_DOCS_DRIFT_TEST,
         "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
@@ -3309,6 +3310,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Prometheus-only mirror: shipped dashboard owners plus its provisioning contract.
     "grafana/dashboards-prometheus-only/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         DASHBOARD_SCENES_CONTRACT_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         "tests/integration/test_grafana_config.py",

@@ -207,6 +207,60 @@
         "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence."
       },
       {
+        "name": "run_catalog_status",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+        "description": "Run ID options and catalog status from a single snapshot.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($state := catalog.state; $options := $state = \"unavailable\" ? [{\"text\":\"Catalog unavailable\",\"value\":\"-\"}] : ($exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]); $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$string({\"items\":$options})}])",
+            "type": "json",
+            "source": "url",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&dashboard_snapshot=1",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "allowCustomValue": false,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+        },
+        "options": [
+          {
+            "selected": true,
+            "text": "N/A",
+            "value": "{\"items\":[{\"text\":\"Catalog unavailable\",\"value\":\"-\"}]}"
+          }
+        ]
+      },
+      {
         "allValue": null,
         "current": {
           "selected": true,
@@ -217,8 +271,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
-        "description": "Run ID from the control-plane catalog. See the Run ID catalog cache badge for snapshot freshness. Run dates describe execution.",
+        "definition": "${run_catalog_status:raw}",
+        "description": "Run ID from the control-plane catalog. See the badge for the state of this options snapshot. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
         "label": "Run ID",
@@ -237,14 +291,10 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
+            "root_selector": "items",
             "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
+            "source": "inline",
+            "url": "",
             "columns": [
               {
                 "selector": "text",
@@ -256,7 +306,8 @@
                 "text": "__value",
                 "type": "string"
               }
-            ]
+            ],
+            "data": "${run_catalog_status:raw}"
           }
         },
         "refresh": 1,
@@ -394,52 +445,6 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false
-      },
-      {
-        "name": "run_catalog_status",
-        "type": "query",
-        "datasource": {
-          "type": "yesoreyeram-infinity-datasource",
-          "uid": "bioetl-ops-http"
-        },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&status_only=1",
-        "description": "Run ID catalog cache status for this scope.",
-        "query": {
-          "queryType": "infinity",
-          "refId": "variable",
-          "infinityQuery": {
-            "format": "table",
-            "parser": "backend",
-            "root_selector": "($state := catalog.state; $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$label}])",
-            "type": "json",
-            "source": "url",
-            "url_options": {
-              "method": "GET",
-              "data": ""
-            },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&status_only=1",
-            "columns": [
-              {
-                "selector": "text",
-                "text": "__text",
-                "type": "string"
-              },
-              {
-                "selector": "value",
-                "text": "__value",
-                "type": "string"
-              }
-            ]
-          }
-        },
-        "refresh": 1,
-        "hide": 2,
-        "skipUrlSync": true,
-        "current": {
-          "selected": true,
-          "text": "N/A",
-          "value": "N/A"
-        }
       }
     ]
   },
@@ -542,7 +547,7 @@
         "x": 0,
         "y": 3,
         "w": 5,
-        "h": 3
+        "h": 2
       },
       "datasource": {
         "type": "datasource",
@@ -705,7 +710,7 @@
         "x": 5,
         "y": 3,
         "w": 5,
-        "h": 3
+        "h": 2
       },
       "datasource": {
         "type": "prometheus",
@@ -846,7 +851,7 @@
         "x": 10,
         "y": 3,
         "w": 14,
-        "h": 3
+        "h": 2
       },
       "datasource": {
         "type": "prometheus",
@@ -956,9 +961,9 @@
       "title": "Review Selected Run Status",
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 5,
         "w": 10,
-        "h": 5
+        "h": 4
       },
       "datasource": {
         "type": "datasource",
@@ -1372,9 +1377,9 @@
       "type": "table",
       "gridPos": {
         "x": 10,
-        "y": 6,
+        "y": 5,
         "w": 14,
-        "h": 3
+        "h": 4
       },
       "datasource": {
         "type": "datasource",
@@ -1588,6 +1593,132 @@
         }
       ],
       "links": []
+    },
+    {
+      "id": 9300,
+      "type": "table",
+      "title": "Review Run Identity",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 10,
+        "h": 7
+      },
+      "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "inspect": true,
+            "wrapText": false,
+            "wrapHeaderText": false,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": false
+            },
+            "minWidth": 50
+          },
+          "noValue": "No result · inspect source panel 9002"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Parameter"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "auto",
+                  "wrapText": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "panelId": 9002,
+          "refId": "A",
+          "withTransforms": false,
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          }
+        }
+      ],
+      "options": {
+        "showHeader": false,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "enablePagination": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "_bioetl_frame",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "identity"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "parameter",
+                "value"
+              ]
+            }
+          }
+        },
+        {
+          "id": "limit",
+          "options": {
+            "limitField": 5
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "parameter": 0,
+              "value": 1
+            },
+            "renameByName": {
+              "parameter": "Parameter",
+              "value": "Value"
+            }
+          }
+        }
+      ]
     },
     {
       "id": 9002,
@@ -1892,132 +2023,6 @@
           "includeVars": false,
           "targetBlank": false,
           "tooltip": "Saved Provider Evidence for the selected Run ID. CURRENT provider alert conditions remain in Incident Workspace and do not prove this saved verdict."
-        }
-      ]
-    },
-    {
-      "id": 9300,
-      "type": "table",
-      "title": "Review Run Identity",
-      "gridPos": {
-        "x": 0,
-        "y": 11,
-        "w": 10,
-        "h": 5
-      },
-      "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
-      "datasource": {
-        "type": "datasource",
-        "uid": "-- Dashboard --"
-      },
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "left",
-            "inspect": true,
-            "wrapText": false,
-            "wrapHeaderText": false,
-            "cellOptions": {
-              "type": "auto",
-              "wrapText": false
-            },
-            "minWidth": 50
-          },
-          "noValue": "No result · inspect source panel 9002"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Parameter"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 100
-              },
-              {
-                "id": "custom.wrapText",
-                "value": true
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "auto",
-                  "wrapText": true
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "targets": [
-        {
-          "panelId": 9002,
-          "refId": "A",
-          "withTransforms": false,
-          "datasource": {
-            "type": "datasource",
-            "uid": "-- Dashboard --"
-          }
-        }
-      ],
-      "options": {
-        "showHeader": false,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "enablePagination": false
-        }
-      },
-      "transformations": [
-        {
-          "id": "filterByValue",
-          "options": {
-            "type": "include",
-            "match": "all",
-            "filters": [
-              {
-                "fieldName": "_bioetl_frame",
-                "config": {
-                  "id": "equal",
-                  "options": {
-                    "value": "identity"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "parameter",
-                "value"
-              ]
-            }
-          }
-        },
-        {
-          "id": "limit",
-          "options": {
-            "limitField": 5
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "indexByName": {
-              "parameter": 0,
-              "value": 1
-            },
-            "renameByName": {
-              "parameter": "Parameter",
-              "value": "Value"
-            }
-          }
         }
       ]
     },

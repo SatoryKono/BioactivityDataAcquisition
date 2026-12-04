@@ -315,27 +315,14 @@ def apply_provider_evidence_columns(payload: dict) -> None:
 
 
 def apply_dq_accounting_layout(payload: dict) -> None:
-    """Keep the exact-run answer first-window and disclose full accounting below it.
-
-    Four accounting columns and all outcome rows cannot fit the former ten-column
-    first-window slot at 200% zoom. Do not truncate rows or raise the fold budget.
-    """
+    """Keep the four-column accounting table compact and paginated."""
     if payload.get("uid") != "bioetl-dq-v2":
         return
-    by_id = {panel["id"]: panel for panel in payload["panels"]}
-    # GD-27: status h>=6 for wrapping Reason; pack processed under it so
-    # identity stays at y=18 inside the first-window fold.
-    status = by_id[9406]
-    status["gridPos"]["h"] = max(int(status["gridPos"]["h"]), 6)
-    identity_y = 18
-    by_id[9402]["gridPos"].update(x=0, y=identity_y, w=24, h=3)
-    processed_y = int(status["gridPos"]["y"]) + int(status["gridPos"]["h"])
-    by_id[9403]["gridPos"].update(
-        x=0, y=processed_y, w=24, h=max(1, identity_y - processed_y)
-    )
-    by_id[9403]["options"]["footer"]["enablePagination"] = True
+    processed = next(panel for panel in payload["panels"] if panel["id"] == 9403)
+    processed["options"]["cellHeight"] = "sm"
+    processed["options"]["footer"]["enablePagination"] = True
     # Old aliases share the renamed numeric column; pin its displayed name only.
-    for override in by_id[9403]["fieldConfig"]["overrides"]:
+    for override in processed["fieldConfig"]["overrides"]:
         if override["matcher"].get("options") == "percentage":
             for prop in override["properties"]:
                 if prop["id"] == _CUSTOM_WIDTH:
@@ -344,8 +331,3 @@ def apply_dq_accounting_layout(payload: dict) -> None:
             override["properties"] = [
                 prop for prop in override["properties"] if prop["id"] != _CUSTOM_WIDTH
             ]
-    row = by_id[9450]
-    delta = 21 - row["gridPos"]["y"]
-    row["gridPos"]["y"] = 21
-    for child in row["panels"]:
-        child["gridPos"]["y"] += delta

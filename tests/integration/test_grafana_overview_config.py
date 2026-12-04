@@ -15,7 +15,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.ops.observability.grafana._selected_run_panels import SELECTOR_ROWS
+from scripts.ops.observability.grafana._selected_run_panels import (
+    RUN_CATALOG_INLINE_DATA,
+    RUN_CATALOG_SNAPSHOT_ROWS,
+)
 
 import pytest
 
@@ -91,10 +94,10 @@ def test_overview_uses_shipped_selector_order() -> None:
         "workflow",
         "pipeline",
         "run_type",
+        "run_catalog_status",
         "run_id",
         "selected_run_id",
         "selected_pipeline",
-        "run_catalog_status",
     ]
 
     # Audit R5-06: workflow unified on Ops HTTP filter-options (same as pipeline/run_type).
@@ -169,9 +172,13 @@ def test_run_id_selector_is_control_plane_backed_table_query() -> None:
     assert isinstance(infinity_query, dict)
     assert infinity_query.get("format") == "table"
     assert infinity_query.get("parser") == "backend"
-    assert infinity_query.get("root_selector") == SELECTOR_ROWS
-    assert infinity_query.get("url_options", {}).get("method") == "GET"
-    query_url = str(infinity_query.get("url", ""))
+    assert infinity_query.get("source") == "inline"
+    assert infinity_query.get("data") == RUN_CATALOG_INLINE_DATA
+    assert infinity_query.get("root_selector") == "items"
+    snapshot = variables["run_catalog_status"]["query"]["infinityQuery"]
+    assert snapshot["root_selector"] == RUN_CATALOG_SNAPSHOT_ROWS
+    assert snapshot["url_options"]["method"] == "GET"
+    query_url = snapshot["url"]
     assert "/ops/control-plane/filter-options" in query_url
     assert "dimension=run_id" in query_url
     assert "response_shape=options" in query_url
@@ -391,8 +398,11 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     for panel_id in kept:
         assert panel_id in panels
     assert "including without a selected run" in str(_dashboard().get("description"))
-    # F-05/F-07: subtitle folded into nav bus; nav h=3 shifts mid/table by +1.
-    assert panels[9603]["gridPos"]["y"] == 6
+    stat_bottom = max(
+        panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
+        for panel_id in (9604, 9605, 9606)
+    )
+    assert panels[9603]["gridPos"]["y"] == panels[99]["gridPos"]["y"] == stat_bottom
     assert panels[9002]["gridPos"]["y"] == (
         panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
     )

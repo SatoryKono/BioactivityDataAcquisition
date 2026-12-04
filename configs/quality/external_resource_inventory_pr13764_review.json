@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "db0cbf86d1061c5f270f16e269f6e0d1cc4e7dc4",
+  "source_ref": "5091e7fc485aa0522c4aeb1d79c39d166131237c",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_routing_support.py": "F-15 (#13747) builds an explicit unavailable snapshot for the opt-in Grafana Run ID variable. It removes the presentation flag before looking up the same cache; existing HTTP writers, resource calls, acquisition ownership, and shutdown contracts are preserved."
+  }
+}

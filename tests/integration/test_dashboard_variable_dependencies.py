@@ -106,7 +106,8 @@ def test_overview_variable_dependencies():
     assert {"workflow", "pipeline", "run_type", "run_id"} <= variables.keys()
     assert "filter-options?dimension=run_type" in variables["run_type"]["definition"]
     assert variables["run_type"]["current"]["value"] == "$__all"
-    run_query = variables["run_id"]["definition"]
+    assert variables["run_id"]["definition"] == "${run_catalog_status:raw}"
+    run_query = variables["run_catalog_status"]["definition"]
     for selector in ("${workflow}", "${pipeline}", "${run_type:csv}"):
         assert selector in run_query
     assert "stage" not in variables

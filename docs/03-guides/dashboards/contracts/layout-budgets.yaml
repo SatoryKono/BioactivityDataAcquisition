@@ -10,14 +10,21 @@ profiles:
     provider: grafana/provisioning/dashboards-adaptive/bioetl.yaml
 root_panel_geometry:
   bioetl-overview-v2.json:
-    99: {x: 10, y: 6, w: 14, h: 3}
+    99: {x: 10, y: 5, w: 14, h: 4}
     9002: {x: 10, y: 9, w: 14, h: 7}
-    9300: {x: 0, y: 11, w: 10, h: 5}
+    9300: {x: 0, y: 9, w: 10, h: 7}
+    9603: {x: 0, y: 5, w: 10, h: 4}
   bioetl-dq-v2.json:
-    9400: {x: 0, y: 2, w: 24, h: 5}
-    9406: {x: 0, y: 7, w: 24, h: 6}
-    9403: {x: 0, y: 13, w: 24, h: 5}
+    9400: {x: 0, y: 2, w: 24, h: 3}
+    9406: {x: 0, y: 5, w: 24, h: 6}
+    9403: {x: 0, y: 11, w: 24, h: 5}
 root_gap_exceptions:
+- dashboard: bioetl-dq-v2.json
+  profiles: [canonical, adaptive]
+  rows: [[16, 17]]
+  owner: '@bioetl-observability'
+  rationale: Reserve the browser chrome margin after Inspect Processed Records and before the saved-run identity.
+  retire_when: the DQ status, accounting and identity pass containment without this margin at 1366x768 in both themes and profiles.
 - dashboard: bioetl-control-plane-v1.json
   profiles: [canonical, adaptive]
   rows: [[16, 17]]
@@ -130,12 +137,13 @@ first_window_summary_tables:
 - dashboard: bioetl-overview-v2.json
   id: 99
   max_rows: 1
-  min_height: 3
+  min_height: 4
   owner: '@bioetl-observability'
   bind: limit
 - dashboard: bioetl-dq-v2.json
   id: 9400
   max_rows: 1
+  min_height: 3
   owner: '@bioetl-observability'
   bind: limit
 - dashboard: bioetl-control-plane-v1.json

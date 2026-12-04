@@ -22,7 +22,8 @@ Primary operator dashboards expose the shared context shell: `$workflow`, `$pipe
 `$pipeline` is single-select with Include All; native defaults browse All.
 `$run_id` is HTTP-backed control-plane identity context, never a Prometheus label.
 All five primary dashboards use hidden `$run_catalog_status` for the Run ID
-catalog cache badge. It defaults to `N/A` and is excluded from URL sync.
+catalog badge and the options projected from the same snapshot. It defaults
+to `N/A` and is excluded from URL sync.
 Exact-run handoffs retain workflow, pipeline, run type, Run ID and time; the global Run Explorer bus resets the selection.
 
 `$stage` belongs to Pipeline Diagnostics only. Live provider filtering belongs to Incident Workspace; saved Provider Evidence in Overview needs no provider/adapter selector.
