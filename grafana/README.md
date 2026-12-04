@@ -391,7 +391,7 @@ ______________________________________________________________________
 │  ┌──────────────────────────────────────────────────────────┐    │
 │  │  TSDB (Time-Series Database)                              │    │
 │  │  - Хранит все time series с timestamps                    │    │
-│  │  - Retention: по умолчанию 15 дней                        │    │
+│  │  - Окно TSDB до 7 дней при пороге размера 2 GiB           │    │
 │  │  - Persistent volume: prometheus-data                     │    │
 │  └──────────────────────────────────────────────────────────┘    │
 │                                                                   │
@@ -2694,7 +2694,7 @@ ______________________________________________________________________
 | **TSDB**                   | Time Series Database. Хранилище Prometheus для time series данных. Оптимизировано для append и range queries.                 |
 | **Adapter**                | В контексте Hexagonal Architecture: реализация порта для конкретной технологии (ChemBLClient, PrometheusMetrics).             |
 | **Exposition Format**      | Текстовый формат экспорта метрик Prometheus: `metric{labels} value timestamp`.                                                |
-| **Retention**              | Период хранения данных в Prometheus TSDB. По умолчанию 15 дней. Настраивается через `--storage.tsdb.retention.time`.          |
+| **Retention**              | Глубина истории Prometheus TSDB. В локальном профиле её ограничивают срок семь дней и порог размера 2 GiB.          |
 | **DQ Monitor**             | Data Quality Monitor. Компонент обнаружения аномалий на основе Z-score анализа baseline метрик.                               |
 | **Z-score**                | Статистическая мера, показывающая, на сколько стандартных отклонений значение отклоняется от среднего.                        |
 | **Medallion Architecture** | Паттерн организации данных в три слоя (Bronze → Silver → Gold) с повышением качества на каждом уровне.                        |
@@ -2834,16 +2834,14 @@ scrape_configs:
 
 ### 28.4 Retention и storage sizing
 
-Prometheus хранит данные в локальной TSDB. Параметры по умолчанию:
+В локальном профиле `docker-compose.monitoring.yml` Prometheus хранит данные в томе `prometheus-data`. Окно TSDB задают два флага.
 
-- `--storage.tsdb.retention.time=15d` — хранение 15 дней
-- `--storage.tsdb.retention.size` — не ограничено (по умолчанию)
+- `--storage.tsdb.retention.time=7d` задаёт срок хранения блоков в семь дней.
+- `--storage.tsdb.retention.size=2GB` задаёт порог размера в 2 GiB. При его достижении Prometheus удаляет старые блоки, даже если они моложе семи дней. Фактическое использование тома зависит также от WAL и текущего блока.
 
-Для production рекомендуется:
+Действующие значения можно проверить запросом `GET /api/v1/status/flags` к локальному Prometheus. Поля `storage.tsdb.retention.time` и `storage.tsdb.retention.size` показывают значения, эквивалентные `1w` и `2GiB`.
 
-- Установить обе опции: `--storage.tsdb.retention.time=30d --storage.tsdb.retention.size=5GB`
-- Использовать persistent volume для данных Prometheus (уже настроено в docker-compose.monitoring.yml: volume `prometheus-data`)
-- Для долгосрочного хранения (месяцы/годы) использовать remote write в Thanos, Cortex или VictoriaMetrics
+Для 90-дневной истории по §3.2 RULES нужен отдельный архив метрик с проверенной глубиной хранения.
 
 ### 28.5 Horizontal scaling
 

@@ -889,7 +889,9 @@ pmid → pmid → pubmed-id
   `lineage_fragment_id`, hashes и filesystem paths **MUST NOT** публиковаться
   как labels; per-run forensic correlation идёт через logs, RunManifest,
   RunLedger и inspection CLI.
-- **Retention**: Логи хранятся 30 дней, метрики — 90 дней.
+- **Retention**. Логи хранятся 30 дней.
+  - **Локальный Prometheus** в `docker-compose.monitoring.yml` применяет `--storage.tsdb.retention.time=7d` и `--storage.tsdb.retention.size=2GB`. Старые блоки удаляются при достижении любого из пределов. При высокой скорости записи доступная история может быть короче семи дней.
+  - **Долговременный архив метрик** должен обеспечивать 90 дней истории. Для этой гарантии оператору требуется отдельно настроенное и проверенное хранение за пределами локальной TSDB.
 - **Логи**: Структурированный JSON.
 - **Dataset ID**: В логи и метрики добавляется лейбл `dataset` (логическое имя таблицы, напр. `chembl/activity`), так как pipeline может писать в несколько таблиц.
 
