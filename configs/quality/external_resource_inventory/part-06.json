@@ -54,7 +54,7 @@
       "lifetime": "process-scoped singleton; each acquisition lasts for one collector with block",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "8fb1f5159400fefdf292f523cfc48f86b49e9b3a",
           "content_sha256": "478c162ed9cfec7fac352ff1351778312bf33f03158989c7bfcd91887c23a143",
           "file": "src/bioetl/infrastructure/observability/metric_inventory.py",
@@ -68,7 +68,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "d5aa2dc103b334fc0a1fef4f03cf225aaad3212d",
           "content_sha256": "04529f6059663600e405e54b150068d4582a9033e2fc776ea5c5b85de0cac544",
           "file": "src/bioetl/composition/observability_runtime.py",
@@ -80,7 +80,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "8fb1f5159400fefdf292f523cfc48f86b49e9b3a",
           "content_sha256": "478c162ed9cfec7fac352ff1351778312bf33f03158989c7bfcd91887c23a143",
           "file": "src/bioetl/infrastructure/observability/metric_inventory.py",
@@ -92,7 +92,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "8fb1f5159400fefdf292f523cfc48f86b49e9b3a",
           "content_sha256": "478c162ed9cfec7fac352ff1351778312bf33f03158989c7bfcd91887c23a143",
           "file": "src/bioetl/infrastructure/observability/metric_inventory.py",
@@ -102,7 +102,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "8fb1f5159400fefdf292f523cfc48f86b49e9b3a",
           "content_sha256": "478c162ed9cfec7fac352ff1351778312bf33f03158989c7bfcd91887c23a143",
           "file": "src/bioetl/infrastructure/observability/metric_inventory.py",
@@ -165,7 +165,7 @@
       "lifetime": "One descriptor and exclusive lock per live catalog critical section.",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -177,7 +177,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -189,7 +189,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -203,7 +203,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -215,7 +215,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -227,7 +227,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -241,7 +241,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -253,7 +253,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "397ca3efe9776678f940552561e3b012311ad4ea",
           "content_sha256": "1001e1d82a848a15bdc985a1c399f225a728c0b78b041dd0de47f26357f88884",
           "file": "src/bioetl/infrastructure/control_plane/live_run_manifest_catalog.py",
@@ -319,7 +319,7 @@
       "operation_aliases": [],
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "9bf63bb3fd713145c529f16debd3bb91eb475465",
           "content_sha256": "35cce7997c37e233043201355430f763b5b336c211744adfa2e92ffa99015734",
           "file": "src/bioetl/infrastructure/export/csv_exporter.py",
@@ -331,7 +331,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -345,7 +345,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "9bf63bb3fd713145c529f16debd3bb91eb475465",
           "content_sha256": "35cce7997c37e233043201355430f763b5b336c211744adfa2e92ffa99015734",
           "file": "src/bioetl/infrastructure/export/csv_exporter.py",
@@ -357,7 +357,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -424,7 +424,7 @@
       "operation_aliases": [],
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -436,7 +436,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -450,7 +450,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -462,7 +462,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -476,7 +476,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -542,7 +542,7 @@
       "operation_aliases": [],
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -554,7 +554,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -568,7 +568,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -580,7 +580,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "f9c4c841dd01ee50fc83500667b30af1fcb42ec2",
           "content_sha256": "6c00ebb00f7d956c847c7156a26a000921646cf056073519d58f1c411ee12af3",
           "file": "src/bioetl/infrastructure/export/csv_exporter_pair_ops.py",
@@ -649,7 +649,7 @@
       "operation_aliases": [],
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -661,7 +661,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -673,7 +673,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -685,7 +685,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -697,7 +697,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -711,7 +711,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -723,7 +723,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -735,7 +735,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -747,7 +747,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -759,7 +759,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "549d8a4e1e000461f32aa1a7dd4811de1c27875a",
           "content_sha256": "fc717096400eaacd74b6606fa1b56e5f04e4d959ce35c9475586a50e901fe4f0",
           "file": "src/bioetl/infrastructure/export/csv_exporter_io_ops.py",
@@ -775,7 +775,7 @@
     },
     {
       "call_path": [
-        "bioetl.composition.bootstrap.cli.metrics -> _entity_document -> path.read_bytes"
+        "bioetl.infrastructure.storage.target_migration_binding -> _entity_document -> path.read_bytes"
       ],
       "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
       "configuration_predicates": [],
@@ -784,7 +784,7 @@
       ],
       "identity": "iuphar.bioetl.composition.bootstrap.cli.config.file",
       "lifetime": "owner/operation",
-      "owner": "bioetl.composition.bootstrap.cli.metrics owns this file acquisition for opt-in IUPHAR target classification",
+      "owner": "bioetl.infrastructure.storage.target_migration_binding owns this file acquisition for opt-in IUPHAR target classification",
       "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
       "scenarios": {
@@ -819,29 +819,66 @@
           "runtime_result": "NOT_RUN_12553"
         }
       },
-      "shutdown_by_site": {},
+      "shutdown_by_site": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+          "line": 306,
+          "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+          "contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_binding.py",
+          "line": 153,
+          "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+          "contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+        }
+      ],
       "shutdown_contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "2a6b217e4b486ca1f984e6a044bfba60e25bc0df",
-          "content_sha256": "b265d4e2d40deb385d1e5c8f271bd0d7318bfe5e197a9fc03c94b8f6dc126202",
-          "file": "src/bioetl/composition/bootstrap/cli/metrics.py",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3e9a3a6973273e5ca8424d522b09e3b34a7d25d1",
+          "content_sha256": "d9953b1af3efa61e96c30597544b4a367947ac2cbf36a0a23e38d1c532f090a4",
+          "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
           "line": 150,
           "expression": "path.read_bytes()",
           "call": "path.read_bytes",
           "creator": "_entity_document",
           "creation_mode": "call",
           "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3e9a3a6973273e5ca8424d522b09e3b34a7d25d1",
+          "content_sha256": "d9953b1af3efa61e96c30597544b4a367947ac2cbf36a0a23e38d1c532f090a4",
+          "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
+          "line": 306,
+          "expression": "confined_path(root, name).read_bytes()",
+          "call": "confined_path(root, name).read_bytes",
+          "creator": "build_target_rehearsal_from_replay",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "6f0648e715241b77bf777e4d9b0d1403d53ca3af",
+          "content_sha256": "103c9d1dea826feb1d5ec0103a82f23efb8a6417a320d600c63708bd57fcf73d",
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_binding.py",
+          "line": 153,
+          "expression": "path.read_bytes()",
+          "call": "path.read_bytes",
+          "creator": "_load_complete_composite_yaml",
+          "creation_mode": "call",
+          "context_manager": false
         }
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "2a6b217e4b486ca1f984e6a044bfba60e25bc0df",
-          "content_sha256": "b265d4e2d40deb385d1e5c8f271bd0d7318bfe5e197a9fc03c94b8f6dc126202",
-          "file": "src/bioetl/composition/bootstrap/cli/metrics.py",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3e9a3a6973273e5ca8424d522b09e3b34a7d25d1",
+          "content_sha256": "d9953b1af3efa61e96c30597544b4a367947ac2cbf36a0a23e38d1c532f090a4",
+          "file": "src/bioetl/infrastructure/storage/target_migration_binding.py",
           "line": 150,
           "expression": "path.read_bytes()",
           "call": "path.read_bytes",
@@ -905,7 +942,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "806fe8594fdf3970fd92a20782aa41778dacd583",
           "content_sha256": "5c305a767ccc662f5e1465c169526ab423e7c04d99911d5aad0ccf57b190e7dc",
           "file": "src/bioetl/composition/bootstrap/cli/lineage.py",
@@ -917,7 +954,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "806fe8594fdf3970fd92a20782aa41778dacd583",
           "content_sha256": "5c305a767ccc662f5e1465c169526ab423e7c04d99911d5aad0ccf57b190e7dc",
           "file": "src/bioetl/composition/bootstrap/cli/lineage.py",
@@ -931,7 +968,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "806fe8594fdf3970fd92a20782aa41778dacd583",
           "content_sha256": "5c305a767ccc662f5e1465c169526ab423e7c04d99911d5aad0ccf57b190e7dc",
           "file": "src/bioetl/composition/bootstrap/cli/lineage.py",
@@ -943,7 +980,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "806fe8594fdf3970fd92a20782aa41778dacd583",
           "content_sha256": "5c305a767ccc662f5e1465c169526ab423e7c04d99911d5aad0ccf57b190e7dc",
           "file": "src/bioetl/composition/bootstrap/cli/lineage.py",
@@ -1008,7 +1045,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "66486f33883e4a3fe790aa299301b7e724514aeb",
           "content_sha256": "a7bbe035d095a46ec05f6d29df470dfbc19d1adce9b0461546d676d4e2ff5dfd",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_manifest.py",
@@ -1022,7 +1059,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "66486f33883e4a3fe790aa299301b7e724514aeb",
           "content_sha256": "a7bbe035d095a46ec05f6d29df470dfbc19d1adce9b0461546d676d4e2ff5dfd",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_manifest.py",
@@ -1093,7 +1130,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1105,7 +1142,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1117,7 +1154,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1129,7 +1166,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1141,7 +1178,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1155,7 +1192,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1167,7 +1204,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1179,7 +1216,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1191,7 +1228,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1203,7 +1240,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "de22729143c480d565973d92129c648be54b6d16",
           "content_sha256": "2ba09cc8a17a8f7b8afcc4e3040e810eecaf55e49e36af973a0e8e30d17c07a6",
           "file": "src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py",
@@ -1299,7 +1336,7 @@
       "type": "directory-enumeration",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "e1d232d39ac2fb34c3a71cfd5bd3de0b57858e36",
           "content_sha256": "1e1001aa6b8a846a8861e6046799102390662780aac881348fc9dd47de34b059",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
@@ -1311,7 +1348,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b6e7527126f7b524e02919d510300eb207641d9b",
           "content_sha256": "a9c1ebdd72b93af87917e70f3436d888eaf5047bb32776158860ebbd4297a2b2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
@@ -1323,7 +1360,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "ac9b719c80355b3ebff8c902a624e5bab3a12bd2",
           "content_sha256": "45626ae9bc5cda7c85b08d259f3f3a54d77dd32b3802d8ff9330123d080b6da5",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py",
@@ -1335,7 +1372,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b6e7527126f7b524e02919d510300eb207641d9b",
           "content_sha256": "a9c1ebdd72b93af87917e70f3436d888eaf5047bb32776158860ebbd4297a2b2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
@@ -1347,7 +1384,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1359,7 +1396,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1373,7 +1410,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "e1d232d39ac2fb34c3a71cfd5bd3de0b57858e36",
           "content_sha256": "1e1001aa6b8a846a8861e6046799102390662780aac881348fc9dd47de34b059",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
@@ -1511,7 +1548,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1523,7 +1560,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1535,7 +1572,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1547,7 +1584,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "e1d232d39ac2fb34c3a71cfd5bd3de0b57858e36",
           "content_sha256": "1e1001aa6b8a846a8861e6046799102390662780aac881348fc9dd47de34b059",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
@@ -1559,7 +1596,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b6e7527126f7b524e02919d510300eb207641d9b",
           "content_sha256": "a9c1ebdd72b93af87917e70f3436d888eaf5047bb32776158860ebbd4297a2b2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
@@ -1571,7 +1608,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "ac9b719c80355b3ebff8c902a624e5bab3a12bd2",
           "content_sha256": "45626ae9bc5cda7c85b08d259f3f3a54d77dd32b3802d8ff9330123d080b6da5",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempt_intents.py",
@@ -1583,7 +1620,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b6e7527126f7b524e02919d510300eb207641d9b",
           "content_sha256": "a9c1ebdd72b93af87917e70f3436d888eaf5047bb32776158860ebbd4297a2b2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
@@ -1595,7 +1632,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b6e7527126f7b524e02919d510300eb207641d9b",
           "content_sha256": "a9c1ebdd72b93af87917e70f3436d888eaf5047bb32776158860ebbd4297a2b2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_attempts.py",
@@ -1607,7 +1644,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1619,7 +1656,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1631,7 +1668,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1643,7 +1680,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1655,7 +1692,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1667,7 +1704,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1679,7 +1716,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "11ecd30028dbf0bc0bf0425564c24b88c556496b",
           "content_sha256": "80487d3c93fdbdb5a88afea80befd719595d82731ba6297cf966b7075d482b21",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_recovery.py",
@@ -1693,7 +1730,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1705,7 +1742,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1717,7 +1754,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a062508ab740bf955745b7a3561ed48d9a187122",
           "content_sha256": "a026efa9296ba04a0d2ec81ccaeecd93632c5ad7c5a03a14a0c276d161b154b0",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_row_io.py",
@@ -1729,7 +1766,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "e1d232d39ac2fb34c3a71cfd5bd3de0b57858e36",
           "content_sha256": "1e1001aa6b8a846a8861e6046799102390662780aac881348fc9dd47de34b059",
           "file": "src/bioetl/infrastructure/adapters/iuphar/_evidence_publication.py",
@@ -1794,7 +1831,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96406adbfa46a0791fc0607c7038b773c70ec0be",
           "content_sha256": "f93c56793697a35c43b25fb21b52542244a2df947ef3f57b33674310de7b6bfb",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py",
@@ -1808,7 +1845,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96406adbfa46a0791fc0607c7038b773c70ec0be",
           "content_sha256": "f93c56793697a35c43b25fb21b52542244a2df947ef3f57b33674310de7b6bfb",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py",
@@ -1876,11 +1913,11 @@
       "type": "delta",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 258,
+          "line": 261,
           "expression": "DeltaTable(str(original))",
           "call": "DeltaTable",
           "creator": "_write_layer",
@@ -1888,19 +1925,19 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 264,
-          "expression": "write_deltalake(str(destination), output, mode='overwrite' if refresh_v31 else 'error', partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if refresh_v31 else None)",
+          "line": 269,
+          "expression": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)",
           "call": "write_deltalake",
           "creator": "_write_layer",
           "creation_mode": "call",
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b07ec3a1f841457e3da557e96000306044db2338",
           "content_sha256": "2030b2f15cd799887b5de9bb49272adc572c6dbb0378150cbac22629f29a9da4",
           "file": "src/bioetl/infrastructure/storage/target_candidate_output.py",
@@ -1914,11 +1951,11 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 258,
+          "line": 261,
           "expression": "DeltaTable(str(original))",
           "call": "DeltaTable",
           "creator": "_write_layer",
@@ -1926,19 +1963,19 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 264,
-          "expression": "write_deltalake(str(destination), output, mode='overwrite' if refresh_v31 else 'error', partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if refresh_v31 else None)",
+          "line": 269,
+          "expression": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)",
           "call": "write_deltalake",
           "creator": "_write_layer",
           "creation_mode": "call",
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b07ec3a1f841457e3da557e96000306044db2338",
           "content_sha256": "2030b2f15cd799887b5de9bb49272adc572c6dbb0378150cbac22629f29a9da4",
           "file": "src/bioetl/infrastructure/storage/target_candidate_output.py",
@@ -2005,7 +2042,7 @@
       "type": "directory-enumeration",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b07ec3a1f841457e3da557e96000306044db2338",
           "content_sha256": "2030b2f15cd799887b5de9bb49272adc572c6dbb0378150cbac22629f29a9da4",
           "file": "src/bioetl/infrastructure/storage/target_candidate_output.py",
@@ -2017,11 +2054,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 322,
+          "line": 327,
           "expression": "checked[name].iterdir()",
           "call": "checked[name].iterdir",
           "creator": "_check_candidate_destinations",
@@ -2031,7 +2068,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "b07ec3a1f841457e3da557e96000306044db2338",
           "content_sha256": "2030b2f15cd799887b5de9bb49272adc572c6dbb0378150cbac22629f29a9da4",
           "file": "src/bioetl/infrastructure/storage/target_candidate_output.py",
@@ -2043,11 +2080,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 322,
+          "line": 327,
           "expression": "checked[name].iterdir()",
           "call": "checked[name].iterdir",
           "creator": "_check_candidate_destinations",
@@ -2112,11 +2149,11 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 123,
+          "line": 126,
           "expression": "safe_output.open('xb')",
           "call": "safe_output.open",
           "creator": "freeze_target_inputs",
@@ -2124,11 +2161,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 233,
+          "line": 236,
           "expression": "request.input_manifest.read_bytes()",
           "call": "request.input_manifest.read_bytes",
           "creator": "_verified_inputs",
@@ -2136,11 +2173,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 423,
+          "line": 428,
           "expression": "(request.output_dir / 'build-manifest.json').open('xb')",
           "call": "(request.output_dir / 'build-manifest.json').open",
           "creator": "build_target_candidates",
@@ -2150,11 +2187,11 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 123,
+          "line": 126,
           "expression": "safe_output.open('xb')",
           "call": "safe_output.open",
           "creator": "freeze_target_inputs",
@@ -2162,11 +2199,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 233,
+          "line": 236,
           "expression": "request.input_manifest.read_bytes()",
           "call": "request.input_manifest.read_bytes",
           "creator": "_verified_inputs",
@@ -2174,11 +2211,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "33a4bb83bb591bd448e0e51800d5b0891b1f3c28",
-          "content_sha256": "0b28c31583367fe8135ad947504de15b906bf348dcaddb5854abc0173f0ac8ca",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "4ffa0c2ee16c8dc08dc8588cb5e3c2985aebec55",
+          "content_sha256": "294c111c5eb2bf3cd41ed456db4bccc0a58465bc3aa138073d25ce94c358a5b5",
           "file": "src/bioetl/infrastructure/storage/target_candidates.py",
-          "line": 423,
+          "line": 428,
           "expression": "(request.output_dir / 'build-manifest.json').open('xb')",
           "call": "(request.output_dir / 'build-manifest.json').open",
           "creator": "build_target_candidates",
@@ -2239,7 +2276,7 @@
       "type": "delta",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a2e358f7aff556dff63ed538a98bf7ba1184af6a",
           "content_sha256": "59b1406e9cd7673de2777abf5123844867e208508d6c005c8fcd780538c01055",
           "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
@@ -2253,7 +2290,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a2e358f7aff556dff63ed538a98bf7ba1184af6a",
           "content_sha256": "59b1406e9cd7673de2777abf5123844867e208508d6c005c8fcd780538c01055",
           "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
@@ -2318,7 +2355,7 @@
       "type": "directory-enumeration",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a2e358f7aff556dff63ed538a98bf7ba1184af6a",
           "content_sha256": "59b1406e9cd7673de2777abf5123844867e208508d6c005c8fcd780538c01055",
           "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
@@ -2332,7 +2369,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a2e358f7aff556dff63ed538a98bf7ba1184af6a",
           "content_sha256": "59b1406e9cd7673de2777abf5123844867e208508d6c005c8fcd780538c01055",
           "file": "src/bioetl/infrastructure/storage/target_classification_guard.py",
@@ -2392,30 +2429,49 @@
           "runtime_result": "NOT_RUN_12553"
         }
       },
-      "shutdown_by_site": {},
+      "shutdown_by_site": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "line": 115,
+          "closer": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
+          "contract": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained."
+        }
+      ],
       "shutdown_contract": "iterdir, glob, and rglob iterators are exhausted inside the owning function and are not retained.",
       "type": "directory-enumeration",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 107,
+          "line": 134,
           "expression": "path.rglob('*')",
           "call": "path.rglob",
           "creator": "_tree_hashes",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "line": 115,
+          "expression": "root.rglob('*')",
+          "call": "root.rglob",
+          "creator": "_assert_rehearsal_files_local",
           "creation_mode": "call",
           "context_manager": false
         }
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 107,
+          "line": 134,
           "expression": "path.rglob('*')",
           "call": "path.rglob",
           "creator": "_tree_hashes",
@@ -2479,16 +2535,29 @@
           "runtime_result": "NOT_RUN_12553"
         }
       },
-      "shutdown_by_site": {},
+      "shutdown_by_site": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+          "line": 121,
+          "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+          "contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py",
+          "line": 78,
+          "closer": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
+          "contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller."
+        }
+      ],
       "shutdown_contract": "Path read/write and open calls release their stream before the owning function returns; no handle is retained on the caller.",
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 133,
+          "line": 160,
           "expression": "temporary.write_bytes(canonical_json_bytes(state))",
           "call": "temporary.write_bytes",
           "creator": "_save",
@@ -2496,23 +2565,23 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 102,
-          "expression": "path.open('a+b')",
+          "line": 119,
+          "expression": "os.open(path, flags, 384)",
           "call": "path.open",
           "creator": "_lock",
           "creation_mode": "call",
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 303,
+          "line": 313,
           "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()",
           "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
           "creator": "promote_target_migration",
@@ -2520,11 +2589,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 418,
+          "line": 432,
           "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()",
           "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
           "creator": "rollback_target_migration",
@@ -2532,25 +2601,49 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 194,
+          "line": 234,
           "expression": "source.read_bytes()",
           "call": "source.read_bytes",
-          "creator": "_restore_dependencies",
+          "creator": "_restore_occurrence_dependency",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+          "line": 121,
+          "expression": "os.fdopen(descriptor, 'r+b')",
+          "call": "os.fdopen",
+          "creator": "_lock",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "05d8dadb9b064f4ac7d8e82d4a0e0a8091316fba",
+          "content_sha256": "b88f1255c4cac4c28e99cb82bd0b9fe67f1c0e049f9e4becac77d64a3126ca43",
+          "file": "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py",
+          "line": 78,
+          "expression": "(checked['backup'] / 'journal.json').read_bytes()",
+          "call": "(checked['backup'] / 'journal.json').read_bytes",
+          "creator": "_load_recovery_journal",
           "creation_mode": "call",
           "context_manager": false
         }
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 133,
+          "line": 160,
           "expression": "temporary.write_bytes(canonical_json_bytes(state))",
           "call": "temporary.write_bytes",
           "creator": "_save",
@@ -2558,23 +2651,23 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 102,
-          "expression": "path.open('a+b')",
+          "line": 119,
+          "expression": "os.open(path, flags, 384)",
           "call": "path.open",
           "creator": "_lock",
           "creation_mode": "call",
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 303,
+          "line": 313,
           "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()",
           "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
           "creator": "promote_target_migration",
@@ -2582,11 +2675,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 418,
+          "line": 432,
           "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()",
           "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
           "creator": "rollback_target_migration",
@@ -2594,14 +2687,14 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 194,
+          "line": 234,
           "expression": "source.read_bytes()",
           "call": "source.read_bytes",
-          "creator": "_restore_dependencies",
+          "creator": "_restore_occurrence_dependency",
           "creation_mode": "call",
           "context_manager": false
         }
@@ -2610,13 +2703,13 @@
     },
     {
       "call_path": [
-        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_canonical_tables -> shutil.copytree",
-        "bioetl.infrastructure.storage.target_classification_migration -> prepare_target_migration -> target_classification_migration_bundle._backup_canonical_tables -> shutil.copyfile"
+        "bioetl.infrastructure.storage.target_classification_migration_bundle -> _backup_bundle -> shutil.copytree",
+        "bioetl.infrastructure.storage.target_classification_migration_bundle -> _backup_bundle -> shutil.copyfile"
       ],
       "closer": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
       "configuration_predicates": [],
       "creator": [
-        "_backup_canonical_tables"
+        "_backup_bundle"
       ],
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
       "lifetime": "owner/operation",
@@ -2655,16 +2748,53 @@
           "runtime_result": "NOT_RUN_12553"
         }
       },
-      "shutdown_by_site": {},
+      "shutdown_by_site": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "line": 149,
+          "closer": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+          "contract": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams."
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "line": 151,
+          "closer": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+          "contract": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams."
+        }
+      ],
       "shutdown_contract": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
       "type": "file-copy",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 122,
+          "line": 360,
+          "expression": "shutil.copytree(source, target)",
+          "call": "shutil.copytree",
+          "creator": "_backup_bundle",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "line": 362,
+          "expression": "shutil.copyfile(source, target)",
+          "call": "shutil.copyfile",
+          "creator": "_backup_bundle",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "line": 149,
           "expression": "shutil.copytree(source, target)",
           "call": "shutil.copytree",
           "creator": "_backup_canonical_tables",
@@ -2672,11 +2802,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 124,
+          "line": 151,
           "expression": "shutil.copyfile(source, target)",
           "call": "shutil.copyfile",
           "creator": "_backup_canonical_tables",
@@ -2686,26 +2816,26 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 122,
+          "line": 360,
           "expression": "shutil.copytree(source, target)",
           "call": "shutil.copytree",
-          "creator": "_backup_canonical_tables",
+          "creator": "_backup_bundle",
           "creation_mode": "call",
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "8ac369a68e3209d4f499ff0426093443fe041176",
-          "content_sha256": "9714f54b3c17c3f53b06b859b14a7ccf2d76f96e5d4bf1c6da0ec5b54f85553e",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "7a1f2f583ecd80799b194340608765aa9f8b1d63",
+          "content_sha256": "a2bc46b7694b4574eceec75e4084cdcbc5c01d01f3ce35977002970c0dbd8dfe",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
-          "line": 124,
+          "line": 362,
           "expression": "shutil.copyfile(source, target)",
           "call": "shutil.copyfile",
-          "creator": "_backup_canonical_tables",
+          "creator": "_backup_bundle",
           "creation_mode": "call",
           "context_manager": false
         }
@@ -2764,11 +2894,11 @@
       "type": "file-lock",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 108,
+          "line": 139,
           "expression": "msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)",
           "call": "msvcrt.locking",
           "creator": "_lock",
@@ -2776,11 +2906,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 110,
+          "line": 141,
           "expression": "fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)",
           "call": "fcntl.flock",
           "creator": "_lock",
@@ -2790,11 +2920,11 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 108,
+          "line": 139,
           "expression": "msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)",
           "call": "msvcrt.locking",
           "creator": "_lock",
@@ -2802,11 +2932,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "416fb8186de951d1bbc263789fd33e644f391976",
-          "content_sha256": "29c23111d1e7575158c989cbbc3c271eadaf8c33d9028b9917828a40139c3190",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "5152e5d12fc8f1341d1c81b4da25242300a94485",
+          "content_sha256": "c294e22e981dccb1bf0bc4d3f5f9947f8cc662a91df9841860b7656ff6535886",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
-          "line": 110,
+          "line": 141,
           "expression": "fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)",
           "call": "fcntl.flock",
           "creator": "_lock",
@@ -2871,7 +3001,7 @@
       "type": "delta",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2883,7 +3013,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2895,7 +3025,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2909,7 +3039,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2921,7 +3051,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2933,7 +3063,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -2998,7 +3128,7 @@
       "type": "directory-enumeration",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3012,7 +3142,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3083,7 +3213,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3095,7 +3225,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3107,7 +3237,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3119,7 +3249,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3133,7 +3263,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3145,7 +3275,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3157,7 +3287,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3169,7 +3299,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3235,7 +3365,7 @@
       "type": "file-copy",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3247,7 +3377,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3261,7 +3391,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3273,7 +3403,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "773739464e3bb54bc4869156c7f18983607703e0",
           "content_sha256": "fcfb2e7edee5ddb3fbbfd6a0d61d21bcc51df6c1a238039580f9767627bae9dd",
           "file": "src/bioetl/infrastructure/storage/target_fk_repair.py",
@@ -3342,7 +3472,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3354,7 +3484,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3366,7 +3496,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3378,7 +3508,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3392,7 +3522,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3404,7 +3534,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3416,7 +3546,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3428,7 +3558,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "2faee1f0c4a06d9764189e723109209ba0bdd812",
           "content_sha256": "b2370f941a6b0a19b98c06a2fa61db6385501cba9d7d5e2685bdbfdf6ef60d91",
           "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
@@ -3493,7 +3623,7 @@
       "type": "delta",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "3576b8fb537bcc1ca7e47692f0a8f85d6e56a4a8",
           "content_sha256": "86c1253bb377d5ca9643ba947d021152c008c88a22076d1a23c1474a89b50ef1",
           "file": "src/bioetl/infrastructure/storage/target_migration_row_ops.py",
@@ -3507,7 +3637,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "3576b8fb537bcc1ca7e47692f0a8f85d6e56a4a8",
           "content_sha256": "86c1253bb377d5ca9643ba947d021152c008c88a22076d1a23c1474a89b50ef1",
           "file": "src/bioetl/infrastructure/storage/target_migration_row_ops.py",
@@ -3574,7 +3704,7 @@
       "type": "file",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "0d3894a9860e31ae50443c01331ff1f2721bc88e",
           "content_sha256": "f0ff4517bec3f22f630aa9567df0fc10e6571c7ed13c82e90e884647bfc93e1c",
           "file": "src/bioetl/infrastructure/storage/target_migration_profile_validation.py",
@@ -3586,11 +3716,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "6a04fd58313ffb398b3f544a17b03f2daea96478",
-          "content_sha256": "f09333f7f7e360246155572352b79d2d07abf1266cf18216022cb26d388c8e92",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "d025424bba65e98dbf1e44e549ba9af7d67280da",
+          "content_sha256": "87106c25e6e449402dbf3fd970463143a50e22888b8a1e708f8ab7dcb976ec1e",
           "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
-          "line": 223,
+          "line": 129,
           "expression": "paths['candidate_config'].read_text(encoding='utf-8')",
           "call": "paths['candidate_config'].read_text",
           "creator": "_candidate_classification",
@@ -3600,7 +3730,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "0d3894a9860e31ae50443c01331ff1f2721bc88e",
           "content_sha256": "f0ff4517bec3f22f630aa9567df0fc10e6571c7ed13c82e90e884647bfc93e1c",
           "file": "src/bioetl/infrastructure/storage/target_migration_profile_validation.py",
@@ -3612,11 +3742,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "6a04fd58313ffb398b3f544a17b03f2daea96478",
-          "content_sha256": "f09333f7f7e360246155572352b79d2d07abf1266cf18216022cb26d388c8e92",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "d025424bba65e98dbf1e44e549ba9af7d67280da",
+          "content_sha256": "87106c25e6e449402dbf3fd970463143a50e22888b8a1e708f8ab7dcb976ec1e",
           "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
-          "line": 223,
+          "line": 129,
           "expression": "paths['candidate_config'].read_text(encoding='utf-8')",
           "call": "paths['candidate_config'].read_text",
           "creator": "_candidate_classification",
@@ -3676,25 +3806,49 @@
       },
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 32,
+          "line": 33,
           "expression": "DeltaTable(str(path))",
           "call": "DeltaTable",
           "creator": "_delta_pin",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "line": 117,
+          "expression": "DeltaTable(str(root))",
+          "call": "DeltaTable",
+          "creator": "_assert_rehearsal_files_local",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "466a63830913d34aa705b46d5a7056c93c549702",
+          "content_sha256": "22a11bcd26b955fa66e92ec13374a64f469b7c38abafd58735a3b827c5a8f918",
+          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
+          "line": 101,
+          "expression": "DeltaTable(str(silver))",
+          "call": "DeltaTable",
+          "creator": "verify_qualification_frozen_binding",
           "creation_mode": "call",
           "context_manager": false
         }
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 32,
+          "line": 33,
           "expression": "DeltaTable(str(path))",
           "call": "DeltaTable",
           "creator": "_delta_pin",
@@ -3702,7 +3856,21 @@
           "context_manager": false
         }
       ],
-      "cleanup_sources": []
+      "cleanup_sources": [],
+      "shutdown_by_site": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
+          "line": 117,
+          "closer": "No process-global owner retains the DeltaTable. The local Python wrapper is dropped when _delta_pin returns; native-handle release follows that wrapper lifetime in deltalake and is not a separate close call in this source.",
+          "contract": "DeltaTable is constructed locally for schema, version, and metadata reads. deltalake>=0.18,<1.0 is not cited as a guarantee that the native handle is released before _delta_pin returns; release follows the Python wrapper lifetime. Failures before allocation have no close obligation."
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
+          "line": 101,
+          "closer": "No process-global owner retains the DeltaTable. The local Python wrapper is dropped when _delta_pin returns; native-handle release follows that wrapper lifetime in deltalake and is not a separate close call in this source.",
+          "contract": "DeltaTable handle is local to the frozen-binding verification and is not retained after return."
+        }
+      ]
     },
     {
       "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration_pins.file",
@@ -3756,11 +3924,11 @@
       },
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 168,
+          "line": 206,
           "expression": "path.read_text(encoding='utf-8')",
           "call": "path.read_text",
           "creator": "_active_contract_version",
@@ -3768,11 +3936,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 185,
+          "line": 223,
           "expression": "(root / relative).read_bytes()",
           "call": "(root / relative).read_bytes",
           "creator": "_dependency_schema_versions",
@@ -3782,11 +3950,11 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 168,
+          "line": 206,
           "expression": "path.read_text(encoding='utf-8')",
           "call": "path.read_text",
           "creator": "_active_contract_version",
@@ -3794,11 +3962,11 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "bd52d69ccb2e66b3022b58653a24680c9f175e0a",
-          "content_sha256": "29ed19c6b54010e5feb6ad19a63a117a15246af87d229e5ccf7cae278e8c35bc",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3f13ad439202f1a88f4b66d37001c35dbaf96e94",
+          "content_sha256": "5a2fd5957381506b3f152c83ed8e18fce9afef6f54ebb0457735bc4f0a293013",
           "file": "src/bioetl/infrastructure/storage/target_classification_migration_pins.py",
-          "line": 185,
+          "line": 223,
           "expression": "(root / relative).read_bytes()",
           "call": "(root / relative).read_bytes",
           "creator": "_dependency_schema_versions",
@@ -3860,7 +4028,7 @@
       "shutdown_by_site": {},
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4d33f3fb2909a68a5f6bea5250b9791cf7f6552b",
           "content_sha256": "91218f7fdcac92c616beeae308eae4e20a1ddcd61f065a94b95298366b6946c2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py",
@@ -3874,7 +4042,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4d33f3fb2909a68a5f6bea5250b9791cf7f6552b",
           "content_sha256": "91218f7fdcac92c616beeae308eae4e20a1ddcd61f065a94b95298366b6946c2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py",
@@ -3888,7 +4056,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4d33f3fb2909a68a5f6bea5250b9791cf7f6552b",
           "content_sha256": "91218f7fdcac92c616beeae308eae4e20a1ddcd61f065a94b95298366b6946c2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py",
@@ -3952,7 +4120,7 @@
       "shutdown_by_site": {},
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4d33f3fb2909a68a5f6bea5250b9791cf7f6552b",
           "content_sha256": "91218f7fdcac92c616beeae308eae4e20a1ddcd61f065a94b95298366b6946c2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py",
@@ -3966,7 +4134,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4d33f3fb2909a68a5f6bea5250b9791cf7f6552b",
           "content_sha256": "91218f7fdcac92c616beeae308eae4e20a1ddcd61f065a94b95298366b6946c2",
           "file": "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate.py",
@@ -4031,7 +4199,7 @@
       },
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a55e1a55429ef3413aa1fd772d4dc8f8926f8b30",
           "content_sha256": "517a976c224d76fce297c1426f235c7c2288cd40586fe4717e88b8c5f4ba9875",
           "file": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
@@ -4045,7 +4213,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "a55e1a55429ef3413aa1fd772d4dc8f8926f8b30",
           "content_sha256": "517a976c224d76fce297c1426f235c7c2288cd40586fe4717e88b8c5f4ba9875",
           "file": "src/bioetl/infrastructure/adapters/iuphar/isolated_candidate_bundle.py",
@@ -4070,7 +4238,7 @@
       "shutdown_contract": "The synchronous read retains no handle after returning; no asynchronous shutdown is implied.",
       "production_entrypoint": "Explicit candidate qualification verification during migration preparation or promotion.",
       "call_path": [
-        "target_candidate_qualification -> target_qualification_evidence._read_pinned -> path.read_bytes"
+        "target_candidate_qualification -> _read_pinned -> path.read_bytes"
       ],
       "lifetime": "operation",
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
@@ -4110,7 +4278,7 @@
       },
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "7a6c8ce558ae8c855ad5ea0631648dbbe51c63ea",
           "content_sha256": "edc8189d64e993566fe4e25cd53fc49c128ba9db998965824195fddf6b02efec",
           "file": "src/bioetl/infrastructure/storage/target_qualification_evidence.py",
@@ -4124,7 +4292,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "7a6c8ce558ae8c855ad5ea0631648dbbe51c63ea",
           "content_sha256": "edc8189d64e993566fe4e25cd53fc49c128ba9db998965824195fddf6b02efec",
           "file": "src/bioetl/infrastructure/storage/target_qualification_evidence.py",
@@ -4189,7 +4357,7 @@
       "lifetime": "One descriptor and platform advisory lock per canonical table path during pair critical section.",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4201,7 +4369,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4213,7 +4381,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4225,7 +4393,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4239,7 +4407,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4251,7 +4419,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4263,7 +4431,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4275,7 +4443,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4289,7 +4457,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4301,7 +4469,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4313,7 +4481,7 @@
           "context_manager": false
         },
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "96c020ee84b78ef4cab1053eaeec2650447820e9",
           "content_sha256": "d6fc7113da56585ab8399531290c10f0df4fd5c1d00a642f97dad307e77ebbb3",
           "file": "src/bioetl/infrastructure/storage/delta/merged_write_lock.py",
@@ -4376,7 +4544,7 @@
       },
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4a1c386905da54363c748e8406cb0aaa45880bda",
           "content_sha256": "22ea1ac498f6306feb601ff2de94c4a085ed859df4139c7f25b2a10f57f9d911",
           "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
@@ -4390,7 +4558,7 @@
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4a1c386905da54363c748e8406cb0aaa45880bda",
           "content_sha256": "22ea1ac498f6306feb601ff2de94c4a085ed859df4139c7f25b2a10f57f9d911",
           "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
@@ -4404,7 +4572,7 @@
       ],
       "cleanup_sources": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
           "source_blob": "4a1c386905da54363c748e8406cb0aaa45880bda",
           "content_sha256": "22ea1ac498f6306feb601ff2de94c4a085ed859df4139c7f25b2a10f57f9d911",
           "file": "src/bioetl/composition/factories/storage/merged_mixin.py",
@@ -4414,78 +4582,181 @@
       ]
     },
     {
-      "identity": "iuphar.bioetl.infrastructure.storage.target_candidate_qualification.delta",
-      "type": "delta",
-      "creator": [
-        "verify_qualification_frozen_binding"
-      ],
-      "owner": "verify_qualification_frozen_binding owns the operation-local DeltaTable wrapper used to check frozen Silver metadata.",
-      "closer": "The local wrapper is not retained after return; native resource reclamation and error-path cleanup have not been runtime verified.",
-      "shutdown_contract": "The source makes no explicit DeltaTable close call; do not infer native cleanup or cancellation from the synchronous function returning.",
-      "production_entrypoint": "Explicit isolated candidate qualification during migration preparation and promotion.",
       "call_path": [
-        "target_candidate_qualification -> verify_qualification_frozen_binding -> DeltaTable"
+        "bioetl.infrastructure.storage.target_composite_rehearsal_candidates -> _write_candidate -> DeltaTable/write_deltalake"
       ],
-      "lifetime": "operation",
-      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "closer": "DeltaTable and write_deltalake finish the native table operation before return; no table handle is stored on a process-global owner.",
       "configuration_predicates": [],
-      "shutdown_by_site": {},
+      "creator": [
+        "_write_candidate"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_rehearsal_candidates.delta",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.storage.target_composite_rehearsal_candidates owns local Delta reads/writes for isolated composite-target rehearsal candidates",
+      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
       "scenarios": {
-        "normal": {
-          "applicability": "successful synchronous table inspection",
-          "expected": "The wrapper is operation-local; native reclamation must be observed separately.",
-          "observation": "Observe native handles after the function returns.",
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
           "runtime_result": "NOT_RUN_12553"
         },
         "error": {
-          "applicability": "failure during or after table construction",
-          "expected": "Propagate the error without treating native cleanup as proven.",
-          "observation": "Inject failures and inspect native handles.",
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
           "runtime_result": "NOT_RUN_12553"
         },
-        "cancellation": {
-          "applicability": "outer cancellation around the synchronous operation",
-          "expected": "Cancellation does not establish that native work stopped.",
-          "observation": "Observe native work and handles after cancellation.",
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
           "runtime_result": "NOT_RUN_12553"
         },
         "retry": {
-          "applicability": "caller retries the operation",
-          "expected": "Each attempt owns its own local wrapper.",
-          "observation": "Compare native handles between attempts.",
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
           "runtime_result": "NOT_RUN_12553"
         },
         "timeout": {
-          "applicability": "outer deadline around the synchronous operation",
-          "expected": "A deadline does not prove the native operation stopped.",
-          "observation": "Observe native work and handles after the deadline.",
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
           "runtime_result": "NOT_RUN_12553"
         }
       },
+      "shutdown_by_site": {},
+      "shutdown_contract": "DeltaTable and write_deltalake finish the native table operation before return; no table handle is stored on a process-global owner.",
+      "type": "delta",
       "creation_sites": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "466a63830913d34aa705b46d5a7056c93c549702",
-          "content_sha256": "22a11bcd26b955fa66e92ec13374a64f469b7c38abafd58735a3b827c5a8f918",
-          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
-          "line": 101,
-          "expression": "DeltaTable(str(silver))",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 127,
+          "expression": "DeltaTable(str(source))",
           "call": "DeltaTable",
-          "creator": "verify_qualification_frozen_binding",
+          "creator": "_write_candidate",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 135,
+          "expression": "write_deltalake(str(destination), output, mode='overwrite', schema_mode='merge' if additions else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))",
+          "call": "write_deltalake",
+          "creator": "_write_candidate",
           "creation_mode": "call",
           "context_manager": false
         }
       ],
       "production_binding": [
         {
-          "source_commit": "850375d6a7be88af2ae6acbdfa4a73ebc7ccf2b7",
-          "source_blob": "466a63830913d34aa705b46d5a7056c93c549702",
-          "content_sha256": "22a11bcd26b955fa66e92ec13374a64f469b7c38abafd58735a3b827c5a8f918",
-          "file": "src/bioetl/infrastructure/storage/target_candidate_qualification.py",
-          "line": 101,
-          "expression": "DeltaTable(str(silver))",
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 127,
+          "expression": "DeltaTable(str(source))",
           "call": "DeltaTable",
-          "creator": "verify_qualification_frozen_binding",
+          "creator": "_write_candidate",
+          "creation_mode": "call",
+          "context_manager": false
+        },
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 135,
+          "expression": "write_deltalake(str(destination), output, mode='overwrite', schema_mode='merge' if additions else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))",
+          "call": "write_deltalake",
+          "creator": "_write_candidate",
+          "creation_mode": "call",
+          "context_manager": false
+        }
+      ],
+      "cleanup_sources": []
+    },
+    {
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_rehearsal_candidates -> _write_candidate -> shutil.copytree"
+      ],
+      "closer": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+      "configuration_predicates": [],
+      "creator": [
+        "_write_candidate"
+      ],
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_rehearsal_candidates.file-copy",
+      "lifetime": "owner/operation",
+      "owner": "bioetl.infrastructure.storage.target_composite_rehearsal_candidates owns local Delta directory copy for isolated composite-target rehearsal candidates",
+      "production_entrypoint": "opt-in IUPHAR target classification maintenance and pipeline admission",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Preserve the original failure and release any handle this function already acquired.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "shutdown_by_site": {},
+      "shutdown_contract": "shutil.copyfile and shutil.copytree complete before return and do not retain source or destination streams.",
+      "type": "file-copy",
+      "creation_sites": [
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 134,
+          "expression": "shutil.copytree(source, destination)",
+          "call": "shutil.copytree",
+          "creator": "_write_candidate",
+          "creation_mode": "call",
+          "context_manager": false
+        }
+      ],
+      "production_binding": [
+        {
+          "source_commit": "4c047e3b00d83e65b12dbbd64625b70d3fa1bc3c",
+          "source_blob": "3d945a67d1da022a880d9e8542ce0b9a9c2df67d",
+          "content_sha256": "ebc9802c4e78bce2c1d65caa0bc5bb8f44227dcbd889d1ca5aed43fdaa9e052c",
+          "file": "src/bioetl/infrastructure/storage/target_composite_rehearsal_candidates.py",
+          "line": 134,
+          "expression": "shutil.copytree(source, destination)",
+          "call": "shutil.copytree",
+          "creator": "_write_candidate",
           "creation_mode": "call",
           "context_manager": false
         }
