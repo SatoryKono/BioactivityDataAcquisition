@@ -118,20 +118,30 @@ class GoldWriterValidationMixin:
             )
             for column in df.columns:
                 dtype = validated[column].dtype
-                if (
-                    pd.api.types.is_numeric_dtype(dtype)
-                    and not pd.api.types.is_bool_dtype(dtype)
-                    and any(isinstance(value, str) for value in df[column])
+                if pd.api.types.is_bool_dtype(dtype):
+                    # Delta receives the original values. Pandera can coerce even
+                    # the nonempty string "false" to True during validation.
+                    if pd.api.types.infer_dtype(df[column], skipna=True) in (
+                        "boolean",
+                        "empty",
+                    ):
+                        continue
+                    message = f"Boolean column '{column}' contains non-boolean values"
+                elif pd.api.types.is_numeric_dtype(dtype) and any(
+                    isinstance(value, str) for value in df[column]
                 ):
-                    reject_reason = build_gold_contract_reject_reason(
-                        reason_code=GoldRejectReasonCode.CONTRACT_SCHEMA_FAILURE,
-                        contract_version=resolve_gold_contract_version(
-                            schema, explicit_contract_version=contract_version
-                        ),
-                        rule_id="gold.contract.schema",
-                        message=f"Numeric column '{column}' contains string values",
-                    )
-                    raise GoldContractValidationError(reject_reason)
+                    message = f"Numeric column '{column}' contains string values"
+                else:
+                    continue
+                reject_reason = build_gold_contract_reject_reason(
+                    reason_code=GoldRejectReasonCode.CONTRACT_SCHEMA_FAILURE,
+                    contract_version=resolve_gold_contract_version(
+                        schema, explicit_contract_version=contract_version
+                    ),
+                    rule_id="gold.contract.schema",
+                    message=message,
+                )
+                raise GoldContractValidationError(reject_reason)
         except (pandera.errors.SchemaError, pandera.errors.SchemaErrors) as exc:
             reason_code = classify_gold_schema_error_reason(exc)
             reject_reason = build_gold_contract_reject_reason(

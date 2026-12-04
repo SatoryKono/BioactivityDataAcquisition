@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gold writes reject string and numeric encodings of boolean fields before a Delta commit. Ordinary and merged writes preserve typed `True` and `False` (#13769).
+
 - Ordinary ChEMBL target runs use the versioned IUPHAR profile and physical
   contract `3.1.0`. Direct, workflow and composite writers check the pinned
   inputs before writing. Historical exact replay restores its original mode.
