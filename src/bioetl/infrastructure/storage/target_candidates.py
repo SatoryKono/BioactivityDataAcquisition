@@ -68,6 +68,7 @@ from bioetl.infrastructure.storage.target_migration_physical import (
     _write_layer,
 )
 from bioetl.infrastructure.storage.target_migration_profile_validation import (
+    _candidate_source_policy,
     _frozen_v31_hash_fields,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
@@ -324,6 +325,33 @@ def _classification_store(
     )
 
 
+def _normalization_for_contract(contract: str) -> NormalizationProfile:
+    if contract == "3.3.0":
+        return target_v33_normalization_profile()
+    if contract == "3.2.0":
+        return target_v32_normalization_profile()
+    return target_v31_normalization_profile()
+
+
+def _load_build_profile(
+    request: TargetCandidateBuildRequest, checked: dict[str, Path]
+) -> LoadedIupharProfile:
+    if is_synthetic_rehearsal(request.deployment):
+        return load_synthetic_rehearsal_profile(
+            checked, request.paths.workspace, request.deployment
+        )
+    return _load_candidate_profile(checked, workspace=request.paths.workspace)
+
+
+def _validation_gold_rows(
+    new_gold: _Rows, columns: tuple[str, ...], *, migrate_v33: bool
+) -> _Rows:
+    # Arrow materializes newly introduced columns as null for closed history.
+    if migrate_v33:
+        return [{**dict.fromkeys(columns), **row} for row in new_gold]
+    return new_gold
+
+
 def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
     """Publish only new destinations; a failed occurrence is retained for review."""
     checked = request.paths.checked(
@@ -339,32 +367,18 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     _check_candidate_destinations(checked)
     _safe_output(request.output_dir, request.paths, directory=True)
     frozen = _verified_inputs(request, checked)
-    profile = (
-        load_synthetic_rehearsal_profile(
-            checked, request.paths.workspace, request.deployment
-        )
-        if is_synthetic_rehearsal(request.deployment)
-        else _load_candidate_profile(checked, workspace=request.paths.workspace)
-    )
+    profile = _load_build_profile(request, checked)
     from bioetl.infrastructure.storage.target_migration_validation import (
         _candidate_table_contract,
     )
 
     contract = _candidate_table_contract(checked)
-    migrate_v33 = contract == "3.3.0" and request.source_profile in {"V31", "V32"}
-    refresh_v31 = request.source_profile == "V31" and not migrate_v33
-    if refresh_v31 and contract != "3.1.0":
-        raise ValueError("V31 refresh requires contract 3.1.0")
-    if request.source_profile == "V32" and not migrate_v33:
-        raise ValueError("V32 source requires contract 3.3.0")
+    migrate_v33, refresh_v31 = _candidate_source_policy(
+        request.source_profile, contract, None
+    )
     columns = classification_fields(contract)
     fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
-    if contract == "3.3.0":
-        normalization = target_v33_normalization_profile()
-    elif contract == "3.2.0":
-        normalization = target_v32_normalization_profile()
-    else:
-        normalization = target_v31_normalization_profile()
+    normalization = _normalization_for_contract(contract)
     source_silver, source_gold = (
         _read_delta(checked["silver"]),
         _read_delta(checked["gold"]),
@@ -388,11 +402,8 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
         refresh_v31=refresh_v31 or migrate_v33,
     )
     _verified_inputs(request, checked)
-    # Arrow materializes newly introduced columns as null for closed history.
-    validation_gold = (
-        [{**dict.fromkeys(columns), **row} for row in new_gold]
-        if migrate_v33
-        else new_gold
+    validation_gold = _validation_gold_rows(
+        new_gold, columns, migrate_v33=migrate_v33
     )
     _verify_built_cohorts(
         request,

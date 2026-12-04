@@ -45,6 +45,64 @@ _TABLES = ("silver", "gold", "composite_silver", "composite_gold")
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 
+def _assert_journal_identity(state: TargetMigrationJournal) -> None:
+    if (
+        state.get("artifact") != "bioetl_target_migration"
+        or state.get("schema_version") != 2
+        or state.get("phase") != "rolled_back"
+        or state.get("source_profile") not in {"V31", "V32"}
+        or state.get("destination_profile") != "V33"
+    ):
+        raise ValueError(
+            "receipt requires a completed four-table promotion and rollback"
+        )
+
+
+def _assert_journal_order(state: TargetMigrationJournal, order: list[str]) -> None:
+    if (
+        tuple(order[:-1]) != _TABLES
+        or state.get("moved") != order
+        or state.get("activated") != order
+        or state.get("restored") != list(reversed(order))
+    ):
+        raise ValueError(
+            "receipt requires a completed four-table promotion and rollback"
+        )
+
+
+def _assert_journal_binding(
+    state: TargetMigrationJournal,
+    binding: TargetDeploymentBinding,
+    checked: dict[str, Path],
+) -> None:
+    if state.get("deployment_binding") != binding.document() or state.get(
+        "paths"
+    ) != {key: str(value) for key, value in checked.items()}:
+        raise ValueError(
+            "receipt requires a completed four-table promotion and rollback"
+        )
+
+
+def _assert_rolled_back_journal(
+    state: TargetMigrationJournal,
+    order: list[str],
+    binding: TargetDeploymentBinding,
+    checked: dict[str, Path],
+) -> None:
+    _assert_journal_identity(state)
+    _assert_journal_order(state, order)
+    _assert_journal_binding(state, binding, checked)
+
+
+def _assert_restored_pins(
+    checked: dict[str, Path], state: TargetMigrationJournal
+) -> None:
+    if _public_pins(_source_pins(checked)) != state["table_versions"]:
+        raise ValueError("restored source Delta identities differ from the journal")
+    if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
+        raise ValueError("restored assay bytes differ from the journal")
+
+
 def _verified_state(
     paths: TargetMigrationPaths,
     checked: dict[str, Path],
@@ -55,22 +113,7 @@ def _verified_state(
         orjson.loads((checked["backup"] / "journal.json").read_bytes()),
     )
     order = list(_migration_resource_names(checked))
-    if (
-        state.get("artifact") != "bioetl_target_migration"
-        or state.get("schema_version") != 2
-        or state.get("phase") != "rolled_back"
-        or state.get("source_profile") not in {"V31", "V32"}
-        or state.get("destination_profile") != "V33"
-        or tuple(order[:-1]) != _TABLES
-        or state.get("moved") != order
-        or state.get("activated") != order
-        or state.get("restored") != list(reversed(order))
-        or state.get("deployment_binding") != binding.document()
-        or state.get("paths") != {key: str(value) for key, value in checked.items()}
-    ):
-        raise ValueError(
-            "receipt requires a completed four-table promotion and rollback"
-        )
+    _assert_rolled_back_journal(state, order, binding, checked)
     validate_rehearsal_dependencies(
         checked,
         state["dependencies"] | state["dependency_backups"],
@@ -79,10 +122,7 @@ def _verified_state(
     )
     verify_target_dependencies(paths.workspace, state["dependencies"])
     verify_target_dependencies(paths.workspace, state["dependency_backups"])
-    if _public_pins(_source_pins(checked)) != state["table_versions"]:
-        raise ValueError("restored source Delta identities differ from the journal")
-    if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
-        raise ValueError("restored assay bytes differ from the journal")
+    _assert_restored_pins(checked, state)
     return state
 
 

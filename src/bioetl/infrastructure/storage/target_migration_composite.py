@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import NamedTuple
@@ -29,6 +28,9 @@ from bioetl.infrastructure.storage.target_migration_composite_checks import (
 )
 from bioetl.infrastructure.storage.target_migration_composite_checks import (
     _versions as _versions,
+)
+from bioetl.infrastructure.storage.target_migration_row_ops import (
+    same_values as _same,
 )
 
 _GOLD_SCD = frozenset({"_valid_from", "_valid_to", "_is_current", "_version"})
@@ -278,22 +280,6 @@ def _target_id(row: Mapping[str, object], columns: tuple[str, ...]) -> str:
     if any(value != values[0] for value in values[1:]):
         raise ValueError("Composite target ID aliases disagree")
     return str(values[0])
-
-
-def _same(left: object, right: object) -> bool:
-    if type(left) is not type(right):
-        return False
-    if isinstance(left, float) and isinstance(right, float):
-        return left == right or (math.isnan(left) and math.isnan(right))
-    if isinstance(left, list) and isinstance(right, list):
-        return len(left) == len(right) and all(
-            _same(a, b) for a, b in zip(left, right, strict=True)
-        )
-    if isinstance(left, dict) and isinstance(right, dict):
-        return left.keys() == right.keys() and all(
-            _same(left[key], right[key]) for key in left
-        )
-    return bool(left == right)
 
 
 def _verify_silver_hash(row: _Row, policy: CompositeRuntimePolicy) -> None:

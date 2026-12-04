@@ -91,6 +91,34 @@ def verify_target_dependencies(workspace: Path, dependencies: dict[str, str]) ->
         collector.add(path, _digest(digest))
 
 
+def _assert_single_nlink(root: Path, names: dict[str, str], *, existing_only: bool) -> None:
+    for name in names:
+        path = _local_path(root, name, base=root)
+        if existing_only and not path.exists():
+            continue
+        if path.stat().st_nlink != 1:
+            raise ValueError("synthetic old profile copy cannot be hard-linked")
+
+
+def _maybe_load_isolated_profile(
+    root: Path,
+    destination: Path,
+    *,
+    mode: object,
+    classification: dict[str, object],
+) -> None:
+    if mode == "off":
+        return
+    profile = _local_path(
+        root, _text(classification.get("snapshot_manifest")), base=root
+    )
+    load_profile(
+        destination / profile.relative_to(root),
+        _digest(classification.get("snapshot_manifest_sha256")),
+        require_acceptance=mode == "enrich",
+    )
+
+
 def isolate_synthetic_old_dependencies(
     *,
     workspace: Path,
@@ -124,31 +152,22 @@ def isolate_synthetic_old_dependencies(
         for name, digest in sources.items()
     }
     # A hard-linked "copy" could modify an active file through its other name.
-    for name in copies:
-        path = _local_path(root, name, base=root)
-        if path.exists() and path.stat().st_nlink != 1:
-            raise ValueError("synthetic old profile copy cannot be hard-linked")
+    _assert_single_nlink(root, copies, existing_only=True)
     if create:
         backup_target_dependencies(
             workspace=root, dependencies=sources, destination=destination
         )
     verify_target_dependencies(root, copies)
-    if any((root / name).stat().st_nlink != 1 for name in copies):
-        raise ValueError("synthetic old profile copy cannot be hard-linked")
+    _assert_single_nlink(root, copies, existing_only=False)
     document = _mapping(yaml.safe_load(source_config.read_bytes()))
     pipeline = _mapping(document.get("pipeline", document))
     classification = _mapping(pipeline.get("target_classification", {}))
-    mode = classification.get("mode", "off")
-    if mode != "off":
-        profile = _local_path(
-            root, _text(classification.get("snapshot_manifest")), base=root
-        )
-        copied_profile = destination / profile.relative_to(root)
-        load_profile(
-            copied_profile,
-            _digest(classification.get("snapshot_manifest_sha256")),
-            require_acceptance=mode == "enrich",
-        )
+    _maybe_load_isolated_profile(
+        root,
+        destination,
+        mode=classification.get("mode", "off"),
+        classification=classification,
+    )
     verify_target_dependencies(root, {config_key: config_sha256, **sources})
     return dict(sorted(copies.items()))
 

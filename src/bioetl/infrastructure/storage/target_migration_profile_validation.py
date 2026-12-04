@@ -44,17 +44,33 @@ def _frozen_v31_hash_fields(
     )
 
 
+def _assert_v32_source(source_profile: str, migrate_v33: bool) -> None:
+    if source_profile == "V32" and not migrate_v33:
+        raise ValueError("V32 source requires contract 3.3.0")
+
+
+def _assert_v33_unchanged(
+    migrate_v33: bool, restoration_manifest: Path | None
+) -> None:
+    if migrate_v33 and restoration_manifest is not None:
+        raise ValueError("V33 source validation requires unchanged cohorts")
+
+
+def _assert_v31_refresh(
+    refresh_v31: bool, contract: str, restoration_manifest: Path | None
+) -> None:
+    if refresh_v31 and (contract != "3.1.0" or restoration_manifest is not None):
+        raise ValueError("V31 refresh requires contract 3.1.0 and unchanged cohorts")
+
+
 def _candidate_source_policy(
     source_profile: str, contract: str, restoration_manifest: Path | None
 ) -> tuple[bool, bool]:
     if source_profile not in {"V30", "V31", "V32"}:
         raise ValueError("unsupported source profile")
     migrate_v33 = contract == "3.3.0" and source_profile in {"V31", "V32"}
-    if source_profile == "V32" and not migrate_v33:
-        raise ValueError("V32 source requires contract 3.3.0")
-    if migrate_v33 and restoration_manifest is not None:
-        raise ValueError("V33 source validation requires unchanged cohorts")
+    _assert_v32_source(source_profile, migrate_v33)
+    _assert_v33_unchanged(migrate_v33, restoration_manifest)
     refresh_v31 = source_profile == "V31" and not migrate_v33
-    if refresh_v31 and (contract != "3.1.0" or restoration_manifest is not None):
-        raise ValueError("V31 refresh requires contract 3.1.0 and unchanged cohorts")
+    _assert_v31_refresh(refresh_v31, contract, restoration_manifest)
     return migrate_v33, refresh_v31

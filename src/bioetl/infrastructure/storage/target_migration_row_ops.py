@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime
@@ -14,6 +15,35 @@ from bioetl.domain.schemas.base import ISO8601_TIMESTAMP_REGEX
 
 META = frozenset({"entity_id", "content_hash"})
 GOLD_SCD_COLUMNS = frozenset({"_valid_from", "_valid_to", "_is_current", "_version"})
+
+
+def _same_floats(left: float, right: float) -> bool:
+    return left == right or (math.isnan(left) and math.isnan(right))
+
+
+def _same_sequences(left: list[object], right: list[object]) -> bool:
+    return len(left) == len(right) and all(
+        same_values(a, b) for a, b in zip(left, right, strict=True)
+    )
+
+
+def _same_mappings(left: dict[object, object], right: dict[object, object]) -> bool:
+    return left.keys() == right.keys() and all(
+        same_values(left[key], right[key]) for key in left
+    )
+
+
+def same_values(left: object, right: object) -> bool:
+    """Compare nested values with NaN-aware float equality."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, float) and isinstance(right, float):
+        return _same_floats(left, right)
+    if isinstance(left, list) and isinstance(right, list):
+        return _same_sequences(left, right)
+    if isinstance(left, dict) and isinstance(right, dict):
+        return _same_mappings(left, right)
+    return bool(left == right)
 
 
 def business_fields(row: Mapping[str, object]) -> dict[str, object]:
@@ -149,6 +179,7 @@ __all__ = [
     "by_id",
     "hash_input",
     "read_delta",
+    "same_values",
     "scd_timestamp",
     "scoped_target_hash",
     "validate_scd_types",

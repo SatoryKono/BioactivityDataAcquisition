@@ -113,6 +113,38 @@ def _validate_projection_columns(
         raise ValueError(message)
 
 
+def _coerce_nullable_taxonomy(
+    frame: pd.DataFrame,
+    new: Sequence[Mapping[str, object]],
+    current: set[str],
+    layer: str,
+) -> None:
+    if layer != "silver" or "taxonomy_id" not in current:
+        return
+    # Arrow's nullable int64 becomes float/object in a pandas frame built
+    # from Python records. Preserve the model's nullable integer dtype
+    # without coercing strings, booleans, or non-integral values.
+    taxa = [row["taxonomy_id"] for row in new]
+    if any(value is None for value in taxa) and all(
+        value is None or type(value) is int for value in taxa
+    ):
+        frame["taxonomy_id"] = pd.array(taxa, dtype="Int64")
+
+
+def _resolve_projection_policy(
+    contract: str,
+    *,
+    refresh_v31: bool,
+    source_contract: str | None,
+    legacy: bool,
+) -> str:
+    if source_contract is not None:
+        return f"target_v3{source_contract[2]}_to_v33_physical_v1"
+    if refresh_v31:
+        return V31_REFRESH_PHYSICAL_POLICY
+    return _physical_policy_id(contract, legacy=legacy)
+
+
 def validate_physical_projection(
     layer: str,
     model: type[DataFrameModel],
@@ -140,28 +172,19 @@ def validate_physical_projection(
     if omissions:
         schema = schema.remove_columns(omissions)
     frame = pd.DataFrame(new)
-    if layer == "silver" and "taxonomy_id" in current:
-        # Arrow's nullable int64 becomes float/object in a pandas frame built
-        # from Python records. Preserve the model's nullable integer dtype
-        # without coercing strings, booleans, or non-integral values.
-        taxa = [row["taxonomy_id"] for row in new]
-        if any(value is None for value in taxa) and all(
-            value is None or type(value) is int for value in taxa
-        ):
-            frame["taxonomy_id"] = pd.array(taxa, dtype="Int64")
+    _coerce_nullable_taxonomy(frame, new, current, layer)
     storage = _validate_storage_envelope(layer, previous, old)
     if storage:
         _validate_storage_envelope(layer, current, new)
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
-    policy_id = _physical_policy_id(
-        contract, legacy=any((omissions, storage, nullable_absences))
+    policy_id = _resolve_projection_policy(
+        contract,
+        refresh_v31=refresh_v31,
+        source_contract=source_contract,
+        legacy=any((omissions, storage, nullable_absences)),
     )
-    if refresh_v31:
-        policy_id = V31_REFRESH_PHYSICAL_POLICY
-    if source_contract is not None:
-        policy_id = f"target_v3{source_contract[2]}_to_v33_physical_v1"
     return {
         "policy_id": policy_id,
         "omitted_runtime_columns": omissions,
