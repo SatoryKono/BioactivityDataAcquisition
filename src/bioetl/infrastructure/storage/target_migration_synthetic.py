@@ -78,13 +78,10 @@ def load_synthetic_rehearsal_profile(
     return profile
 
 
-def recovery_config_pair(
-    checked: dict[str, Path],
-    workspace: Path,
-    *,
-    expected_candidate_sha256: str | None = None,
-) -> tuple[Path, Path]:
-    """Find original and candidate bytes regardless of the interrupted rename."""
+def _original_recovery_config(
+    checked: dict[str, Path], workspace: Path
+) -> tuple[Path, str]:
+    """Select an original configuration whose surviving copies have one digest."""
     from iuphar_target_class.stage0.io import sha256_file
 
     originals = []
@@ -97,8 +94,19 @@ def recovery_config_pair(
     digests = {sha256_file(path) for path in originals}
     if len(digests) != 1:
         raise ValueError("recovery cannot independently identify original config")
-    original = originals[0]
-    original_digest = digests.pop()
+    return originals[0], digests.pop()
+
+
+def recovery_config_pair(
+    checked: dict[str, Path],
+    workspace: Path,
+    *,
+    expected_candidate_sha256: str | None = None,
+) -> tuple[Path, Path]:
+    """Find original and candidate bytes regardless of the interrupted rename."""
+    from iuphar_target_class.stage0.io import sha256_file
+
+    original, original_digest = _original_recovery_config(checked, workspace)
     candidates = []
     for path in (
         checked["candidate_config"],
