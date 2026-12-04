@@ -259,26 +259,30 @@ def test_t11_ensembl_token_in_entrez_channel_does_not_match_as_entrez():
         replace(_target("entrez-hit"), entrez_gene_ids=("309262",)),
         replace(_target("ensembl-hit"), ensembl_gene_ids=("ENSRNOG00000057814",)),
     )
-    result = resolve_match(
-        _query(
-            entrez_gene_ids=("309262",),
-            reference_results=(
-                _ref("entrez_gene", "309262", candidates=("entrez-hit",)),
-                # Malformed Ensembl token must not be treated as Entrez evidence.
-                _ref(
-                    "entrez_gene",
-                    "ENSRNOG00000057814",
-                    candidates=(),
-                    status="no_hit",
-                ),
+    query = _query(
+        entrez_gene_ids=("309262", "ENSRNOG00000057814"),
+        reference_results=(
+            _ref("entrez_gene", "309262", candidates=("entrez-hit",)),
+            _ref(
+                "entrez_gene",
+                "ENSRNOG00000057814",
+                candidates=(),
+                status="no_hit",
             ),
         ),
-        catalog,
-        snapshot_complete=True,
     )
+    assert collect_candidates(query, catalog) == (
+        Candidate("entrez-hit", "entrez_gene"),
+    )
+    result = resolve_match(query, catalog, snapshot_complete=True)
     assert result.match_status == "matched"
     assert result.matched_target_id == "entrez-hit"
-    assert result.matched_target_id != "ensembl-hit"
+
+    wrong_namespace = replace(query, entrez_gene_ids=("ENSRNOG00000057814",))
+    assert collect_candidates(wrong_namespace, catalog) == ()
+    missing = resolve_match(wrong_namespace, catalog, snapshot_complete=True)
+    assert missing.match_status == "not_found"
+    assert missing.matched_target_id is None
 
 
 def test_t12_ensembl_version_is_stripped_before_match_key():
@@ -620,6 +624,15 @@ def test_t28_independent_text_conflict_is_not_hidden_by_channel_order():
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) == {"1", "2"}
     assert any(item.code == "text_conflict" for item in result.diagnostics)
+    reversed_query = replace(
+        query,
+        evidence_origins=tuple(reversed(query.evidence_origins)),
+        reference_results=tuple(reversed(query.reference_results)),
+    )
+    assert (
+        resolve_match(reversed_query, tuple(reversed(catalog)), snapshot_complete=True)
+        == result
+    )
     # AND narrowing remains valid when one independent channel is multi-hit.
     narrowed = resolve_match(
         _query(

@@ -21,6 +21,7 @@ from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_V12_FIELDS,
 )
+from bioetl.domain.types import GoldContractValidationError
 from bioetl.infrastructure.config.composite_config_api import (
     load_composite_config,
     resolve_composite_gold_schema,
@@ -31,10 +32,12 @@ from bioetl.infrastructure.time import SystemClock
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
+from iuphar_target_class.matching import CatalogTarget
+from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.pipeline import IndexedSnapshot, classify_batch
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
-    resolve_reference_annotations,
     validate_reference_projection,
 )
 from iuphar_target_class.reference_catalog import (
@@ -132,18 +135,23 @@ def test_unrecognized_target_version_rejected_before_merge_write(version: str) -
     storage.write_gold_merged.assert_not_called()
 
 
-@pytest.mark.integration
-@pytest.mark.asyncio
-async def test_target_v120_persists_source_backed_projection(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Exercise a reviewed projection and physical Gold, not production admission."""
-    root = Path(__file__).resolve().parents[3]
-    fixture = json.loads(
-        (
-            root / "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json"
-        ).read_bytes()
+def _membership_fixture_root() -> Path:
+    return Path(__file__).resolve().parents[3]
+
+
+def _load_membership_fixture() -> dict[str, object]:
+    path = (
+        _membership_fixture_root()
+        / "tests/fixtures/golden/gold/iuphar_self_reviewed_membership_v1.json"
     )
+    return json.loads(path.read_bytes())
+
+
+def _source_bound_membership_projection(
+    fixture: dict[str, object],
+) -> tuple[object, object, object]:
+    """Return classified row, projection and fixture target record digests."""
+    root = _membership_fixture_root()
     source_root = root / "configs/reference/iuphar/2026.3.1/sources/reviewed"
     targets = parse_supplemental_csv(
         (source_root / "_IUPHAR_target.csv").read_bytes(), "_IUPHAR_target.csv"
@@ -153,8 +161,8 @@ async def test_target_v120_persists_source_backed_projection(
     )
     assert targets.sha256 == fixture["target_source_sha256"]
     assert families.sha256 == fixture["family_source_sha256"]
-    target = targets.records[fixture["target_record"] - 1]
-    family = families.records[fixture["family_record"] - 1]
+    target = targets.records[int(fixture["target_record"]) - 1]
+    family = families.records[int(fixture["family_record"]) - 1]
     assert target.sha256 == fixture["target_record_sha256"]
     assert family.sha256 == fixture["family_record_sha256"]
     assert target.fields["target_id"] == fixture["target_id"]
@@ -169,13 +177,13 @@ async def test_target_v120_persists_source_backed_projection(
         "_IUPHAR_target.csv",
         str(target.record_number),
         target.sha256,
-        fixture["decision"],
+        str(fixture["decision"]),
     )
     family_provenance = Provenance(
         "_IUPHAR_family.csv",
         str(family.record_number),
         family.sha256,
-        fixture["decision"],
+        str(fixture["decision"]),
     )
     reference = AcceptedReference(
         "self-reviewed-v1",
@@ -183,8 +191,8 @@ async def test_target_v120_persists_source_backed_projection(
             (),
             (
                 Membership(
-                    fixture["target_id"],
-                    fixture["family_id"],
+                    str(fixture["target_id"]),
+                    str(fixture["family_id"]),
                     None,
                     "target",
                     None,
@@ -194,9 +202,9 @@ async def test_target_v120_persists_source_backed_projection(
             (),
             (
                 TypeAssertion(
-                    fixture["target_id"],
-                    fixture["type_name"],
-                    fixture["type_index"],
+                    str(fixture["target_id"]),
+                    str(fixture["type_name"]),
+                    str(fixture["type_index"]),
                     None,
                     "target",
                     None,
@@ -209,13 +217,63 @@ async def test_target_v120_persists_source_backed_projection(
         ),
         (
             FamilyDefinition(
-                fixture["family_id"], fixture["family_name"], family_provenance
+                str(fixture["family_id"]),
+                str(fixture["family_name"]),
+                family_provenance,
             ),
         ),
     )
-    projection = resolve_reference_annotations(
-        (fixture["target_id"],), reference, taxon=None, entity="target"
+    snapshot = IndexedSnapshot.build(
+        snapshot_id="self-reviewed-fixture",
+        mapping_version="self-reviewed-fixture",
+        complete=True,
+        catalog=(
+            CatalogTarget(
+                str(fixture["target_id"]),
+                (target.fields["swissprot"],),
+                None,
+                None,
+                None,
+                (),
+                (),
+            ),
+        ),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
     )
+    snapshot = replace(snapshot, accepted_reference=reference)
+    batch = classify_batch(
+        (
+            RawTargetRow("source", {"uniprot": target.fields["swissprot"]}, "protein"),
+            RawTargetRow("control", {"uniprot": "Q99999"}, "protein"),
+        ),
+        snapshot=snapshot,
+        provenance=RunProvenance(
+            snapshot.snapshot_id,
+            "fixture-input",
+            "fixture-rules",
+            "fixture-schema",
+            "t",
+            "t",
+        ),
+        run_id="self-reviewed-fixture",
+    )
+    by_id = {result.result.input_row_id: result for result in batch.rows}
+    assert set(by_id) == {"source", "control"}
+    classified, unknown = by_id["source"], by_id["control"]
+    assert (classified.result.match_status, classified.result.matched_target_id) == (
+        "matched",
+        fixture["target_id"],
+    )
+    assert unknown.result.match_status == "not_found"
+    assert unknown.result.matched_target_id is None
+    assert unknown.reference_projection is not None
+    assert unknown.reference_projection.iuphar_family_id is None
+    assert unknown.reference_projection.iuphar_type_name is None
+    projection = classified.reference_projection
+    assert projection is not None
     assert (
         projection.iuphar_family_id,
         projection.iuphar_family_name,
@@ -232,7 +290,23 @@ async def test_target_v120_persists_source_backed_projection(
         validate_reference_projection(
             replace(projection, iuphar_family_id="0002"), reference
         )
+    return classified, projection, reference
 
+
+@pytest.mark.integration
+def test_target_v120_source_backed_classifier_projection() -> None:
+    """Classifier resolves the reviewed membership fixture before any Gold write."""
+    _source_bound_membership_projection(_load_membership_fixture())
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_target_v120_persists_source_backed_projection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Persist a reviewed projection to Gold 1.2; not production admission."""
+    fixture = _load_membership_fixture()
+    classified, projection, _reference = _source_bound_membership_projection(fixture)
     config = replace(load_composite_config("target"), gold_contract_version="1.2.0")
     monkeypatch.setattr(
         "bioetl.composition.bootstrap.runtime.composite_merge_service_builder.build_composite_target_classification_stage",
@@ -256,13 +330,23 @@ async def test_target_v120_persists_source_backed_projection(
         "_source_providers": '["chembl"]',
         "_enrichment_status": "complete",
         **dict.fromkeys(COMPOSITE_CLASSIFICATION_V12_FIELDS),
-        "iuphar_match_status": "matched",
-        "iuphar_target_id": fixture["target_id"],
+        "iuphar_match_status": classified.result.match_status,
+        "iuphar_target_id": classified.result.matched_target_id,
         "iuphar_family_name": projection.iuphar_family_name,
         "iuphar_family_id": projection.iuphar_family_id,
         "iuphar_type_name": projection.iuphar_type_name,
         "iuphar_type_index": projection.iuphar_type_index,
     }
+    for missing in (
+        "iuphar_family_name",
+        "iuphar_family_id",
+        "iuphar_type_name",
+        "iuphar_type_index",
+    ):
+        with pytest.raises(GoldContractValidationError):
+            await merger._write_merged_gold(pl.DataFrame([{**row, missing: None}]))
+        assert not (tmp_path / "composite/target/_delta_log").exists()
+
     await merger._write_merged_gold(pl.DataFrame([row]))
     stored = (
         DeltaTable(str(tmp_path / "composite/target"))

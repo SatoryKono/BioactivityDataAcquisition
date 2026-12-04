@@ -26,14 +26,14 @@ CANDIDATE_PROFILE = EXTENDED_V1 / "candidate-profile.json"
 
 
 def test_curator_acceptance_package_remains_fail_closed_under_p312() -> None:
-    """п.312: curator acceptance is self-qualified as fail-closed DRAFT."""
+    """п.312: approved policy still keeps draft observations fail-closed."""
     draft = (EXTENDED_V1 / "DRAFT.md").read_text(encoding="utf-8")
     assert "DRAFT" in draft
     reviewed = json.loads((EXTENDED_V1 / "reviewed-inputs.json").read_text())
     assert reviewed["status"] == "DRAFT"
     policy = json.loads((EXTENDED_V1 / "admission-policy.json").read_text())
-    assert policy["status"] == "DRAFT"
-    assert policy.get("reviewer") in (None, "")
+    assert policy["status"] == "APPROVED"
+    assert policy["reviewer"].endswith("/issues/13518#issuecomment-7345174774")
     candidate = json.loads(CANDIDATE_PROFILE.read_text(encoding="utf-8"))
     assert candidate.get("acceptance") in (None, {})
     assert candidate.get("curator_reviewed") is False

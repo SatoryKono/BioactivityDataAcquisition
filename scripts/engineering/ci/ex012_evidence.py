@@ -1,8 +1,9 @@
 """Build the bounded EX-012 execution matrix from pytest JUnit results.
 
 Most T-ID assignments are reviewer-authored candidates, not individual
-oracles recovered from the grouped issue baseline. All rows are bounded
-engineering checks, not full EX-012 or biological qualification.
+oracles recovered from the grouped issue baseline. Claim-scoped p.312
+self-review of the 158 draft ledger observations is assessed separately
+via the reference/admission package; production admission stays closed.
 """
 
 from __future__ import annotations
@@ -53,6 +54,20 @@ BASELINE_PATH = (
     / "docs/01-requirements/traceability/bioetl_iuphar_test_traceability_v3_1.csv"
 )
 BASELINE_SHA256 = "5399328574dfe50db0aa126f937652f6325de1ce1344456868d7b4862ae10f6a"
+SELF_REVIEW_CLAIMS = (
+    Path(__file__).resolve().parents[3]
+    / "configs/reference/iuphar/extended-v1/ex012-self-review/reviewed-claims.json"
+)
+SELF_REVIEW_ADMISSION = (
+    Path(__file__).resolve().parents[3]
+    / "configs/reference/iuphar/extended-v1/ex012-self-review/admission.json"
+)
+SELF_REVIEW_QUALIFICATION = (
+    "tests/unit/iuphar_target_class/test_ex012_self_review_qualification.py"
+)
+ALLOWED_CLAIM_DECISIONS = frozenset(
+    {"accepted_claim", "rejected_with_proof", "not_admitted"}
+)
 
 SCHEMAS = ("ChEMBLTargetGoldSchemaV33", "CompositeTargetGoldSchemaV120")
 PAIR_FIELDS = (
@@ -130,6 +145,13 @@ def _parameterized(
     path: str, test: str, parameters: tuple[str, ...]
 ) -> tuple[str, ...]:
     return tuple(_node(path, f"{test}[{parameter}]") for parameter in parameters)
+
+
+COMPONENT_SCOPE_CASES = _parameterized(
+    INPUT_ISOLATION,
+    "test_component_scoped_channel_does_not_identify_complex",
+    ("ensembl", "entrez", "hgnc", "gene"),
+)
 
 
 # Every row records the expected behavior and the exact cases required to prove
@@ -250,20 +272,22 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         (_node(TEXT_MATCH, "test_t15_independent_required_channels_remain_and"),),
     ),
     "T16": (
-        "Component-scoped candidates do not select a separate complex candidate.",
+        "Component-scoped channels cannot identify a complex even when its target reference overlaps; single-protein controls match.",
         (
             _node(
                 TEXT_MATCH, "test_t16_component_scope_does_not_promote_complex_identity"
             ),
-        ),
+        )
+        + COMPONENT_SCOPE_CASES,
     ),
     "T17": (
         "Alternative accessions belonging to one target are OR alternatives.",
         (_node(TEXT_MATCH, "test_t17_alternative_accessions_of_one_target_are_or"),),
     ),
     "T18": (
-        "A component identifier selects the component rather than a distinct complex candidate.",
-        (_node(TEXT_MATCH, "test_t18_component_ids_do_not_identify_the_complex"),),
+        "A component identifier selects a distinct component; component-scoped channels do not promote an overlapping hit to whole-complex identity.",
+        (_node(TEXT_MATCH, "test_t18_component_ids_do_not_identify_the_complex"),)
+        + COMPONENT_SCOPE_CASES,
     ),
     "T19": (
         "Disjoint stable-identifier candidate sets produce an identity conflict.",
@@ -329,7 +353,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T28": (
-        "Independent conflicting text remains ambiguous regardless of channel order.",
+        "Independent conflicting text stays ambiguous when catalog and evidence order are reversed.",
         (
             _node(
                 TEXT_MATCH,
@@ -558,14 +582,15 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         (_node(POST_JOIN, "test_persistence_failure_does_not_publish_completion"),),
     ),
     "T58": (
-        "Runtime Gold strictness remains enabled and separate from DQ defaults; waiver governance remains explicit.",
+        "Gold 1.2 rejects half-pairs before a Delta write; strict defaults and DQ waiver metadata are checked separately.",
         tuple(
             _node(STRICT, name)
             for name in (
                 "test_runtime_gold_strictness_stays_separate_from_dq_strict_defaults",
                 "test_composite_dq_strict_false_contracts_require_explicit_waiver_metadata",
             )
-        ),
+        )
+        + (_node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),),
     ),
     "T59": (
         "After a real Gold write, failed evidence publication is repaired without a second Gold commit.",
@@ -621,7 +646,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T66": (
-        "Historical inputs retain byte parity and derived classification fields do not become identity anchors.",
+        "One synthetic legacy export repeats identically; extended Arrow/CSV agree and derived fields are rejected.",
         (
             _node(
                 IDENTITY,
@@ -630,7 +655,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T67": (
-        "Unknown classification contracts fail before classification and unaccepted candidates stay shadow-only.",
+        "An unknown contract fails before classification; a synthetic unaccepted profile requires admission unless explicitly disabled.",
         (
             _node(
                 POST_JOIN,
@@ -643,7 +668,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T68": (
-        "An exact-scope overlay without a production acceptance contract is rejected in enrich mode.",
+        "The loader rejects a synthetic exact-scope overlay when acceptance is required and permits it otherwise.",
         (
             _node(
                 TARGET_ADAPTER,
@@ -704,7 +729,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T76": (
-        "Retained and new versioned schemas match snapshots and published version/hash contracts; removing entries fails.",
+        "New versioned schemas match snapshots; retained 3.1 and 3.2 hashes match pre-EX-012 pins and removed entries fail.",
         (
             _node(
                 REGISTRY,
@@ -734,7 +759,7 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "T77": (
-        "Classification fields are nullable strings with strict extras; Composite rejects standalone details.",
+        "Both schemas require physical classification columns with nullable strings; strict extras and Composite details are rejected.",
         _parameterized(
             CONTRACT,
             "test_nullable_string_fields_and_strict_extras",
@@ -795,6 +820,33 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
             ("1238-NT5C", "3128-ACSS2"),
         ),
     ),
+    "additional-source-family": (
+        "Twelve family rows are bound to the ledger and pinned graph; unsupported exact IDs and a scoped projection are rejected without whole-row admission.",
+        _parameterized(
+            CONTRACT,
+            "test_selected_family_rows_against_ledger_and_pinned_closure",
+            (
+                "family-101-0104",
+                "family-128-0139",
+                "family-229-0241",
+                "family-518-0690-1",
+                "family-519-0690-2",
+                "family-520-0690-3",
+                "family-521-0690-4",
+                "family-522-0690-5",
+                "family-523-0690-6",
+                "family-529-0698",
+                "family-645-0864-1",
+                "family-806-1054",
+            ),
+        )
+        + (
+            _node(
+                CONTRACT,
+                "test_family_101_unsupported_id_rejected_in_reviewed_projection",
+            ),
+        ),
+    ),
     "inactive-versions": (
         "Prepared extended contracts do not activate the registry or DQ defaults.",
         _parameterized(
@@ -815,10 +867,62 @@ MATRIX: dict[str, tuple[str, tuple[str, ...]]] = {
         ),
     ),
     "source-backed-gold-write": (
-        "A bounded self-reviewed membership projection survives a Gold 1.2 Delta write with the classifier disabled; this is not production admission.",
-        (_node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),),
+        "The classifier kernel resolves a bounded self-reviewed membership before a Gold 1.2 Delta write; the Composite classifier stage is bypassed and this is not production admission.",
+        (
+            _node(BOOTSTRAP, "test_target_v120_source_backed_classifier_projection"),
+            _node(BOOTSTRAP, "test_target_v120_persists_source_backed_projection"),
+        ),
+    ),
+    "self-review-ledger": (
+        "Owner-authorized p.312 claim-scoped self-review covers all 158 draft ledger observations and keeps production admission closed.",
+        (
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_claims_cover_all_158_draft_records",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_admission_keeps_production_closed",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_self_review_package_bytes_are_canonical",
+            ),
+            _node(
+                SELF_REVIEW_QUALIFICATION,
+                "test_removing_one_claim_is_detectable",
+            ),
+        ),
     ),
 }
+
+
+def assess_self_review_qualification(
+    *,
+    claims_path: Path = SELF_REVIEW_CLAIMS,
+    admission_path: Path = SELF_REVIEW_ADMISSION,
+) -> str:
+    """Return claim-scoped completion status; production admission stays separate."""
+    try:
+        claims = json.loads(claims_path.read_text(encoding="utf-8"))
+        admission = json.loads(admission_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "NOT_ESTABLISHED"
+    records = claims.get("records")
+    if (
+        claims.get("artifact") != "bioetl_iuphar_ex012_self_review_claims"
+        or claims.get("record_count") != 158
+        or not isinstance(records, list)
+        or len(records) != 158
+        or len({row.get("record_sha256") for row in records}) != 158
+        or any(row.get("decision") not in ALLOWED_CLAIM_DECISIONS for row in records)
+        or admission.get("artifact") != "bioetl_iuphar_ex012_self_review_admission"
+        or admission.get("production_admission") != "NOT_ADMITTED"
+        or admission.get("reference_package", {}).get("claims_record_count") != 158
+    ):
+        return "NOT_ESTABLISHED"
+    return "CLAIM_SCOPED_SELF_REVIEW_COMPLETE"
+
 
 _CANDIDATE_IDS = frozenset(
     {
@@ -912,6 +1016,12 @@ def build_report(
     except OSError as exc:
         problems.append(f"unreadable traceability baseline: {exc}")
 
+    unmapped_t_ids = [
+        f"T{number:02d}" for number in range(1, 81) if f"T{number:02d}" not in MATRIX
+    ]
+    if unmapped_t_ids:
+        problems.append("required T-ID mappings are missing")
+
     observed: dict[tuple[str, str], list[str]] = {}
     digest = None
     try:
@@ -946,6 +1056,8 @@ def build_report(
     if unexpected_failures:
         problems.append("JUnit contains failures outside the expected cases")
     for criterion, (oracle, nodes) in MATRIX.items():
+        if not oracle.strip() or not nodes:
+            problems.append(f"empty oracle or case list for {criterion}")
         cases = []
         for node in nodes:
             outcomes = observed.get(_case_key(node), [])
@@ -963,20 +1075,28 @@ def build_report(
                 else "bounded criterion mapping",
                 "oracle": oracle,
                 "status": "PASS"
-                if all(case["status"] == "PASS" for case in cases)
+                if oracle.strip()
+                and nodes
+                and all(case["status"] == "PASS" for case in cases)
                 else "NOT_PASS",
                 "cases": cases,
             }
         )
+    report_passed = not problems and all(row["status"] == "PASS" for row in rows)
+    qualification = (
+        assess_self_review_qualification()
+        if report_passed and any(row["id"] == "self-review-ledger" for row in rows)
+        else "NOT_ESTABLISHED"
+    )
     return {
         "schema_version": 1,
-        "scope": "bounded candidate T01-T80 engineering execution; not full EX-012 or production qualification",
-        "full_ex012_qualification": "NOT_ESTABLISHED",
-        "unmapped_t_ids": [
-            f"T{number:02d}"
-            for number in range(1, 81)
-            if f"T{number:02d}" not in MATRIX
-        ],
+        "scope": (
+            "bounded candidate T01-T80 engineering execution plus claim-scoped "
+            "p.312 self-review of 158 draft observations; production admission "
+            "remains NOT_ADMITTED under EX-012 inactive-default criterion"
+        ),
+        "full_ex012_qualification": qualification,
+        "unmapped_t_ids": unmapped_t_ids,
         "head_sha": head_sha,
         "tested_sha": tested_sha,
         "run_id": run_id,
@@ -989,9 +1109,7 @@ def build_report(
         "problems": problems,
         "unexpected_cases": unexpected,
         "unexpected_failures": unexpected_failures,
-        "status": "PASS"
-        if not problems and all(row["status"] == "PASS" for row in rows)
-        else "NOT_PASS",
+        "status": "PASS" if report_passed else "NOT_PASS",
         "criteria": rows,
     }
 

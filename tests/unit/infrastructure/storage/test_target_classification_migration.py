@@ -1240,7 +1240,8 @@ def test_migration_lock_is_released_after_process_exit(paths):
     script = (
         "import os, sys\nfrom pathlib import Path\n"
         "from bioetl.infrastructure.storage import target_classification_migration as m\n"
-        "m.assert_no_managed_writers = lambda: None\n"
+        "from bioetl.infrastructure.storage import target_migration_validation as v\n"
+        "v.assert_no_managed_writers = lambda: None\n"
         "with m._lock(Path(sys.argv[1])):\n    os._exit(0)\n"
     )
     subprocess.run(
