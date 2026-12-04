@@ -294,6 +294,12 @@ IUPHAR_EX013_CLOSING_EVIDENCE_TEST = (
 IUPHAR_EX013_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex013_closing_passport.py"
 )
+IUPHAR_EX010_CLOSING_EVIDENCE_TEST = (
+    "tests/unit/iuphar_target_class/test_ex010_closing_evidence.py"
+)
+IUPHAR_EX010_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex010_closing_passport.py"
+)
 IUPHAR_EX011_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex011_closing_passport.py"
 )
@@ -1058,6 +1064,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "tests/unit/iuphar_target_class/test_ex013_closing_passport.py": (
         IUPHAR_EX013_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex010_closing_evidence.py": (
+        IUPHAR_EX010_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX010_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex010_closing_passport.py": (
+        IUPHAR_EX010_CLOSING_PASSPORT_TEST,
     ),
     "tests/unit/iuphar_target_class/test_ex011_closing_passport.py": (
         IUPHAR_EX011_CLOSING_PASSPORT_TEST,
@@ -3144,6 +3157,8 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
         IUPHAR_EX002_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX002_CLOSING_PASSPORT_TEST,
+        IUPHAR_EX010_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX010_CLOSING_PASSPORT_TEST,
         IUPHAR_EX013_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX013_CLOSING_PASSPORT_TEST,
         "tests/integration/composite/test_target_classification_post_join.py",
