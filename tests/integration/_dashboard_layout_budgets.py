@@ -127,6 +127,16 @@ LAYOUT_PROFILES = ("canonical", "adaptive")
 ROOT_PANEL_GEOMETRY = _PAYLOAD["root_panel_geometry"]
 
 
+def root_panel_geometry(profile: str) -> dict[str, Any]:
+    """Combine the shared grid and the geometry unique to the given profile."""
+    shared = ROOT_PANEL_GEOMETRY
+    overrides = _PAYLOAD["profiles"][profile].get("root_panel_geometry", {})
+    return {
+        name: {**shared.get(name, {}), **overrides.get(name, {})}
+        for name in shared.keys() | overrides.keys()
+    }
+
+
 @cache
 def layout_dashboard_files(profile: str) -> tuple[Path, ...]:
     """Resolve each profile from its Grafana file provider."""

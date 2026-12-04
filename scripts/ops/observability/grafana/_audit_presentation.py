@@ -476,13 +476,30 @@ def _adapt_dq(dashboard: dict) -> None:
             )
 
 
+def align_native_incident_fold(dashboard: dict) -> None:
+    """Keep the native table heights and share the scope band with triage."""
+    root = dashboard["panels"]
+    panels = {panel["id"]: panel for panel in root}
+    panels[9400]["gridPos"].update(w=11)
+    panels[9401]["gridPos"].update(x=11, w=6)
+    panels[2001]["gridPos"].update(x=17, y=2, w=7, h=3)
+    panels[2010]["gridPos"].update(y=5, h=6)
+    panels[2005]["gridPos"].update(y=11)
+    detail_start = panels[2020]["gridPos"]["y"]
+    delta = 16 - detail_start
+    for panel in root:
+        if panel["gridPos"]["y"] >= detail_start:
+            _shift_panel(panel, delta)
+
+
 def _adapt_incident(dashboard: dict) -> None:
     panels = {panel["id"]: panel for panel in dashboard["panels"]}
     suspects, alerts = panels.get(2010), panels.get(2005)
     if suspects is None or alerts is None:
         return
-    suspects["gridPos"].update(x=0, y=7, w=12, h=8)
-    alerts["gridPos"].update(x=12, y=7, w=12, h=8)
+    top = suspects["gridPos"]["y"]
+    suspects["gridPos"].update(x=0, y=top, w=12, h=8)
+    alerts["gridPos"].update(x=12, y=top, w=12, h=8)
     if detail_row := panels.get(2020):
         detail_start = detail_row["gridPos"]["y"]
         delta = suspects["gridPos"]["y"] + suspects["gridPos"]["h"] - detail_start

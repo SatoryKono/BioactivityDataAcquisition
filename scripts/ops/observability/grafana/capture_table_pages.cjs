@@ -290,7 +290,7 @@ async function captureInspectedValues(page, root, cells, {dir,index,outputDir,pn
     if(!await inspect.count()){
       results.push({text,status:'INSPECT_UNAVAILABLE'});return;
     }
-    await inspect.click();
+    await inspect.dispatchEvent('click', {}, {timeout});
     try {
       await page.getByRole('tab',{name:'Plain text',exact:true}).waitFor({state:'visible',timeout});
       const dialog=page.getByRole('dialog').filter({has:page.getByRole('tab',{name:'Plain text',exact:true})});

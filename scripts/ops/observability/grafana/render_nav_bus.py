@@ -3062,6 +3062,12 @@ def apply_to_dashboard(
 
     stamp_exact_replay_queries(payload)
     _normalize_required_source_copy(payload)
+    if current_uid == "bioetl-incident-v1":
+        from scripts.ops.observability.grafana._audit_presentation import (
+            align_native_incident_fold,
+        )
+
+        align_native_incident_fold(payload)
     serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     current = safe_path.read_text(encoding="utf-8")
     if check:

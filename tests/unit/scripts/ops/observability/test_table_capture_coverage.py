@@ -755,7 +755,7 @@ const {captureInspectedValues}=require(process.argv[1]);
 const raw=process.argv[3];
 const displayed=process.argv[4];
 const cell={count:async()=>1,evaluate:async()=> displayed,scrollIntoViewIfNeeded:async()=>{},hover:async()=>{},
-  getByRole:()=>({count:async()=>1,click:async()=>{}})};
+  getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}})};
 const root={locator:()=>({filter:({hasText})=>{
   if(!hasText.test(displayed) || hasText.test(displayed+'-extra'))throw Error('Non-exact cell lookup');
   return {first:()=>cell};}})};
@@ -839,7 +839,7 @@ let inspecting=null;
 const cellFor=text=>({
   count:async()=>1,evaluate:async()=>text,
   scrollIntoViewIfNeeded:async()=>{scrollY=999;inspecting=text;},
-  hover:async()=>{},getByRole:()=>({count:async()=>1,click:async()=>{}}),
+  hover:async()=>{},getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}}),
 });
 const root={
   first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
@@ -933,7 +933,7 @@ let mounted=false;
 const cell={
   count:async()=>mounted?1:0,evaluate:async()=>'delayed',
   scrollIntoViewIfNeeded:async()=>{},hover:async()=>{},
-  getByRole:()=>({count:async()=>1,click:async()=>{}}),
+  getByRole:()=>({count:async()=>1,dispatchEvent:async type=>{if(type!=='click')throw Error('wrong Inspect activation');}}),
 };
 const root={locator:()=>({filter:()=>({first:()=>cell})})};
 const pre={waitFor:async()=>{},innerText:async()=>'delayed'};

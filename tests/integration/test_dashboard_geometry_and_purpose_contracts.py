@@ -34,7 +34,6 @@ from tests.integration._dashboard_layout_budgets import (
     MIN_HEIGHT_ALLOWLIST,
     PENDING_ACTION_VERBS,
     PERFORMANCE_BUDGETS_PATH,
-    ROOT_PANEL_GEOMETRY,
     SCALAR_DENSITY_ALLOWLIST,
     SCALAR_DENSITY_ENFORCED_UIDS,
     SCALAR_DENSITY_TYPES,
@@ -48,6 +47,7 @@ from tests.integration._dashboard_layout_budgets import (
     is_first_window_verdict_card,
     layout_dashboard_files,
     load_layout_dashboard,
+    root_panel_geometry,
     min_height_for,
     select_first_screen_budget_panels,
     title_leading_verb,
@@ -183,6 +183,7 @@ def test_row_headers_are_single_grid_unit(profile: str) -> None:
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
+    geometry = root_panel_geometry(profile)
     summary_heights = {
         (item["dashboard"], item["id"]): item["min_height"]
         for item in first_window_summary_tables()
@@ -203,7 +204,7 @@ def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
             if panel_type == "table" and not nested and is_first_window_panel(panel):
                 minimum = summary_heights.get(key, minimum)
             if panel_type == "stat" and not nested:
-                slot = ROOT_PANEL_GEOMETRY.get(dashboard_path.name, {}).get(
+                slot = geometry.get(dashboard_path.name, {}).get(
                     panel.get("id")
                 )
                 if slot is not None:
@@ -364,8 +365,9 @@ def test_canonical_answer_panels_are_root_first_window(profile: str) -> None:
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_contracted_root_panel_geometry(profile: str) -> None:
     files = {path.name: path for path in layout_dashboard_files(profile)}
-    assert ROOT_PANEL_GEOMETRY.keys() <= files.keys()
-    for filename, expected in ROOT_PANEL_GEOMETRY.items():
+    geometry = root_panel_geometry(profile)
+    assert geometry.keys() <= files.keys()
+    for filename, expected in geometry.items():
         dashboard = load_layout_dashboard(files[filename])
         actual = {panel["id"]: panel["gridPos"] for panel in dashboard["panels"]}
         for panel_id, grid_pos in expected.items():
