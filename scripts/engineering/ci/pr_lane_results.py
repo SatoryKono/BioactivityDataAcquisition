@@ -2710,6 +2710,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "CHANGELOG.md": ("tests/architecture/test_docs_version_sync.py",),
     ".coderabbit.yaml": ("tests/architecture/test_coderabbit_config.py",),
+    ".secrets.baseline": ("tests/architecture/test_antipatterns.py",),
     ".github/workflows/duplication-complexity.yml": (
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
         "tests/architecture/test_tech_debt_issues_5811_5816_closeout.py",
