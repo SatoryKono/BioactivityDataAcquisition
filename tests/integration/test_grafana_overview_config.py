@@ -22,6 +22,7 @@ from scripts.ops.observability.grafana._selected_run_panels import (
 
 import pytest
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     get_dashboard_panels,
     get_panel_expressions,
@@ -195,10 +196,10 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert "Monitor Scope Health" not in panels
     assert "Review First Action" not in panels
     assert panels["Review Run Domains"].get("id") == 9002
-    # F-05/F-07: subtitle is nav-bus chrome; mid-row evidence stays at y=6.
-    assert panels["Review Run Context"].get("gridPos", {}).get("y") == 6
+    budget = ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"]
+    assert panels["Review Run Context"]["gridPos"] == budget[99]
     assert panels["Review Selected Run Status"].get("id") == 9603
-    assert panels["Review Selected Run Status"].get("gridPos", {}).get("y") == 6
+    assert panels["Review Selected Run Status"]["gridPos"] == budget[9603]
     assert (
         panels["Review Run Domains"]["gridPos"]["y"]
         == panels["Review Run Context"]["gridPos"]["y"]

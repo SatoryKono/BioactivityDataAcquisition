@@ -21,7 +21,7 @@ a stage without tracked removals stays UNKNOWN. These columns do not use
 current telemetry.
 
 ### Review Run Context
-- **Type:** Table
+- **Type:** Stat
 - **Panel ID:** `9400`
 - Shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
   requested Run ID, execution, verdict and Context checked at.
@@ -61,7 +61,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 
 | ID | Title | Type |
 | --- | --- | --- |
-| 9400 | Review Run Context | table |
+| 9400 | Review Run Context | stat |
 | 9406 | Review Selected Run Status | table |
 | 9402 | Inspect Run Identity | text |
 | 9403 | Inspect Processed Records | table |

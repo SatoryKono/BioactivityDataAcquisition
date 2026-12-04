@@ -284,7 +284,8 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert 9401 not in panels
     assert {9400, 9406, 9402, 9403}.issubset(panels)
     assert "SELECTED RUN" in panels[9400]["description"]
-    assert panels[9400]["type"] == "table"
+    assert panels[9400]["type"] == "stat"
+    assert panels[9400]["options"]["textMode"] == "value_and_name"
     assert panels[9400]["title"] == "Review Run Context"
     assert "TIME RANGE telemetry never proves this run" in panels[9400]["description"]
     identity = panels[9402]

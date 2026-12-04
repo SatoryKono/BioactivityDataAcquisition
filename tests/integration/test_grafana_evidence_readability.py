@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
+
 import pytest
 
 from scripts.ops.observability.grafana._evidence_readability import (
@@ -54,9 +56,7 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     assert summary["gridPos"]["y"] < domains["gridPos"]["y"]
     assert domains["gridPos"]["x"] == 10
     assert domains["gridPos"]["w"] == 14
-    assert summary["gridPos"]["x"] == 0
-    assert summary["gridPos"]["w"] == 10
-    assert summary["gridPos"]["h"] == 5
+    assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
     # Domains follow the context table; F-05/F-07 subtitle is nav chrome
     # (nav h=3) so first-window domains keep F-30 table_h=7 within max(y+h)≤18.
     assert domains["gridPos"]["h"] == 7

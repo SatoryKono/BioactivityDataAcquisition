@@ -1379,11 +1379,14 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
         for pid, height in expected.items():
             panel = panels[pid]
             assert panel["gridPos"]["h"] == height
-            if panel["type"] == "table":
+            if panel["type"] in {"table", "stat"}:
                 assert panel["title"] == "Review Run Context"
                 assert panel["targets"][0]["withTransforms"] is False
                 assert "selection_context" in json.dumps(panel["transformations"])
-                assert panel["options"]["cellHeight"] == "sm"
+                if panel["type"] == "table":
+                    assert panel["options"]["cellHeight"] == "sm"
+                else:
+                    assert panel["options"]["textMode"] == "value_and_name"
             else:
                 assert panel["options"]["mode"] == "html"
                 assert "overflow:hidden" not in panel["options"]["content"]

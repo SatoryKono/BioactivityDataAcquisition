@@ -22,6 +22,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     get_dashboard_panels,
     load_dashboard,
@@ -68,8 +69,7 @@ def test_dq_v2_exposes_current_silver_reject_evidence_panels() -> None:
     ):
         assert outcome in stage_selector
     assert all("expr" not in t for t in panel["targets"])
-    assert panel["gridPos"]["h"] == 5
-    assert panel["gridPos"]["y"] + panel["gridPos"]["h"] == 18
+    assert panel["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9403]
     assert panel["options"]["footer"]["enablePagination"] is True
     assert not any(t["id"] == "limit" for t in panel["transformations"])
 

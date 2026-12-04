@@ -14,6 +14,10 @@ root_panel_geometry:
     9002: {x: 10, y: 9, w: 14, h: 7}
     9300: {x: 0, y: 9, w: 10, h: 7}
     9603: {x: 0, y: 5, w: 10, h: 4}
+    # One glanceable value per column fits the compact stat strip.
+    9604: {x: 0, y: 3, w: 5, h: 2}
+    9605: {x: 5, y: 3, w: 5, h: 2}
+    9606: {x: 10, y: 3, w: 14, h: 2}
   bioetl-dq-v2.json:
     9400: {x: 0, y: 2, w: 24, h: 3}
     9406: {x: 0, y: 5, w: 24, h: 6}
@@ -154,6 +158,7 @@ first_window_summary_tables:
 - dashboard: bioetl-overview-v2.json
   id: 9603
   max_rows: 1
+  min_height: 4
   owner: '@bioetl-observability'
   bind: limit
 - dashboard: bioetl-overview-v2.json

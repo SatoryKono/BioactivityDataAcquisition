@@ -374,8 +374,7 @@ def test_rf003_1024_layout_prioritizes_actions_and_readability() -> None:
     status = _panel(overview, 9603)
     inputs = _panel(overview, 9002)
     assert inputs["title"] == "Review Run Domains"
-    # F-05/F-07: subtitle is nav-bus chrome; nav h=3 shifts mid/table by +1.
-    assert status["gridPos"]["y"] == 6
+    assert status["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
     assert inputs["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
     assert inputs["gridPos"]["y"] + inputs["gridPos"]["h"] <= FIRST_WINDOW_Y
     assert inputs["gridPos"]["w"] >= 8

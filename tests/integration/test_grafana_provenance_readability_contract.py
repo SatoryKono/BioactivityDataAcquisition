@@ -95,7 +95,9 @@ def test_provenance_panel_readability_contract(
     if filename in {"bioetl-overview-v2.json", "bioetl-dq-v2.json"}:
         # LA-12 replaces static copy with evidence from the shared saved-run frame.
         assert panel["title"] == "Review Run Context"
-        assert panel["type"] == "table"
+        assert panel["type"] == ("table" if panel_id == 99 else "stat")
+        if panel_id == 9400:
+            assert panel["options"]["textMode"] == "value_and_name"
         assert panel["gridPos"] == ROOT_PANEL_GEOMETRY[filename][panel_id]
         assert panel["targets"][0]["withTransforms"] is False
         assert panel["targets"][0]["panelId"] == (9002 if panel_id == 99 else 9406)
