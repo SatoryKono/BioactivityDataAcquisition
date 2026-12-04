@@ -135,6 +135,16 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     disclosure["gridPos"]["y"] = 25
     disclosure["panels"][0]["gridPos"]["y"] = 26
     stamp_run_selection_context(payload)
+    context = next(p for p in payload["panels"] if p["id"] == 9400)
+    assert context["type"] == "stat"
+    assert context["options"]["reduceOptions"]["fields"] == "/.*/"
+    organized = next(t for t in context["transformations"] if t["id"] == "organize")
+    assert list(organized["options"]["renameByName"].values()) == [
+        "Context",
+        "Read at",
+        "Saved assessment at",
+        "Saved age · not source age",
+    ]
     first = deepcopy(payload)
     assert disclosure["gridPos"]["y"] == 21
     assert disclosure["panels"][0]["gridPos"]["y"] == 22

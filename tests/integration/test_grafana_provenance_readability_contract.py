@@ -36,7 +36,6 @@ _SPECS = {
         (
             "PERIOD END SNAPSHOT",
             "GLOBAL",
-            "not verified causes",
             "Run ID does not filter",
         ),
     ),
@@ -126,6 +125,7 @@ def test_provenance_panel_readability_contract(
     assert "line-height:1.2" in content or "line-height:20px" in content
     assert all(token in content for token in required_copy)
     if filename == "bioetl-incident-v1.json":
+        assert "Suspects are not verified causes." in panel["description"]
         adaptive = panel["options"]["bioetlCurrentPresentation"]
         assert "CURRENT" in adaptive["content"]
         assert "CURRENT" in adaptive["description"]

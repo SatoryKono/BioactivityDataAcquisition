@@ -468,6 +468,10 @@ def apply_workflow_scope(payload: dict) -> None:
                     "CURRENT: ${workflow:text} / ${pipeline:text} / ${run_type:text}; "
                     "Run ID does not filter GLOBAL tables.</div>"
                 )
+                cause_note = "Suspects are not verified causes."
+                description = panel.get("description", "")
+                if cause_note not in description:
+                    panel["description"] = f"{description} {cause_note}".strip()
             else:
                 panel["options"]["content"] = (
                     '<div style="padding:4px 10px;border-left:4px solid #6b7280;'
