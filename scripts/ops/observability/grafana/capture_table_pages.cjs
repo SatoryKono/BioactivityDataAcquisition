@@ -30,18 +30,36 @@ function tableEvidence(el) {
   };
 }
 
-async function captureObservedTable(page, root, {file, timeout, observe}) {
-  const evidence = await root.evaluate(tableEvidence);
-  const before = await observe?.(evidence);
-  const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(
-    page, root, {path:file, animations:'disabled', timeout});
-  if (observe) {
-    const after = await observe(await root.evaluate(tableEvidence));
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
-      throw new Error('Run Explorer rows changed while taking a screenshot');
-    }
+class CatalogRowChanged extends Error {}
+
+async function captureObservedTable(page, root, options) {
+  try {
+    return await captureTableAttempt(page, root, options);
+  } catch (error) {
+    if (!(error instanceof CatalogRowChanged)) throw error;
+    return captureTableAttempt(page, root, options);
   }
-  return {evidence, bytes};
+}
+
+async function captureTableAttempt(page, root, {file, timeout, observe}) {
+  // A virtualized row can be replaced with another node showing the same label.
+  const mounted = observe && await root.evaluateHandle(el => [...el.querySelectorAll('[role="row"]')]);
+  try {
+    const evidence = await root.evaluate(tableEvidence);
+    const before = await observe?.(evidence);
+    const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(
+      page, root, {path:file, animations:'disabled', timeout});
+    if (observe) {
+      const after = await observe(await root.evaluate(tableEvidence));
+      const stillMounted = await mounted.evaluate(rows => rows.every(row => row.isConnected));
+      if (!stillMounted || JSON.stringify(before) !== JSON.stringify(after)) {
+        throw new CatalogRowChanged('Run Explorer rows changed while taking a screenshot');
+      }
+    }
+    return {evidence, bytes};
+  } finally {
+    await mounted?.dispose();
+  }
 }
 
 function mergeInspected(existing, next) {
@@ -842,7 +860,7 @@ function nativeCatalogRunIds(observations, expectedIds) {
       const [runId] = exactIds;
       if (exactIds.size !== 1 || !expectedIds.includes(runId)
           || [...row.labels].some(label => label !== runId && label !== runId.slice(0, 8) + '…')) {
-        throw new Error(`Run Explorer native row ${index} has no exact pinned catalog identity`);
+        throw new CatalogRowChanged(`Run Explorer native row ${index} has no exact pinned catalog identity`);
       }
       return runId;
     });

@@ -568,6 +568,9 @@ const page={
     [
         "stable",
         "stable_tooltip",
+        "row_remounted_once",
+        "row_remounted_twice",
+        "identity_changed_once",
         "reorder",
         "substitution",
         "same_prefix_substitution",
@@ -590,13 +593,20 @@ if(scenario==='substitution')visibleIds[1]='cccccccc-0000-0000-0000-000000000000
 if(scenario==='same_prefix_substitution')visibleIds[1]='bbbbbbbb-0000-0000-0000-000000000001';
 const catalogSnapshot={status:'READY',runIds};
 let row=0, menuOpen=false, usedAction;
+let shots=0, mountGeneration=0, identityRead=false;
 zoom.captureElementScreenshot=async(_, __, options)=>{
+  shots++;
+  if((scenario==='row_remounted_once' && shots===1) || scenario==='row_remounted_twice') mountGeneration++;
   const png=Buffer.from('test');
   fs.writeFileSync(options.path,png);
   return png;
 };
 const root={
   first(){return this;},
+  evaluateHandle:async()=>{
+    const generation=mountGeneration;
+    return {evaluate:async()=>generation===mountGeneration,dispose:async()=>{}};
+  },
   scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
   locator:selector=>{
     if(selector==='[role="navigation"]')return {
@@ -618,11 +628,18 @@ const root={
     count:async()=>1,press:async()=>{row++;},
     isDisabled:async()=>name==='next page'?row===1:row===0,
   }),
-  evaluate:async()=>({scrollers:[],cells:[
-    {role:'columnheader',column:'1',text:'Run ID'},
-    {role:'cell',row:'2',column:'1',text:visibleIds[row].slice(0,8)+'…',catalogMenu:row===1,
-      links:row===0?[{href:'https://example.test/d/run?var-run_id='+visibleIds[row]}]:[]},
-  ]}),
+  evaluate:async()=>{
+    let id = visibleIds[row];
+    if(scenario==='identity_changed_once' && shots===1 && row===0 && !identityRead) {
+      identityRead = true;
+      id = runIds[1];
+    }
+    return {scrollers:[],cells:[
+      {role:'columnheader',column:'1',text:'Run ID'},
+      {role:'cell',row:'2',column:'1',text:id.slice(0,8)+'…',catalogMenu:row===1,
+        links:row===0?[{href:'https://example.test/d/run?var-run_id='+id}]:[]},
+    ]};
+  },
 };
 const nativeAction=source=>({
   waitFor:async({state})=>{
@@ -658,9 +675,9 @@ const page={
       outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
       readRunCatalog:()=>catalogSnapshot,
     });
-    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen,usedAction}));
+    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen,usedAction,shots}));
   } catch(error) {
-    console.log(JSON.stringify({error:error.message,row,menuOpen}));
+    console.log(JSON.stringify({error:error.message,row,menuOpen,shots}));
   }
 })();
 """
@@ -685,7 +702,13 @@ const page={
     evidence = json.loads(result.stdout)
     assert evidence["row"] == 0
     assert not evidence["menuOpen"]
-    if scenario in {"stable", "stable_tooltip"}:
+    if scenario in {
+        "stable",
+        "stable_tooltip",
+        "row_remounted_once",
+        "identity_changed_once",
+    }:
+        assert evidence["shots"] == (2 if scenario.startswith("stable") else 3)
         assert evidence["status"] == "COMPLETE"
         assert evidence["usedAction"] == (
             "tooltip" if scenario == "stable_tooltip" else "menu"
@@ -694,6 +717,9 @@ const page={
             ["aaaaaaaa-0000-0000-0000-000000000000"],
             ["bbbbbbbb-0000-0000-0000-000000000000"],
         ]
+    elif scenario == "row_remounted_twice":
+        assert evidence["shots"] == 2
+        assert "rows changed while taking a screenshot" in evidence["error"]
     elif scenario == "reorder":
         assert "catalog occurrence changed on page 1" in evidence["error"]
     else:
