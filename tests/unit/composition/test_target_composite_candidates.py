@@ -278,7 +278,9 @@ def test_partial_write_requires_recovery_and_never_completes_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     request = _request(tmp_path, "V32")
-    from bioetl.infrastructure.storage import target_composite_candidate_io as candidate_io
+    from bioetl.infrastructure.storage import (
+        target_composite_candidate_io as candidate_io,
+    )
 
     write = candidate_io._write_candidate
 

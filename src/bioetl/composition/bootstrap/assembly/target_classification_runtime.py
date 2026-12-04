@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
 from typing import cast
 
 from pandera.pandas import DataFrameModel
@@ -57,73 +56,23 @@ from bioetl.composition.runtime_builders.config_access import (
     load_pipeline_config,
 )
 from bioetl.domain.ports import ContractPolicyProtocol
-from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
-from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
     TargetClassificationSchemaProfile,
     resolve_target_classification_profile,
+    select_target_classification_versions,
+)
+from bioetl.infrastructure.storage.target_composite_candidates import (
+    build_composite_runtime_policy,
 )
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
 )
 
-from bioetl.domain.composite.enriched_target_features import (
-    COMPOSITE_CLASSIFICATION_OWNER,
-    COMPOSITE_CLASSIFICATION_V12_FIELDS,
-    TARGET_CLASSIFICATION_V33_FIELDS,
-    composite_classification_row_id,
-)
-from bioetl.domain.composite.target_classification_hash import (
-    SOURCE_HASH_FIELD,
-    TARGET_ID_COLUMNS,
-    composite_target_classification_hash,
-)
-from bioetl.infrastructure.storage.target_migration_composite import (
-    CompositeRuntimePolicy,
-)
-from bioetl.domain.config.target_classification import (
-    target_classification_fields_for_version,
-)
-
-STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
-COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
-COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
-
 _isolated_v30_repair: ContextVar[PipelineYamlConfig | None] = ContextVar(
     "isolated_v30_target_fk_repair", default=None
 )
-
-
-@dataclass(frozen=True, slots=True)
-class TargetClassificationVersionTuple:
-    """Explicit standalone / computational / composite versions for one run."""
-
-    standalone_physical: str
-    computational_schema: str
-    composite_physical: str
-
-
-def select_target_classification_versions(
-    config: PipelineYamlConfig,
-    profile: LoadedIupharProfile | None,
-) -> TargetClassificationVersionTuple:
-    """Bind physical and computational versions without guessing defaults."""
-    standalone = config.target_classification.to_domain().contract_version
-    if standalone not in STANDALONE_PHYSICAL_VERSIONS:
-        raise ValueError(f"unsupported standalone physical contract: {standalone}")
-    if profile is None:
-        computational = "3.1.0"
-    else:
-        computational = profile.classification_schema_version
-        if computational not in COMPUTATIONAL_SCHEMA_VERSIONS:
-            raise ValueError(
-                f"unsupported IUPHAR computational profile tuple: {computational}"
-            )
-        validate_adapter_compatibility(profile, table_contract=standalone)
-    composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
-    return TargetClassificationVersionTuple(standalone, computational, composite)
 
 
 @contextmanager
@@ -320,34 +269,6 @@ def configure_target_transformer(
         )
         if session is not None:
             transformer.configure_target_classification(session)
-
-
-def build_composite_runtime_policy() -> CompositeRuntimePolicy:
-    """Bind trusted Composite classification constants for storage validators."""
-    silver = target_classification_fields_for_version("3.3.0")
-    gold = COMPOSITE_CLASSIFICATION_V12_FIELDS
-    schema_cls = resolve_composite_gold_schema("target", version="1.2.0")
-    if schema_cls is None:
-        raise ValueError("composite target Gold schema 1.2.0 is required")
-    schema = cast(type[DataFrameModel], schema_cls).to_schema()
-
-    def source_fields(profile: str) -> frozenset[str]:
-        version = "3.1.0" if profile == "V31" else "3.2.0"
-        return frozenset(target_classification_fields_for_version(version))
-
-    return CompositeRuntimePolicy(
-        SOURCE_HASH_FIELD,
-        TARGET_ID_COLUMNS,
-        composite_target_classification_hash,
-        COMPOSITE_CLASSIFICATION_OWNER,
-        silver,
-        gold,
-        TARGET_CLASSIFICATION_V33_FIELDS,
-        source_fields,
-        lambda frame: schema.validate(frame, lazy=True),
-        lambda frame: schema.select_columns(list(gold)).validate(frame, lazy=True),
-        composite_classification_row_id,
-    )
 
 
 def _make_composite_stage(

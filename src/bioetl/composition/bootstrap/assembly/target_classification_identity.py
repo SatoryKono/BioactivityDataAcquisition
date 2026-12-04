@@ -13,7 +13,6 @@ from bioetl.composition.factories.pipeline.run_context_contract_identity import 
     NormalizedContractIdentity,
 )
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-    build_composite_runtime_policy as build_composite_runtime_policy,
     resolve_target_runtime_config,
 )
 from bioetl.domain.context import PipelineRunContext
@@ -41,6 +40,9 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+)
+from bioetl.infrastructure.storage.target_composite_candidates import (
+    build_composite_runtime_policy as build_composite_runtime_policy,
 )
 
 

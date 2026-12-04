@@ -55,8 +55,11 @@ if TYPE_CHECKING:
 __all__ = [
     "bind_target_deployment",
     "bind_target_rehearsal",
+    "bind_target_synthetic_v33_recovery",
+    "bind_target_synthetic_v33_rehearsal",
     "bootstrap_metrics_service",
     "create_metrics_service",
+    "read_synthetic_v33_old_profile",
     "refresh_control_plane_integrity_metrics",
 ]
 
@@ -278,3 +281,17 @@ def bind_target_rehearsal(
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(paths.workspace.resolve()),
     )
+
+
+def __getattr__(name: str) -> object:
+    if name in {
+        "bind_target_synthetic_v33_rehearsal",
+        "bind_target_synthetic_v33_recovery",
+        "read_synthetic_v33_old_profile",
+    }:
+        import importlib
+
+        return getattr(
+            importlib.import_module("bioetl.composition.bootstrap.cli.config"), name
+        )
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

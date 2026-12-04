@@ -30,6 +30,7 @@ from bioetl.domain.contracts.gold.chembl_target_classification import (
     target_v32_schema_hash,
     target_v33_schema_hash,
 )
+from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
@@ -43,9 +44,44 @@ from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
 
 if TYPE_CHECKING:
     from bioetl.domain.composite import ColumnGroupConfig, DataSchemaConfig
+    from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
     from bioetl.infrastructure.schemas.pipeline_config_common_schemas import (
         AuthoritativeContentHashPolicyConfig,
     )
+
+STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
+COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
+COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
+
+
+@dataclass(frozen=True, slots=True)
+class TargetClassificationVersionTuple:
+    """Explicit standalone / computational / composite versions for one run."""
+
+    standalone_physical: str
+    computational_schema: str
+    composite_physical: str
+
+
+def select_target_classification_versions(
+    config: PipelineYamlConfig,
+    profile: LoadedIupharProfile | None,
+) -> TargetClassificationVersionTuple:
+    """Bind physical and computational versions without guessing defaults."""
+    standalone = config.target_classification.to_domain().contract_version
+    if standalone not in STANDALONE_PHYSICAL_VERSIONS:
+        raise ValueError(f"unsupported standalone physical contract: {standalone}")
+    if profile is None:
+        computational = "3.1.0"
+    else:
+        computational = profile.classification_schema_version
+        if computational not in COMPUTATIONAL_SCHEMA_VERSIONS:
+            raise ValueError(
+                f"unsupported IUPHAR computational profile tuple: {computational}"
+            )
+        validate_adapter_compatibility(profile, table_contract=standalone)
+    composite = standalone if standalone in COMPOSITE_PHYSICAL_VERSIONS else "3.1.0"
+    return TargetClassificationVersionTuple(standalone, computational, composite)
 
 
 def _policy_fields(
@@ -294,7 +330,9 @@ __all__ = [
     "ChEMBLTargetGoldSchemaV32",
     "ChEMBLTargetGoldSchemaV33",
     "TargetClassificationSchemaProfile",
+    "TargetClassificationVersionTuple",
     "resolve_target_classification_profile",
+    "select_target_classification_versions",
     "target_classification_fields_for_version",
     "target_v31_schema_hash",
     "target_v32_schema_hash",
