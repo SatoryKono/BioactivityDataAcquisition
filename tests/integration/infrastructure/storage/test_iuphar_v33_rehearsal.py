@@ -29,7 +29,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     freeze_composite_inputs,
 )
 from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
-from bioetl.composition.bootstrap.cli.config import (
+from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
     bind_target_synthetic_v33_rehearsal,
 )
 from bioetl.domain.composite.enriched_target_features import (
@@ -95,8 +95,15 @@ def _four_table_case(case, source_profile="V31"):
     paths, occurrence, copied, active, settings, fields, _ = case
     initial = _bind(case)
     _build_rehearsal_candidates(paths, fields, initial)
-    prepare_target_migration(paths, legacy_include_fields=fields, deployment=initial, runtime_policy=build_composite_runtime_policy())
-    promote_target_migration(paths, deployment=initial, runtime_policy=build_composite_runtime_policy())
+    prepare_target_migration(
+        paths,
+        legacy_include_fields=fields,
+        deployment=initial,
+        runtime_policy=build_composite_runtime_policy(),
+    )
+    promote_target_migration(
+        paths, deployment=initial, runtime_policy=build_composite_runtime_policy()
+    )
     _make_source_history(paths, fields, source_profile)
     if source_profile == "V32":
         config = yaml.safe_load(paths.config.read_bytes())
@@ -446,7 +453,10 @@ def test_four_tables_promote_and_restore_exact_bytes(
     with read_synthetic_v33_rehearsal(paths, deployment=binding) as visible:
         assert {name: _tree_hashes(path) for name, path in visible.items()} == before
     promoted = promote_target_migration(
-        paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+        paths,
+        deployment=binding,
+        rehearsal_evidence=evidence,
+        runtime_policy=build_composite_runtime_policy(),
     )
     assert promoted["phase"] == "promoted"
     assert {name: _tree_hashes(getattr(paths, name)) for name in names} == candidates
@@ -648,7 +658,10 @@ except ValueError as exc:
         assert independent_reader() == "locked"
         with pytest.raises(OSError):
             promote_target_migration(
-                paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+                paths,
+                deployment=binding,
+                rehearsal_evidence=evidence,
+                runtime_policy=build_composite_runtime_policy(),
             )
 
     class SimulatedCrash(BaseException):
@@ -669,7 +682,10 @@ except ValueError as exc:
         patch.setattr(migration, "_rename_no_replace", interrupt)
         with pytest.raises(SimulatedCrash):
             promote_target_migration(
-                paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+                paths,
+                deployment=binding,
+                rehearsal_evidence=evidence,
+                runtime_policy=build_composite_runtime_policy(),
             )
 
     with pytest.raises(ValueError, match="recovery required"):
@@ -713,7 +729,7 @@ def test_four_table_crashes_restore_and_replay(rehearsal, monkeypatch):
             source_profile="V31",
             destination_profile="V33",
             rehearsal_evidence=evidence,
-        runtime_policy=build_composite_runtime_policy(),
+            runtime_policy=build_composite_runtime_policy(),
         )
         count = 0
 
@@ -730,7 +746,10 @@ def test_four_table_crashes_restore_and_replay(rehearsal, monkeypatch):
             patch.setattr(migration, operation, crash_at_boundary)
             with pytest.raises(SimulatedCrash):
                 promote_target_migration(
-                    paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+                    paths,
+                    deployment=binding,
+                    rehearsal_evidence=evidence,
+                    runtime_policy=build_composite_runtime_policy(),
                 )
 
         journal = json.loads((paths.backup / "journal.json").read_bytes())
@@ -761,7 +780,10 @@ def test_four_table_crashes_restore_and_replay(rehearsal, monkeypatch):
     )
     assert (
         promote_target_migration(
-            paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+            paths,
+            deployment=binding,
+            rehearsal_evidence=evidence,
+            runtime_policy=build_composite_runtime_policy(),
         )["phase"]
         == "promoted"
     )
@@ -784,7 +806,12 @@ def test_rollback_refuses_journal_with_forged_unmoved_config(rehearsal):
         rehearsal_evidence=evidence,
         runtime_policy=build_composite_runtime_policy(),
     )
-    promote_target_migration(paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy())
+    promote_target_migration(
+        paths,
+        deployment=binding,
+        rehearsal_evidence=evidence,
+        runtime_policy=build_composite_runtime_policy(),
+    )
     names = ("silver", "gold", "composite_silver", "composite_gold", "config")
     promoted = {name: _tree_hashes(getattr(paths, name)) for name in names}
     journal_path = paths.backup / "journal.json"
@@ -831,7 +858,10 @@ def test_promote_failure_restores_candidate_dependency_and_can_retry(
         patch.setattr(migration, "_rename_no_replace", fail_after_candidate_config)
         with pytest.raises(OSError, match="injected failure"):
             promote_target_migration(
-                paths, deployment=binding, rehearsal_evidence=evidence, runtime_policy=build_composite_runtime_policy()
+                paths,
+                deployment=binding,
+                rehearsal_evidence=evidence,
+                runtime_policy=build_composite_runtime_policy(),
             )
 
     assert {name: _tree_hashes(getattr(paths, name)) for name in names} == before

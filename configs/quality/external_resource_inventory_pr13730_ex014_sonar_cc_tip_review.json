@@ -1,43 +1,34 @@
 {
   "schema_version": 1,
-  "catalog_ref": "4e0d7994705b59d9437d1cc25b1ff3554d3b1df5",
-  "source_ref": "4e0d7994705b59d9437d1cc25b1ff3554d3b1df5",
+  "catalog_ref": "88dfdaab299563143043a167a455aa81b8f58b48",
+  "source_ref": "33b4e09f281e2ae2269e67f12915ab9aa674a82d",
   "source_reviews": {
-    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "EX-014 #13527 post-merge tip: Sonar complexity helpers in candidate dependency collection. Existing path.read_bytes acquisition retained with line remap only; no new external client lifetime.",
-    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "EX-014 #13527 post-merge tip: split rollback/rename helpers. Existing TemporaryDirectory/write_bytes/rglob sites retained in-place; foreign resource identities are not removed.",
-    "src/bioetl/infrastructure/storage/target_composite_candidates.py": "EX-014 #13527 post-merge tip: extract _write_sealed_candidates and await it via asyncio.to_thread. Existing shutil.copytree site remapped; new default-executor site declared explicitly.",
-    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "EX-014 #13527 post-merge tip: extract classification check helpers. No acquisition sites in this module; review covers source blob drift only.",
-    "src/bioetl/infrastructure/storage/target_migration_composite.py": "EX-014 #13527 post-merge tip: extract composite migration helpers. Existing DeltaTable acquisition retained at the same line/expression; no new owner.",
-    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": "EX-014 #13527 post-merge tip: extract physical-column assertion helper. Existing log.open acquisition retained at the same line/expression."
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Keep the existing entry point via a static re-export of the Composite policy and remove a runtime import cycle.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Own the Composite policy beside its stage wiring and type the request without changing resource paths or release authority.",
+    "src/bioetl/composition/bootstrap/cli/config.py": "Restore the established configuration-service seam; the synthetic V33 binder moves to its own previous owner path.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "Remove the dynamic re-export of new synthetic binder methods. Metrics construction, deployment binding and active resource protection retain their behavior.",
+    "src/bioetl/composition/bootstrap/cli/service_builders.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/composition/bootstrap/cli/target_synthetic_rehearsal_binding.py": "Restore the prior dedicated binder module. Code moved from the config facade preserves the synthetic rehearsal, recovery and old-profile validation contracts.",
+    "src/bioetl/infrastructure/storage/target_candidate_source_validation.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_io.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_composite_candidates.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_candidate_restoration.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_journal_io.py": "Use the downstream-free writer guard before opening the same lock. Journal atomicity, retry isolation and managed writer checks remain in effect.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "Apply the repository Ruff and type checks. Preserve resource acquisition, ownership, and recovery behavior.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Re-export the managed writer scanner from its existing command-classification module. Cohort and profile validators are preserved.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_commands.py": "Own the existing managed process census beside its command classification. The same processes are rejected before journal lock acquisition."
   },
-  "expression_updates": {},
-  "segment_updates": {},
   "line_updates": {
-    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": {
-      "208": 212
-    },
-    "src/bioetl/infrastructure/storage/target_composite_candidates.py": {
-      "285": 313
+    "src/bioetl/infrastructure/storage/target_migration_journal_io.py": {
+      "102": 101,
+      "108": 107
     }
-  },
-  "reference_moves": [],
-  "exclusion_moves": [],
-  "resource_updates": {},
-  "additional_bindings": {},
-  "additional_sites": {
-    "asyncio.default-executor": [
-      {
-        "site": {
-          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
-          "scope": "_commit_candidates.write",
-          "call": "asyncio.to_thread",
-          "expression": "asyncio.to_thread(_write_sealed_candidates, request, paths, source, new_silver, new_gold, policy=policy, targets=targets, identity=identity, dependency_hashes=dependency_hashes)",
-          "line": 240
-        },
-        "shutdown": "to_thread and run_in_executor(None,...) share the loop-owned executor. Explicit executor submissions borrow their separately inventoried pool. Awaiters do not own the pool; cancellation alone does not stop blocking work."
-      }
-    ]
-  },
-  "new_resources": [],
-  "new_exclusions": []
+  }
 }

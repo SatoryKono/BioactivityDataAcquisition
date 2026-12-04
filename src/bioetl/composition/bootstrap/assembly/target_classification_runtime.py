@@ -6,6 +6,9 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import cast
+
+from pandera.pandas import DataFrameModel
 
 from bioetl.application.core.wiring.registry import (
     TargetClassifiedTransformer,
@@ -35,10 +38,11 @@ from bioetl.infrastructure.adapters.iuphar import (
 from bioetl.infrastructure.config.composite_config_api import (
     resolve_composite_gold_schema,
 )
-from bioetl.infrastructure.storage import target_composite_candidates as _composite_candidates
+from bioetl.infrastructure.storage import (
+    target_composite_candidates as _composite_candidates,
+)
 from bioetl.infrastructure.storage.target_composite_candidates import (
     CompositeCandidateRequest,
-    freeze_composite_inputs,
 )
 from bioetl.application.services.target_runtime.scope import (
     get_target_classification_dependency,
@@ -63,6 +67,24 @@ from bioetl.infrastructure.config.target_classification_profile import (
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
+)
+
+from bioetl.domain.composite.enriched_target_features import (
+    COMPOSITE_CLASSIFICATION_OWNER,
+    COMPOSITE_CLASSIFICATION_V12_FIELDS,
+    TARGET_CLASSIFICATION_V33_FIELDS,
+    composite_classification_row_id,
+)
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    TARGET_ID_COLUMNS,
+    composite_target_classification_hash,
+)
+from bioetl.infrastructure.storage.target_migration_composite import (
+    CompositeRuntimePolicy,
+)
+from bioetl.domain.config.target_classification import (
+    target_classification_fields_for_version,
 )
 
 STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
@@ -300,7 +322,37 @@ def configure_target_transformer(
             transformer.configure_target_classification(session)
 
 
-def _make_composite_stage(request: object) -> CompositeTargetClassification:
+def build_composite_runtime_policy() -> CompositeRuntimePolicy:
+    """Bind trusted Composite classification constants for storage validators."""
+    silver = target_classification_fields_for_version("3.3.0")
+    gold = COMPOSITE_CLASSIFICATION_V12_FIELDS
+    schema_cls = resolve_composite_gold_schema("target", version="1.2.0")
+    if schema_cls is None:
+        raise ValueError("composite target Gold schema 1.2.0 is required")
+    schema = cast(type[DataFrameModel], schema_cls).to_schema()
+
+    def source_fields(profile: str) -> frozenset[str]:
+        version = "3.1.0" if profile == "V31" else "3.2.0"
+        return frozenset(target_classification_fields_for_version(version))
+
+    return CompositeRuntimePolicy(
+        SOURCE_HASH_FIELD,
+        TARGET_ID_COLUMNS,
+        composite_target_classification_hash,
+        COMPOSITE_CLASSIFICATION_OWNER,
+        silver,
+        gold,
+        TARGET_CLASSIFICATION_V33_FIELDS,
+        source_fields,
+        lambda frame: schema.validate(frame, lazy=True),
+        lambda frame: schema.select_columns(list(gold)).validate(frame, lazy=True),
+        composite_classification_row_id,
+    )
+
+
+def _make_composite_stage(
+    request: CompositeCandidateRequest,
+) -> CompositeTargetClassification:
     profile = request.profile
     store = LocalTargetClassificationEvidenceStore(
         request.evidence_dir,
@@ -324,24 +376,22 @@ def _make_composite_stage(request: object) -> CompositeTargetClassification:
     )
     return CompositeTargetClassification(session, table_contract="3.3.0")
 
-async def build_composite_candidates(request: object) -> dict[str, object]:
+
+async def build_composite_candidates(
+    request: CompositeCandidateRequest,
+) -> dict[str, object]:
     """Wire application stage hooks into storage composite candidate publishing."""
     schema = resolve_composite_gold_schema("target", version="1.2.0")
     if schema is None:
         raise ValueError("composite target Gold schema 1.2.0 is required")
-    import importlib
-
-    policy = importlib.import_module(
-        "bioetl.composition.bootstrap.assembly.target_classification_identity"
-    ).build_composite_runtime_policy()
+    policy = build_composite_runtime_policy()
     return await _composite_candidates.build_composite_candidates(
         request,
         stage=_make_composite_stage(request),
         policy=policy,
-        gold_schema=schema.to_schema(),
+        gold_schema=cast(type[DataFrameModel], schema).to_schema(),
         project_gold=project_gold_classification_frame,
         commit_joined=commit_joined_classification,
         dependency_hashes=source_hashes(request.dependency_frames),
         occurrence_id=composite_classification_run_id,
     )
-

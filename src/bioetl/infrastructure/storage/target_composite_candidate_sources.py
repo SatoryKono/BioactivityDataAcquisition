@@ -10,6 +10,10 @@ from deltalake import DeltaTable
 
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    _reject_environment,
+    _reject_links,
+)
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _tree_hashes,
 )
@@ -27,10 +31,6 @@ from bioetl.infrastructure.storage.target_migration_composite_checks import (
     _check_data_path,
     _check_log_references,
     _versions,
-)
-from bioetl.infrastructure.storage.target_candidate_dependencies import (
-    _reject_environment,
-    _reject_links,
 )
 
 
@@ -76,7 +76,9 @@ def _assert_workspace_paths(
 
 
 def _assert_disjoint_outputs(
-    output: Mapping[str, Path], all_paths: Mapping[str, Path], selected: Mapping[str, Path]
+    output: Mapping[str, Path],
+    all_paths: Mapping[str, Path],
+    selected: Mapping[str, Path],
 ) -> None:
     for name, path in output.items():
         _reject_links(path)
@@ -133,9 +135,7 @@ def _check_locations(
     output["evidence"] = evidence_dir
     workspace = workspace.resolve(strict=True)
     _assert_workspace_paths(selected, workspace, evidence_dir)
-    validate_rehearsal_paths(
-        output, workspace=workspace, rehearsal_root=rehearsal_root
-    )
+    validate_rehearsal_paths(output, workspace=workspace, rehearsal_root=rehearsal_root)
     _assert_disjoint_outputs(output, paths, selected)
     _assert_candidate_locks(output, paths, evidence_dir)
     return selected
@@ -180,8 +180,11 @@ def _load_sources(
         source_anchor_oracle,
     )
     expected = set(policy.source_fields_for_profile(source_profile))
-    if set(delta_schema_to_pyarrow(tables["silver"].schema()).names).intersection(
-        policy.silver_fields
-    ) != expected:
+    if (
+        set(delta_schema_to_pyarrow(tables["silver"].schema()).names).intersection(
+            policy.silver_fields
+        )
+        != expected
+    ):
         raise ValueError("Composite Silver source classification profile mismatch")
     return _SourceCohorts(tables, silver_rows, gold_rows, silver_index, gold_index)

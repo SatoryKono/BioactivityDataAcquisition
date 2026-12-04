@@ -28,8 +28,7 @@ EX013_SEAL_META_SHA256 = (
 )
 EX013_SEAL_SCOPE_ID = "ex013-self-qual-seed-v1"
 EX013_SEAL_RELATIVE = (
-    "configs/reference/iuphar/extended-v1/seal-generations/"
-    f"{EX013_SEAL_PROFILE_SHA256}"
+    f"configs/reference/iuphar/extended-v1/seal-generations/{EX013_SEAL_PROFILE_SHA256}"
 )
 
 
@@ -136,8 +135,7 @@ def load_ex013_seal_binding(workspace: Path) -> Ex013SealBinding:
         or scope_id != EX013_SEAL_SCOPE_ID
     ):
         raise ValueError(
-            "EX-013 seal is not the bounded self-qual generation "
-            f"{EX013_SEAL_SCOPE_ID}"
+            f"EX-013 seal is not the bounded self-qual generation {EX013_SEAL_SCOPE_ID}"
         )
     return Ex013SealBinding(
         profile_path=profile_relative,

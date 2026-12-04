@@ -8,12 +8,13 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, cast
+from typing import Protocol, cast
 
 import polars as pl
 import pyarrow as pa
 
 from bioetl.domain.types.merged_transaction import (
+    MergedTransactionIdentity,
     MergedTransactionMetadata,
     MergedTransactionTargets,
 )
@@ -26,24 +27,43 @@ from bioetl.infrastructure.storage.target_composite_candidate_io import (
     _write_candidate,
 )
 from bioetl.infrastructure.storage.target_composite_candidate_sources import (
-    _SourceCohorts,
     _check_locations,
     _freeze_composite_inputs,
     _load_sources,
+    _SourceCohorts,
 )
 from bioetl.infrastructure.storage.target_migration_composite import (
     CompositeRuntimePolicy,
-    _digest,
     _index_rows,
     _validate_oracle,
     _validate_pair,
     _validate_rows,
     validate_composite_target_candidate,
 )
+from bioetl.infrastructure.storage.target_migration_composite_checks import _digest
 from iuphar_target_class.stage0.io import sha256_file
 
 _GoldProjector = Callable[[pl.DataFrame, object], pl.DataFrame]
 _CommitJoined = Callable[..., Awaitable[None]]
+
+
+class _CompositeStage(Protocol):
+    """Classification operations the candidate store coordinates."""
+
+    def apply(
+        self,
+        df: pl.DataFrame,
+        *,
+        run_id: str,
+        started_at: datetime | None,
+        dependency_frames: Mapping[str, pl.DataFrame] | None = None,
+    ) -> pl.DataFrame: ...
+
+    def seal_decision(self, df: pl.DataFrame) -> pl.DataFrame: ...
+
+    def refresh_content_hash(self, df: pl.DataFrame) -> pl.DataFrame: ...
+
+    def abandon(self, run_id: str) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,7 +113,7 @@ def _check_frozen(
 
 async def _prepare_candidates(
     request: CompositeCandidateRequest,
-    stage: Any,
+    stage: _CompositeStage,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
     *,
@@ -164,7 +184,7 @@ def _write_sealed_candidates(
     *,
     policy: CompositeRuntimePolicy,
     targets: MergedTransactionTargets,
-    identity: Any,
+    identity: MergedTransactionIdentity,
     dependency_hashes: Mapping[tuple[str, str], str],
 ) -> dict[str, object]:
     metadata = {
@@ -210,7 +230,7 @@ def _write_sealed_candidates(
 
 async def _commit_candidates(
     request: CompositeCandidateRequest,
-    stage: Any,
+    stage: _CompositeStage,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
     new_silver: list[dict[str, object]],
@@ -226,10 +246,10 @@ async def _commit_candidates(
         paths["candidate_composite_silver"].name,
         paths["candidate_composite_gold"].name,
     )
-    identity: Any | None = None
+    identity: MergedTransactionIdentity | None = None
     validation: dict[str, object] = {}
 
-    def capture(seal: Any | None) -> None:
+    def capture(seal: MergedTransactionIdentity | None) -> None:
         nonlocal identity
         identity = seal
 
@@ -266,7 +286,7 @@ async def _commit_candidates(
 async def build_composite_candidates(
     request: CompositeCandidateRequest,
     *,
-    stage: Any,
+    stage: _CompositeStage,
     policy: CompositeRuntimePolicy,
     gold_schema: object,
     project_gold: _GoldProjector,
@@ -330,9 +350,7 @@ async def build_composite_candidates(
         commit_joined=commit_joined,
         dependency_hashes=dependency_hashes,
     )
-    manifest = (
-        request.evidence_dir / occurrence_id(request.run_id) / "manifest.json"
-    )
+    manifest = request.evidence_dir / occurrence_id(request.run_id) / "manifest.json"
     return {
         "status": "complete",
         "validation": validation,

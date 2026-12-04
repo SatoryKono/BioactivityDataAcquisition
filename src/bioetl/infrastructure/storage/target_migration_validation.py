@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-import psutil
 import yaml
 from pandera.pandas import DataFrameModel
 
@@ -87,17 +85,9 @@ from bioetl.infrastructure.storage.target_migration_writer_commands import (
 from bioetl.infrastructure.storage.target_migration_writer_commands import (
     _writer_options as _writer_options,
 )
-
-
-def assert_no_managed_writers() -> None:
-    """Refuse migration while known pipeline or orchestrated writers live."""
-    for process in psutil.process_iter(["pid", "name", "cmdline"]):
-        if process.info["pid"] == os.getpid():
-            continue
-        if _managed_writer_command(process.info.get("cmdline") or ()):
-            raise RuntimeError(
-                f"managed writer is still active: PID {process.info['pid']}"
-            )
+from bioetl.infrastructure.storage.target_migration_writer_commands import (
+    assert_no_managed_writers as assert_no_managed_writers,
+)
 
 
 def compare_target_rows(

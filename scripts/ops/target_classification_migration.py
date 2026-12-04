@@ -29,7 +29,7 @@ from typing import Any, TypedDict
 from bioetl.composition.bootstrap.assembly.target_classification_identity import (
     build_composite_runtime_policy,
 )
-from bioetl.composition.bootstrap.cli import metrics as target_synthetic_rehearsal_binding
+from bioetl.composition.bootstrap.cli import target_synthetic_rehearsal_binding
 from bioetl.composition.bootstrap.cli.metrics import bind_target_deployment
 from bioetl.composition.bootstrap.cli.metrics import (
     _protect_active_resources,

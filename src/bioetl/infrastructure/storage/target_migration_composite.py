@@ -19,12 +19,16 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
 from bioetl.infrastructure.storage.target_migration_composite_checks import (
     _assert_string_fields,
     _check_data_path,
-    _check_log_references,
     _digest,
     _freeze_trees,
     _select_paths,
     _validate_history,
-    _versions,
+)
+from bioetl.infrastructure.storage.target_migration_composite_checks import (
+    _check_log_references as _check_log_references,
+)
+from bioetl.infrastructure.storage.target_migration_composite_checks import (
+    _versions as _versions,
 )
 
 _GOLD_SCD = frozenset({"_valid_from", "_valid_to", "_is_current", "_version"})

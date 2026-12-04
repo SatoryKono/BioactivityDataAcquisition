@@ -22,7 +22,9 @@ from bioetl.infrastructure.storage import target_classification_migration as mig
 from bioetl.infrastructure.storage import (
     target_classification_migration_bundle as bundle,
 )
-from bioetl.infrastructure.storage import target_migration_restore_pairs as restore_pairs
+from bioetl.infrastructure.storage import (
+    target_migration_restore_pairs as restore_pairs,
+)
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
 )
@@ -103,7 +105,7 @@ def paths(tmp_path, monkeypatch):
             )
         )
     monkeypatch.setattr(
-        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        "bioetl.infrastructure.storage.target_migration_writer_commands.assert_no_managed_writers",
         lambda: None,
     )
     # These tests isolate filesystem recovery; actual deployment policy has
@@ -688,7 +690,7 @@ def test_live_writer_blocks_even_preparation(paths, monkeypatch):
         raise RuntimeError("managed writer active")
 
     monkeypatch.setattr(
-        "bioetl.infrastructure.storage.target_migration_validation.assert_no_managed_writers",
+        "bioetl.infrastructure.storage.target_migration_writer_commands.assert_no_managed_writers",
         busy,
     )
     with pytest.raises(RuntimeError, match="managed writer"):
@@ -1240,7 +1242,7 @@ def test_migration_lock_is_released_after_process_exit(paths):
     script = (
         "import os, sys\nfrom pathlib import Path\n"
         "from bioetl.infrastructure.storage import target_classification_migration as m\n"
-        "from bioetl.infrastructure.storage import target_migration_validation as v\n"
+        "from bioetl.infrastructure.storage import target_migration_writer_commands as v\n"
         "v.assert_no_managed_writers = lambda: None\n"
         "with m._lock(Path(sys.argv[1])):\n    os._exit(0)\n"
     )
