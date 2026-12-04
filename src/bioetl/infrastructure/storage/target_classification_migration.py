@@ -25,10 +25,6 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _tree_hashes,
     _verify_restore_pairs,
 )
-from bioetl.infrastructure.storage.target_migration_restore_pairs import (
-    _restore_dependencies,
-    _restore_pairs,
-)
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
     _assert_recorded_candidates,
@@ -58,6 +54,9 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_deployment_binding,
     validate_rehearsal_dependencies,
 )
+from bioetl.infrastructure.storage.target_migration_composite import (
+    CompositeRuntimePolicy,
+)
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     backup_target_dependencies,
     collect_target_dependencies,
@@ -76,15 +75,16 @@ from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _verify_prepared_bytes,
     _verify_prepared_qualification,
 )
-from bioetl.infrastructure.storage.target_migration_composite import (
-    CompositeRuntimePolicy,
-)
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
     assert_composite_rehearsal_context,
     assert_rehearsal_or_live_cutover,
     collect_synthetic_rehearsal_dependencies,
     validate_composite_rehearsal,
+)
+from bioetl.infrastructure.storage.target_migration_restore_pairs import (
+    _restore_dependencies,
+    _restore_pairs,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
     assert_no_managed_writers,

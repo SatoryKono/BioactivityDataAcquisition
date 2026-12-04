@@ -48,7 +48,7 @@ def _append_frozen_restoration(
     record = frozen.get("fk_restoration")
     if not isinstance(record, dict):
         return None, silver, gold
-    workspace = Path(getattr(paths, "workspace"))
+    workspace = Path(paths.workspace)
     manifest = workspace / str(record["manifest"])
     if sha256_file(manifest) != record["sha256"]:
         raise ValueError("target FK restoration digest mismatch")
@@ -59,10 +59,10 @@ def _append_frozen_restoration(
     published = load_published_restoration(
         manifest,
         workspace=workspace,
-        silver=Path(getattr(paths, "silver")),
-        gold=Path(getattr(paths, "gold")),
-        assay=Path(getattr(paths, "assay")),
-        config=Path(getattr(paths, "config")),
+        silver=Path(paths.silver),
+        gold=Path(paths.gold),
+        assay=Path(paths.assay),
+        config=Path(paths.config),
     )
     return (
         manifest,

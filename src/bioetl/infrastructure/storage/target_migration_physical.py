@@ -265,9 +265,7 @@ def _build_candidate_schema(
         return old_schema
     if names.intersection(columns):
         raise ValueError("candidate builder requires a legacy V30 source")
-    return pa.schema(
-        [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
-    )
+    return pa.schema([*old_schema, *(pa.field(name, pa.string()) for name in columns)])
 
 
 def _candidate_layer_schema(

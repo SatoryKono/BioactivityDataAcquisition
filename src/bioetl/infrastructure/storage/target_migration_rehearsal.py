@@ -223,9 +223,10 @@ def _verify_cross_table_cohorts(
             for row in standalone
             if row.get("_is_current") is not False
         }
-        if not {
-            _target_id(row, policy.target_id_columns) for row in composite
-        } <= target_ids:
+        if (
+            not {_target_id(row, policy.target_id_columns) for row in composite}
+            <= target_ids
+        ):
             raise ValueError(f"Composite {layer} target cohort lacks standalone FK")
 
 

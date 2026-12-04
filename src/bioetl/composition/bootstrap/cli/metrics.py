@@ -55,11 +55,8 @@ if TYPE_CHECKING:
 __all__ = [
     "bind_target_deployment",
     "bind_target_rehearsal",
-    "bind_target_synthetic_v33_recovery",
-    "bind_target_synthetic_v33_rehearsal",
     "bootstrap_metrics_service",
     "create_metrics_service",
-    "read_synthetic_v33_old_profile",
     "refresh_control_plane_integrity_metrics",
 ]
 
@@ -230,9 +227,7 @@ def _rehearsal_future(
     deployment = _entity_document(checked["candidate_config"])
     if _without_classification(original) != _without_classification(deployment):
         raise ValueError("deployment YAML may change only target_classification")
-    classification = _require_enrich_v31(
-        cast(EntityDocument, deployment["pipeline"])
-    )
+    classification = _require_enrich_v31(cast(EntityDocument, deployment["pipeline"]))
     baseline = load_pipeline_config_uncached("chembl_target", configs_root=configs_root)
     future = baseline.model_copy(update={"target_classification": classification})
     return resolve_target_classification_profile(future).resolved_yaml_config
@@ -283,17 +278,3 @@ def bind_target_rehearsal(
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(paths.workspace.resolve()),
     )
-
-
-def __getattr__(name: str) -> object:
-    if name in {
-        "bind_target_synthetic_v33_rehearsal",
-        "bind_target_synthetic_v33_recovery",
-        "read_synthetic_v33_old_profile",
-    }:
-        import importlib
-
-        return getattr(
-            importlib.import_module("bioetl.composition.bootstrap.cli.config"), name
-        )
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

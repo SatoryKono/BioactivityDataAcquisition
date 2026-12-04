@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
 from pathlib import Path
+
+import psutil
 
 
 def _bioetl_arguments(argv: Sequence[str]) -> list[str]:
@@ -100,3 +103,14 @@ def _managed_writer_command(argv: Sequence[str]) -> bool:
     return bool({"run", "debug"}.intersection(args)) and (
         "chembl_target" in args or "--pipeline=chembl_target" in args
     )
+
+
+def assert_no_managed_writers() -> None:
+    """Refuse migration while known pipeline or orchestrated writers live."""
+    for process in psutil.process_iter(["pid", "name", "cmdline"]):
+        if process.info["pid"] == os.getpid():
+            continue
+        if _managed_writer_command(process.info.get("cmdline") or ()):
+            raise RuntimeError(
+                f"managed writer is still active: PID {process.info['pid']}"
+            )

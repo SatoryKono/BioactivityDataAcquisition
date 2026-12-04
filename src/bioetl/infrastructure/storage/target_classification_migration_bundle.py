@@ -5,28 +5,20 @@ from __future__ import annotations
 import ctypes
 import errno
 import os
-import shutil
 import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from bioetl.infrastructure.control_plane.evidence_location_publish import (
-    publish_bytes_if_absent,
-)
 from bioetl.infrastructure.storage.target_classification_migration_state import (
     TargetMigrationJournal,
-)
-from bioetl.infrastructure.storage.target_migration_dependencies import (
-    verify_target_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
     _JOURNAL_JSON as _JOURNAL_JSON,
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
     _open_directory,
-    _save,
 )
 from iuphar_target_class.stage0.io import sha256_file
 
@@ -386,4 +378,3 @@ def _verify_restore_pairs(
     for name in order[len(moved) :]:
         if not _matches_hashes(paths[name], name, state["original_hashes"][name]):
             raise ValueError("unmoved rollback bytes changed or journal is stale")
-

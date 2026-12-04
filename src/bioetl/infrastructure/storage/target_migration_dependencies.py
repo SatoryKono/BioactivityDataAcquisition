@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from pathlib import Path
 
 import yaml
@@ -13,13 +13,14 @@ from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _digest,
     _local_path,
     _mapping,
-    _reject_links,
     _safe_path,
     _sha256,
     _text,
     _workspace,
 )
-
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    _reject_links as _reject_links,
+)
 
 
 def collect_target_dependencies(

@@ -12,6 +12,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
+from bioetl.infrastructure.storage import target_migration_writer_commands
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
 if sys.platform == "win32":
@@ -27,9 +28,11 @@ def _open_directory(path: Path) -> Iterator[int]:
     """Open each ancestor without following a concurrently substituted link."""
     if not path.is_absolute() or ".." in path.parts:
         raise ValueError("migration directory must be an absolute path")
-    if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+    nofollow = getattr(os, "O_NOFOLLOW", None)
+    directory = getattr(os, "O_DIRECTORY", None)
+    if nofollow is None or directory is None:
         raise OSError(errno.ENOTSUP, "secure directory traversal unavailable")
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    flags = os.O_RDONLY | directory | nofollow
     descriptor = os.open(path.anchor, flags)
     try:
         for part in path.parts[1:]:
@@ -48,7 +51,7 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
         # Make the write-ahead record durable before its corresponding rename.
         with _open_directory(backup) as directory:
             name = f".journal-{digest[:16]}-{os.urandom(16).hex()}.tmp"
-            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
             try:
                 with os.fdopen(descriptor, "wb") as handle:
@@ -84,11 +87,7 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
 
 @contextmanager
 def _lock(root: Path) -> Iterator[None]:
-    from bioetl.infrastructure.storage.target_migration_validation import (
-        assert_no_managed_writers,
-    )
-
-    assert_no_managed_writers()
+    target_migration_writer_commands.assert_no_managed_writers()
     name = ".bioetl-target-migration.lock"
     # Kernel locks are released on descriptor close, including process exit.
     # The POSIX directory lock also survives replacement of the lock file;

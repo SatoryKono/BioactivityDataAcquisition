@@ -78,8 +78,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "bootstrap_metrics_service",
-    "create_metrics_service",
-    "refresh_control_plane_integrity_metrics",
     "build_cli_audit_inspection_service",
     "build_cli_checkpoint_runtime_service",
     "build_cli_checkpoint_service",
@@ -87,6 +85,8 @@ __all__ = [
     "build_cli_observability_workflow_service",
     "build_cli_quarantine_runtime_service",
     "build_cli_quarantine_service",
+    "create_metrics_service",
+    "refresh_control_plane_integrity_metrics",
 ]
 
 
@@ -310,9 +310,18 @@ def refresh_control_plane_integrity_metrics(settings, *, logger=None) -> None:
             ),
             metrics=PrometheusMetrics(),
         ).refresh()
-    except (BioETLError, OSError, RuntimeError, TypeError, ValueError, AttributeError) as exc:
+    except (
+        BioETLError,
+        OSError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+        AttributeError,
+    ) as exc:
         if logger is not None:
-            logger.warning("integrity_metrics_refresh_failed", error_type=type(exc).__name__)
+            logger.warning(
+                "integrity_metrics_refresh_failed", error_type=type(exc).__name__
+            )
 
 
 def bootstrap_metrics_service(*, logger=None):

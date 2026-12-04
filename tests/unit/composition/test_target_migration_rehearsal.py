@@ -36,7 +36,7 @@ from bioetl.infrastructure.storage.target_classification_migration import (
 from bioetl.infrastructure.storage.target_deployment_binding import (
     validate_deployment_binding,
 )
-from bioetl.infrastructure.storage import target_migration_validation
+from bioetl.infrastructure.storage import target_migration_writer_commands
 from iuphar_target_class.stage0.io import sha256_file
 from tests.unit.infrastructure.storage.test_target_migration_admission import (
     _gold,
@@ -44,9 +44,6 @@ from tests.unit.infrastructure.storage.test_target_migration_admission import (
 )
 from tests.unit.infrastructure.storage.test_target_migration_dependencies import (
     deployment as make_dependency_fixture,
-)
-from bioetl.composition.bootstrap.assembly.target_classification_identity import (
-    build_composite_runtime_policy,
 )
 from tests.helpers.ex013_seal import plant_ex013_seal
 
@@ -63,7 +60,7 @@ def rehearsal(tmp_path, monkeypatch):
     # Model a quiescent test process scope. Actual writer recognition/refusal
     # has independent tests; candidate/deployment/loader validation stays real.
     monkeypatch.setattr(
-        target_migration_validation.psutil, "process_iter", lambda _: ()
+        target_migration_writer_commands.psutil, "process_iter", lambda _: ()
     )
     repository = Path(__file__).resolve().parents[3]
     active = workspace / "configs"
@@ -1013,7 +1010,7 @@ def test_rehearsal_refuses_active_composite_storage(rehearsal, monkeypatch, laye
 
 
 def test_synthetic_v33_binding_is_confined_and_not_runtime_admission(rehearsal):
-    from bioetl.composition.bootstrap.cli.config import (
+    from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
         bind_target_synthetic_v33_rehearsal,
     )
     from bioetl.infrastructure.adapters.iuphar import load_profile
@@ -1060,7 +1057,7 @@ def test_synthetic_v33_binding_is_confined_and_not_runtime_admission(rehearsal):
 
 
 def test_synthetic_v33_binding_refuses_profile_outside_occurrence(rehearsal):
-    from bioetl.composition.bootstrap.cli.config import (
+    from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
         bind_target_synthetic_v33_rehearsal,
     )
     from tests.helpers.iuphar_snapshot import write_fixture_json
@@ -1093,7 +1090,7 @@ def test_synthetic_v33_binding_refuses_profile_outside_occurrence(rehearsal):
 def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
     rehearsal,
 ):
-    from bioetl.composition.bootstrap.cli.config import (
+    from bioetl.composition.bootstrap.cli.target_synthetic_rehearsal_binding import (
         bind_target_synthetic_v33_rehearsal,
     )
     from bioetl.infrastructure.adapters.iuphar import load_profile
