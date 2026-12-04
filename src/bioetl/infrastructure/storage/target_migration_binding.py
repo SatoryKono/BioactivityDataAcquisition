@@ -63,49 +63,73 @@ class _CompositeMergePaths(Protocol):
     """Merge destinations needed to resolve physical table paths."""
 
     @property
-    def output_silver_path(self) -> str: ...
+    def output_silver_path(self) -> str:
+        """Return the silver merge destination path."""
+        ...
 
     @property
-    def output_gold_path(self) -> str: ...
+    def output_gold_path(self) -> str:
+        """Return the gold merge destination path."""
+        ...
 
 
 class CompositePathConfig(Protocol):
     """Minimal composite config surface for migration path resolution."""
 
     @property
-    def merge(self) -> _CompositeMergePaths: ...
+    def merge(self) -> _CompositeMergePaths:
+        """Return merge destinations for silver and gold outputs."""
+        ...
 
     @property
-    def gold_contract_version(self) -> str | None: ...
+    def gold_contract_version(self) -> str | None:
+        """Return the declared gold contract version, if any."""
+        ...
 
 
 class _ReplayFrame(Protocol):
-    def to_dicts(self) -> list[dict[str, object]]: ...
+    """Tabular capture payload that can be projected to dict rows."""
+
+    def to_dicts(self) -> list[dict[str, object]]:
+        """Return row dictionaries for rehearsal candidate builders."""
+        ...
 
 
 class CompositeTargetReplaySnapshotView(Protocol):
     """Capture payload fields consumed by rehearsal candidate builders."""
 
     @property
-    def classifier_inputs(self) -> Sequence[TargetClassificationInput]: ...
+    def classifier_inputs(self) -> Sequence[TargetClassificationInput]:
+        """Return classifier inputs observed during the replay."""
+        ...
 
     @property
-    def pre_classification(self) -> _ReplayFrame: ...
+    def pre_classification(self) -> _ReplayFrame:
+        """Return the pre-classification frame from the replay."""
+        ...
 
     @property
-    def sealed_before_hash(self) -> _ReplayFrame: ...
+    def sealed_before_hash(self) -> _ReplayFrame:
+        """Return the sealed-before-hash frame from the replay."""
+        ...
 
     @property
-    def run_id(self) -> str: ...
+    def run_id(self) -> str:
+        """Return the replay run identifier."""
+        ...
 
     @property
-    def started_at(self) -> str: ...
+    def started_at(self) -> str:
+        """Return the replay start timestamp."""
+        ...
 
 
 class CompositeTargetReplayCapture(Protocol):
     """Minimal capture surface used when building rehearsal candidates."""
 
-    def snapshot(self) -> CompositeTargetReplaySnapshotView: ...
+    def snapshot(self) -> CompositeTargetReplaySnapshotView:
+        """Return the completed capture payload for candidate builders."""
+        ...
 
 
 EntityDocument = dict[str, object]

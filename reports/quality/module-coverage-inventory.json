@@ -54573,7 +54573,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "dc02a1df1fe3eb9a9e7d13c19c054ca1e5343041f78ebd9deb9cfe13c9c6b781",
+  "source_tree_sha256": "363388b4b927b774da3109687808c3e092063b081bbcc31843edcbe20e9fe9d4",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
