@@ -24,6 +24,8 @@ from bioetl.infrastructure.schemas.silver_chembl_target_classification import (
     CHEMBL_TARGET_SCHEMA_V33,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_v33_all_24_fields_share_schema_and_hash_owners() -> None:
     names = set(target_classification_fields_for_version("3.3.0"))

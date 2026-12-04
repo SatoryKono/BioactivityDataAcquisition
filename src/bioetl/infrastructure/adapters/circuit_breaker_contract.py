@@ -26,6 +26,7 @@ class CircuitBreakerSnapshot:
     failure_count: int
     recovery_timeout: float
     last_failure_time: float | None = None
+    recovery_in_progress: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,7 +36,7 @@ class CircuitBreakerAttemptDecision:
     allow_request: bool
     next_state: CircuitBreakerState
     event: CircuitBreakerTransitionEvent
-    retry_after: float = 0.0
+    retry_after: float | None = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,9 +73,10 @@ def evaluate_attempt(
 
     if snapshot.state == CircuitBreakerState.HALF_OPEN:
         return CircuitBreakerAttemptDecision(
-            allow_request=True,
+            allow_request=not snapshot.recovery_in_progress,
             next_state=CircuitBreakerState.HALF_OPEN,
             event=CircuitBreakerTransitionEvent.NONE,
+            retry_after=None if snapshot.recovery_in_progress else 0.0,
         )
 
     retry_after = retry_after_seconds(snapshot, now=now)

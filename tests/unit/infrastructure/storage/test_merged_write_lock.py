@@ -10,6 +10,8 @@ import pytest
 
 from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 
+pytestmark = pytest.mark.unit
+
 
 def _worker(first: str, second: str, entered: object, release: object) -> None:
     with merged_write_lock(first, second):

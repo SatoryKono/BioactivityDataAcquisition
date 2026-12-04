@@ -49,8 +49,10 @@ def _helper_metric_candidates(
         )
         if metric_name is None:
             continue
-        if keyword.arg in _RUNTIME_METRIC_NAME_KEYWORDS or metric_name.startswith(
-            "bioetl_"
+        if keyword.arg in _RUNTIME_METRIC_NAME_KEYWORDS or (
+            metric_name.startswith("bioetl_")
+            and keyword.arg is not None
+            and "metric" in keyword.arg.split("_")
         ):
             candidates.add(metric_name)
     return candidates

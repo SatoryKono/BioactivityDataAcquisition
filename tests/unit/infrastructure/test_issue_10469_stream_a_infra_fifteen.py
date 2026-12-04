@@ -76,13 +76,16 @@ def test_pubmed_runtime_and_email_required() -> None:
 async def test_circuit_breaker_records_bioetl_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
+
+    guard = CircuitBreakerGuard("chembl")
     source = SimpleNamespace(
         fetch_records=AsyncMock(side_effect=BioETLError("boom")),
         provider_name="chembl",
     )
     decorator = CircuitBreakerDataSourceDecorator(
         data_source=source,  # type: ignore[arg-type]
-        circuit_breaker=AsyncMock(),
+        circuit_breaker=guard,
         logger=MagicMock(),
     )
     recorded = MagicMock()
@@ -118,7 +121,7 @@ async def test_circuit_breaker_records_bioetl_error(
         "bioetl.infrastructure.adapters.decorators.circuit_breaker.iter_delegated_fetch",
         _ok,
     )
-    decorator._record_fetch_success = AsyncMock()  # type: ignore[method-assign]
+    assert guard.get_failure_count() == 1
     rows = [
         row
         async for row in decorator._iterate_with_error_recording(
@@ -126,7 +129,7 @@ async def test_circuit_breaker_records_bioetl_error(
         )
     ]
     assert rows == [{"id": "1"}]
-    decorator._record_fetch_success.assert_awaited()
+    assert guard.get_failure_count() == 0
 
 
 @pytest.mark.asyncio

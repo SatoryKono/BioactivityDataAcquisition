@@ -21,6 +21,8 @@ from bioetl.infrastructure.config.dq_contract_config_loader import (
     DQContractConfigLoader,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_prepared_target_identity_and_dq_are_opt_in() -> None:
     entry = load_contract_registry_entry("composite.target")

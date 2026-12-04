@@ -119,10 +119,14 @@ jobs:
           IMAGE_REF: bioetl:${{ inputs.source-sha }}
         run: |
           set -euo pipefail
-          zstd -d -c scanned-image/bioetl-scanned-image.tar.zst | docker load
           expected_id="$(cat scanned-image/bioetl-image-id.txt)"
+          [[ "${expected_id}" =~ ^sha256:[0-9a-f]{64}$ ]]
+          zstd -d -c scanned-image/bioetl-scanned-image.tar.zst | docker load
           actual_id="$(docker image inspect "${IMAGE_REF}" --format '{{.Id}}')"
-          test "${actual_id}" = "${expected_id}"
+          if [[ "${actual_id}" != "${expected_id}" ]]; then
+            echo "::error::Docker must load the complete scanned OCI index using the containerd image store."
+            exit 1
+          fi
 
       - name: Login to GitHub Container Registry
         if: steps.head-guard.outputs.stale != 'true'
@@ -162,25 +166,84 @@ jobs:
             exit 0
           fi
           expected_id="$(cat scanned-image/bioetl-image-id.txt)"
+          [[ "${expected_id}" =~ ^sha256:[0-9a-f]{64}$ ]]
           sha_ref="${IMAGE_BASE}:${TESTED_SHA}"
           docker tag "${IMAGE_REF}" "${sha_ref}"
           docker push "${sha_ref}"
           manifest="$(mktemp)"
           trap 'rm -f -- "${manifest}"' EXIT
           if ! docker buildx imagetools inspect --raw "${sha_ref}" > "${manifest}"; then
-            echo "::error::Could not read the published SHA manifest from GHCR."
-            exit 1
-          fi
-          if ! remote_config="$(jq -er '.config.digest | select(type == "string" and test("^sha256:[0-9a-f]{64}$"))' "${manifest}")"; then
-            echo "::error::Published SHA manifest does not contain a valid image config digest."
+            echo "::error::Could not read the published SHA index from GHCR."
             exit 1
           fi
           digest="$(sha256sum "${manifest}")"
           digest="sha256:${digest%% *}"
-          # Containerd returns the manifest digest as .Id. The legacy store
-          # returns the config digest for the same single-platform image.
-          if [[ "${digest}" != "${expected_id}" && "${remote_config}" != "${expected_id}" ]]; then
-            echo "::error::Published image manifest and config do not match the scanned image ID."
+          if [[ "${digest}" != "${expected_id}" ]]; then
+            echo "::error::Published OCI index does not match the scanned image ID."
+            exit 1
+          fi
+          if ! descriptors="$(jq -er '
+            def attestation: .annotations["vnd.docker.reference.type"] == "attestation-manifest";
+            select(.schemaVersion == 2 and .mediaType == "application/vnd.oci.image.index.v1+json")
+            | .manifests
+            | select(all(.[];
+                .mediaType == "application/vnd.oci.image.manifest.v1+json"
+                and (.digest | type == "string" and test("^sha256:[0-9a-f]{64}$"))))
+            | map(select(attestation | not)) as $images
+            | map(select(attestation)) as $attestations
+            | select(($images | length) == 1)
+            | $images[0] as $image
+            | select($image.platform.os == "linux" and $image.platform.architecture == "amd64")
+            | select(($attestations | length) > 0 and all($attestations[];
+                .platform.os == "unknown" and .platform.architecture == "unknown"
+                and .annotations["vnd.docker.reference.digest"] == $image.digest))
+            | $image.digest, $attestations[].digest
+          ' "${manifest}")"; then
+            echo "::error::Published image must contain one linux/amd64 manifest and attestations linked to it."
+            exit 1
+          fi
+          mapfile -t descriptor_digests <<< "${descriptors}"
+          platform_digest="${descriptor_digests[0]}"
+          docker buildx imagetools inspect --raw "${IMAGE_BASE}@${platform_digest}" > "${manifest}"
+          actual_platform="$(sha256sum "${manifest}")"
+          if [[ "sha256:${actual_platform%% *}" != "${platform_digest}" ]]; then
+            echo "::error::Registry response does not match the platform manifest digest."
+            exit 1
+          fi
+          if ! jq -e '
+            .schemaVersion == 2
+            and .mediaType == "application/vnd.oci.image.manifest.v1+json"
+            and .config.mediaType == "application/vnd.oci.image.config.v1+json"
+            and (.config.digest | type == "string" and test("^sha256:[0-9a-f]{64}$"))
+            and (.layers | type == "array")
+          ' "${manifest}" > /dev/null; then
+            echo "::error::Published platform manifest does not contain a valid OCI image config."
+            exit 1
+          fi
+          predicates=""
+          for attestation_digest in "${descriptor_digests[@]:1}"; do
+            docker buildx imagetools inspect --raw "${IMAGE_BASE}@${attestation_digest}" > "${manifest}"
+            actual_attestation="$(sha256sum "${manifest}")"
+            if [[ "sha256:${actual_attestation%% *}" != "${attestation_digest}" ]]; then
+              echo "::error::Registry response does not match the attestation descriptor digest."
+              exit 1
+            fi
+            if ! types="$(jq -er --arg platform "${platform_digest}" '
+              select(.schemaVersion == 2 and .mediaType == "application/vnd.oci.image.manifest.v1+json")
+              | select(.subject == null or .subject.digest == $platform)
+              | .layers[]
+              | select(.mediaType == "application/vnd.in-toto+json")
+              | .annotations["in-toto.io/predicate-type"]
+              | select(type == "string")
+            ' "${manifest}")"; then
+              echo "::error::Invalid in-toto attestation manifest for the scanned platform."
+              exit 1
+            fi
+            predicates+="${types}"$'\n'
+          done
+          if ! grep -Fxq 'https://slsa.dev/provenance/v1' <<< "${predicates}" ||
+             ! grep -Fxq 'https://spdx.dev/Document' <<< "${predicates}"; then
+            echo "::error::Published OCI index lacks BuildKit SLSA v1 provenance or SPDX SBOM."
             exit 1
           fi
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"

@@ -1,17 +1,49 @@
-"""Internal retry-state models for HTTP client retry orchestration."""
+"""Internal request and retry-state models for HTTP client orchestration."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, TypedDict
+
+import httpx
+from httpx._client import UseClientDefault
+from httpx._types import (
+    AuthTypes,
+    CookieTypes,
+    HeaderTypes,
+    QueryParamTypes,
+    RequestContent,
+    RequestData,
+    RequestExtensions,
+    RequestFiles,
+    TimeoutTypes,
+)
+
+from bioetl.domain.exceptions import CircuitBreakerOpenError, RetryExhaustedError
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
+from bioetl.infrastructure.adapters.http.client_retry_policy import parse_retry_after
 
 if TYPE_CHECKING:
-    import httpx
-
+    from bioetl.domain.exceptions.network.service import RequestFailureReason
     from bioetl.domain.ports import LoggerPort, TracingPort
     from bioetl.domain.resilience import RetryConfig
     from bioetl.domain.types import JsonDict, RunID
     from bioetl.infrastructure.adapters.http.client_retry_observability import SpanLike
+
+
+class HTTPRequestKwargs(TypedDict, total=False):
+    """Keyword contract of the HTTPX request forwarded by the timing wrapper."""
+
+    content: RequestContent | None
+    data: RequestData | None
+    files: RequestFiles | None
+    json: object
+    params: QueryParamTypes | None
+    headers: HeaderTypes | None
+    cookies: CookieTypes | None
+    auth: AuthTypes | UseClientDefault | None
+    timeout: TimeoutTypes | UseClientDefault
+    extensions: RequestExtensions | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +64,48 @@ class _RetryRequestState:
     retries: int = 0
     attempts_made: int = 0
     last_error: Exception | None = None
+
+    requests_sent: int = 0
+    last_http_status: int | None = None
+    provider_retry_after_seconds: float | None = None
+
+    def record_dispatch(self) -> None:
+        """Count a physical send after request construction and local admission."""
+        self.requests_sent += 1
+
+    def record_headers(self, response: httpx.Response) -> None:
+        """Remember the last headers for this request even when body reading fails."""
+        self.last_http_status = response.status_code
+        self.provider_retry_after_seconds = parse_retry_after(
+            response.headers.get("Retry-After", "")
+        )
+
+    def failure(self, error: Exception) -> ProviderRequestFailure:
+        """Build public evidence without carrying request material or a response body."""
+        reason: RequestFailureReason
+        circuit_state = None
+        cooldown = None
+        if isinstance(error, CircuitBreakerOpenError):
+            reason = (
+                "recovery_in_progress" if error.recovery_in_progress else "circuit_open"
+            )
+            circuit_state = error.state.value
+            cooldown = error.retry_after
+        elif isinstance(error, RetryExhaustedError):
+            reason = "retry_exhausted"
+        elif isinstance(error, httpx.HTTPStatusError):
+            reason = "http_error"
+        else:
+            reason = "transport_error"
+        return ProviderRequestFailure(
+            terminal_reason=reason,
+            requests_sent=self.requests_sent,
+            retries_scheduled=self.retries,
+            last_http_status=self.last_http_status,
+            provider_retry_after_seconds=self.provider_retry_after_seconds,
+            circuit_state=circuit_state,
+            circuit_cooldown_seconds=cooldown,
+        )
 
     def record_attempt(self, attempt: int) -> None:
         """Track the most recent attempt index as a 1-based count."""
@@ -95,6 +169,7 @@ class _HTTPClientRetryHost(Protocol):
         method: str,
         url: str,
         attempt_number: int = 1,
+        retry_state: _RetryRequestState | None = None,
         **kwargs: object,
     ) -> httpx.Response: ...
 
@@ -115,6 +190,7 @@ class _HTTPClientRetryHost(Protocol):
         retries_used: int,
         span: SpanLike,
         kwargs: JsonDict,
+        retry_state: _RetryRequestState | None = None,
     ) -> httpx.Response | _RequestAttemptOutcome: ...
 
     async def _handle_response_attempt(

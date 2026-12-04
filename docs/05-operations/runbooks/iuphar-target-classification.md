@@ -1500,7 +1500,6 @@ acceptance evidence are available and reviewed.
 - [Evidence publication](../../../src/bioetl/infrastructure/adapters/iuphar/evidence_store.py)
 - [Acceptance implementation](../../../src/iuphar_target_class/integration_acceptance.py)
 - [Acceptance CLI](../../../scripts/engineering/qa/iuphar_target_acceptance.py)
-- [Offline raw candidate helper](../../../scripts/ops/generate_iuphar_raw_species_candidate.py) prepares an unreviewed candidate for the recorded EX-007 qualification procedure.
 - [Physical migration and journal](../../../src/bioetl/infrastructure/storage/target_classification_migration.py)
 - [Full persisted-cohort candidate builder](../../../src/bioetl/infrastructure/storage/target_candidates.py)
 - [Deployment configuration binding](../../../src/bioetl/composition/bootstrap/runtime/composite_runtime_management_bundle.py)

@@ -4101,6 +4101,34 @@
         "5f0d68f281b1cb6a80c0be1c8754685ef846ba76",
         "f5a2b8d0df5eb690a125dbb1ae2bd5cb0728001f"
       ]
+    },
+    {
+      "schema_version": 1,
+      "verification_mode": "live_github",
+      "trust_statement": "Проверены метаданные объединения PR #13734, происхождение ревизии каталога и совпадение опубликованного и объединённого деревьев Git.",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13734",
+      "retrieved_at_utc": "2026-12-04T09:49:59Z",
+      "github_pull_request": {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "8c97897a669120c2168098dfa0c3e19dcb7c63a5"
+        },
+        "number": 13734,
+        "merged": true,
+        "merged_at": "2026-12-04T07:20:17Z",
+        "merge_commit_sha": "7b91ed547a4b379f93e27eb80522687c03d3396d"
+      },
+      "merged_tree": "ec69973f880bc5c6391f784e0bda9a74aecfd214",
+      "published_tree": "ec69973f880bc5c6391f784e0bda9a74aecfd214",
+      "reviewed_source_commits": [
+        "5c6ff50142a34012fe74d58a710d86215e4ab4d1",
+        "8c97897a669120c2168098dfa0c3e19dcb7c63a5"
+      ]
     }
   ]
 }

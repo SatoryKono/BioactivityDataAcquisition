@@ -134,9 +134,10 @@ async def test_other_composite_families_replay_physical_outputs(
     tmp_path, family, monkeypatch, request, relative_capture, relative_replay
 ):
     """Exercise each real family config and production writer without network I/O."""
-    await _replay_family(
+    replay = await _replay_family(
         tmp_path, family, monkeypatch, request, relative_capture, relative_replay
     )
+    assert replay["receipt"]["silver_equal"] and replay["receipt"]["gold_equal"]
 
 
 async def _replay_family(
@@ -380,10 +381,10 @@ async def _replay_family(
             assert json.loads(published)["row_count"] == 1
             stage.commit(run_id)
             assert manifest.read_bytes() == published
-            assert DeltaTable(str(gold)).version() == before
+            after = DeltaTable(str(gold)).version()
         finally:
             await storage.aclose()
-        return None
+        return {"gold_version_before_retry": before, "gold_version_after_retry": after}
     try:
         result = await merger.execute_request(request)
         assert result.records_merged == 1
@@ -481,6 +482,7 @@ async def _replay_family(
         )
     assert receipt["silver_equal"] is True and receipt["gold_equal"] is True
     assert receipt["records"] == 1
+    replay = {"receipt": receipt}
     if diagnostic_capture is not None:
         from deltalake import DeltaTable
         from bioetl.infrastructure.storage.target_migration_composite_validation import (
@@ -579,6 +581,7 @@ async def _replay_family(
             layer="silver",
         )
         silver_row = DeltaTable(str(path)).to_pyarrow_table().to_pylist()[0]
+        replay["silver_row"] = silver_row
         assert silver_row["target_classification_owner"] is not None
         if table_contract == "3.3.0":
             values = {
@@ -591,6 +594,7 @@ async def _replay_family(
                 layer="gold",
             )
             gold_table = DeltaTable(str(gold_path)).to_pyarrow_table()
+            replay["gold_row"] = gold_table.to_pylist()[0]
             gold_columns = set(gold_table.column_names)
             classification_fields = set(COMPOSITE_CLASSIFICATION_V12_FIELDS)
             if gold_version == "1.2.0":
@@ -606,7 +610,7 @@ async def _replay_family(
                 assert gold_columns.isdisjoint(TARGET_CLASSIFICATION_V33_FIELDS)
             if mode == "enrich":
                 assert gold_table.to_pylist()[0]["target_class_profile_sha256"]
-        return silver_row["content_hash"]
+    return replay
 
 
 async def test_target_production_replay_preserves_upstream_digest_sensitivity(
@@ -615,17 +619,16 @@ async def test_target_production_replay_preserves_upstream_digest_sensitivity(
     hashes = []
     for source_hash in ("a" * 64, "b" * 64):
         with monkeypatch.context() as scoped:
-            hashes.append(
-                await _replay_family(
-                    tmp_path / source_hash[0],
-                    "target",
-                    scoped,
-                    request,
-                    False,
-                    False,
-                    source_hash,
-                )
+            replay = await _replay_family(
+                tmp_path / source_hash[0],
+                "target",
+                scoped,
+                request,
+                False,
+                False,
+                source_hash,
             )
+            hashes.append(replay["silver_row"]["content_hash"])
     assert hashes[0] != hashes[1]
 
 
@@ -635,17 +638,16 @@ async def test_target_replay_across_gold_contract_projections(
     hashes = []
     for version in ("1.1.0", "1.2.0"):
         with monkeypatch.context() as scoped:
-            hashes.append(
-                await _replay_family(
-                    tmp_path / version,
-                    "target",
-                    scoped,
-                    request,
-                    False,
-                    False,
-                    gold_version=version,
-                )
+            replay = await _replay_family(
+                tmp_path / version,
+                "target",
+                scoped,
+                request,
+                False,
+                False,
+                gold_version=version,
             )
+            hashes.append(replay["silver_row"]["content_hash"])
     assert hashes[0] == hashes[1]
 
 
@@ -655,7 +657,7 @@ async def test_target_replay_across_gold_contract_projections(
 async def test_target_merge_gold_survives_evidence_failure(
     tmp_path, monkeypatch, request, mode, table_contract
 ):
-    await _replay_family(
+    replay = await _replay_family(
         tmp_path,
         "target",
         monkeypatch,
@@ -667,10 +669,11 @@ async def test_target_merge_gold_survives_evidence_failure(
         mode=mode,
         table_contract=table_contract,
     )
+    assert replay["gold_version_after_retry"] == replay["gold_version_before_retry"]
 
 
 async def test_target_enrich_replay_with_gold_v120(tmp_path, monkeypatch, request):
-    await _replay_family(
+    replay = await _replay_family(
         tmp_path,
         "target",
         monkeypatch,
@@ -680,13 +683,21 @@ async def test_target_enrich_replay_with_gold_v120(tmp_path, monkeypatch, reques
         gold_version="1.2.0",
         mode="enrich",
     )
+    assert (
+        replay["gold_row"]["target_class_profile_sha256"]
+        == replay["silver_row"]["target_class_profile_sha256"]
+    )
 
 
 async def test_target_v33_enrich_replay_seals_stale_values(
     tmp_path, monkeypatch, request
 ):
-    """Synthetic V33 exercises the physical path, not biological qualification."""
-    await _replay_family(
+    """Exercise the physical V33 replay with synthetic target rows."""
+    from bioetl.domain.composite.enriched_target_features import (
+        TARGET_CLASSIFICATION_V33_FIELDS,
+    )
+
+    replay = await _replay_family(
         tmp_path,
         "target",
         monkeypatch,
@@ -696,6 +707,9 @@ async def test_target_v33_enrich_replay_seals_stale_values(
         gold_version="1.2.0",
         mode="enrich",
         table_contract="3.3.0",
+    )
+    assert all(
+        replay["gold_row"][key] is None for key in TARGET_CLASSIFICATION_V33_FIELDS
     )
 
 

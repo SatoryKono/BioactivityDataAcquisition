@@ -12,6 +12,8 @@ from bioetl.interfaces.http._selected_run_source_ui import (
 )
 from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     ("state", "reason", "expected"),

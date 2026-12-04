@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any, cast
 import httpx
 
 from bioetl.domain.exceptions import CriticalError
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
 from bioetl.domain.types import HealthStatus, JsonDict
 from bioetl.infrastructure.adapters.chembl._health_probe import (
     extract_http_status_code,
@@ -56,28 +57,11 @@ CHEMBL_TRANSIENT_HEALTH_ERRORS = (
 
 
 class ChemblHealthMixin:
-    """Health-check and adaptive batch-sizing mixin for ChEMBL adapter.
+    """Combine shared circuit state and the ChEMBL status probe for page sizing.
 
-    Determines adapter health from the circuit breaker state machine
-    (ADR-007) and adjusts the per-request ``limit`` parameter accordingly
-    so that a degraded upstream receives smaller requests.
-
-    Health assessment (delegated to ``assess_health_from_circuit_breaker``):
-        * **HEALTHY** -- circuit CLOSED, zero consecutive failures.
-        * **DEGRADED** -- circuit CLOSED with >0 failures, or HALF_OPEN.
-        * **UNHEALTHY** -- circuit OPEN (failure_threshold reached, default 5).
-
-    Batch-size algorithm (``_get_effective_batch_size``):
-        * HEALTHY  -> ``page_size`` (default 1000).
-        * DEGRADED -> ``max(100, page_size // 2)``  (halved, floor 100).
-        * UNHEALTHY -> raises ``CriticalError`` (fail-fast).
-
-    Active probe (``_probe_health``):
-        Hits the ``/chembl/api/data/status`` endpoint with a short provider-local
-        timeout. A 200 response with ``{"status": "UP"}`` yields HEALTHY; 5xx
-        or transient network errors (timeout, connect, read, write) yield
-        DEGRADED; other exceptions
-        propagate.
+    A completed 200 response with status UP confirms probe health. A provider
+    5xx or transient transport failure degrades the probe. The fetch path keeps
+    that degradation until a page succeeds. An open circuit still stops fetches.
     """
 
     http_client: UnifiedHTTPClient = cast(Any, None)  # Any: host attr default (PD6)
@@ -190,7 +174,13 @@ class ChemblHealthMixin:
         if health_status == HealthStatus.UNHEALTHY:
             raise CriticalError(
                 f"ChEMBL adapter is UNHEALTHY after {failure_count} "
-                f"consecutive errors (circuit breaker)"
+                f"consecutive errors (circuit breaker)",
+                request_failure=ProviderRequestFailure(
+                    terminal_reason="adapter_unhealthy",
+                    requests_sent=0,
+                    retries_scheduled=0,
+                    circuit_state=self.http_client.circuit_breaker.get_state().value,
+                ),
             )
         if health_status == HealthStatus.DEGRADED:
             reduced = min(self._page_size, max(100, self._page_size // 2))

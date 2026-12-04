@@ -15,6 +15,8 @@ import pytest
 
 from scripts.ops.runtime.mcp.shared_owner_http import create_server
 
+pytestmark = pytest.mark.unit
+
 _HOST = "127.0.0.1"
 _CLIENT_KEY = "synthetic-client-key"
 _OWNER_KEY = "synthetic-owner-key"

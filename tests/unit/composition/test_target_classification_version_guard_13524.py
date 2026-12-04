@@ -7,6 +7,8 @@ import pytest
 from bioetl.composition.bootstrap.assembly import target_classification_identity
 from bioetl.infrastructure.config.target_classification_profile import _target_schemas
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize("version", ["9.0.0"])
 def test_unimplemented_physical_schema_fails_closed(version: str) -> None:

@@ -14,6 +14,8 @@ import pytest
 
 from bioetl_engineering import toolchain_identity as identity
 
+pytestmark = pytest.mark.unit
+
 _REVISION = "26eff27fe159f5fdbeba387f50fef007c032992b"
 _NAMESPACE = "research_devkit"
 

@@ -223,13 +223,6 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "234",
-      "path": "tests/unit/infrastructure/adapters/decorators/test_circuit_breaker_decorator.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_aclose_delegated"
-    },
-    {
-      "category": "intentional_no_exception_contract",
       "line": "191",
       "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -237,7 +230,7 @@
     },
     {
       "category": "helper_asserted",
-      "line": "355",
+      "line": "739",
       "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
       "rationale": "tests that delegate verification to check/validate/verify helper calls",
       "test_name": "test_candidate_reclassification_uses_the_stored_row_identity"
@@ -521,20 +514,13 @@
       "path": "tests/unit/interfaces/cli/commands/test_health_provider_health_rehydrate.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_rehydrate_provider_health_gauges_swallows_runtime_errors"
-    },
-    {
-      "category": "intentional_no_exception_contract",
-      "line": "1255",
-      "path": "tests/unit/interfaces/http/test_health_server.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_consume_headers"
     }
   ],
   "assertless_category_counts": {
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
     "helper_asserted": 2,
-    "intentional_no_exception_contract": 69,
+    "intentional_no_exception_contract": 67,
     "weak_no_value": 0
   },
   "assertless_examples": [
@@ -651,12 +637,6 @@
       }
     },
     "tests/unit/domain/workflow/test_delete_orphans_scope.py": {
-      "assertless_tests": 1,
-      "categories": {
-        "intentional_no_exception_contract": 1
-      }
-    },
-    "tests/unit/infrastructure/adapters/decorators/test_circuit_breaker_decorator.py": {
       "assertless_tests": 1,
       "categories": {
         "intentional_no_exception_contract": 1
@@ -819,12 +799,6 @@
         "intentional_no_exception_contract": 1
       }
     },
-    "tests/unit/interfaces/http/test_health_server.py": {
-      "assertless_tests": 1,
-      "categories": {
-        "intentional_no_exception_contract": 1
-      }
-    },
     "tests/unit/interfaces/test_issue_10520_interfaces_cli.py": {
       "assertless_tests": 1,
       "categories": {
@@ -838,15 +812,8 @@
       }
     }
   },
-  "assertless_total_candidates": 71,
-  "budget_violations": [
-    {
-      "actual": 60,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "assertless_total_candidates": 69,
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1008,90 +975,29 @@
     "max_group_size": 0,
     "scan_root": "tests/fixtures",
     "scope_file_counts": {
-      "fixture": 88,
-      "golden": 30,
+      "fixture": 89,
+      "golden": 33,
       "vcr": 344
     },
-    "total_files": 462,
+    "total_files": 466,
     "tracked_extensions": [
       ".json",
       ".yaml",
       ".yml"
     ]
   },
-  "intentional_no_exception_contract": 69,
-  "markerless_examples": [
-    "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:35",
-    "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:43",
-    "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:103",
-    "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:16",
-    "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:36",
-    "tests/unit/infrastructure/storage/test_target_candidate_dependencies.py:16",
-    "tests/unit/interfaces/http/test_source_ui_status.py:63",
-    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:87",
-    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:107",
-    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:123",
-    "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:152",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:46",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:63",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:76",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:107",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:125",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:137",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:150",
-    "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:181",
-    "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:29",
-    "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:84",
-    "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:90",
-    "tests/unit/iuphar_target_class/test_supplemental_csv.py:26",
-    "tests/unit/iuphar_target_class/test_supplemental_csv.py:50",
-    "tests/unit/iuphar_target_class/test_supplemental_csv.py:57",
-    "tests/unit/iuphar_target_class/test_supplemental_csv.py:73",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:76",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:103",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:113",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:136",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:147",
-    "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:192",
-    "tests/unit/scripts/test_shared_deja_owner.py:196",
-    "tests/unit/scripts/test_shared_deja_owner.py:216",
-    "tests/unit/scripts/test_shared_deja_owner.py:246",
-    "tests/unit/scripts/test_shared_deja_owner.py:272",
-    "tests/unit/scripts/test_shared_deja_owner.py:288",
-    "tests/unit/scripts/test_shared_deja_owner.py:379",
-    "tests/unit/scripts/test_shared_deja_owner.py:467",
-    "tests/unit/scripts/test_shared_deja_owner.py:507",
-    "tests/unit/scripts/test_shared_deja_owner.py:530",
-    "tests/unit/scripts/test_shared_deja_owner.py:542",
-    "tests/unit/scripts/test_shared_owner_binding.py:250",
-    "tests/unit/scripts/test_shared_owner_binding.py:292",
-    "tests/unit/scripts/test_shared_owner_binding.py:311",
-    "tests/unit/scripts/test_shared_owner_binding.py:318",
-    "tests/unit/scripts/test_shared_owner_binding.py:326",
-    "tests/unit/scripts/test_shared_owner_binding.py:337",
-    "tests/unit/scripts/test_shared_owner_binding.py:347",
-    "tests/unit/scripts/test_shared_owner_binding.py:387",
-    "tests/unit/scripts/test_shared_owner_binding.py:399",
-    "tests/unit/scripts/test_shared_owner_http.py:138",
-    "tests/unit/scripts/test_shared_owner_http.py:150",
-    "tests/unit/scripts/test_shared_owner_http.py:184",
-    "tests/unit/scripts/test_shared_owner_http.py:195",
-    "tests/unit/scripts/test_shared_owner_http.py:215",
-    "tests/unit/scripts/test_shared_owner_http.py:226",
-    "tests/unit/scripts/ops/observability/test_source_ui_states.py:16",
-    "tests/unit/scripts/ops/observability/test_source_ui_states.py:26",
-    "tests/unit/scripts/ops/observability/test_source_ui_states.py:36"
-  ],
-  "markerless_test_functions": 60,
+  "intentional_no_exception_contract": 67,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
     "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
     "lane": "repo-backed-unit",
-    "marked_test_files": 86,
+    "marked_test_files": 87,
     "marker": "pytest.mark.repo_backed",
     "subtree": "tests/unit/repo_backed/",
-    "test_files": 86,
+    "test_files": 87,
     "unmarked_test_files": []
   },
   "report": {
@@ -1319,13 +1225,6 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "234",
-        "path": "tests/unit/infrastructure/adapters/decorators/test_circuit_breaker_decorator.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_aclose_delegated"
-      },
-      {
-        "category": "intentional_no_exception_contract",
         "line": "191",
         "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -1333,7 +1232,7 @@
       },
       {
         "category": "helper_asserted",
-        "line": "355",
+        "line": "739",
         "path": "tests/unit/infrastructure/adapters/iuphar/test_target_classification.py",
         "rationale": "tests that delegate verification to check/validate/verify helper calls",
         "test_name": "test_candidate_reclassification_uses_the_stored_row_identity"
@@ -1617,20 +1516,13 @@
         "path": "tests/unit/interfaces/cli/commands/test_health_provider_health_rehydrate.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_rehydrate_provider_health_gauges_swallows_runtime_errors"
-      },
-      {
-        "category": "intentional_no_exception_contract",
-        "line": "1255",
-        "path": "tests/unit/interfaces/http/test_health_server.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_consume_headers"
       }
     ],
     "assertless_category_counts": {
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
       "helper_asserted": 2,
-      "intentional_no_exception_contract": 69,
+      "intentional_no_exception_contract": 67,
       "weak_no_value": 0
     },
     "assertless_examples": [
@@ -1660,7 +1552,7 @@
       "tests/unit/infrastructure/test_issue_10469_stream_a_infra_twenty_one.py:507",
       "tests/unit/infrastructure/test_storage_factory.py:820"
     ],
-    "assertless_total_candidates": 71,
+    "assertless_total_candidates": 69,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1822,89 +1714,28 @@
       "max_group_size": 0,
       "scan_root": "tests/fixtures",
       "scope_file_counts": {
-        "fixture": 88,
-        "golden": 30,
+        "fixture": 89,
+        "golden": 33,
         "vcr": 344
       },
-      "total_files": 462,
+      "total_files": 466,
       "tracked_extensions": [
         ".json",
         ".yaml",
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:35",
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:43",
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:103",
-      "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:16",
-      "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:36",
-      "tests/unit/infrastructure/storage/test_target_candidate_dependencies.py:16",
-      "tests/unit/interfaces/http/test_source_ui_status.py:63",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:87",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:107",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:123",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:152",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:46",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:63",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:76",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:107",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:125",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:137",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:150",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:181",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:29",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:84",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:90",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:26",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:50",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:57",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:73",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:76",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:103",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:113",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:136",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:147",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:192",
-      "tests/unit/scripts/test_shared_deja_owner.py:196",
-      "tests/unit/scripts/test_shared_deja_owner.py:216",
-      "tests/unit/scripts/test_shared_deja_owner.py:246",
-      "tests/unit/scripts/test_shared_deja_owner.py:272",
-      "tests/unit/scripts/test_shared_deja_owner.py:288",
-      "tests/unit/scripts/test_shared_deja_owner.py:379",
-      "tests/unit/scripts/test_shared_deja_owner.py:467",
-      "tests/unit/scripts/test_shared_deja_owner.py:507",
-      "tests/unit/scripts/test_shared_deja_owner.py:530",
-      "tests/unit/scripts/test_shared_deja_owner.py:542",
-      "tests/unit/scripts/test_shared_owner_binding.py:250",
-      "tests/unit/scripts/test_shared_owner_binding.py:292",
-      "tests/unit/scripts/test_shared_owner_binding.py:311",
-      "tests/unit/scripts/test_shared_owner_binding.py:318",
-      "tests/unit/scripts/test_shared_owner_binding.py:326",
-      "tests/unit/scripts/test_shared_owner_binding.py:337",
-      "tests/unit/scripts/test_shared_owner_binding.py:347",
-      "tests/unit/scripts/test_shared_owner_binding.py:387",
-      "tests/unit/scripts/test_shared_owner_binding.py:399",
-      "tests/unit/scripts/test_shared_owner_http.py:138",
-      "tests/unit/scripts/test_shared_owner_http.py:150",
-      "tests/unit/scripts/test_shared_owner_http.py:184",
-      "tests/unit/scripts/test_shared_owner_http.py:195",
-      "tests/unit/scripts/test_shared_owner_http.py:215",
-      "tests/unit/scripts/test_shared_owner_http.py:226",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:16",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:26",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:36"
-    ],
-    "markerless_test_functions": 60,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
       "decision": "dedicated_repo_backed_unit_lane_not_zero_inventory",
       "lane": "repo-backed-unit",
-      "marked_test_files": 86,
+      "marked_test_files": 87,
       "marker": "pytest.mark.repo_backed",
       "subtree": "tests/unit/repo_backed/",
-      "test_files": 86,
+      "test_files": 87,
       "unmarked_test_files": []
     },
     "root": ".",
@@ -1913,8 +1744,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3442,
-      "test_python_file_count": 3698,
+      "test_glob_file_count": 3511,
+      "test_python_file_count": 3768,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1955,84 +1786,23 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3442,
-    "total_test_functions": 34941,
+    "total_test_files": 3511,
+    "total_test_functions": 35748,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "17fdb637bdf94249a0162f7d67a4624322f625abfcf1c10878357d52a54c76e9",
+  "source_tree_sha256": "8cd5fe8ea369f3e561c16e5e742dfebcc5a91717ab8f255eed80822b9aa2936e",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 71,
+    "assertless_total_candidates": 69,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
-    "intentional_no_exception_contract": 69,
-    "markerless_examples": [
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:35",
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:43",
-      "tests/unit/infrastructure/adapters/iuphar/test_admission_policy.py:103",
-      "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:16",
-      "tests/unit/infrastructure/adapters/iuphar/test_snapshot_version_catalog.py:36",
-      "tests/unit/infrastructure/storage/test_target_candidate_dependencies.py:16",
-      "tests/unit/interfaces/http/test_source_ui_status.py:63",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:87",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:107",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:123",
-      "tests/unit/iuphar_target_class/test_extended_reference_resolution.py:152",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:46",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:63",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:76",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:107",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:125",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:137",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:150",
-      "tests/unit/iuphar_target_class/test_reference_catalog_contract.py:181",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:29",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:84",
-      "tests/unit/iuphar_target_class/test_reviewed_catalog_extended.py:90",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:26",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:50",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:57",
-      "tests/unit/iuphar_target_class/test_supplemental_csv.py:73",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:76",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:103",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:113",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:136",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:147",
-      "tests/unit/iuphar_target_class/test_target_classification_v33_contract.py:192",
-      "tests/unit/scripts/test_shared_deja_owner.py:196",
-      "tests/unit/scripts/test_shared_deja_owner.py:216",
-      "tests/unit/scripts/test_shared_deja_owner.py:246",
-      "tests/unit/scripts/test_shared_deja_owner.py:272",
-      "tests/unit/scripts/test_shared_deja_owner.py:288",
-      "tests/unit/scripts/test_shared_deja_owner.py:379",
-      "tests/unit/scripts/test_shared_deja_owner.py:467",
-      "tests/unit/scripts/test_shared_deja_owner.py:507",
-      "tests/unit/scripts/test_shared_deja_owner.py:530",
-      "tests/unit/scripts/test_shared_deja_owner.py:542",
-      "tests/unit/scripts/test_shared_owner_binding.py:250",
-      "tests/unit/scripts/test_shared_owner_binding.py:292",
-      "tests/unit/scripts/test_shared_owner_binding.py:311",
-      "tests/unit/scripts/test_shared_owner_binding.py:318",
-      "tests/unit/scripts/test_shared_owner_binding.py:326",
-      "tests/unit/scripts/test_shared_owner_binding.py:337",
-      "tests/unit/scripts/test_shared_owner_binding.py:347",
-      "tests/unit/scripts/test_shared_owner_binding.py:387",
-      "tests/unit/scripts/test_shared_owner_binding.py:399",
-      "tests/unit/scripts/test_shared_owner_http.py:138",
-      "tests/unit/scripts/test_shared_owner_http.py:150",
-      "tests/unit/scripts/test_shared_owner_http.py:184",
-      "tests/unit/scripts/test_shared_owner_http.py:195",
-      "tests/unit/scripts/test_shared_owner_http.py:215",
-      "tests/unit/scripts/test_shared_owner_http.py:226",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:16",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:26",
-      "tests/unit/scripts/ops/observability/test_source_ui_states.py:36"
-    ],
-    "markerless_test_functions": 60,
+    "intentional_no_exception_contract": 67,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
@@ -2042,8 +1812,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3442,
-    "test_python_file_count": 3698,
+    "test_glob_file_count": 3511,
+    "test_python_file_count": 3768,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -2084,8 +1854,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3442,
-  "total_test_functions": 34941,
+  "total_test_files": 3511,
+  "total_test_functions": 35748,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

@@ -236,8 +236,6 @@
       "enforcement_owner_paths": [
         "configs/quality/docker_helper_contracts.yaml",
         "configs/quality/docker_runtime_contracts.yaml",
-        "configs/quality/scripts_inventory_manifest.json",
-        "configs/quality/scripts_lifecycle_registry.json",
         "scripts/ops/observability/check_prometheus_rules_health.py",
         "scripts/ops/observability/grafana/generate_dux4_issue_pack.py",
         "scripts/ops/observability/grafana/recover_renderer.py",
@@ -255,8 +253,6 @@
       "implementation_owner_paths": [
         "configs/quality/docker_helper_contracts.yaml",
         "configs/quality/docker_runtime_contracts.yaml",
-        "configs/quality/scripts_inventory_manifest.json",
-        "configs/quality/scripts_lifecycle_registry.json",
         "docs/00-project/00-map.md",
         "docs/00-project/RULES.md",
         "docs/00-project/ai/agents/guides/AGENT.md",
@@ -2023,6 +2019,8 @@
         "docs/03-guides/coderabbit-audit-playbook.md",
         "docs/03-guides/dashboards/README.md",
         "docs/03-guides/dashboards/archive/audit-protocols/dux3-residual-contracts.md",
+        "docs/03-guides/dashboards/contracts/adaptive-title-deltas.yaml",
+        "docs/03-guides/dashboards/contracts/performance-budgets.yaml",
         "docs/03-guides/dashboards/dashboard-system-2.0-phase2-residual.md",
         "docs/03-guides/dashboards/dashboard-v2-updates.md",
         "docs/03-guides/dashboards/dashboard-v2-usage.md",
@@ -2297,12 +2295,12 @@
       "decision_date": "2026-11-07",
       "decision_path": "docs/02-architecture/decisions/ADR-063-exclude-generated-artifact-tests-from-actions.md",
       "enforcement_owner_paths": [
-        "tests/unit/scripts/test_documentation_governance_check.py"
+        "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
-        "tests/unit/scripts/test_documentation_governance_check.py"
+        "tests/unit/scripts/engineering/ci/test_generated_artifact_selection.py"
       ],
       "manual_exception": null,
       "owner": "BioETL Team",

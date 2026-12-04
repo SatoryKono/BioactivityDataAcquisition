@@ -17,6 +17,8 @@ from scripts.ops.generate_iuphar_extended_candidate import (
     encoded,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def write_csv(path, rows):
     with path.open("w", newline="", encoding="utf-8") as stream:

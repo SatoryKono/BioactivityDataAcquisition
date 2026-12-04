@@ -296,7 +296,10 @@ def _source_bound_membership_projection(
 @pytest.mark.integration
 def test_target_v120_source_backed_classifier_projection() -> None:
     """Classifier resolves the reviewed membership fixture before any Gold write."""
-    _source_bound_membership_projection(_load_membership_fixture())
+    fixture = _load_membership_fixture()
+    classified, projection, _reference = _source_bound_membership_projection(fixture)
+    assert classified.result.matched_target_id == fixture["target_id"]
+    assert projection.iuphar_family_id == fixture["family_id"]
 
 
 @pytest.mark.integration

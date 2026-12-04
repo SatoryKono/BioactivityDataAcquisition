@@ -16,6 +16,8 @@ from bioetl.infrastructure.adapters.iuphar.evidence_store import (
 )
 from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 
+pytestmark = pytest.mark.unit
+
 
 def test_targets_are_bound_and_recovery_rejects_drift(tmp_path):
     store = LocalTargetClassificationEvidenceStore(

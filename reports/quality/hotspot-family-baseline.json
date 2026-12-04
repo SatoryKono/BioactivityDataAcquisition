@@ -4,7 +4,7 @@
     "families": 5,
     "scorecard": "configs/quality/debt_scorecard.yaml",
     "budget_warnings": 0,
-    "budget_review_notes": 1
+    "budget_review_notes": 0
   },
   "families": [
     {
@@ -18,7 +18,7 @@
       ],
       "duplication_clusters": 0,
       "files": 207,
-      "total_loc": 26029,
+      "total_loc": 26038,
       "files_ge_250_loc": 0,
       "helper_function_ratio": 0.38,
       "max_internal_fan_in": 5,
@@ -1627,9 +1627,9 @@
       ],
       "duplication_clusters": 0,
       "files": 49,
-      "total_loc": 6563,
+      "total_loc": 6739,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.294,
+      "helper_function_ratio": 0.282,
       "max_internal_fan_in": 2,
       "max_internal_fan_in_module": "bioetl.composition.bootstrap.runtime.tracing_bootstrap",
       "bounded_growth_budgets": {
@@ -1639,8 +1639,8 @@
       "internal_fan_in_census": {
         "distribution": {
           "0": 6,
-          "1": 28,
-          "2": 15
+          "1": 27,
+          "2": 16
         },
         "modules": [
           {
@@ -1672,9 +1672,10 @@
           },
           {
             "module": "bioetl.composition.bootstrap.runtime._composite_plan_runtime_support",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
-              "bioetl.composition.bootstrap.runtime._composite_plan_support"
+              "bioetl.composition.bootstrap.runtime._composite_plan_support",
+              "bioetl.composition.bootstrap.runtime._runner_assembly_support"
             ]
           },
           {
@@ -1993,6 +1994,7 @@
         "max_fan_in": 2,
         "max_modules": [
           "bioetl.composition.bootstrap.runtime._composite_control_plane_support",
+          "bioetl.composition.bootstrap.runtime._composite_plan_runtime_support",
           "bioetl.composition.bootstrap.runtime._composite_plan_support",
           "bioetl.composition.bootstrap.runtime._dependency_runner_support",
           "bioetl.composition.bootstrap.runtime._runner_assembly_support",
@@ -3305,11 +3307,11 @@
       ],
       "duplication_clusters": 0,
       "files": 55,
-      "total_loc": 6758,
+      "total_loc": 6756,
       "files_ge_250_loc": 0,
-      "helper_function_ratio": 0.29,
-      "max_internal_fan_in": 3,
-      "max_internal_fan_in_module": "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers",
+      "helper_function_ratio": 0.281,
+      "max_internal_fan_in": 2,
+      "max_internal_fan_in_module": "bioetl.composition.runtime_builders.runner_inputs",
       "bounded_growth_budgets": {
         "files_ge_250_loc": 0,
         "max_internal_fan_in": 3
@@ -3317,9 +3319,8 @@
       "internal_fan_in_census": {
         "distribution": {
           "0": 3,
-          "1": 27,
-          "2": 24,
-          "3": 1
+          "1": 26,
+          "2": 26
         },
         "modules": [
           {
@@ -3454,17 +3455,17 @@
           },
           {
             "module": "bioetl.composition.runtime_builders._run_manifest_creation_support",
-            "fan_in": 1,
+            "fan_in": 2,
             "runtime_importers": [
+              "bioetl.composition.runtime_builders.control_plane",
               "bioetl.composition.runtime_builders.run_manifest_builder"
             ]
           },
           {
             "module": "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers",
-            "fan_in": 3,
+            "fan_in": 2,
             "runtime_importers": [
               "bioetl.composition.runtime_builders._run_manifest_creation_support",
-              "bioetl.composition.runtime_builders.control_plane",
               "bioetl.composition.runtime_builders.run_manifest_builder"
             ]
           },
@@ -3487,7 +3488,7 @@
             "module": "bioetl.composition.runtime_builders._run_manifest_refs",
             "fan_in": 2,
             "runtime_importers": [
-              "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers",
+              "bioetl.composition.runtime_builders._run_manifest_creation_support",
               "bioetl.composition.runtime_builders.run_manifest_support"
             ]
           },
@@ -3728,27 +3729,40 @@
             ]
           }
         ],
-        "max_fan_in": 3,
+        "max_fan_in": 2,
         "max_modules": [
-          "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers"
+          "bioetl.composition.runtime_builders._exact_replay_cached_bronze_context",
+          "bioetl.composition.runtime_builders._inputs_resolution_support",
+          "bioetl.composition.runtime_builders._manifest_publication_context_support",
+          "bioetl.composition.runtime_builders._run_context_values",
+          "bioetl.composition.runtime_builders._run_manifest_builder_policy",
+          "bioetl.composition.runtime_builders._run_manifest_context_updates",
+          "bioetl.composition.runtime_builders._run_manifest_creation_support",
+          "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers",
+          "bioetl.composition.runtime_builders._run_manifest_identity_ref_values",
+          "bioetl.composition.runtime_builders._run_manifest_refs",
+          "bioetl.composition.runtime_builders._run_manifest_replay_support",
+          "bioetl.composition.runtime_builders._run_manifest_snapshot_resolution",
+          "bioetl.composition.runtime_builders._run_manifest_snapshot_support",
+          "bioetl.composition.runtime_builders._runner_control_plane_data_root_policy",
+          "bioetl.composition.runtime_builders._runner_control_plane_policy",
+          "bioetl.composition.runtime_builders._runtime_launch_context_fields",
+          "bioetl.composition.runtime_builders.config_access",
+          "bioetl.composition.runtime_builders.input_snapshot_resolution",
+          "bioetl.composition.runtime_builders.inputs_resolver",
+          "bioetl.composition.runtime_builders.inputs_runtime_assembly",
+          "bioetl.composition.runtime_builders.inputs_runtime_helpers",
+          "bioetl.composition.runtime_builders.inputs_runtime_models",
+          "bioetl.composition.runtime_builders.run_manifest_contract_identity",
+          "bioetl.composition.runtime_builders.run_manifest_data_roots",
+          "bioetl.composition.runtime_builders.run_manifest_support",
+          "bioetl.composition.runtime_builders.runner_inputs"
         ]
       },
       "budget_warnings": [],
-      "budget_review_notes": [
-        "at_budget:max_internal_fan_in=3/3"
-      ],
-      "at_budget_modules": [
-        {
-          "module": "bioetl.composition.runtime_builders._run_manifest_creation_support_helpers",
-          "fan_in": 3,
-          "runtime_importers": [
-            "bioetl.composition.runtime_builders._run_manifest_creation_support",
-            "bioetl.composition.runtime_builders.control_plane",
-            "bioetl.composition.runtime_builders.run_manifest_builder"
-          ]
-        }
-      ],
-      "at_budget_module_count": 1
+      "budget_review_notes": [],
+      "at_budget_modules": [],
+      "at_budget_module_count": 0
     }
   ]
 }
