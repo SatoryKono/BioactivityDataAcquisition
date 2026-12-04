@@ -216,6 +216,7 @@ console.log(JSON.stringify(result));
         "details",
         "screenshot",
         "changed_total",
+        "pager_remounts",
         "catalog_stable",
         "catalog_dialog_closed_after_capture",
         "catalog_dialog_lost_once",
@@ -240,7 +241,8 @@ const catalogMode=failure.startsWith('catalog_');
 const pinned={status:'READY',runIds:['run-a','run-b']};
 let catalog=pinned;
 let visibleIds=[...pinned.runIds];
-let row=2, direction=0, modal=false,total=2;
+const initialRow=failure==='pager_remounts'?1:2;
+let row=initialRow, modal=false, total=2, pagerHidden=false, pagerRemounted=false;
 const opened={1:0,2:0},closed={1:0,2:0};
 const shots=[];
 zoom.captureElementScreenshot=async(page,root,options)=>{
@@ -270,32 +272,47 @@ getByRole:()=>({last(){return this;},click:async()=>{
  if(!modal)throw Error('Close clicked after Details disappeared');
  modal=false;closed[row]++;
 }})};
+const pager={filter:({hasText})=>({waitFor:async({timeout})=>{
+ if(!(timeout>0))throw Error('unbounded wait');
+ if(total!==2)throw Error('page count changed');
+ if(pagerHidden){
+  await new Promise(resolve=>setImmediate(resolve));
+  pagerHidden=false;
+  pagerRemounted=true;
+ }
+ if(!hasText.test(`${row} / ${total}`))throw Error('page did not advance');
+}})};
 const root={first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
- locator:selector=>selector.includes('data-bioetl-adaptive-table')?{count:async()=>1}:{allTextContents:async()=>['Pipeline',`summary-${row}`]},
- evaluate:async probe=>probe.name==='compactRunId'?visibleIds[row-1]:{page:row,total,text:`${row} / ${total}`},
+ locator:selector=>{
+  if(selector.includes('data-bioetl-adaptive-table'))return{count:async()=>1};
+  if(selector.startsWith('nav'))return pager;
+  return{allTextContents:async()=>['Pipeline',`summary-${row}`]};
+ },
+ evaluate:async probe=>{
+  if(probe.name==='compactRunId')return visibleIds[row-1];
+  if(pagerHidden)return {page:1,total:1,text:''};
+  return {page:row,total,text:`${row} / ${total}`};
+ },
  getByRole:(role,{name})=>{
   if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;opened[row]++;}};
   const step=name.test('Next row')?1:-1;
   return{count:async()=>1,isDisabled:async()=>row+step<1||row+step>2,
-    focus:async()=>{direction=step;}};
+   press:async key=>{
+    if(key!=='Enter')throw Error('wrong pagination key');
+    if(failure!=='stalled')row+=step;
+    if(failure==='pager_remounts' && step===-1 && opened[2])pagerHidden=true;
+    if(row===2 && step===1 && failure==='catalog_substitution')visibleIds=['run-a','run-c'];
+    if(row===2 && step===1 && failure==='catalog_reorder')visibleIds=['run-b','run-a'];
+   }};
  }};
-const page={locator:()=>root,getByRole:()=>dialog,
- keyboard:{press:async()=>{
-  if(failure!=='stalled')row+=direction;
-  if(row===2 && direction===1 && failure==='catalog_substitution') visibleIds=['run-a','run-c'];
-  if(row===2 && direction===1 && failure==='catalog_reorder') visibleIds=['run-b','run-a'];
- }},
- waitForFunction:async(fn,{before},{timeout})=>{
-  if(!(timeout>0))throw Error('unbounded wait');
-  if(`${row} / 2`===before)throw Error('page did not advance');
- }};
+const page={locator:()=>root,getByRole:()=>dialog};
 (async()=>{
  try {
   const results=await captureTablePages(page,{dashboard:{uid:catalogMode?'bioetl-run-explorer-v1':'test',tablePanels:[
    {id:catalogMode?3010:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
   ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0,
   readRunCatalog:catalogMode?()=>catalog:undefined});
-  console.log(JSON.stringify({results,row,modal,shots,opened,closed}));
+  console.log(JSON.stringify({results,row,modal,shots,opened,closed,pagerRemounted}));
  }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots,opened,closed}));}
 })();
 """
@@ -318,10 +335,13 @@ const page={locator:()=>root,getByRole:()=>dialog,
         timeout=15,
     )
     evidence = json.loads(result.stdout)
-    assert evidence["row"] == 2
+    assert evidence["row"] == (1 if failure == "pager_remounts" else 2)
     assert not evidence["modal"]
+    if failure == "pager_remounts":
+        assert evidence["pagerRemounted"]
     if failure not in {
         "none",
+        "pager_remounts",
         "catalog_stable",
         "catalog_dialog_closed_after_capture",
         "catalog_dialog_lost_once",
@@ -332,7 +352,7 @@ const page={locator:()=>root,getByRole:()=>dialog,
                 "stalled": "page did not advance",
                 "details": "Compact table details are incomplete",
                 "screenshot": "capture failed",
-                "changed_total": "Compact table pagination changed during capture",
+                "changed_total": "page count changed",
                 "catalog_dialog_lost_twice": "Compact table details disappeared twice on page 1",
                 "catalog_dialog_lost_scope_change": "Run Explorer catalog scope changed during capture",
                 "catalog_substitution": "Run Explorer catalog occurrence changed on page 2",

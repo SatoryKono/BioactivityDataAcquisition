@@ -372,7 +372,18 @@ async function captureStableCompactDetails(page, root, options, verifyRow, retry
   throw new Error(`Compact table details disappeared twice on page ${options.index}`);
 }
 
-async function compactPosition(root) {
+function compactPager(root) {
+  return root.locator('nav[aria-label$="pagination"] [aria-live="polite"]');
+}
+
+async function compactPosition(root, initial, timeout) {
+  if (initial?.text) {
+    // A temporary loading view or modal teardown can remove the live pager.
+    // Wait for the original total without accepting a different row set.
+    await compactPager(root).filter({
+      hasText: new RegExp(String.raw`^\d+\s*/\s*${initial.total}$`),
+    }).waitFor({state:'visible',timeout});
+  }
   return root.evaluate(el => {
     const nav = el.querySelector('nav[aria-label$="pagination"]');
     if (!nav) return {page:1,total:1,text:''};
@@ -382,9 +393,9 @@ async function compactPosition(root) {
   });
 }
 
-async function verifyCompactRow(root, {index, total, cells, runId, catalog, readRunCatalog}) {
-  const current = await compactPosition(root);
-  if (current.page !== index || current.total !== total) {
+async function verifyCompactRow(root, {index, initial, timeout, cells, runId, catalog, readRunCatalog}) {
+  const current = await compactPosition(root, initial, timeout);
+  if (current.page !== index || current.total !== initial.total) {
     throw new Error(`Compact table row changed during details capture on page ${index}`);
   }
   if (readRunCatalog) {
@@ -406,31 +417,28 @@ async function captureCompactTable(page, root, panel, options) {
     throw new Error('Compact table pagination is invalid or exceeds 100 rows');
   }
   async function moveTo(target, moves = 0) {
-      const position = await compactPosition(root);
-      if (moves >= 100 || position.total !== initial.total) {
-        throw new Error('Compact table pagination changed during capture');
-      }
-      if (position.page === target) return;
-      const direction = position.page < target ? 1 : -1;
-      const name = direction > 0 ? /^Next (row|run)$/ : /^Previous (row|run)$/;
-      const button = root.getByRole('button', {name});
-      if (await button.count() !== 1 || await button.isDisabled()) {
-        throw new Error('Compact table pagination cannot reach requested row');
-      }
-      await button.focus();
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(({id,before}) =>
-        document.querySelector(`[data-viz-panel-key="panel-${id}"] nav [aria-live="polite"]`)?.textContent !== before,
-        {id:panel.id,before:position.text},{timeout});
-      const next = await compactPosition(root);
-      if (next.page !== position.page + direction || next.total !== initial.total) {
-        throw new Error('Compact table pagination did not advance one row');
-      }
-      await moveTo(target, moves + 1);
+    const position = await compactPosition(root, initial, timeout);
+    if (moves >= 100 || position.total !== initial.total) {
+      throw new Error(`Compact table ${panel.id} pagination changed on the way to row ${target}`);
+    }
+    if (position.page === target) return;
+    const direction = position.page < target ? 1 : -1;
+    const name = direction > 0 ? /^Next (row|run)$/ : /^Previous (row|run)$/;
+    const button = root.getByRole('button', {name});
+    if (await button.count() !== 1 || await button.isDisabled()) {
+      throw new Error(`Compact table ${panel.id} cannot reach row ${target}`);
+    }
+    await button.press('Enter', {timeout});
+    const expectedPage = position.page + direction;
+    await compactPager(root).filter({
+      hasText: new RegExp(String.raw`^${expectedPage}\s*/\s*${initial.total}$`),
+    }).waitFor({state:'visible',timeout});
+    await moveTo(target, moves + 1);
   }
   const dir = path.join(outputDir,'panels',dashboard.uid,String(panel.id));
   await fs.promises.mkdir(dir,{recursive:true});
   const pages = [];
+  let captureError;
   try {
     await moveTo(1);
     await sequential(Array.from({length: initial.total}, (_, i) => i + 1), async index => {
@@ -444,7 +452,7 @@ async function captureCompactTable(page, root, panel, options) {
         page,root,{path:file,animations:'disabled',timeout});
       const details = await captureStableCompactDetails(
         page, root, {dir,index,outputDir,pngEvidence,timeout},
-        () => verifyCompactRow(root, {index,total:initial.total,cells,runId,catalog,readRunCatalog}),
+        () => verifyCompactRow(root, {index,initial,timeout,cells,runId,catalog,readRunCatalog}),
       );
       if (readRunCatalog) {
         const detailsRunId = details.fields.find(field => field.name === 'Full Run ID')?.text;
@@ -455,8 +463,14 @@ async function captureCompactTable(page, root, panel, options) {
         file:path.relative(outputDir,file),...pngEvidence(bytes),
         viewportTiles:(bytes.viewportTiles || []).map(t=>({...t,file:path.relative(outputDir,t.file)}))});
     });
+  } catch (error) {
+    captureError = error;
+    throw error;
   } finally {
-    await moveTo(initial.page);
+    await moveTo(initial.page).catch(error => {
+      if (!captureError) throw error;
+      captureError.restoreError = error;
+    });
   }
   return {panelId:panel.id,title:panel.title,paginated:initial.total>1,status:'COMPLETE',
     ...(catalog ? { catalogSnapshot: catalog } : {}),
