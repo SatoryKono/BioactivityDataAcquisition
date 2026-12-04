@@ -467,7 +467,7 @@ def test_four_tables_promote_and_restore_exact_bytes(
         )
     )
     common = ["--spec", str(spec), "--receipt", str(receipt)]
-    with pytest.raises(ValueError, match="differs from the active checkout"):
+    with pytest.raises(ValueError, match="receipt spec escapes the approved workspace"):
         receipt_main(["write", *common])
     assert not receipt.exists()
     monkeypatch.setattr(
