@@ -146,6 +146,7 @@ def _rehearsal_locations(
     *,
     allow_composite: bool = False,
     original_config: Path | None = None,
+    expected_original_sha256: str | None = None,
 ) -> tuple[dict[str, Path], Path, Path]:
     checked = paths.checked(allow_composite=allow_composite)
     active = resolve_configs_root(active_configs_root).resolve()
@@ -163,7 +164,8 @@ def _rehearsal_locations(
         raise ValueError("rehearsal must load its copied configs tree")
     canonical = active / _CANONICAL_TARGET_ENTITY
     source_config = checked["config"] if original_config is None else original_config
-    if sha256_file(canonical) != sha256_file(source_config):
+    expected = expected_original_sha256 or sha256_file(canonical)
+    if expected != sha256_file(source_config):
         raise ValueError(
             "rehearsal old configuration must equal the active canonical bytes"
         )
@@ -189,6 +191,7 @@ def bind_target_synthetic_v33_rehearsal(
         configs_root=configs_root,
         settings=settings,
         active_configs_root=active_configs_root,
+        recovery_binding=None,
         recovery=False,
     )
 
@@ -196,6 +199,7 @@ def bind_target_synthetic_v33_rehearsal(
 def bind_target_synthetic_v33_recovery(
     paths: TargetMigrationPaths,
     *,
+    recovery_binding: TargetDeploymentBinding | None = None,
     rehearsal_root: Path,
     configs_root: Path,
     settings: Settings,
@@ -208,6 +212,7 @@ def bind_target_synthetic_v33_recovery(
         configs_root=configs_root,
         settings=settings,
         active_configs_root=active_configs_root,
+        recovery_binding=recovery_binding,
         recovery=True,
     )
 
@@ -219,6 +224,7 @@ def _bind_synthetic_v33(
     configs_root: Path,
     settings: Settings,
     active_configs_root: Path | None,
+    recovery_binding: TargetDeploymentBinding | None,
     recovery: bool,
 ) -> TargetDeploymentBinding:
     workspace = paths.workspace.resolve(strict=True)
@@ -236,6 +242,9 @@ def _bind_synthetic_v33(
         active_configs_root,
         allow_composite=True,
         original_config=original_config,
+        expected_original_sha256=(
+            recovery_binding.original_config_sha256 if recovery_binding else None
+        ),
     )
     _protect_active_resources(checked, active)
     old_copies = assert_old_profile_copy_isolation(checked, rehearsal_root)
@@ -250,6 +259,7 @@ def _bind_synthetic_v33(
         copied,
         active,
         recovery,
+        recovery_binding,
     )
 
 
@@ -263,6 +273,7 @@ def _finish_synthetic_bind(
     copied: Path,
     active: Path,
     recovery: bool,
+    recovery_binding: TargetDeploymentBinding | None,
 ) -> TargetDeploymentBinding:
     original = _entity_document(original_config)
     candidate = _entity_document(candidate_config)
@@ -339,6 +350,7 @@ def _finish_synthetic_bind(
         gold=gold,
         profile_digest=profile_digest,
         settings_digest=settings_digest,
+        recovery_binding=recovery_binding,
     )
 
 

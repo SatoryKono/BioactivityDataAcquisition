@@ -19,6 +19,9 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
 )
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_live_promotion_allowed,
+)
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
 )
@@ -177,6 +180,22 @@ def _candidate_schemas(
     return TargetSchemaV31, ChEMBLTargetGoldSchemaV31
 
 
+def _assert_promotion_contract(
+    checked: dict[str, Path],
+    state: Mapping[str, object],
+    *,
+    isolated_rehearsal: bool,
+) -> None:
+    """Apply the candidate's physical contract before any promotion."""
+    plan = dict(state)
+    plan["table_contract"] = _candidate_table_contract(checked)
+    if isolated_rehearsal:
+        if plan["table_contract"] != "3.3.0":
+            raise ValueError("V33 rehearsal requires contract 3.3.0")
+    else:
+        assert_live_promotion_allowed(plan)
+
+
 def validate_target_candidate(
     paths: dict[str, Path],
     legacy_include_fields: tuple[str, ...],
@@ -201,6 +220,14 @@ def validate_target_candidate(
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
+    if migrate_v33 and synthetic_binding is None:
+        from bioetl.infrastructure.storage.target_migration_delta_history import (
+            _validate_v33_delta_history,
+        )
+
+        for layer in ("silver", "gold", "composite_silver", "composite_gold"):
+            if layer in paths:
+                _validate_v33_delta_history(paths[layer], paths["candidate_" + layer])
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema, gold_schema = _candidate_schemas(contract)
     additions = _restoration_additions(

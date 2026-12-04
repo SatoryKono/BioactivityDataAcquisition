@@ -134,7 +134,7 @@ def _four_table_case(case, source_profile="V31"):
             if layer == "silver":
                 row["chembl.target.taxonomy_id"] = "9606"
                 row["uniprot.protein.accession"] = "P12345" if index == 0 else "P99999"
-                row["chembl.target.target_type"] = "SINGLE PROTEIN"
+                row["chembl.target.target_type"] = " SINGLE PROTEIN "
                 features = feature_bundle(row, {})
                 row["target_classification_completeness"] = features["completeness"]
                 row["target_classification_absent_features"] = json.dumps(
@@ -607,6 +607,9 @@ def test_cli_recovers_original_binding_and_missing_profile(
         with pytest.raises(ValueError, match="independently identify original"):
             cli.main(["rollback", *common])
         original_config.write_bytes(original_bytes)
+    canonical = active / "entities/chembl/target.yaml"
+    canonical.write_bytes(canonical.read_bytes() + b"\n# operator annotation\n")
+    (paths.workspace / binding.sealed_profile_path).with_name("meta.json").unlink()
     profile_bytes = profile.read_bytes()
     profile.unlink()
     assert cli.main(["rollback", *common]) == 0

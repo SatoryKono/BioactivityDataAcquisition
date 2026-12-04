@@ -110,7 +110,6 @@ def load_composite_config(
     dq_override_merger(mutable_payload, config_path)
 
     try:
-        schema = validate_payload(mutable_payload)
-        return schema.to_domain()
+        return validate_payload(mutable_payload).to_domain()
     except (ValidationError, TypeError, ValueError) as error:
         raise ValueError(f"Invalid composite config '{name}': {error}") from error

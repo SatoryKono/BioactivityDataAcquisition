@@ -6,8 +6,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
-from iuphar_target_class.stage0.io import sha256_bytes
-
 from bioetl.infrastructure.storage.target_classification_guard import (
     contract_version_for_profile,
 )
@@ -17,6 +15,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 from bioetl.infrastructure.storage.target_qualification_models import (
     CandidateQualificationRecord,
 )
+from iuphar_target_class.stage0.io import sha256_bytes
 
 _INVALID_TARGET_ID = "assay/target FK restoration RF-009 found an invalid target id"
 _CANONICAL_CUTOVER = "RF-013"

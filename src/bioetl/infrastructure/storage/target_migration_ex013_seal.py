@@ -137,13 +137,18 @@ def load_ex013_seal_binding(workspace: Path) -> Ex013SealBinding:
         raise ValueError(
             f"EX-013 seal is not the bounded self-qual generation {EX013_SEAL_SCOPE_ID}"
         )
+    return pinned_ex013_seal()
+
+
+def pinned_ex013_seal() -> Ex013SealBinding:
+    """Return the archived generation identity independently of its current availability."""
     return Ex013SealBinding(
-        profile_path=profile_relative,
-        profile_sha256=profile_digest,
-        acceptance_path=acceptance_relative,
-        acceptance_sha256=acceptance_digest,
-        meta_path=meta_relative,
-        meta_sha256=meta_digest,
+        profile_path=f"{EX013_SEAL_RELATIVE}/profile.json",
+        profile_sha256=EX013_SEAL_PROFILE_SHA256,
+        acceptance_path=f"{EX013_SEAL_RELATIVE}/acceptance.json",
+        acceptance_sha256=EX013_SEAL_ACCEPTANCE_SHA256,
+        meta_path=f"{EX013_SEAL_RELATIVE}/meta.json",
+        meta_sha256=EX013_SEAL_META_SHA256,
         scope_id=EX013_SEAL_SCOPE_ID,
         biological_accuracy_accepted=False,
         live_admitted=False,
@@ -169,5 +174,6 @@ __all__ = [
     "EX013_SEAL_SCOPE_ID",
     "Ex013SealBinding",
     "load_ex013_seal_binding",
+    "pinned_ex013_seal",
     "verify_ex013_seal_binding",
 ]

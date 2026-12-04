@@ -13,6 +13,7 @@ from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharPr
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
     is_synthetic_rehearsal,
+    sealed_profile_fields,
     validate_deployment_binding,
     validate_rehearsal_dependencies,
 )
@@ -22,6 +23,7 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 )
 from bioetl.infrastructure.storage.target_migration_ex013_seal import (
     load_ex013_seal_binding,
+    pinned_ex013_seal,
 )
 
 
@@ -165,10 +167,20 @@ def build_synthetic_binding(
     gold: Path,
     profile_digest: str,
     settings_digest: str,
+    recovery_binding: TargetDeploymentBinding | None = None,
 ) -> TargetDeploymentBinding:
     from iuphar_target_class.stage0.io import sha256_file
 
-    seal = load_ex013_seal_binding(workspace)
+    if recovery_binding is None:
+        seal_fields = load_ex013_seal_binding(workspace).binding_fields()
+    else:
+        if not is_synthetic_rehearsal(recovery_binding):
+            raise ValueError(
+                "rollback requires independently pinned synthetic rehearsal"
+            )
+        seal_fields = sealed_profile_fields(recovery_binding)
+        if seal_fields != pinned_ex013_seal().binding_fields():
+            raise ValueError("rollback binding differs from the EX-013 seal pins")
     return TargetDeploymentBinding(
         str(checked["config"]),
         sha256_file(original_config),
@@ -181,5 +193,5 @@ def build_synthetic_binding(
         rehearsal_root=str(rehearsal_root.resolve()),
         approved_workspace=str(workspace),
         qualification="synthetic",
-        **seal.binding_fields(),
+        **seal_fields,
     )

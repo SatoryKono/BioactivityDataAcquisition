@@ -37,14 +37,26 @@ def _candidate_schema(table: DeltaTable, fields: tuple[str, ...]) -> pa.Schema:
     )
 
 
+def _physical_candidate(
+    source: DeltaTable, rows: list[dict[str, object]], fields: tuple[str, ...]
+) -> pa.Table:
+    """Materialize the exact write payload and reject discarded or coerced values."""
+    data = pa.Table.from_pylist(rows, schema=_candidate_schema(source, fields))
+    data.validate(full=True)
+    if not all(
+        _same(before, after)
+        for before, after in zip(rows, data.to_pylist(), strict=True)
+    ):
+        raise ValueError("physical Composite schema changes candidate fields or values")
+    return data
+
+
 def _write_candidate(
     path: Path,
     source: DeltaTable,
-    rows: list[dict[str, object]],
-    fields: tuple[str, ...],
+    data: pa.Table,
     metadata: MergedTransactionMetadata,
 ) -> None:
-    data = pa.Table.from_pylist(rows, schema=_candidate_schema(source, fields))
     write_deltalake(
         str(path),
         data,

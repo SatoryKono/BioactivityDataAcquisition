@@ -206,7 +206,15 @@ def synthetic_plan(tmp_path, monkeypatch):
     }
     trusted = cli.TargetDeploymentBinding(**document["deployment"])
 
-    def resolve(paths, *, rehearsal_root, configs_root, settings, active_configs_root):
+    def resolve(
+        paths,
+        *,
+        rehearsal_root,
+        configs_root,
+        settings,
+        active_configs_root,
+        recovery_binding=None,
+    ):
         assert rehearsal_root == root
         assert configs_root == root / "configs"
         assert settings.test_mode is True

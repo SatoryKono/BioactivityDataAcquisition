@@ -32,11 +32,15 @@ def _digest(value: object) -> bool:
 
 
 def _select_paths(paths: Mapping[str, Path]) -> dict[str, Path]:
-    selected = {
-        name: paths[name]
-        for layer in ("silver", "gold")
-        for name in (f"composite_{layer}", f"candidate_composite_{layer}")
-    }
+    names = (
+        "composite_silver",
+        "candidate_composite_silver",
+        "composite_gold",
+        "candidate_composite_gold",
+    )
+    if any(name not in paths for name in names):
+        raise ValueError("validation requires all four composite paths")
+    selected = {name: paths[name] for name in names}
     resolved = {name: path.resolve() for name, path in selected.items()}
     if any(
         path == other or path.is_relative_to(other)

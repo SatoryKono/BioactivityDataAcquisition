@@ -9,12 +9,8 @@ from pathlib import Path
 import orjson
 import yaml
 from deltalake import DeltaTable
-from iuphar_target_class.stage0.io import (
-    canonical_json_bytes,
-    sha256_bytes,
-    sha256_file,
-)
 
+from bioetl.domain.composite.enriched_target_features import composite_target_scope
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
     MergedTransactionTargets,
@@ -51,6 +47,11 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 )
 from bioetl.infrastructure.storage.target_migration_synthetic import (
     load_synthetic_rehearsal_profile,
+)
+from iuphar_target_class.stage0.io import (
+    canonical_json_bytes,
+    sha256_bytes,
+    sha256_file,
 )
 
 
@@ -308,10 +309,8 @@ def validate_composite_rehearsal(
         {
             **row,
             "target_id": _target_id(row, runtime_policy.target_id_columns),
-            "taxonomy_id": row.get("chembl.target.taxonomy_id")
-            or row.get("taxonomy_id"),
-            "target_type": row.get("chembl.target.target_type")
-            or row.get("target_type"),
+            **dict.fromkeys(("target_type", "taxonomy_id", "organism")),
+            **composite_target_scope(row),
         }
         for row in rows
     ]

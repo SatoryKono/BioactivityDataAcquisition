@@ -12,6 +12,9 @@ from typing import cast
 
 import orjson
 
+from bioetl.infrastructure.storage import (
+    target_classification_migration_rehearsal as admitted_rehearsal,
+)
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
     add_candidate_qualification,
@@ -64,6 +67,7 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
     _lock,
+    _mkdir_durable,
     _save,
 )
 from bioetl.infrastructure.storage.target_migration_prepared_checks import (
@@ -84,7 +88,7 @@ from bioetl.infrastructure.storage.target_migration_rehearsal import (
 )
 from bioetl.infrastructure.storage.target_migration_restore_pairs import (
     _restore_dependencies,
-    _restore_pairs,
+    restore_migration_bundle,
 )
 from bioetl.infrastructure.storage.target_migration_validation import (
     assert_no_managed_writers,
@@ -189,6 +193,22 @@ def prepare_target_migration(
 
     The candidate is preservation-only; it does not grant runtime acceptance.
     """
+    if (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and not is_synthetic_rehearsal(deployment)
+        and paths.composite_config is not None
+    ):
+        return admitted_rehearsal.prepare_admitted_rehearsal(
+            paths,
+            legacy_include_fields=legacy_include_fields,
+            deployment=deployment,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+            restoration_manifest=restoration_manifest,
+            offline_candidate=offline_candidate,
+            candidate_qualification=candidate_qualification,
+        )
     synthetic = is_synthetic_rehearsal(deployment) and destination_profile == "V33"
     transition = resolve_target_migration_transition(
         source_profile, destination_profile, synthetic_rehearsal=synthetic
@@ -244,7 +264,7 @@ def prepare_target_migration(
             workspace=paths.workspace,
             binding=deployment.document() if deployment else {},
         )
-        checked["backup"].mkdir(parents=True, exist_ok=False)
+        _mkdir_durable(checked["backup"])
         dependency_backups = backup_target_dependencies(
             workspace=paths.workspace,
             dependencies=dependencies,
@@ -283,6 +303,19 @@ def promote_target_migration(
     runtime_policy: CompositeRuntimePolicy | None = None,
 ) -> TargetMigrationJournal:
     """Cut over a validated complete bundle, retaining originals for rollback."""
+    if (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and not is_synthetic_rehearsal(deployment)
+        and paths.composite_config is not None
+    ):
+        return admitted_rehearsal.promote_admitted_rehearsal(
+            paths,
+            deployment=deployment,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+            cutover_authority=cutover_authority,
+        )
     _assert_canonical_cutover(deployment, cutover_authority)
     synthetic = is_synthetic_rehearsal(deployment)
     checked = paths.checked(allow_composite=synthetic)
@@ -364,8 +397,7 @@ def promote_target_migration(
                         "activated target bundle differs from validated bytes"
                     )
         except (OSError, ValueError):
-            _restore_dependencies(paths, state)
-            _restore_pairs(checked, state)
+            restore_migration_bundle(paths, checked, state)
             raise
         state["phase"] = "promoted"
         _save(checked["backup"], state)
@@ -380,6 +412,18 @@ def rollback_target_migration(
     deployment: TargetDeploymentBinding | None = None,
 ) -> TargetMigrationJournal:
     """Restore paired physical tables plus original configuration, never clear."""
+    if (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and not is_synthetic_rehearsal(deployment)
+        and paths.composite_config is not None
+    ):
+        return admitted_rehearsal.rollback_admitted_rehearsal(
+            paths,
+            deployment=deployment,
+            source_profile=source_profile,
+            destination_profile=destination_profile,
+        )
     checked = paths.checked(allow_composite=is_synthetic_rehearsal(deployment))
     lock_root = migration_lock_root(
         checked, workspace=paths.workspace, binding=deployment
@@ -407,7 +451,6 @@ def rollback_target_migration(
             workspace=paths.workspace,
             binding=state["deployment_binding"],
         )
-        verify_target_dependencies(paths.workspace, state["dependency_backups"])
         if is_synthetic_rehearsal(deployment) and deployment is not None:
             _verify_bound_recovery(checked, state, deployment)
         _verify_restore_pairs(checked, state)
@@ -417,6 +460,5 @@ def rollback_target_migration(
             _restore_dependencies(paths, state)
             verify_target_dependencies(paths.workspace, state["dependencies"])
             return state
-        _restore_dependencies(paths, state)
-        _restore_pairs(checked, state)
+        restore_migration_bundle(paths, checked, state)
         return state

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 from collections.abc import Awaitable, Callable, Mapping
+from contextlib import ExitStack, suppress
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -23,6 +24,7 @@ from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged
 from bioetl.infrastructure.storage.delta.merged_write_lock import merged_write_lock
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.target_composite_candidate_io import (
+    _physical_candidate,
     _prepare_gold,
     _write_candidate,
 )
@@ -120,7 +122,7 @@ async def _prepare_candidates(
     policy: CompositeRuntimePolicy,
     gold_schema: object,
     project_gold: _GoldProjector,
-) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+) -> tuple[pa.Table, pa.Table]:
     silver = cast(
         pl.DataFrame,
         pl.from_arrow(
@@ -137,8 +139,10 @@ async def _prepare_candidates(
         dependency_frames=request.dependency_frames,
     )
     silver = stage.refresh_content_hash(stage.seal_decision(silver))
-    new_silver = silver.to_dicts()
-    new_index = _index_rows(new_silver, policy.target_id_columns)
+    new_silver = _physical_candidate(
+        source.tables["silver"], silver.to_dicts(), policy.silver_fields
+    )
+    new_index = _index_rows(new_silver.to_pylist(), policy.target_id_columns)
     _validate_rows(
         "silver",
         source.silver_index,
@@ -147,7 +151,7 @@ async def _prepare_candidates(
         policy,
         request.source_anchor_oracle,
     )
-    new_gold = await _prepare_gold(
+    gold_rows = await _prepare_gold(
         silver,
         source.gold_rows,
         paths["candidate_composite_gold"],
@@ -155,7 +159,9 @@ async def _prepare_candidates(
         schema=gold_schema,
         project_gold=project_gold,
     )
-    new_gold_index = _index_rows(new_gold, policy.target_id_columns)
+    new_gold = _physical_candidate(source.tables["gold"], gold_rows, policy.gold_fields)
+    policy.validate_gold_rows(new_gold.to_pandas())
+    new_gold_index = _index_rows(new_gold.to_pylist(), policy.target_id_columns)
     _validate_rows(
         "gold",
         source.gold_index,
@@ -179,8 +185,8 @@ def _write_sealed_candidates(
     request: CompositeCandidateRequest,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
-    new_silver: list[dict[str, object]],
-    new_gold: list[dict[str, object]],
+    new_silver: pa.Table,
+    new_gold: pa.Table,
     *,
     policy: CompositeRuntimePolicy,
     targets: MergedTransactionTargets,
@@ -197,15 +203,11 @@ def _write_sealed_candidates(
         )
         for layer in ("silver", "gold")
     }
-    for layer, rows, fields in (
-        ("silver", new_silver, policy.silver_fields),
-        ("gold", new_gold, policy.gold_fields),
-    ):
+    for layer, data in (("silver", new_silver), ("gold", new_gold)):
         _write_candidate(
             paths[f"candidate_composite_{layer}"],
             source.tables[layer],
-            rows,
-            fields,
+            data,
             metadata[layer],
         )
     if not verify_merged_commits(
@@ -233,8 +235,8 @@ async def _commit_candidates(
     stage: _CompositeStage,
     paths: Mapping[str, Path],
     source: _SourceCohorts,
-    new_silver: list[dict[str, object]],
-    new_gold: list[dict[str, object]],
+    new_silver: pa.Table,
+    new_gold: pa.Table,
     *,
     policy: CompositeRuntimePolicy,
     commit_joined: _CommitJoined,
@@ -257,18 +259,28 @@ async def _commit_candidates(
         nonlocal validation
         if identity is None:
             raise ValueError("Composite evidence seal is required")
-        validation = await asyncio.to_thread(
-            _write_sealed_candidates,
-            request,
-            paths,
-            source,
-            new_silver,
-            new_gold,
-            policy=policy,
-            targets=targets,
-            identity=identity,
-            dependency_hashes=dependency_hashes,
+        worker = asyncio.create_task(
+            asyncio.to_thread(
+                _write_sealed_candidates,
+                request,
+                paths,
+                source,
+                new_silver,
+                new_gold,
+                policy=policy,
+                targets=targets,
+                identity=identity,
+                dependency_hashes=dependency_hashes,
+            )
         )
+        try:
+            validation = await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            while not worker.done():
+                with suppress(asyncio.CancelledError):
+                    await asyncio.shield(worker)
+            worker.result()
+            raise
 
     try:
         # Recovery takes this same pair lock when it verifies a sealed attempt.
@@ -329,12 +341,17 @@ async def build_composite_candidates(
             project_gold=project_gold,
         )
         _check_frozen(request, dependency_hashes=dependency_hashes)
-        for layer in ("silver", "gold"):
-            shutil.copytree(
-                paths[f"composite_{layer}"], paths[f"candidate_composite_{layer}"]
-            )
-        _check_frozen(request, dependency_hashes=dependency_hashes)
-        ready = True
+        with ExitStack() as cleanup:
+            for layer in ("silver", "gold"):
+                destination = paths[f"candidate_composite_{layer}"]
+                destination.mkdir(parents=True, exist_ok=False)
+                cleanup.callback(shutil.rmtree, destination)
+                shutil.copytree(
+                    paths[f"composite_{layer}"], destination, dirs_exist_ok=True
+                )
+            _check_frozen(request, dependency_hashes=dependency_hashes)
+            ready = True
+            cleanup.pop_all()
     finally:
         if not ready:
             stage.abandon(request.run_id)

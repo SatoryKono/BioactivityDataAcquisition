@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import MISSING, fields
 from pathlib import Path
 
 import orjson
@@ -115,9 +115,11 @@ def _require_recovery_pins(state: dict[str, object]) -> None:
 
 def _load_recovery_binding(state: dict[str, object]) -> TargetDeploymentBinding:
     record = state.get("deployment_binding")
+    definitions = fields(TargetDeploymentBinding)
+    required = {field.name for field in definitions if field.default is MISSING}
     if (
         not isinstance(record, dict)
-        or set(record) != {field.name for field in fields(TargetDeploymentBinding)}
+        or not required <= set(record) <= {field.name for field in definitions}
         or any(not isinstance(value, str) for value in record.values())
     ):
         raise ValueError("recovery journal has an invalid rehearsal binding")

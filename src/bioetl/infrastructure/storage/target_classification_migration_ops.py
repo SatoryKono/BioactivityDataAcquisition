@@ -4,6 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from bioetl.infrastructure.storage.target_admitted_rehearsal_bundle import (
+    _assert_rollback_originals,
+    _backup_bundle,
+    _bundle_names,
+    _restore_pairs,
+)
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
     qualification_from_record,
@@ -13,10 +19,6 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,
-    _assert_rollback_originals,
-    _backup_bundle,
-    _bundle_names,
-    _restore_pairs,
     _save,
     _tree_hashes,
 )

@@ -335,8 +335,19 @@ def _reconcile_extended_input(runtime: object, item: PipelineExecutionBinding) -
             canonical, expected_canonical
         ) or not _identity_channels_match(runtime, expected_runtime):
             return False
+        # CSV V2 omits this derived alias. Both projections must agree on
+        # its value from the pinned business input before filling that column.
+        keywords = expected_canonical.get("keywords")
+        if (
+            runtime.get("keywords") != keywords
+            or canonical.get("keywords", keywords) != keywords
+        ):
+            return False
+        admitted = dict(canonical)
+        if keywords is not None:
+            admitted["keywords"] = keywords
         return _normalize_admitted_projection(
-            _classification_input_projection(canonical),
+            _classification_input_projection(admitted),
             _classification_input_projection(runtime),
         )
     except (KeyError, TypeError, ValueError):

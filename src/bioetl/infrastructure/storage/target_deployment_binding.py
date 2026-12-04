@@ -346,3 +346,37 @@ __all__ = [
     "validate_rehearsal_dependencies",
     "validate_rehearsal_paths",
 ]
+
+
+def _check_composite_selection(
+    composite: tuple[Path | None, ...], allow_composite: bool
+) -> bool:
+    has_composite = any(path is not None for path in composite)
+    if has_composite:
+        if any(path is None for path in composite):
+            raise ValueError("composite migration requires all four composite paths")
+        if not allow_composite:
+            raise ValueError(
+                "four-table promotion is disabled: composite Delta version, history, "
+                "binding and maintenance authority validation are not integrated"
+            )
+    return has_composite
+
+
+def _check_composite_paths(
+    composite: dict[str, Path | None], *, isolated_rehearsal: bool
+) -> None:
+    if any(path is not None for path in composite.values()):
+        if any(path is None for path in composite.values()):
+            raise ValueError(
+                "composite migration requires all four table paths and both configs"
+            )
+        if not isolated_rehearsal:
+            raise ValueError(
+                "four-table promotion is disabled: composite Delta version, history, "
+                "binding and maintenance authority validation are not integrated"
+            )
+    elif isolated_rehearsal:
+        raise ValueError(
+            "isolated V33 rehearsal requires all four table paths and both configs"
+        )

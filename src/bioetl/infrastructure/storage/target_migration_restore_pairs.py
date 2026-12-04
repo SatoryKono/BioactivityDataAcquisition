@@ -21,7 +21,7 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     verify_target_dependencies,
 )
-from bioetl.infrastructure.storage.target_migration_journal_io import _save
+from bioetl.infrastructure.storage.target_migration_journal_io import _save, _sync_copy
 
 
 def _restore_original_pair(
@@ -36,6 +36,7 @@ def _restore_original_pair(
             backup / ("failed-" + name),
             name,
             state["candidate_hashes"][name],
+            allow_damaged=name in state["activated"],
         )
     if not _matches_hashes(original, name, state["original_hashes"][name]):
         raise ValueError("original rollback bytes changed")
@@ -67,19 +68,27 @@ def _restore_copy_pair(
                 backup / ("failed-" + name),
                 name,
                 state["candidate_hashes"][name],
+                allow_damaged=False,
             )
         if not _matches_hashes(staged, name, state["original_hashes"][name]):
             raise ValueError("staged rollback backup bytes changed")
+        _sync_copy(staged)
         _rename_no_replace(staged, live)
 
 
-def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> None:
+def _restore_pairs(
+    paths: dict[str, Path], state: TargetMigrationJournal, *, tables_only: bool = False
+) -> None:
     """Restore verified originals; preserve candidates and prepared copies."""
     backup = paths["backup"]
     _verify_restore_pairs(paths, state)
     restored = state.setdefault("restored", [])
-    for name in reversed(state["moved"]):
-        if name in restored:
+    order = list(reversed(state["moved"]))
+    if restored and "config" in order and restored[0] != "config":
+        order.remove("config")
+        order.append("config")
+    for name in order:
+        if name in restored or (tables_only and name == "config"):
             continue
         source = _restore_source(paths, state, name)
         if source == "original":
@@ -88,6 +97,8 @@ def _restore_pairs(paths: dict[str, Path], state: TargetMigrationJournal) -> Non
             _restore_copy_pair(paths, state, name)
         restored.append(name)
         _save(backup, state)
+    if tables_only:
+        return
     state["phase"] = "rolled_back"
     _save(backup, state)
 
@@ -125,3 +136,13 @@ def _restore_dependencies(
         if relative not in restored:
             restored.append(relative)
             _save(backup, state)
+
+def restore_migration_bundle(paths: TargetMigrationPaths, checked: dict[str, Path], state: TargetMigrationJournal) -> None:
+    """Compensate table moves even when the dependency closure cannot yet be restored."""
+    try:
+        verify_target_dependencies(paths.workspace, state["dependency_backups"])
+        _restore_dependencies(paths, state)
+    except (OSError, ValueError):
+        _restore_pairs(checked, state, tables_only=True)
+        raise
+    _restore_pairs(checked, state)

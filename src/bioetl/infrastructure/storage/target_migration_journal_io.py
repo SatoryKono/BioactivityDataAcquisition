@@ -12,9 +12,8 @@ from collections.abc import Iterator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
-from iuphar_target_class.stage0.io import canonical_json_bytes
-
 from bioetl.infrastructure.storage import target_migration_writer_commands
+from iuphar_target_class.stage0.io import canonical_json_bytes
 
 if sys.platform == "win32":
     import msvcrt
@@ -43,6 +42,36 @@ def _open_directory(path: Path) -> Iterator[int]:
         yield descriptor
     finally:
         os.close(descriptor)
+
+
+def _mkdir_durable(path: Path) -> None:
+    """Persist every newly created directory entry before a cutover can start."""
+    ancestor = path.parent
+    while not ancestor.exists():
+        ancestor = ancestor.parent
+    path.mkdir(parents=True, exist_ok=False)
+    if os.name != "nt":
+        parent = path.parent
+        while True:
+            with _open_directory(parent) as descriptor:
+                os.fsync(descriptor)
+            if parent == ancestor:
+                break
+            parent = parent.parent
+
+
+def _sync_copy(path: Path) -> None:
+    """Flush staged regular files and their directories before publishing a rename."""
+    if path.is_file():
+        with path.open("rb+" if os.name == "nt" else "rb") as stream:
+            os.fsync(stream.fileno())
+        return
+    for directory, _, names in os.walk(path, topdown=False):
+        for name in names:
+            _sync_copy(Path(directory) / name)
+        if os.name != "nt":
+            with _open_directory(Path(directory)) as descriptor:
+                os.fsync(descriptor)
 
 
 def _save(backup: Path, state: Mapping[str, object]) -> None:

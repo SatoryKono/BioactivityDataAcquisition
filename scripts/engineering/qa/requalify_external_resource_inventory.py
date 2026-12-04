@@ -160,8 +160,17 @@ def _locate(snapshot: Snapshot, selector: dict[str, Any]) -> dict[str, Any]:
         "call": ast.unparse(node.func),
         "creator": selector["scope"],
         "creation_mode": "call",
-        "context_manager": False,
+        "context_manager": _used_as_context_manager(tree, node),
     }
+
+
+def _used_as_context_manager(tree: ast.AST, node: ast.Call) -> bool:
+    return any(
+        item.context_expr is node
+        for statement in ast.walk(tree)
+        if isinstance(statement, (ast.With, ast.AsyncWith))
+        for item in statement.items
+    )
 
 
 def _relocate(
@@ -193,6 +202,14 @@ def _relocate(
             f"Reference relocation needs an explicit unambiguous review: {path}:{line}"
         )
     ref["line"] = candidates[0]
+    if "context_manager" in ref and ref.get("creation_mode", "call") == "call":
+        ref["context_manager"] = any(
+            _used_as_context_manager(new_tree, node)
+            for node in ast.walk(new_tree)
+            if isinstance(node, ast.Call)
+            and node.lineno == ref["line"]
+            and ast.unparse(node) == ref["expression"]
+        )
     if "source_segment" in ref:
         ref["source_segment"] = (
             new.sources[path].decode().splitlines()[ref["line"] - 1].strip()
