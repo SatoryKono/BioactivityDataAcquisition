@@ -146,8 +146,8 @@ def _table_path_to_name(path: str) -> str:
     return path
 
 
-def _entity_document(path: Path) -> EntityDocument:
-    value = yaml.safe_load(path.read_bytes())
+def _entity_document(path: Path, *, payload: bytes | None = None) -> EntityDocument:
+    value = yaml.safe_load(path.read_bytes() if payload is None else payload)
     if not isinstance(value, dict) or not isinstance(value.get("pipeline"), dict):
         raise ValueError("migration configuration must be a complete entity YAML")
     return cast(EntityDocument, value)
