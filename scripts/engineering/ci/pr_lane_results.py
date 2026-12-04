@@ -105,6 +105,12 @@ ADAPTIVE_DASHBOARD_PROFILE_TEST = (
 DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST = (
     "tests/integration/test_dashboard_first_window_noscroll.py"
 )
+DASHBOARD_LAYOUT_CONTRACT_TESTS = (
+    DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+    "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
+    "tests/integration/test_dashboard_static_fill_gates.py",
+    "tests/integration/test_grafana_dashboard_first_screen_contract.py",
+)
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
 )
@@ -740,6 +746,18 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         HOOK_RECEIPTS_TEST,
         "tests/architecture/test_config_discrepancy_report_drift.py",
         TECH_DEBT_5847_5852_CLOSEOUT_TEST,
+    ),
+    **dict.fromkeys(
+        (
+            "docs/03-guides/dashboards/contracts/layout-budgets.yaml",
+            "docs/03-guides/dashboards/contracts/navigation-links.yaml",
+            "tests/integration/_dashboard_layout_budgets.py",
+            "scripts/ops/observability/grafana/_audit_presentation.py",
+            "scripts/ops/observability/grafana/_incident_explanations.py",
+            "scripts/ops/observability/grafana/_overview_global_alerts.py",
+            "scripts/ops/observability/grafana/_overview_identity.py",
+        ),
+        DASHBOARD_LAYOUT_CONTRACT_TESTS,
     ),
     "docs/03-guides/dashboards/contracts/run-explorer-http-catalog.yaml": (
         DOCUMENTATION_SYNC_TEST,
@@ -2235,13 +2253,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (GITHUB_ACTIONS_RUNTIME_POLICY_TEST,),
     ),
     ".github/workflows/dashboard-adaptive-profile.yml": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
         "tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py",
         DASHBOARD_SCENES_CONTRACT_TEST,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     ".github/workflows/dashboard-first-window-noscroll.yml": (
-        DASHBOARD_FIRST_WINDOW_NOSCROLL_TEST,
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     ".github/workflows/skills-consistency.yml": (
@@ -3256,6 +3275,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         GRAFANA_VARIABLE_REFERENCE_TEST,
     ),
     "grafana/dashboards/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         DASHBOARD_SCENES_CONTRACT_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         "tests/integration/test_grafana_config.py",
@@ -3267,6 +3287,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     # Optional adaptive projection keeps the native dashboard contracts and its profile checks.
     "grafana/dashboards-adaptive/": (
+        *DASHBOARD_LAYOUT_CONTRACT_TESTS,
         ADAPTIVE_DASHBOARD_PROFILE_TEST,
         DASHBOARD_VARIABLE_DEPENDENCIES_TEST,
         GRAFANA_DASHBOARD_PROVISIONING_TEST,

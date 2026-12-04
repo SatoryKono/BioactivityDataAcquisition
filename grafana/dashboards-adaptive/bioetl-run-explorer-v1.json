@@ -40,7 +40,7 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
+        "definition": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1&label_style=plain",
         "description": "Browse scope from the local control-plane catalog. Default All includes every workflow. Filters the recent-launches table.",
         "hide": 0,
         "includeAll": true,
@@ -54,14 +54,14 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=workflow&response_shape=options&allow_stale=1&label_style=plain",
             "columns": [
               {
                 "selector": "text",
@@ -97,7 +97,7 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1",
+        "definition": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1&label_style=plain",
         "hide": 0,
         "includeAll": true,
         "label": "Pipeline",
@@ -110,14 +110,14 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=pipeline&response_shape=options&workflow=${workflow}&allow_stale=1&label_style=plain",
             "columns": [
               {
                 "selector": "text",
@@ -141,7 +141,7 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false,
-        "description": "Browse scope from the local control-plane catalog. Default All includes every pipeline. Explicit URL selections take precedence. Select a table row to inspect its exact pipeline and Run ID. A [STALE catalog] label indicates a stale catalog snapshot, not source-data freshness."
+        "description": "Browse scope from the local control-plane catalog. Default All includes every pipeline. Explicit URL selections take precedence. Select a table row to inspect its exact pipeline and Run ID."
       },
       {
         "allValue": ".*",
@@ -154,7 +154,7 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1",
+        "definition": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1&label_style=plain",
         "hide": 0,
         "includeAll": true,
         "label": "Run Type",
@@ -167,14 +167,14 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=run_type&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&allow_stale=1&label_style=plain",
             "columns": [
               {
                 "selector": "text",
@@ -198,7 +198,7 @@
         "tagsQuery": "",
         "type": "query",
         "useTags": false,
-        "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence. A [STALE catalog] label indicates a stale catalog snapshot, not source-data freshness."
+        "description": "Browse scope from the local control-plane catalog. Default All includes every run type. Explicit URL selections take precedence."
       },
       {
         "allValue": null,
@@ -211,8 +211,8 @@
           "type": "yesoreyeram-infinity-datasource",
           "uid": "bioetl-ops-http"
         },
-        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
-        "description": "Run ID from the control-plane catalog. A [STALE catalog] label indicates a stale catalog snapshot; run dates describe execution, not catalog or source-data freshness. Refresh the dashboard to request an updated list.",
+        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&label_style=plain",
+        "description": "Run ID from the control-plane catalog. See the Run ID catalog cache badge for snapshot freshness. Run dates describe execution.",
         "hide": 0,
         "includeAll": false,
         "label": "Selected Run",
@@ -231,14 +231,14 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $item })]",
+            "root_selector": "$exists(items) and $count(items) = 0 ? [{\"text\":\"NO RUNS\",\"value\":\"-\"}] : [$map(items, function($item) { $type($item.text) = 'string' ? $merge([$item, {'text': $replace($item.text, / \\[STALE catalog\\]$/, '')}]) : $item })]",
             "type": "json",
             "source": "url",
             "url_options": {
               "method": "GET",
               "data": ""
             },
-            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1",
+            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&label_style=plain",
             "columns": [
               {
                 "selector": "text",
@@ -276,6 +276,52 @@
         "hide": 0,
         "skipUrlSync": false,
         "description": "Exact UUID within the current Workflow/Pipeline/Run Type, including launches older than the latest twenty. Does not replace Selected Run until a matching row is found. Clear to browse recent launches."
+      },
+      {
+        "name": "run_catalog_status",
+        "type": "query",
+        "datasource": {
+          "type": "yesoreyeram-infinity-datasource",
+          "uid": "bioetl-ops-http"
+        },
+        "definition": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&label_style=plain&status_only=1",
+        "description": "Run ID catalog cache status for this scope.",
+        "query": {
+          "queryType": "infinity",
+          "refId": "variable",
+          "infinityQuery": {
+            "format": "table",
+            "parser": "backend",
+            "root_selector": "($state := catalog.state; $label := $state = \"stale\" ? \"STALE\" : $state = \"fresh\" ? \"FRESH\" : \"N/A\"; [{\"text\":$label,\"value\":$label}])",
+            "type": "json",
+            "source": "url",
+            "url_options": {
+              "method": "GET",
+              "data": ""
+            },
+            "url": "/ops/control-plane/filter-options?dimension=run_id&response_shape=options&workflow=${workflow}&pipeline=${pipeline}&run_type=${run_type:csv}&timezone=${__timezone}&allow_stale=1&label_style=plain&status_only=1",
+            "columns": [
+              {
+                "selector": "text",
+                "text": "__text",
+                "type": "string"
+              },
+              {
+                "selector": "value",
+                "text": "__value",
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "refresh": 1,
+        "hide": 2,
+        "skipUrlSync": true,
+        "current": {
+          "selected": true,
+          "text": "N/A",
+          "value": "N/A"
+        }
       }
     ]
   },
@@ -316,7 +362,7 @@
       "options": {
         "mode": "html",
         "bioetlDisplayTitle": "Navigate Dashboards",
-        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a></div>"
+        "content": "<div class=\"bioetl-nav\" role=\"navigation\" aria-label=\"BioETL dashboards\" style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;padding:0 2px;overflow:visible;white-space:normal;font-size:16px\"><span class=\"bioetl-nav-current\" aria-current=\"page\" data-current=\"page\" title=\"1. Run Explorer (Run Explorer)\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#ffffff;background:#1d4ed8;border:2px solid #7dd3fc;cursor:default;text-decoration:underline;pointer-events:none;display:block\">1. Run Explorer</span><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"2. Replay Readiness (Replay Readiness). Preserves selected scope and time range.\" href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">2. Replay Readiness</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"3. Run Overview (Run Overview). Preserves selected scope and time range. Context mapping: selected Run ID opens saved-run evidence; Run ID search stays in Run Explorer.\" href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">3. Run Overview</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"4. Data Quality (Data Quality). Preserves selected scope and time range.\" href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">4. Data Quality</a><a class=\"bioetl-nav-link\" style=\"box-sizing:border-box;flex:1 1 9.5rem;min-width:0;max-width:100%;text-align:center;padding:0;border-radius:3px;font:600 16px/18px Arial;font-weight:600;line-height:18px;overflow-wrap:anywhere;white-space:normal;color:#f8fafc;background:#334155;border:2px solid #94a3b8;text-decoration:none\" title=\"5. Incident Workspace (Incident Workspace). Preserves selected scope and time range.\" href=\"/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\">5. Incident Workspace</a><span class=\"bioetl-run-catalog-status\" role=\"status\" title=\"Run ID catalog cache: ${run_catalog_status:text}\" aria-label=\"Run ID catalog cache: ${run_catalog_status:text}\" style=\"display:inline-block;flex:0 0 64px;width:64px;min-width:64px;max-width:64px;box-sizing:border-box;align-self:center;text-align:center;white-space:nowrap;font:600 12px/16px Arial;border:1px solid currentColor;border-radius:3px\">${run_catalog_status:text}</span></div>"
       },
       "links": [
         {
@@ -334,7 +380,7 @@
         {
           "title": "3. Run Overview",
           "url": "/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-          "tooltip": "3. Run Overview (Run Overview). Preserves selected scope and time range.",
+          "tooltip": "3. Run Overview (Run Overview). Preserves selected scope and time range. Context mapping: selected Run ID opens saved-run evidence; Run ID search stays in Run Explorer.",
           "type": "link",
           "icon": "dashboard",
           "targetBlank": false,

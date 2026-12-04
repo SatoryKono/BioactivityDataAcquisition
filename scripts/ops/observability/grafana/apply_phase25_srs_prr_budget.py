@@ -48,6 +48,9 @@ SRS_URL = (
 RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
     "${selected_run_id}", "${run_id}"
 )
+EXACT_SRS_URL = (
+    SRS_URL.replace("${selected_run_id}", "${run_id}") + "&require_exact_run=1"
+)
 FRAME = "_bioetl_frame"
 VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
 # Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
@@ -1057,7 +1060,7 @@ def _configure_overview_donor(data: dict[str, Any]) -> None:
     """Project domain rows with brief Reason for first-window height (GD-27)."""
     donor = _by_id(data, 9002)
     donor["datasource"] = dict(OPS)
-    donor["targets"] = [_infinity_uql(_OV_DONOR, parser="backend")]
+    donor["targets"] = [_infinity_uql(_OV_DONOR, parser="backend", url=EXACT_SRS_URL)]
     donor["targets"][0].pop("uql", None)
     # Keep presentation columns available pre-transform for 9603/9604; donor
     # visual filters to Domain/Status/brief Reason after the frame filter.
@@ -1224,8 +1227,8 @@ def apply_overview(data: dict[str, Any]) -> None:
     prr_url = (
         "/ops/observability/selected-run-status"
         "?pipeline=${selected_pipeline:percentencode}"
-        "&run_id=${selected_run_id:percentencode}"
-        "&run_type=${run_type:csv}&workflow=${workflow:csv}"
+        "&run_id=${run_id:percentencode}"
+        "&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
     )
     stages["targets"] = [
         {
@@ -1298,7 +1301,7 @@ def apply_overview(data: dict[str, Any]) -> None:
 def apply_dq(data: dict[str, Any]) -> None:
     donor = _by_id(data, 9406)
     donor["datasource"] = dict(OPS)
-    donor["targets"] = [_infinity_uql(_DQ_DONOR, parser="backend")]
+    donor["targets"] = [_infinity_uql(_DQ_DONOR, parser="backend", url=EXACT_SRS_URL)]
     donor["targets"][0].pop("uql", None)
     donor["transformations"] = _status_donor_transforms()
     _align_status_donor_overrides(donor)
@@ -1406,7 +1409,7 @@ def apply_dq(data: dict[str, Any]) -> None:
                     ),
                     "url": (
                         "/ops/observability/selected-run-status"
-                        "?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+                        "?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
                     ),
                     "url_options": {"method": "GET", "data": ""},
                     # parser=backend evaluates root_selector; do not leave a
@@ -1415,6 +1418,11 @@ def apply_dq(data: dict[str, Any]) -> None:
                 }
             )
         else:
+            url = target.get("url", "")
+            if url.startswith("/ops/observability/processed-records?"):
+                target["url"] = url.replace(
+                    "run_id=${selected_run_id}", "run_id=${run_id}"
+                )
             new_targets.append(target)
     processed["targets"] = new_targets
     # Backend Infinity evaluates root_selector; keep StageInput free of a

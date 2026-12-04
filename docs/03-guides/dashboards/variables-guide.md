@@ -69,24 +69,22 @@ ______________________________________________________________________
 
 | Dashboard UID | Variables |
 |---|---|
-| `bioetl-control-plane-v1` | `$pipeline`, `$run_id`, `$run_type`, `$workflow` |
-| `bioetl-dq-v2` | `$pipeline`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
-| `bioetl-incident-v1` | `$pipeline`, `$provider`, `$read_latency_quantile`, `$run_id`, `$run_type`, `$workflow`, `$workflow_evidence_freshness` |
-| `bioetl-overview-v2` | `$pipeline`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
-| `bioetl-run-explorer-v1` | `$lookup_run_id`, `$pipeline`, `$run_id`, `$run_type`, `$workflow` |
+| `bioetl-control-plane-v1` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow` |
+| `bioetl-dq-v2` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
+| `bioetl-incident-v1` | `$pipeline`, `$provider`, `$read_latency_quantile`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow`, `$workflow_evidence_freshness` |
+| `bioetl-overview-v2` | `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$selected_pipeline`, `$selected_run_id`, `$workflow` |
+| `bioetl-run-explorer-v1` | `$lookup_run_id`, `$pipeline`, `$run_catalog_status`, `$run_id`, `$run_type`, `$workflow` |
 | `bioetl-silver-reject-explorer` (retired) | `$field`, `$payload_hash`, `$pipeline`, `$quarantine_run_id`, `$reason_code`, `$run_type` |
 | `bioetl-workflow-overview` (retired) | `$pipeline`, `$pipeline_context`, `$pipeline_context_exact`, `$provider_context`, `$provider_context_exact`, `$run_id`, `$run_type`, `$run_type_context`, `$run_type_context_exact`, `$status`, `$step_kind`, `$step_status`, `$workflow`, `$workflow_context` |
 | `bioetl-alerts-slo` (retired) | `$pipeline`, `$run_type`, `$workflow` |
 
 Runtime and Provider Health are retired. Their legacy URLs redirect to Run Overview; saved Provider Evidence uses the selected Run ID and panel 9480.
 
-### Automatic and explicit Run ID context (LA-12)
+### Explicit Run ID context (LA-12)
 
-Overview and Data Quality show Review Run Context on the first screen. With an
-unresolved Run ID, AUTO displays the latest run by start time within the current
-filters, even if that run is unfinished. Selecting a Run ID changes the context
+Overview and Data Quality show Review Run Context on the first screen.
+SELECT RUN prompts for an exact Run ID. Choosing an ID changes the context
 to EXPLICIT and keeps that exact request. Execution and Verdict remain distinct.
-Context checked at records the Grafana query evaluation, not the run start,
-browser click or server cache load. It makes no catalog freshness assertion;
-AUTO displays the latest run returned for the current scope.
-An empty scope and a failed resolution never claim that a latest run is shown.
+Context checked at records the Grafana query evaluation. The navigation badge
+uses the hidden `run_catalog_status` variable to show the current Run ID
+catalog cache state.

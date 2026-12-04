@@ -27,6 +27,7 @@ RETRY_SECONDS = 5.0
 MAX_ENTRIES = 32
 MAX_REFRESHES = 4
 _ENDPOINT = "/ops/control-plane/filter-options"
+_PRESENTATION_PARAMS = frozenset({"allow_stale", "status_only", "label_style"})
 type SelectorKey = tuple[tuple[str, str], ...]
 type OptionsLoader = Callable[[], Awaitable[dict[str, object]]]
 
@@ -34,9 +35,7 @@ type OptionsLoader = Callable[[], Awaitable[dict[str, object]]]
 def selector_options_key(query: Mapping[str, str]) -> SelectorKey:
     """Preserve all response-affecting parameters, excluding transport controls."""
     normalized = {
-        key: value
-        for key, value in query.items()
-        if key not in {"allow_stale", "status_only"}
+        key: value for key, value in query.items() if key not in _PRESENTATION_PARAMS
     }
     normalized.setdefault("dimension", "run_id")
     normalized.setdefault("response_shape", "object")
@@ -166,7 +165,11 @@ class SelectorOptionsCache:
         status = self.status(query)
         payload["catalog"] = status
         items = payload.get("items")
-        if status["state"] == "stale" and isinstance(items, list):
+        if (
+            status["state"] == "stale"
+            and query.get("label_style") != "plain"
+            and isinstance(items, list)
+        ):
             for item in items:
                 if isinstance(item, dict) and "text" in item:
                     item["text"] = f"{item['text']} [STALE catalog]"

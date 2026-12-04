@@ -97,10 +97,16 @@ CLI inspect/replay/purge remain.
 
 Preferred validation surfaces:
 
+Load the required Grafana settings from the repository `.env` into the command
+process environment. Use `--skip-screenshot-check` for a readiness check before
+rendering. Run the full preflight after the renderer writes its evidence.
+When rendering adaptive dashboard models, use `--dashboard-profile adaptive`
+for both the renderer and preflight. The default is `native`.
+
 ```bash
-python -m scripts.ops check-grafana-audit-preflight
 python -m scripts.ops audit-live-grafana
-python -m scripts.ops rerender-grafana
+python -m scripts.ops rerender-grafana --fallback playwright
+python -m scripts.ops check-grafana-audit-preflight
 python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
 python -m pytest tests/integration/ci/test_dashboard_docs_yaml_consistency.py -q
 python -m pytest tests/integration/ci/test_dashboard_active_docs_sync.py -q

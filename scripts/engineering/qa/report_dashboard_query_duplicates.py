@@ -169,14 +169,31 @@ def collect_panel_query_uses(
     dashboards_dir: Path = _DASHBOARDS_DIR,
 ) -> tuple[QueryUse, ...]:
     """Collect PromQL expressions from dashboard panel targets."""
-    query_uses: list[QueryUse] = []
+    return tuple(
+        use
+        for dashboard_path, panels in _dashboard_panels(dashboards_dir)
+        for use in _panel_query_uses_for_dashboard(dashboard_path, panels)
+    )
+
+
+def _dashboard_panels(dashboards_dir: Path) -> list[tuple[Path, list[dict[str, Any]]]]:
+    dashboards = []
     for dashboard_path in sorted(dashboards_dir.glob("*.json")):
         dashboard = json.loads(dashboard_path.read_text(encoding="utf-8"))
         panels = _walk_panels(list(dashboard.get("panels", [])))
         for row in dashboard.get("rows", []):
             panels.extend(_walk_panels(row.get("panels", [])))
-        query_uses.extend(_panel_query_uses_for_dashboard(dashboard_path, panels))
-    return tuple(query_uses)
+        dashboards.append((dashboard_path, panels))
+    return dashboards
+
+
+def _active_panel_refs(dashboards_dir: Path) -> set[str]:
+    return {
+        f"{path.name} :: {panel['title']}"
+        for path, panels in _dashboard_panels(dashboards_dir)
+        for panel in panels
+        if isinstance(panel.get("title"), str)
+    }
 
 
 def build_exact_duplicate_groups(
@@ -382,6 +399,7 @@ def evaluate_governance(
     exact_duplicates: tuple[ExactDuplicateGroup, ...],
     near_duplicates: tuple[NearDuplicateGroup, ...],
     allowlist_path: Path = _DEFAULT_ALLOWLIST,
+    active_panel_refs: set[str] | None = None,
 ) -> tuple[GovernanceViolation, ...]:
     """Evaluate duplicate-query groups against the reviewed allowlist/budget."""
     policy = _load_allowlist(allowlist_path)
@@ -389,6 +407,21 @@ def evaluate_governance(
     near_max_count = _near_duplicate_max_count(policy)
     reviewed_near_refs = _reviewed_near_panel_refs(policy)
     violations: list[GovernanceViolation] = []
+    if active_panel_refs is not None:
+        active_groups = [refs for _, refs in allowed_exact_groups]
+        active_groups.extend(reviewed_near_refs or ())
+        missing_refs = {
+            ref for refs in active_groups for ref in refs
+        } - active_panel_refs
+        if missing_refs:
+            violations.append(
+                GovernanceViolation(
+                    kind="retired_allowlist_panel",
+                    scope="global",
+                    panel_refs=tuple(sorted(missing_refs)),
+                    message="Active duplicate-query allowlist references absent panels",
+                )
+            )
 
     for group in exact_duplicates:
         group_key = (
@@ -542,6 +575,7 @@ def main(argv: list[str] | None = None) -> int:
             exact_duplicates=exact_duplicates,
             near_duplicates=near_duplicates,
             allowlist_path=args.allowlist,
+            active_panel_refs=_active_panel_refs(_DASHBOARDS_DIR),
         )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)

@@ -260,7 +260,7 @@ def test_list_workflow_payloads_includes_identity_and_artifact_paths(
             "workflow_run_id": "wf1",
             "status": "success",
             "processing_status": "success",
-            "trust_status": "Inspect in 1. Trust",
+            "trust_status": "Not assessed in catalog",
             "completed_at": "2026-08-10T00:00:00Z",
             "selected": 0,
             "json_path": str(target.as_posix()),
@@ -498,6 +498,7 @@ def test_list_pipeline_run_reports(tmp_path: Path) -> None:
     assert payload["count"] == 1
     assert payload["index_state"] == "ok"
     assert payload["items"][0]["run_id"] == "run1"
+    assert payload["items"][0]["trust_status"] == "Not assessed in catalog"
     assert payload["items"][0]["workflow_id"] == "—"
     assert payload["items"][0]["workflow_run_id"] == "—"
     assert payload["items"][0]["started_at"] is None

@@ -54,7 +54,7 @@ def test_dq_v2_exposes_current_silver_reject_evidence_panels() -> None:
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9403)
     target = panel["targets"][0]
     assert "/ops/observability/processed-records?" in target["url"]
-    assert "run_id=${selected_run_id}" in target["url"]
+    assert "run_id=${run_id}" in target["url"]
     assert "pipeline=${selected_pipeline}" in target["url"]
     stage_input = next(t for t in panel["targets"] if t["refId"] == "StageInput")
     # Audit R5-03 / N4-06: StageInput uses backend parser + root_selector (uql removed).
@@ -82,7 +82,7 @@ def test_dq_v2_silver_reject_mismatch_is_background_stat() -> None:
     )
     # Saved accounting never borrows a current fleet mismatch stat as this run's verdict.
     status = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9406)
-    assert "run_id=${selected_run_id}" in status["targets"][0]["url"]
+    assert "run_id=${run_id}" in status["targets"][0]["url"]
     assert status["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
 
 

@@ -577,6 +577,7 @@ function resolvedContainmentPolicy(policy) {
         ? policy.firstWindowOverflowAllowlist
         : [],
     ),
+    viewportStraddleAllow: new Set(policy.viewportStraddleKeys || []),
   };
 }
 
@@ -607,7 +608,9 @@ function containmentReasons(measurement, resolvedPolicy, flags) {
   const reasons = [];
   if (firstWindow && measurement.enforceFold && measurement.bbox) {
     const box = measurement.bbox;
-    if (box.y < -resolvedPolicy.tolerance || box.y + box.height > measurement.fold + resolvedPolicy.tolerance) {
+    const belowFold = box.y + box.height > measurement.fold + resolvedPolicy.tolerance;
+    if (box.y < -resolvedPolicy.tolerance ||
+        (belowFold && !resolvedPolicy.viewportStraddleAllow.has(allowKey))) {
       reasons.push("outside-first-viewport");
     }
   }
@@ -1912,6 +1915,7 @@ async function collectPanelContainment(page, dashboard) {
     containedTypes: FIRST_WINDOW_CONTAINMENT_TYPES,
     firstWindowOverflowAllowlist: [],
     horizontalScrollAllowlist: [],
+    viewportStraddleKeys: CONFIG.viewportStraddleKeys,
   });
 }
 
@@ -2680,6 +2684,11 @@ function normalizeBrowserDashboardPayload(payload, kind, uid) {
 
 async function renderDashboard(page, dashboard, index, total) {
   const target = dashboardRenderUrl(dashboard);
+  const {captureTablePages, pinRunCatalog} = require('./capture_table_pages.cjs');
+  const readRunCatalog = dashboard.uid === 'bioetl-run-explorer-v1' &&
+    dashboard.tablePanels.some(panel => panel.id === 3010)
+    ? await pinRunCatalog(page, CONFIG.baseUrl, CONFIG.timeoutMs)
+    : undefined;
   const {observeCanvasDrawing,canvasEvidenceFromDom} = require('./capture_canvas_evidence.cjs');
   await page.addInitScript(observeCanvasDrawing);
   // Keep the actual API response loaded by the browser, bracketed by API reads.
@@ -2836,9 +2845,8 @@ async function renderDashboard(page, dashboard, index, total) {
         file: path.relative(CONFIG.outputDir, file), ...pngEvidence(bytes)});
     }
   }
-  const {captureTablePages} = require('./capture_table_pages.cjs');
   dashboard.tablePagination = await captureTablePages(page, {dashboard,
-    outputDir:CONFIG.outputDir,pngEvidence,timeout:CONFIG.captureTimeoutMs});
+    outputDir:CONFIG.outputDir,pngEvidence,timeout:CONFIG.captureTimeoutMs,readRunCatalog});
   if(CONFIG.captureSurface === 'full') {
     const {captureSeriesControls}=require('./capture_canvas_evidence.cjs');
     dashboard.seriesControls=await captureSeriesControls(page,{dashboard,outputDir:CONFIG.outputDir,pngEvidence,timeout:CONFIG.captureTimeoutMs});
@@ -2966,6 +2974,11 @@ async function openRenderSession(launchOptions) {
 }
 
 async function main() {
+  CONFIG.viewportStraddleKeys = JSON.parse(process.env.GRAFANA_VIEWPORT_STRADDLE_KEYS || 'null');
+  if (!Array.isArray(CONFIG.viewportStraddleKeys) ||
+      !CONFIG.viewportStraddleKeys.every(key => /^bioetl-[a-z0-9-]+:[1-9]\d*$/.test(key))) {
+    throw new Error('Missing or invalid layout-budgets.yaml viewport straddle policy. Run rerender-grafana.');
+  }
   await ensureOutputDir();
   const dashboards = listDashboardsFromRepo();
   let renderFailure = null;

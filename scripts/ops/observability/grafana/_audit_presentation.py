@@ -474,9 +474,6 @@ def _adapt_dq(dashboard: dict) -> None:
                 viewMode="record",
                 compactFields=["Processing", "Overall verdict", "Trust"],
             )
-            panel["gridPos"]["h"] = 4
-        elif panel["id"] == 9403:
-            panel["gridPos"].update(y=11, h=5)
 
 
 def _adapt_incident(dashboard: dict) -> None:
@@ -486,6 +483,12 @@ def _adapt_incident(dashboard: dict) -> None:
         return
     suspects["gridPos"].update(x=0, y=7, w=12, h=8)
     alerts["gridPos"].update(x=12, y=7, w=12, h=8)
+    if detail_row := panels.get(2020):
+        detail_start = detail_row["gridPos"]["y"]
+        delta = suspects["gridPos"]["y"] + suspects["gridPos"]["h"] - detail_start
+        for panel in dashboard["panels"]:
+            if panel["gridPos"]["y"] >= detail_start:
+                _shift_panel(panel, delta)
     fields = [
         "Rank",
         "Diagnostic priority",
@@ -507,19 +510,6 @@ def _adapt_incident(dashboard: dict) -> None:
     ]
 
 
-def _adapt_overview(dashboard: dict) -> None:
-    # The native saved verdict/current cards already lead the answer. Preserve
-    # main's extra domain-row height and move later evidence out of its way.
-    panels = {panel["id"]: panel for panel in dashboard["panels"]}
-    domains = panels[9002]
-    bottom = domains["gridPos"]["y"] + domains["gridPos"]["h"]
-    delta = max(0, 9 - domains["gridPos"]["h"])
-    domains["gridPos"]["h"] += delta
-    for panel in dashboard["panels"]:
-        if panel is not domains and panel["gridPos"]["y"] >= bottom:
-            _shift_panel(panel, delta)
-
-
 def project_adaptive_dashboard(source: dict) -> dict:
     """Preserve queries and identity; adapt the catalog and prioritize the verdict."""
     result = deepcopy(source)
@@ -529,7 +519,6 @@ def project_adaptive_dashboard(source: dict) -> dict:
         "bioetl-control-plane-v1": _adapt_replay,
         "bioetl-dq-v2": _adapt_dq,
         "bioetl-incident-v1": _adapt_incident,
-        "bioetl-overview-v2": _adapt_overview,
     }
     projector = projectors.get(result.get("uid"))
     if projector is not None:
@@ -553,9 +542,14 @@ def apply_portfolio_evidence_contract(payload: dict) -> None:
             panels[1].get("description", "").replace("latest 10", "latest 20")
         )
     if uid == "bioetl-dq-v2":
-        payload["description"] = payload.get("description", "").replace(
-            "Run ID is always selected",
-            "Run ID '-' resolves AUTO to the latest run in scope; an explicit UUID stays selected",
+        exact_run_guidance = "Choose a Run ID to inspect its saved evidence"
+        payload["description"] = (
+            payload.get("description", "")
+            .replace("Run ID is always selected", exact_run_guidance)
+            .replace(
+                "Run ID '-' resolves AUTO to the latest run in scope; an explicit UUID stays selected",
+                exact_run_guidance,
+            )
         )
     if uid == "bioetl-incident-v1":
         apply_incident_evidence_clocks(payload, panels)
@@ -595,9 +589,9 @@ _GUIDANCE_NO_RESULT_DQ = (
     "distinguish a successful query without evidence from a source "
     "query error."
 )
-_GUIDANCE_AUTO_SCOPE = (
-    "AUTO is local to Run Overview and Data Quality; Replay Readiness "
-    "and Incident Workspace request an explicit exact run."
+_GUIDANCE_EXACT_SCOPE = (
+    "Choose a Run ID to view the saved assessment. SELECT RUN appears until "
+    "a Run ID is selected."
 )
 _GUIDANCE_QUERY_ERROR = (
     "QUERY ERROR means the request or query evaluation failed; use Query "
@@ -655,7 +649,7 @@ def _stamp_overview_query_diagnostics(panel: dict, panel_id: object) -> None:
     if panel_id in _OV_GUIDANCE_PANEL_IDS:
         _append_query_guidance(panel, _GUIDANCE_NO_RESULT_OV)
     if panel_id == 99:
-        _append_query_guidance(panel, _GUIDANCE_AUTO_SCOPE)
+        _append_query_guidance(panel, _GUIDANCE_EXACT_SCOPE)
     elif panel_id == 9002:
         _append_query_guidance(panel, _GUIDANCE_QUERY_ERROR)
     elif panel_id == 9605:

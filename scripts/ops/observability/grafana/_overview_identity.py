@@ -716,14 +716,14 @@ def _ingestion_age_card() -> dict:
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
     # F-05/F-07: subtitle in nav-bus chrome needs nav h=3 (chip wrap + note).
-    # Cards start at y=3; domains keep F-30 h∈[7,8] with table_h=7, max(y+h)≤18.
-    card_y, mid_y, table_y, table_h = 3, 6, 11, 7
+    card_y, mid_y = 3, 6
+    summary_h, context_h = 5, 3
     if 9604 in panels:
         panels[9604]["gridPos"].update(x=0, y=card_y, w=5, h=3)
-    panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=5)
-    panels[9300]["gridPos"].update(x=0, y=table_y, w=10, h=table_h)
-    panels[99]["gridPos"].update(x=10, y=mid_y, w=14, h=5)
-    panels[9002]["gridPos"].update(x=10, y=table_y, w=14, h=table_h)
+    panels[9603]["gridPos"].update(x=0, y=mid_y, w=10, h=summary_h)
+    panels[9300]["gridPos"].update(x=0, y=mid_y + summary_h, w=10, h=5)
+    panels[99]["gridPos"].update(x=10, y=mid_y, w=14, h=context_h)
+    panels[9002]["gridPos"].update(x=10, y=mid_y + context_h, w=14, h=7)
 
 
 def apply_overview_evidence_clocks(payload, panels):

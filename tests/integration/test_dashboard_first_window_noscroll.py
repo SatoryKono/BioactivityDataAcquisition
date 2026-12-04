@@ -29,9 +29,12 @@ from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_CONTAINMENT_TYPES,
     FIRST_WINDOW_OVERFLOW_ALLOWLIST,
     FIRST_WINDOW_Y,
+    LAYOUT_PROFILES,
     HORIZONTAL_SCROLL_ALLOWLIST,
     STRADDLE_ALLOWLIST,
     is_first_window_panel,
+    layout_dashboard_files,
+    load_layout_dashboard,
     select_first_window_panels,
 )
 from tests.integration._grafana_test_support import (
@@ -155,12 +158,14 @@ def _first_window_scroll_violations(path: Path, dashboard: dict[str, Any]) -> li
 
 @pytest.mark.parametrize(
     "dashboard_path",
-    get_dashboard_files(),
-    ids=lambda path: path.stem,
+    tuple(
+        path for profile in LAYOUT_PROFILES for path in layout_dashboard_files(profile)
+    ),
+    ids=lambda path: f"{path.parent.name}/{path.stem}",
 )
 def test_first_window_has_no_internal_scroll(dashboard_path: Path) -> None:
     """Every first-window panel on this dashboard must not declare internal scroll."""
-    dashboard = load_dashboard(dashboard_path)
+    dashboard = load_layout_dashboard(dashboard_path)
     first_window = select_first_window_panels(_root_panels(dashboard))
     assert first_window, f"{dashboard_path.name} has no first-window panels"
     assert all(is_first_window_panel(panel) for panel in first_window)

@@ -1,6 +1,35 @@
 version: 1
 source: grafana/dashboards/*.json
 mode: error
+profiles:
+  canonical:
+    directory: grafana/dashboards
+    provider: grafana/provisioning/dashboards/bioetl.yaml
+  adaptive:
+    directory: grafana/dashboards-adaptive
+    provider: grafana/provisioning/dashboards-adaptive/bioetl.yaml
+root_panel_geometry:
+  bioetl-overview-v2.json:
+    99: {x: 10, y: 6, w: 14, h: 3}
+    9002: {x: 10, y: 9, w: 14, h: 7}
+    9300: {x: 0, y: 11, w: 10, h: 5}
+  bioetl-dq-v2.json:
+    9400: {x: 0, y: 2, w: 24, h: 5}
+    9406: {x: 0, y: 7, w: 24, h: 6}
+    9403: {x: 0, y: 13, w: 24, h: 5}
+root_gap_exceptions:
+- dashboard: bioetl-control-plane-v1.json
+  profiles: [canonical, adaptive]
+  rows: [[16, 17]]
+  owner: '@bioetl-observability'
+  rationale: T-10 keeps Review Exact Replay Checks above the measured fold and Replay Evidence below it.
+  retire_when: a render in both profiles demonstrates that both panels fit without this margin.
+- dashboard: bioetl-overview-v2.json
+  profiles: [canonical, adaptive]
+  rows: [[16, 17]]
+  owner: '@bioetl-observability'
+  rationale: Reserve the browser chrome margin below the run identity and domain answers before showing global alerts.
+  retire_when: the Overview answers and global alerts pass containment without this margin at 900x768 and 1366x768 in both themes.
 note: Distinct fold constants for the five shipped dashboards. Do not unify first_window_y with first_load_y_max.
   first_load_y_max MUST stay equal to performance-budgets.yaml:first_screen_y_max.
 first_window_y: 18
@@ -37,7 +66,7 @@ first_screen_shell_panels:
 - dashboard: bioetl-incident-v1.json
   id: 2001
   owner: '@bioetl-observability'
-  rationale: Native title omitted so h=3 Start Incident Triage body fits DASH-FIT-004. Display title stays
+  rationale: Native title omitted so h=2 Start Incident Triage body fits DASH-FIT-004. Display title stays
     in bioetlDisplayTitle.
   retire_when: the CTA can keep a native title without overflowing at 200%
 min_height:
@@ -101,6 +130,7 @@ first_window_summary_tables:
 - dashboard: bioetl-overview-v2.json
   id: 99
   max_rows: 1
+  min_height: 3
   owner: '@bioetl-observability'
   bind: limit
 - dashboard: bioetl-dq-v2.json

@@ -439,3 +439,28 @@ def test_qa_cli_report_dashboard_query_duplicates_check_passes_current_allowlist
     )
 
     assert_cli_succeeded(result)
+
+
+def test_governance_rejects_absent_active_refs_and_ignores_history(
+    tmp_path: Path,
+) -> None:
+    policy = tmp_path / "allowlist.yaml"
+    policy.write_text(
+        """
+near_duplicates:
+  reviewed_groups:
+    - panel_refs: ["active.json :: Missing", "active.json :: Present"]
+  resolved_groups:
+    - panel_refs: ["retired.json :: Archived"]
+""",
+        encoding="utf-8",
+    )
+    violations = evaluate_governance(
+        exact_duplicates=(),
+        near_duplicates=(),
+        allowlist_path=policy,
+        active_panel_refs={"active.json :: Present"},
+    )
+    assert [(item.kind, item.panel_refs) for item in violations] == [
+        ("retired_allowlist_panel", ("active.json :: Missing",))
+    ]

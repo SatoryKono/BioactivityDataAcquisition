@@ -23,6 +23,7 @@ import yaml
 
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
+    ROOT_PANEL_GEOMETRY,
     collapsed_row_above_fold,
 )
 
@@ -144,7 +145,7 @@ def test_rf001_headline_status_is_evidence_aware() -> None:
     )
     assert _mapping_text(_panel(runtime, 18940), "1") == "UNKNOWN"
 
-    assert "run_id=${selected_run_id}" in str(_panel(dq, 9406).get("targets"))
+    assert "run_id=${run_id}" in str(_panel(dq, 9406).get("targets"))
     provenance = str(_panel(dq, 9400).get("description", ""))
     assert "SELECTED RUN" in provenance
     assert all(
@@ -203,7 +204,7 @@ def _shared_frame_source(dashboard, panel_id, source_id, frame):
         for rule in transform["options"]["filters"]
     )
     assert source["datasource"]["uid"] == "bioetl-ops-http"
-    assert "run_id=${selected_run_id}" in source["targets"][0]["url"]
+    assert "run_id=${run_id}" in source["targets"][0]["url"]
     return source["targets"][0]
 
 
@@ -375,7 +376,7 @@ def test_rf003_1024_layout_prioritizes_actions_and_readability() -> None:
     assert inputs["title"] == "Review Run Domains"
     # F-05/F-07: subtitle is nav-bus chrome; nav h=3 shifts mid/table by +1.
     assert status["gridPos"]["y"] == 6
-    assert inputs["gridPos"]["y"] == 11
+    assert inputs["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
     assert inputs["gridPos"]["y"] + inputs["gridPos"]["h"] <= FIRST_WINDOW_Y
     assert inputs["gridPos"]["w"] >= 8
     assert status["gridPos"]["y"] < FIRST_WINDOW_Y
@@ -1380,7 +1381,7 @@ def test_overview_routes_and_timelines_exclude_inactive_fallbacks() -> None:
         panel.get("id") for panel in _iter_panels(list(overview.get("panels", [])))
     }
     assert {215, 9018, 9019, 9020}.isdisjoint(present)
-    assert "run_id=${selected_run_id}" in _panel(overview, 9002)["targets"][0]["url"]
+    assert "run_id=${run_id}" in _panel(overview, 9002)["targets"][0]["url"]
 
 
 def test_runtime_evidence_validator_rejects_scraping_as_health() -> None:

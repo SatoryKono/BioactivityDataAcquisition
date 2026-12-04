@@ -42,13 +42,12 @@ def explain_incident(panels: dict[int, dict], override) -> None:
     )
     panels[2001]["description"] = (
         "The ranked suspect is the first answer. Cause is not confirmed. "
-        "Fleet blockers and time-range charts are in Pipeline fleet and range "
-        "on this page, not on Pipeline Diagnostics."
+        "PENDING has not fired. Fleet blockers and time-range charts are in "
+        "Pipeline fleet and range on this page, not on Pipeline Diagnostics."
     )
     panels[2001]["options"]["content"] = (
         '<div style="font-size:16px;line-height:1.2">Rule triggered; cause not confirmed. '
-        "Read the ranked suspect first. Fleet blockers and time-range charts are "
-        "in Pipeline fleet and range on this page. PENDING has not fired. "
+        "Read the ranked suspect first. "
         '<a href="/d/bioetl-incident-v1/5-incident-workspace?viewPanel=22011'
         "&${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}"
         '&${run_id:queryparam}&${__url_time_range}">'

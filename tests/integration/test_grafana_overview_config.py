@@ -80,7 +80,7 @@ def test_overview_dashboard_identity_and_primary_question() -> None:
     assert "unknown" in content.lower()
 
 
-def test_overview_uses_frozen_v3_selector_set() -> None:
+def test_overview_uses_shipped_selector_order() -> None:
     variables = {
         variable.get("name"): variable
         for variable in _dashboard().get("templating", {}).get("list", [])
@@ -94,6 +94,7 @@ def test_overview_uses_frozen_v3_selector_set() -> None:
         "run_id",
         "selected_run_id",
         "selected_pipeline",
+        "run_catalog_status",
     ]
 
     # Audit R5-06: workflow unified on Ops HTTP filter-options (same as pipeline/run_type).
@@ -225,7 +226,7 @@ def test_review_domain_status_uses_exact_persisted_evidence() -> None:
     assert not summary_expr
     target = summary["targets"][0]
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in target["url"]
     )
     assert "presentation_domains" in target["root_selector"]
@@ -253,7 +254,7 @@ def test_identity_panel_uses_run_id_without_leaking_to_prometheus_queries() -> N
     assert target.get("withTransforms") is False
     donor = domains["targets"][0]
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in donor["url"]
     )
     assert donor["parser"] == "backend"
@@ -347,7 +348,7 @@ def test_overview_queries_are_backed_by_expected_records_and_metrics() -> None:
     )
 
     assert (
-        "selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
         in all_expressions
     )
     # Stages use the canonical diagnostics projection with exact selected identity.
@@ -392,5 +393,7 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     assert "including without a selected run" in str(_dashboard().get("description"))
     # F-05/F-07: subtitle folded into nav bus; nav h=3 shifts mid/table by +1.
     assert panels[9603]["gridPos"]["y"] == 6
-    assert panels[9002]["gridPos"]["y"] == 11
+    assert panels[9002]["gridPos"]["y"] == (
+        panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
+    )
     assert panels[9603]["gridPos"]["y"] < 12

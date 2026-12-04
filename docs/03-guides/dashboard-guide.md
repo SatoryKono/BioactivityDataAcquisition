@@ -50,10 +50,17 @@ Detailed monitoring setup remains in `grafana/README.md` and
 
 Preferred checks:
 
+Load the required Grafana settings from the repository `.env` into the command
+process environment. For an initial readiness check, run
+`python -m scripts.ops check-grafana-audit-preflight --skip-screenshot-check`.
+Run the complete preflight after rerendering so it can verify fresh evidence.
+For the adaptive dashboard models, pass `--dashboard-profile adaptive` to both
+`rerender-grafana` and `check-grafana-audit-preflight`. The default is `native`.
+
 ```bash
-python -m scripts.ops check-grafana-audit-preflight
 python -m scripts.ops audit-live-grafana
-python -m scripts.ops rerender-grafana
+python -m scripts.ops rerender-grafana --fallback playwright
+python -m scripts.ops check-grafana-audit-preflight
 ```
 
 Use `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`

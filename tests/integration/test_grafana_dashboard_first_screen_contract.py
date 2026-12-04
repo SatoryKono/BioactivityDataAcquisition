@@ -23,6 +23,11 @@ import yaml
 
 from tests.integration._dashboard_layout_budgets import (
     FIRST_WINDOW_Y,
+    LAYOUT_PROFILES,
+    ROOT_PANEL_GEOMETRY,
+    allowed_root_gaps,
+    layout_dashboard_files,
+    load_layout_dashboard,
     panel_declared_row_cap,
 )
 from tests.integration._grafana_test_support import (
@@ -153,15 +158,13 @@ def test_primary_dashboards_expose_common_context_header_panels() -> None:
         panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
         for pid in ids:
             panel = panels[pid]
-            if filename == "bioetl-overview-v2.json":
-                # F-05/F-07: subtitle is nav-bus chrome; cards at y=3, context at y=6.
-                expected_y = 6 if pid == 99 else 3
+            expected_grid = ROOT_PANEL_GEOMETRY.get(filename, {}).get(pid)
+            if expected_grid is not None:
+                assert panel["gridPos"] == expected_grid
             else:
-                expected_y = 2
-            assert panel["gridPos"]["y"] == expected_y
-            assert panel["gridPos"]["h"] == (
-                5 if panel.get("title") == "Review Run Context" else 3
-            )
+                expected_y = 3 if filename == "bioetl-overview-v2.json" else 2
+                assert panel["gridPos"]["y"] == expected_y
+                assert panel["gridPos"]["h"] == 3
         if filename == "bioetl-control-plane-v1.json":
             assert panels[9422]["fieldConfig"]["defaults"]["noValue"] == (
                 "SELECT RUN if no Run ID is selected. "
@@ -234,8 +237,7 @@ def test_runtime_provider_dq_first_screens_use_canonical_current_status() -> Non
         panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == pid)
         assert panel["gridPos"]["y"] + panel["gridPos"]["h"] <= FIRST_WINDOW_Y
         assert all(
-            "selected-run-status?" in t["url"]
-            and "run_id=${selected_run_id}" in t["url"]
+            "selected-run-status?" in t["url"] and "run_id=${run_id}" in t["url"]
             for t in panel["targets"]
         )
         assert all("expr" not in t for t in panel["targets"])
@@ -391,10 +393,11 @@ def test_required_trust_markers_stay_visible_on_target_dashboards() -> None:
             )
 
 
-def test_dashboard_top_level_grid_positions_do_not_overlap() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_dashboard_top_level_grid_positions_do_not_overlap(profile: str) -> None:
     """Shipped dashboards must not hide cards under navigation/scope rows."""
-    for dashboard_path in sorted(_DASHBOARD_DIR.glob("*.json")):
-        dashboard = load_dashboard(dashboard_path)
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         panels = [
             panel
             for panel in dashboard.get("panels", [])
@@ -411,31 +414,26 @@ def test_dashboard_top_level_grid_positions_do_not_overlap() -> None:
                 )
 
         assert not overlaps, (
-            f"{dashboard_path.name} has overlapping top-level grid positions: "
-            f"{overlaps}"
+            f"{dashboard_path} has overlapping top-level grid positions: {overlaps}"
         )
 
 
-def test_dashboard_top_level_grid_positions_do_not_leave_root_gaps() -> None:
-    """Top-level layout bands must pack cleanly unless a dashboard documents an exception."""
-    for dashboard_path in sorted(_DASHBOARD_DIR.glob("*.json")):
-        dashboard = load_dashboard(dashboard_path)
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_dashboard_top_level_grid_positions_do_not_leave_root_gaps(
+    profile: str,
+) -> None:
+    """Top-level layout bands pack cleanly around the documented fold margin."""
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         panels = [
             panel
             for panel in dashboard.get("panels", [])
             if isinstance(panel, dict) and isinstance(panel.get("gridPos"), dict)
         ]
         gaps = _root_empty_segments(panels)
-        # T-10 bounds replay identity at row 16 and starts details at row 18.
-        if dashboard_path.name == "bioetl-control-plane-v1.json" and gaps == [(16, 17)]:
-            continue
-        # 1fee6a viewport-fit: DQ 9406 h4 y13 bottom17 leaves row 17 empty
-        # before collapsed row at y18; incident keeps bottom17 with y13 h4.
-        # Allow the documented single-row gap for dq-v2.
-        if dashboard_path.name == "bioetl-dq-v2.json" and gaps == [(17, 17)]:
-            continue
-        assert not gaps, (
-            f"{dashboard_path.name} has unexplained empty root row gaps: {gaps}"
+        expected = allowed_root_gaps(profile, dashboard_path.name)
+        assert gaps == expected, (
+            f"{dashboard_path} empty root rows {gaps} differ from contract {expected}"
         )
 
 

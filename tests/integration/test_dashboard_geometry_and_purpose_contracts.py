@@ -30,9 +30,11 @@ from tests.integration._dashboard_layout_budgets import (
     FIRST_SCREEN_MAX_PANELS,
     FIRST_SCREEN_SHELL_PANELS,
     FIRST_WINDOW_Y,
+    LAYOUT_PROFILES,
     MIN_HEIGHT_ALLOWLIST,
     PENDING_ACTION_VERBS,
     PERFORMANCE_BUDGETS_PATH,
+    ROOT_PANEL_GEOMETRY,
     SCALAR_DENSITY_ALLOWLIST,
     SCALAR_DENSITY_ENFORCED_UIDS,
     SCALAR_DENSITY_TYPES,
@@ -40,8 +42,12 @@ from tests.integration._dashboard_layout_budgets import (
     STRADDLE_ALLOWLIST,
     VIEWPORT_ROWS,
     answer_panels,
+    first_window_summary_tables,
     is_first_screen_budget_panel,
+    is_first_window_panel,
     is_first_window_verdict_card,
+    layout_dashboard_files,
+    load_layout_dashboard,
     min_height_for,
     select_first_screen_budget_panels,
     title_leading_verb,
@@ -158,9 +164,10 @@ def _uses_grafana_range(panel: dict[str, Any]) -> bool:
 # --- DASH-LAYOUT-003: row header height is exactly 1 -----------------------
 
 
-def test_row_headers_are_single_grid_unit() -> None:
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_row_headers_are_single_grid_unit(profile: str) -> None:
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         for panel in get_dashboard_panels(dashboard):
             if panel.get("type") != "row":
                 continue
@@ -174,10 +181,16 @@ def test_row_headers_are_single_grid_unit() -> None:
 # --- DASH-LAYOUT-004: type-aware minimum height ----------------------------
 
 
-def test_panels_meet_type_aware_minimum_height() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_panels_meet_type_aware_minimum_height(profile: str) -> None:
+    summary_heights = {
+        (item["dashboard"], item["id"]): item["min_height"]
+        for item in first_window_summary_tables()
+        if "min_height" in item
+    }
     violations: list[str] = []
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         for panel, parent in _walk_with_parent(dashboard.get("panels") or []):
             panel_type = panel.get("type")
             if not isinstance(panel_type, str):
@@ -187,6 +200,8 @@ def test_panels_meet_type_aware_minimum_height() -> None:
             if minimum is None:
                 continue
             key = (dashboard_path.name, panel.get("id"))
+            if panel_type == "table" and not nested and is_first_window_panel(panel):
+                minimum = summary_heights.get(key, minimum)
             if key in MIN_HEIGHT_ALLOWLIST:
                 continue
             height = _grid(panel).get("h")
@@ -272,11 +287,12 @@ def test_data_panels_declare_a_live_target() -> None:
 # --- DASH-FIT-002: no root panel straddles the first-window fold ------------
 
 
-def test_no_root_panel_straddles_the_fold() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_no_root_panel_straddles_the_fold(profile: str) -> None:
     """Strict straddle: ``y < FIRST_WINDOW_Y < y + h`` (bottom == fold is allowed)."""
     violations: list[str] = []
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         for panel in dashboard.get("panels", []):
             if not isinstance(panel, dict) or panel.get("type") == "row":
                 continue
@@ -300,16 +316,18 @@ def test_no_root_panel_straddles_the_fold() -> None:
 # --- DASH-FIT-003: canonical answer panels are root + first-window ----------
 
 
-def test_canonical_answer_panels_are_root_first_window() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_canonical_answer_panels_are_root_first_window(profile: str) -> None:
     expected = answer_panels()
-    shipped = {path.name for path in get_dashboard_files()}
+    files = layout_dashboard_files(profile)
+    shipped = {path.name for path in files}
     missing_maps = sorted(name for name in expected if name not in shipped)
     assert not missing_maps, f"answer map refers to missing dashboards: {missing_maps}"
 
-    for dashboard_path in get_dashboard_files():
+    for dashboard_path in files:
         specs = expected.get(dashboard_path.name)
         assert specs, f"{dashboard_path.name} missing from answer-panel map"
-        dashboard = load_dashboard(dashboard_path)
+        dashboard = load_layout_dashboard(dashboard_path)
         root_by_id = {
             panel.get("id"): panel
             for panel in dashboard.get("panels") or []
@@ -335,6 +353,17 @@ def test_canonical_answer_panels_are_root_first_window() -> None:
                 f"{dashboard_path.name}: {title!r} (id={panel_id}) must sit in "
                 f"the first window (y < {FIRST_WINDOW_Y}), got y={y!r}"
             )
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_contracted_root_panel_geometry(profile: str) -> None:
+    files = {path.name: path for path in layout_dashboard_files(profile)}
+    assert ROOT_PANEL_GEOMETRY.keys() <= files.keys()
+    for filename, expected in ROOT_PANEL_GEOMETRY.items():
+        dashboard = load_layout_dashboard(files[filename])
+        actual = {panel["id"]: panel["gridPos"] for panel in dashboard["panels"]}
+        for panel_id, grid_pos in expected.items():
+            assert actual.get(panel_id) == grid_pos, f"{profile}:{filename}:{panel_id}"
 
 
 def _answer_panel_titles_from_json() -> dict[tuple[str, int], str]:
@@ -452,15 +481,16 @@ def test_first_window_verdict_cards_state_interpretation() -> None:
 # --- DASH-FIT-001: always-visible non-row stack fits the viewport -----------
 
 
-def test_always_visible_nonrow_stack_fits_viewport() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_always_visible_nonrow_stack_fits_viewport(profile: str) -> None:
     """DASH-FIT-001: max(y+h) of first-window root non-row panels <= VIEWPORT_ROWS.
 
     Below-fold evidence may be root panels; canonical answers must stay first-window (DASH-FIT-003).
     """
     assert VIEWPORT_ROWS is not None
     violations: list[str] = []
-    for dashboard_path in get_dashboard_files():
-        dashboard = load_dashboard(dashboard_path)
+    for dashboard_path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(dashboard_path)
         bottoms: list[int] = []
         for panel in dashboard.get("panels") or []:
             if not isinstance(panel, dict) or panel.get("type") == "row":

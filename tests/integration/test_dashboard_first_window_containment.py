@@ -309,7 +309,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
     """#8923: first-window scope copy must not conflate CURRENT / RANGE / SELECTED RUN."""
     required = {
         "bioetl-overview-v2.json": (
-            "AUTO shows the latest run",
+            "SELECT RUN prompts for an exact Run ID",
             "EXPLICIT keeps the requested Run ID",
         ),
         "bioetl-dq-v2.json": ("SELECTED RUN", "TIME RANGE", "never proves this run"),
@@ -344,7 +344,7 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
         if panel.get("type") in {"text", "table"}
     )
     assert "TIME RANGE = Domain Status" not in overview_blob
-    assert "AUTO shows the latest run" in overview_blob
+    assert "SELECT RUN prompts for an exact Run ID" in overview_blob
 
 
 def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:

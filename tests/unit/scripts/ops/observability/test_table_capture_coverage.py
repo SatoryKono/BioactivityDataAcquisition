@@ -209,7 +209,17 @@ console.log(JSON.stringify(result));
 
 
 @pytest.mark.parametrize(
-    "failure", ["none", "stalled", "details", "screenshot", "changed_total"]
+    "failure",
+    [
+        "none",
+        "stalled",
+        "details",
+        "screenshot",
+        "changed_total",
+        "catalog_stable",
+        "catalog_substitution",
+        "catalog_reorder",
+    ],
 )
 def test_compact_capture_reads_every_row_and_full_field_then_restores(
     tmp_path, failure
@@ -222,6 +232,9 @@ const fs=require('fs'),path=require('path');
 const {captureTablePages}=require(process.argv[1]);
 const zoom=require(path.join(path.dirname(process.argv[1]),'native_browser_zoom.cjs'));
 const failure=process.argv[3];
+const catalogMode=failure.startsWith('catalog_');
+const pinned={status:'READY',runIds:['run-a','run-b']};
+let visibleIds=[...pinned.runIds];
 let row=2, direction=0, modal=false,total=2;
 const shots=[];
 zoom.captureElementScreenshot=async(page,root,options)=>{
@@ -231,7 +244,10 @@ zoom.captureElementScreenshot=async(page,root,options)=>{
 };
 const names=['Pipeline','Context','Full Run ID'];
 const values={count:async()=>failure==='details'?2:3,nth:index=>({
- scrollIntoViewIfNeeded:async()=>{},evaluate:async()=>({text:`row-${row}-full-field-${index}`,links:[{href:`https://example.test/${row}/${index}`}]}),
+ scrollIntoViewIfNeeded:async()=>{},evaluate:async()=>({
+  text:catalogMode&&index===2?visibleIds[row-1]:`row-${row}-full-field-${index}`,
+  links:[{href:`https://example.test/${row}/${index}`}],
+ }),
 })};
 const dialog={last(){return this;},waitFor:async({state})=>{
  if((state==='visible')!==modal)throw Error('wrong modal visibility');
@@ -239,7 +255,7 @@ const dialog={last(){return this;},waitFor:async({state})=>{
 getByRole:()=>({last(){return this;},click:async()=>{modal=false;}})};
 const root={first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
  locator:selector=>selector.includes('data-bioetl-adaptive-table')?{count:async()=>1}:{allTextContents:async()=>['Pipeline',`summary-${row}`]},
- evaluate:async()=>({page:row,total,text:`${row} / ${total}`}),
+ evaluate:async probe=>probe.name==='compactRunId'?visibleIds[row-1]:{page:row,total,text:`${row} / ${total}`},
  getByRole:(role,{name})=>{
   if(name.test('Details'))return{count:async()=>1,click:async()=>{modal=true;}};
   const step=name.test('Next row')?1:-1;
@@ -247,16 +263,21 @@ const root={first(){return this;},scrollIntoViewIfNeeded:async()=>{},waitFor:asy
     focus:async()=>{direction=step;}};
  }};
 const page={locator:()=>root,getByRole:()=>dialog,
- keyboard:{press:async()=>{if(failure!=='stalled')row+=direction;}},
+ keyboard:{press:async()=>{
+  if(failure!=='stalled')row+=direction;
+  if(row===2 && direction===1 && failure==='catalog_substitution') visibleIds=['run-a','run-c'];
+  if(row===2 && direction===1 && failure==='catalog_reorder') visibleIds=['run-b','run-a'];
+ }},
  waitForFunction:async(fn,{before},{timeout})=>{
   if(!(timeout>0))throw Error('unbounded wait');
   if(`${row} / 2`===before)throw Error('page did not advance');
  }};
 (async()=>{
  try {
-  const results=await captureTablePages(page,{dashboard:{uid:'test',tablePanels:[
-   {id:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
-  ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0});
+  const results=await captureTablePages(page,{dashboard:{uid:catalogMode?'bioetl-run-explorer-v1':'test',tablePanels:[
+   {id:catalogMode?3010:1,type:'bioetl-selectorshell-panel',effectiveType:'table',adaptiveTable:true}
+  ]},outputDir:process.argv[2],pngEvidence:()=>({bytes:7,sha256:'a'.repeat(64)}),timeout:0,
+  readRunCatalog:catalogMode?()=>pinned:undefined});
   console.log(JSON.stringify({results,row,modal,shots}));
  }catch(error){console.log(JSON.stringify({error:error.message,row,modal,shots}));}
 })();
@@ -282,7 +303,7 @@ const page={locator:()=>root,getByRole:()=>dialog,
     evidence = json.loads(result.stdout)
     assert evidence["row"] == 2
     assert not evidence["modal"]
-    if failure != "none":
+    if failure not in {"none", "catalog_stable"}:
         assert (
             evidence["error"]
             == {
@@ -290,6 +311,8 @@ const page={locator:()=>root,getByRole:()=>dialog,
                 "details": "Compact table details are incomplete",
                 "screenshot": "capture failed",
                 "changed_total": "Compact table pagination changed during capture",
+                "catalog_substitution": "Run Explorer catalog occurrence changed on page 2",
+                "catalog_reorder": "Run Explorer catalog occurrence changed on page 2",
             }[failure]
         )
         assert "results" not in evidence
@@ -297,6 +320,9 @@ const page={locator:()=>root,getByRole:()=>dialog,
     capture = evidence["results"][0]
     assert capture["status"] == "COMPLETE"
     assert [page["page"] for page in capture["pages"]] == [1, 2]
+    if failure == "catalog_stable":
+        assert capture["catalogSnapshot"]["runIds"] == ["run-a", "run-b"]
+        assert [page["runId"] for page in capture["pages"]] == ["run-a", "run-b"]
     for row, page in enumerate(capture["pages"], 1):
         assert [field["name"] for field in page["details"]["fields"]] == [
             "Pipeline",
@@ -304,10 +330,189 @@ const page={locator:()=>root,getByRole:()=>dialog,
             "Full Run ID",
         ]
         for index, field in enumerate(page["details"]["fields"]):
-            assert field["text"] == f"row-{row}-full-field-{index}"
+            if failure == "catalog_stable" and index == 2:
+                assert field["text"] == page["runId"]
+            else:
+                assert field["text"] == f"row-{row}-full-field-{index}"
             assert field["links"] == [{"href": f"https://example.test/{row}/{index}"}]
             assert (tmp_path / field["file"]).is_file()
     assert len(evidence["shots"]) == 8
+
+
+def test_run_catalog_pins_one_response_per_exact_scope() -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const {pinRunCatalog}=require(process.argv[1]);
+const base='http://grafana.test';
+let handler, fetches=0, forwarded=0;
+const page={route:async(pattern,callback)=>{handler=callback;}};
+function query(runId,{intervalMs=1000, datasource='bioetl-ops-http', shifted=false}={}) {
+  const filters=shifted?`run_id=${runId}&view=recent&limit=20`:`limit=20&view=recent&run_id=${runId}`;
+  return {
+    url:()=>base+'/api/ds/query',
+    method:()=> 'POST',
+    postDataJSON:()=>({
+      from:shifted?'11':'10',to:shifted?'21':'20',
+      queries:[{datasource:{uid:datasource},refId:'A',intervalMs,
+        url:'/ops/observability/pipeline-run-reports?'+filters}],
+    }),
+  };
+}
+async function fetchThrough(request, refId) {
+  let served;
+  await handler({request:()=>request,
+    continue:async()=>{forwarded++;},
+    fetch:async()=>{
+      fetches++;
+      const fields=[{name:'run_id'}];
+      const values=[[refId+'-a',refId+'-b']];
+      const payload={results:{A:{status:200,frames:[{schema:{fields},data:{values}}]}}};
+      return {ok:()=>true,body:async()=>Buffer.from(JSON.stringify(payload))};
+    },
+    fulfill:async({response})=>{served=JSON.parse(await response.body());},
+  });
+  return served?.results.A.frames[0].data.values[0] ?? null;
+}
+(async()=>{
+  const snapshot=await pinRunCatalog(page,base,5000);
+  const [before,parallel]=await Promise.all([
+    fetchThrough(query('scope-1'),'first'),
+    fetchThrough(query('scope-1'),'parallel'),
+  ]);
+  const firstSnapshot=snapshot();
+  const repeated=await fetchThrough(query('scope-1',{intervalMs:2000,shifted:true}),'changed-live');
+  const sameSnapshot=firstSnapshot===snapshot();
+  const other=await fetchThrough(query('scope-2'),'new-run');
+  const differentSnapshot=firstSnapshot.scopeSha256!==snapshot().scopeSha256;
+  await fetchThrough(query('scope-2',{datasource:'other'}),'irrelevant');
+  console.log(JSON.stringify({before,parallel,repeated,other,sameSnapshot,differentSnapshot,fetches,forwarded}));
+})().catch(error=>{console.error(error);process.exitCode=1;});
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert json.loads(result.stdout) == {
+        "before": ["first-a", "first-b"],
+        "parallel": ["first-a", "first-b"],
+        "repeated": ["first-a", "first-b"],
+        "other": ["new-run-a", "new-run-b"],
+        "sameSnapshot": True,
+        "differentSnapshot": True,
+        "fetches": 2,
+        "forwarded": 1,
+    }
+
+
+@pytest.mark.parametrize(
+    "scenario", ["stable", "reorder", "substitution", "same_prefix_substitution"]
+)
+def test_native_run_catalog_binds_each_page_to_ordered_runs(
+    tmp_path: Path, scenario: str
+) -> None:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is unavailable")
+    program = r"""
+const fs=require('node:fs'),path=require('node:path');
+const {captureTablePages}=require(process.argv[1]);
+const zoom=require(path.join(path.dirname(process.argv[1]),'native_browser_zoom.cjs'));
+const scenario=process.argv[3];
+const runIds=['aaaaaaaa-0000-0000-0000-000000000000','bbbbbbbb-0000-0000-0000-000000000000'];
+const visibleIds=scenario==='reorder'?[...runIds].reverse():[...runIds];
+if(scenario==='substitution')visibleIds[1]='cccccccc-0000-0000-0000-000000000000';
+if(scenario==='same_prefix_substitution')visibleIds[1]='bbbbbbbb-0000-0000-0000-000000000001';
+const catalogSnapshot={status:'READY',runIds};
+let row=0, menuOpen=false;
+zoom.captureElementScreenshot=async(_, __, options)=>{
+  const png=Buffer.from('test');
+  fs.writeFileSync(options.path,png);
+  return png;
+};
+const root={
+  first(){return this;},
+  scrollIntoViewIfNeeded:async()=>{},waitFor:async()=>{},
+  locator:selector=>selector.includes('aria-haspopup')
+    ?{click:async()=>{menuOpen=true;}}:{count:async()=>0},
+  innerText:async()=>visibleIds[row],
+  getByRole:(role,{name})=>({
+    count:async()=>1,focus:async()=>{},
+    isDisabled:async()=>name==='next page'?row===1:row===0,
+    click:async()=>{row--;},
+  }),
+  evaluate:async()=>({scrollers:[],cells:[
+    {role:'columnheader',column:'1',text:'Run ID'},
+    {role:'cell',row:'2',column:'1',text:visibleIds[row].slice(0,8)+'…',catalogMenu:row===1,
+      links:row===0?[{href:'https://example.test/d/run?var-run_id='+visibleIds[row]}]:[]},
+  ]}),
+};
+const page={
+  locator:()=>root,getByRole:()=>({
+    waitFor:async({state})=>{
+      if(menuOpen!==(state==='visible'))throw Error('wrong menu state');
+    },
+    evaluate:async()=> 'https://example.test/d/run?var-run_id='+visibleIds[row],
+  }),
+  keyboard:{press:async(key)=>{if(key==='Escape')menuOpen=false;else row++;}},
+  waitForFunction:async()=>{},waitForTimeout:async()=>{}};
+(async()=>{
+  try {
+    const [table]=await captureTablePages(page,{
+      dashboard:{uid:'bioetl-run-explorer-v1',tablePanels:[{id:3010,type:'table'}]},
+      outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
+      readRunCatalog:()=>catalogSnapshot,
+    });
+    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen}));
+  } catch(error) {
+    console.log(JSON.stringify({error:error.message,row,menuOpen}));
+  }
+})();
+"""
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            program,
+            str(
+                Path(
+                    "scripts/ops/observability/grafana/capture_table_pages.cjs"
+                ).resolve()
+            ),
+            str(tmp_path),
+            scenario,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    evidence = json.loads(result.stdout)
+    assert evidence["row"] == 0
+    assert not evidence["menuOpen"]
+    if scenario == "stable":
+        assert evidence["status"] == "COMPLETE"
+        assert evidence["ids"] == [
+            ["aaaaaaaa-0000-0000-0000-000000000000"],
+            ["bbbbbbbb-0000-0000-0000-000000000000"],
+        ]
+    elif scenario == "reorder":
+        assert "catalog occurrence changed on page 1" in evidence["error"]
+    else:
+        assert "no unique pinned catalog identity" in evidence["error"]
 
 
 @pytest.mark.parametrize("managed", [False, True])

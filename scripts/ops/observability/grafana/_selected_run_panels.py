@@ -965,8 +965,57 @@ _NO_RUNS_LABEL = "NO RUNS"
 SELECTOR_ROWS = (
     "$exists(items) and $count(items) = 0 ? "
     f'[{{"text":"{_NO_RUNS_LABEL}","value":"-"}}] : '
-    "[$map(items, function($item) { $item })]"
+    "[$map(items, function($item) { $type($item.text) = 'string' ? "
+    r"$merge([$item, {'text': $replace($item.text, / \[STALE catalog\]$/, '')}]) "
+    ": $item })]"
 )
+
+
+RUN_CATALOG_STATUS_VARIABLE = "run_catalog_status"
+RUN_CATALOG_STATUS_ROWS = (
+    "($state := catalog.state; "
+    '$label := $state = "stale" ? "STALE" : $state = "fresh" ? "FRESH" : "N/A"; '
+    '[{"text":$label,"value":$label}])'
+)
+SELECTOR_COLUMNS = [
+    {"selector": field, "text": f"__{field}", "type": "string"}
+    for field in ("text", "value")
+]
+
+
+def render_run_catalog_badge() -> str:
+    """Render a fixed-size cache status badge outside the selector row."""
+    label = "${run_catalog_status:text}"
+    return (
+        '<span class="bioetl-run-catalog-status" role="status" '
+        f'title="Run ID catalog cache: {label}" '
+        f'aria-label="Run ID catalog cache: {label}" '
+        'style="display:inline-block;flex:0 0 64px;width:64px;min-width:64px;'
+        "max-width:64px;box-sizing:border-box;align-self:center;"
+        "text-align:center;white-space:nowrap;font:600 12px/16px Arial;"
+        'border:1px solid currentColor;border-radius:3px">'
+        f"{label}</span>"
+    )
+
+
+def _run_catalog_status_variable(run_selector: dict) -> dict:
+    """Use the exact same option cache scope without triggering a refresh."""
+    query = deepcopy(run_selector["query"])
+    infinity = query["infinityQuery"]
+    infinity["url"] += "&status_only=1"
+    infinity["root_selector"] = RUN_CATALOG_STATUS_ROWS
+    return {
+        "name": RUN_CATALOG_STATUS_VARIABLE,
+        "type": "query",
+        "datasource": deepcopy(run_selector["datasource"]),
+        "definition": infinity["url"],
+        "description": "Run ID catalog cache status for this scope.",
+        "query": query,
+        "refresh": run_selector["refresh"],
+        "hide": 2,
+        "skipUrlSync": True,
+        "current": {"selected": True, "text": "N/A", "value": "N/A"},
+    }
 
 
 def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
@@ -988,15 +1037,20 @@ def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
 
 def stamp_selector_columns(payload: dict[str, object]) -> None:
     """Keep Infinity variable frames typed even when the catalog is empty."""
-    for variable in payload.get("templating", {}).get("list", []):
+    variables = payload.get("templating", {}).get("list", [])
+    run_selector = None
+    variables[:] = [
+        variable
+        for variable in variables
+        if variable.get("name") != RUN_CATALOG_STATUS_VARIABLE
+    ]
+    for variable in variables:
         _stamp_requested_identity_variable(variable)
         if variable.get("name") == "run_id":
             variable["regex"] = ""
             variable["description"] = (
-                "Run ID from the control-plane catalog. A [STALE catalog] label "
-                "indicates a stale catalog snapshot; run dates describe execution, "
-                "not catalog or source-data freshness. Refresh the dashboard to "
-                "request an updated list."
+                "Run ID from the control-plane catalog. See the Run ID catalog "
+                "cache badge for snapshot freshness. Run dates describe execution."
             )
         query = variable.get("query")
         if not isinstance(query, dict):
@@ -1008,11 +1062,24 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
         url = url.replace("response_shape=list", "response_shape=options")
         if "allow_stale=" not in url:
             url += "&allow_stale=1"
+        if "label_style=" not in url:
+            url += "&label_style=plain"
         infinity["url"] = url
         infinity["parser"] = "backend"
         infinity["root_selector"] = SELECTOR_ROWS
+        infinity["columns"] = deepcopy(SELECTOR_COLUMNS)
         variable["definition"] = url
-        infinity["columns"] = [
-            {"selector": field, "text": f"__{field}", "type": "string"}
-            for field in ("text", "value")
-        ]
+        description = variable.get("description", "")
+        for sentence in (
+            " A [STALE catalog] label identifies an option served from a stale "
+            "catalog snapshot; it does not describe source-data freshness.",
+            " A [STALE catalog] label indicates a stale catalog snapshot, "
+            "not source-data freshness.",
+        ):
+            description = description.replace(sentence, "")
+        if description:
+            variable["description"] = description
+        if variable.get("name") == "run_id":
+            run_selector = variable
+    if run_selector is not None:
+        variables.append(_run_catalog_status_variable(run_selector))

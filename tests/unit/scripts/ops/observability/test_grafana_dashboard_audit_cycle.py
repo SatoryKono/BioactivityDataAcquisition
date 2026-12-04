@@ -243,7 +243,9 @@ def test_grafana_audit_preflight_detects_stale_screenshot(tmp_path: Path) -> Non
     manifest_path = screenshot_dir / "render-manifest.json"
     dashboard_path.write_text('{"uid":"bioetl-control-plane-v1"}\n', encoding="utf-8")
     screenshot_path.write_bytes(b"png")
-    manifest_path.write_text("{}\n", encoding="utf-8")
+    manifest_path.write_text(
+        '{"source": {"dashboard_profile": "native"}}', encoding="utf-8"
+    )
     os.utime(screenshot_path, (1, 1))
     os.utime(dashboard_path, (2, 2))
 
@@ -505,6 +507,70 @@ def test_grafana_audit_preflight_screenshot_check_enforces_terminal_manifest(
 
     assert result.status == "error"
     assert "non-terminal or contradictory" in result.detail
+
+
+def test_ordinary_preflight_binds_adaptive_sources_to_manifest_profile(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(preflight_subject, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(rerender_subject, "_repo_root", lambda: tmp_path)
+    monkeypatch.setattr(
+        preflight_subject,
+        "_grafana_health_check",
+        lambda **_: preflight_subject.PreflightCheck("grafana", "ok", ""),
+    )
+    uid = "bioetl-dq-v2"
+    for directory, panel_id in (("dashboards", 99), ("dashboards-adaptive", 13)):
+        folder = tmp_path / "grafana" / directory
+        folder.mkdir(parents=True)
+        (folder / f"{uid}.json").write_text(
+            json.dumps(
+                {
+                    "uid": uid,
+                    "version": 1,
+                    "panels": [{"id": panel_id, "type": "table"}],
+                }
+            ),
+            encoding="utf-8",
+        )
+    screen_dir = tmp_path / "screens"
+    screen_dir.mkdir()
+    width, height = 1024, 1900
+    png = (
+        b"\x89PNG\r\n\x1a\n"
+        + b"\x00\x00\x00\rIHDR"
+        + width.to_bytes(4, "big")
+        + height.to_bytes(4, "big")
+    )
+    (screen_dir / f"{uid}.png").write_bytes(png)
+    manifest = _terminal_render_manifest(uid=uid, width=width)
+    identity = rerender_subject._dashboard_source_by_uid("adaptive")[uid]
+    manifest["source"]["dashboard_profile"] = "adaptive"
+    manifest["source"]["dashboards"][uid] = identity
+    manifest["manifest_kind"] = "full-set"
+    manifest["immutable_manifest"] = "render-manifest--full-set--unit-capture.json"
+    dashboard = manifest["dashboards"][0]
+    dashboard["dashboardSource"] = identity
+    dashboard["screenshotEvidence"] = {
+        "file": f"{uid}.png",
+        "bytes": len(png),
+        "width": width,
+        "height": height,
+        "sha256": hashlib.sha256(png).hexdigest(),
+    }
+    for filename in ("render-manifest.json", manifest["immutable_manifest"]):
+        (screen_dir / filename).write_text(json.dumps(manifest), encoding="utf-8")
+    args = [
+        "--skip-render-checks",
+        "--skip-semantic-checks",
+        "--screenshot-dir",
+        str(screen_dir),
+        "--json",
+    ]
+    assert preflight_subject.main([*args, "--dashboard-profile", "adaptive"]) == 0
+    assert "adaptive dashboard PNGs" in capsys.readouterr().out
+    assert preflight_subject.main(args) == preflight_subject.EXIT_SCREENSHOTS
+    assert "expected='native' actual='adaptive'" in capsys.readouterr().out
 
 
 def _stub_ops_http_live_checks(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -28,6 +28,7 @@ from scripts.ops.observability.grafana import audit_live_grafana_panels as live_
 from scripts.ops.observability.grafana import (
     rerender_grafana_screenshots as rerender_screenshots,
 )
+from scripts.ops.observability.grafana.capture_provenance import dashboard_directory
 from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight
 from bioetl.application.services.run_reports.source_identity import (
     IDENTITY_STATE_ALIGNED,
@@ -54,6 +55,10 @@ DEFAULT_TIMEOUT_SECONDS = 5.0
 # Chromium launch on cold Windows/WSL hosts often exceeds the short HTTP probe budget.
 DEFAULT_PLAYWRIGHT_PROBE_TIMEOUT_SECONDS = 60.0
 DEFAULT_SCREENSHOT_DIR = Path("reports/observability/grafana/screenshots")
+_SCREENSHOT_ORDER_HINT = (
+    "Run python -m scripts.ops rerender-grafana before the full preflight. "
+    "Use --skip-screenshot-check for readiness checks before rendering."
+)
 _DASHBOARD_DIR = Path("grafana/dashboards")
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 
@@ -324,9 +329,11 @@ def _expected_dashboard_screenshot_pairs(
     screenshot_dir: Path,
     *,
     selected_uids: tuple[str, ...] = (),
+    dashboard_profile: str = "native",
 ) -> list[tuple[Path, Path, str]]:
     pairs: list[tuple[Path, Path, str]] = []
-    for dashboard_path in sorted(_DASHBOARD_DIR.glob(DASHBOARD_FILE_PATTERN)):
+    source_dir = rerender_screenshots._dashboard_dir(dashboard_profile)
+    for dashboard_path in sorted(source_dir.glob(DASHBOARD_FILE_PATTERN)):
         try:
             payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -475,6 +482,7 @@ def validate_layout_surface(
     if requested.get("browser_zoom") != 100:
         errors.append("layout requires 100 percent browser zoom")
     dashboards = manifest.get("dashboards", [])
+    straddle_keys = rerender_screenshots.load_viewport_straddle_keys()
     if sorted(d.get("uid", "") for d in dashboards) != sorted(source_models):
         errors.append("layout UID coverage mismatch")
     for dashboard in dashboards:
@@ -482,12 +490,18 @@ def validate_layout_surface(
         source = source_models.get(uid)
         if source is None:
             continue
-        errors.extend(_layout_dashboard_errors(uid, dashboard, source, expanded))
+        errors.extend(
+            _layout_dashboard_errors(uid, dashboard, source, expanded, straddle_keys)
+        )
     return errors
 
 
 def _layout_dashboard_errors(
-    uid: str, dashboard: dict, source: dict, expanded: bool
+    uid: str,
+    dashboard: dict,
+    source: dict,
+    expanded: bool,
+    straddle_keys: frozenset[str],
 ) -> list[str]:
     errors: list[str] = []
     roots = [p for p in source["panels"] if p["type"] != "row"]
@@ -496,7 +510,11 @@ def _layout_dashboard_errors(
     if sorted(p.get("id", -1) for p in contained) != sorted(expected):
         errors.append(f"{uid}: first-window DOM coverage mismatch")
     for panel in contained:
-        reasons = _layout_panel_errors(panel, enforce_fold=not expanded)
+        reasons = _layout_panel_errors(
+            panel,
+            enforce_fold=not expanded,
+            allow_bottom_straddle=f"{uid}:{panel.get('id')}" in straddle_keys,
+        )
         errors.extend(f"{uid}:{panel.get('id')}: {reason}" for reason in reasons)
     layout = dashboard.get("layoutFit", {})
     if layout.get("cssViewport") != {"width": 1366, "height": 768}:
@@ -536,7 +554,9 @@ def _layout_dashboard_errors(
     return errors
 
 
-def _layout_panel_errors(panel: dict, *, enforce_fold: bool) -> list[str]:
+def _layout_panel_errors(
+    panel: dict, *, enforce_fold: bool, allow_bottom_straddle: bool = False
+) -> list[str]:
     errors = []
     if panel.get("missing") or panel.get("status") != "ok":
         errors.append("panel missing or failed")
@@ -560,7 +580,7 @@ def _layout_panel_errors(panel: dict, *, enforce_fold: bool) -> list[str]:
         panel.get("enforceFold") is not True
         or panel.get("fold") != 768
         or box["y"] < -2
-        or box["y"] + box["height"] > 770
+        or (not allow_bottom_straddle and box["y"] + box["height"] > 770)
         or box["x"] < -2
         or box["x"] + box["width"] > 1368
     ):
@@ -906,9 +926,9 @@ def _validate_manifest_file_sets(
     return None
 
 
-def _all_shipped_uids() -> set[str]:
+def _all_shipped_uids(source_dir: Path) -> set[str]:
     all_shipped_uids: set[str] = set()
-    for dashboard_path in sorted(_DASHBOARD_DIR.glob(DASHBOARD_FILE_PATTERN)):
+    for dashboard_path in sorted(source_dir.glob(DASHBOARD_FILE_PATTERN)):
         try:
             payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -926,7 +946,13 @@ def _validate_manifest_identity(
     screenshot_dir: Path,
 ) -> str | None:
     expected_uid_set = set(expected_uids)
-    all_shipped_uids = _all_shipped_uids()
+    if not isinstance(manifest.get("source"), dict):
+        return "render manifest lacks source provenance"
+    try:
+        source_dir = dashboard_directory(manifest, _REPO_ROOT)
+    except ValueError as exc:
+        return str(exc)
+    all_shipped_uids = _all_shipped_uids(source_dir)
     expected_kind = (
         "full-set"
         if all_shipped_uids and expected_uid_set == all_shipped_uids
@@ -961,10 +987,6 @@ def _validate_dashboard_sources(
     expected_uids: tuple[str, ...],
     dashboards: dict[str, dict[str, object]],
 ) -> str | None:
-    from scripts.ops.observability.grafana.capture_provenance import (
-        dashboard_directory,
-    )
-
     source = manifest.get("source")
     if not isinstance(source, dict):
         return "render manifest lacks source provenance"
@@ -1271,13 +1293,35 @@ def _check_screenshot_artifacts(
     screenshot_dir: Path,
     *,
     selected_uids: tuple[str, ...] = (),
+    dashboard_profile: str = "native",
 ) -> PreflightCheck:
     manifest_path = screenshot_dir / "render-manifest.json"
     if not manifest_path.exists():
         return PreflightCheck(
             name="screenshots",
             status="error",
-            detail=f"missing manifest: {manifest_path}",
+            detail=f"missing manifest: {manifest_path}. {_SCREENSHOT_ORDER_HINT}",
+        )
+    manifest, manifest_error = _read_render_manifest(manifest_path)
+    if manifest is None:
+        return PreflightCheck(name="screenshots", status="error", detail=manifest_error)
+    source = manifest.get("source")
+    if not isinstance(source, dict):
+        return PreflightCheck(
+            name="screenshots",
+            status="error",
+            detail="render manifest lacks source provenance",
+        )
+    actual_profile = source.get("dashboard_profile", "native")
+    if actual_profile != dashboard_profile:
+        return PreflightCheck(
+            name="screenshots",
+            status="error",
+            detail=(
+                f"render manifest dashboard profile drift: expected={dashboard_profile!r} "
+                f"actual={actual_profile!r}. Rerender and preflight with the same "
+                "--dashboard-profile."
+            ),
         )
 
     stale: list[str] = []
@@ -1285,6 +1329,7 @@ def _check_screenshot_artifacts(
     pairs = _expected_dashboard_screenshot_pairs(
         screenshot_dir,
         selected_uids=selected_uids,
+        dashboard_profile=dashboard_profile,
     )
     expected_panel_ids, panel_contract_error = _expected_panel_ids_by_uid(pairs)
     if panel_contract_error:
@@ -1304,20 +1349,19 @@ def _check_screenshot_artifacts(
         return PreflightCheck(
             name="screenshots",
             status="error",
-            detail=f"stale dashboard screenshots for: {', '.join(stale)}",
+            detail=(
+                f"stale dashboard screenshots for: {', '.join(stale)}. "
+                f"{_SCREENSHOT_ORDER_HINT}"
+            ),
         )
     if missing:
         return PreflightCheck(
             name="screenshots",
             status="error",
-            detail=f"missing dashboard screenshots for: {', '.join(missing)}",
-        )
-    manifest, manifest_error = _read_render_manifest(manifest_path)
-    if manifest is None:
-        return PreflightCheck(
-            name="screenshots",
-            status="error",
-            detail=manifest_error,
+            detail=(
+                f"missing dashboard screenshots for: {', '.join(missing)}. "
+                f"{_SCREENSHOT_ORDER_HINT}"
+            ),
         )
     contract_error = _validate_manifest_render_contract(
         manifest,
@@ -1335,8 +1379,8 @@ def _check_screenshot_artifacts(
         name="screenshots",
         status="ok",
         detail=(
-            f"{manifest_path} and all dashboard PNGs are current; requested/actual "
-            "viewport, theme, and required panel terminal states are verified"
+            f"{manifest_path} and all {dashboard_profile} dashboard PNGs are current; "
+            "requested/actual viewport, theme, and required panel terminal states are verified"
         ),
     )
 
@@ -1608,6 +1652,7 @@ def run_checks(
     include_render_checks: bool = True,
     include_semantic_checks: bool = True,
     screenshot_uids: tuple[str, ...] = (),
+    dashboard_profile: str = "native",
 ) -> list[PreflightCheck]:
     """Run all preflight checks for Grafana dashboard audit readiness."""
     checks = [
@@ -1650,6 +1695,7 @@ def run_checks(
             _check_screenshot_artifacts(
                 screenshot_dir,
                 selected_uids=screenshot_uids,
+                dashboard_profile=dashboard_profile,
             )
         )
     return checks
@@ -1713,6 +1759,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Directory with render-manifest.json and dashboard PNGs.",
     )
     parser.add_argument(
+        "--dashboard-profile",
+        choices=("native", "adaptive"),
+        default="native",
+        help="Shipped model expected by the screenshot preflight (default: native).",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="Print the full result as JSON.",
@@ -1773,7 +1825,7 @@ def _exit_code_for_checks(checks: list[PreflightCheck]) -> int:
         ("screenshots", EXIT_SCREENSHOTS),
     )
     for name, exit_code in outcomes:
-        if by_name.get(name, PreflightCheck("", "ok", "")).status != "ok":
+        if name in by_name and by_name[name].status not in {"ok", "not_applicable"}:
             return exit_code
     return EXIT_GENERIC
 
@@ -2010,6 +2062,7 @@ def main(argv: list[str] | None = None) -> int:
         include_render_checks=include_render_checks,
         include_semantic_checks=not args.skip_semantic_checks,
         screenshot_uids=tuple(str(uid) for uid in args.screenshot_uids),
+        dashboard_profile=args.dashboard_profile,
     )
     if not args.skip_semantic_checks:
         expected_source_resolution = _resolve_expected_runtime_source_identity()

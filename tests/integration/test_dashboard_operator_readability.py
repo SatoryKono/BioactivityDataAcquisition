@@ -784,7 +784,7 @@ def test_dq_renderer_copy_matches_shipped() -> None:
     )
 
     panels = _dq_panels_by_id()
-    assert "AUTO shows the latest run by start time" in panels[9400]["description"]
+    assert "SELECT RUN prompts for an exact Run ID" in panels[9400]["description"]
     assert "EXPLICIT keeps the requested Run ID" in panels[9400]["description"]
     assert str(panels[9406].get("description") or "").startswith(STATUS_DESCRIPTION)
     assert (
@@ -912,3 +912,50 @@ def test_incident_suspect_rank_uses_stable_tie_breakers() -> None:
             if transform["id"] == "sortBy"
         ]
         assert keys == [[key] for key in expected]
+
+
+@pytest.mark.parametrize("directory", ("dashboards", "dashboards-adaptive"))
+def test_source_failure_descriptions_match_operator_statuses(directory: str) -> None:
+    from scripts.ops.observability.grafana._source_ui_states import (
+        SOURCE_ERROR,
+        SOURCE_QUEUE,
+        SOURCE_TIMEOUT,
+    )
+
+    required_panels = {
+        "bioetl-control-plane-v1": {9406, 9413, 9414},
+        "bioetl-dq-v2": {9400},
+        "bioetl-incident-v1": {9463},
+        "bioetl-overview-v2": {99},
+    }
+    statuses = (SOURCE_ERROR, SOURCE_QUEUE, SOURCE_TIMEOUT)
+    for uid, required_ids in required_panels.items():
+        model = load_dashboard(Path("grafana", directory, f"{uid}.json"))
+        panels = {p["id"]: p for p in get_dashboard_panels(model)}
+        for panel_id in required_ids:
+            panel = panels[panel_id]
+            description = panel["description"]
+            assert "Source unavailable" not in description
+            assert description.casefold().count("coverage gap") == 1
+            assert all(status in description for status in statuses)
+            if uid == "bioetl-control-plane-v1":
+                field_config = panel["fieldConfig"]
+                overrides = (
+                    prop["value"]
+                    for override in field_config["overrides"]
+                    for prop in override["properties"]
+                    if prop["id"] == "mappings"
+                )
+                mappings = [field_config["defaults"].get("mappings", []), *overrides]
+                source_maps = [
+                    entry["options"]
+                    for group in mappings
+                    for entry in group
+                    if entry["type"] == "value" and "QUERY ERROR" in entry["options"]
+                ]
+                assert source_maps
+                assert all(
+                    mapping["QUERY ERROR"]["text"] == SOURCE_ERROR
+                    and all(mapping[status]["text"] == status for status in statuses)
+                    for mapping in source_maps
+                )

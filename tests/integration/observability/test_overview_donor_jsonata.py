@@ -207,10 +207,19 @@ def test_replay_evidence_collapses_unselected_anchors_without_inventing_a_pass(p
     assert len(error) == 1 and error[0]["status"] == "QUERY ERROR"
 
 
-@pytest.mark.parametrize("state", ["SELECT RUN", "NO RUNS", "QUERY ERROR"])
+@pytest.mark.parametrize(
+    ("state", "reason", "display"),
+    [
+        ("SELECT RUN", "exact_run_required", "SELECT RUN"),
+        ("NO RUNS", "no_runs_in_scope", "NO RUNS"),
+        ("QUERY ERROR", "request_failed", "SOURCE ERROR"),
+        ("QUERY ERROR", "deadline_exceeded", "SOURCE TIMEOUT"),
+        ("QUERY ERROR", "capacity_exhausted", "SOURCE QUEUE"),
+    ],
+)
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count(
-    state, profile
+    state, reason, display, profile
 ):
     from bioetl.interfaces.http.selected_run_status import unavailable_status
 
@@ -218,18 +227,18 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
     dashboard = json.loads(path.read_text(encoding="utf-8"))
     target = next(p for p in dashboard["panels"] if p["id"] == 9418)["targets"][0]
     assert target["parser"] == "backend"
-    payload = unavailable_status(".*", "-", state, "exact_run_required")
+    payload = unavailable_status(".*", "-", state, reason)
     rows = evaluate_donor(payload, target["root_selector"])
     readiness = next(row for row in rows if row["_bioetl_frame"] == "replay_readiness")
     trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
     assert readiness["verdict"] == state
-    assert trust["trust_status"] == state
+    assert trust["trust_status"] == display
     assert trust["trust_action_note"] == "Not assessed"
     checks = [row for row in rows if row["_bioetl_frame"] == "replay_checks"]
     assert len(checks) == 1
     assert checks[0]["code"] == "selection"
     assert checks[0]["result"] == "n/a"
-    assert checks[0]["reason"] == "exact_run_required"
+    assert checks[0]["reason"] == reason
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
@@ -434,3 +443,13 @@ def test_workflow_failure_is_readable_without_changing_the_error_verdict(reason)
     assert domain["execution_state"] == "SUCCESS"
     assert failure["step_id"] == "reconcile_assay_target"
     assert failure["meaning"] == payload["reconciliation_display"][0]["meaning"]
+
+
+def test_exact_donor_landing_prompts_for_a_run() -> None:
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    payload = unavailable_status(".*", "-", "SELECT RUN", "exact_run_required")
+    rows = evaluate_donor(payload)
+    context = next(row for row in rows if row["_bioetl_frame"] == "selection_context")
+    assert context["context"] == "SELECT RUN"
+    assert context["verdict"] == "SELECT RUN"

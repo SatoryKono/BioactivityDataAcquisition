@@ -145,8 +145,8 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
     stage_input_selector = targets[1]["root_selector"]
     assert "$exists(quality_evidence.funnel)" in stage_input_selector
     assert (
-        targets[1]["url"]
-        == "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${selected_run_id}"
+        targets[1]["url"] == "/ops/observability/selected-run-status?"
+        "pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
     )
     assert "records_in" in stage_input_selector
     assert targets[0] == {
@@ -162,7 +162,7 @@ def _assert_processed_records_target_contract(processed: dict[str, object]) -> N
         "type": "json",
         "url": (
             "/ops/observability/processed-records?"
-            "pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${selected_run_id}"
+            "pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}"
         ),
         "url_options": {"data": "", "method": "GET"},
     }
@@ -1119,9 +1119,6 @@ def test_processed_records_parameter_rows_sort_and_display_cleanly(
     identity, processed = panels[9402], panels[9403]
     assert identity["gridPos"]["w"] == processed["gridPos"]["w"] == 24
     assert identity["gridPos"]["y"] == 18
-    # GD-27: DQ 9406 h=6 shifts processed to y=13; shrink h so identity stays at 18.
-    assert processed["gridPos"]["y"] == 13
-    assert processed["gridPos"]["h"] == 5
     assert processed["options"]["footer"]["enablePagination"] is True
     assert processed["options"]["cellHeight"] == "sm"
     assert not any(t["id"] == "limit" for t in processed["transformations"])

@@ -347,6 +347,7 @@ navigation_transition_contract:
     bioetl-overview-v2->bioetl-dq-v2: scoped_handoff
     bioetl-dq-v2->bioetl-control-plane-v1: scoped_handoff
     bioetl-dq-v2->bioetl-overview-v2: scoped_handoff
+    bioetl-run-explorer-v1->bioetl-overview-v2: context_mapping
   incident_critical_reciprocal_paths:
   - - bioetl-control-plane-v1
     - bioetl-incident-v1
@@ -370,6 +371,16 @@ navigation_transition_contract:
         current metrics.
       - Provider evidence opens local panel 9480 with the exact selected Run ID.
     bioetl-incident-v1:
+      panel_id: 2001
+      panel_title: Start Incident Triage
+      min_cta: 1
+      max_cta: 1
+      ctas:
+      - title: Inspect ranked suspects
+        expected_target_uid: bioetl-incident-v1
+        expected_view_panel: 2010
+  pipeline_triage_contract:
+    bioetl-incident-v1:
       panel_id: 9991
       panel_title: Start Pipeline Triage
       min_cta: 4
@@ -386,7 +397,12 @@ navigation_transition_contract:
   cross_scope_marker_contract:
     required_markers:
       context_mapping: Context mapping
-    required_titles_by_transition: {}
+    required_titles_by_transition:
+      bioetl-run-explorer-v1->bioetl-overview-v2: context_mapping
+    required_tooltip_tokens:
+      context_mapping:
+      - selected Run ID opens saved-run evidence
+      - Run ID search stays in Run Explorer
   kpi_ownership:
     failed_runs_in_range:
       canonical_uid: bioetl-incident-v1

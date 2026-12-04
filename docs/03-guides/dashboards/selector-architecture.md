@@ -59,13 +59,11 @@ them does not reread manifests, ledger entries, or report identities. Concurrent
 requests for the same query share one refresh. Scope, timezone and selection
 policy are isolated by the cache key.
 
-An eligible older snapshot is marked `[STALE catalog]` in the filter-options
-payload; values remain unchanged. This mark is the options-snapshot age, not
-the run verdict and not the freshness of the runs in the list. Shipped Run ID
-selectors remove that suffix before display. They do not assert catalog
-freshness: the Run ID description states that run dates are execution times,
-catalog freshness is Not verified on the selector, and refreshing the dashboard
-requests an updated list.
+Existing filter-options clients receive the `[STALE catalog]` label on older
+eligible snapshots. Shipped Grafana selectors request plain labels with
+`label_style=plain`. The navigation badge shows the cache state for the
+current Run ID catalog scope. Run dates describe execution. The badge tracks
+catalog availability and age independently of the saved evidence.
 
 The JSON `catalog` object exposes snapshot identity, age, refresh state and the
 last refresh error. Adding `status_only=1` to the same query inspects this state
@@ -161,10 +159,11 @@ resolved from `/ops/control-plane/selector-context`:
 - `selected_run_id`
 - `selected_pipeline`
 
-Panel `9002` and panel `9406` already interpolate
-`run_id=${selected_run_id}` and `pipeline=${selected_pipeline}` in their
-answer URLs. `selector-contracts.yaml` lists both names under
-`detail_only_shipped_vars`.
+Run Overview panels `9002` and `9460` and Data Quality panels `9406` and
+`9403` request the visible `run_id`, using the resolved `selected_pipeline`
+to locate the chosen run. The status source returns `SELECT RUN` when the
+visible selector has no exact ID. The hidden selectors remain available to
+detail and artifact links.
 
 Future reserved:
 

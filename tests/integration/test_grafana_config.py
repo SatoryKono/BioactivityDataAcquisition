@@ -21,6 +21,7 @@ import re
 
 import pytest
 import yaml
+from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 from tests.integration._grafana_test_support import (
     _PROMQL_METRIC_SELECTOR_RE,
     _assert_latency_panel_has_quantiles,
@@ -568,7 +569,7 @@ def _assert_overview_identity_panel(dashboard: dict) -> None:
     donor = next(p for p in get_dashboard_panels(dashboard) if p.get("id") == 9002)
     donor_target = donor["targets"][0]
     assert donor_target["url"].startswith("/ops/observability/selected-run-status?")
-    assert "run_id=${selected_run_id}" in donor_target["url"]
+    assert "run_id=${run_id}" in donor_target["url"]
     assert donor_target["parser"] == "backend"
     assert "uql" not in donor_target
     assert "Run ID" in donor_target["root_selector"]
@@ -992,6 +993,7 @@ def test_dashboard_has_required_variables(dashboard_path):
         f"Unexpected dashboard file: {dashboard_path.name}"
     )
     assert "provider_for_pipeline" not in variables
+    expected_vars = expected_vars | {"run_catalog_status"}
     assert variables == expected_vars, (
         f"Dashboard {dashboard_path.name} variables mismatch. "
         f"Expected: {sorted(expected_vars)}, got: {sorted(variables)}"
@@ -1117,7 +1119,7 @@ def test_dq_dashboard_contains_core_dq_metrics():
         if isinstance(target, dict)
     )
     assert "selected-run-status" in urls
-    assert "run_id=${selected_run_id}" in urls
+    assert "run_id=${run_id}" in urls
 
 
 def test_dq_freshness_panel_uses_age_from_timestamp_metric() -> None:
@@ -1351,8 +1353,12 @@ def test_control_plane_remaining_replay_safety_text_is_not_stale() -> None:
 def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     specs = {
         "bioetl-control-plane-v1.json": {9400: 3},
-        "bioetl-overview-v2.json": {99: 5},
-        "bioetl-dq-v2.json": {9400: 5},
+        "bioetl-overview-v2.json": {
+            99: ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][99]["h"]
+        },
+        "bioetl-dq-v2.json": {
+            9400: ROOT_PANEL_GEOMETRY["bioetl-dq-v2.json"][9400]["h"]
+        },
         "bioetl-incident-v1.json": {9400: 3, 2541: 3},
     }
     for filename, expected in specs.items():
@@ -1374,7 +1380,9 @@ def test_review_and_context_panels_use_no_scroll_layout_contract() -> None:
     assert panels[9002]["options"]["cellHeight"] == "sm"
     # Phase 4.3 / rev7 §4.3 / F-30: h in 7–8 with limitField=6. Subtitle is
     # nav-bus chrome (nav h=3), so domains keep table_h=7 and max(y+h)≤18.
-    assert panels[9002]["gridPos"]["h"] == 7
+    assert (
+        panels[9002]["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9002]
+    )
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert 215 not in panels
     explorer = load_dashboard(Path("grafana/dashboards/bioetl-run-explorer-v1.json"))
@@ -1425,8 +1433,7 @@ def test_provider_dashboard_uses_pipeline_filters():
     assert panel["targets"][0].get("panelId") == 9002
     donor = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9002)
     assert all(
-        "pipeline=${selected_pipeline}" in t["url"]
-        and "run_id=${selected_run_id}" in t["url"]
+        "pipeline=${selected_pipeline}" in t["url"] and "run_id=${run_id}" in t["url"]
         for t in donor["targets"]
     )
     assert all("expr" not in t for t in panel["targets"])

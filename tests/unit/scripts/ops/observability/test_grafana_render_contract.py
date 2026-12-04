@@ -122,6 +122,34 @@ def test_layout_first_viewport_rejects_missing_or_uncontained_panel(
     )
 
 
+def test_layout_straddle_keeps_other_viewport_constraints() -> None:
+    manifest, source = _layout_manifest(False)
+    dashboard = manifest["dashboards"][0]
+    uid = "bioetl-run-explorer-v1"
+    dashboard["uid"] = uid
+    source[uid] = source.pop("one")
+    source[uid]["panels"][0]["id"] = 3010
+    dashboard["preCaptureTerminalStateValidation"]["panelStates"][0]["id"] = 3010
+    panel = dashboard["panelContainment"]["panels"][0]
+    panel["id"] = 3010
+    panel["bbox"]["height"] = 900
+    assert (
+        preflight.validate_layout_surface(
+            manifest, source_models=source, expanded=False
+        )
+        == []
+    )
+    panel["bbox"]["x"] = 1200
+    assert preflight.validate_layout_surface(
+        manifest, source_models=source, expanded=False
+    )
+    panel["bbox"]["x"] = 16
+    panel["scrollHeight"] = 110
+    assert preflight.validate_layout_surface(
+        manifest, source_models=source, expanded=False
+    )
+
+
 @pytest.mark.parametrize("defect", ["row", "tile", "terminal"])
 def test_layout_expanded_requires_rows_and_observed_descendants(defect: str) -> None:
     manifest, source = _layout_manifest(True)

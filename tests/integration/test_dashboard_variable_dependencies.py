@@ -86,6 +86,7 @@ def test_runtime_variable_dependencies():
         "provider",
         "read_latency_quantile",
         "workflow_evidence_freshness",
+        "run_catalog_status",
     } == set(variables)
     query = str(variables["run_type"].get("definition") or "")
     assert "filter-options?dimension=run_type" in query
@@ -148,7 +149,7 @@ def test_overview_provider_context_is_derived_from_pipeline():
     donor = panels[9002]["targets"][0]
     assert donor["url"].startswith("/ops/observability/selected-run-status?")
     assert "pipeline=${selected_pipeline}" in donor["url"]
-    assert "run_id=${selected_run_id}" in donor["url"]
+    assert "run_id=${run_id}" in donor["url"]
     for panel_id in (9480, 9481):
         target = panels[panel_id]["targets"][0]
         assert target.get("panelId") == 9002

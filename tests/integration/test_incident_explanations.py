@@ -156,9 +156,10 @@ def test_triage_points_at_the_fleet_row_on_this_page() -> None:
     panels = _panels()
     content = panels[2001]["options"]["content"]
     assert "Rule triggered; cause not confirmed" in content
-    assert "Pipeline fleet and range on this page" in content
+    assert "Stage lag/backlog measurements" in content
     assert "Open Pipeline Diagnostics" not in content
     assert "Fleet blockers" in panels[2001]["description"]
+    assert "Pipeline fleet and range on this page" in panels[2001]["description"]
     for panel_id in (2020, 32010, 32005, 9700):
         assert panels[panel_id]["description"]
 

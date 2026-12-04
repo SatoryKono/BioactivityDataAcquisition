@@ -37,7 +37,8 @@ RUN_SELECTION_CONTEXT = (
     "$savedAge := $type($savedMillis) = 'number' ? ($savedMillis <= $millis() "
     "? $floor(($millis() - $savedMillis) / 1000) : null) : null; "
     "[{'_bioetl_frame':'selection_context', "
-    "'context': $auto ? ($hasRun ? 'AUTO · latest run in scope' : "
+    "'context': reason = 'exact_run_required' ? 'SELECT RUN' : "
+    "$auto ? ($hasRun ? 'AUTO · latest run in scope' : "
     "(reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) "
     ": ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' "
     ": 'EXPLICIT · requested Run ID'), "
@@ -112,8 +113,8 @@ def stamp_run_selection_context(payload: dict) -> None:
             "gridPos": grid,
             "datasource": {"type": "datasource", "uid": "-- Dashboard --"},
             "description": (
-                "SELECTED RUN · AUTO shows the latest run by start time in the current "
-                "scope, including unfinished runs. EXPLICIT keeps the requested Run ID "
+                "SELECTED RUN · SELECT RUN prompts for an exact Run ID. "
+                "EXPLICIT keeps the requested Run ID "
                 "and shows evidence for that run only. An explicit Run ID takes precedence "
                 "over Pipeline; an overridden Pipeline filter is identified in Context. "
                 "Context checked at is this Grafana query evaluation time, not run "

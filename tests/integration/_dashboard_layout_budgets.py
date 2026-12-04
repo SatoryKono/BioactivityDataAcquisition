@@ -16,8 +16,9 @@ SSOT: ``docs/03-guides/dashboards/contracts/layout-budgets.yaml``.
 
 from __future__ import annotations
 
+import os
 import re
-from functools import lru_cache
+from functools import lru_cache, cache
 from pathlib import Path
 from typing import Any
 
@@ -122,6 +123,78 @@ def _allowlist(
 
 _PAYLOAD = load_layout_budgets()
 
+LAYOUT_PROFILES = ("canonical", "adaptive")
+ROOT_PANEL_GEOMETRY = _PAYLOAD["root_panel_geometry"]
+
+
+@cache
+def layout_dashboard_files(profile: str) -> tuple[Path, ...]:
+    """Resolve each profile from its Grafana file provider."""
+    config = _PAYLOAD["profiles"][profile]
+    directory = Path(config["directory"])
+    provider = yaml.safe_load(Path(config["provider"]).read_text(encoding="utf-8"))
+    mounted_directory = Path("/var/lib") / directory
+    mounted_paths = tuple(
+        Path(entry["options"]["path"]) for entry in provider["providers"]
+    )
+    assert {path.parent for path in mounted_paths} == {mounted_directory}, profile
+    files = tuple(sorted(directory / path.name for path in mounted_paths))
+    assert files == tuple(sorted(directory.glob("bioetl-*.json"))), profile
+    return files
+
+
+@cache
+def load_layout_dashboard(path: Path) -> dict[str, Any]:
+    """Read shipped JSON or the served Grafana model with exact source parity."""
+    from tests.integration._grafana_test_support import load_dashboard
+
+    source = load_dashboard(path)
+    url = os.getenv("BIOETL_GRAFANA_LAYOUT_URL")
+    if not url:
+        return source
+    profile = os.environ["BIOETL_GRAFANA_LAYOUT_PROFILE"]
+    if path not in layout_dashboard_files(profile):
+        return source
+    from scripts.engineering.qa.report_dashboard_inventory import (
+        _normalize_dashboard_payload,
+    )
+    from scripts.ops.observability.validate_live_observability import (
+        _auth_header,
+        _fetch_json,
+        resolve_grafana_password,
+        resolve_grafana_username,
+    )
+
+    uid = source["uid"]
+    headers = {
+        "Authorization": _auth_header(
+            resolve_grafana_username(), resolve_grafana_password()
+        )
+    }
+    response = _fetch_json(f"{url.rstrip('/')}/api/dashboards/uid/{uid}", 10, headers)
+    assert response["meta"]["provisioned"] is True, f"{profile}:{uid}"
+    dashboard = response["dashboard"]
+    assert _normalize_dashboard_payload(source) == _normalize_dashboard_payload(
+        dashboard
+    ), f"{profile}:{uid} served model differs from {path}"
+    return dashboard
+
+
+def allowed_root_gaps(profile: str, dashboard: str) -> list[tuple[int, int]]:
+    """Return the documented gaps for this profile and dashboard."""
+    entries = [
+        item
+        for item in _PAYLOAD["root_gap_exceptions"]
+        if item["dashboard"] == dashboard and profile in item["profiles"]
+    ]
+    assert len(entries) <= 1, (profile, dashboard)
+    if not entries:
+        return []
+    entry = entries[0]
+    assert all(entry[key].strip() for key in _REQUIRED_ALLOWLIST_KEYS), entry
+    return [(first, last) for first, last in entry["rows"]]
+
+
 FIRST_WINDOW_Y = _require_int(_PAYLOAD, "first_window_y")
 FIRST_LOAD_Y_MAX = _require_int(_PAYLOAD, "first_load_y_max")
 VIEWPORT_ROWS = _optional_int(_PAYLOAD, "viewport_rows")
@@ -204,15 +277,22 @@ def first_window_summary_tables() -> tuple[dict[str, Any], ...]:
                 f"{LAYOUT_BUDGETS_PATH}:first_window_summary_tables {dashboard}:{panel_id} "
                 "needs bind and owner"
             )
-        out.append(
-            {
-                "dashboard": dashboard,
-                "id": panel_id,
-                "max_rows": max_rows,
-                "owner": owner,
-                "bind": bind,
-            }
-        )
+        summary = {
+            "dashboard": dashboard,
+            "id": panel_id,
+            "max_rows": max_rows,
+            "owner": owner,
+            "bind": bind,
+        }
+        minimum = _optional_int(entry, "min_height")
+        if minimum is not None:
+            if max_rows != 1 or minimum < 3:
+                raise ValueError(
+                    f"{LAYOUT_BUDGETS_PATH}:{dashboard}:{panel_id} "
+                    "compact table height requires a one-row cap and at least three grid rows"
+                )
+            summary["min_height"] = minimum
+        out.append(summary)
     return tuple(out)
 
 

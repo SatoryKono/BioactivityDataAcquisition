@@ -27,6 +27,11 @@ from urllib.parse import urlparse
 import pytest
 import yaml
 
+from tests.integration._dashboard_layout_budgets import (
+    LAYOUT_PROFILES,
+    layout_dashboard_files,
+    load_layout_dashboard,
+)
 from tests.integration._grafana_test_support import (
     _collect_dashboard_links,
     get_dashboard_files,
@@ -238,7 +243,8 @@ def test_root_data_panels_have_a_visible_target() -> None:
     )
 
 
-def test_navigation_bus_uses_full_width_short_band() -> None:
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_navigation_bus_uses_full_width_short_band(profile: str) -> None:
     contract = yaml.safe_load(
         Path("docs/03-guides/dashboards/contracts/navigation-links.yaml").read_text(
             encoding="utf-8"
@@ -249,8 +255,8 @@ def test_navigation_bus_uses_full_width_short_band() -> None:
     default_h = int(header_bus.get("height") or 2)
     default_w = int(header_bus.get("width") or 24)
 
-    for path in get_dashboard_files():
-        dashboard = load_dashboard(path)
+    for path in layout_dashboard_files(profile):
+        dashboard = load_layout_dashboard(path)
         uid = str(dashboard.get("uid") or path.stem)
         expected = by_uid.get(uid) or {}
         expected_w = int(expected.get("width") or default_w)

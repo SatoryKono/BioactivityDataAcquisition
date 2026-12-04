@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -109,6 +110,19 @@ def test_exit_code_mapping_is_distinct_per_failure_class() -> None:
             [preflight.PreflightCheck("ops-http-datasource", "error", "404")]
         )
         == preflight.EXIT_OPS_HTTP_BOOTSTRAP
+    )
+
+
+def test_retired_quarantine_does_not_mask_missing_screenshot_exit_code(
+    tmp_path: Path,
+) -> None:
+    screenshot = preflight._check_screenshot_artifacts(tmp_path)
+    retired = preflight.PreflightCheck("quarantine-explorer", "not_applicable", "")
+    assert screenshot.status == "error"
+    assert "rerender-grafana before the full preflight" in screenshot.detail
+    assert "--skip-screenshot-check" in screenshot.detail
+    assert preflight._exit_code_for_checks([retired, screenshot]) == (
+        preflight.EXIT_SCREENSHOTS
     )
 
 

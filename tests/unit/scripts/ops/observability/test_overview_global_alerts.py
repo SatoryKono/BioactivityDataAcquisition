@@ -123,7 +123,7 @@ def test_subtitle_lives_on_nav_bus_chrome_without_extra_panel() -> None:
     assert nav["gridPos"]["h"] == 3
     place_overview_evidence(panels)
     assert panels[9604]["gridPos"]["y"] == 3
-    assert panels[9300]["gridPos"]["h"] == 7
+    assert panels[9300]["gridPos"]["h"] == 5
     assert panels[9300]["gridPos"]["y"] + panels[9300]["gridPos"]["h"] <= 18
     assert panels[9002]["gridPos"]["y"] + panels[9002]["gridPos"]["h"] <= 18
 
