@@ -2155,6 +2155,12 @@
       "owner": "@bioetl-observability",
       "review_by": "2026-12-14"
     },
+    "scripts/ops/observability/grafana/_overview_identity.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the Overview identity transforms as imports of render_nav_bus.py, _workflow_scope.py and _audit_presentation.py. The public entry point for regenerating dashboards remains render_nav_bus.py.",
+      "owner": "@bioetl-observability",
+      "review_by": "2026-12-31"
+    },
     "scripts/ops/observability/grafana/_provider_evidence_columns.py": {
       "decision": "shared_helper_module",
       "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text.",

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T15:27:43.208292+00:00",
+  "generated_at": "2026-12-04T15:40:41.727353+00:00",
   "summary": {
     "total_scripts": 790,
     "status_counts": {
-      "active": 336,
-      "supporting": 452,
+      "active": 335,
+      "supporting": 453,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -26064,7 +26064,7 @@
     {
       "path": "scripts/ops/observability/grafana/_overview_identity.py",
       "type": "py",
-      "status": "active",
+      "status": "supporting",
       "agent_usage": [],
       "reference_count": 5,
       "references": [
@@ -26098,7 +26098,11 @@
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }
-      ]
+      ],
+      "owner": "@bioetl-observability",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2026-12-31",
+      "next_step": "Retain the Overview identity transforms as imports of render_nav_bus.py, _workflow_scope.py and _audit_presentation.py. The public entry point for regenerating dashboards remains render_nav_bus.py."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_quality.py",

@@ -15,7 +15,8 @@ function currentPanelLayout(pluginId: string, width: number, height: number) {
   // A narrow, short stat shows the date and time on two lines beside the value.
   const inlineClock = pluginId === 'stat' && height < 2 * HEADER_HEIGHT + 8 && width >= 2 * COMPACT_CLOCK_WIDTH;
   const compactClock = inlineClock && width < 2 * INLINE_CLOCK_WIDTH;
-  const clockWidth = inlineClock ? (compactClock ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH) : undefined;
+  const inlineClockWidth = compactClock ? COMPACT_CLOCK_WIDTH : INLINE_CLOCK_WIDTH;
+  const clockWidth = inlineClock ? inlineClockWidth : undefined;
   return {
     direction: inlineClock ? 'row' as const : 'column' as const,
     compactClock,
@@ -23,6 +24,36 @@ function currentPanelLayout(pluginId: string, width: number, height: number) {
     panelWidth: width - (clockWidth ?? 0),
     panelHeight: inlineClock ? height : Math.max(0, height - HEADER_HEIGHT),
   };
+}
+
+function CurrentClock({ evaluatedAt, rowCount, compact, width }: {
+  evaluatedAt: number;
+  rowCount?: number;
+  compact: boolean;
+  width?: number;
+}) {
+  const clock = new Date(evaluatedAt).toISOString();
+  const rowUnit = rowCount === 1 ? 'row' : 'rows';
+  const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
+  return (
+    <div
+      title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'}
+      style={{
+        width,
+        fontSize: compact ? 12 : 16,
+        lineHeight: compact ? '13px' : `${HEADER_HEIGHT}px`,
+        height: compact ? 26 : HEADER_HEIGHT,
+        flexShrink: 0,
+        overflow: 'hidden',
+        whiteSpace: 'nowrap',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {compact ? <>{clock.slice(0, 10)}<br />{clock.slice(11, 16)} UTC</>
+        : clock.slice(0, 16).replace('T', ' ') + ' UTC'}
+      {rowSummary}
+    </div>
+  );
 }
 
 type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string };
@@ -152,34 +183,20 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
     return <div>UNKNOWN — no current observations</div>;
   }
   if (!PanelRenderer) { return <div role="alert">CURRENT source unavailable — renderer unavailable</div>; }
-  const clock = new Date(snapshot.evaluatedAt ?? 0).toISOString();
   const rowCount = view.pluginId === 'table' && snapshot.data.series.length === 1
     ? snapshot.data.series[0].length : undefined;
-  const rowUnit = rowCount === 1 ? 'row' : 'rows';
-  const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
   const layout = currentPanelLayout(view.pluginId, props.width, props.height);
   return (
     <div
       data-bioetl-current-query="verified"
       style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
     >
-      <div
-        title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'}
-        style={{
-          width: layout.clockWidth,
-          fontSize: layout.compactClock ? 12 : 16,
-          lineHeight: layout.compactClock ? '13px' : `${HEADER_HEIGHT}px`,
-          height: layout.compactClock ? 26 : HEADER_HEIGHT,
-          flexShrink: 0,
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {layout.compactClock ? <>{clock.slice(0, 10)}<br />{clock.slice(11, 16)} UTC</>
-          : clock.slice(0, 16).replace('T', ' ') + ' UTC'}
-        {rowSummary}
-      </div>
+      <CurrentClock
+        evaluatedAt={snapshot.evaluatedAt ?? 0}
+        rowCount={rowCount}
+        compact={layout.compactClock}
+        width={layout.clockWidth}
+      />
       <div style={{ flex: 1, minHeight: 0, minWidth: 0 }}>
         <PanelRenderer
           pluginId={view.pluginId === 'table' && view.compactFields ? 'bioetl-selectorshell-panel' : view.pluginId}
