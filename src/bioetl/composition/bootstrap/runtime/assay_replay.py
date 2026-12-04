@@ -14,6 +14,8 @@ from bioetl.application.composite.helpers.replay_context import (
 )
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
+    capture_scope,
+    validate_capture_envelope,
 )
 from bioetl.application.composite.runtime_wiring_api import (
     JOIN_KEY_NORMALIZATION_POLICIES,
@@ -28,12 +30,10 @@ from bioetl.application.services.target_runtime.scope import (
     reset_target_classification_dependency,
 )
 from bioetl.composition.bootstrap.assembly.storage import bootstrap_storage_adapter
-from bioetl.composition.bootstrap.runtime._assay_replay_support import (
-    _PIPELINE_COMPOSITE_TARGET,
-    _bind_target_replay,
-    _capture_scope,
-    _validate_capture_envelope,
-    _validate_replay_config,
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+    PIPELINE_COMPOSITE_TARGET,
+    bind_target_replay,
+    validate_replay_config,
 )
 from bioetl.composition.bootstrap.runtime.composite_merge_service_builder import (
     SYSTEM_COLUMNS_TO_DROP,
@@ -113,10 +113,10 @@ async def replay_assay(
     The row-limited capture is released after comparison, receipt and cleanup.
     It does not admit migration or establish replay-bundle authenticity.
     """
-    with _capture_scope(classification_capture):
+    with capture_scope(classification_capture):
         logger = logger or NoOpLogger()
         envelope = verify_bundle(root, envelope_hash)
-        _validate_capture_envelope(
+        validate_capture_envelope(
             envelope, capture_enabled=classification_capture is not None
         )
         objects = envelope["objects"]
@@ -128,11 +128,11 @@ async def replay_assay(
             raise ValueError("assay_replay_dependency_lock_mismatch")
         with mapping_scope(
             mapping.restore_target_mapping(verified_json("target-mapping.json"))
-            if envelope["pipeline"] == _PIPELINE_COMPOSITE_TARGET
+            if envelope["pipeline"] == PIPELINE_COMPOSITE_TARGET
             else None
         ):
             config = CompositeConfig.from_dict(verified_json("config.json"))
-            _validate_replay_config(config, envelope)
+            validate_replay_config(config, envelope)
             reader = CompositeReplayInputReader(
                 root / "inputs", envelope_sha256=envelope["input_snapshot_fingerprint"]
             )
@@ -152,7 +152,7 @@ async def replay_assay(
             observation_token = bind_run_observations()
             target_token = None
             try:
-                target_token = _bind_target_replay(root, envelope)
+                target_token = bind_target_replay(root, envelope)
                 merger = build_composite_merge_service(
                     config=config,
                     storage=cast(CompositeMergeStorageProtocol, storage),

@@ -8829,16 +8829,6 @@
       "source_lines": 73
     },
     {
-      "coverage_percent": 90.91,
-      "coverage_status": "partially_covered",
-      "covered_lines": 60,
-      "executable_lines": 66,
-      "missing_lines": 6,
-      "module": "bioetl.composition.bootstrap.runtime._assay_replay_support",
-      "path": "src/bioetl/composition/bootstrap/runtime/_assay_replay_support.py",
-      "source_lines": 112
-    },
-    {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
       "covered_lines": 70,
@@ -36121,16 +36111,6 @@
       "source_lines": 73
     },
     {
-      "coverage_percent": 90.91,
-      "coverage_status": "partially_covered",
-      "covered_lines": 60,
-      "executable_lines": 66,
-      "missing_lines": 6,
-      "module": "bioetl.composition.bootstrap.runtime._assay_replay_support",
-      "path": "src/bioetl/composition/bootstrap/runtime/_assay_replay_support.py",
-      "source_lines": 112
-    },
-    {
       "coverage_percent": 100.0,
       "coverage_status": "fully_covered",
       "covered_lines": 70,
@@ -54593,7 +54573,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "6052309d338ae2810bb5e7ccf4831e5604343d3a64f78bde10eec5bfaffbd153",
+  "source_tree_sha256": "7654122ef8369fee95d6490130168ec1a00c0efb084c30bfb88c909c0bb0d01c",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
@@ -54660,18 +54640,18 @@
       "composition_bootstrap_runtime": {
         "allowlisted_unmeasured_module_count": 0,
         "allowlisted_unmeasured_modules": [],
-        "coverage_percent_avg": 99.64,
-        "coverage_percent_min": 90.91,
-        "covered_line_percent": 99.37,
-        "covered_module_count": 50,
-        "measured_module_count": 50,
+        "coverage_percent_avg": 99.82,
+        "coverage_percent_min": 94.12,
+        "covered_line_percent": 99.7,
+        "covered_module_count": 49,
+        "measured_module_count": 49,
         "measured_percent": 100.0,
-        "module_count": 50,
+        "module_count": 49,
         "status_counts": {
           "coverage_xml_missing": 0,
           "fully_covered": 46,
           "no_executable_lines": 0,
-          "partially_covered": 4,
+          "partially_covered": 3,
           "uncovered": 0,
           "unmeasured": 0
         },
@@ -54748,12 +54728,12 @@
         "unmeasured_module_count": 0
       }
     },
-    "source_module_count": 2729,
+    "source_module_count": 2728,
     "status_counts": {
       "coverage_xml_missing": 0,
       "fully_covered": 2543,
       "no_executable_lines": 1,
-      "partially_covered": 181,
+      "partially_covered": 180,
       "uncovered": 4,
       "unmeasured": 0
     },

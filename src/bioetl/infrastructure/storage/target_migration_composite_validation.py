@@ -23,9 +23,7 @@ from bioetl.domain.config.composite_classification_features import (
 from bioetl.domain.config.target_classification import (
     target_classification_fields_for_version,
 )
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
+from bioetl.domain.ports.target_classification import TargetClassificationInput
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,

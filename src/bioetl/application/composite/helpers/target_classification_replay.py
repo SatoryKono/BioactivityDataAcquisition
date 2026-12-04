@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import polars as pl
 
-from bioetl.domain.entities.target_classification_boundary import (
-    TargetClassificationInput,
-)
+from bioetl.domain.ports.target_classification import TargetClassificationInput
 from bioetl.domain.types import JsonDict
+
+_PIPELINE_COMPOSITE_TARGET = "composite_target"
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,4 +113,31 @@ class CompositeTargetReplayRecorder:
         )
 
 
-__all__ = ["CompositeTargetReplayRecorder", "CompositeTargetReplaySnapshot"]
+@contextmanager
+def capture_scope(
+    capture: CompositeTargetReplayRecorder | None,
+) -> Iterator[None]:
+    """Defer/release/discard an optional capture around one replay attempt."""
+    if capture is not None:
+        capture.defer_snapshot()
+    try:
+        yield
+        if capture is not None:
+            capture.release_snapshot()
+    except BaseException:
+        if capture is not None:
+            capture.discard()
+        raise
+
+
+def validate_capture_envelope(envelope: JsonDict, *, capture_enabled: bool) -> None:
+    if capture_enabled and envelope["pipeline"] != _PIPELINE_COMPOSITE_TARGET:
+        raise ValueError("target replay capture requires composite_target")
+
+
+__all__ = [
+    "CompositeTargetReplayRecorder",
+    "CompositeTargetReplaySnapshot",
+    "capture_scope",
+    "validate_capture_envelope",
+]

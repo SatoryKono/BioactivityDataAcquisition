@@ -5,13 +5,15 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from pathlib import Path
-from typing import Protocol, cast
+from typing import TYPE_CHECKING, Protocol, cast
 
 import yaml
 
-from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.ports import LoggerPort
 from bioetl.domain.types import JsonDict
+
+if TYPE_CHECKING:
+    from bioetl.domain.composite import CompositeConfig
 from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
