@@ -99309,6 +99309,34 @@
       "lifecycle": "working_report",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "reports/acceptance/receipt-13775.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "reports/app-001-audit.md",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -119332,10 +119360,10 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 1,
-      "working_report": 395
+      "working_report": 396
     },
     "by_recommended_action": {
-      "archive-after-migration": 443,
+      "archive-after-migration": 444,
       "generate-automatically": 1073,
       "keep": 2715
     },
@@ -119362,7 +119390,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 3,
-      "reports": 781,
+      "reports": 782,
       "security": 2
     },
     "by_status": {
@@ -119370,17 +119398,17 @@
       "Archived": 1554,
       "Canonical": 78,
       "Generated": 1073,
-      "Working": 737
+      "Working": 738
     },
     "by_surface_family": {
       "active": 789,
       "archive": 1554,
       "canonical": 78,
       "generated": 1073,
-      "working": 737
+      "working": 738
     },
     "by_tracking_state": {
-      "tracked": 4231
+      "tracked": 4232
     },
     "docs_reports_local_count": 85,
     "duplicate_group_count": 80,
@@ -119393,8 +119421,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4231,
+    "total_doc_like": 4232,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4231
+    "total_doc_like_tracked": 4232
   }
 }
