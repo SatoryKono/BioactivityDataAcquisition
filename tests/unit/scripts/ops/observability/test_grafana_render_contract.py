@@ -139,6 +139,11 @@ def test_layout_straddle_keeps_other_viewport_constraints() -> None:
         )
         == []
     )
+    panel["bbox"]["y"] = 800
+    assert preflight.validate_layout_surface(
+        manifest, source_models=source, expanded=False
+    )
+    panel["bbox"]["y"] = 150
     panel["bbox"]["x"] = 1200
     assert preflight.validate_layout_surface(
         manifest, source_models=source, expanded=False

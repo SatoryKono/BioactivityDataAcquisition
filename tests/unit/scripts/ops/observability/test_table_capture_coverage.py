@@ -13,6 +13,35 @@ import pytest
 pytestmark = pytest.mark.unit
 
 
+def test_native_catalog_rejects_prefix_only_evidence_and_stale_rows_in_empty_state():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is required for the native catalog evidence contract")
+    script = Path("scripts/ops/observability/grafana/capture_table_pages.cjs").resolve()
+    code = r"""
+const assert = require('node:assert/strict');
+const {nativeCatalogRunIds,requireEmptyNativeCatalog}=require(process.argv[1]);
+const expected='f27b61c2-1234-1234-1234-123456789abc';
+const stale='f27b61c2-abcd-abcd-abcd-abcd12345678';
+const evidence = (label, runId) => ({cells: [
+  {role:'columnheader', column:'1', text:'Run ID'},
+  {role:'gridcell', row:'2', column:'1', text:label,
+   links:runId ? [{href:'https://grafana.test/d/run?var-run_id='+runId}] : []},
+]});
+const seen=evidence('f27b61c2…',expected);
+assert.deepEqual(nativeCatalogRunIds([seen], [expected]), [expected]);
+assert.throws(() => nativeCatalogRunIds([evidence('f27b61c2…')], [expected]), /exact pinned/);
+const previous=evidence('f27b61c2…',stale);
+assert.throws(() => nativeCatalogRunIds([previous,seen],[expected]), /exact pinned/);
+requireEmptyNativeCatalog(evidence('—'));
+assert.throws(() => requireEmptyNativeCatalog(previous), /still contains a run/);
+assert.throws(() => requireEmptyNativeCatalog(evidence('f27b61c2…')), /still contains a run/);
+"""
+    subprocess.run(
+        [node, "-e", code, str(script)], check=True, timeout=15, capture_output=True
+    )
+
+
 @pytest.mark.parametrize(
     "positions,passes",
     [
@@ -668,7 +697,7 @@ const page={
     elif scenario == "reorder":
         assert "catalog occurrence changed on page 1" in evidence["error"]
     else:
-        assert "no unique pinned catalog identity" in evidence["error"]
+        assert "no exact pinned catalog identity" in evidence["error"]
 
 
 @pytest.mark.parametrize("managed", [False, True])

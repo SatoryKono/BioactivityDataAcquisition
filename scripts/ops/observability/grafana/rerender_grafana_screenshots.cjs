@@ -601,7 +601,7 @@ function overflowFlags(measurement, tolerance) {
 function outsideFirstViewport(measurement, policy, allowKey) {
   const { y, height } = measurement.bbox;
   const belowFold = y + height > measurement.fold + policy.tolerance;
-  return y < -policy.tolerance ||
+  return y < -policy.tolerance || y >= measurement.fold ||
     (belowFold && !policy.viewportStraddleAllow.has(allowKey));
 }
 

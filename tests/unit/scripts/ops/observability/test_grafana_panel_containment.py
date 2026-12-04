@@ -577,6 +577,7 @@ const cases=[
   {...panel,uid:'bioetl-incident-v1'},
   {...panel,id:1},
   {...panel,bbox:{...panel.bbox,y:-8}},
+  {...panel,bbox:{...panel.bbox,y:800}},
   {...panel,scrollHeight:225,scrollWidth:700},
   {...panel,missing:true},
 ];
@@ -584,6 +585,7 @@ console.log(JSON.stringify(cases.map(item=>evaluatePanelContainment(item,policy)
 """)
     assert json.loads(output) == [
         [],
+        ["outside-first-viewport"],
         ["outside-first-viewport"],
         ["outside-first-viewport"],
         ["outside-first-viewport"],

@@ -581,6 +581,7 @@ def _layout_panel_errors(
         panel.get("enforceFold") is not True
         or panel.get("fold") != 768
         or box["y"] < -2
+        or box["y"] >= 768
         or (not allow_bottom_straddle and box["y"] + box["height"] > 770)
         or box["x"] < -2
         or box["x"] + box["width"] > 1368

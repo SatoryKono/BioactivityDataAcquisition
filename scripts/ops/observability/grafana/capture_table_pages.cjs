@@ -30,6 +30,20 @@ function tableEvidence(el) {
   };
 }
 
+async function captureObservedTable(page, root, {file, timeout, observe}) {
+  const evidence = await root.evaluate(tableEvidence);
+  const before = await observe?.(evidence);
+  const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(
+    page, root, {path:file, animations:'disabled', timeout});
+  if (observe) {
+    const after = await observe(await root.evaluate(tableEvidence));
+    if (JSON.stringify(before) !== JSON.stringify(after)) {
+      throw new Error('Run Explorer rows changed while taking a screenshot');
+    }
+  }
+  return {evidence, bytes};
+}
+
 function mergeInspected(existing, next) {
   const byText = new Map(existing.map(item => [item.text, item]));
   for (const item of next) {
@@ -234,14 +248,9 @@ async function captureScrollTiles(page, root, {dir,index,outputDir,pngEvidence,t
         if(tiles.length>=1000)throw new Error('Table scroll capture exceeded 1000 tiles');
         await grid.evaluate((el,{x,y})=>{el.scrollLeft=x;el.scrollTop=y;},{x,y});
         await page.waitForTimeout(150);
-        const evidence=await root.evaluate(tableEvidence);
         // Tile PNG must match recorded scroll offsets before Inspect moves the grid.
         const file=path.join(dir,`page-${index}-scroll-${tiles.length+1}.png`);
-        const bytes=await require('./native_browser_zoom.cjs').captureElementScreenshot(page,root,{path:file,animations:'disabled',timeout});
-        if (observe) {
-          await observe(evidence);
-          await grid.evaluate((el,{x,y})=>{el.scrollLeft=x;el.scrollTop=y;},{x,y});
-        }
+        const {evidence, bytes} = await captureObservedTable(page, root, {file, timeout, observe});
         tiles.push({grid:g,x,y,...evidence,file:path.relative(outputDir,file),...pngEvidence(bytes),viewportTiles:(bytes.viewportTiles || []).map(t=>({...t,file:path.relative(outputDir,t.file)}))});
         // Inspect while virtualized rows for this tile are still mounted.
         if (inspect) {
@@ -494,6 +503,10 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       }));
       return;
     }
+    const catalogSnapshot = readCatalog?.();
+    const emptyLabel = catalogSnapshot?.status === 'VALID_EMPTY'
+      ? root.getByText(/^VALID EMPTY(?: · No matching launches)?$/).first() : null;
+    if (emptyLabel) await emptyLabel.waitFor({state:'visible', timeout:transitionTimeout});
     const next = root.getByRole('button', {name:'next page', exact:true});
     const paginated = (await next.count()) > 0;
     const pager = root.locator('[role="navigation"]');
@@ -501,14 +514,17 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       if (!paginated) return;
       await pager.locator('button[aria-current="page"]').filter({hasText:new RegExp(`^${index}$`)}).waitFor({state:'visible',timeout:transitionTimeout});
     }
-    const catalogSnapshot = readCatalog?.();
     const catalogTerminalState = dashboard.preCaptureTerminalStateValidation?.panelStates
       ?.find(state => state.id === panel.id)?.classification;
     const capturedRunIds = [];
     const expectedRunIds = catalogSnapshot?.status === 'READY' ? catalogSnapshot.runIds : null;
-    const observeCatalogMenus = expectedRunIds
-      ? evidence => addNativeCatalogMenuLinks(page, root, evidence, transitionTimeout)
-      : undefined;
+    const observeCatalog = expectedRunIds
+      ? evidence => observeNativeCatalog(page, root, evidence, expectedRunIds, transitionTimeout)
+      : emptyLabel ? async evidence => {
+        if (!(await emptyLabel.isVisible())) throw new Error('Run Explorer empty state changed');
+        requireEmptyNativeCatalog(evidence);
+        return [];
+      } : undefined;
     const pages = [];
     async function capturePage(index) {
       if (index > 100) throw new Error(`Table ${panel.id} capture exceeds 100 pages`);
@@ -517,10 +533,7 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       const file=path.join(dir,`page-${index}.png`);
       const captureMountedPage = async () => {
         await waitForNativePage(index);
-        const evidence = await root.evaluate(tableEvidence);
-        const bytes = await require('./native_browser_zoom.cjs').captureElementScreenshot(page,root,
-          {path:file,animations:'disabled',timeout});
-        return {evidence, bytes};
+        return captureObservedTable(page, root, {file, timeout, observe:observeCatalog});
       };
       const {evidence, bytes} = await captureMountedPage().catch(async error => {
         if (!String(error?.message).includes('Element is not attached to the DOM')) throw error;
@@ -528,8 +541,6 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
         await root.waitFor({state:'visible',timeout:transitionTimeout});
         return captureMountedPage();
       });
-      const afterScreenshot = expectedRunIds ? await root.evaluate(tableEvidence) : null;
-      if (observeCatalogMenus) await observeCatalogMenus(afterScreenshot);
       const seen = new Set();
       const inspectCounter = {n: 0};
       const inspectOpts = {
@@ -544,13 +555,13 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       const scrollCapture = await captureScrollTiles(page,root,{
         dir,index,outputDir,pngEvidence,timeout,
         inspect: cells => captureInspectedValues(page,root,cells,inspectOpts),
-        observe: observeCatalogMenus,
+        observe: observeCatalog,
       });
       inspectedValues = mergeInspected(inspectedValues, scrollCapture.inspectedValues);
       let pageRunIds;
       if (expectedRunIds) {
         pageRunIds = nativeCatalogRunIds(
-          [evidence, afterScreenshot, ...scrollCapture.tiles], expectedRunIds,
+          [evidence, ...scrollCapture.tiles], expectedRunIds,
         );
         for (const runId of pageRunIds) {
           requireCatalogOccurrence(runId, runId, expectedRunIds[capturedRunIds.length], index);
@@ -675,6 +686,7 @@ function parseRunCatalogSnapshot(body, refId, key) {
 async function pinRunCatalog(page, baseUrl, timeout) {
   const requests = new Map();
   let current = null;
+  let lastSnapshot = null;
   await page.route('**/api/ds/query*', async route => {
     const query = runCatalogQuery(route.request(), baseUrl);
     if (!query) return route.continue();
@@ -691,10 +703,14 @@ async function pinRunCatalog(page, baseUrl, timeout) {
     try {
       const {response, snapshot} = await pending;
       if (!snapshot && requests.get(query.key) === pending) requests.delete(query.key);
-      current = snapshot;
+      if (snapshot !== lastSnapshot) {
+        lastSnapshot = snapshot;
+        current = snapshot ? { ...snapshot } : null;
+      }
       await route.fulfill({response});
     } catch (error) {
       if (requests.get(query.key) === pending) requests.delete(query.key);
+      lastSnapshot = null;
       current = null;
       await route.abort();
       console.error(`Run Explorer catalog request failed: ${error.name}`);
@@ -775,19 +791,44 @@ function recordNativeCatalogRows(evidence, positions) {
   }
 }
 
+async function observeNativeCatalog(page, root, evidence, expectedIds, timeout) {
+  try {
+    await addNativeCatalogMenuLinks(page, root, evidence, timeout);
+    return nativeCatalogRunIds([evidence], expectedIds);
+  } finally {
+    // Reading a link can scroll a virtual grid. Restore the observed viewport.
+    const positions = evidence.scrollers.map(({scrollTop, scrollLeft}) => [scrollTop, scrollLeft]);
+    await root.evaluate((element, original) => {
+      const scrollers = element.querySelectorAll('[role="grid"],.scrollbar-view,[data-testid*="scrollbar viewport"]');
+      scrollers.forEach((scroller, index) => {
+        if (original[index]) [scroller.scrollTop, scroller.scrollLeft] = original[index];
+      });
+    }, positions);
+  }
+}
+
+function requireEmptyNativeCatalog(evidence) {
+  const placeholders = new Set(['', '-', '—', 'N/A', 'UNKNOWN', 'VALID EMPTY']);
+  const rows = new Map();
+  recordNativeCatalogRows(evidence, rows);
+  if ([...rows.values()].some(row =>
+    row.links.size || [...row.labels].some(label => !placeholders.has(label)))) {
+    throw new Error('Run Explorer empty state still contains a run');
+  }
+}
+
 function nativeCatalogRunIds(observations, expectedIds) {
   const positions = new Map();
   for (const evidence of observations) recordNativeCatalogRows(evidence, positions);
   return Array.from(positions.entries()).sort(([left], [right]) => left - right)
     .map(([index, row]) => {
-      const candidates = expectedIds.filter(runId =>
-        [...row.links].every(linkId => runId === linkId)
-        && [...row.labels].every(label => label === runId || label === runId.slice(0, 8) + '…'),
-      );
-      if ((!row.links.size && !row.labels.size) || candidates.length !== 1) {
-        throw new Error(`Run Explorer native row ${index} has no unique pinned catalog identity`);
+      const exactIds = new Set([...row.links, ...[...row.labels].filter(label => expectedIds.includes(label))]);
+      const [runId] = exactIds;
+      if (exactIds.size !== 1 || !expectedIds.includes(runId)
+          || [...row.labels].some(label => label !== runId && label !== runId.slice(0, 8) + '…')) {
+        throw new Error(`Run Explorer native row ${index} has no exact pinned catalog identity`);
       }
-      return candidates[0];
+      return runId;
     });
 }
 
@@ -807,4 +848,6 @@ module.exports={
   collectFieldFormats,
   inspectMatchesCell,
   pinRunCatalog,
+  nativeCatalogRunIds,
+  requireEmptyNativeCatalog,
 };
