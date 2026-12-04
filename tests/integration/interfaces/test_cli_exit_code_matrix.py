@@ -109,6 +109,7 @@ class TestCliExitCodeMatrix:
             for error_type, expected in (
                 ("DataQualityError", ExitCode.DATA_QUALITY_ERROR),
                 ("LockAcquisitionError", ExitCode.LOCK_ERROR),
+                ("LockLostError", ExitCode.LOCK_ERROR),
             ):
                 mock_execute.return_value = RunResult(
                     status=PipelineRunResult.FAILED,
