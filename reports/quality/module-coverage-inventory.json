@@ -54470,7 +54470,7 @@
   ],
   "schema_version": 1,
   "snapshot_date": "2026-11-20",
-  "source_tree_sha256": "b4a03c8cf91e507a7f1f6fd9d255e88a0484fda83aed26dd5162dc9a69b267fb",
+  "source_tree_sha256": "72159333101ac4eeaa8fe205a8f1944242ef01a2593d20d01b64a41c69d25329",
   "summary": {
     "coverage_xml_present": true,
     "hotspot_family_coverage": {
