@@ -376,7 +376,7 @@ def _run_rehearsal_cycle(
                     source_profile=source_profile,
                     destination_profile=destination_profile,
                 )
-        except BaseException as recovery_error:  # NOSONAR python:S5754 - keep original promotion/interrupt; note records rollback failure + journal
+        except Exception as recovery_error:
             error.add_note(
                 f"Rehearsal recovery failed ({type(recovery_error).__name__}: "
                 f"{recovery_error}). Journal preserved at {journal_path}."
