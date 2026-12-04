@@ -10,8 +10,11 @@ import httpx
 import pytest
 
 from bioetl.domain.exceptions import RetryExhaustedError, CircuitBreakerOpenError
+from bioetl.domain.exceptions import ServiceUnavailableError
+from bioetl.domain.models.filter import ExtractionParams
 from bioetl.domain.resilience import RetryConfig
 from bioetl.domain.types import HealthStatus
+from bioetl.infrastructure.adapters.chembl import ChemblAdapter
 from bioetl.infrastructure.adapters.chembl._health_probe import probe_chembl_status
 from bioetl.infrastructure.adapters.http.client import UnifiedHTTPClient
 from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
@@ -76,6 +79,192 @@ async def test_health_transport_deadline_excludes_admission_wait(monkeypatch):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("initial_failures", [0, 1])
+async def test_chembl_probe_deadlines_preserve_capacity_for_first_page_retry(
+    monkeypatch, initial_failures
+):
+    monkeypatch.setattr(
+        "bioetl.infrastructure.adapters.chembl.health.CHEMBL_HEALTH_PROBE_TIMEOUT_SECONDS",
+        0.01,
+    )
+    guard = CircuitBreakerGuard(provider="chembl", failure_threshold=3)
+    client = UnifiedHTTPClient(
+        rate_limiter=TokenBucketRateLimiter(1000, 1),
+        circuit_breaker=guard,
+        provider="chembl",
+        logger=MagicMock(),
+        retry_config=RetryConfig(max_attempts=2, base_delay=0.001),
+    )
+    adapter = ChemblAdapter(http_client=client, logger=client.logger)
+    probes = []
+    data_requests = []
+
+    async def respond(request):
+        if request.url.path.endswith("/prime"):
+            raise httpx.ReadTimeout("initial upstream failure")
+        if request.url.path.endswith("/status"):
+            probes.append(guard.get_failure_count())
+            await asyncio.Event().wait()
+        data_requests.append(request.url)
+        if len(data_requests) == 1:
+            return httpx.Response(500)
+        return httpx.Response(
+            200,
+            json={
+                "targets": [{"target_chembl_id": "CHEMBL1"}],
+                "page_meta": {"next": None},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        if initial_failures:
+            with pytest.raises(httpx.ReadTimeout):
+                await client.get_once("https://example.test/prime")
+        last_failure = guard.get_last_failure_time()
+        assert (await adapter.check_health()).status == HealthStatus.DEGRADED
+        assert probes == [initial_failures, initial_failures]
+        assert guard.get_failure_count() == initial_failures
+        assert guard.get_last_failure_time() == last_failure
+        records = [rec async for rec in adapter.fetch("target", limit=1000)]
+
+    assert records == [{"target_chembl_id": "CHEMBL1"}]
+    assert len(data_requests) == 2
+    assert data_requests[0] == data_requests[1]
+    assert data_requests[0].params["offset"] == "0"
+    assert data_requests[0].params["limit"] == "500"
+    assert guard.get_failure_count() == 0
+    assert adapter._get_effective_health_status() == HealthStatus.HEALTHY
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("recovers", [False, True])
+async def test_degraded_target_second_page_retries_only_its_own_offset(
+    monkeypatch, recovers
+):
+    monkeypatch.setattr(
+        "bioetl.infrastructure.adapters.chembl.health.CHEMBL_HEALTH_PROBE_TIMEOUT_SECONDS",
+        0.01,
+    )
+    guard = CircuitBreakerGuard(provider="chembl", failure_threshold=3)
+    client = UnifiedHTTPClient(
+        provider="chembl",
+        logger=MagicMock(),
+        circuit_breaker=guard,
+        rate_limiter=TokenBucketRateLimiter(1000, 1),
+        retry_config=RetryConfig(max_attempts=8, base_delay=0.001),
+    )
+    filters = {
+        "target_type": "SINGLE PROTEIN",
+        "organism__isnull": False,
+        "tax_id__isnull": False,
+    }
+    adapter = ChemblAdapter(
+        http_client=client,
+        logger=client.logger,
+        extraction_params=ExtractionParams(filters),
+    )
+    offsets = []
+    received = []
+
+    async def respond(request):
+        if request.url.path.endswith("/status"):
+            await asyncio.Event().wait()
+        assert request.url.path.endswith("/target")
+        params = request.url.params
+        assert params["limit"] == "500"
+        assert params["target_type"] == "SINGLE PROTEIN"
+        assert params["organism__isnull"] == params["tax_id__isnull"] == "false"
+        offset = int(params["offset"])
+        offsets.append(offset)
+        if offset and (not recovers or len(offsets) == 2):
+            return httpx.Response(500)
+        targets = [
+            {"target_chembl_id": f"CHEMBL{i}"} for i in range(offset, offset + 500)
+        ]
+        return httpx.Response(
+            200,
+            json={
+                "targets": targets,
+                "page_meta": {"next": "second" if not offset else None},
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        assert (await adapter.check_health()).status == HealthStatus.DEGRADED
+        with nullcontext() if recovers else pytest.raises(ServiceUnavailableError):
+            async for record in adapter.fetch("target", limit=1000):
+                received.append(record["target_chembl_id"])
+    assert offsets == ([0, 500, 500] if recovers else [0, 500, 500, 500])
+    expected_count = 1000 if recovers else 500
+    assert len(received) == len(set(received)) == expected_count
+    assert received == [f"CHEMBL{i}" for i in range(expected_count)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 429, 500, 502, 503, 504])
+async def test_probe_deadline_preserves_received_headers_and_closes_body(
+    monkeypatch, status
+):
+    clock = virtual_clock(monkeypatch)
+    client = make_client()
+    sent_at = []
+    closed = asyncio.Event()
+
+    class StalledBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'{"status":'
+            await asyncio.Event().wait()
+
+        async def aclose(self):
+            closed.set()
+
+    def respond(request):
+        sent_at.append(clock[0])
+        if len(sent_at) == 1:
+            return httpx.Response(
+                status, stream=StalledBody(), headers={"Retry-After": "60"}
+            )
+        return httpx.Response(200)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(TimeoutError):
+            await client.get_once(
+                "https://example.test/status",
+                request_timeout=0.01,
+                diagnostic_probe=True,
+            )
+        assert closed.is_set()
+        assert client.circuit_breaker.get_failure_count() == int(status != 200)
+        attempt = client.logger.info.call_args.kwargs
+        assert attempt["status_code"] == status
+        assert attempt["error_type"] == "TimeoutError"
+        await client.get_once("https://example.test/data")
+    assert sent_at[1] >= 60 if status in (429, 503) else sent_at[1] < 60
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "error", [httpx.ConnectTimeout, httpx.ReadTimeout, TimeoutError]
+)
+async def test_probe_transport_error_before_own_deadline_counts(error):
+    client = make_client()
+
+    def respond(request):
+        raise error("transport failed")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as transport:
+        client._client = transport
+        with pytest.raises(error):
+            await client.get_once(
+                "https://example.test/status", request_timeout=5, diagnostic_probe=True
+            )
+    assert client.circuit_breaker.get_failure_count() == 1
+
+
+@pytest.mark.asyncio
 async def test_transport_timeout_remains_a_real_failure():
     client = make_client()
 
@@ -92,6 +281,7 @@ async def test_transport_timeout_remains_a_real_failure():
     facts = client.logger.info.call_args.kwargs
     assert facts["phase"] == "transport"
     assert facts["error_type"] == "TimeoutError"
+    assert client.circuit_breaker.get_failure_count() == 1
     assert "secret" not in str(client.logger.mock_calls)
 
 

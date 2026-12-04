@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import httpx
 
-from bioetl.domain.exceptions import BioETLError
-from bioetl.domain.types import CircuitBreakerState
+from bioetl.domain.exceptions import BioETLError, CircuitBreakerOpenError
+from bioetl.domain.types import CircuitBreakerState, HealthStatus
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerSnapshot,
     CircuitBreakerTransitionEvent,
-    evaluate_attempt,
     on_failure_transition,
     on_success_transition,
-    retry_after_seconds,
+)
+from bioetl.infrastructure.adapters.http.request_timing import (
+    HealthProbeDeadlineExceeded,
 )
 from bioetl.infrastructure.observability.circuit_breaker_mapping import (
     CIRCUIT_BREAKER_STATE_VALUES,
@@ -23,6 +25,9 @@ from bioetl.infrastructure.observability.circuit_breaker_mapping import (
 if TYPE_CHECKING:
     from bioetl.domain.ports import MetricsPort
 
+METRIC_CIRCUIT_BREAKER_STATE = "bioetl_circuit_breaker_state"
+METRIC_CIRCUIT_BREAKER_OPEN_TOTAL = "bioetl_circuit_breaker_open_total"
+METRIC_CIRCUIT_BREAKER_TRIPS = "bioetl_circuit_breaker_trips_total"
 METRIC_CIRCUIT_BREAKER_SUCCESS = "bioetl_circuit_breaker_success_total"
 METRIC_CIRCUIT_BREAKER_FAILURE = "bioetl_circuit_breaker_failure_total"
 
@@ -34,6 +39,29 @@ CALL_OPERATION_ERRORS: tuple[type[Exception], ...] = (
     OSError,
     RuntimeError,
 )
+
+
+@dataclass(slots=True)
+class CircuitBreakerAttempt:
+    """Admission identity and outcome for a single guarded operation."""
+
+    generation: int
+    recovery: bool
+    failed: bool = False
+
+    def counts_error(self, exc: Exception) -> bool:
+        if isinstance(exc, HealthProbeDeadlineExceeded):
+            return self.recovery or (
+                exc.response is not None
+                and exc.response.status_code in RETRYABLE_HTTP_STATUS_CODES
+            )
+        return not isinstance(exc, CircuitBreakerOpenError)
+
+    def record_result(self, result: object) -> None:
+        self.failed = (
+            isinstance(result, httpx.Response)
+            and result.status_code in RETRYABLE_HTTP_STATUS_CODES
+        ) or (self.recovery and result is HealthStatus.UNHEALTHY)
 
 
 def emit_state_metric(
@@ -71,42 +99,12 @@ def emit_counter_metric(
     )
 
 
-def decide_attempt_state(
-    *,
-    state: CircuitBreakerState,
-    last_failure_time: float,
-    recovery_timeout: int,
-    now: float,
-    metrics: MetricsPort | None,
-    provider: str,
-    state_metric_name: str,
-) -> tuple[bool, CircuitBreakerState]:
-    """Return whether request execution is allowed and the next circuit state."""
-    decision = evaluate_attempt(
-        CircuitBreakerSnapshot(
-            state=state,
-            failure_count=0,
-            recovery_timeout=float(recovery_timeout),
-            last_failure_time=last_failure_time,
-        ),
-        now=now,
-    )
-    if decision.event == CircuitBreakerTransitionEvent.HALF_OPENED:
-        emit_state_metric(
-            metrics,
-            provider=provider,
-            state=decision.next_state,
-            metric_name=state_metric_name,
-        )
-    return decision.allow_request, decision.next_state
-
-
 def record_success(
     *,
     state: CircuitBreakerState,
     metrics: MetricsPort | None,
     provider: str,
-    state_metric_name: str,
+    state_metric_name: str = METRIC_CIRCUIT_BREAKER_STATE,
 ) -> CircuitBreakerState:
     """Record a successful protected call and return the next state."""
     emit_counter_metric(
@@ -138,8 +136,8 @@ def record_failure(
     failure_threshold: int,
     metrics: MetricsPort | None,
     provider: str,
-    state_metric_name: str,
-    trip_metric_name: str,
+    state_metric_name: str = METRIC_CIRCUIT_BREAKER_STATE,
+    trip_metric_name: str = METRIC_CIRCUIT_BREAKER_TRIPS,
 ) -> tuple[CircuitBreakerState, int, int]:
     """Record a failed protected call and return next state, count, and trips."""
     emit_counter_metric(
@@ -168,25 +166,6 @@ def record_failure(
             metric_name=trip_metric_name,
         )
     return transition.next_state, transition.failure_count, transition.trips_delta
-
-
-def time_until_retry(
-    *,
-    state: CircuitBreakerState,
-    last_failure_time: float,
-    recovery_timeout: int,
-    now: float,
-) -> float:
-    """Calculate time remaining until the next OPEN-state retry is allowed."""
-    return retry_after_seconds(
-        CircuitBreakerSnapshot(
-            state=state,
-            failure_count=0,
-            recovery_timeout=float(recovery_timeout),
-            last_failure_time=last_failure_time,
-        ),
-        now=now,
-    )
 
 
 def is_circuit_breaker_error(exc: Exception) -> bool:

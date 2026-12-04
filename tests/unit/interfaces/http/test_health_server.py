@@ -1259,11 +1259,12 @@ class TestHealthServerErrorHandling:
         # Create a mock reader with headers
         reader = asyncio.StreamReader()
         reader.feed_data(b"Content-Type: application/json\r\n")
-        reader.feed_data(b"Content-Length: 0\r\n")
-        reader.feed_data(b"\r\n")
+        reader.feed_data(b"Content-Length: 4\r\n\r\nbody")
+        reader.feed_eof()
 
-        await server._consume_headers(reader)
-        # Should complete without error
+        authorization = await server._consume_headers(reader)
+        assert authorization is None
+        assert await reader.read() == b"body"
 
 
 class TestRunHealthServer:

@@ -15,7 +15,9 @@ from bioetl.application.core.batch_executor_loop_helpers import (
     process_extracted_record_iteration,
     save_periodic_checkpoint_for_loop,
 )
+from bioetl.domain.exceptions.base import BioETLError
 from bioetl.domain.exceptions.pipeline_shutdown import ShutdownReason
+from bioetl.domain.run_reports.models import StageId
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable
@@ -27,6 +29,9 @@ if TYPE_CHECKING:
     from bioetl.application.core.batch_progress_service import BatchProgressService
     from bioetl.application.core.lifecycle.shutdown import ShutdownSignal
     from bioetl.domain.types import BronzeRecord
+
+
+_SIGNAL_SHUTDOWN_REASONS = (ShutdownReason.SIGNAL_SIGINT, ShutdownReason.SIGNAL_SIGTERM)
 
 
 class BatchProcessingServiceProtocol(Protocol):
@@ -124,13 +129,20 @@ class BatchExtractionLoopService:
                     raw_record = await anext(records)
                 except StopAsyncIteration:
                     break
+                except (
+                    BioETLError,
+                    OSError,
+                    RuntimeError,
+                    ValueError,
+                    TypeError,
+                    LookupError,
+                ) as exc:
+                    # Preserve the adapter exception and its public exit-code mapping.
+                    exc.__dict__.setdefault("failed_stage", StageId.EXTRACT)
+                    raise
                 if (
                     self._shutdown_signal.is_requested
-                    and self._shutdown_signal.reason
-                    in (
-                        ShutdownReason.SIGNAL_SIGINT,
-                        ShutdownReason.SIGNAL_SIGTERM,
-                    )
+                    and self._shutdown_signal.reason in _SIGNAL_SHUTDOWN_REASONS
                 ):
                     await flush_remaining_batch(
                         loop_state=loop_state,
@@ -154,10 +166,7 @@ class BatchExtractionLoopService:
 
                 aclose_fn = cast(Callable[[], Awaitable[object]], aclose)
                 await aclose_fn()
-        if self._shutdown_signal.reason not in (
-            ShutdownReason.SIGNAL_SIGINT,
-            ShutdownReason.SIGNAL_SIGTERM,
-        ):
+        if self._shutdown_signal.reason not in _SIGNAL_SHUTDOWN_REASONS:
             await ensure_extraction_not_shutdown(
                 shutdown_requested=self._shutdown_signal.is_requested,
                 checkpoint_recovery_service=self._checkpoint_recovery_service,

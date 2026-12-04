@@ -7,7 +7,8 @@ from datetime import datetime
 from enum import StrEnum
 
 from bioetl.domain.context import MISSING_RUNTIME_TIMESTAMP
-from bioetl.domain.run_reports.models import StageFunnelRow
+from bioetl.domain.exceptions.network.service import ProviderRequestFailure
+from bioetl.domain.run_reports.models import StageFunnelRow, StageId
 
 
 class PipelineRunResult(StrEnum):
@@ -46,6 +47,13 @@ class RunResult:
     run_report_funnel: tuple[StageFunnelRow, ...] = ()
     run_report_error: str | None = None
     selected_snapshots: dict[str, dict[str, object]] | None = None
+    failed_stage: StageId | None = None
+    request_failure: ProviderRequestFailure | None = None
+
+    @property
+    def failed_during_extract(self) -> bool:
+        """Return whether the source iterator identified the failing stage."""
+        return self.failed_stage is StageId.EXTRACT
 
     @property
     def duration_seconds(self) -> float:

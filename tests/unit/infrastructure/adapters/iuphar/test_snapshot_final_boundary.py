@@ -20,6 +20,8 @@ from tests.unit.infrastructure.adapters.iuphar.test_extended_snapshot_candidate 
     candidate_inputs as candidate_inputs,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_extended_final_structural_boundary_is_not_admission(
     candidate_inputs, tmp_path

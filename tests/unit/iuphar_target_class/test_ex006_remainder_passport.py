@@ -324,7 +324,7 @@ OWNER_LISTED_IDS: Final[frozenset[str]] = frozenset(
 )
 
 
-def test_issue_acceptance_passport_is_fully_executed() -> None:
+def test_ex006_issue_acceptance_passport_is_fully_executed() -> None:
     """Every #13519 checkbox criterion is EXECUTED with a concrete test binding."""
     ids = {item[0] for item in ISSUE_ACCEPTANCE_PASSPORT}
     assert ids == ISSUE_ACCEPTANCE_IDS

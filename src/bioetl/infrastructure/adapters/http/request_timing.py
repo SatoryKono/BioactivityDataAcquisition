@@ -4,24 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any, Protocol, TypedDict, cast
+from collections.abc import Callable
+from typing import Any, Protocol, cast
 
 import httpx
-from httpx._client import UseClientDefault
-from httpx._types import (
-    AuthTypes,
-    CookieTypes,
-    HeaderTypes,
-    QueryParamTypes,
-    RequestContent,
-    RequestData,
-    RequestExtensions,
-    RequestFiles,
-    TimeoutTypes,
-)
 
 from bioetl.domain.ports import CircuitBreakerPort, LoggerPort, RateLimiterPort
 from bioetl.domain.types import JsonDict, RunID
+from bioetl.infrastructure.adapters.http._client_retry_models import HTTPRequestKwargs
 from bioetl.infrastructure.adapters.http.client_retry_policy import parse_retry_after
 from bioetl.infrastructure.adapters.http.response_body import (
     ResponseBudgetExceeded as ResponseBudgetExceeded,
@@ -31,19 +21,12 @@ from bioetl.infrastructure.adapters.http.response_body import (
 )
 
 
-class _RequestKwargs(TypedDict, total=False):
-    """Keyword contract of the HTTPX request forwarded by the timing wrapper."""
+class HealthProbeDeadlineExceeded(TimeoutError):
+    """The diagnostic transport timer expired; headers may already be available."""
 
-    content: RequestContent | None
-    data: RequestData | None
-    files: RequestFiles | None
-    json: object
-    params: QueryParamTypes | None
-    headers: HeaderTypes | None
-    cookies: CookieTypes | None
-    auth: AuthTypes | UseClientDefault | None
-    timeout: TimeoutTypes | UseClientDefault
-    extensions: RequestExtensions | None
+    def __init__(self, response: httpx.Response | None = None) -> None:
+        super().__init__("Diagnostic HTTP transport deadline expired")
+        self.response = response
 
 
 class RequestTimingHost(Protocol):
@@ -61,30 +44,46 @@ async def _dispatch_http_request(
     url: str,
     httpx_kwargs: dict[
         str, Any
-    ],  # Any: httpx request kwargs before cast to _RequestKwargs
+    ],  # Any: httpx request kwargs before cast to HTTPRequestKwargs
     *,
     is_stream: bool,
     request_timeout: float | None,
+    diagnostic_probe: bool = False,
+    on_dispatch: Callable[[], None] | None = None,
+    on_response: Callable[[httpx.Response], None] | None = None,
 ) -> httpx.Response:
-    """Send one HTTPX request, optionally as a streamed response."""
-    async with asyncio.timeout(request_timeout):
-        if httpx_kwargs.get("follow_redirects") is True:
-            raise ValueError(
-                "Automatic redirects are forbidden; validate Location explicitly"
-            )
-        safe_kwargs = dict(httpx_kwargs)
-        safe_kwargs.pop("follow_redirects", None)
-        typed_kwargs = cast(_RequestKwargs, safe_kwargs)
-        if is_stream:
-            request = client.build_request(method, url, **typed_kwargs)  # type: ignore[misc]  # technical-reason: httpx unpacked kwargs dynamic signature
-            return await client.send(request, stream=True, follow_redirects=False)
-        request = client.build_request(method, url, **typed_kwargs)  # type: ignore[misc]  # technical-reason: HTTPX dynamic request kwargs
+    """Send one HTTPX request and bound the body read by the same deadline."""
+    if httpx_kwargs.get("follow_redirects") is True:
+        raise ValueError(
+            "Automatic redirects are forbidden; validate Location explicitly"
+        )
+    safe_kwargs = dict(httpx_kwargs)
+    safe_kwargs.pop("follow_redirects", None)
+    typed_kwargs = cast(HTTPRequestKwargs, safe_kwargs)
+    request = client.build_request(method, url, **typed_kwargs)  # type: ignore[misc]  # technical-reason: HTTPX dynamic request kwargs
+    if not is_stream:
         request.headers["Accept-Encoding"] = "gzip, deflate"
-        response = await client.send(request, stream=True, follow_redirects=False)
-        try:
-            return await _read_bounded_response(response)
-        finally:
-            await response.aclose()
+
+    deadline = asyncio.timeout(request_timeout)
+    response = None
+    try:
+        async with deadline:
+            if on_dispatch is not None:
+                on_dispatch()
+            response = await client.send(request, stream=True, follow_redirects=False)
+            try:
+                if on_response is not None:
+                    on_response(response)
+                if is_stream:
+                    return response
+                return await _read_bounded_response(response)
+            finally:
+                if not is_stream:
+                    await response.aclose()
+    except TimeoutError as error:
+        if diagnostic_probe and deadline.expired():
+            raise HealthProbeDeadlineExceeded(response) from error
+        raise
 
 
 _MAX_RESPONSE_WIRE_BYTES = 16 * 1024 * 1024
@@ -160,6 +159,9 @@ async def execute_timed_request(
     *,
     request_timeout: float | None = None,
     attempt_number: int = 1,
+    diagnostic_probe: bool = False,
+    on_dispatch: Callable[[], None] | None = None,
+    on_response: Callable[[httpx.Response], None] | None = None,
 ) -> httpx.Response:
     """Apply admission before the transport deadline; never log request secrets."""
     started = time.monotonic()
@@ -175,6 +177,13 @@ async def execute_timed_request(
         is_stream = bool(request_kwargs.get("_stream", False))
         httpx_kwargs = {k: v for k, v in request_kwargs.items() if k != "_stream"}
 
+        def received_headers(received: httpx.Response) -> None:
+            nonlocal response
+            response = received
+            _apply_provider_cooldown(host, received)
+            if on_response is not None:
+                on_response(received)
+
         async def send() -> httpx.Response:
             return await _dispatch_http_request(
                 client,
@@ -183,14 +192,20 @@ async def execute_timed_request(
                 httpx_kwargs,
                 is_stream=is_stream,
                 request_timeout=request_timeout,
+                diagnostic_probe=diagnostic_probe,
+                on_dispatch=on_dispatch,
+                on_response=received_headers,
             )
 
         response = await host.circuit_breaker.call(send)
         response.extensions["bioetl_transport_seconds"] = time.monotonic() - admitted
-        _apply_provider_cooldown(host, response)
         return response
     except BaseException as error:
-        error_type = type(error).__name__
+        error_type = (
+            "TimeoutError"
+            if isinstance(error, HealthProbeDeadlineExceeded)
+            else type(error).__name__
+        )
         raise
     finally:
         _log_http_attempt(

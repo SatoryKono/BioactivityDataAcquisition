@@ -11,6 +11,8 @@ from bioetl.infrastructure.adapters.iuphar.admission_policy import (
 )
 from iuphar_target_class.reference_catalog import Limits
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def policy():

@@ -18,7 +18,7 @@
 | `ADR-006` | `enforced` | 8 | 2 | - |
 | `ADR-007` | `enforced` | 17 | 5 | - |
 | `ADR-009` | `enforced` | 5 | 2 | - |
-| `ADR-010` | `enforced` | 124 | 16 | - |
+| `ADR-010` | `enforced` | 122 | 14 | - |
 | `ADR-011` | `enforced` | 4 | 1 | - |
 | `ADR-012` | `enforced` | 5 | 1 | - |
 | `ADR-013` | `enforced` | 5 | 1 | - |
@@ -61,7 +61,7 @@
 | `ADR-050` | `enforced` | 25 | 10 | - |
 | `ADR-051` | `enforced` | 11 | 5 | - |
 | `ADR-052` | `enforced` | 9 | 4 | - |
-| `ADR-053` | `enforced` | 32 | 10 | - |
+| `ADR-053` | `enforced` | 34 | 10 | - |
 | `ADR-054` | `enforced` | 8 | 3 | - |
 | `ADR-055` | `enforced` | 11 | 3 | - |
 | `ADR-056` | `enforced` | 8 | 2 | - |

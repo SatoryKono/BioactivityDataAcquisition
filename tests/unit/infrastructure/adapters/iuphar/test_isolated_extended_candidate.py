@@ -35,6 +35,8 @@ from iuphar_target_class.reference_annotations import resolve_reference_annotati
 from iuphar_target_class.reference_catalog import Limits, Scope
 from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
 
+pytestmark = pytest.mark.unit
+
 
 def _digest(data):
     return hashlib.sha256(data).hexdigest()

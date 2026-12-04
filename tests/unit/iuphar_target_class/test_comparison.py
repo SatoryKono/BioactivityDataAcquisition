@@ -1147,7 +1147,12 @@ def test_parity_report_refuses_to_follow_a_symlink(tmp_path: Path) -> None:
     proof = tmp_path / "classification.json"
     proof.write_text("proof-original", encoding="utf-8")
     link = tmp_path / M_PARITY_REPORT_FILENAME
-    link.symlink_to(proof.name)
+    try:
+        link.symlink_to(proof.name)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows account cannot create symbolic links")
+        raise
     report = _report((), ())
     with pytest.raises(ValueError, match="symlink"):
         write_m_parity_report(report, tmp_path)

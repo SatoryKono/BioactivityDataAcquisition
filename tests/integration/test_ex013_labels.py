@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.integration
+
 ROOT = Path(__file__).resolve().parents[2]
 DIRECTORY = ROOT / "configs/reference/iuphar/extended-v1"
 spec = importlib.util.spec_from_file_location(

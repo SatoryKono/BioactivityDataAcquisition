@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, date, datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -318,3 +319,19 @@ def test_module_reference_detection_requires_command_context(
     line: str, expected: bool
 ) -> None:
     assert (inventory.MODULE_REF_CANDIDATE_PATTERN.search(line) is not None) is expected
+
+
+def test_module_argv_reference_requires_an_executed_python_command(
+    tmp_path: Path,
+) -> None:
+    consumer = tmp_path / "caller.py"
+    consumer.write_text(
+        "import subprocess, sys\n"
+        "subprocess.run([sys.executable,\n  '-m',\n  'scripts.example.real'])\n"
+        "subprocess.run(['echo', '-m', 'scripts.example.ignored'])\n"
+        "arguments = [sys.executable, '-m', 'scripts.example.unused']\n",
+        encoding="utf-8",
+    )
+    paths = {f"scripts/example/{name}.py" for name in ("real", "ignored", "unused")}
+    refs = inventory._discover_refs_in_file(tmp_path, consumer, paths, {})
+    assert [(path, ref.line) for path, ref in refs] == [("scripts/example/real.py", 4)]

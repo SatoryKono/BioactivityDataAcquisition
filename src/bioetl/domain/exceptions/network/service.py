@@ -15,6 +15,9 @@ retry with exponential backoff is appropriate (per RULES.md §3.1.3).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Literal
+
 from bioetl.domain.exceptions.base import RecoverableError
 from bioetl.domain.exceptions.network_rate_limit_helpers import (
     resolve_rate_limit_params as _resolve_rate_limit_params,
@@ -25,11 +28,37 @@ __all__ = [
     "ApiError",
     "DataValidationError",
     "ExternalServiceError",
+    "ProviderRequestFailure",
     "RateLimitError",
     "RateLimitExceededError",
+    "RequestFailureReason",
     "ServiceAuthenticationError",
     "ServiceUnavailableError",
 ]
+
+
+type RequestFailureReason = Literal[
+    "adapter_unhealthy",
+    "circuit_open",
+    "recovery_in_progress",
+    "retry_exhausted",
+    "http_error",
+    "transport_error",
+]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ProviderRequestFailure:
+    """Distinguish upstream responses, physical sends and local admission failures."""
+
+    terminal_reason: RequestFailureReason
+    requests_sent: int
+    retries_scheduled: int
+    last_http_status: int | None = None
+    page_offset: int | None = None
+    circuit_state: str | None = None
+    provider_retry_after_seconds: float | None = None
+    circuit_cooldown_seconds: float | None = None
 
 
 class ApiError(RecoverableError):

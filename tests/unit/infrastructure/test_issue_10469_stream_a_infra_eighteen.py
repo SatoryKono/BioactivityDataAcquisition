@@ -46,10 +46,12 @@ def test_dropped_duplicates_increments_when_metrics_present() -> None:
 async def test_circuit_breaker_reraises_open_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
+
     source = SimpleNamespace(provider_name="chembl")
     decorator = CircuitBreakerDataSourceDecorator(
         data_source=source,  # type: ignore[arg-type]
-        circuit_breaker=MagicMock(),
+        circuit_breaker=CircuitBreakerGuard("chembl"),
         logger=MagicMock(),
     )
 

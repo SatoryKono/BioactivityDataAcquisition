@@ -20,6 +20,8 @@ from iuphar_target_class.semantics import (
 )
 from tests.contract.schemas._schema_row_helpers import minimal_schema_dataframe
 
+pytestmark = pytest.mark.unit
+
 
 def test_versions_and_fields() -> None:
     for version, expected in [

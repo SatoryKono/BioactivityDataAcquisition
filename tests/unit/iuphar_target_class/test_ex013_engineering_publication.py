@@ -10,6 +10,8 @@ import pytest
 
 from scripts.engineering.qa import iuphar_ex013_self_qualify as producer
 
+pytestmark = pytest.mark.unit
+
 
 def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()

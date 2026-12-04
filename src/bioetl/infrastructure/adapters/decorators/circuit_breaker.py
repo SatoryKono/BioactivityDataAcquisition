@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
+from contextlib import aclosing, nullcontext
 from dataclasses import dataclass
 from types import TracebackType
 from typing import TYPE_CHECKING, Self
@@ -15,6 +14,7 @@ from bioetl.infrastructure.adapters.decorators._circuit_breaker_support import (
     log_failure_recorded,
     log_manual_reset,
     raise_if_circuit_open,
+    uses_transport_guard,
 )
 from bioetl.infrastructure.adapters.decorators._circuit_breaker_support import (
     unhealthy_status_if_circuit_open as unhealthy_status_for_open_circuit,
@@ -26,6 +26,7 @@ from bioetl.infrastructure.adapters.decorators._data_source_delegation import (
     enter_delegated_data_source,
     exit_delegated_data_source,
     iter_delegated_fetch,
+    stream_protection,
 )
 from bioetl.infrastructure.adapters.decorators._fetch_request_builder import (
     build_data_source_fetch_request,
@@ -150,35 +151,28 @@ class CircuitBreakerDataSourceDecorator:
             filter_field=filter_field,
             offset=offset,
         )
-        async for record in self._iterate_with_error_recording(request):
-            yield record
-
-    async def _record_fetch_success(self) -> None:
-        """Record a completed fetch success through CircuitBreakerPort.call.
-
-        Async generators cannot be wrapped in ``call()`` end-to-end, so success
-        is recorded after a full successful iteration. This is required for
-        HALF_OPEN recovery (OPEN -> HALF_OPEN probe -> CLOSED on success).
-        """
-
-        async def _mark_success() -> None:
-            await asyncio.sleep(0)
-
-        try:
-            await self.circuit_breaker.call(_mark_success)
-        except CircuitBreakerOpenError:
-            # Race: breaker re-opened while fetch completed; do not mask success path.
-            return
+        async with aclosing(self._iterate_with_error_recording(request)) as records:
+            async for record in records:
+                yield record
 
     async def _iterate_with_error_recording(
         self,
         request: DataSourceFetchRequest,
-    ) -> AsyncIterator[JsonDict]:  # Any: untyped API JSON record
-        """Iterate protected fetch and record non-circuit errors."""
+    ) -> AsyncGenerator[JsonDict]:  # Any: untyped API JSON record
+        """Reserve before entering the delegate and keep its iterator lazy."""
+        guard = self.circuit_breaker
+        scope = (
+            nullcontext()
+            if uses_transport_guard(self.data_source, guard)
+            else stream_protection(guard)
+        )
         try:
-            async for record in iter_delegated_fetch(self.data_source, request):
-                yield record
-            await self._record_fetch_success()
+            async with (
+                scope,
+                aclosing(iter_delegated_fetch(self.data_source, request)) as records,
+            ):
+                async for record in records:
+                    yield record
         except CircuitBreakerOpenError:
             raise
         except BioETLError as exc:
@@ -188,12 +182,6 @@ class CircuitBreakerDataSourceDecorator:
                 provider_name=self.provider_name,
                 error=exc,
             )
-
-            async def _record_failure(error: BioETLError = exc) -> None:
-                raise error
-
-            with contextlib.suppress(BioETLError):
-                await self.circuit_breaker.call(_record_failure)
             raise
 
     async def health_check(self) -> HealthStatus:
@@ -213,8 +201,9 @@ class CircuitBreakerDataSourceDecorator:
             return open_circuit_status
 
         try:
-            result = await self.circuit_breaker.call(self.data_source.health_check)
-            return result
+            if uses_transport_guard(self.data_source, self.circuit_breaker):
+                return await self.data_source.health_check()
+            return await self.circuit_breaker.call(self.data_source.health_check)
         except CircuitBreakerOpenError:
             return HealthStatus.UNHEALTHY
 

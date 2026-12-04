@@ -65,13 +65,29 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
             for attempt in range(self.retry_config.max_attempts):
                 retry_state.record_attempt(attempt)
                 result = await self._attempt_request(
-                    client, method, url, attempt, retry_state.retries, span, kwargs
+                    client,
+                    method,
+                    url,
+                    attempt,
+                    retry_state.retries,
+                    span,
+                    kwargs,
+                    retry_state,
                 )
                 if not self._should_continue_retry(result, retry_state):
                     if isinstance(result, httpx.Response):
                         return result
                     break
             raise_retry_exhausted(url, retry_state, span)
+        except (BioETLError, httpx.HTTPError, OSError) as error:
+            # Third-party transport exceptions and domain errors retain their original type.
+            vars(error)["request_failure"] = retry_state.failure(error)
+            if (
+                isinstance(error, CircuitBreakerOpenError)
+                and retry_state.last_error is not None
+            ):
+                raise error from retry_state.last_error
+            raise
         finally:
             finalize_request_observability(
                 span,
@@ -96,11 +112,17 @@ class HTTPClientRetryRequestFlow(_RetryRequestBase):
         kwargs: dict[
             str, Any  # Any: dynamic payload or structural mixin boundary
         ],  # Any: forwarding arbitrary request kwargs to underlying HTTP client
+        retry_state: _RetryRequestState | None = None,
     ) -> httpx.Response | _RequestAttemptOutcome:
         """Execute one request attempt and return response or retry decision."""
         try:
             response = await self._execute_single_attempt(
-                client, method, url, attempt_number=attempt + 1, **kwargs
+                client,
+                method,
+                url,
+                attempt_number=attempt + 1,
+                retry_state=retry_state,
+                **kwargs,
             )
             return await self._handle_response_attempt(
                 response,

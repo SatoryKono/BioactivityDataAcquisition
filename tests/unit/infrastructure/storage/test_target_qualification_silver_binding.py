@@ -27,6 +27,8 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
 )
 from iuphar_target_class.stage0.io import sha256_bytes
 
+pytestmark = pytest.mark.unit
+
 
 def test_physical_delta_binding_and_negative_controls(tmp_path: Path) -> None:
     rows = [

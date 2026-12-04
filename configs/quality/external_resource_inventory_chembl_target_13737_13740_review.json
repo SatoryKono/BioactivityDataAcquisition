@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7b91ed547a4b379f93e27eb80522687c03d3396d",
+  "source_ref": "540411c0a7391801ae683cdb58349c3c28393335",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/_health_check_policy.py": "Отклонённая предохранителем проверка возвращает UNHEALTHY. Функция работает с уже полученным исключением.",
+    "src/bioetl/application/core/batch_extraction_loop_service.py": "При сбое чтения сохраняется стадия extract. Создание и закрытие уже полученного итератора остаются у действующего владельца.",
+    "src/bioetl/application/services/execution/_pipeline_runner_support.py": "Передаёт подтверждённые сведения об ошибке, при отсутствии новых полей у прежних результатов использует None. Сверена привязка предварительного отчёта к первому вызову build_artifacts_from_result на строке 168.",
+    "src/bioetl/application/services/execution/pipeline_run_execution_service.py": "Сохраняет стадию и ограниченный набор диагностических значений в результате выполнения. Для регистрации по-прежнему используется журнал запуска.",
+    "src/bioetl/application/services/execution/pipeline_runner_models.py": "Расширяет RunResult опциональными полями состояния запроса и стадии. В них хранятся значения в памяти.",
+    "src/bioetl/application/services/run_reports/enrichment.py": "Добавляет подтверждённые счётчики и признаки ошибки в отчёт. Для существующего поиска артефакта и обхода glob сверено смещение строк.",
+    "src/bioetl/domain/exceptions/network/service.py": "Размещает ограниченный набор скалярных признаков HTTP-запроса рядом с типами ошибок провайдера. Данные хранятся в памяти.",
+    "src/bioetl/domain/exceptions/network/timeout.py": "Передаёт состояние HALF_OPEN и неизвестное время завершения пробного запроса в существующем исключении.",
+    "src/bioetl/infrastructure/adapters/chembl/_fetch_resilience_error.py": "Добавляет подтверждённое смещение страницы и состояние защиты к существующей классифицированной ошибке.",
+    "src/bioetl/infrastructure/adapters/chembl/_health_probe.py": "Помечает существующий GET как диагностический. Общий HTTP-клиент управляет транспортом и временем жизни ответа.",
+    "src/bioetl/infrastructure/adapters/chembl/fetch_paging_mixin.py": "Передаёт смещение неудачной страницы в существующий обработчик ошибок. Страницу читает тот же HTTP-клиент.",
+    "src/bioetl/infrastructure/adapters/chembl/fetch_resilience_mixin.py": "Передаёт необязательное смещение страницы в обработчик ошибки выборки.",
+    "src/bioetl/infrastructure/adapters/chembl/health.py": "Фиксирует ноль отправок при раннем отклонении до построения запроса страницы.",
+    "src/bioetl/infrastructure/adapters/circuit_breaker_contract.py": "Фиксирует занятую пробу восстановления и неизвестный срок её завершения в решении по снимку состояния.",
+    "src/bioetl/infrastructure/adapters/decorators/_circuit_breaker_support.py": "Распознаёт общий с HTTP-клиентом предохранитель через декоратор повторов и определяет удержание допуска для итерации. Для этого используются уже созданные объекты.",
+    "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py": "Лениво перебирает итератор и закрывает его в finally. Для порта только с call создаёт ровно одну asyncio-задачу на поток, доставляет ей исход итерации и дожидается её завершения в finally.",
+    "src/bioetl/infrastructure/adapters/decorators/circuit_breaker.py": "Удерживает допуск до выхода из итерации и закрывает источник при досрочном окончании. При общей защите HTTP-клиент ведёт учёт исхода.",
+    "src/bioetl/infrastructure/adapters/http/_circuit_breaker_support.py": "Классифицирует исход попытки по имеющемуся ответу или исключению. Переходы состояния и расчёт паузы используют прежний порт метрик.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_models.py": "Описывает тип входных параметров HTTPX и хранит в памяти число отправок и разрешённые поля из полученных заголовков запроса.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_request_flow.py": "Передаёт состояние запроса между попытками и добавляет сведения в итоговое исключение. Отправку продолжает выполнять общий HTTP-клиент.",
+    "src/bioetl/infrastructure/adapters/http/circuit_breaker.py": "Резервирует единственный допуск под существующей блокировкой экземпляра. Завершение, отмена и ручной сброс сверяются с поколением операции.",
+    "src/bioetl/infrastructure/adapters/http/client_request_methods_mixin.py": "Передаёт признак диагностического таймера в существующем однократном GET. Получатель потокового ответа по-прежнему отвечает за его закрытие.",
+    "src/bioetl/infrastructure/adapters/http/client_retry_mixin.py": "Передаёт существующему HTTP-транспорту функции фиксации отправки и получения заголовков.",
+    "src/bioetl/infrastructure/adapters/http/request_timing.py": "Фиксирует отправку и полученные заголовки. Буферизуемый ответ закрывается также при прерывании чтения тела. Потоковым ответом управляет получатель.",
+    "src/bioetl/infrastructure/observability/metric_inventory_ast.py": "Уточняет фильтр именованных аргументов при статическом обходе переданного AST. Файлы анализирует существующий вызывающий код.",
+    "src/bioetl/interfaces/cli/commands/domains/run/result_presenter.py": "Выводит подтверждённые поля ошибки и счётчики записи через существующие средства форматирования CLI."
+  },
+  "new_resources": [
+    {
+      "identity": "resilience.call-only-stream-admission.task",
+      "type": "asyncio-task",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "operation",
+      "creator": [
+        "asyncio.create_task"
+      ],
+      "owner": "_protect_with_call for one streamed fetch on a call-only circuit breaker",
+      "closer": "_protect_with_call sets the stream outcome or cancels an unfinished owner and awaits asyncio.gather in finally",
+      "shutdown_contract": "One task holds guard.call until the stream finishes. A failed admission wakes the waiting consumer. Finally joins the task on normal completion, failure, cancellation and early iterator close.",
+      "production_entrypoint": "CircuitBreakerDataSourceDecorator.fetch -> _iterate_with_error_recording -> stream_protection",
+      "call_path": [
+        "CircuitBreakerDataSourceDecorator._iterate_with_error_recording",
+        "stream_protection",
+        "_protect_with_call",
+        "guard.call"
+      ],
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py",
+          "scope": "_protect_with_call",
+          "call": "asyncio.create_task"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/decorators/circuit_breaker.py",
+          "scope": "CircuitBreakerDataSourceDecorator._iterate_with_error_recording",
+          "call": "stream_protection"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py",
+          "scope": "stream_protection",
+          "call": "_protect_with_call"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py",
+          "scope": "_protect_with_call",
+          "call": "owner.cancel"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py",
+          "scope": "_protect_with_call",
+          "call": "asyncio.gather"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable to the call-only guard path",
+          "expected": "The owner completes after iteration signals success and is joined before context exit.",
+          "observation": "Check that the owner remains pending after the first record and completes after exhaustion.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable to the call-only guard path",
+          "expected": "Admission rejection wakes the consumer. Iteration failure is relayed to the admitted guard and the task is joined.",
+          "observation": "Exercise admission rejection and a failure after one record and inspect the owner task.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "applicable to the call-only guard path",
+          "expected": "Cancellation before admission cancels an unfinished owner. After admission an exception is passed to the guard before join.",
+          "observation": "Cancel before and after admission and inspect the owned task and delegate cleanup.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "applicable to the call-only guard path",
+          "expected": "A consumer deadline follows the cancellation path. No separate timer belongs to the owner.",
+          "observation": "Bound the consumer wait and observe the owner at context exit.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "applicable to the call-only guard path",
+          "expected": "Each new streamed call may create one owner. The previous call joins its owner before its context exits.",
+          "observation": "Check task membership across separate attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    },
+    {
+      "identity": "http.unified-client.transport-response",
+      "type": "http-response",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "operation",
+      "creator": [
+        "httpx.AsyncClient.send"
+      ],
+      "owner": "_dispatch_http_request until buffered read completes or the open response is returned to a stream consumer",
+      "closer": "_dispatch_http_request finally for buffered responses; the stream consumer calls response.aclose() after transfer",
+      "shutdown_contract": "Buffered requests read the body within the transport deadline and attempt aclose in finally. A successful stream return transfers the open response to the consumer. PubMed closes it in its own finally.",
+      "production_entrypoint": "UnifiedHTTPClient.get_once or HTTPClientRetryMixin._execute_single_attempt -> execute_timed_request",
+      "call_path": [
+        "execute_timed_request",
+        "_dispatch_http_request",
+        "httpx.AsyncClient.send",
+        "buffered body read or streamed response transfer"
+      ],
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/http/request_timing.py",
+          "scope": "_dispatch_http_request",
+          "call": "client.send"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/http/request_timing.py",
+          "scope": "execute_timed_request.send",
+          "call": "_dispatch_http_request"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/http/client_retry_mixin.py",
+          "scope": "HTTPClientRetryMixin._execute_single_attempt",
+          "call": "execute_timed_request"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/http/request_timing.py",
+          "scope": "_dispatch_http_request",
+          "segment": "return response"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/http/request_timing.py",
+          "scope": "_dispatch_http_request",
+          "call": "response.aclose"
+        },
+        {
+          "file": "src/bioetl/infrastructure/adapters/pubmed/_fetch.py",
+          "scope": "PubMedFetchMixin._fetch_batch",
+          "call": "response.aclose"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "applicable after response acquisition",
+          "expected": "A buffered response is closed inside the transport. A returned stream remains open until the consumer closes it.",
+          "observation": "Check response.is_closed before and after each ownership boundary.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after response acquisition",
+          "expected": "A buffered body read failure enters the transport finally. After transfer the consumer owns cleanup on read errors.",
+          "observation": "Fail the body read and observe the close attempt on the acquired response.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "applicable after response acquisition",
+          "expected": "Cancellation while reading a buffered response enters finally. Cancellation after stream transfer is handled by the consumer.",
+          "observation": "Cancel at the read and record whether aclose starts and completes.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "applicable after response acquisition",
+          "expected": "A diagnostic deadline after buffered headers enters the cleanup path before the caller receives the timeout.",
+          "observation": "Stall the buffered body after headers and observe closure on the same response.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "applicable after response acquisition",
+          "expected": "Each successful physical send creates a distinct response. The owner of each attempt must close it or transfer it.",
+          "observation": "Track each physical response and its close event across retries.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ],
+  "line_updates": {
+    "src/bioetl/application/services/execution/_pipeline_runner_support.py": {
+      "168": 168
+    }
+  }
+}

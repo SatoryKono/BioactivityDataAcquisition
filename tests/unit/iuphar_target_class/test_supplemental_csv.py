@@ -14,6 +14,8 @@ from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     parse_supplemental_csv,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def _csv(header, rows):
     stream = io.StringIO(newline="")
