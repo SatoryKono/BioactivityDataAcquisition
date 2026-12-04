@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import os
 from pathlib import Path
@@ -11,12 +12,29 @@ import shutil
 import subprocess
 import sys
 
+import pyarrow as pa
 import pytest
 import yaml
+from deltalake import DeltaTable, write_deltalake
 
 from bioetl.domain.behavior.identity_service import EntityIdentityGenerator
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.infrastructure.adapters.iuphar import _raw_candidate_qualification
 from bioetl.infrastructure.adapters.iuphar._extended_qualification import (
     load_isolated_extended_qualification,
+)
+from bioetl.infrastructure.adapters.iuphar._raw_candidate_qualification import (
+    render_raw_candidate,
+)
+from bioetl.infrastructure.adapters.iuphar.cohort_contract import (
+    ARROW_SOURCE_FORMAT,
+    CANONICAL_FORMAT_V2,
+    KERNEL_EXTENDED_V1,
+    NORMALIZED_TARGET_SCHEMA,
+    CohortExportRequest,
+)
+from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
+    export_canonical_cohort,
 )
 from bioetl.infrastructure.storage import target_classification_migration as migration
 from bioetl.infrastructure.storage.target_candidate_qualification import (
@@ -31,6 +49,16 @@ from iuphar_target_class.pipeline_io import (
     write_isolated_candidate_qualification,
 )
 from iuphar_target_class.reference_catalog import Limits
+from iuphar_target_class.stage0.io import (
+    canonical_csv_bytes,
+    canonical_json_bytes,
+    sha256_bytes,
+)
+from iuphar_target_class.stage0.v2 import (
+    Stage0MaterialV2,
+    Stage0V2Request,
+    publish_stage0_v2,
+)
 from scripts.ops.generate_iuphar_extended_candidate import HEADERS, build, encoded
 from tests.helpers.iuphar_snapshot import synthetic_snapshot_bundle, write_fixture_json
 
@@ -190,7 +218,38 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
         migration.promote_target_migration(paths)
 
 
-def test_migration_replays_saved_candidate_qualification(paths):
+@pytest.fixture
+def qualification_candidate_sources(paths, monkeypatch, include_raw):
+    """Build the Silver row and reviewed/raw candidate profiles for replay."""
+    binding_calls = []
+    verify_binding = migration.verify_qualification_silver_binding
+
+    def checked_binding(*args):
+        binding_calls.append(args[1])
+        return verify_binding(*args)
+
+    monkeypatch.setattr(
+        migration, "verify_qualification_silver_binding", checked_binding
+    )
+    business = {
+        "target_id": "CHEMBL1",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "pref_name": "Target",
+        "organism": "Homo sapiens",
+        "component_accessions": ["P00533" if include_raw else "P12345"],
+        "target_gene_synonyms": ["GENE1"],
+    }
+    silver_row = {
+        **business,
+        "entity_id": "technical",
+        "content_hash": "hash",
+        "_run_id": "run",
+        **dict.fromkeys(TARGET_CLASSIFICATION_FIELDS, "old-output"),
+        "iuphar_target_id": "3",
+    }
+    shutil.rmtree(paths.silver)
+    write_deltalake(str(paths.silver), pa.Table.from_pylist([silver_row]))
     root = paths.workspace / "iuphar"
     source = root / "2026.3.1/sources/reviewed"
     source.mkdir(parents=True)
@@ -200,14 +259,25 @@ def test_migration_replays_saved_candidate_qualification(paths):
             writer.writeheader()
             writer.writerow(
                 {
-                    "family_id": "01",
+                    "family_id": "0320" if include_raw else "01",
                     "family_name": "Family",
-                    "target_id": "3",
+                    "target_id": "1797" if include_raw else "3",
                     "type": "literal type",
                     "Type_name": "distinct name",
                     "type_index": "3-02",
                 }
             )
+            if include_raw and name == "_IUPHAR_target.csv":
+                writer.writerow(
+                    {
+                        "family_id": "0320",
+                        "family_name": "Family",
+                        "target_id": "999999",
+                        "type": "literal type",
+                        "Type_name": "distinct name",
+                        "type_index": "3-02",
+                    }
+                )
     snapshot, profile = build(source)
     candidate_dir = root / "extended-v1"
     candidate_dir.mkdir()
@@ -216,8 +286,74 @@ def test_migration_replays_saved_candidate_qualification(paths):
     profile_path.write_bytes(encoded(profile))
     limits = Limits(100, 10)
     pin = migration.sha256_file(profile_path)
+    raw_profile = None
+    raw_pin = None
+    raw_source = None
+    if include_raw:
+        raw_source = root / "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+        raw_source.parent.mkdir(parents=True)
+        original = (
+            Path(__file__).resolve().parents[4]
+            / "configs/reference/iuphar/2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+        )
+        with original.open(encoding="utf-8", newline="") as stream:
+            reader = csv.reader(stream)
+            version, headers = next(reader), next(reader)
+            target_index = headers.index("Target id")
+            egfr = next(row for row in reader if row[target_index] == "1797")
+        with raw_source.open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerows((version, headers, egfr))
+        monkeypatch.setattr(
+            _raw_candidate_qualification,
+            "RAW_SHA256",
+            migration.sha256_file(raw_source),
+        )
+        raw_directory = root / f"raw-species-v{include_raw}"
+        raw_directory.mkdir()
+        raw_bytes, raw_snapshot = render_raw_candidate(
+            raw_source, limits=limits, version=include_raw
+        )
+        raw_profile = raw_directory / "candidate-profile.json"
+        raw_profile.write_bytes(raw_bytes)
+        (raw_directory / "snapshot.json").write_bytes(raw_snapshot)
+        raw_pin = migration.sha256_file(raw_profile)
+    return (
+        binding_calls,
+        business,
+        silver_row,
+        root,
+        profile_path,
+        pin,
+        limits,
+        raw_profile,
+        raw_pin,
+        raw_source,
+    )
+
+
+@pytest.fixture
+def saved_candidate_qualification(paths, include_raw, qualification_candidate_sources):
+    """Freeze the cohort and persist the candidate qualification to replay."""
+    (
+        binding_calls,
+        business,
+        silver_row,
+        root,
+        profile_path,
+        pin,
+        limits,
+        raw_profile,
+        raw_pin,
+        raw_source,
+    ) = qualification_candidate_sources
     qualification = load_isolated_extended_qualification(
-        profile_path, pin, usage="isolated_qualification", limits=limits
+        profile_path,
+        pin,
+        usage="isolated_qualification",
+        limits=limits,
+        raw_profile=raw_profile,
+        raw_profile_sha256=raw_pin,
     )
     provenance = RunProvenance(
         qualification.snapshot.snapshot_id,
@@ -227,14 +363,80 @@ def test_migration_replays_saved_candidate_qualification(paths):
         "2026-01-01",
         "2026-01-01",
     )
-    cohort = root / "cohort.csv"
-    cohort.write_text(
-        "input_row_id,target_kind,target_chembl_id,target_id,uniprot,organism,name,"
-        "ensembl_gene_id,entrez_gene_id,hgnc_name,gene_name\n"
-        "r1,protein,,3,,,Target,,,,\n"
+    normalized = root / "normalized.arrow"
+    table = pa.Table.from_pylist([business])
+    with pa.OSFile(str(normalized), "wb") as stream:
+        with pa.ipc.new_stream(stream, table.schema) as writer:
+            writer.write_table(table)
+    export = CohortExportRequest(
+        source_path=normalized,
+        source_sha256=migration.sha256_file(normalized),
+        source_format=ARROW_SOURCE_FORMAT,
+        source_schema_version=NORMALIZED_TARGET_SCHEMA,
+        approval_reference="test",
+        environment="test",
+        input_contract_version=KERNEL_EXTENDED_V1,
+        canonical_format_version=CANONICAL_FORMAT_V2,
+    )
+    conversion = export_canonical_cohort(export, output_dir=root / "conversion")
+    cohort = conversion.canonical_path
+    canonical = cohort.read_bytes()
+    cohort_source = cohort.relative_to(paths.workspace).as_posix()
+    ledger_source = conversion.conversion_ledger_path.relative_to(
+        paths.workspace
+    ).as_posix()
+    stage = publish_stage0_v2(
+        Stage0V2Request(
+            "synthetic-cohort",
+            "test",
+            "test",
+            (
+                Stage0MaterialV2(
+                    cohort_source,
+                    conversion.canonical_sha256,
+                    "cohort",
+                    CANONICAL_FORMAT_V2,
+                    "protein",
+                    ledger_source,
+                ),
+                Stage0MaterialV2(
+                    ledger_source,
+                    conversion.conversion_ledger_sha256,
+                    "evidence",
+                    "ledger",
+                ),
+                Stage0MaterialV2(
+                    conversion.raw_copy_path.relative_to(paths.workspace).as_posix(),
+                    conversion.raw_sha256,
+                    "evidence",
+                    "raw",
+                ),
+            ),
+        ),
+        repo_root=paths.workspace,
+        output_dir=root / "stage0",
+    )
+    silver = DeltaTable(str(paths.silver))
+    frozen = root / "frozen-inputs.json"
+    frozen.write_bytes(
+        encoded(
+            {
+                "artifact": "bioetl_target_candidate_inputs",
+                "schema_version": 1,
+                "inputs": {
+                    "silver": {
+                        "uri": paths.silver.resolve().as_uri(),
+                        "version": silver.version(),
+                        "table_id": silver.metadata().id,
+                        "files": migration._tree_hashes(paths.silver),
+                    }
+                },
+                "cohorts": {"silver": [["CHEMBL1", None]]},
+            }
+        )
     )
     rows = read_bioetl_target_kernel_csv_v2(
-        cohort.read_bytes(), source_path="iuphar/cohort.csv", target_kind="protein"
+        canonical, source_path=cohort_source, target_kind="protein"
     )
     output = root / "qualification.json"
     output_hash = write_isolated_candidate_qualification(
@@ -245,18 +447,28 @@ def test_migration_replays_saved_candidate_qualification(paths):
         source_snapshot=qualification.candidate.snapshot_bytes,
         provenance=provenance,
         run_id="run",
-    )
-    assert (
-        json.loads(output.read_bytes())["classification"][0]["iuphar_family_id"] == "01"
+        raw_source_snapshot=qualification.raw_snapshot_bytes,
     )
     ledger = json.loads(output.read_bytes())["reference_companion"]["source_snapshot"][
         "type_ledger"
     ]
-    assert len(ledger) == 2
+    assert len(ledger) == (3 if include_raw else 2)
     assert all(item["type"] == "literal type" for item in ledger)
     assert all(item["Type_name"] == "distinct name" for item in ledger)
     assert all(item["status"] == "unresolved" for item in ledger)
     assert all(item["provenance"]["source_sha256"] for item in ledger)
+    if include_raw:
+        saved = json.loads(output.read_bytes())
+        companion = saved["reference_companion"]
+        assert (
+            companion["identity_edges"]
+            == companion["raw_source_snapshot"]["identity_edges"]
+        )
+        assert saved["classification"][0]["matched_target_id"] == "1797"
+        assert saved["classification"][0]["iuphar_family_id"] == "0320"
+        assert saved["classification"][0]["iuphar_type_name"] == "distinct name"
+        assert saved["classification"][0]["iuphar_type_index"] == "3-02"
+        assert qualification.snapshot.lookup[("id", "999999")]
     assert output_hash == migration.sha256_file(output)
     with pytest.raises(FileExistsError):
         write_isolated_candidate_qualification(
@@ -267,6 +479,7 @@ def test_migration_replays_saved_candidate_qualification(paths):
             source_snapshot=qualification.candidate.snapshot_bytes,
             provenance=provenance,
             run_id="run",
+            raw_source_snapshot=qualification.raw_snapshot_bytes,
         )
     request = CandidateQualificationInput(
         profile_path,
@@ -279,10 +492,52 @@ def test_migration_replays_saved_candidate_qualification(paths):
         provenance,
         "run",
         "protein",
+        frozen,
+        migration.sha256_file(frozen),
+        stage,
+        migration.sha256_file(stage),
+        cohort_source,
+        raw_profile=raw_profile,
+        raw_profile_sha256=raw_pin,
     )
+    return (
+        binding_calls,
+        business,
+        silver_row,
+        export,
+        conversion,
+        canonical,
+        raw_source,
+        request,
+    )
+
+
+@pytest.mark.parametrize("include_raw", [0, 1, 2])
+def test_migration_replays_saved_candidate_qualification(
+    paths, include_raw, saved_candidate_qualification
+):
+    (
+        binding_calls,
+        business,
+        silver_row,
+        export,
+        conversion,
+        canonical,
+        raw_source,
+        request,
+    ) = saved_candidate_qualification
+    root = paths.workspace / "iuphar"
+    cohort = request.cohort
+    output = request.output
+    frozen = request.frozen_inputs
+    stage = request.stage0_manifest
+    raw_profile = request.raw_profile
+    raw_pin = request.raw_profile_sha256
     original = output.read_bytes()
     altered_projection = json.loads(original)
-    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = "9606"
+    altered_projection["reference_companion"]["rows"][0]["projection"]["taxon"] = (
+        "10090"
+    )
     output.write_bytes(encoded(altered_projection))
     with pytest.raises(ValueError, match="projection scope mismatch"):
         migration.prepare_target_migration(
@@ -307,17 +562,174 @@ def test_migration_replays_saved_candidate_qualification(paths):
         )
     assert not paths.backup.exists()
     output.write_bytes(original)
+    cohort.write_bytes(canonical.replace(b"Target", b"Other"))
+    with pytest.raises(ValueError, match="differs from frozen Stage-0 cohort"):
+        migration.prepare_target_migration(
+            paths,
+            legacy_include_fields=("target_id",),
+            candidate_qualification=replace(
+                request,
+                cohort_sha256=migration.sha256_file(cohort),
+            ),
+        )
+    assert not paths.backup.exists()
+    cohort.write_bytes(canonical)
+    output.write_bytes(original)
+    if not include_raw:
+        altered_source = root / "altered.arrow"
+        altered_table = pa.Table.from_pylist([{**business, "pref_name": "Other"}])
+        with pa.OSFile(str(altered_source), "wb") as stream:
+            with pa.ipc.new_stream(stream, altered_table.schema) as writer:
+                writer.write_table(altered_table)
+        altered_export = replace(
+            export,
+            source_path=altered_source,
+            source_sha256=migration.sha256_file(altered_source),
+        )
+        forged = export_canonical_cohort(altered_export, output_dir=root / "forged")
+        reader = csv.DictReader(io.StringIO(canonical.decode(), newline=""))
+        fields = tuple(reader.fieldnames or ())
+        forged_row = next(reader)
+        channels = json.loads(forged_row["identity_channels"])
+        for channel in channels:
+            channel["source_hash"] = forged.raw_sha256
+        forged_row["identity_channels"] = json.dumps(channels)
+        forged_bytes = canonical_csv_bytes(fields, [forged_row])
+        forged.canonical_path.write_bytes(forged_bytes)
+        forged_ledger = json.loads(forged.conversion_ledger_path.read_bytes())
+        forged_ledger["canonical"]["sha256"] = sha256_bytes(forged_bytes)
+        forged_ledger["canonical"]["byte_count"] = len(forged_bytes)
+        forged_ledger["records"][0]["canonical_row_sha256"] = sha256_bytes(
+            canonical_json_bytes(forged_row)
+        )
+        forged.conversion_ledger_path.write_bytes(canonical_json_bytes(forged_ledger))
+        forged_cohort = forged.canonical_path.relative_to(paths.workspace).as_posix()
+        forged_ledger_source = forged.conversion_ledger_path.relative_to(
+            paths.workspace
+        ).as_posix()
+        forged_stage = publish_stage0_v2(
+            Stage0V2Request(
+                "forged-cohort",
+                "test",
+                "test",
+                (
+                    Stage0MaterialV2(
+                        forged_cohort,
+                        sha256_bytes(forged_bytes),
+                        "cohort",
+                        CANONICAL_FORMAT_V2,
+                        "protein",
+                        forged_ledger_source,
+                    ),
+                    Stage0MaterialV2(
+                        forged_ledger_source,
+                        migration.sha256_file(forged.conversion_ledger_path),
+                        "evidence",
+                        "ledger",
+                    ),
+                    Stage0MaterialV2(
+                        forged.raw_copy_path.relative_to(paths.workspace).as_posix(),
+                        forged.raw_sha256,
+                        "evidence",
+                        "raw",
+                    ),
+                ),
+            ),
+            repo_root=paths.workspace,
+            output_dir=root / "forged-stage0",
+        )
+        with pytest.raises(
+            ValueError, match="conversion differs from frozen raw source"
+        ):
+            migration.prepare_target_migration(
+                paths,
+                legacy_include_fields=("target_id",),
+                candidate_qualification=replace(
+                    request,
+                    cohort=forged.canonical_path,
+                    cohort_sha256=sha256_bytes(forged_bytes),
+                    stage0_manifest=forged_stage,
+                    stage0_manifest_sha256=migration.sha256_file(forged_stage),
+                    stage0_cohort_source=forged_cohort,
+                ),
+            )
+        assert not paths.backup.exists()
     state = migration.prepare_target_migration(
         paths, legacy_include_fields=("target_id",), candidate_qualification=request
     )
     assert state["candidate_qualification"]["output_sha256"] == request.output_sha256
+    for path in (frozen, stage, *stage.parent.rglob("*.bin")):
+        relative = path.relative_to(paths.workspace).as_posix()
+        assert state["dependencies"][relative] == migration.sha256_file(path)
+        assert (
+            paths.backup / "dependencies" / relative
+        ).read_bytes() == path.read_bytes()
+    raw_copy_name = conversion.raw_copy_path.relative_to(paths.workspace).as_posix()
+    copy_entry = next(
+        item
+        for item in json.loads(stage.read_bytes())["copies"]
+        if item["source_path"] == raw_copy_name
+    )
+    frozen_copy = stage.parent / copy_entry["copy_path"]
+    frozen_bytes = frozen_copy.read_bytes()
+    frozen_copy.write_bytes(frozen_bytes + b"changed")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        migration.promote_target_migration(paths)
+    frozen_copy.write_bytes(frozen_bytes)
+    if raw_profile is not None:
+        assert state["candidate_qualification"]["raw_profile_sha256"] == raw_pin
+        for path in (raw_profile, raw_profile.parent / "snapshot.json", raw_source):
+            relative = path.relative_to(paths.workspace).as_posix()
+            assert state["dependencies"][relative] == migration.sha256_file(path)
+            assert (
+                paths.backup / "dependencies" / relative
+            ).read_bytes() == path.read_bytes()
+        raw_bytes = raw_source.read_bytes()
+        raw_source.write_bytes(raw_bytes + b"\n")
+        with pytest.raises(ValueError, match="digest mismatch"):
+            migration.promote_target_migration(paths)
+        raw_source.write_bytes(raw_bytes)
     output.write_bytes(encoded(altered))
     with pytest.raises(ValueError, match="digest mismatch"):
         migration.promote_target_migration(paths)
-    assert (paths.silver / "part.parquet").read_bytes() == b"silver"
     output.write_bytes(original)
+    write_deltalake(
+        str(paths.silver),
+        pa.Table.from_pylist([{**silver_row, "pref_name": "Modified"}]),
+        mode="overwrite",
+    )
+    with pytest.raises(ValueError, match="differs from frozen migration inputs"):
+        migration.promote_target_migration(paths)
+    shutil.rmtree(paths.silver)
+    shutil.copytree(paths.backup / "copy-silver", paths.silver)
     state = migration.promote_target_migration(paths)
     assert state["phase"] == "promoted"
+    assert binding_calls == [paths.silver] * 2
+
+
+@pytest.mark.parametrize("include_raw", [0])
+def test_old_qualification_journal_requires_frozen_binding(
+    paths, include_raw, saved_candidate_qualification
+):
+    request = saved_candidate_qualification[-1]
+    migration.prepare_target_migration(
+        paths, legacy_include_fields=("target_id",), candidate_qualification=request
+    )
+    journal_path = paths.backup / "journal.json"
+    journal = json.loads(journal_path.read_bytes())
+    for field in (
+        "frozen_inputs",
+        "frozen_inputs_sha256",
+        "stage0_manifest",
+        "stage0_manifest_sha256",
+        "stage0_cohort_source",
+    ):
+        journal["candidate_qualification"].pop(field)
+    journal_path.write_bytes(encoded(journal))
+    with pytest.raises(ValueError, match="prepare a new bound qualification"):
+        migration.promote_target_migration(paths)
+    assert paths.silver.exists()
+    assert not (paths.backup / "original-silver").exists()
 
 
 @pytest.mark.parametrize("mode", ["shadow", "enrich"])

@@ -17,6 +17,7 @@ from . import _evidence_attempts as _attempts
 from . import _evidence_publication as _publication
 from . import _evidence_recovery as _recovery
 from . import _evidence_row_io as _row_io
+from ._artifact_fields import require_sha256
 from ._evidence_row_io import segment
 from ._evidence_status import (
     EvidenceFailureStage,
@@ -24,7 +25,6 @@ from ._evidence_status import (
     read_status,
     write_incomplete_status,
 )
-from ._manifest import require_sha256
 
 _DUPLICATE_ROWS_ERROR = "duplicate expected classification row identity"
 

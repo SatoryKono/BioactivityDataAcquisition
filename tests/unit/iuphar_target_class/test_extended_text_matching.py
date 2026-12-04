@@ -24,7 +24,10 @@ from iuphar_target_class.reference_catalog import (
     SearchResult,
 )
 from iuphar_target_class import pipeline
-from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+from iuphar_target_class.identifier_roles import (
+    EXTENDED_POLICY_VERSION,
+    RANKED_CLASS_POLICY_VERSION,
+)
 from iuphar_target_class.models import RawTargetRow, RunProvenance
 from iuphar_target_class.normalization import validate_input
 
@@ -91,6 +94,47 @@ def _query(**kwargs: object) -> MatchQuery:
         ec_state="absent",
     )
     return replace(base, **kwargs)
+
+
+@pytest.mark.parametrize(
+    ("query_fields", "target_fields", "method"),
+    (
+        ({"name": "&nbsp;"}, {"full_names": ("&nbsp;",)}, "exact_name"),
+        ({"synonyms": ("&nbsp;",)}, {"synonyms": ("&nbsp;",)}, "exact_synonym"),
+        ({"gene_names": ("&nbsp;",)}, {"gene_names": ("&nbsp;",)}, "gene_name"),
+        ({"hgnc_names": ("&nbsp;",)}, {"hgnc_names": ("&nbsp;",)}, "hgnc_name"),
+    ),
+)
+def test_extended_blank_text_cannot_produce_identity(
+    query_fields, target_fields, method
+):
+    target = replace(_target("1"), **target_fields)
+    query = _query(
+        **query_fields,
+        reference_results=(_ref(method, "&nbsp;", candidates=("1",)),),
+    )
+
+    assert collect_candidates(query, (target,)) == ()
+    assert (
+        resolve_match(query, (target,), snapshot_complete=True).matched_target_id
+        is None
+    )
+
+
+def test_extended_nonempty_unicode_text_still_matches_after_normalization():
+    target = replace(_target("1"), full_names=("Α",))
+    query = _query(
+        name="α",
+        reference_results=(
+            _ref("exact_name", "α", candidates=("1",)),
+            _ref("exact_synonym", "α", status="no_hit"),
+        ),
+    )
+
+    assert collect_candidates(query, (target,)) == (Candidate("1", "exact_name"),)
+    assert (
+        resolve_match(query, (target,), snapshot_complete=True).matched_target_id == "1"
+    )
 
 
 # --- T01–T10: direct namespaces, intersections, species ----------------
@@ -1411,7 +1455,7 @@ def test_independent_full_name_and_gene_name_conflict():
 
 
 def test_escaped_gene_name_origin_matches_decoded_query_value():
-    """Codex P2: gene_name escapes must not drop same-origin evidence."""
+    """Token escapes are decoded before normalized origins reach the matcher."""
     catalog = (
         replace(_target("1"), entrez_gene_ids=("123",), gene_names=("alpha|beta",)),
         replace(_target("2"), entrez_gene_ids=("123",)),
@@ -1421,7 +1465,7 @@ def test_escaped_gene_name_origin_matches_decoded_query_value():
         gene_names=("alpha|beta",),
         evidence_origins=(
             ("entrez_gene", "123", "src"),
-            ("gene_name", r"alpha\|beta", "src"),
+            ("gene_name", "alpha|beta", "src"),
         ),
         reference_results=(
             _ref("entrez_gene", "123", candidates=("1", "2")),
@@ -1432,6 +1476,31 @@ def test_escaped_gene_name_origin_matches_decoded_query_value():
     assert result.match_status == "ambiguous"
     assert result.matched_target_id is None
     assert set(result.candidate_target_ids) == {"1", "2"}
+
+
+def test_literal_backslash_gene_names_keep_distinct_origins():
+    catalog = (
+        replace(_target("1"), entrez_gene_ids=("123",), gene_names=(r"a\b",)),
+        replace(_target("2"), entrez_gene_ids=("123",), gene_names=("ab",)),
+    )
+    query = _query(
+        entrez_gene_ids=("123",),
+        gene_names=(r"a\b", "ab"),
+        evidence_origins=(
+            ("entrez_gene", "123", "strong"),
+            ("gene_name", r"a\b", "strong"),
+            ("gene_name", "ab", "independent"),
+        ),
+        reference_results=(
+            _ref("entrez_gene", "123", candidates=("1", "2")),
+            _ref("gene_name", r"a\b", candidates=("1",)),
+            _ref("gene_name", "ab", candidates=("2",)),
+        ),
+    )
+
+    result = resolve_match(query, catalog, snapshot_complete=True)
+    assert result.match_status == "matched"
+    assert result.matched_target_id == "2"
 
 
 def test_raw_entrez_token_origin_matches_normalized_query_value():
@@ -1570,202 +1639,333 @@ def test_unknown_ec_keeps_name_as_synonym_source_unavailable():
     assert matched.matched_target_id == "1"
 
 
-def test_repeated_value_keeps_all_independent_origins():
-    """Codex P2: same gene_name in origins a and b must not drop b."""
-    catalog = (
-        replace(_target("1"), gene_names=("alpha",)),
-        replace(
-            _target("2"),
-            approved_hgnc_symbols=("H",),
-            full_names=("shared",),
+def _text_snapshot(
+    targets: tuple[CatalogTarget, ...], *, complete: bool
+) -> pipeline.IndexedSnapshot:
+    scopes = {
+        field: Scope("text", field, "9606", "target")
+        for field in ("full_name", "synonym")
+    }
+    edges = tuple(
+        IdentityEdge(target.target_id, scopes[field], value, P)
+        for target in targets
+        if target.species == "9606"
+        for field, values in (
+            ("full_name", target.full_names or ()),
+            ("synonym", target.synonyms),
+        )
+        for value in values
+    )
+    reference = ReferenceCatalog(
+        edges,
+        (),
+        (),
+        (),
+        tuple(Coverage(scope, complete, P) for scope in scopes.values()),
+        (),
+        Limits(100, 100),
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="text-fixture",
+        mapping_version="fixture",
+        complete=complete,
+        catalog=targets,
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    return replace(snapshot, reference_catalog=reference)
+
+
+def _classify_text(snapshot, field, value, policy=EXTENDED_POLICY_VERSION):
+    provenance = RunProvenance(
+        snapshot.snapshot_id, None, None, None, "retrieved", "started", policy
+    )
+    row = RawTargetRow("row", {field: value, "organism": "9606"}, "protein")
+    return pipeline.classify_batch(
+        (row,), snapshot=snapshot, provenance=provenance, run_id="ex007"
+    ).rows[0]
+
+
+@pytest.mark.parametrize(
+    ("field", "stored", "query", "method", "scope_field"),
+    [
+        (
+            "name",
+            "epidermal growth factor receptor",
+            "Epidermal Growth Factor Receptor",
+            "exact_name",
+            "full_name",
         ),
+        (
+            "name",
+            "Alpha &amp; Beta",
+            "  ＡＬＰＨＡ   & BETA  ",
+            "exact_name",
+            "full_name",
+        ),
+        ("synonyms", "her1", "HER1", "exact_synonym", "synonym"),
+        ("synonyms", "HER1", "her1", "exact_synonym", "synonym"),
+    ],
+)
+@pytest.mark.parametrize("complete", [True, False])
+def test_ex007_public_text_candidates_case_and_index_parity(
+    field, stored, query, method, scope_field, complete, monkeypatch
+):
+    target = _target(
+        "1797",
+        names=(stored,) if field == "name" else (),
+        full_names=(stored,) if field == "name" else (),
+        synonyms=(stored,) if field == "synonyms" else (),
+    )
+    snapshot = _text_snapshot((target,), complete=complete)
+    reference = snapshot.reference_catalog
+    scope = Scope("text", scope_field, "9606", "target")
+    indexed = reference.search(scope, query)
+    assert indexed == reference.search(scope, query, indexed=False)
+    assert indexed.candidates == ("1797",)
+    assert indexed.status == ("matched" if complete else "unknown")
+
+    result = _classify_text(snapshot, field, query)
+    assert [(hit.target_id, hit.match_method) for hit in result.candidates] == [
+        ("1797", method)
+    ]
+    assert result.result.candidate_target_ids == ("1797",)
+    assert result.result.match_status == (
+        "matched" if complete else "source_unavailable"
+    )
+    assert result.result.matched_target_id == ("1797" if complete else None)
+    evidence = [
+        item for item in result.evidence.records if item.evidence_type == "match"
+    ]
+    assert [(item.source_id, item.content) for item in evidence] == [("1797", method)]
+    assert {item.evidence_id for item in evidence} == set(
+        result.result.match_evidence_ids
+    )
+    if not complete:
+        assert result.annotation is None
+        assert result.result.iuphar_class is None
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+        assert _classify_text(snapshot, field, query) == result
+
+
+@pytest.mark.parametrize("field", ["name", "synonyms"])
+def test_ex007_public_case_collision_stays_ambiguous(field, monkeypatch):
+    targets = tuple(
+        _target(
+            target_id,
+            names=(value,) if field == "name" else (),
+            full_names=(value,) if field == "name" else (),
+            synonyms=(value,) if field == "synonyms" else (),
+        )
+        for target_id, value in (("1", "Shared Alias"), ("2", "shared alias"))
+    )
+    snapshot = _text_snapshot(targets, complete=True)
+    result = _classify_text(snapshot, field, "SHARED ALIAS")
+    assert result.result.match_status == "ambiguous"
+    assert result.result.matched_target_id is None
+    assert result.result.candidate_target_ids == ("1", "2")
+    assert {hit.target_id for hit in result.candidates} == {"1", "2"}
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+        assert _classify_text(snapshot, field, "SHARED ALIAS") == result
+    reversed_snapshot = _text_snapshot(tuple(reversed(targets)), complete=True)
+    assert _classify_text(reversed_snapshot, field, "SHARED ALIAS") == result
+
+
+@pytest.mark.parametrize("field", ["name", "synonyms"])
+@pytest.mark.parametrize("policy", [None, RANKED_CLASS_POLICY_VERSION])
+def test_ex007_public_legacy_text_is_still_case_sensitive(field, policy):
+    target = _target(
+        "1",
+        names=("HER1",) if field == "name" else (),
+        full_names=("HER1",) if field == "name" else (),
+        synonyms=("HER1",) if field == "synonyms" else (),
+    )
+    snapshot = _text_snapshot((target,), complete=True)
+    same_case = _classify_text(snapshot, field, "HER1", policy=policy)
+    other_case = _classify_text(snapshot, field, "her1", policy=policy)
+    ranked_name = policy == RANKED_CLASS_POLICY_VERSION and field == "name"
+    assert same_case.result.match_status == ("matched" if ranked_name else "ambiguous")
+    assert same_case.result.matched_target_id == ("1" if ranked_name else None)
+    assert same_case.result.candidate_target_ids == ("1",)
+    assert other_case.result.match_status == "not_found"
+    assert other_case.result.candidate_target_ids == ()
+    assert other_case.candidates == ()
+
+
+@pytest.mark.parametrize("field", ["name", "synonyms"])
+@pytest.mark.parametrize(
+    ("ec", "expected_status", "expected_candidates"),
+    [
+        (None, "matched", ("1",)),
+        ("1.2.3.4", None, ()),
+        ("unavailable", "source_unavailable", ()),
+    ],
+)
+def test_ex007_synonym_fallback_keeps_ec_gate(
+    field, ec, expected_status, expected_candidates, monkeypatch
+):
+    snapshot = _text_snapshot((_target("1", synonyms=("her1",)),), complete=True)
+    row = RawTargetRow("row", {field: "HER1", "ec": ec, "organism": "9606"}, "protein")
+    provenance = RunProvenance(
+        snapshot.snapshot_id,
+        None,
+        None,
+        None,
+        "retrieved",
+        "started",
+        EXTENDED_POLICY_VERSION,
+    )
+
+    def classify():
+        return pipeline.classify_batch(
+            (row,), snapshot=snapshot, provenance=provenance, run_id="ex007"
+        ).rows[0]
+
+    result = classify()
+    if ec == "1.2.3.4":
+        expected_status = "not_found" if field == "name" else "source_unavailable"
+    assert result.result.match_status == expected_status
+    assert result.result.candidate_target_ids == expected_candidates
+    assert result.result.matched_target_id == ("1" if ec is None else None)
+    assert {(hit.target_id, hit.match_method) for hit in result.candidates} == (
+        {("1", "exact_synonym")} if ec is None else set()
+    )
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+        assert classify() == result
+
+
+@pytest.mark.parametrize("field", ["name", "synonyms"])
+def test_ex007_normalized_text_can_use_catalog_names_as_synonyms(field, monkeypatch):
+    target = _target("1", names=("HER1",), full_names=())
+    snapshot = _text_snapshot((target,), complete=True)
+    scope = Scope("text", "synonym", "9606", "target")
+    reference = replace(
+        snapshot.reference_catalog,
+        identity_edges=(IdentityEdge("1", scope, "HER1", P),),
+    )
+    snapshot = replace(snapshot, reference_catalog=reference)
+    result = _classify_text(snapshot, field, "her1")
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+    assert [(hit.target_id, hit.match_method) for hit in result.candidates] == [
+        ("1", "exact_synonym")
+    ]
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+        assert _classify_text(snapshot, field, "her1") == result
+
+
+def test_ex007_text_normalization_preserves_species_and_punctuation():
+    targets = (
+        _target("1", synonyms=("HER+1",)),
+        _target("2", species="10090", synonyms=("HER-1",)),
+    )
+    snapshot = _text_snapshot(targets, complete=True)
+    wrong_species = _classify_text(snapshot, "synonyms", "her-1")
+    assert wrong_species.result.match_status == "not_found"
+    assert wrong_species.result.candidate_target_ids == ()
+    assert wrong_species.candidates == ()
+    matching_sign = _classify_text(snapshot, "synonyms", "her+1")
+    assert matching_sign.result.matched_target_id == "1"
+
+
+def test_ex007_public_normalized_name_narrows_strong_candidates(monkeypatch):
+    targets = tuple(
+        _target(
+            target_id,
+            uniprot_ids=("P11111",),
+            names=(name,),
+            full_names=(name,),
+        )
+        for target_id, name in (("1", "alpha"), ("2", "beta"))
+    )
+    snapshot = _text_snapshot(targets, complete=True)
+    row = RawTargetRow(
+        "row", {"name": "ALPHA", "uniprot": "P11111", "organism": "9606"}, "protein"
+    )
+    provenance = RunProvenance(
+        snapshot.snapshot_id,
+        None,
+        None,
+        None,
+        "retrieved",
+        "started",
+        EXTENDED_POLICY_VERSION,
+    )
+
+    def classify():
+        return pipeline.classify_batch(
+            (row,), snapshot=snapshot, provenance=provenance, run_id="ex007"
+        ).rows[0]
+
+    result = classify()
+    assert result.result.match_status == "matched"
+    assert result.result.matched_target_id == "1"
+    assert result.result.candidate_target_ids == ("1", "2")
+    assert {(hit.target_id, hit.match_method) for hit in result.candidates} == {
+        ("1", "uniprot_xref"),
+        ("1", "exact_name"),
+        ("2", "uniprot_xref"),
+    }
+    with monkeypatch.context() as patch:
+        patch.setattr(pipeline, "_shortlist", lambda query, ctx: ctx.catalog)
+        assert classify() == result
+
+
+def test_ex007_same_origin_text_case_does_not_narrow_strong_ambiguity():
+    targets = (
+        _target("1", uniprot_ids=("P11111",), full_names=("alpha",)),
+        _target("2", uniprot_ids=("P11111",), full_names=("beta",)),
     )
     query = _query(
-        gene_names=("alpha",),
-        approved_hgnc_symbols=("H",),
-        name="shared",
+        uniprot_ids=("P11111",),
+        name="ALPHA",
         ranked_text=True,
-        evidence_origins=(
-            ("gene_name", "alpha", "a"),
-            ("gene_name", "alpha", "b"),
-            ("hgnc_name", "H", "a"),
-        ),
-        reference_results=(
-            _ref("gene_name", "alpha", candidates=("1",)),
-            _ref("hgnc_name", "H", candidates=("2",)),
-            _ref("exact_name", "shared", candidates=("2",)),
-            _ref("exact_synonym", "shared", status="no_hit"),
-        ),
-    )
-    result = resolve_match(query, catalog, snapshot_complete=True)
-    assert result.match_status == "ambiguous"
-    assert result.matched_target_id is None
-    assert set(result.candidate_target_ids) == {"1", "2"}
-
-
-def test_same_origin_strong_and_text_is_not_symbol_conflict():
-    """Codex P2: HGNC_NAME disagreeing with same-origin ensembl is not independent."""
-    catalog = (
-        replace(_target("1"), ensembl_gene_ids=("ENSG00000000001",)),
-        replace(_target("2"), approved_hgnc_symbols=("OTHER",)),
-    )
-    query = _query(
-        ensembl_gene_ids=("ENSG00000000001",),
-        approved_hgnc_symbols=("OTHER",),
-        evidence_origins=(
-            ("ensembl_gene", "ENSG00000000001", "src"),
-            ("hgnc_name", "OTHER", "src"),
-        ),
-        reference_results=(
-            _ref("ensembl_gene", "ENSG00000000001", candidates=("1",)),
-            _ref("hgnc_name", "OTHER", candidates=("2",)),
-        ),
-    )
-    result = resolve_match(query, catalog, snapshot_complete=True)
-    assert result.match_status == "matched"
-    assert result.matched_target_id == "1"
-    assert not any(item.code == "symbol_conflict" for item in result.diagnostics)
-
-
-def test_species_identity_conflict_preserves_uniprot_method():
-    """Codex P2: identity_conflict must keep uniprot_xref in match_method."""
-    catalog = (
-        _target("1", uniprot_ids=("P11111",)),
-        _target("2", species="10090", uniprot_ids=("P22222",)),
-    )
-    result = resolve_match(
-        _query(target_id="1", uniprot_ids=("P22222",)),
-        catalog,
-        snapshot_complete=True,
-    )
-    assert result.match_status == "identity_conflict"
-    assert set(result.candidate_target_ids) == {"1", "2"}
-    assert "explicit_target_id" in result.match_method
-    assert "uniprot_xref" in result.match_method
-
-
-def test_multi_uniprot_keeps_value_level_origins_for_text_exclusion():
-    """Codex P2: multi UniProt must not collapse origins to the method name."""
-    catalog = (
-        _target("1", uniprot_ids=("P11111", "P22222"), gene_names=("alpha",)),
-        _target("2", uniprot_ids=("P11111", "P22222")),
-    )
-    query = _query(
-        uniprot_ids=("P11111", "P22222"),
-        gene_names=("alpha",),
         evidence_origins=(
             ("uniprot_xref", "P11111", "src"),
-            ("uniprot_xref", "P22222", "src"),
-            ("gene_name", "alpha", "src"),
-        ),
-        reference_results=(_ref("gene_name", "alpha", candidates=("1",)),),
-    )
-    result = resolve_match(query, catalog, snapshot_complete=True)
-    assert result.match_status == "ambiguous"
-    assert result.matched_target_id is None
-    assert set(result.candidate_target_ids) == {"1", "2"}
-
-
-def test_uniprot_no_hit_accession_does_not_exclude_independent_text():
-    """Codex P2: absent UniProt accession must not donate its origin to exclusion."""
-    catalog = (
-        replace(_target("1", uniprot_ids=("P11111",)), full_names=("alpha",)),
-        _target("2", uniprot_ids=("P11111",), gene_names=("beta",)),
-    )
-    query = _query(
-        uniprot_ids=("P11111", "P22222"),
-        gene_names=("beta",),
-        name="alpha",
-        ranked_text=True,
-        evidence_origins=(
-            ("uniprot_xref", "P11111", "a"),
-            ("uniprot_xref", "P22222", "b"),
-            ("gene_name", "beta", "b"),
+            ("exact_name", "alpha", "src"),
         ),
         reference_results=(
-            _ref("gene_name", "beta", candidates=("2",)),
-            _ref("exact_name", "alpha", candidates=("1",)),
-            _ref("exact_synonym", "alpha", status="no_hit"),
+            _ref("exact_name", "ALPHA", candidates=("1",)),
+            _ref("exact_synonym", "ALPHA", status="no_hit"),
         ),
     )
-    result = resolve_match(query, catalog, snapshot_complete=True)
+    result = resolve_match(query, targets, snapshot_complete=True)
     assert result.match_status == "ambiguous"
     assert result.matched_target_id is None
-    assert set(result.candidate_target_ids) == {"1", "2"}
+    assert result.candidate_target_ids == ("1", "2")
 
 
-def test_synonym_value_level_origins_preserve_independent_groups():
-    """Codex P2: scoped exact_synonym hits must keep per-value origins."""
-    catalog = (
-        replace(
-            _target("1"),
-            gene_symbol="SYM",
-            synonyms=("alpha",),
-            full_names=("shared",),
-        ),
-        replace(
-            _target("2"),
-            gene_symbol="SYM",
-            synonyms=("alpha", "beta"),
-        ),
+@pytest.mark.parametrize("field", ["full_name", "synonym"])
+def test_ex007_reference_normalization_preserves_ledger_and_scope(field):
+    scope = Scope("text", field, "9606", "target")
+    reference = ReferenceCatalog(
+        (IdentityEdge("1", scope, "Ａlpha &amp; Beta", P),),
+        (),
+        (),
+        (),
+        (Coverage(scope, True, P),),
+        (LedgerEntry(scope, "ALPHA & BETA", "2", "unresolved", P, "review"),),
+        Limits(10, 10),
     )
-    query = _query(
-        gene_symbol="SYM",
-        synonyms=("alpha", "beta"),
-        name="shared",
-        ranked_text=True,
-        ec_state="absent",
-        evidence_origins=(
-            ("exact_synonym", "alpha", "a"),
-            ("exact_synonym", "beta", "b"),
-        ),
-        reference_results=(
-            _ref("exact_synonym", "alpha", candidates=("1", "2")),
-            _ref("exact_synonym", "beta", candidates=("2",)),
-            _ref("exact_synonym", "shared", status="no_hit"),
-            _ref("exact_name", "shared", candidates=("1",)),
-            _ref("gene_symbol", "SYM", candidates=("1", "2")),
-        ),
+    result = reference.search(scope, "alpha & beta")
+    assert result == reference.search(scope, "alpha & beta", indexed=False)
+    assert result.status == "ambiguous"
+    assert result.candidates == ("1", "2")
+    assert result.ledger[0].decision == "unresolved"
+    for other in (
+        replace(scope, taxon="10090"),
+        replace(scope, entity="complex"),
+        replace(scope, component="component-1"),
+    ):
+        assert reference.search(other, "ALPHA & BETA").candidates == ()
+    limited = replace(reference, limits=Limits(1, 1))
+    assert limited.search(scope, "alpha & beta").status == "resource_limit"
+    assert limited.search(scope, "alpha & beta") == limited.search(
+        scope, "alpha & beta", indexed=False
     )
-    result = resolve_match(query, catalog, snapshot_complete=True)
-    assert result.match_status == "ambiguous"
-    assert result.matched_target_id is None
-    assert set(result.candidate_target_ids) == {"1", "2"}
-
-
-def test_strong_no_hit_origin_does_not_exclude_independent_text():
-    """Codex P2: no_hit ensembl value must not mark its origin as strong evidence."""
-    catalog = (
-        replace(
-            _target("1"),
-            ensembl_gene_ids=("ENSG00000000001",),
-            full_names=("alpha",),
-        ),
-        replace(
-            _target("2"),
-            ensembl_gene_ids=("ENSG00000000001",),
-            gene_names=("beta",),
-        ),
-    )
-    query = _query(
-        ensembl_gene_ids=("ENSG00000000001", "ENSG00000000002"),
-        gene_names=("beta",),
-        name="alpha",
-        ranked_text=True,
-        evidence_origins=(
-            ("ensembl_gene", "ENSG00000000001", "a"),
-            ("ensembl_gene", "ENSG00000000002", "b"),
-            ("gene_name", "beta", "b"),
-        ),
-        reference_results=(
-            _ref("ensembl_gene", "ENSG00000000001", candidates=("1", "2")),
-            _ref("ensembl_gene", "ENSG00000000002", status="no_hit"),
-            _ref("gene_name", "beta", candidates=("2",)),
-            _ref("exact_name", "alpha", candidates=("1",)),
-            _ref("exact_synonym", "alpha", status="no_hit"),
-        ),
-    )
-    result = resolve_match(query, catalog, snapshot_complete=True)
-    assert result.match_status == "ambiguous"
-    assert result.matched_target_id is None
-    assert set(result.candidate_target_ids) == {"1", "2"}

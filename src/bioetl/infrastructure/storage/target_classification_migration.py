@@ -27,6 +27,8 @@ from bioetl.infrastructure.storage.target_candidate_qualification import (
     add_candidate_qualification,
     qualification_from_record,
     verify_candidate_qualification,
+    verify_qualification_frozen_binding,
+    verify_qualification_silver_binding,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
@@ -224,8 +226,22 @@ def prepare_target_migration(
         qualification = add_candidate_qualification(
             paths.workspace, dependencies, candidate_qualification
         )
+        bound_silver_hashes = None
+        if candidate_qualification is not None:
+            bound_silver_hashes = _tree_hashes(checked["silver"])
+            verify_qualification_frozen_binding(
+                paths.workspace, checked["silver"], candidate_qualification
+            )
+            verify_qualification_silver_binding(
+                paths.workspace, checked["silver"], candidate_qualification
+            )
         names = _bundle_names(isolated_rehearsal)
         before, dependency_backups = _backup_bundle(paths, checked, dependencies, names)
+        if (
+            bound_silver_hashes is not None
+            and before["silver"] != bound_silver_hashes
+        ):
+            raise ValueError("physical Silver changed during qualification binding")
         if isolated_rehearsal:
             _verify_rehearsal_backup(checked, rehearsal_pins, rehearsal_hashes)
         validate_deployment_binding(checked, deployment)
@@ -256,15 +272,20 @@ def prepare_target_migration(
 
 
 def _assert_candidate_qualification(
-    workspace: Path, state: TargetMigrationJournal
+    workspace: Path,
+    state: TargetMigrationJournal,
+    *,
+    silver: Path,
 ) -> None:
     qualification = state.get("candidate_qualification")
-    if qualification is not None:
-        replayed, _ = verify_candidate_qualification(
-            workspace, qualification_from_record(qualification)
-        )
-        if replayed != qualification:
-            raise ValueError("candidate qualification journal changed")
+    if qualification is None:
+        return
+    recorded = qualification_from_record(qualification)
+    replayed, _ = verify_candidate_qualification(workspace, recorded)
+    if replayed != qualification:
+        raise ValueError("candidate qualification journal changed")
+    verify_qualification_frozen_binding(workspace, silver, recorded)
+    verify_qualification_silver_binding(workspace, silver, recorded)
 
 
 def promote_target_migration(
@@ -308,7 +329,9 @@ def promote_target_migration(
         _assert_recorded_candidates(checked, transition, state)
         verify_target_dependencies(paths.workspace, state["dependencies"])
         verify_target_dependencies(paths.workspace, state["dependency_backups"])
-        _assert_candidate_qualification(paths.workspace, state)
+        _assert_candidate_qualification(
+            paths.workspace, state, silver=checked["silver"]
+        )
         _verify_prepared_bytes(checked, state, isolated_rehearsal=isolated_rehearsal)
         if isolated_rehearsal and (
             not state.get("rehearsal_table_pins")

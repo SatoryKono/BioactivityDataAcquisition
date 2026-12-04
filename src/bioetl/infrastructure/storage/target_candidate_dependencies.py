@@ -37,9 +37,30 @@ class CandidateDependencyHandlers:
     def reference(self, root: Path, value: object, kind: str | None = None) -> None:
         raise NotImplementedError
 
+    def document(self, path: Path, kind: str, expected: str | None = None) -> None:
+        raise NotImplementedError
+
+    def add_candidate_profiles(
+        self,
+        profile: Path,
+        profile_sha256: str,
+        raw_profile: Path | None,
+        raw_profile_sha256: str | None,
+    ) -> None:
+        """Collect one candidate and its optional pinned raw companion."""
+        if (raw_profile is None) != (raw_profile_sha256 is None):
+            raise ValueError(
+                "raw candidate profile and digest must be supplied together"
+            )
+        self.document(profile, "candidate_profile", _digest(profile_sha256))
+        if raw_profile is not None and raw_profile_sha256 is not None:
+            self.document(
+                raw_profile, "raw_candidate_profile", _digest(raw_profile_sha256)
+            )
+
     def candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
-        _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2))
-        if document["schema_version"] == 2:
+        _header(document, "bioetl_iuphar_extended_candidate_profile", (1, 2, 3))
+        if document["schema_version"] in (2, 3):
             self.literal_candidate_profile(path, document)
             return
         if (
@@ -80,6 +101,24 @@ class CandidateDependencyHandlers:
             self.reference(
                 path.parent.parent, {"path": relative, "sha256": source["sha256"]}
             )
+
+    def raw_candidate_profile(self, path: Path, document: Mapping[str, object]) -> None:
+        """Collect the pinned raw candidate and its source without path traversal."""
+        _header(document, "bioetl_iuphar_raw_species_candidate_profile", (1, 2))
+        snapshot = _mapping(document.get("snapshot"))
+        source = _mapping(document.get("source"))
+        relative = "2026.3.1/sources/acquisition/raw/targets_and_families.csv"
+        if (
+            set(snapshot) != {"path", "sha256"}
+            or snapshot.get("path") != "snapshot.json"
+            or set(source) != {"path", "sha256"}
+            or source.get("path") != f"../{relative}"
+        ):
+            raise ValueError("invalid raw candidate source references")
+        self.reference(path.parent, snapshot)
+        self.reference(
+            path.parent.parent, {"path": relative, "sha256": source["sha256"]}
+        )
 
     def candidate_snapshot(self, path: Path, document: Mapping[str, object]) -> None:
         _header(document, "bioetl_iuphar_extended_snapshot_candidate", (1,))
