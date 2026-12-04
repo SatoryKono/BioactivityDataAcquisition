@@ -25,6 +25,8 @@ from tests.helpers.iuphar_snapshot import (
     write_fixture_json,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def _csv(header, fields):
     stream = io.StringIO(newline="")

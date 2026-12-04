@@ -41,8 +41,9 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Awaitable
 import time
+from contextlib import aclosing
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -241,8 +242,9 @@ class TestCircuitBreakerDecoratorBasics:
             data_source=mock_data_source,
             circuit_breaker=mock_circuit_breaker,
         )
-        # Should not raise
-        await decorator.aclose()
+        with patch.object(mock_data_source, "aclose", new_callable=AsyncMock) as close:
+            await decorator.aclose()
+        assert close.await_count == 1
 
 
 class TestCircuitBreakerDecoratorFetch:
@@ -302,15 +304,72 @@ class TestCircuitBreakerDecoratorFetch:
             circuit_breaker=mock_circuit_breaker,
         )
 
-        async with decorator:
-            records = await collect_async_iterator(decorator.fetch("activity"))
+        async with decorator, aclosing(decorator.fetch("activity")) as stream:
+            assert (await anext(stream))["id"] == 1
+            assert mock_circuit_breaker.get_state() is CircuitBreakerState.HALF_OPEN
+            assert (await anext(stream))["id"] == 2
+            assert mock_circuit_breaker.get_state() is CircuitBreakerState.HALF_OPEN
+            with pytest.raises(StopAsyncIteration):
+                await anext(stream)
 
-        # Should succeed - half-open allows probe requests
-        assert len(records) == 2
         assert mock_data_source._fetch_call_count == 1
-        # Successful complete iteration records success via port.call and closes.
-        assert mock_circuit_breaker.get_state() == CircuitBreakerState.CLOSED
-        assert mock_circuit_breaker._call_count >= 1
+        assert mock_circuit_breaker.get_state() is CircuitBreakerState.CLOSED
+        assert mock_circuit_breaker._call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("exit_mode", ["close", "failure", "cancel"])
+async def test_call_only_guard_receives_stream_exit(exit_mode):
+    entered = asyncio.Event()
+    closed = asyncio.Event()
+    observed = []
+
+    class Guard(MockCircuitBreaker):
+        async def call(self, func, *args, **kwargs):
+            try:
+                return await super().call(func, *args, **kwargs)
+            except BaseException as exc:
+                observed.append(type(exc))
+                raise
+
+    class Source(MockDataSource):
+        async def fetch(self, **kwargs):
+            try:
+                yield {"id": 1}
+                if exit_mode == "failure":
+                    raise RuntimeError("stream read failed")
+                entered.set()
+                await asyncio.Event().wait()
+            finally:
+                closed.set()
+
+    guard = Guard(CircuitBreakerState.HALF_OPEN)
+    wrapped = CircuitBreakerDataSourceDecorator(Source(), guard)
+    async with aclosing(wrapped.fetch("target")) as stream:
+        assert await anext(stream) == {"id": 1}
+        if exit_mode == "failure":
+            with pytest.raises(RuntimeError, match="stream read failed"):
+                await anext(stream)
+        elif exit_mode == "cancel":
+            pending = asyncio.create_task(anext(stream))
+            try:
+                await asyncio.wait_for(entered.wait(), 2)
+            finally:
+                pending.cancel()
+                await asyncio.wait_for(
+                    asyncio.gather(pending, return_exceptions=True), 2
+                )
+            assert pending.cancelled()
+
+    expected_exit = {
+        "close": GeneratorExit,
+        "failure": RuntimeError,
+        "cancel": asyncio.CancelledError,
+    }
+    assert observed == [expected_exit[exit_mode]]
+    assert closed.is_set()
+    assert guard._call_count == 1
+    assert guard.get_state() is CircuitBreakerState.HALF_OPEN
 
 
 class TestCircuitBreakerDecoratorHealthCheck:
@@ -533,3 +592,118 @@ class TestCircuitBreakerDecoratorRecoveryTimeout:
 
         assert len(records) == 2
         assert mock_data_source._fetch_call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_stream_reserves_before_delegate_and_releases_on_close():
+    from bioetl.infrastructure.adapters.http.circuit_breaker import CircuitBreakerGuard
+
+    entered, produce = asyncio.Event(), asyncio.Event()
+    closed = asyncio.Event()
+    starts = []
+
+    class Source(MockDataSource):
+        async def fetch(self, **kwargs):
+            starts.append(kwargs["entity_type"])
+            entered.set()
+            try:
+                await produce.wait()
+                yield {"id": 1}
+                yield {"id": 2}
+            finally:
+                closed.set()
+
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=0)
+    guard.force_open()
+    wrapped = CircuitBreakerDataSourceDecorator(Source(), guard)
+    stream = wrapped.fetch("target")
+    first = asyncio.create_task(anext(stream))
+    try:
+        async with asyncio.timeout(2):
+            await entered.wait()
+            with pytest.raises(CircuitBreakerOpenError) as busy:
+                await anext(wrapped.fetch("assay"))
+            assert busy.value.recovery_in_progress
+            assert starts == ["target"]
+            produce.set()
+            assert await first == {"id": 1}
+            with pytest.raises(CircuitBreakerOpenError):
+                await anext(wrapped.fetch("assay"))
+    finally:
+        produce.set()
+        await asyncio.wait_for(asyncio.gather(first, return_exceptions=True), 2)
+        await stream.aclose()
+    assert closed.is_set()
+    assert guard.get_state() is CircuitBreakerState.HALF_OPEN
+    assert not guard.snapshot().recovery_in_progress
+    assert await collect_async_iterator(wrapped.fetch("assay")) == [
+        {"id": 1},
+        {"id": 2},
+    ]
+    assert starts == ["target", "assay"]
+    assert guard.get_state() is CircuitBreakerState.CLOSED
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("owner_is_health", [True, False], ids=["health", "data"])
+async def test_shared_guard_wrapped_health_uses_one_http_owner(owner_is_health):
+    import httpx
+
+    from bioetl.infrastructure.adapters.chembl import ChemblAdapter
+    from bioetl.infrastructure.adapters.http import (
+        CircuitBreakerGuard,
+        TokenBucketRateLimiter,
+        UnifiedHTTPClient,
+    )
+
+    sends = []
+    entered, finish = asyncio.Event(), asyncio.Event()
+    metrics = MagicMock()
+    guard = CircuitBreakerGuard("chembl", recovery_timeout=0, metrics=metrics)
+    client = UnifiedHTTPClient(
+        provider="chembl",
+        rate_limiter=TokenBucketRateLimiter(1000, 10),
+        circuit_breaker=guard,
+        logger=MagicMock(),
+    )
+    source = ChemblAdapter(http_client=client, logger=client.logger)
+    wrapped = CircuitBreakerDataSourceDecorator(source, guard)
+
+    async def upstream(request):
+        sends.append(request.url.path)
+        entered.set()
+        await finish.wait()
+        return httpx.Response(200, json={"status": "UP"})
+
+    guard.force_open()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as http:
+        client._client = http
+        owner = asyncio.create_task(
+            wrapped.health_check()
+            if owner_is_health
+            else client.get_once("https://example.test/target")
+        )
+        try:
+            async with asyncio.timeout(2):
+                await entered.wait()
+                assert await wrapped.health_check() is HealthStatus.UNHEALTHY
+                if not owner_is_health:
+                    # The transport can reject after the decorator's preflight.
+                    assert await source.health_check() is HealthStatus.UNHEALTHY
+                with pytest.raises(CircuitBreakerOpenError):
+                    await client.get_once("https://example.test/target")
+        finally:
+            finish.set()
+            await asyncio.wait_for(asyncio.gather(owner, return_exceptions=True), 2)
+        if owner_is_health:
+            assert owner.result() is HealthStatus.HEALTHY
+        else:
+            assert owner.result().status_code == 200
+    assert sends == ["/chembl/api/data/status" if owner_is_health else "/target"]
+    assert guard.get_state() is CircuitBreakerState.CLOSED
+    successes = [
+        c
+        for c in metrics.increment_counter.call_args_list
+        if c.args[0] == "bioetl_circuit_breaker_success_total"
+    ]
+    assert len(successes) == 1

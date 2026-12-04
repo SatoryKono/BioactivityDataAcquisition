@@ -69,8 +69,9 @@ class ChemblFetchResilienceMixin:
         self,
         error: Exception,
         context: str = "fetch",
+        page_offset: int | None = None,
     ) -> None:
-        handle_fetch_error(self, error, context)
+        handle_fetch_error(self, error, context, page_offset)
 
     def _is_retry_exhausted_error(
         self,

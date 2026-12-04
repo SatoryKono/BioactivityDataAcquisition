@@ -267,8 +267,6 @@ class TestRecoveryUnderLoad:
             with pytest.raises(RuntimeError):
                 await cb.call(fail)
 
-        # Due to lock, concurrent calls are serialized
-        # First will be probe, subsequent behavior depends on probe result
         probe_started = asyncio.Event()
         probe_complete = asyncio.Event()
 
@@ -280,12 +278,15 @@ class TestRecoveryUnderLoad:
         # Start probe
         probe_task = asyncio.create_task(cb.call(slow_probe))
 
-        # Wait for probe to start
-        await asyncio.wait_for(probe_started.wait(), timeout=1.0)
-
-        # Complete probe successfully
-        probe_complete.set()
-        await probe_task
+        try:
+            async with asyncio.timeout(2):
+                await probe_started.wait()
+                with pytest.raises(CircuitBreakerOpenError) as blocked:
+                    await cb.call(slow_probe)
+                assert blocked.value.recovery_in_progress
+        finally:
+            probe_complete.set()
+            await asyncio.wait_for(probe_task, 2)
 
         # Circuit should be CLOSED now
         assert cb.get_state() == CircuitBreakerState.CLOSED
@@ -485,7 +486,7 @@ class TestConcurrentHalfOpenProbes:
     async def test_lock_serializes_state_transitions(self) -> None:
         """Concurrent probes: Lock ensures only one state transition at a time.
 
-        Multiple concurrent calls during HALF_OPEN should be serialized.
+        Concurrent callers observe the already-reserved recovery slot.
         """
         cb = CircuitBreakerGuard(
             provider="test",
@@ -515,11 +516,8 @@ class TestConcurrentHalfOpenProbes:
             return_exceptions=True,
         )
 
-        # All should succeed (serialized by lock)
-        successes = [r for r in results if r == "ok"]
-
-        # First succeeds and closes circuit, subsequent may also succeed
-        assert len(successes) >= 1
+        assert results.count("ok") == 1
+        assert sum(isinstance(r, CircuitBreakerOpenError) for r in results) == 2
         assert cb.get_state() == CircuitBreakerState.CLOSED
 
     @pytest.mark.unit
@@ -535,22 +533,34 @@ class TestConcurrentHalfOpenProbes:
             await _yield_once()
             raise RuntimeError("error")
 
+        entered, finish = asyncio.Event(), asyncio.Event()
+        sends = 0
+
         async def succeed() -> str:
-            await _yield_once()
+            nonlocal sends
+            sends += 1
+            entered.set()
+            await finish.wait()
             return "ok"
 
-        # Open circuit
         for _ in range(2):
             with pytest.raises(RuntimeError):
                 await cb.call(fail)
 
-        # 50 concurrent recovery attempts
-        tasks = [asyncio.create_task(cb.call(succeed)) for _ in range(50)]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-
-        # All should succeed after circuit closes
-        successes = [r for r in results if r == "ok"]
-        assert len(successes) == 50
+        owner = asyncio.create_task(cb.call(succeed))
+        try:
+            async with asyncio.timeout(2):
+                await entered.wait()
+                results = await asyncio.gather(
+                    *(cb.call(succeed) for _ in range(49)), return_exceptions=True
+                )
+                assert len(results) == 49
+                assert all(isinstance(r, CircuitBreakerOpenError) for r in results)
+                assert sends == 1
+        finally:
+            finish.set()
+            await asyncio.wait_for(owner, 2)
+        assert owner.result() == "ok"
         assert cb.get_state() == CircuitBreakerState.CLOSED
 
 

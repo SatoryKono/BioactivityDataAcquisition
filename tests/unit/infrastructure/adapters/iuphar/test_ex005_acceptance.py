@@ -3,11 +3,15 @@
 import csv
 import io
 
+import pytest
+
 from bioetl.infrastructure.adapters.iuphar.supplemental_csv import (
     FAMILY_HEADER,
     TARGET_HEADER,
     parse_supplemental_csv,
 )
+
+pytestmark = pytest.mark.unit
 
 
 def test_namespace_diagnostics_do_not_repair_or_discard_source_values():

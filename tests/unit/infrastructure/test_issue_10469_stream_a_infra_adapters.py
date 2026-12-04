@@ -495,7 +495,8 @@ async def test_circuit_breaker_decorator_success_race_and_health() -> None:
         circuit_breaker=breaker,
         logger=MagicMock(),
     )
-    await decorator._record_fetch_success()
+    with pytest.raises(CircuitBreakerOpenError):
+        await anext(decorator.fetch("target"))
     assert await decorator.health_check() is HealthStatus.UNHEALTHY
     await decorator.aclose()
     source.aclose.assert_awaited()

@@ -2023,6 +2023,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-09-30"
     },
+    "scripts/ops/generate_iuphar_raw_species_candidate.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain the direct module invocation used by EX-007 companion generation and roundtrip verification against the pinned source CSV.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/iuphar_target_cohort.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain behind python -m scripts.ops so active_script_count_max stays unchanged.",

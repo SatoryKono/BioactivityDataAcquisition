@@ -202,7 +202,7 @@ HONEST_LIMITATIONS: Final[tuple[str, ...]] = (
 )
 
 
-def test_issue_acceptance_passport_is_fully_executed() -> None:
+def test_ex011_issue_acceptance_passport_is_fully_executed() -> None:
     assert {item[0] for item in ISSUE_ACCEPTANCE_PASSPORT} == {
         "T08-T10_T27-T33_T53",
         "T54_T66_T73",
@@ -215,7 +215,7 @@ def test_issue_acceptance_passport_is_fully_executed() -> None:
     assert all(item[2].strip() for item in ISSUE_ACCEPTANCE_PASSPORT)
 
 
-def test_owner_remainder_passport_has_no_named_open_items() -> None:
+def test_ex011_owner_remainder_passport_has_no_named_open_items() -> None:
     assert {item[0] for item in OWNER_REMAINDER_PASSPORT} == {
         "production_replay",
         "sealing",
@@ -226,12 +226,12 @@ def test_owner_remainder_passport_has_no_named_open_items() -> None:
     assert all(item[2].strip() for item in OWNER_REMAINDER_PASSPORT)
 
 
-def test_full_closeout_passport_has_no_blocked_rows() -> None:
+def test_ex011_full_closeout_passport_has_no_blocked_rows() -> None:
     assert all(item[1] == EXECUTED for item in FULL_CLOSEOUT_PASSPORT)
     assert len(FULL_CLOSEOUT_PASSPORT) == 10
 
 
-def test_honest_limitations_are_explicit_and_non_blocking() -> None:
+def test_ex011_honest_limitations_are_explicit_and_non_blocking() -> None:
     assert len(HONEST_LIMITATIONS) == 3
     joined = " ".join(HONEST_LIMITATIONS)
     assert "EX-015" in joined
@@ -239,7 +239,7 @@ def test_honest_limitations_are_explicit_and_non_blocking() -> None:
     assert "fabricated" in joined
 
 
-def test_named_closing_evidence_tests_are_importable() -> None:
+def test_ex011_named_closing_evidence_tests_are_importable() -> None:
     from tests.integration.composite import test_assay_snapshot_merge_replay as replay
     from tests.integration.composite import (
         test_target_classification_post_join as post_join,

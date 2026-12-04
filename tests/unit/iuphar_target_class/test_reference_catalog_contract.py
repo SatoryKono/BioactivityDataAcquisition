@@ -29,6 +29,8 @@ from iuphar_target_class.matching import CatalogTarget
 from iuphar_target_class.models import ProviderAnnotation
 from iuphar_target_class.reviewed_catalog import merge_reviewed_catalog
 
+pytestmark = pytest.mark.unit
+
 P = Provenance("origin", "row", "sha", "decision")
 S = Scope("symbol", "gene_symbol", "human", "protein")
 DEFAULT_LIMITS = Limits(20, 20)

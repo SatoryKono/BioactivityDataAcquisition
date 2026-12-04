@@ -154,11 +154,19 @@ class HTTPClientRetryMixin(HTTPClientRetryRequestFlow):
         method: str,
         url: str,
         attempt_number: int = 1,
+        retry_state: _RetryRequestState | None = None,
         **kwargs: Any,  # Any: forwarding arbitrary request kwargs to underlying HTTP client
     ) -> httpx.Response:
         """Execute one rate-limited circuit-breaker guarded request."""
         return await execute_timed_request(
-            self, client, method, url, kwargs, attempt_number=attempt_number
+            self,
+            client,
+            method,
+            url,
+            kwargs,
+            attempt_number=attempt_number,
+            on_dispatch=retry_state.record_dispatch if retry_state else None,
+            on_response=retry_state.record_headers if retry_state else None,
         )
 
     def _should_continue_retry(

@@ -16,6 +16,8 @@ import pytest
 from scripts.ops.runtime.mcp import shared_owner_binding as binding
 from scripts.ops.runtime.mcp import shared_owner_tcp as tcp
 
+pytestmark = pytest.mark.unit
+
 _HOST = "127.0.0.1"
 _PORT = 41000
 _CLIENT_PORT = 51000

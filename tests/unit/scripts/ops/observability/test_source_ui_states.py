@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from scripts.ops.observability.grafana._source_ui_states import (
     SOURCE_ERROR,
     SOURCE_FAILURE_COPY,
@@ -11,6 +13,8 @@ from scripts.ops.observability.grafana._source_ui_states import (
     jsonata_status_display_expr,
     stamp_source_ui_value_map,
 )
+
+pytestmark = pytest.mark.unit
 
 
 def test_stamp_source_ui_value_map_covers_four_operator_states() -> None:

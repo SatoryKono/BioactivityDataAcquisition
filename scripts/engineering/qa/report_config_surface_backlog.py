@@ -39,6 +39,43 @@ REVIEW_EVIDENCE_DUPLICATION_PATTERNS = (
     "configs/quality/external_resource_inventory_security_aud005_main_merge_review.json",
     "configs/quality/external_resource_inventory_security_aud006_review.json",
 )
+# Fingerprints of these source records and proof payloads recur across sealed
+# versions. Other fields in the same IUPHAR documents still count as authored.
+IUPHAR_REFERENCE_FIELDS = {
+    "bioetl_iuphar_projection_audit": {
+        "excluded_targets",
+        "included_source_records",
+        "uncovered_species",
+    },
+    "bioetl_iuphar_coverage": {"scope"},
+    "bioetl_iuphar_acquisition": {"raw_artifacts"},
+    "bioetl_iuphar_independent_source_review": {
+        "direct_reference_result",
+        "limitations",
+        "orthology",
+        "provenance",
+        "reviewed_supplement",
+        "scope_result",
+    },
+    "bioetl_iuphar_acceptance": {
+        "artifact_references",
+        "output_sha256",
+        "reference_coverage",
+        "scope_declaration",
+    },
+    "bioetl_iuphar_ex013_bounded_shadow_receipt": {
+        "output_sha256",
+        "reference_coverage",
+        "scope_declaration",
+    },
+    "bioetl_iuphar_reference_cases": {"reference_matrix", "scope_declaration"},
+    "bioetl_iuphar_extended_candidate_profile": {"sources"},
+    "bioetl_iuphar_snapshot": {"supplemental_csvs"},
+    "bioetl_iuphar_reviewed_inputs": {"supplemental_targets"},
+    "bioetl_target_cohort": {"sources"},
+    "self_review_calm_2351": {"uniprot_evidence"},
+    "self_review_hmgcr_639": {"uniprot_evidence"},
+}
 SHARED_REPORT_CONTRACT_BLOCKS = {
     "properties.observations",
     "properties.observations.additionalProperties",
@@ -603,16 +640,33 @@ def _build_duplication_audit() -> dict[str, Any]:
             continue
         relative_path = path.relative_to(ROOT).as_posix()
         surface_kind = _duplication_surface_kind(path)
+        evidence_fields = (
+            IUPHAR_REFERENCE_FIELDS.get(str(payload.get("artifact")), set())
+            if relative_path.startswith("configs/reference/iuphar/")
+            else set()
+        )
         for block_path, block in _iter_structured_blocks(payload):
             _record_block_occurrence(
                 clusters,
                 block_path=block_path,
                 block=block,
                 relative_path=relative_path,
-                surface_kind=surface_kind,
+                surface_kind="reference_evidence"
+                if block_path[0] in evidence_fields
+                else surface_kind,
             )
 
-    duplicate_clusters, affected_files = _select_duplicate_clusters(clusters)
+    reference_overlaps = {
+        key: group
+        for key, group in clusters.items()
+        if len({row["path"] for row in group["occurrences"]}) > 1
+        and all(
+            row["surface_kind"] == "reference_evidence" for row in group["occurrences"]
+        )
+    }
+    duplicate_clusters, affected_files = _select_duplicate_clusters(
+        {key: group for key, group in clusters.items() if key not in reference_overlaps}
+    )
 
     duplicate_clusters = _collapse_nested_duplication_clusters(duplicate_clusters)
     duplicate_clusters.sort(
@@ -660,6 +714,16 @@ def _build_duplication_audit() -> dict[str, Any]:
             "affected_file_count": len(affected_files),
         },
         "clusters": trimmed_clusters,
+        "reference_evidence_overlaps": [
+            {
+                "fingerprint": group["fingerprint"],
+                "block_path": group["block_path"],
+                "paths": sorted({row["path"] for row in group["occurrences"]}),
+            }
+            for group in sorted(
+                reference_overlaps.values(), key=lambda group: group["fingerprint"]
+            )
+        ],
         "notes": [
             (
                 "This audit covers structured config/contract/registry surfaces "
@@ -685,6 +749,11 @@ def _build_duplication_audit() -> dict[str, Any]:
             (
                 "The generated test telemetry baseline is excluded because repeated "
                 "duration maps are captured observations, not maintained config debt."
+            ),
+            (
+                "reference_evidence_overlaps records repeated IUPHAR reference data, "
+                "source pins and qualification evidence. A match involving an authored "
+                "configuration block remains in the duplication audit."
             ),
             (
                 "Clusters report exact canonical JSON subtree duplicates only; "

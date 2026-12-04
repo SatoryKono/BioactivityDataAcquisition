@@ -383,9 +383,14 @@ async def test_health_check_probe_timeout_returns_degraded(
     """A stuck ChEMBL status probe should fail fast as DEGRADED."""
 
     async def _hang(
-        _url: str, *, headers: dict[str, str], request_timeout: float
+        _url: str,
+        *,
+        headers: dict[str, str],
+        request_timeout: float,
+        diagnostic_probe: bool,
     ) -> None:
         assert headers == {"Accept": "application/json"}
+        assert diagnostic_probe
         async with asyncio.timeout(request_timeout):
             await asyncio.sleep(1)
 

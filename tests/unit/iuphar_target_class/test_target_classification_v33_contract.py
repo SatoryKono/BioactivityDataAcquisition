@@ -48,6 +48,8 @@ from bioetl.infrastructure.schemas.target_classification_config import (
     TargetClassificationYamlConfig,
 )
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize(
     ("version", "fields"),

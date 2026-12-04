@@ -12,6 +12,8 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
     collect_target_candidate_dependencies,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_candidate_closure_and_tampering(tmp_path: Path) -> None:
     def write(name: str, content: bytes) -> dict[str, str]:

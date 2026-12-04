@@ -19,6 +19,8 @@ from iuphar_target_class.reference_catalog import (
     TypeAssertion,
 )
 
+pytestmark = pytest.mark.unit
+
 P = Provenance("source", "row", "hash", "accepted")
 
 

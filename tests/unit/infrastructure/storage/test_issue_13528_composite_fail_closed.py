@@ -9,6 +9,8 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     TargetMigrationPaths,
 )
 
+pytestmark = pytest.mark.unit
+
 
 def test_composite_paths_fail_before_any_workspace_mutation(tmp_path: Path) -> None:
     paths = TargetMigrationPaths(

@@ -9,7 +9,7 @@ retry with exponential backoff is appropriate (per RULES.md §3.1.3).
 from __future__ import annotations
 
 from bioetl.domain.exceptions.base import RecoverableError
-from bioetl.domain.types.enums import ErrorType
+from bioetl.domain.types.enums import CircuitBreakerState, ErrorType
 
 __all__ = [
     "CircuitBreakerOpenError",
@@ -61,7 +61,13 @@ class CircuitBreakerOpenError(RecoverableError):
 
     error_type = ErrorType.TIMEOUT
 
-    def __init__(self, provider: str, retry_after: float) -> None:
+    def __init__(
+        self,
+        provider: str,
+        retry_after: float | None,
+        *,
+        state: CircuitBreakerState = CircuitBreakerState.OPEN,
+    ) -> None:
         """Initialize CircuitBreakerOpenError.
 
         Args:
@@ -70,6 +76,11 @@ class CircuitBreakerOpenError(RecoverableError):
         """
         self.provider = provider
         self.retry_after = retry_after
-        super().__init__(
-            f"Circuit breaker open for {provider}. Retry after {retry_after}s"
+        self.state = state
+        self.recovery_in_progress = state is CircuitBreakerState.HALF_OPEN
+        message = (
+            f"Circuit breaker half-open for {provider}. Recovery probe in progress"
+            if self.recovery_in_progress
+            else f"Circuit breaker open for {provider}. Retry after {retry_after}s"
         )
+        super().__init__(message)

@@ -143,7 +143,7 @@ suffix_boundary_rules:
       - path: src/bioetl/infrastructure/adapters/crossref/query_builder.py
         issue: "#3722"
         owner: "@bioetl-architecture"
-        expires_on: "2027-01-30"
+        expires_on: "2026-12-15"
         removal_step: Rename module when CrossRef query planning helpers move behind adapter-owned role-neutral naming.
         reason: Existing adapter query helper module with no public *Builder symbol; retained as reviewed naming debt.
   - rule_id: composition_infrastructure_service_suffix

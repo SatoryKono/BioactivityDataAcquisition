@@ -613,6 +613,7 @@ def test_collect_metric_inventory_tracks_helper_backed_emitters(
                 'HELPER_METRIC = "bioetl_helper_live_total"',
                 "metrics.increment_counter(DIRECT_METRIC, labels={})",
                 "emit_metric(metrics, HELPER_METRIC)",
+                'load_cohort(canonical_format_version="bioetl_target_kernel_csv_v2")',
             ]
         ),
         encoding="utf-8",
