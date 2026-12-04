@@ -102,6 +102,12 @@ The classic image store cannot retain attestation manifests. Max-mode
 provenance records build argument values. Supply credentials through BuildKit
 secret mounts if a build needs them.
 
+Use Docker Scout 1.30.0 or a compatible version that reads both attestations
+from the local image store. Scout 1.28.0 reported missing attestations for an
+image whose saved OCI index contained both statements. Record the Scout
+version and check the statements in the OCI archive if they are reported
+missing.
+
 Run from the same clean source tree as the baseline. The project name below
 gives the verification image a separate tag.
 
@@ -109,6 +115,7 @@ gives the verification image a separate tag.
 $baselineSha = git rev-parse HEAD
 $project = "bioetl-scout-$($baselineSha.Substring(0, 12))"
 $candidate = "${project}-bioetl"
+docker scout version
 docker compose -p $project -f docker-compose.yml config --quiet
 docker compose -p $project -f docker-compose.yml build --pull --no-cache bioetl
 docker image inspect $candidate --format '{{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}}'
