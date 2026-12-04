@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T21:40:44.988544+00:00",
+  "generated_at": "2026-12-06T12:09:21.644969+00:00",
   "summary": {
     "total_scripts": 790,
     "status_counts": {
@@ -17502,7 +17502,7 @@
         },
         {
           "path": "tests/unit/iuphar_target_class/test_ex013_engineering_publication.py",
-          "line": 11,
+          "line": 12,
           "source_group": "tests",
           "text": "from scripts.engineering.qa import iuphar_ex013_self_qualify as producer"
         }
@@ -17521,7 +17521,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1563,
+          "line": 1585,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17571,7 +17571,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1536,
+          "line": 1558,
           "source_group": "docs",
           "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
@@ -30409,13 +30409,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1537,
+          "line": 1559,
           "source_group": "docs",
           "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1540,
+          "line": 1562,
           "source_group": "docs",
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
@@ -30452,7 +30452,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1099,
+          "line": 1121,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
         },

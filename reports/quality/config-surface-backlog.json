@@ -211,6 +211,22 @@
         ]
       },
       {
+        "block_path": "reference_coverage.categories.direct_family",
+        "fingerprint": "1ec28b55eec4",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.partial_direct",
+        "fingerprint": "23bd5e0965ca",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
+        ]
+      },
+      {
         "block_path": "scope_declaration.limitations",
         "fingerprint": "271d3a81cea4",
         "paths": [
@@ -218,6 +234,14 @@
           "configs/reference/iuphar/extended-v1/engineering-evidence/acceptance.json",
           "configs/reference/iuphar/extended-v1/engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
           "configs/reference/iuphar/extended-v1/seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662/acceptance.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.non_applicable",
+        "fingerprint": "2799292d7e67",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
       {
@@ -252,6 +276,14 @@
         "paths": [
           "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
           "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.ambiguous",
+        "fingerprint": "4ffcd1416cc5",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
       {
@@ -330,6 +362,14 @@
         ]
       },
       {
+        "block_path": "reference_coverage.categories.direct_type",
+        "fingerprint": "786ca3a11338",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
+        ]
+      },
+      {
         "block_path": "output_sha256",
         "fingerprint": "7ab56cd00625",
         "paths": [
@@ -385,6 +425,14 @@
         ]
       },
       {
+        "block_path": "reference_coverage.categories.local_vs_direct",
+        "fingerprint": "b51fac94db2f",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
+        ]
+      },
+      {
         "block_path": "direct_reference_result.cases",
         "fingerprint": "b60e6a2c51c0",
         "paths": [
@@ -422,6 +470,14 @@
         "paths": [
           "configs/reference/iuphar/2026.3.1/sources/coverage/independent-evidence.json",
           "configs/reference/iuphar/extended-v1/publishable/sources/coverage/independent-evidence.json"
+        ]
+      },
+      {
+        "block_path": "reference_coverage.categories.identity_conflict",
+        "fingerprint": "de3f3cf1a9e8",
+        "paths": [
+          "configs/reference/iuphar/2026.3.1/acceptance-exchanger-v2.json",
+          "configs/reference/iuphar/2026.3.1/acceptance.json"
         ]
       },
       {
@@ -499,7 +555,7 @@
         ".yml",
         ".json"
       ],
-      "files_scanned": 388,
+      "files_scanned": 390,
       "ignored_by_jscpd_patterns": [
         "**/configs/**",
         "**/*.yaml",

@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 from urllib.request import url2pathname
 
+import yaml
 import zstandard as zstd
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
@@ -34,6 +35,9 @@ from bioetl.infrastructure.adapters.iuphar.cohort_projection import (
 )
 from bioetl.infrastructure.adapters.iuphar.snapshot_payload import build_snapshot_bundle
 from bioetl.infrastructure.config.config_root import BIOETL_CONFIGS_ROOT_ENV
+from bioetl.infrastructure.schemas.target_classification_config import (
+    TargetClassificationYamlConfig,
+)
 from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
@@ -205,12 +209,6 @@ BRONZE_SEEDS = (
     _bronze_seed(target_chembl_id="CHEMBL9999999", pref_name="CALM1"),
 )
 
-_ENRICH_BLOCK = f"""  target_classification:
-    mode: enrich
-    table_contract: "3.1.0"
-    snapshot_manifest: configs/reference/iuphar/2026.3.1/{PROFILE_JSON}
-    snapshot_manifest_sha256: "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15\""""
-
 
 def _atomic_write(path: Path, payload: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -363,14 +361,6 @@ def _write_seed_bronze(work: Path) -> Path:
     return bronze_root
 
 
-def _shadow_yaml_block(profile: Path, profile_sha: str) -> str:
-    return f"""  target_classification:
-    mode: shadow
-    table_contract: "3.0.0"
-    snapshot_manifest: {json.dumps(profile.resolve().as_posix())}
-    snapshot_manifest_sha256: "{profile_sha}\""""
-
-
 def _copy_or_link_config(source: Path, dest: Path) -> None:
     """Build an isolated overlay even on Windows without symlink privilege."""
     source = source.resolve()
@@ -389,11 +379,21 @@ def _copy_or_link_config(source: Path, dest: Path) -> None:
 def _write_shadow_target_yaml(
     source: Path, dest: Path, *, profile: Path, profile_sha: str
 ) -> None:
-    original = source.read_text(encoding="utf-8")
-    if _ENRICH_BLOCK not in original:
-        raise RuntimeError("chembl target.yaml enrich block not found for shadow patch")
+    document = yaml.safe_load(source.read_bytes())
+    pipeline = document["pipeline"]
+    selected = TargetClassificationYamlConfig.model_validate(
+        pipeline["target_classification"]
+    )
+    if selected.mode != "enrich" or selected.table_contract != "3.1.0":
+        raise ValueError("EX-013 shadow overlay requires an enrich V31 target config")
+    pipeline["target_classification"] = TargetClassificationYamlConfig(
+        mode="shadow",
+        table_contract="3.0.0",
+        snapshot_manifest=profile.resolve().as_posix(),
+        snapshot_manifest_sha256=profile_sha,
+    ).model_dump()
     dest.write_text(
-        original.replace(_ENRICH_BLOCK, _shadow_yaml_block(profile, profile_sha), 1),
+        yaml.safe_dump(document, sort_keys=False, allow_unicode=True),
         encoding="utf-8",
     )
 
