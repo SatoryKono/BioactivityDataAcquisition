@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
+from iuphar_target_class.stage0.io import sha256_file
+
 from bioetl.infrastructure.control_plane.evidence_location_publish import (
     publish_bytes_if_absent,
 )
@@ -22,6 +24,8 @@ from bioetl.infrastructure.storage.target_classification_migration_pins import (
 )
 from bioetl.infrastructure.storage.target_classification_migration_state import (
     TargetMigrationJournal as TargetMigrationJournal,
+)
+from bioetl.infrastructure.storage.target_classification_migration_state import (
     TargetMigrationTransition,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
@@ -37,9 +41,10 @@ from bioetl.infrastructure.storage.target_migration_journal_io import (
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
     _open_directory,
+)
+from bioetl.infrastructure.storage.target_migration_journal_io import (
     _save as _journal_save,
 )
-from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
 
 
 @dataclass(frozen=True, slots=True)
@@ -449,6 +454,7 @@ __all__ = [
     "_verify_restore_pairs",
 ]
 
+
 def _backup_canonical_tables(
     checked: dict[str, Path], before: dict[str, dict[str, str]]
 ) -> None:
@@ -745,4 +751,3 @@ def _bundle_names(isolated_rehearsal: bool) -> tuple[str, ...]:
             "config",
         )
     return ("silver", "gold", "config")
-

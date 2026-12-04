@@ -98,13 +98,14 @@ def _restore_dependencies(
     """Restore pinned dependency bytes before reactivating their configuration."""
     restored = state.setdefault("restored_dependencies", [])
     workspace = paths.workspace.resolve(strict=True)
+    backup = paths.backup.resolve(strict=True)
     for relative, digest in state["dependencies"].items():
         destination = workspace / relative
         if destination == paths.config.resolve():
             # The promoted config legitimately differs; its verified original
             # is restored by the journaled pair operation below.
             continue
-        source = paths.backup / "dependencies" / relative
+        source = backup / "dependencies" / relative
         if (
             state["dependency_backups"].get(source.relative_to(workspace).as_posix())
             != digest
@@ -123,4 +124,4 @@ def _restore_dependencies(
                 verify_target_dependencies(workspace, {relative: digest})
         if relative not in restored:
             restored.append(relative)
-            _save(paths.backup, state)
+            _save(backup, state)

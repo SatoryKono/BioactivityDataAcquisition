@@ -9,6 +9,11 @@ from pathlib import Path
 import orjson
 import yaml
 from deltalake import DeltaTable
+from iuphar_target_class.stage0.io import (
+    canonical_json_bytes,
+    sha256_bytes,
+    sha256_file,
+)
 
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
@@ -46,11 +51,6 @@ from bioetl.infrastructure.storage.target_migration_dependencies import (
 )
 from bioetl.infrastructure.storage.target_migration_synthetic import (
     load_synthetic_rehearsal_profile,
-)
-from iuphar_target_class.stage0.io import (
-    canonical_json_bytes,
-    sha256_bytes,
-    sha256_file,
 )
 
 
@@ -131,9 +131,10 @@ def assert_rehearsal_or_live_cutover(
 
 
 def _read_document(path: Path, expected: str) -> dict[str, object]:
-    if sha256_file(path) != expected:
+    payload = path.read_bytes()
+    if sha256_bytes(payload) != expected:
         raise ValueError("synthetic rehearsal evidence digest mismatch")
-    document = orjson.loads(path.read_bytes())
+    document = orjson.loads(payload)
     if not isinstance(document, dict):
         raise ValueError("synthetic rehearsal evidence must be an object")
     return document

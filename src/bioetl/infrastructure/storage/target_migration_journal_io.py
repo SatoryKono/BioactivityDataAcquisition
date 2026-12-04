@@ -12,8 +12,9 @@ from collections.abc import Iterator, Mapping
 from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
-from bioetl.infrastructure.storage import target_migration_writer_commands
 from iuphar_target_class.stage0.io import canonical_json_bytes
+
+from bioetl.infrastructure.storage import target_migration_writer_commands
 
 if sys.platform == "win32":
     import msvcrt
@@ -54,7 +55,7 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(name, flags, 0o600, dir_fd=directory)
             try:
-                with os.fdopen(descriptor, "wb") as handle:
+                with open(descriptor, "wb", closefd=False) as handle:
                     handle.write(payload)
                     handle.flush()
                     os.fsync(handle.fileno())
@@ -63,8 +64,11 @@ def _save(backup: Path, state: Mapping[str, object]) -> None:
                 )
                 os.fsync(directory)
             finally:
-                with suppress(FileNotFoundError):
-                    os.unlink(name, dir_fd=directory)
+                try:
+                    os.close(descriptor)
+                finally:
+                    with suppress(FileNotFoundError):
+                        os.unlink(name, dir_fd=directory)
         return
     temporary: Path | None = None
     try:

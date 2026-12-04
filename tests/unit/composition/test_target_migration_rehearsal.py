@@ -313,7 +313,11 @@ def _build_v33_rehearsal(rehearsal):
     )
     frozen = occurrence / "v33-frozen.json"
     freeze_target_inputs(
-        standalone, legacy_include_fields=fields, output=frozen, source_profile="V31"
+        standalone,
+        legacy_include_fields=fields,
+        output=frozen,
+        source_profile="V31",
+        deployment=standalone_binding,
     )
     prior_tables = {
         name: DeltaTable(str(getattr(full, name))) for name in ("silver", "gold")
@@ -1853,4 +1857,3 @@ def test_synthetic_v33_builds_standalone_candidates_without_runtime_admission(
     )
     with pytest.raises(ValueError, match="requires executed.*acceptance"):
         load_profile(profile, digest, require_acceptance=True)
-

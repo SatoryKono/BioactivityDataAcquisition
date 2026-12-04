@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from bioetl.composition.bootstrap.cli import metrics as protection
+from bioetl.infrastructure.storage import target_rehearsal_binding
 from bioetl.infrastructure.config.settings_api import Settings
 from scripts.ops import target_classification_migration as cli
 from tests.helpers.ex013_seal import ex013_seal_binding_fields
@@ -354,28 +355,20 @@ def test_synthetic_uses_active_canonical_resource_guard(
         protection, "get_settings", lambda: SimpleNamespace(data_dir=workspace / "data")
     )
     monkeypatch.setattr(
-        protection, "load_pipeline_config_uncached", lambda name, **_: name
+        target_rehearsal_binding,
+        "load_pipeline_config_uncached",
+        lambda name, **_: name,
     )
-    composite = SimpleNamespace(
-        merge=SimpleNamespace(
-            output_silver_path=overlap
+    monkeypatch.setattr(
+        target_rehearsal_binding,
+        "_composite_target_paths",
+        lambda *_: (
+            overlap
             if resource == "composite_silver"
             else workspace / "live-composite-silver",
-            output_gold_path=overlap
+            overlap
             if resource == "composite_gold"
             else workspace / "live-composite-gold",
-        )
-    )
-    monkeypatch.setattr(protection, "load_composite_config", lambda *a, **kw: composite)
-    monkeypatch.setattr(protection, "get_layer_configs", lambda _: (None, None, None))
-    monkeypatch.setattr(
-        protection,
-        "resolve_storage_paths",
-        lambda *a: (
-            False,
-            None,
-            workspace / "live-silver-root",
-            workspace / "live-gold-root",
         ),
     )
 

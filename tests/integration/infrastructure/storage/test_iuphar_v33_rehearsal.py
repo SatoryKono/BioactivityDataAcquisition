@@ -27,6 +27,7 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
     build_composite_candidates,
 )
 from bioetl.composition.bootstrap.cli import metrics as target_rehearsal_protection
+from bioetl.infrastructure.storage import target_synthetic_rehearsal_binding
 from bioetl.infrastructure.storage.target_synthetic_rehearsal_binding import (
     bind_target_synthetic_v33_rehearsal,
 )
@@ -539,11 +540,18 @@ def test_cli_recovers_original_binding_and_missing_profile(
     monkeypatch.setattr(cli, "resolve_configs_root", lambda: active)
     monkeypatch.setattr(cli, "get_settings", lambda: settings)
     monkeypatch.setattr(target_rehearsal_protection, "get_settings", lambda: settings)
+    monkeypatch.setattr(
+        target_synthetic_rehearsal_binding, "get_settings", lambda: settings
+    )
     plan = occurrence / "v33-plan.json"
     plan.write_text(
         json.dumps(
             {
-                "paths": asdict(paths),
+                "paths": {
+                    key: value
+                    for key, value in asdict(paths).items()
+                    if value is not None
+                },
                 "source_profile": "V31",
                 "destination_profile": "V33",
                 "legacy_include_fields": fields,

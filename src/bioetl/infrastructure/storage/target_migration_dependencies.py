@@ -8,6 +8,9 @@ from pathlib import Path
 import yaml
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
+from bioetl.infrastructure.control_plane.evidence_location_publish import (
+    publish_bytes_if_absent,
+)
 from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _DependencyCollector as _DependencyCollector,
 )
@@ -208,16 +211,12 @@ def _copy_verified(
     raw = source.read_bytes()
     if _sha256(raw) != expected:
         raise ValueError("target dependency changed before backup")
-    if destination.exists():
+    if not publish_bytes_if_absent(destination, raw, trusted_base=workspace):
+        _safe_path(workspace, destination)
         if _sha256(destination.read_bytes()) != expected:
             raise ValueError(
                 "target dependency backup already contains different bytes"
             )
-        return
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    _safe_path(workspace, destination)
-    with destination.open("xb") as handle:
-        handle.write(raw)
 
 
 __all__ = [
