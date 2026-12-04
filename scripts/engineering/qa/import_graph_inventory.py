@@ -19,7 +19,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
-from typing import cast
 
 from scripts.engineering.qa.file_discovery import discover_files
 
@@ -869,36 +868,25 @@ def _in_scan(module_name: str, prefixes: frozenset[str]) -> bool:
 
 
 def _clear_name(state: _BindState, name: str) -> _BindState:
-    return cast(
-        _BindState,
-        replace(
-            state,
-            flag_names=state.flag_names - {name},
-            typing_modules=state.typing_modules - {name},
-            import_module_names=state.import_module_names - {name},
-            importlib_modules=state.importlib_modules - {name},
-            dunder_import_bound=state.dunder_import_bound and name != "__import__",
-        ),
+    return replace(
+        state,
+        flag_names=state.flag_names - {name},
+        typing_modules=state.typing_modules - {name},
+        import_module_names=state.import_module_names - {name},
+        importlib_modules=state.importlib_modules - {name},
+        dunder_import_bound=state.dunder_import_bound and name != "__import__",
     )
 
 
 def _add_kind(state: _BindState, name: str, kind: str) -> _BindState:
     if kind == "flag":
-        return cast(_BindState, replace(state, flag_names=state.flag_names | {name}))
+        return replace(state, flag_names=state.flag_names | {name})
     if kind == "typing_module":
-        return cast(
-            _BindState, replace(state, typing_modules=state.typing_modules | {name})
-        )
+        return replace(state, typing_modules=state.typing_modules | {name})
     if kind == "importlib_module":
-        return cast(
-            _BindState,
-            replace(state, importlib_modules=state.importlib_modules | {name}),
-        )
+        return replace(state, importlib_modules=state.importlib_modules | {name})
     if kind == "import_module":
-        return cast(
-            _BindState,
-            replace(state, import_module_names=state.import_module_names | {name}),
-        )
+        return replace(state, import_module_names=state.import_module_names | {name})
     return state
 
 
@@ -1158,9 +1146,9 @@ class _EdgeCollector(ast.NodeVisitor):
     def _visit_argument_defaults(self, args: ast.arguments) -> None:
         for default in args.defaults:
             self.visit(default)
-        for default in args.kw_defaults:
-            if default is not None:
-                self.visit(default)
+        for kw_default in args.kw_defaults:
+            if kw_default is not None:
+                self.visit(kw_default)
 
     def _visit_deferred_body(
         self,

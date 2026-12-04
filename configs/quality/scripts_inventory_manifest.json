@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T17:23:04.071388+00:00",
+  "generated_at": "2026-12-04T17:39:07.763117+00:00",
   "summary": {
     "total_scripts": 790,
     "status_counts": {
@@ -16964,7 +16964,7 @@
       "references": [
         {
           "path": "scripts/engineering/qa/import_graph_inventory.py",
-          "line": 24,
+          "line": 23,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa.file_discovery import discover_files"
         },
