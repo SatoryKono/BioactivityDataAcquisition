@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7b91ed547a4b379f93e27eb80522687c03d3396d",
+  "source_ref": "209859b68e75b5f11951d2645c76a439b1c42695",
+  "source_reviews": {
+    "src/bioetl/application/core/batch_extraction_loop_service.py": "При сбое чтения сохраняется стадия extract. Создание и закрытие уже полученного итератора остаются у действующего владельца.",
+    "src/bioetl/application/services/execution/_pipeline_runner_support.py": "Передаёт стадию и признаки сбоя в RunResult. Сверена привязка предварительного отчёта к первому вызову build_artifacts_from_result на строке 168.",
+    "src/bioetl/application/services/execution/pipeline_run_execution_service.py": "Сохраняет стадию и ограниченный набор диагностических значений в результате выполнения. Для регистрации по-прежнему используется журнал запуска.",
+    "src/bioetl/application/services/execution/pipeline_runner_models.py": "Расширяет RunResult опциональными полями состояния запроса и стадии. В них хранятся значения в памяти.",
+    "src/bioetl/application/services/run_reports/enrichment.py": "Добавляет подтверждённые счётчики и признаки ошибки в отчёт. Для существующего поиска артефакта и обхода glob сверено смещение строк.",
+    "src/bioetl/domain/exceptions/network/service.py": "Размещает ограниченный набор скалярных признаков HTTP-запроса рядом с типами ошибок провайдера. Данные хранятся в памяти.",
+    "src/bioetl/domain/exceptions/network/timeout.py": "Передаёт состояние HALF_OPEN и неизвестное время завершения пробного запроса в существующем исключении.",
+    "src/bioetl/infrastructure/adapters/chembl/_fetch_resilience_error.py": "Добавляет подтверждённое смещение страницы и состояние защиты к существующей классифицированной ошибке.",
+    "src/bioetl/infrastructure/adapters/chembl/_health_probe.py": "Помечает существующий GET как диагностический. Общий HTTP-клиент управляет транспортом и временем жизни ответа.",
+    "src/bioetl/infrastructure/adapters/chembl/fetch_paging_mixin.py": "Передаёт смещение неудачной страницы в существующий обработчик ошибок. Страницу читает тот же HTTP-клиент.",
+    "src/bioetl/infrastructure/adapters/chembl/fetch_resilience_mixin.py": "Передаёт необязательное смещение страницы в обработчик ошибки выборки.",
+    "src/bioetl/infrastructure/adapters/chembl/health.py": "Фиксирует ноль отправок при раннем отклонении до построения запроса страницы.",
+    "src/bioetl/infrastructure/adapters/circuit_breaker_contract.py": "Фиксирует занятую пробу восстановления и неизвестный срок её завершения в решении по снимку состояния.",
+    "src/bioetl/infrastructure/adapters/decorators/_circuit_breaker_support.py": "Описывает протокол удержания допуска в потоке и передачу состояния при отказе. Новая фоновая задача не создаётся.",
+    "src/bioetl/infrastructure/adapters/decorators/_data_source_delegation.py": "Возвращает итератор исходного адаптера напрямую. Вызывающая сторона получает возможность закрыть его при досрочном выходе.",
+    "src/bioetl/infrastructure/adapters/decorators/circuit_breaker.py": "Удерживает допуск до выхода из итерации и закрывает источник при досрочном окончании. При общей защите HTTP-клиент ведёт учёт исхода.",
+    "src/bioetl/infrastructure/adapters/http/_circuit_breaker_support.py": "Сверены изменения помощников переходов состояний и расчёта паузы. Метрики передаются через существующий порт.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_models.py": "Сохраняет в памяти число отправок и ограниченный набор полей из полученных заголовков одного запроса.",
+    "src/bioetl/infrastructure/adapters/http/_client_retry_request_flow.py": "Передаёт состояние запроса между попытками и добавляет сведения в итоговое исключение. Отправку продолжает выполнять общий HTTP-клиент.",
+    "src/bioetl/infrastructure/adapters/http/circuit_breaker.py": "Резервирует единственный допуск под существующей блокировкой экземпляра. Завершение, отмена и ручной сброс сверяются с поколением операции.",
+    "src/bioetl/infrastructure/adapters/http/client_request_methods_mixin.py": "Передаёт признак диагностического таймера в существующем однократном GET. Получатель потокового ответа по-прежнему отвечает за его закрытие.",
+    "src/bioetl/infrastructure/adapters/http/client_retry_mixin.py": "Передаёт существующему HTTP-транспорту функции фиксации отправки и получения заголовков.",
+    "src/bioetl/infrastructure/adapters/http/request_timing.py": "Фиксирует отправку и полученные заголовки. Буферизуемый ответ закрывается также при прерывании чтения тела. Потоковым ответом управляет получатель.",
+    "src/bioetl/interfaces/cli/commands/domains/run/result_presenter.py": "Выводит подтверждённые поля ошибки и счётчики записи через существующие средства форматирования CLI."
+  },
+  "line_updates": {
+    "src/bioetl/application/services/execution/_pipeline_runner_support.py": {
+      "168": 168
+    }
+  }
+}
