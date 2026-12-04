@@ -992,7 +992,7 @@ def render_run_catalog_badge() -> str:
         f'aria-label="Run ID catalog cache: {label}" '
         'style="display:inline-block;flex:0 0 64px;width:64px;min-width:64px;'
         "max-width:64px;box-sizing:border-box;align-self:center;"
-        "text-align:center;white-space:nowrap;font:600 12px/16px Arial;"
+        "text-align:center;white-space:nowrap;font:600 16px/20px Arial;"
         'border:1px solid currentColor;border-radius:3px">'
         f"{label}</span>"
     )
@@ -1062,8 +1062,7 @@ def stamp_selector_columns(payload: dict[str, object]) -> None:
         url = url.replace("response_shape=list", "response_shape=options")
         if "allow_stale=" not in url:
             url += "&allow_stale=1"
-        if "label_style=" not in url:
-            url += "&label_style=plain"
+        url = url.replace("&label_style=plain", "")
         infinity["url"] = url
         infinity["parser"] = "backend"
         infinity["root_selector"] = SELECTOR_ROWS

@@ -73,11 +73,6 @@ async def test_stale_is_immediate_under_saturation_and_expires(monkeypatch):
         "text": "assay [STALE catalog]",
         "value": "chembl_assay",
     }
-    plain_query = {**QUERY, "label_style": "plain"}
-    plain = await read(cache, loader, plain_query, limiter=asyncio.Semaphore(0))
-    assert plain["catalog"] == result["catalog"]
-    assert plain["items"] == PAYLOAD["items"]
-    assert cache.status({**plain_query, "status_only": "1"}) == result["catalog"]
     await asyncio.gather(*cache._tasks.values())
     assert cache.status(QUERY)["last_refresh_error"] == "capacity_exhausted"
     now[0] = module.MAX_AGE_SECONDS + 1

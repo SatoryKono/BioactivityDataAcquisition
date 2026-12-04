@@ -25,7 +25,6 @@ catalog_availability:
   refresh: single_flight_per_exact_query
   cold_start: bounded_wait_then_typed_503_or_504
   stale_display: '[STALE catalog]'
-  dashboard_label_style: label_style=plain
   dashboard_status_badge: run_catalog_status
   metadata:
   - state

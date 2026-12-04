@@ -579,7 +579,7 @@ def test_http_selector_frames_declare_columns_for_empty_catalogs() -> None:
             assert "response_shape=options" in infinity["url"], path.name
             assert infinity["url"].count("allow_stale=1") == 1, path.name
             assert infinity["parser"] == "backend", path.name
-            assert "label_style=plain" in infinity["url"], path.name
+            assert "label_style=" not in infinity["url"], path.name
             expected_rows = (
                 RUN_CATALOG_STATUS_ROWS
                 if variable["name"] == RUN_CATALOG_STATUS_VARIABLE
@@ -607,11 +607,12 @@ def test_run_catalog_badge_uses_hidden_scoped_status(profile: str) -> None:
         assert status["query"]["infinityQuery"]["url"] == (
             options["url"] + "&status_only=1"
         )
-        assert options["url"].count("label_style=plain") == 1
+        assert "&status_only=" not in options["url"]
         nav = next(panel for panel in dashboard["panels"] if panel["id"] == 1000)
         content = nav["options"]["content"]
         assert 'class="bioetl-run-catalog-status"' in content
         assert "width:64px;min-width:64px;max-width:64px" in content
+        assert "font:600 16px/20px Arial" in content
         assert "${run_catalog_status:text}" in content
 
 

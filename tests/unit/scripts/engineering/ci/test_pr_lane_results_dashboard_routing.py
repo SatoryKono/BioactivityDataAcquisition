@@ -28,6 +28,31 @@ def test_dashboard_query_duplicate_allowlist_routes_to_promql_gates() -> None:
     assert report["covers_full_suite"] is False
 
 
+@pytest.mark.parametrize(
+    ("path", "owner"),
+    [
+        (
+            "docs/03-guides/dashboard-guide.md",
+            "tests/architecture/test_observability_docs_drift.py",
+        ),
+        (
+            "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1",
+            "tests/unit/scripts/ops/observability/test_grafana_render_contract.py",
+        ),
+    ],
+)
+def test_dashboard_audit_preflight_surfaces_are_routed(path: str, owner: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    preflight = (
+        "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py"
+    )
+    expected = {owner, preflight}
+    assert expected <= set(affected_pytest_targets([path], repo_root=root))
+    report = build_shadow_compare([path], repo_root=root)
+    assert expected <= set(report["selected"])
+    assert report["covers_full_suite"] is False
+
+
 def test_pipeline_failure_runbook_routes_to_alert_contract() -> None:
     root = Path(__file__).resolve().parents[5]
     path = "docs/05-operations/runbooks/pipeline-failure-critical.md"

@@ -1445,6 +1445,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
     ),
+    "docs/03-guides/dashboard-guide.md": (
+        "tests/architecture/test_observability_docs_drift.py",
+        "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1": (
+        "tests/unit/scripts/ops/observability/test_grafana_dashboard_audit_preflight.py",
+        "tests/unit/scripts/ops/observability/test_grafana_render_contract.py",
+    ),
     "docs/05-operations/01-monitoring-guide.md": (
         "tests/integration/test_grafana_dashboard_links.py",
         "tests/unit/scripts/ops/observability/test_check_published_observability_endpoints.py",

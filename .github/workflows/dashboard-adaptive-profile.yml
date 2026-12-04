@@ -208,20 +208,42 @@ jobs:
           export GF_SECURITY_ADMIN_PASSWORD="$(openssl rand -hex 24)"
           export GRAFANA_PASSWORD="$GF_SECURITY_ADMIN_PASSWORD"
           export GRAFANA_USERNAME=admin
-          trap 'docker rm -f grafana-layout >/dev/null 2>&1 || true' EXIT
+          tls_dir="$(mktemp -d)"
+          cleanup() {
+            docker rm --force --volumes grafana-layout >/dev/null 2>&1 || true
+            rm -f -- "$tls_dir/server.key" "$tls_dir/server.crt"
+            rmdir -- "$tls_dir"
+          }
+          trap cleanup EXIT
+          (
+            umask 077
+            openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 \
+              -subj /CN=127.0.0.1 -addext 'subjectAltName=IP:127.0.0.1' \
+              -keyout "$tls_dir/server.key" -out "$tls_dir/server.crt"
+            # Only the runner can traverse tls_dir. Grafana reads the bind-mounted
+            # key through its supplementary group without running as root.
+            chmod 0640 "$tls_dir/server.key"
+            chmod 0644 "$tls_dir/server.crt"
+          )
           docker run --detach --name grafana-layout --entrypoint /run.sh \
             --publish 127.0.0.1::3000 \
+            --group-add "$(id -g)" \
             --env GF_SECURITY_ADMIN_PASSWORD \
+            --env GF_SERVER_PROTOCOL=https \
+            --env GF_SERVER_CERT_FILE=/run/bioetl-layout-server.crt \
+            --env GF_SERVER_CERT_KEY=/run/bioetl-layout-server.key \
+            --volume "$tls_dir/server.crt:/run/bioetl-layout-server.crt:ro" \
+            --volume "$tls_dir/server.key:/run/bioetl-layout-server.key:ro" \
             --env GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=bioetl-selectorshell-panel \
             --volume "$PWD/$provider:/etc/grafana/provisioning/dashboards/bioetl.yaml:ro" \
             --volume "$PWD/$dashboard_dir:/var/lib/$dashboard_dir:ro" \
             --volume "$PWD/grafana/plugins/bioetl-selectorshell-panel/dist-adaptive:/var/lib/grafana/plugins/bioetl-selectorshell-panel:ro" \
             "$image"
-          export BIOETL_GRAFANA_LAYOUT_URL="http://$(docker port grafana-layout 3000/tcp)"
+          export BIOETL_GRAFANA_LAYOUT_URL="https://$(docker port grafana-layout 3000/tcp)"
           ready=false
           for _ in $(seq 1 480); do
             if curl --fail --silent --output /dev/null --max-time 2 \
-              --user "$GRAFANA_USERNAME:$GRAFANA_PASSWORD" \
+              --cacert "$tls_dir/server.crt" --user "$GRAFANA_USERNAME:$GRAFANA_PASSWORD" \
               "$BIOETL_GRAFANA_LAYOUT_URL/api/dashboards/uid/bioetl-overview-v2"; then
               ready=true
               break
@@ -232,7 +254,7 @@ jobs:
             docker logs --tail 30 grafana-layout
             exit 1
           fi
-          uv run --frozen --no-build pytest \
+          SSL_CERT_FILE="$tls_dir/server.crt" uv run --frozen --no-build pytest \
             tests/integration/test_dashboard_first_window_noscroll.py \
             tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
             tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \

@@ -59,11 +59,12 @@ them does not reread manifests, ledger entries, or report identities. Concurrent
 requests for the same query share one refresh. Scope, timezone and selection
 policy are isolated by the cache key.
 
-Existing filter-options clients receive the `[STALE catalog]` label on older
-eligible snapshots. Shipped Grafana selectors request plain labels with
-`label_style=plain`. The navigation badge shows the cache state for the
-current Run ID catalog scope. Run dates describe execution. The badge tracks
-catalog availability and age independently of the saved evidence.
+The filter-options API marks older eligible snapshots by appending
+`[STALE catalog]` to each option's text. Grafana removes this suffix from
+displayed options and keeps the original values. The navigation badge shows
+the cache state for the current Run ID catalog scope. Run dates describe
+execution. The badge tracks catalog availability and age independently of the
+saved evidence.
 
 The JSON `catalog` object exposes snapshot identity, age, refresh state and the
 last refresh error. Adding `status_only=1` to the same query inspects this state
