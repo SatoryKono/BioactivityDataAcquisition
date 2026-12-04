@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import yaml
@@ -114,7 +115,7 @@ def qualify_synthetic_profile_digest(
     workspace: Path,
     rehearsal_root: Path,
     checked: dict[str, Path],
-    load_profile_bytes,
+    load_profile_bytes: Callable[[], LoadedIupharProfile | None],
 ) -> str:
     """Validate the pinned runtime closure and return the loaded profile digest."""
     files = collect_target_profile_runtime_files(profile_path, profile_digest)

@@ -286,7 +286,11 @@ def get_pipeline_yaml_for_dq(
     raise TypeError("Pipeline YAML config must provide model_dump() or be a mapping")
 
 
-def create_metrics_service(*, logger=None, tracer=None):
+def create_metrics_service(
+    *,
+    logger: LoggerPort | None = None,
+    tracer: TracingPort | None = None,
+) -> MetricsService:
     resolved = logger if logger is not None else NoOpLogger()
     return MetricsService(
         logger=resolved,
@@ -297,7 +301,9 @@ def create_metrics_service(*, logger=None, tracer=None):
     )
 
 
-def refresh_control_plane_integrity_metrics(settings, *, logger=None) -> None:
+def refresh_control_plane_integrity_metrics(
+    settings: Settings, *, logger: LoggerPort | None = None
+) -> None:
     try:
         if not settings.observability.metrics_enabled:
             return
@@ -324,7 +330,7 @@ def refresh_control_plane_integrity_metrics(settings, *, logger=None) -> None:
             )
 
 
-def bootstrap_metrics_service(*, logger=None):
+def bootstrap_metrics_service(*, logger: LoggerPort | None = None) -> MetricsService:
     settings = get_settings()
     return create_metrics_service(
         logger=logger,

@@ -5,6 +5,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from pathlib import Path
 
+from bioetl.infrastructure.storage.target_classification_migration_bundle import (
+    TargetMigrationPaths,
+)
 from bioetl.infrastructure.storage.target_migration_row_ops import by_id as _by_id
 from iuphar_target_class.stage0.io import sha256_file
 
@@ -37,7 +40,7 @@ def _frozen_restoration(
 
 
 def _append_frozen_restoration(
-    paths: object,
+    paths: TargetMigrationPaths,
     frozen: Mapping[str, object],
     silver: list[dict[str, object]],
     gold: list[dict[str, object]],

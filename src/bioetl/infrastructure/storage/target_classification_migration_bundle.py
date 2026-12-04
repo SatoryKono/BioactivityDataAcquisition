@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from bioetl.infrastructure.storage.target_classification_migration_state import (
-    TargetMigrationJournal,
+    TargetMigrationJournal as TargetMigrationJournal,
 )
 from bioetl.infrastructure.storage.target_migration_journal_io import (
     _JOURNAL_JSON as _JOURNAL_JSON,
@@ -378,3 +378,18 @@ def _verify_restore_pairs(
     for name in order[len(moved) :]:
         if not _matches_hashes(paths[name], name, state["original_hashes"][name]):
             raise ValueError("unmoved rollback bytes changed or journal is stale")
+
+
+__all__ = [
+    "TargetMigrationJournal",
+    "TargetMigrationPaths",
+    "_JOURNAL_JSON",
+    "_assert_rollback_renames_supported",
+    "_matches_hashes",
+    "_migration_resource_names",
+    "_preserve_displaced",
+    "_rename_no_replace",
+    "_restore_source",
+    "_tree_hashes",
+    "_verify_restore_pairs",
+]

@@ -22,7 +22,7 @@ from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
     _project_records_for_gold_schema,
 )
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
-from bioetl.infrastructure.storage.target_migration_composite import _same
+from bioetl.infrastructure.storage.target_migration_row_ops import same_values as _same
 
 _GoldProjector = Callable[[pl.DataFrame, object], pl.DataFrame]
 

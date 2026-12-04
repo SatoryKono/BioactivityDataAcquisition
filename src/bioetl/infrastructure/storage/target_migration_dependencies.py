@@ -2,21 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import yaml
 
 from bioetl.infrastructure.adapters.iuphar import load_profile
 from bioetl.infrastructure.storage.target_candidate_dependencies import (
-    _DependencyCollector,
+    _DependencyCollector as _DependencyCollector,
+)
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _digest,
-    _local_path,
     _mapping,
     _safe_path,
     _sha256,
     _text,
     _workspace,
+)
+from bioetl.infrastructure.storage.target_candidate_dependencies import (
+    _local_path as _local_path,
 )
 from bioetl.infrastructure.storage.target_candidate_dependencies import (
     _reject_links as _reject_links,
@@ -107,7 +111,7 @@ def _maybe_load_isolated_profile(
     destination: Path,
     *,
     mode: object,
-    classification: dict[str, object],
+    classification: Mapping[str, object],
 ) -> None:
     if mode == "off":
         return
@@ -217,9 +221,13 @@ def _copy_verified(
 
 
 __all__ = [
+    "_DependencyCollector",
+    "_local_path",
+    "_reject_links",
     "backup_target_dependencies",
     "collect_target_candidate_dependencies",
     "collect_target_dependencies",
+    "collect_target_profile_runtime_files",
     "isolate_synthetic_old_dependencies",
     "verify_target_dependencies",
 ]
