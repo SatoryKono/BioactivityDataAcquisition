@@ -300,6 +300,44 @@ def test_extended_indexed_channels_match_exhaustive(field, attribute, scope, met
     assert legacy.result.match_status != "matched"
 
 
+@pytest.mark.parametrize(
+    ("field", "attribute", "value", "method"),
+    (
+        ("ensembl_gene", "ensembl_gene_ids", "ENSG00000000001", "ensembl_gene"),
+        ("entrez_gene", "entrez_gene_ids", "1234", "entrez_gene"),
+        ("hgnc_name", "approved_hgnc_symbols", "GENE1", "hgnc_name"),
+        ("gene_name", "gene_names", "gene one", "gene_name"),
+    ),
+)
+def test_legacy_unsupported_channels_preserve_candidate_evidence(
+    field, attribute, value, method
+):
+    target = replace(
+        CatalogTarget("1", (), None, None, "9606", (), ()), **{attribute: (value,)}
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(target,),
+        annotations={},
+        family_nodes=(),
+        type_to_class={},
+        family_to_class={},
+    )
+    row = pipeline.classify_batch(
+        (RawTargetRow("x", {field: value, "organism": "9606"}, "protein"),),
+        snapshot=snapshot,
+        provenance=_provenance(),
+        run_id="test",
+    ).rows[0]
+
+    assert row.result.match_status == "source_unavailable"
+    assert row.result.matched_target_id is None
+    assert row.result.candidate_target_ids == ("1",)
+    assert method in row.match_methods
+
+
 def test_extended_conflict_scope_and_exclusion_fail_closed():
     p = Provenance("fixture", "row", "hash", "decision")
     ensembl = Scope("ensembl", "gene_id", "9606", "target")

@@ -514,6 +514,41 @@ def render_candidate_reference_companion(
     )
 
 
+def isolated_candidate_snapshot_id(
+    source_snapshot: bytes, raw_source_snapshot: bytes | None = None
+) -> str:
+    """Bind an isolated candidate identity to every source snapshot it uses."""
+    identity = "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
+    if raw_source_snapshot is not None:
+        identity += ":" + hashlib.sha256(raw_source_snapshot).hexdigest()
+    return identity
+
+
+def _validated_raw_candidate_source(
+    raw_source_snapshot: bytes | None, reference: AcceptedReference
+) -> dict[str, object] | None:
+    """Require candidate identity edges to match their retained source bytes."""
+    if raw_source_snapshot is None:
+        if reference.catalog.identity_edges:
+            raise ValueError(
+                "isolated candidate identity edges require their source snapshot"
+            )
+        return None
+    document = json.loads(raw_source_snapshot)
+    if (
+        not isinstance(document, dict)
+        or document.get("artifact") != "bioetl_iuphar_raw_species_candidate_snapshot"
+        or type(document.get("schema_version")) is not int
+        or document.get("schema_version") not in (1, 2)
+        or document.get("acceptance", False) is not None
+        or document.get("complete") is not False
+        or document.get("identity_edges")
+        != [asdict(edge) for edge in reference.catalog.identity_edges]
+    ):
+        raise ValueError("invalid isolated raw candidate source snapshot")
+    return document
+
+
 def render_isolated_candidate_qualification(
     rows: tuple[RawTargetRow, ...],
     *,
@@ -521,6 +556,7 @@ def render_isolated_candidate_qualification(
     source_snapshot: bytes,
     provenance: RunProvenance,
     run_id: str,
+    raw_source_snapshot: bytes | None = None,
 ) -> bytes:
     """Recompute isolated candidate output from input rows and a verified snapshot.
 
@@ -534,7 +570,7 @@ def render_isolated_candidate_qualification(
         or snapshot.complete
         or snapshot.admission_complete is not False
         or snapshot.snapshot_id
-        != "isolated-candidate:" + hashlib.sha256(source_snapshot).hexdigest()
+        != isolated_candidate_snapshot_id(source_snapshot, raw_source_snapshot)
     ):
         raise ValueError(
             "isolated candidate qualification requires an incomplete reference snapshot"
@@ -544,10 +580,16 @@ def render_isolated_candidate_qualification(
         not isinstance(source_document, dict)
         or source_document.get("artifact")
         != "bioetl_iuphar_extended_candidate_snapshot"
-        or source_document.get("schema_version") != 2
+        or type(source_document.get("schema_version")) is not int
+        or source_document.get("schema_version") not in (2, 3)
         or not isinstance(source_document.get("type_ledger"), list)
+        or (
+            source_document.get("schema_version") == 3
+            and not isinstance(source_document.get("source_identity_facts"), list)
+        )
     ):
         raise ValueError("invalid isolated candidate source snapshot")
+    raw_document = _validated_raw_candidate_source(raw_source_snapshot, reference)
     result = classify_batch(
         rows, snapshot=snapshot, provenance=provenance, run_id=run_id
     )
@@ -572,6 +614,8 @@ def render_isolated_candidate_qualification(
     # Unresolved type facts are not accepted assertions, but must remain visible
     # alongside the derived dictionary, including their original provenance.
     companion["source_snapshot"] = source_document
+    if raw_document is not None:
+        companion["raw_source_snapshot"] = raw_document
     dictionary = {key: value for key, value in companion.items() if key != "rows"}
     return canonical_json_bytes(
         {
@@ -597,6 +641,7 @@ def write_isolated_candidate_qualification(
     source_snapshot: bytes,
     provenance: RunProvenance,
     run_id: str,
+    raw_source_snapshot: bytes | None = None,
 ) -> str:
     """Publish an immutable isolated qualification and return its SHA-256."""
     payload = render_isolated_candidate_qualification(
@@ -605,6 +650,7 @@ def write_isolated_candidate_qualification(
         source_snapshot=source_snapshot,
         provenance=provenance,
         run_id=run_id,
+        raw_source_snapshot=raw_source_snapshot,
     )
     if not _create_new(destination, payload, root=root):
         raise FileExistsError("candidate qualification destination already exists")

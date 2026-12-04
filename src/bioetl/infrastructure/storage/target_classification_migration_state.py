@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import NotRequired, TypedDict
 
-from bioetl.infrastructure.storage.target_candidate_qualification import (
+from bioetl.infrastructure.storage.target_qualification_models import (
     CandidateQualificationRecord,
 )
 from bioetl.infrastructure.storage.target_classification_guard import (
@@ -46,14 +46,19 @@ class TargetMigrationTransition:
 
 
 def resolve_target_migration_transition(
-    source_profile: str, destination_profile: str, *, synthetic_rehearsal: bool = False
+    source_profile: str,
+    destination_profile: str,
+    *,
+    synthetic_rehearsal: bool = False,
+    isolated_rehearsal: bool = False,
 ) -> TargetMigrationTransition:
     """Accept catalogued pairs; V33 is available only to isolated rehearsals."""
     if (source_profile, destination_profile) in _BLOCKED_TRANSITIONS:
         raise ValueError(_BLOCKED_TRANSITIONS[(source_profile, destination_profile)])
     pair = (source_profile, destination_profile)
+    rehearsal = synthetic_rehearsal or isolated_rehearsal
     if pair not in _EXECUTABLE_TRANSITIONS and not (
-        synthetic_rehearsal and pair in _SYNTHETIC_REHEARSAL_TRANSITIONS
+        rehearsal and pair in _SYNTHETIC_REHEARSAL_TRANSITIONS
     ):
         raise ValueError(
             "unsupported target migration transition "
@@ -155,3 +160,4 @@ class TargetMigrationJournal(TypedDict):
     dependency_schema_versions: dict[str, int]
     fk_restoration: dict[str, object]
     candidate_qualification: NotRequired[CandidateQualificationRecord]
+    rehearsal_table_pins: NotRequired[dict[str, dict[str, object]]]

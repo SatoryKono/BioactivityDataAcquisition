@@ -136,8 +136,10 @@ def load_isolated_candidate_bundle(
     profile_hash = require_sha256(document.get("profile_sha256"))
     snapshot_hash = require_sha256(document.get("snapshot_sha256"))
     profile = object_document(profile_raw)
-    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2,))
+    header(profile, "bioetl_iuphar_extended_candidate_profile", versions=(2, 3))
     _validate_profile(profile)
+    version = profile["schema_version"]
+    assert type(version) is int
     source_metadata = profile.get("sources")
     snapshot_metadata = profile.get("snapshot")
     if not isinstance(source_metadata, dict) or not isinstance(snapshot_metadata, dict):
@@ -147,7 +149,8 @@ def load_isolated_candidate_bundle(
         sha256(profile_raw) != profile_hash
         or sha256(snapshot) != snapshot_hash
         or snapshot_metadata.get("sha256") != snapshot_hash
-        or snapshot != _rebuild_extended_candidate(sources, source_metadata)
+        or snapshot
+        != _rebuild_extended_candidate(sources, source_metadata, version=version)
     ):
         raise ValueError("isolated bundle candidate digest mismatch")
     reference = _verified_reference(snapshot, limits)

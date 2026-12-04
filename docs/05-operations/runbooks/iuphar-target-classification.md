@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only single-instance (ADR-010), local filesystem storage, MemoryLock.
-  Last verified: '2026-11-28'
+  Last verified: '2026-12-03'
 
 ______________________________________________________________________
 
@@ -25,6 +25,85 @@ historical replay and rollback. The extended model contracts in the source do
 not by themselves activate a classifier, migrate physical tables, or admit a
 profile. The current migration CLI and the V31 commands below must not be used
 as evidence that a four-table V33 transition is supported.
+
+For development only, the Python migration API can rehearse a V31 or V32 to
+V33 bundle in a dedicated `reports/local/<occurrence>` tree. It requires
+caller-supplied standalone and Composite candidates, binds the copied
+configurations and table paths, pins their Delta identities and versions, and
+journals the four table replacements followed by the Composite configuration
+and finally the target configuration. It can restore the original bytes of
+all six resources after promotion or an interrupted replacement.
+For standalone V31/V32 sources, the candidate builder copies the original
+Delta table and appends the V33 version, retaining its table identity and the
+older log and data files present in the source. For all four tables,
+validation requires the same table identity, the next Delta version and
+matching hashes for every source file. The Python function
+`build_target_rehearsal_from_replay` in the offline replay composition module
+can also build Composite candidates from an integrity-pinned replay: it repeats
+the merge, compares both outputs, validates the captured classifier decisions
+and Silver hashes, then copies and extends the Composite Delta tables. It
+preserves closed Gold rows and checks the resulting physical history. Supply a
+real rehearsal binding, a fresh disjoint destination inside the occurrence and
+an explicit row limit. A failed build leaves its partial occurrence for
+inspection; do not reuse it. The caller must independently establish the input
+cohort, source, profile and implementation provenance. This does not restore
+versions whose files were already removed or authenticate the source.
+The same development-only candidate build can be invoked with
+`python -m scripts.ops.target_classification_migration rehearsal-build-composite`
+and explicit `--plan`, `--rehearsal-root`, `--rehearsal-configs`,
+`--rehearsal-data`, `--replay-bundle`, `--replay-sha256`, `--max-replay-rows`
+and `--output`. The plan must specify an isolated V31/V32 → V33 transition and
+the original and candidate paths for all four tables and both configurations;
+the configs and data paths must be copied resources under the occurrence.
+This command builds Composite candidates only; it does not prepare, promote,
+roll back or activate the bundle. The digest pins bytes but does not
+authenticate their origin.
+Once all four candidate tables and both candidate configs exist, the separate
+development-only `rehearsal-cycle` action of
+`python -m scripts.ops.target_classification_migration` accepts `--plan`, `--rehearsal-root`,
+`--rehearsal-configs` and `--rehearsal-data`. The plan also contains the frozen
+`legacy_include_fields`. It resolves an isolated binding, prepares a journal,
+promotes the copied bundle, checks each published Delta identity and version and
+the journaled bytes of all four tables and both configurations, then rolls the
+copies back and rechecks their original identities, versions and bytes.
+On an exception or keyboard interrupt during promotion or its post-check, it
+attempts rollback if the journal is still promoting or promoted and propagates
+the failure. A process kill cannot run that handler. Keep the isolated occurrence
+quiescent and preserve its journal; for a journal in `promoting` or `promoted`,
+run `python -m scripts.ops.target_classification_migration rehearsal-recover`
+with the same `--plan`, `--rehearsal-root`, `--rehearsal-configs` and
+`--rehearsal-data`. Recovery verifies the occurrence and recorded binding,
+restores the original bundle, and checks the four original Delta identities and
+versions plus the original bytes of all six resources. It does not need either
+moved candidate configuration to remain at
+its old path. A changed binding, changed original bytes or missing external
+dependency stops recovery. This procedure addresses a restarted process, not
+durability after machine or disk loss. Failure to restore or verify is not a
+successful rehearsal.
+The rehearsal checks Composite row/history preservation, current profile and
+Silver/Gold linkage. Its preparation and promotion steps do not authenticate
+or revalidate the builder's replay and hashes, the full descriptor and evidence
+closure, or live admission; using the builder does not change those limits.
+For row-limited development diagnostics, the Composite merge builder can accept a
+single-use `CompositeTargetReplayRecorder` with an explicit row limit. After a
+successful data and evidence commit it exposes the observed classifier inputs
+and pre-classification and pre-hash frames for separate replay and hash checks.
+The offline `replay_assay` Python API also accepts that capture for
+`composite_target`; it withholds the observations until the replay has compared
+both output layers, written its verification receipt and closed storage. A
+failed or cancelled replay discards them. This does not make the replay bundle
+or observations trusted migration evidence.
+The capture retains those values in memory and does not impose a byte limit.
+These in-memory observations do not authenticate the input snapshot, profile,
+implementation or persisted outputs and do not change migration admission.
+Use only a binding resolved by `bind_target_rehearsal` against the actual active
+configuration and settings; the storage API cannot authenticate a manually
+constructed binding. A dedicated path alone does not prove it is inactive.
+Keep the occurrence quiescent: filesystem checks do not prevent a concurrent
+process from replacing paths after validation. External dependencies are
+read-only during four-table rollback; a missing dependency stops recovery rather
+than being rewritten. This rehearsal is not an activation receipt, an operator
+cutover procedure, or permission to promote canonical tables.
 
 The intended release closure is accepted source and admission policy → snapshot
 → candidate profile (without an acceptance receipt) → independent qualification
@@ -256,8 +335,11 @@ fields into it. `"off"` does not bind a classifier.
 With an enabled profile, `composite_target` also classifies after its dependency
 joins, using the pinned workflow configuration when present. Historical replay
 without a saved target classification configuration leaves the post-join
-classifier disabled. A composite target
-record can hold fields the standalone projection never sees. The kernel reads
+classifier disabled. Before creating replay output, the replay checks that the
+captured required-table declaration matches the restored seed and successful
+dependency/enricher selections. This check does not authenticate the capture or
+establish the complete migration cohort. A composite target record can hold
+fields the standalone projection never sees. The kernel reads
 `gene_symbol` and `gene_id` only when they are already on the business row.
 The `chembl_target` extractor leaves these fields and `keywords`, `predicted_l1`,
 and `predicted_l2` unset.
@@ -585,6 +667,18 @@ content checks, provenance map, stage report, and every copy. Stage0 verifies
 ledger/raw/canonical byte bindings and row hashes. Its report explicitly
 records no biological acceptance. Publish a separate occurrence when any
 input changes; do not replace an earlier occurrence.
+
+For an isolated candidate qualification supplied to migration preparation,
+`CandidateQualificationInput` also requires the pinned `frozen_inputs`
+manifest from `freeze_target_inputs`, the pinned Stage0 V2 manifest, and its
+single selected `stage0_cohort_source`. The selected cohort must be the complete
+physical Silver cohort, with no direct-IUPHAR-ID source column. Preparation and
+promotion check the frozen Silver table ID, version, file hashes and cohort,
+reproduce the canonical rows from the pinned raw source and conversion ledger,
+and preserve the Stage0 copies and proof artifacts with the migration backup.
+These checks establish byte and business-row agreement, not an independent
+attestation that the source was originally exported from that Delta table or
+approval for production use.
 
 ### Execute independent reference acceptance
 

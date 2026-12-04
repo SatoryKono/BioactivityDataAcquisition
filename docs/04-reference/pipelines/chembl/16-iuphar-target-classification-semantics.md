@@ -134,13 +134,17 @@ Scoped exclusions, missing sources and resource limits cannot be flattened into
 an unconditional `not_found` or truncated `matched`. Evaluate independent
 stable channels together: alternatives within a group are OR, mandatory
 independent groups are AND; disjoint hits are `identity_conflict`, while a
-no-hit channel alone is not a conflict. These are future requirements, not a
+no-hit channel alone is not a conflict. These release requirements are not a
 claim of current provider coverage or broad biological accuracy.
 
-The proposed standalone V33 and composite 1.2 field counts and version pins
-must be confirmed on the implementation commit. Qualification, migration and
-activation require their own evidence; no thresholds, approvals or actual
-table contents are implied by this page.
+The standalone `3.3.0` selector contains 24 classification fields: the nine
+`3.1.0` fields, the 11 `3.2.0` detail fields, and the four R5/R6 scalars.
+Composite Gold `1.2.0` selects 13: the nine `1.1.0` fields and the four
+scalars, not the standalone detail fields. Both versions are prepared in the
+contract registry but inactive for this release; the active configurations are
+not evidence of their activation. Qualification, migration and activation
+require their own evidence; no thresholds, approvals or actual table contents
+are implied by this page.
 
 ## Paths, missing markers, legacy Other
 

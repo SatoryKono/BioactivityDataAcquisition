@@ -27,7 +27,11 @@ class Scope:
 
 
 def _lookup_value(scope: Scope, value: str) -> str:
-    if (scope.namespace, scope.field) == ("gene", "gene_name"):
+    if (scope.namespace, scope.field) in {
+        ("gene", "gene_name"),
+        ("text", "full_name"),
+        ("text", "synonym"),
+    }:
         return normalize_text(value)
     if (scope.namespace, scope.field) == ("hgnc", "name"):
         return approved_symbol_key(value)

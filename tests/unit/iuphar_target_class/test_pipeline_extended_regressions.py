@@ -1,12 +1,17 @@
 """Pipeline regression tests for extended matching and reference projection."""
 
+import hashlib
 from dataclasses import replace
 
 import pytest
 from iuphar_target_class import pipeline
-from iuphar_target_class.identifier_roles import EXTENDED_POLICY_VERSION
+from iuphar_target_class.identifier_roles import (
+    EXTENDED_POLICY_VERSION,
+    REVIEWED_CLASS_POLICY_VERSION,
+)
 from iuphar_target_class.matching import CatalogTarget
-from iuphar_target_class.models import RawTargetRow, RunProvenance
+from iuphar_target_class.models import ProviderAnnotation, RawTargetRow, RunProvenance
+from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
 from iuphar_target_class.reference_annotations import (
     AcceptedReference,
     FamilyDefinition,
@@ -28,6 +33,57 @@ def _provenance() -> RunProvenance:
     return RunProvenance(
         "fixture", "fixture-base", "fixture-rules", "fixture-schema", "t", "t"
     )
+
+
+@pytest.mark.parametrize(
+    ("uniprot", "expected_class"),
+    ((None, "Enzyme.Hydrolase"), ("P12345", "Enzyme")),
+)
+def test_unsupported_candidate_does_not_veto_ec_fallback(uniprot, expected_class):
+    raw = '{"id":"1","type":"ion"}'
+    annotation = ProviderAnnotation(
+        "1", "ion", (), hashlib.sha256(raw.encode()).hexdigest(), "9606", raw
+    )
+    snapshot = pipeline.IndexedSnapshot.build(
+        snapshot_id="fixture",
+        mapping_version="v",
+        complete=True,
+        catalog=(
+            CatalogTarget(
+                "1", ("P12345",), None, None, "9606", (), (), gene_names=("marker",)
+            ),
+        ),
+        annotations={"1": annotation},
+        family_nodes=(),
+        type_to_class={"ion": "Ion Channel"},
+        family_to_class={},
+    )
+    row = pipeline.classify_batch(
+        (
+            RawTargetRow(
+                "x",
+                {
+                    "gene_name": "marker",
+                    "organism": "9606",
+                    "ec": "3.4.21.1",
+                    "uniprot": uniprot,
+                },
+                "protein",
+            ),
+        ),
+        snapshot=snapshot,
+        provenance=replace(
+            _provenance(),
+            rules_version=LOCAL_CATALOG_VERSION,
+            matching_policy_version=REVIEWED_CLASS_POLICY_VERSION,
+        ),
+        run_id="test",
+    ).rows[0]
+
+    assert row.result.match_status == "source_unavailable"
+    assert row.result.candidate_target_ids == ("1",)
+    assert "gene_name" in row.match_methods
+    assert row.result.effective_class == expected_class
 
 
 def test_reference_projection_requires_covered_ambiguous_candidates():

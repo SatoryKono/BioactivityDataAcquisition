@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Final, cast
 
 import polars as pl
@@ -17,6 +17,7 @@ from bioetl.application.composite.helpers.target_classification_values import (
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
+from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_BATCH_ID,
     COMPOSITE_CLASSIFICATION_OWNER,
@@ -88,6 +89,7 @@ def project_row(
     occurrence: str,
     started_at: str,
     seen: set[str],
+    capture_input: Callable[[str, JsonDict], None] | None = None,
 ) -> dict[str, str | None]:
     """Project one joined row and classify it when a target id is present."""
     features = feature_bundle(row, source_hashes_index)
@@ -110,6 +112,7 @@ def project_row(
         seen,
         target_id,
         classification_fields,
+        capture_input,
     )
     return output
 
@@ -125,6 +128,31 @@ def empty_output(completeness: str, absent: tuple[str, ...]) -> dict[str, str | 
     return output
 
 
+def write_columns(
+    df: pl.DataFrame, updates: Mapping[str, list[str | None]]
+) -> pl.DataFrame:
+    """Write the classification decisions into a frame."""
+    result = df
+    for name, values in updates.items():
+        result = result.with_columns(pl.Series(name=name, values=values, dtype=pl.Utf8))
+    return result
+
+
+def row_hash(row: Mapping[str, object]) -> str | None:
+    """Bind classification fields and the source digest into the row hash."""
+    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
+        return text_value(row.get("content_hash"))
+    if SOURCE_HASH_FIELD not in row:
+        raise ValueError("classified target row lacks source hash provenance")
+    payload: JsonDict = {
+        name: value
+        for name, value in row.items()
+        if name != "content_hash" and not name.startswith("_")
+    }
+    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
+    return str(generate_content_hash(payload, "composite_target"))
+
+
 def _classify(
     session: TargetClassificationRunState,
     business: JsonDict,
@@ -134,11 +162,14 @@ def _classify(
     seen: set[str],
     target_id: str,
     classification_fields: tuple[str, ...],
+    capture_input: Callable[[str, JsonDict], None] | None,
 ) -> None:
     row_id = composite_classification_row_id(target_id)
     if row_id in seen:
         raise ValueError("duplicate composite classification target id")
     seen.add(row_id)
+    if capture_input is not None:
+        capture_input(row_id, business)
     result = session.classify_detached(
         run_id=occurrence,
         batch_id=COMPOSITE_CLASSIFICATION_BATCH_ID,
@@ -159,5 +190,7 @@ __all__ = [
     "empty_output",
     "project_gold_classification_frame",
     "project_row",
+    "row_hash",
     "schema_column_names",
+    "write_columns",
 ]

@@ -6,7 +6,11 @@ from importlib import import_module
 
 from bioetl.domain.ports._facade_support import build_export_modules
 
-_TARGET_PORTS = ("TargetClassificationEvidencePort", "TargetClassificationPort")
+_TARGET_PORTS = (
+    "TargetClassificationEvidencePort",
+    "TargetClassificationInput",
+    "TargetClassificationPort",
+)
 _EXPORT_GROUPS: dict[str, tuple[str, ...]] = {
     "bioetl.domain.ports.adr": (
         "AdrDocument",

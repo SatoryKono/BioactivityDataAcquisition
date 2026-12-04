@@ -227,12 +227,22 @@ def test_candidate_companion_isolates_invalid_rows():
         render_candidate_reference_companion(missing, reference=reference)
 
 
-def test_isolated_candidate_output_keeps_one_row_and_full_reference():
+@pytest.mark.parametrize("version", [2, 3])
+def test_isolated_candidate_output_keeps_one_row_and_full_reference(version):
     origin = Provenance("fixture", "row", "hash", "rule")
     source_snapshot = json.dumps(
         {
             "artifact": "bioetl_iuphar_extended_candidate_snapshot",
-            "schema_version": 2,
+            "schema_version": version,
+            **(
+                {
+                    "source_identity_facts": [
+                        {"status": "unresolved", "values": {"HGNC_ID": "A|B"}}
+                    ]
+                }
+                if version == 3
+                else {}
+            ),
             "type_ledger": [
                 {"type": "kinase", "Type_name": "enzyme", "status": "unresolved"}
             ],
@@ -271,6 +281,13 @@ def test_isolated_candidate_output_keeps_one_row_and_full_reference():
     document = json.loads(output)
     assert document["acceptance"] is None
     assert document["snapshot_id"] == snapshot.snapshot_id
+    if version == 3:
+        assert (
+            document["reference_companion"]["source_snapshot"]["source_identity_facts"][
+                0
+            ]["values"]["HGNC_ID"]
+            == "A|B"
+        )
     assert len(document["classification"]) == 1
     assert document["classification"][0]["iuphar_family_id"] == "0320"
     assert document["classification"][0]["iuphar_type_name"] == "Receptor"

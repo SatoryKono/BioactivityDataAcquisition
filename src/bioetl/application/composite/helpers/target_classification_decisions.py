@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import polars as pl
 
@@ -14,6 +14,7 @@ from bioetl.application.composite.helpers.target_classification_values import te
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
+from bioetl.domain.types import JsonDict
 
 
 def collect(
@@ -24,6 +25,7 @@ def collect(
     started_at: str,
     hashes: Mapping[tuple[str, str], str],
     classification_fields: tuple[str, ...],
+    capture_input: Callable[[str, JsonDict], None] | None = None,
 ) -> tuple[dict[str, list[str | None]], dict[str, dict[str, str | None]]]:
     """Project joined rows and retain decisions by target identifier."""
     write_fields = (*classification_fields, *METADATA_FIELDS)
@@ -39,6 +41,7 @@ def collect(
             occurrence=occurrence,
             started_at=started_at,
             seen=seen,
+            capture_input=capture_input,
         )
         target_id = text_value(row.get("target_id")) or text_value(
             row.get("chembl.target.target_id")

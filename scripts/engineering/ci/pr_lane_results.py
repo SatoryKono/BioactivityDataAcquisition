@@ -1757,42 +1757,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_cc_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_cc_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_cc_edge_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_cc_rf014_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_cc_storage_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_s1192_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_mypy_typing_tip_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
-    "configs/quality/external_resource_inventory_pr13730_ex014_sonar_review.json": (
-        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
-        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
-    ),
     "configs/quality/external_resource_inventory_pr13724_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
