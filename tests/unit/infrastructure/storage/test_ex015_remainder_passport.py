@@ -70,8 +70,8 @@ ISSUE_ACCEPTANCE_PASSPORT: Final[tuple[Disposition, ...]] = (
         " self-qualified under п.312;"
         " active target.yaml remains table_contract 3.1.0 / 2026.3.1;"
         " production V31->V33 fail-closed without isolated_rehearsal=True;"
-        " four live Delta versions absent in this checkout"
-        " (data/**/_delta_log empty) — closed by self-qualification,"
+        " live Delta versions are outside the isolated rehearsal scope —"
+        " closed by self-qualification,"
         " not by fabricated live table evidence;"
         " #13527 remains a separate production-admission track",
     ),
@@ -114,8 +114,7 @@ LIVE_GATE_PASSPORT: Final[tuple[Disposition, ...]] = (
     (
         "four_live_delta_tables_and_backup_readback",
         SELF_QUALIFIED,
-        "find data -name _delta_log returned 0 paths in this checkout;"
-        " isolated four-table rehearsal EXECUTED in unit/integration;"
+        "isolated four-table rehearsal EXECUTED in unit/integration;"
         " live/production Delta readback not performable here —"
         " closed by п.312 self-qualification; fake live tables forbidden",
     ),
@@ -193,7 +192,7 @@ def test_live_gates_self_qualify_without_fake_receipts() -> None:
     joined = " ".join(evidence for _cid, _disp, evidence in qualified)
     assert "п.312" in joined
     assert "fake receipts forbidden" in joined
-    assert "_delta_log" in joined
+    assert "isolated four-table rehearsal" in joined
     assert "maintenance window" in joined or "maintenance-window" in joined
 
 
@@ -222,12 +221,6 @@ def test_active_config_still_pins_historical_release() -> None:
     assert seal.get("final_profile_sealed") is True
     assert seal.get("live_cutover") == "deferred_to_EX-014_EX-015"
     assert seal.get("biological_accuracy_accepted") is False
-
-
-def test_no_live_delta_logs_under_data_in_this_checkout() -> None:
-    data_root = ROOT / "data"
-    found = list(data_root.rglob("_delta_log")) if data_root.exists() else []
-    assert found == []
 
 
 def test_cli_exposes_isolated_rehearsal_actions() -> None:

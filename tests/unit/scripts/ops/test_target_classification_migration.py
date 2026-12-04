@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -272,3 +273,27 @@ def test_live_promotion_still_rejects_v33(v33_plan, capsys):
     assert (
         "unsupported target migration transition V31 -> V33" in capsys.readouterr().err
     )
+
+
+@pytest.mark.parametrize("primary", [RuntimeError("promotion failed"), KeyboardInterrupt()])
+def test_rehearsal_cycle_preserves_failure_if_rollback_fails(
+    tmp_path, monkeypatch, primary
+):
+    paths = SimpleNamespace(backup=tmp_path)
+    journal = tmp_path / cli._JOURNAL_JSON
+    journal.write_text('{"phase": "promoting"}', encoding="utf-8")
+
+    def promote(*args, **kwargs):
+        raise primary
+
+    def rollback(*args, **kwargs):
+        raise OSError("restore failed")
+
+    monkeypatch.setattr(cli, "prepare_target_migration", lambda *a, **kw: {})
+    monkeypatch.setattr(cli, "promote_target_migration", promote)
+    monkeypatch.setattr(cli, "rollback_target_migration", rollback)
+    with pytest.raises(type(primary)) as error:
+        cli._run_rehearsal_cycle(paths, None, (), "V31", "V33")
+    assert error.value is primary
+    assert "OSError: restore failed" in primary.__notes__[0]
+    assert str(journal) in primary.__notes__[0]
