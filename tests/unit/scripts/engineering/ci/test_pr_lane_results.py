@@ -1244,7 +1244,9 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
         "docs/05-operations/monitoring-architecture.md": {
             "tests/integration/test_prometheus_rules_config_status.py",
         },
-        "grafana/README.md": {"tests/integration/test_prometheus_rules_config_status.py"},
+        "grafana/README.md": {
+            "tests/integration/test_prometheus_rules_config_status.py"
+        },
     }
     for path, owning_tests in new_inputs.items():
         selection = build_shadow_compare([path], repo_root=repo_root)
