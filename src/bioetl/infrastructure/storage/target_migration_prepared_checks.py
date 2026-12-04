@@ -12,14 +12,25 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _migration_resource_names,
     _tree_hashes,
 )
+from bioetl.infrastructure.storage.target_classification_migration_ops import (
+    _assert_candidate_qualification,
+)
+from bioetl.infrastructure.storage.target_classification_migration_pins import (
+    _assert_recorded_candidates,
+    _assert_recorded_contracts,
+    _assert_recorded_versions,
+)
 from bioetl.infrastructure.storage.target_classification_migration_state import (
     TargetMigrationJournal,
+    TargetMigrationTransition,
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+    validate_rehearsal_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     collect_target_candidate_dependencies,
+    verify_target_dependencies,
 )
 from iuphar_target_class.stage0.io import sha256_file
 
@@ -117,3 +128,28 @@ def _record_preparation_extras(
         state["fk_restoration"].update(
             path=relative.as_posix(), sha256=sha256_file(restoration_manifest)
         )
+
+
+def verify_prepared_inputs(
+    workspace: Path,
+    checked: dict[str, Path],
+    state: TargetMigrationJournal,
+    transition: TargetMigrationTransition,
+    restoration_manifest: Path | None,
+) -> None:
+    """Recheck the saved versions, dependencies, qualification and original bytes."""
+    _assert_recorded_versions(checked, state, restoration_manifest=restoration_manifest)
+    _assert_recorded_contracts(checked, state, workspace)
+    _assert_recorded_candidates(checked, transition, state)
+    validate_rehearsal_dependencies(
+        checked,
+        state["dependencies"] | state["dependency_backups"],
+        workspace=workspace,
+        binding=state["deployment_binding"],
+    )
+    verify_target_dependencies(workspace, state["dependencies"])
+    verify_target_dependencies(workspace, state["dependency_backups"])
+    _assert_candidate_qualification(workspace, state, silver=checked["silver"])
+    _verify_prepared_bytes(checked, state)
+    if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
+        raise ValueError("assay reference cohort changed since preparation")

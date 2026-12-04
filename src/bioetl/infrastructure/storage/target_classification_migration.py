@@ -8,7 +8,7 @@ tables/configuration. It never promotes an unvalidated limit-1000 subset.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import cast
+from typing import TypeGuard, cast
 
 import orjson
 
@@ -17,7 +17,6 @@ from bioetl.infrastructure.storage import (
 )
 from bioetl.infrastructure.storage.target_candidate_qualification import (
     CandidateQualificationInput,
-    add_candidate_qualification,
 )
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     _JOURNAL_JSON,
@@ -27,15 +26,8 @@ from bioetl.infrastructure.storage.target_classification_migration_bundle import
     _rename_no_replace,
     _tree_hashes,
 )
-from bioetl.infrastructure.storage.target_classification_migration_ops import (
-    _assert_candidate_qualification,
-    bind_qualification_source,
-)
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _assert_plan_profiles,
-    _assert_recorded_candidates,
-    _assert_recorded_contracts,
-    _assert_recorded_versions,
     _assert_source_profiles,
     _candidate_profiles,
     _fk_restoration,
@@ -43,7 +35,7 @@ from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _target_ids,
 )
 from bioetl.infrastructure.storage.target_classification_migration_preparation import (
-    backup_originals,
+    backup_qualified_originals,
     build_prepared_state,
 )
 from bioetl.infrastructure.storage.target_classification_migration_state import (
@@ -58,27 +50,20 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
     is_synthetic_rehearsal,
     migration_lock_root,
     validate_deployment_binding,
-    validate_rehearsal_dependencies,
 )
 from bioetl.infrastructure.storage.target_migration_composite import (
     CompositeRuntimePolicy,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
-    backup_target_dependencies,
     collect_target_dependencies,
-    verify_target_dependencies,
 )
-from bioetl.infrastructure.storage.target_migration_journal_io import (
-    _lock,
-    _mkdir_durable,
-    _save,
-)
+from bioetl.infrastructure.storage.target_migration_journal_io import _lock, _save
 from bioetl.infrastructure.storage.target_migration_prepared_checks import (
     _add_offline_candidate_dependencies,
     _assert_prepared_identity,
     _record_preparation_extras,
     _recorded_restoration,
-    _verify_prepared_bytes,
+    verify_prepared_inputs,
 )
 from bioetl.infrastructure.storage.target_migration_rehearsal import (
     CompositeRehearsalEvidence,
@@ -113,6 +98,17 @@ __all__ = [
     "rollback_target_migration",
     "sha256_file",
 ]
+
+
+def _has_admitted_composite(
+    deployment: TargetDeploymentBinding | None, paths: TargetMigrationPaths
+) -> TypeGuard[TargetDeploymentBinding]:
+    return (
+        deployment is not None
+        and deployment.role == "rehearsal"
+        and not is_synthetic_rehearsal(deployment)
+        and paths.composite_config is not None
+    )
 
 
 def _collect_preparation_dependencies(
@@ -194,12 +190,7 @@ def prepare_target_migration(
 
     The candidate is preservation-only; it does not grant runtime acceptance.
     """
-    if (
-        deployment is not None
-        and deployment.role == "rehearsal"
-        and not is_synthetic_rehearsal(deployment)
-        and paths.composite_config is not None
-    ):
+    if _has_admitted_composite(deployment, paths):
         return admitted_rehearsal.prepare_admitted_rehearsal(
             paths,
             legacy_include_fields=legacy_include_fields,
@@ -256,27 +247,9 @@ def prepare_target_migration(
             rehearsal_evidence,
             synthetic=synthetic,
         )
-        qualification = add_candidate_qualification(
-            paths.workspace, dependencies, candidate_qualification
+        qualification, before, dependency_backups = backup_qualified_originals(
+            paths.workspace, checked, dependencies, deployment, candidate_qualification
         )
-        validate_rehearsal_dependencies(
-            checked,
-            dependencies,
-            workspace=paths.workspace,
-            binding=deployment.document() if deployment else {},
-        )
-        bound_silver = bind_qualification_source(
-            paths.workspace, checked["silver"], candidate_qualification
-        )
-        _mkdir_durable(checked["backup"])
-        dependency_backups = backup_target_dependencies(
-            workspace=paths.workspace,
-            dependencies=dependencies,
-            destination=checked["backup"] / "dependencies",
-        )
-        before = backup_originals(checked)
-        if bound_silver is not None and before["silver"] != bound_silver:
-            raise ValueError("physical Silver changed during qualification backup")
         state = build_prepared_state(
             paths,
             checked,
@@ -309,12 +282,7 @@ def promote_target_migration(
     runtime_policy: CompositeRuntimePolicy | None = None,
 ) -> TargetMigrationJournal:
     """Cut over a validated complete bundle, retaining originals for rollback."""
-    if (
-        deployment is not None
-        and deployment.role == "rehearsal"
-        and not is_synthetic_rehearsal(deployment)
-        and paths.composite_config is not None
-    ):
+    if _has_admitted_composite(deployment, paths):
         return admitted_rehearsal.promote_admitted_rehearsal(
             paths,
             deployment=deployment,
@@ -349,25 +317,9 @@ def promote_target_migration(
             destination_profile=transition.destination_profile,
         )
         restoration_manifest = _recorded_restoration(paths.workspace, state)
-        _assert_recorded_versions(
-            checked, state, restoration_manifest=restoration_manifest
+        verify_prepared_inputs(
+            paths.workspace, checked, state, transition, restoration_manifest
         )
-        _assert_recorded_contracts(checked, state, paths.workspace)
-        _assert_recorded_candidates(checked, transition, state)
-        validate_rehearsal_dependencies(
-            checked,
-            state["dependencies"] | state["dependency_backups"],
-            workspace=paths.workspace,
-            binding=state["deployment_binding"],
-        )
-        verify_target_dependencies(paths.workspace, state["dependencies"])
-        verify_target_dependencies(paths.workspace, state["dependency_backups"])
-        _assert_candidate_qualification(
-            paths.workspace, state, silver=checked["silver"]
-        )
-        _verify_prepared_bytes(checked, state)
-        if _tree_hashes(checked["assay"]) != state["assay_hashes"]:
-            raise ValueError("assay reference cohort changed since preparation")
         validate_target_candidate(
             checked,
             tuple(state["legacy_include_fields"]),
@@ -420,12 +372,7 @@ def rollback_target_migration(
     deployment: TargetDeploymentBinding | None = None,
 ) -> TargetMigrationJournal:
     """Restore paired physical tables plus original configuration, never clear."""
-    if (
-        deployment is not None
-        and deployment.role == "rehearsal"
-        and not is_synthetic_rehearsal(deployment)
-        and paths.composite_config is not None
-    ):
+    if _has_admitted_composite(deployment, paths):
         return admitted_rehearsal.rollback_admitted_rehearsal(
             paths,
             deployment=deployment,

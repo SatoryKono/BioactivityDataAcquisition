@@ -4,24 +4,23 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from contextvars import ContextVar
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
+from pathlib import Path
 
-from bioetl.application.core.wiring.registry import (
-    TargetClassifiedTransformer,
-    TargetTransformer,
-)
-from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.composite.helpers.target_classification_replay import (
     CompositeTargetReplayRecorder,
 )
 from bioetl.application.composite.helpers.target_classification_stage import (
     CompositeTargetClassification,
 )
-from bioetl.infrastructure.adapters.iuphar import (
-    LoadedIupharProfile,
+from bioetl.application.core.wiring.registry import (
+    TargetClassifiedTransformer,
+    TargetTransformer,
 )
+from bioetl.application.core.wiring.transformer import BaseTransformer
 from bioetl.application.services.target_runtime.scope import (
+    bind_target_classification_dependency,
     get_target_classification_dependency,
 )
 from bioetl.composition.bootstrap.assembly.storage import (
@@ -29,23 +28,17 @@ from bioetl.composition.bootstrap.assembly.storage import (
     hydrate_target_runtime_config,
     load_target_runtime_profile,
 )
-from bioetl.composition.bootstrap.assembly.target_classification_composite_stage import (
-    PIPELINE_COMPOSITE_TARGET as PIPELINE_COMPOSITE_TARGET,
-)
-from bioetl.composition.bootstrap.assembly.target_classification_composite_stage import (
-    bind_target_replay as bind_target_replay,
-)
-from bioetl.composition.bootstrap.assembly.target_classification_composite_stage import (
+from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
     build_composite_candidates as build_composite_candidates,
-)
-from bioetl.composition.bootstrap.assembly.target_classification_composite_stage import (
-    validate_replay_config as validate_replay_config,
 )
 from bioetl.composition.runtime_builders.config_access import (
     get_settings,
     load_pipeline_config,
 )
+from bioetl.domain.composite import CompositeConfig
 from bioetl.domain.ports import ContractPolicyProtocol
+from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 from bioetl.infrastructure.adapters.iuphar.adapter import validate_adapter_compatibility
 from bioetl.infrastructure.config.settings_api import Settings
 from bioetl.infrastructure.config.target_classification_profile import (
@@ -56,7 +49,14 @@ from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.schemas.pipeline_contract_policy import (
     PipelineContractPolicy,
 )
+from bioetl.infrastructure.storage.composite_replay_bundle import (
+    SUPPORTED_COMPOSITES,
+    TARGET_CLASSIFICATION_CONFIG,
+    load_verified_json,
+    restore_target_classification_config,
+)
 
+PIPELINE_COMPOSITE_TARGET = "composite_target"
 STANDALONE_PHYSICAL_VERSIONS = frozenset({"3.0.0", "3.1.0", "3.2.0", "3.3.0"})
 COMPUTATIONAL_SCHEMA_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
 COMPOSITE_PHYSICAL_VERSIONS = frozenset({"3.1.0", "3.2.0", "3.3.0"})
@@ -292,3 +292,47 @@ def configure_target_transformer(
         )
         if session is not None:
             transformer.configure_target_classification(session)
+
+
+def bind_target_replay(
+    root: Path, envelope: JsonDict
+) -> Token[dict[str, object] | None] | None:
+    """Bind historical target-classification dependency for composite_target replay."""
+    if envelope["pipeline"] != PIPELINE_COMPOSITE_TARGET:
+        return None
+    objects = envelope["objects"]
+    dep_key = "target-dependency.json"
+    if dep_key not in objects or TARGET_CLASSIFICATION_CONFIG not in objects:
+        raise ValueError("composite_replay_target_dependency_missing")
+    payload = load_verified_json(root, dep_key, objects[dep_key])
+    sealed_config = load_verified_json(
+        root, TARGET_CLASSIFICATION_CONFIG, objects[TARGET_CLASSIFICATION_CONFIG]
+    )
+    original = payload.get("target_config")
+    if not isinstance(original, dict):
+        raise ValueError("composite_replay_target_dependency_invalid")
+    original_classification = original.get("target_classification")
+    sealed_classification = sealed_config.get("target_classification")
+    if not isinstance(original_classification, dict) or not isinstance(
+        sealed_classification, dict
+    ):
+        raise ValueError("composite_replay_target_dependency_invalid")
+    sealed_classification["snapshot_manifest"] = original_classification.get(
+        "snapshot_manifest"
+    )
+    if sealed_config != original:
+        raise ValueError("composite_replay_target_dependency_mismatch")
+    pinned = restore_target_classification_config(root, envelope["objects"])
+    if pinned is None:
+        raise ValueError("composite_replay_target_dependency_missing")
+    payload["replay_mode"] = "historical"
+    payload["target_config"] = pinned
+    return bind_target_classification_dependency(payload)
+
+
+def validate_replay_config(config: CompositeConfig, envelope: JsonDict) -> None:
+    """Reject foreign families and legacy envelopes with uncaptured dependencies."""
+    if config.name not in SUPPORTED_COMPOSITES or config.name != envelope["pipeline"]:
+        raise ValueError("assay_replay_config_not_supported")
+    if envelope["version"] == "assay-parent-replay-v1" and config.dependencies:
+        raise ValueError("assay_replay_config_not_supported")

@@ -10,7 +10,9 @@ import orjson
 import yaml
 from deltalake import DeltaTable
 
-from bioetl.domain.composite.enriched_target_features import composite_target_scope
+from bioetl.domain.config.composite_classification_features import (
+    composite_target_scope,
+)
 from bioetl.domain.types.merged_transaction import (
     MergedTransactionMetadata,
     MergedTransactionTargets,

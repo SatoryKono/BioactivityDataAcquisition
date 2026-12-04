@@ -5,10 +5,17 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from bioetl.infrastructure.storage.target_candidate_qualification import (
+    CandidateQualificationInput,
+    add_candidate_qualification,
+)
 from bioetl.infrastructure.storage.target_classification_migration_bundle import (
     TargetMigrationPaths,
     _migration_resource_names,
     _tree_hashes,
+)
+from bioetl.infrastructure.storage.target_classification_migration_ops import (
+    bind_qualification_source,
 )
 from bioetl.infrastructure.storage.target_classification_migration_pins import (
     _active_contract_version,
@@ -21,6 +28,14 @@ from bioetl.infrastructure.storage.target_classification_migration_state import 
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+    validate_rehearsal_dependencies,
+)
+from bioetl.infrastructure.storage.target_migration_dependencies import (
+    backup_target_dependencies,
+)
+from bioetl.infrastructure.storage.target_migration_journal_io import _mkdir_durable
+from bioetl.infrastructure.storage.target_qualification_models import (
+    CandidateQualificationRecord,
 )
 
 
@@ -92,3 +107,37 @@ def build_prepared_state(
         ),
         "fk_restoration": fk_restoration,
     }
+
+
+def backup_qualified_originals(
+    workspace: Path,
+    checked: dict[str, Path],
+    dependencies: dict[str, str],
+    deployment: TargetDeploymentBinding | None,
+    candidate_qualification: CandidateQualificationInput | None,
+) -> tuple[
+    CandidateQualificationRecord | None, dict[str, dict[str, str]], dict[str, str]
+]:
+    """Bind qualification and verify physical originals across the backup operation."""
+    qualification = add_candidate_qualification(
+        workspace, dependencies, candidate_qualification
+    )
+    validate_rehearsal_dependencies(
+        checked,
+        dependencies,
+        workspace=workspace,
+        binding=deployment.document() if deployment else {},
+    )
+    bound_silver = bind_qualification_source(
+        workspace, checked["silver"], candidate_qualification
+    )
+    _mkdir_durable(checked["backup"])
+    dependency_backups = backup_target_dependencies(
+        workspace=workspace,
+        dependencies=dependencies,
+        destination=checked["backup"] / "dependencies",
+    )
+    before = backup_originals(checked)
+    if bound_silver is not None and before["silver"] != bound_silver:
+        raise ValueError("physical Silver changed during qualification backup")
+    return qualification, before, dependency_backups

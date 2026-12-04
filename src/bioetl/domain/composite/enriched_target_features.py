@@ -9,7 +9,7 @@ name is not a field mapping.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 
 from bioetl.domain.config.composite_classification_features import (
     COMPOSITE_CLASSIFICATION_BATCH_ID,
@@ -19,6 +19,10 @@ from bioetl.domain.config.composite_classification_features import (
     OPTIONAL_ENRICHED_FEATURES,
     composite_classification_row_id,
     composite_classification_run_id,
+    composite_target_scope,
+    first_present,
+    first_text,
+    text_value,
 )
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_DETAIL_FIELDS,
@@ -32,49 +36,6 @@ MODERN_CHEMBL_HIERARCHY_COLUMNS: Mapping[str, str] = {
     "L1": "chembl.target_protein_classification.target_protein_class_name_L1",
     "L2": "chembl.target_protein_classification.target_protein_class_name_L2",
 }
-
-
-def first_present(
-    row: Mapping[str, object], columns: Sequence[str]
-) -> tuple[str | None, object]:
-    """Return the first populated column and its value."""
-    for column in columns:
-        if column not in row:
-            continue
-        value = row.get(column)
-        if value is None or (isinstance(value, str) and not value.strip()):
-            continue
-        return column, value
-    return None, None
-
-
-def text_value(value: object) -> str | None:
-    """Return a stripped string, or none for a blank or non-string value."""
-    if not isinstance(value, str):
-        return None
-    text = value.strip()
-    return text or None
-
-
-def first_text(
-    row: Mapping[str, object], columns: Sequence[str]
-) -> tuple[str | None, str | None]:
-    """Return the first populated text column."""
-    column, value = first_present(row, columns)
-    return column, text_value(value)
-
-
-def composite_target_scope(row: Mapping[str, object]) -> dict[str, object]:
-    """Select the joined ChEMBL scope fields used by classification and replay."""
-    scope: dict[str, object] = {}
-    for field in ("target_type", "organism"):
-        _, value = first_text(row, (f"chembl.target.{field}", field))
-        if value is not None:
-            scope[field] = value
-    _, taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))
-    if taxon is not None:
-        scope["taxonomy_id"] = taxon
-    return scope
 
 
 def composite_classification_fields_for_version(version: str) -> tuple[str, ...]:
@@ -140,7 +101,11 @@ __all__ = [
     "composite_classification_fields_for_version",
     "composite_classification_row_id",
     "composite_classification_run_id",
+    "composite_target_scope",
+    "first_present",
+    "first_text",
     "hierarchy_fields_are_equivalent",
     "hierarchy_mapping_records",
     "target_classification_fields_for_version",
+    "text_value",
 ]
