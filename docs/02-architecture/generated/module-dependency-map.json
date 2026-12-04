@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2733,
-    "total_internal_imports": 9193,
+    "total_internal_imports": 9208,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "68821d2b2188e0ca1ae0015d61cf52d593af113e4998a60a71acc6c09363242c"
+    "source_fingerprint": "959c5350cfc34c528d955138098ebb51573884c4516c1d65572697fb049834df"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1181,
+      "imports": 1186,
       "allowed": true
     },
     {
@@ -54,19 +54,19 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 863,
+      "imports": 867,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1644,
+      "imports": 1649,
       "allowed": true
     },
     {
       "source": "interfaces",
       "target": "application",
-      "imports": 86,
+      "imports": 87,
       "allowed": true
     },
     {
@@ -202,7 +202,7 @@
     {
       "source": "interfaces.cli",
       "target": "application.services",
-      "imports": 33
+      "imports": 34
     },
     {
       "source": "interfaces.http",
@@ -223,6 +223,11 @@
       "source": "composition.bootstrap",
       "target": "infrastructure.control_plane",
       "imports": 30
+    },
+    {
+      "source": "infrastructure.adapters",
+      "target": "domain.exceptions",
+      "imports": 28
     },
     {
       "source": "composition.bootstrap",
@@ -246,6 +251,11 @@
     },
     {
       "source": "application.services",
+      "target": "domain.exceptions",
+      "imports": 25
+    },
+    {
+      "source": "application.services",
       "target": "domain.value_objects",
       "imports": 25
     },
@@ -260,23 +270,13 @@
       "imports": 25
     },
     {
-      "source": "infrastructure.adapters",
+      "source": "application.core",
       "target": "domain.exceptions",
       "imports": 24
     },
     {
-      "source": "application.core",
-      "target": "domain.exceptions",
-      "imports": 23
-    },
-    {
       "source": "application.pipelines",
       "target": "domain.entities",
-      "imports": 23
-    },
-    {
-      "source": "application.services",
-      "target": "domain.exceptions",
       "imports": 23
     },
     {
@@ -325,6 +325,11 @@
       "imports": 19
     },
     {
+      "source": "application.services",
+      "target": "domain.run_reports",
+      "imports": 18
+    },
+    {
       "source": "application.composite",
       "target": "domain.types",
       "imports": 17
@@ -342,11 +347,6 @@
     {
       "source": "application.services",
       "target": "domain.lineage",
-      "imports": 17
-    },
-    {
-      "source": "application.services",
-      "target": "domain.run_reports",
       "imports": 17
     },
     {
