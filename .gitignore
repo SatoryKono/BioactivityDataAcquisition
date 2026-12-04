@@ -766,3 +766,5 @@ _fail_*.txt
 /.bioetl-target-migration.lock
 /data
 /data/campaigns
+/.tmp-py
+.tmp-localappdata/GitHub CLI/device-id
