@@ -1,0 +1,277 @@
+{
+  "artifact": "bioetl_iuphar_acceptance",
+  "artifact_references": [
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0000-stage0_manifest/manifest.json",
+      "kind": "stage0_manifest",
+      "sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0001-expected_labels/reference-cases.json",
+      "kind": "expected_labels",
+      "sha256": "9be54ae7d954ed83548265494d3b0ed3ac03f13c19f8c36b104c79629f30d86f"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0002-pipeline_proof/manifest.json",
+      "kind": "pipeline_proof",
+      "sha256": "3e343c698a9f576129a80350a429a88b33e1de126bf89e21b1f768c631a711e4"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0003-pipeline_report-70e04e628da5b4cc.json",
+      "kind": "pipeline_report",
+      "sha256": "70e04e628da5b4ccb3d8d924093b3b62fa3df7e546d6cce86f81575f9a6b5c38"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0004-cohort_manifest-c7bed22a87cde7ad.json",
+      "kind": "cohort_manifest",
+      "sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0005-stage0_proof_content_checks.json-4621ebbf4c997b60.json",
+      "kind": "stage0_proof:content_checks.json",
+      "sha256": "4621ebbf4c997b609277f1d80f3e6ef532711e5add40bdb6ac6abb6b9556a018"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0006-conversion_ledger-f4bed6e195cbf939.json",
+      "kind": "conversion_ledger",
+      "sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0007-stage0_proof_provenance_map.json-eddf1c3d1753f74f.json",
+      "kind": "stage0_proof:provenance_map.json",
+      "sha256": "eddf1c3d1753f74f429d01116161ae6aaf635c752a714dd4c44b37ba5d4f97a9"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0008-stage0_proof_stage_report.json-354c466caff9b586.json",
+      "kind": "stage0_proof:stage_report.json",
+      "sha256": "354c466caff9b586bc9e3db4183fa5d7e197f1094105b8a77cd52eabc08f4504"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0009-stage0_cohort-144888e480a8a40e.bin",
+      "kind": "stage0_cohort",
+      "sha256": "144888e480a8a40efb64da7afa834b20d738da31c42db32484b8b58ca3297d53"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0010-stage0_evidence-1fd994d647c33d6f.bin",
+      "kind": "stage0_evidence",
+      "sha256": "1fd994d647c33d6f385114ea694a0451ade429808b727f9af54e9c1584b9c17a"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0011-stage0_evidence-990c5c3ae038992c.bin",
+      "kind": "stage0_evidence",
+      "sha256": "990c5c3ae038992c90ebf51f99154fdab131bddb17140c4c413c107b843b56fb"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0012-stage0_evidence-33c244ba7553b54b.bin",
+      "kind": "stage0_evidence",
+      "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0013-classification.json-f1dc7122f50ca9d9.json",
+      "kind": "classification.json",
+      "sha256": "f1dc7122f50ca9d9d44689a211cad769307e20b4b54248cb5edabf3938f22124"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0014-evidence.json-4dc19666ae6a5083.json",
+      "kind": "evidence.json",
+      "sha256": "4dc19666ae6a5083f9ffcd9a8d3b3fdc6f1f6489998977e391e6004b878bf6ae"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0015-candidates.json-4eb89eca8da26406.json",
+      "kind": "candidates.json",
+      "sha256": "4eb89eca8da2640686945e2970b57da0b7f4e23f928f332a8724773511cb457f"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0016-components.json-37517e5f3dc66819.json",
+      "kind": "components.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0017-diagnostics.json-47570c7c0023ec2c.json",
+      "kind": "diagnostics.json",
+      "sha256": "47570c7c0023ec2c9aa7f795ca034d7fc09beb66053f3b54822578eb08df9531"
+    },
+    {
+      "immutable_uri": "file:engineering-evidence/proofs/0018-metrics.json-3c3fff4df2a02355.json",
+      "kind": "metrics.json",
+      "sha256": "3c3fff4df2a023558b90ccf19548ecaa8a21f160e397b92dbe26cb734137ad92"
+    }
+  ],
+  "biological_accuracy_accepted": false,
+  "checks": {
+    "evidence_integrity": "PASS",
+    "pipeline_integration": "PASS",
+    "reference_cases": "PASS",
+    "semantic_determinism": "PASS",
+    "stage0_admission": "PASS"
+  },
+  "classification_schema_version": "3.1.0",
+  "cohort_manifest_sha256": "c7bed22a87cde7ad7f8d8c81f2c02944d8dbe79b36c07c5baf65f69dff2232aa",
+  "conversion_ledger_sha256": "f4bed6e195cbf939d33e9ca01889bd8dfa42bfc53a06c0d53a0d98735a211731",
+  "elapsed_seconds": 0.004021389000001818,
+  "engineering_evidence_only": false,
+  "expected_labels_sha256": "9be54ae7d954ed83548265494d3b0ed3ac03f13c19f8c36b104c79629f30d86f",
+  "final_profile_sealed": true,
+  "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v1",
+  "normalization_version": "bioetl-iuphar-input-v1",
+  "output_sha256": {
+    "candidates.json": "4eb89eca8da2640686945e2970b57da0b7f4e23f928f332a8724773511cb457f",
+    "classification.json": "f1dc7122f50ca9d9d44689a211cad769307e20b4b54248cb5edabf3938f22124",
+    "components.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "diagnostics.json": "47570c7c0023ec2c9aa7f795ca034d7fc09beb66053f3b54822578eb08df9531",
+    "evidence.json": "4dc19666ae6a5083f9ffcd9a8d3b3fdc6f1f6489998977e391e6004b878bf6ae",
+    "metrics.json": "3c3fff4df2a023558b90ccf19548ecaa8a21f160e397b92dbe26cb734137ad92"
+  },
+  "pipeline_proof_sha256": "3e343c698a9f576129a80350a429a88b33e1de126bf89e21b1f768c631a711e4",
+  "pipeline_report_sha256": "70e04e628da5b4ccb3d8d924093b3b62fa3df7e546d6cce86f81575f9a6b5c38",
+  "reference_cases_accepted": true,
+  "reference_coverage": {
+    "categories": {
+      "ambiguous": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "direct_family": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "direct_type": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "identity_conflict": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "local_vs_direct": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "non_applicable": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "partial_direct": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL203",
+          "chembl.target:CHEMBL3891",
+          "chembl.target:CHEMBL4155"
+        ],
+        "rationale": "Source-backed UniProt anchors matched under family-only capability",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "real_reference"
+      },
+      "taxonomy_boundary": {
+        "case_row_ids": [],
+        "rationale": "Not claimed by this bounded EX-013 self-qualification seed; no independent biological accuracy asserted",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "out_of_scope"
+      },
+      "unmatched": {
+        "case_row_ids": [
+          "chembl.target:CHEMBL9999999"
+        ],
+        "rationale": "CALM1 negative control without UniProt remains source_unavailable",
+        "source_references": [
+          {
+            "path": "self-review.txt",
+            "sha256": "33c244ba7553b54b89b56cab451de3b579f088d00b87aa3a6564eb26baac4bd2"
+          }
+        ],
+        "status": "real_reference"
+      }
+    },
+    "cohort_row_count": 4,
+    "reviewed_row_ids": [
+      "chembl.target:CHEMBL203",
+      "chembl.target:CHEMBL3891",
+      "chembl.target:CHEMBL4155",
+      "chembl.target:CHEMBL9999999"
+    ],
+    "schema_version": 2,
+    "unreviewed_row_ids": []
+  },
+  "reviewer_reference": "EX-013 self-qualification passport (owner п.312); agent self-review of source-backed seed cases EGFR/CTSL/ACAT1 + CALM1 negative control",
+  "rows": 4,
+  "rules_version": "local-rules-2026.11.23",
+  "run_id": "ex013-self-qual-20261203",
+  "schema_version": 2,
+  "scientific_status": "bounded_reference_cases_only",
+  "scope": "offline_target_integration",
+  "scope_declaration": {
+    "approval_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7345175295",
+    "kind": "bounded_reviewed_reference",
+    "limitations": [
+      "Self-qualification of four source-backed seed cases only",
+      "Not an independent curator adjudication of the 43 660 DRAFT labels",
+      "biological_accuracy_accepted remains false",
+      "min_support 300 / method strata not claimed as satisfied by this seed",
+      "Pipeline occurrence is isolated chembl_target shadow over cached-bronze seeds",
+      "Live enrich activation deferred to EX-014/EX-015"
+    ],
+    "reviewed_row_ids": [
+      "chembl.target:CHEMBL203",
+      "chembl.target:CHEMBL3891",
+      "chembl.target:CHEMBL4155",
+      "chembl.target:CHEMBL9999999"
+    ],
+    "scope_id": "ex013-self-qual-seed-v1",
+    "unreviewed_row_ids": []
+  },
+  "scope_note": "Owner-approved EX-013 self-qualification (п.312): four seed rows + T01–T80 EXECUTED engineering passport; biological_accuracy_accepted=false",
+  "snapshot_manifest_sha256": "dae7ed65a43e9eda35bb1d6374c2faca71b1ec87ac00652566c72f6efad073a9",
+  "stage0_manifest_sha256": "e8398e097a24df2b1f7eb015b53ad7acb98172ec7bcc2b882bd9262b3c24cf73",
+  "status": "PASS"
+}
