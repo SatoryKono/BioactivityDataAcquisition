@@ -254,7 +254,7 @@ def _bind_semantics(row: Mapping[str, object], semantic: Mapping[str, object]) -
             )
 
 
-def _optional_taxon(value: object) -> str | None | bool:
+def _optional_taxon(value: object) -> str | bool | None:
     """Return a taxon string, None, or False when the value is invalid."""
     taxon = value or None
     if taxon is None:
