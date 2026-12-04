@@ -27,6 +27,9 @@ from bioetl.infrastructure.storage.target_candidate_output import (
     _input_facts,
     _safe_output,
 )
+from bioetl.infrastructure.storage.target_candidate_schema import (
+    _migrated_candidate_schema,
+)
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
     _tree_hashes,
@@ -261,19 +264,33 @@ def _write_layer(
         old_schema, destination, original, columns, refresh_v31, source_profile
     )
     output = pa.Table.from_pylist(rows, schema=schema)
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    preserve_history = refresh_v31 or migrate_v33
     write_deltalake(
         str(destination),
         output,
-        mode="overwrite" if refresh_v31 else "error",
+        mode="overwrite" if preserve_history else "error",
+        schema_mode="merge" if migrate_v33 else None,
         partition_by=table.metadata().partition_columns or None,
         post_commithook_properties=(
             PostCommitHookProperties(
                 create_checkpoint=False, cleanup_expired_logs=False
             )
-            if refresh_v31
+            if preserve_history
             else None
         ),
     )
+
+
+def _preserve_history_destination(
+    destination: Path, original: Path, *, refresh_v31: bool
+) -> None:
+    """Copy retained Delta history into an empty candidate destination."""
+    if destination.exists() and any(destination.iterdir()):
+        operation = "refresh" if refresh_v31 else "migration"
+        raise ValueError(f"target {operation} destination is not empty")
+    # Keep the original Delta log and data files for pre-migration versions.
+    shutil.copytree(original, destination, dirs_exist_ok=True)
 
 
 def _candidate_layer_schema(
@@ -288,24 +305,10 @@ def _candidate_layer_schema(
     names = set(old_schema.names)
     migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
     if migrate_v33:
-        source_contract = "3.1.0" if source_profile == "V31" else "3.2.0"
-        source_columns = set(classification_fields(source_contract))
-        if names.intersection(columns) != source_columns:
-            raise ValueError(
-                "source classification schema does not match source profile"
-            )
-        schema = pa.schema(
-            [
-                *old_schema,
-                *(pa.field(name, pa.string()) for name in columns if name not in names),
-            ]
-        )
+        schema = _migrated_candidate_schema(old_schema, names, columns, source_profile)
     elif refresh_v31:
         if not set(columns).issubset(names):
             raise ValueError("V31 refresh requires all existing classification columns")
-        if destination.exists() and any(destination.iterdir()):
-            raise ValueError("target refresh destination is not empty")
-        shutil.copytree(original, destination, dirs_exist_ok=True)
         schema = old_schema
     else:
         if names.intersection(columns):
@@ -313,6 +316,8 @@ def _candidate_layer_schema(
         schema = pa.schema(
             [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
         )
+    if migrate_v33 or refresh_v31:
+        _preserve_history_destination(destination, original, refresh_v31=refresh_v31)
     return schema
 
 

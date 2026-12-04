@@ -20,20 +20,26 @@ from bioetl.application.composite.helpers.target_classification_features import 
     SOURCE_HASH_FIELD,
     TARGET_ID_COLUMNS,
 )
+from bioetl.application.composite.helpers.target_classification_features import (
+    row_hash as _row_hash,
+)
+from bioetl.application.composite.helpers.target_classification_features import (
+    write_columns as _write_columns,
+)
+from bioetl.application.composite.helpers.target_classification_replay import (
+    CompositeTargetReplayRecorder,
+)
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
-    text_value,
 )
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.domain.behavior.identity_service import generate_content_hash
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     composite_classification_run_id,
     target_classification_fields_for_version,
 )
-from bioetl.domain.types import JsonDict
 from bioetl.domain.types.merged_transaction import MergedTransactionTargets
 
 
@@ -49,7 +55,11 @@ class CompositeTargetClassification:
     """Apply one pure classification pass and retain its evidence until commit."""
 
     def __init__(
-        self, session: TargetClassificationRunState, *, table_contract: str = "3.1.0"
+        self,
+        session: TargetClassificationRunState,
+        *,
+        table_contract: str = "3.1.0",
+        replay_capture: CompositeTargetReplayRecorder | None = None,
     ) -> None:
         if table_contract not in {"3.0.0", "3.1.0", "3.2.0", "3.3.0"}:
             raise ValueError(
@@ -61,6 +71,7 @@ class CompositeTargetClassification:
         self._classification_fields = fields
         self._write_fields = (*fields, *METADATA_FIELDS)
         self._decisions: dict[str, dict[str, str | None]] = {}
+        self._replay_capture = replay_capture
 
     def apply(
         self,
@@ -74,6 +85,9 @@ class CompositeTargetClassification:
         self._decisions = {}
         if not _has_targets(df):
             return df
+        anchor = _started_at(started_at)
+        if self._replay_capture is not None:
+            self._replay_capture._begin(df, run_id, anchor)
         if SOURCE_HASH_FIELD not in df.columns:
             if (
                 "target_classification_owner" in df.columns
@@ -92,9 +106,12 @@ class CompositeTargetClassification:
             df,
             session=self._session,
             occurrence=composite_classification_run_id(run_id),
-            started_at=_started_at(started_at),
+            started_at=anchor,
             hashes=source_hashes(dependency_frames),
             classification_fields=self._classification_fields,
+            capture_input=self._replay_capture._record_input
+            if self._replay_capture is not None
+            else None,
         )
         self._decisions = decisions
         return _write_columns(df, updates)
@@ -111,17 +128,22 @@ class CompositeTargetClassification:
         """Bind the surviving classification fields into ``content_hash``."""
         if df.is_empty() or "target_classification_owner" not in df.columns:
             return df
-        return df.with_columns(
+        result = df.with_columns(
             pl.Series(
                 name="content_hash",
                 values=[_row_hash(row) for row in df.iter_rows(named=True)],
                 dtype=pl.Utf8,
             )
         )
+        if self._replay_capture is not None:
+            self._replay_capture._record_sealed(df)
+        return result
 
     def commit(self, run_id: str) -> None:
         """Publish evidence after the merge write has succeeded."""
         self._session.commit_detached(composite_classification_run_id(run_id))
+        if self._replay_capture is not None:
+            self._replay_capture._finish(run_id)
 
     def seal(
         self, run_id: str, targets: MergedTransactionTargets
@@ -136,13 +158,21 @@ class CompositeTargetClassification:
 
     def abandon(self, run_id: str) -> None:
         """Drop unpublished evidence when persistence fails."""
-        self._session.abandon_detached(composite_classification_run_id(run_id))
+        try:
+            self._session.abandon_detached(composite_classification_run_id(run_id))
+        finally:
+            if self._replay_capture is not None:
+                self._replay_capture._abort()
 
     def record_write_failure(self, run_id: str, error: BaseException) -> None:
         """Preserve a recovery marker for the ambiguous sealed write."""
-        self._session.record_detached_write_failure(
-            composite_classification_run_id(run_id), error
-        )
+        try:
+            self._session.record_detached_write_failure(
+                composite_classification_run_id(run_id), error
+            )
+        finally:
+            if self._replay_capture is not None:
+                self._replay_capture._abort()
 
 
 def apply_joined_classification(
@@ -205,29 +235,6 @@ def _started_at(value: datetime | None) -> str:
     if value is None:
         return HASH_ANCHOR
     return value.isoformat()
-
-
-def _write_columns(
-    df: pl.DataFrame, updates: Mapping[str, list[str | None]]
-) -> pl.DataFrame:
-    result = df
-    for name, values in updates.items():
-        result = result.with_columns(pl.Series(name=name, values=values, dtype=pl.Utf8))
-    return result
-
-
-def _row_hash(row: Mapping[str, object]) -> str | None:
-    if row.get("target_classification_owner") != COMPOSITE_CLASSIFICATION_OWNER:
-        return text_value(row.get("content_hash"))
-    if SOURCE_HASH_FIELD not in row:
-        raise ValueError("classified target row lacks source hash provenance")
-    payload: JsonDict = {
-        name: value
-        for name, value in row.items()
-        if name != "content_hash" and not name.startswith("_")
-    }
-    payload["source_content_hash"] = row[SOURCE_HASH_FIELD]
-    return str(generate_content_hash(payload, "composite_target"))
 
 
 __all__ = [

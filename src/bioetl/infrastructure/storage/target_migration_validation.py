@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-import psutil
 import yaml
 from deltalake import DeltaTable
 from pandera.pandas import DataFrameModel
@@ -22,6 +20,9 @@ from bioetl.domain.normalization.profiles.chembl_target_classification import (
 )
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.snapshot_loader import LoadedIupharProfile
+from bioetl.infrastructure.storage.target_contract_transition import (
+    assert_live_promotion_allowed,
+)
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _assert_restored_values,
     _compare_single_row,
@@ -35,6 +36,9 @@ from bioetl.infrastructure.storage.target_migration_classification_checks import
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     verify_source_classifications as _verify_source_classifications,
+)
+from bioetl.infrastructure.storage.target_migration_composite_validation import (
+    validate_composite_target_comparison,
 )
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     _local_path,
@@ -63,113 +67,15 @@ from bioetl.infrastructure.storage.target_migration_v33_validation import (
 from bioetl.infrastructure.storage.target_migration_v33_validation import (
     _verify_v33_closed_gold_history as _verify_v33_closed_gold_history,
 )
-
-
-def assert_no_managed_writers() -> None:
-    """Refuse migration while known pipeline or orchestrated writers live."""
-    for process in psutil.process_iter(["pid", "name", "cmdline"]):
-        if process.info["pid"] == os.getpid():
-            continue
-        if _managed_writer_command(process.info.get("cmdline") or ()):
-            raise RuntimeError(
-                f"managed writer is still active: PID {process.info['pid']}"
-            )
-
-
-def _bioetl_arguments(argv: Sequence[str]) -> list[str]:
-    for index, arg in enumerate(argv):
-        is_cli_module = (
-            arg == "bioetl.interfaces.cli" and index > 0 and argv[index - 1] == "-m"
-        )
-        if is_cli_module or Path(arg).name.lower() in {
-            "bioetl",
-            "bioetl.exe",
-            "bioetl-script.py",
-        }:
-            args = list(argv[index + 1 :])
-            return args[1:] if args[:1] == ["--"] else args
-    return []
-
-
-_WRITER_VALUE_OPTIONS = frozenset(
-    [
-        "--pipeline",
-        "--source",
-        "--composite",
-        "--run-type",
-        "--limit",
-        "--start-offset",
-        "--input-csv",
-        "--filter-column",
-        "--filter-field",
-        "--vacuum-retention-days",
-        "--resume-run-id",
-        "--resume-manifest-id",
-        "--debug-export-dir",
-        "--debug-export-format",
-        "--cached-bronze-path",
-        "--cached-bronze-date",
-        "--required-persistence-profile",
-        "--replay-of-run-id",
-        "--replay-of-manifest-id",
-        "--health-port",
-        "--observability-backend-port",
-        "--breakpoints",
-        "--mode",
-        "--seed-limit",
-        "--enrich-only",
-        "--force-enricher",
-        "--only-steps",
-        "--reconciliation-mode",
-        "--log-level",
-        "--execution-context",
-        "--force-steps",
-        "--repair-steps",
-    ]
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    _WRITER_VALUE_OPTIONS as _WRITER_VALUE_OPTIONS,
 )
-
-
-def _writer_options(args: list[str]) -> list[str]:
-    """Keep option values from masquerading as read-only flags or commands."""
-    options, remaining = [], iter(args)
-    for argument in remaining:
-        if argument == "--":
-            break
-        if argument in _WRITER_VALUE_OPTIONS:
-            argument = f"{argument}={next(remaining, '')}"
-        options.append(argument)
-    return options
-
-
-def _managed_batch_writer(command: str, options: list[str]) -> bool:
-    """Classify composite writers and last-source ChEMBL batches."""
-    if command == "run-composite":
-        return True
-    if "--list-only" in options:
-        return False
-    for index in range(len(options) - 1, -1, -1):
-        option = options[index]
-        if option.startswith("--source="):
-            return option == "--source=chembl"
-    return False
-
-
-def _managed_writer_command(argv: Sequence[str]) -> bool:
-    """Recognize maintained pipeline and orchestrator writer commands."""
-    if any("workflow-campaigns" in arg.replace("\\", "/").split("/") for arg in argv):
-        return True
-    args = _writer_options(_bioetl_arguments(argv))
-    if any(flag in args for flag in ("--dry-run", "--help", "-h")):
-        return False
-    if any(
-        args[index : index + 2] == ["workflow", "run"] for index in range(len(args) - 1)
-    ):
-        return True
-    if args[:1] in (["run-all"], ["run-composite"]):
-        return _managed_batch_writer(args[0], args[1:])
-    return bool({"run", "debug"}.intersection(args)) and (
-        "chembl_target" in args or "--pipeline=chembl_target" in args
-    )
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    _managed_writer_command as _managed_writer_command,
+)
+from bioetl.infrastructure.storage.target_migration_writer_arguments import (
+    assert_no_managed_writers as assert_no_managed_writers,
+)
 
 
 def compare_target_rows(
@@ -237,6 +143,52 @@ def _candidate_table_contract(paths: dict[str, Path]) -> str:
     return resolve_physical_table_contract("enrich", selected)
 
 
+def _assert_promotion_contract(
+    checked: dict[str, Path],
+    state: Mapping[str, object],
+    *,
+    isolated_rehearsal: bool,
+) -> None:
+    """Apply the candidate's physical contract before any promotion."""
+    plan = dict(state)
+    plan["table_contract"] = _candidate_table_contract(checked)
+    if isolated_rehearsal:
+        if plan["table_contract"] != "3.3.0":
+            raise ValueError("V33 rehearsal requires contract 3.3.0")
+    else:
+        assert_live_promotion_allowed(plan)
+
+
+def _validate_v33_histories(paths: dict[str, Path], has_composite: bool) -> None:
+    """Require retained history for each migrated standalone and composite layer."""
+    names: tuple[str, ...] = ("silver", "gold")
+    if has_composite:
+        names += ("composite_silver", "composite_gold")
+    for name in names:
+        _validate_refresh_history(
+            paths[name], paths["candidate_" + name], allow_schema_change=True
+        )
+
+
+def _verify_candidate_layer_hashes(
+    layers: dict[str, list[dict[str, object]]],
+    include_fields: tuple[str, ...],
+    contract: str,
+    migrate_v33: bool,
+) -> None:
+    """Verify each candidate hash, preserving closed Gold history during V33 migration."""
+    hash_profile = {
+        "3.1.0": target_v31_normalization_profile,
+        "3.2.0": target_v32_normalization_profile,
+        "3.3.0": target_v33_normalization_profile,
+    }[contract]()
+    for name in ("silver", "gold"):
+        rows = layers[name]
+        if migrate_v33 and name == "gold":
+            rows = [row for row in rows if row.get("_is_current") is not False]
+        _verify_candidate_hashes(rows, include_fields, hash_profile)
+
+
 def validate_target_candidate(
     paths: dict[str, Path],
     legacy_include_fields: tuple[str, ...],
@@ -245,7 +197,11 @@ def validate_target_candidate(
     restoration_manifest: Path | None = None,
     source_profile: str = "V30",
 ) -> dict[str, object]:
-    """Validate admission, strict candidate schemas and both entire cohorts."""
+    """Validate standalone admission and optionally compare composite snapshots.
+
+    Composite comparison is partial, not an admission or promotion decision.
+    The caller is responsible for safe paths and stable full snapshots.
+    """
     from bioetl.domain.schemas.chembl.target import (
         TargetSchemaV31,
         TargetSchemaV32,
@@ -257,11 +213,22 @@ def validate_target_candidate(
         ChEMBLTargetGoldSchemaV33,
     )
 
+    composite_keys = (
+        "composite_silver",
+        "candidate_composite_silver",
+        "composite_gold",
+        "candidate_composite_gold",
+    )
+    has_composite = any(key in paths for key in composite_keys)
+    if has_composite and any(paths.get(key) is None for key in composite_keys):
+        raise ValueError("composite comparison requires all four composite paths")
     profile = _load_candidate_profile(paths, workspace=workspace)
     contract = _candidate_table_contract(paths)
     migrate_v33, refresh_v31 = _candidate_source_policy(
         source_profile, contract, restoration_manifest
     )
+    if migrate_v33:
+        _validate_v33_histories(paths, has_composite)
     include_fields = _frozen_v31_hash_fields(paths, legacy_include_fields, contract)
     silver_schema: type[DataFrameModel] = TargetSchemaV31
     gold_schema: type[DataFrameModel] = ChEMBLTargetGoldSchemaV31
@@ -294,19 +261,18 @@ def validate_target_candidate(
     _verify_source_classifications(
         layers, profile, contract, preserve_closed_gold=refresh_v31 or migrate_v33
     )
-    hash_profile = {
-        "3.1.0": target_v31_normalization_profile,
-        "3.2.0": target_v32_normalization_profile,
-        "3.3.0": target_v33_normalization_profile,
-    }[contract]()
-    for name in ("silver", "gold"):
-        rows = layers[name]
-        if migrate_v33 and name == "gold":
-            rows = [row for row in rows if row.get("_is_current") is not False]
-        _verify_candidate_hashes(rows, include_fields, hash_profile)
+    _verify_candidate_layer_hashes(layers, include_fields, contract, migrate_v33)
     _assert_candidate_cohort_closure(paths, layers["gold"])
     result["fk_closure"] = "PASS"
     result["profile_sha256"] = profile.profile_sha256
+    if has_composite:
+        for name in ("silver", "gold"):
+            old = _read_delta(paths["composite_" + name])
+            new = _read_delta(paths["candidate_composite_" + name])
+            validate_composite_target_comparison(old, new)
+        result["composite_partial_comparison"] = {
+            "scope": "cohort and immutable values only; semantics and hashes not verified"
+        }
     return result
 
 
@@ -414,8 +380,14 @@ def _validate_candidate_layer(
     return result, new
 
 
-def _validate_refresh_history(source: Path, candidate: Path) -> None:
-    """A refresh appends one Delta version and retains all original files."""
+def _validate_refresh_history(
+    source: Path, candidate: Path, *, allow_schema_change: bool = False
+) -> None:
+    """Require one new version and retain the source identity and files.
+
+    Schema expansion is allowed for V33, but not for a V31 refresh. This does
+    not authenticate the source or recover files previously removed from it.
+    """
     from bioetl.infrastructure.storage.target_classification_migration_bundle import (
         _tree_hashes,
     )
@@ -426,10 +398,10 @@ def _validate_refresh_history(source: Path, candidate: Path) -> None:
         or refreshed.version() != previous.version() + 1
     ):
         raise ValueError(
-            "V31 refresh must append one version to the existing Delta table"
+            "candidate must append one version to the existing Delta table"
         )
-    if previous.schema() != refreshed.schema():
+    if not allow_schema_change and previous.schema() != refreshed.schema():
         raise ValueError("V31 refresh changed the Delta schema")
     before, after = _tree_hashes(source), _tree_hashes(candidate)
     if any(after.get(path) != digest for path, digest in before.items()):
-        raise ValueError("V31 refresh changed an original Delta file")
+        raise ValueError("candidate changed an original Delta file")

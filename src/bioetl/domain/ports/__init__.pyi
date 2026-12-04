@@ -382,6 +382,9 @@ from bioetl.domain.ports.target_classification import (
     TargetClassificationEvidencePort as TargetClassificationEvidencePort,
 )
 from bioetl.domain.ports.target_classification import (
+    TargetClassificationInput as TargetClassificationInput,
+)
+from bioetl.domain.ports.target_classification import (
     TargetClassificationPort as TargetClassificationPort,
 )
 from bioetl.domain.ports.workflow_foreign_key_reconciliation import (

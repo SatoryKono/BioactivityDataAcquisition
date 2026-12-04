@@ -20,7 +20,9 @@ from bioetl.composition.bootstrap.runtime._runner_assembly_support import (
     CompositePipelineRunner,
     _TargetBoundCompositeRunner,
 )
-from bioetl.composition.bootstrap.runtime.assay_replay import _bind_target_replay
+from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
+    bind_target_replay,
+)
 from bioetl.composition.bootstrap.runtime.assay_replay_capture import (
     _capture_target_classification,
 )
@@ -149,7 +151,7 @@ def test_replay_capture_uses_binding_and_old_bundles_fail_closed(tmp_path):
     finally:
         reset_target_classification_dependency(token)
     envelope = {"pipeline": "composite_target", "objects": objects}
-    token = _bind_target_replay(tmp_path, envelope)
+    token = bind_target_replay(tmp_path, envelope)
     try:
         restored = get_target_classification_dependency()
         assert restored["pin"] == "historical"
@@ -163,6 +165,6 @@ def test_replay_capture_uses_binding_and_old_bundles_fail_closed(tmp_path):
     dependency_path.write_text(json.dumps(altered), encoding="utf-8")
     objects["target-dependency.json"] = digest_bytes(dependency_path.read_bytes())
     with pytest.raises(ValueError, match="dependency_mismatch"):
-        _bind_target_replay(tmp_path, envelope)
+        bind_target_replay(tmp_path, envelope)
     with pytest.raises(ValueError, match="dependency_missing"):
-        _bind_target_replay(tmp_path, {"pipeline": "composite_target", "objects": {}})
+        bind_target_replay(tmp_path, {"pipeline": "composite_target", "objects": {}})

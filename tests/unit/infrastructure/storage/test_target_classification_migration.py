@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import os
 from pathlib import Path
 from dataclasses import replace
 import shutil
@@ -220,15 +221,19 @@ def test_literal_candidate_sources_are_pinned_and_preserved(paths):
 @pytest.fixture
 def qualification_candidate_sources(paths, monkeypatch, include_raw):
     """Build the Silver row and reviewed/raw candidate profiles for replay."""
+    from bioetl.infrastructure.storage import (
+        target_classification_migration_ops as migration_ops,
+    )
+
     binding_calls = []
-    verify_binding = migration.verify_qualification_silver_binding
+    verify_binding = migration_ops.verify_qualification_silver_binding
 
     def checked_binding(*args):
         binding_calls.append(args[1])
         return verify_binding(*args)
 
     monkeypatch.setattr(
-        migration, "verify_qualification_silver_binding", checked_binding
+        migration_ops, "verify_qualification_silver_binding", checked_binding
     )
     business = {
         "target_id": "CHEMBL1",
@@ -1066,6 +1071,23 @@ def test_migration_lock_is_released_after_process_exit(paths):
         with pytest.raises(OSError):
             with migration._lock(paths.workspace):
                 pytest.fail("a concurrent migration acquired the lock")
+
+
+def test_migration_lock_closes_descriptor_when_stream_open_fails(paths, monkeypatch):
+    descriptor = None
+
+    def fail_fdopen(fd, *args):
+        nonlocal descriptor
+        descriptor = fd
+        raise OSError("injected fdopen failure")
+
+    monkeypatch.setattr(migration.os, "fdopen", fail_fdopen)
+    with pytest.raises(OSError, match="injected fdopen failure"):
+        with migration._lock(paths.workspace):
+            pytest.fail("lock should not be acquired")
+    assert descriptor is not None
+    with pytest.raises(OSError):
+        os.fstat(descriptor)
 
 
 def test_scd_history_is_preserved_and_duplicate_current_versions_are_rejected():

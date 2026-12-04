@@ -64,12 +64,16 @@ are defined in `src/bioetl/application/composite/helpers/target_classification_b
 The classifier selects UniProt EC before ChEMBL EC and tracks feature origins;
 dependency frames supply source hashes, not replacement business values.
 The optional-feature completeness indicator concerns EC, hierarchy, keywords,
-and accession, not completeness of the reference snapshot. Although the config
-retains UniProt protein `gene_primary`, the current classifier's gene binding is
-ChEMBL `gene_symbol`; idmapping `gene_primary` is excluded from output. The
-config also excludes protein `protein_ec_numbers` from final output, which does
-not by itself describe what was available to the earlier classification stage.
-No current Ensembl or Entrez classifier binding is established by these sources.
+and accession, not completeness of the reference snapshot. The historical
+classification projection uses ChEMBL `gene_symbol`; it does not consume the
+extended scoped gene identifiers. When present in the joined row, qualified
+UniProt protein and idmapping `gene_primary` values are captured as separate
+gene-name origins with accession scope and available taxon/source hashes. The
+extended stage consumes these origins, whereas legacy replay does not. The
+config excludes idmapping `gene_primary` and protein `protein_ec_numbers` from
+final output; those exclusions do not by themselves establish which values
+were available to the earlier classification stage. No current Ensembl or
+Entrez classifier binding is established by these sources.
 
 For the bound stage, the runtime order is cross-validation → classification →
 conflict resolution, field mappings, lineage, exclusions and ordering →
@@ -88,33 +92,32 @@ Gold projection hides classification detail and metadata not declared by its
 selected schema. A standalone detail contract is not proof of Composite Gold
 coverage.
 
-## Planned extension — not implemented or activated
+## Prepared extension — not activated
 
-Issues #13524 and #13528 describe a future versioned Composite13 Gold contract:
+Issues #13524 and #13528 describe a versioned Composite13 Gold contract:
 the nine fields above plus `iuphar_family_name`, `iuphar_family_id`,
-`iuphar_type_name`, and `iuphar_type_index`. The working version `1.2.0`
-requires registry confirmation; existing `1.1.0` must remain available for
-historical reads and replay. Pair/status checks, strict projection and aligned
-schema, registry, config and DQ versions are planned, not evidence of release.
-The 11 standalone 3.2.0 detail fields are not implicitly added to Composite13;
-a separate detail companion is the planned surface for detail, not a claim
-that one is already published or activated.
+`iuphar_type_name`, and `iuphar_type_index`. The `1.2.0` schema and its
+family/type pair and status checks exist, and the contract registry and DQ
+configuration identify it as an inactive prepared version. The active version
+remains `1.1.0`; historical reads and replay must keep that version available.
+These prepared artifacts do not establish a migrated or activated release.
+The 11 standalone `3.2.0` detail fields are not implicitly added to
+Composite13; a separate detail companion is the planned surface for detail,
+not a claim that one is already published or activated.
 
-The planned input extension binds UniProt protein and idmapping `gene_primary`
-to gene name with source origin, taxon and joined accession; differing genes
-must remain independent origins or a conflict, not be silently coalesced.
-This requires retained inputs and provider evidence: the current exclusions
-and classifier bindings do not establish it. Ensembl, Entrez and HGNC name
-inputs require actually persisted fields or structured cross-references and
+The extended gene-name input preserves distinct UniProt protein and idmapping
+origins instead of silently coalescing differing values. Its actual coverage
+still requires retained inputs and provider evidence. Ensembl, Entrez and HGNC
+name inputs require actually persisted fields or structured cross-references and
 verified provider bindings; their coverage is not promised. Previously emitted
 seed `iuphar_*` values must not become independent identity inputs, and
 CV-nullified features must not be restored from dependency frames.
 
-The planned stage seals the entire new result bundle, including nulls, and
-updates the hash once at the existing final point without rewrapping a previous
-content hash on replay. Activation is a separate gated release after acceptance,
-migration and rollback rehearsal; issue publication, a standalone 3.3.0
-selector, or config changes alone do not establish a completed release.
+The versioned stage seals its selected result bundle, including nulls, and
+refreshes the hash at the existing final point. Activation is a separate gated
+release after acceptance, migration and rollback rehearsal; issue publication,
+a standalone `3.3.0` selector, or config changes alone do not establish a
+completed release.
 
 ## Contract References
 

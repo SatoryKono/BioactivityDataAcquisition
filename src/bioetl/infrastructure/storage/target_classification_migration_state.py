@@ -45,12 +45,22 @@ class TargetMigrationTransition:
 
 
 def resolve_target_migration_transition(
-    source_profile: str, destination_profile: str
+    source_profile: str,
+    destination_profile: str,
+    *,
+    isolated_rehearsal: bool = False,
 ) -> TargetMigrationTransition:
-    """Accept only catalogued executable transitions; reject every other pair."""
+    """Accept executable transitions, including V33 only in an isolated rehearsal."""
     if (source_profile, destination_profile) in _BLOCKED_TRANSITIONS:
         raise ValueError(_BLOCKED_TRANSITIONS[(source_profile, destination_profile)])
-    if (source_profile, destination_profile) not in _EXECUTABLE_TRANSITIONS:
+    rehearsal_v33 = isolated_rehearsal and (
+        source_profile,
+        destination_profile,
+    ) in {("V31", "V33"), ("V32", "V33")}
+    if (
+        source_profile,
+        destination_profile,
+    ) not in _EXECUTABLE_TRANSITIONS and not rehearsal_v33:
         raise ValueError(
             "unsupported target migration transition "
             f"{source_profile} -> {destination_profile}"
@@ -151,3 +161,4 @@ class TargetMigrationJournal(TypedDict):
     dependency_schema_versions: dict[str, int]
     fk_restoration: dict[str, object]
     candidate_qualification: NotRequired[CandidateQualificationRecord]
+    rehearsal_table_pins: NotRequired[dict[str, dict[str, object]]]

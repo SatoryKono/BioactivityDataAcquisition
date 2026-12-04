@@ -27,9 +27,14 @@ def test_composite_paths_fail_before_any_workspace_mutation(tmp_path: Path) -> N
         "composite_gold": tmp_path / "composite-gold",
         "candidate_composite_silver": tmp_path / "candidate-composite-silver",
         "candidate_composite_gold": tmp_path / "candidate-composite-gold",
+        "composite_config": tmp_path / "composite-config",
+        "candidate_composite_config": tmp_path / "candidate-composite-config",
     }
     for name, path in composite.items():
-        with pytest.raises(ValueError, match="requires all four composite paths"):
+        with pytest.raises(
+            ValueError,
+            match="composite migration requires all four table paths and both configs",
+        ):
             replace(paths, **{name: path}).checked()
     with pytest.raises(ValueError, match="four-table promotion is disabled"):
         replace(paths, **composite).checked()

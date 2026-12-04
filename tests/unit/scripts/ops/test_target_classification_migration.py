@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -139,3 +140,162 @@ def test_prepare_rejects_symlink_escape(plan, monkeypatch):
                 "a" * 64,
             ]
         )
+
+
+@pytest.fixture
+def v33_plan(plan):
+    document = json.loads(plan.read_text())
+    document.update(source_profile="V31", destination_profile="V33")
+    plan.write_text(json.dumps(document))
+    return plan
+
+
+def _rehearsal_arguments(plan):
+    return [
+        "rehearsal-build-composite",
+        "--plan",
+        str(plan),
+        "--rehearsal-root",
+        "reports/local/example",
+        "--rehearsal-configs",
+        "reports/local/example/configs",
+        "--rehearsal-data",
+        "reports/local/example/data",
+        "--replay-bundle",
+        "bundles/target",
+        "--replay-sha256",
+        "a" * 64,
+        "--max-replay-rows",
+        "10",
+        "--output",
+        "reports/local/example/replay",
+    ]
+
+
+def test_rehearsal_cli_binds_isolated_settings_and_forwards_replay(
+    v33_plan, monkeypatch, capsys
+):
+    observed = {}
+    binding = object()
+
+    def bind(paths, *, rehearsal_root, configs_root, settings):
+        observed["binding"] = (paths, rehearsal_root, configs_root, settings)
+        return binding
+
+    async def replay(bundle, digest, output, *, paths, deployment, max_rows):
+        observed["replay"] = (bundle, digest, output, paths, deployment, max_rows)
+        return {"status": "isolated"}
+
+    monkeypatch.setattr(cli, "bind_target_rehearsal", bind)
+    monkeypatch.setattr(cli, "build_target_rehearsal_from_replay", replay)
+    assert cli.main(_rehearsal_arguments(v33_plan)) == 0
+    paths, root, configs, settings = observed["binding"]
+    assert root == v33_plan.parent / "reports/local/example"
+    assert configs == root / "configs"
+    assert settings.test_mode is True
+    assert settings.data_dir == root / "data"
+    assert settings.model_config["env_file"] is None
+    assert observed["replay"] == (
+        v33_plan.parent / "bundles/target",
+        "a" * 64,
+        root / "replay",
+        paths,
+        binding,
+        10,
+    )
+    assert json.loads(capsys.readouterr().out) == {"status": "isolated"}
+
+
+@pytest.mark.parametrize(
+    ("option", "value"),
+    [
+        ("--replay-sha256", "A" * 64),
+        ("--replay-sha256", "bad"),
+        ("--max-replay-rows", "0"),
+        ("--max-replay-rows", "-1"),
+    ],
+)
+def test_rehearsal_cli_rejects_invalid_limits_and_digest(v33_plan, option, value):
+    arguments = _rehearsal_arguments(v33_plan)
+    arguments[arguments.index(option) + 1] = value
+    with pytest.raises(SystemExit) as error:
+        cli.main(arguments)
+    assert error.value.code == 2
+
+
+@pytest.mark.parametrize("option", ["--replay-bundle", "--output", "--rehearsal-data"])
+def test_rehearsal_cli_rejects_paths_outside_workspace(v33_plan, option, monkeypatch):
+    monkeypatch.setattr(
+        cli, "bind_target_rehearsal", lambda *a, **kw: pytest.fail("called binding")
+    )
+    arguments = _rehearsal_arguments(v33_plan)
+    arguments[arguments.index(option) + 1] = "../outside"
+    with pytest.raises(ValueError, match="outside"):
+        cli.main(arguments)
+
+
+def test_rehearsal_cli_rejects_symlink_escape(v33_plan, monkeypatch):
+    (v33_plan.parent / "link").symlink_to(
+        v33_plan.parent.parent, target_is_directory=True
+    )
+    monkeypatch.setattr(
+        cli, "bind_target_rehearsal", lambda *a, **kw: pytest.fail("called binding")
+    )
+    arguments = _rehearsal_arguments(v33_plan)
+    arguments[arguments.index("--output") + 1] = "link/output"
+    with pytest.raises(ValueError, match="outside"):
+        cli.main(arguments)
+
+
+def test_rehearsal_cli_rejects_unrelated_options(v33_plan):
+    with pytest.raises(SystemExit) as error:
+        cli.main([*_rehearsal_arguments(v33_plan), "--restoration-manifest", "unused"])
+    assert error.value.code == 2
+
+
+def test_rehearsal_cycle_rejects_replay_arguments(v33_plan):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["rehearsal-cycle", "--plan", str(v33_plan), "--replay-bundle", "x"])
+    assert error.value.code == 2
+
+
+def test_rehearsal_cycle_rejects_non_v33_transition(plan, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["rehearsal-cycle", "--plan", str(plan)])
+    assert error.value.code == 2
+    assert "requires a V33 destination" in capsys.readouterr().err
+
+
+def test_live_promotion_still_rejects_v33(v33_plan, capsys):
+    with pytest.raises(SystemExit) as error:
+        cli.main(["promote", "--plan", str(v33_plan)])
+    assert error.value.code == 2
+    assert (
+        "unsupported target migration transition V31 -> V33" in capsys.readouterr().err
+    )
+
+
+@pytest.mark.parametrize(
+    "primary", [RuntimeError("promotion failed"), KeyboardInterrupt()]
+)
+def test_rehearsal_cycle_preserves_failure_if_rollback_fails(
+    tmp_path, monkeypatch, primary
+):
+    paths = SimpleNamespace(backup=tmp_path)
+    journal = tmp_path / cli._JOURNAL_JSON
+    journal.write_text('{"phase": "promoting"}', encoding="utf-8")
+
+    def promote(*args, **kwargs):
+        raise primary
+
+    def rollback(*args, **kwargs):
+        raise OSError("restore failed")
+
+    monkeypatch.setattr(cli, "prepare_target_migration", lambda *a, **kw: {})
+    monkeypatch.setattr(cli, "promote_target_migration", promote)
+    monkeypatch.setattr(cli, "rollback_target_migration", rollback)
+    with pytest.raises(type(primary)) as error:
+        cli._run_rehearsal_cycle(paths, None, (), "V31", "V33")
+    assert error.value is primary
+    assert "OSError: restore failed" in primary.__notes__[0]
+    assert str(journal) in primary.__notes__[0]

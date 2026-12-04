@@ -36,6 +36,8 @@ __all__ = [
     "DEFAULT_COMPOSITE_GOLD_SCHEMA_REGISTRY",
     "list_composite_config_names",
     "load_composite_config",
+    "merge_external_dq_overrides",
+    "merge_external_shared_policy",
     "resolve_composite_config_dir",
     "resolve_composite_config_path",
     "resolve_composite_gold_schema",
