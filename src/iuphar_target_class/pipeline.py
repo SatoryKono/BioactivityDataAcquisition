@@ -14,6 +14,7 @@ from typing import Literal
 from .bioetl_input import target_gene_aliases
 from .effective_policy import (
     CHANNEL_PRIORITY_RULE,
+    EXCHANGER_CLASS,
     ION_CHANNEL,
     REVIEWED_CLASS_RULE,
     TRANSCRIPTION_FACTOR_CLASS,
@@ -51,9 +52,10 @@ from .identifier_normalization import (
 from .identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EC_EFFECTIVE_POLICIES,
+    EXCHANGER_POLICY_VERSION,
     EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICIES,
-    REVIEWED_CLASS_POLICY_VERSION,
+    REVIEWED_CLASS_POLICIES,
     TRANSCRIPTION_FACTOR_POLICIES,
     normalize_hgnc_ids,
 )
@@ -431,7 +433,7 @@ def _scope_match(
         return match
     if (
         row.provenance.matching_policy_version
-        in {REVIEWED_CLASS_POLICY_VERSION, EXTENDED_POLICY_VERSION}
+        in {*REVIEWED_CLASS_POLICIES, EXTENDED_POLICY_VERSION}
         and match.match_status == "identity_conflict"
     ):
         return match
@@ -974,7 +976,7 @@ def _match_query(row: ValidatedInput, snapshot: IndexedSnapshot) -> MatchQuery:
         ),
         gene_aliases=target_gene_aliases(business) if ranked else (),
         require_known_species=(
-            row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
+            row.provenance.matching_policy_version in REVIEWED_CLASS_POLICIES
         ),
         extended_policy=extended,
         hgnc_names=hgnc_names,
@@ -1450,7 +1452,7 @@ def _fallback_keyword_class(
     if (
         match.matched_target_id is None
         or label == TRANSCRIPTION_FACTOR_CLASS
-        or row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION
+        or row.provenance.matching_policy_version in REVIEWED_CLASS_POLICIES
     ):
         return select_keyword_class(outcome, label), f"{term}: {row.name}"
     return None
@@ -1467,7 +1469,7 @@ def _keeps_effective_class(
 ) -> bool:
     if len(categories) != 1:
         return False
-    if row.provenance.matching_policy_version == REVIEWED_CLASS_POLICY_VERSION:
+    if row.provenance.matching_policy_version in REVIEWED_CLASS_POLICIES:
         generic_ec = (
             outcome.effective_class == "Enzyme"
             and outcome.effective_source == "local_rule"
@@ -1510,15 +1512,20 @@ def _effective_policy(
             hits,
             ranked=policy in RANKED_CLASS_POLICIES,
         )
-        if (
-            fallback is None
-            and reviewed is not None
-            and outcome.effective_class is None
-        ):
-            fallback = (
-                select_reviewed_class(outcome, reviewed.effective_class),
-                _review_content(reviewed),
-            )
+        if fallback is None and outcome.effective_class is None:
+            if reviewed is not None:
+                fallback = (
+                    select_reviewed_class(outcome, reviewed.effective_class),
+                    _review_content(reviewed),
+                )
+            elif (
+                policy == EXCHANGER_POLICY_VERSION
+                and "exchanger" in (row.name or "").casefold()
+            ):
+                fallback = (
+                    select_keyword_class(outcome, EXCHANGER_CLASS),
+                    f"exchanger: {row.name}",
+                )
         if fallback is None:
             return outcome, None
         selected, content = fallback
@@ -1539,7 +1546,7 @@ def _reviewed_decision(
 ) -> ReviewedClass | None:
     chembl_id = row.raw_fields.get("target_chembl_id")
     if (
-        row.provenance.matching_policy_version != REVIEWED_CLASS_POLICY_VERSION
+        row.provenance.matching_policy_version not in REVIEWED_CLASS_POLICIES
         or match.match_status == "identity_conflict"
         or not chembl_id
         or not row.taxon
