@@ -70,6 +70,10 @@ def test_classification_and_hash_may_change_but_rows_may_reorder() -> None:
     first, second = row(), {**row("chembl:CHEMBL2"), "target_id": "CHEMBL2"}
     candidate = {**first, "content_hash": "new", "iuphar_class": "GPCR"}
     validate_composite_target_comparison([first, second], [second, candidate])
+    crossed = {**second, "target_id": first["target_id"]}
+    with pytest.raises(ValueError, match="value changed") as error:
+        validate_composite_target_comparison([first, second], [crossed, candidate])
+    assert "CHEMBL2" in str(error.value) and "target_id" in str(error.value)
 
 
 @pytest.mark.parametrize(
@@ -130,8 +134,11 @@ def test_versioned_history_rejects_multiple_current_rows() -> None:
 
 @pytest.mark.parametrize("target", [None, ""])
 def test_nullable_target_id_is_not_an_identity_requirement(target: object) -> None:
-    source = [{**row(), "target_id": target}]
-    validate_composite_target_comparison(source, source)
+    first = {**row(), "target_id": target}
+    second = {**row("chembl:CHEMBL2"), "target_id": target}
+    validate_composite_target_comparison([first, second], [second, first])
+    with pytest.raises(ValueError, match="duplicate composite target identity"):
+        validate_composite_target_comparison([first, second], [first, first])
 
 
 def test_target_id_can_be_absent_but_not_added_or_changed() -> None:
@@ -170,6 +177,10 @@ def test_current_row_can_change_classification_and_hash() -> None:
         }
     ]
     validate_composite_target_comparison(source, candidate)
+    changed_name = [{**candidate[0], "pref_name": "unexpected change"}]
+    with pytest.raises(ValueError, match="value changed") as error:
+        validate_composite_target_comparison(source, changed_name)
+    assert "pref_name" in str(error.value) and "CHEMBL1" in str(error.value)
 
 
 def test_qualified_seed_fields_can_change_only_on_current_rows() -> None:
@@ -466,6 +477,15 @@ def test_v33_ignores_closed_gold_for_current_projection_only(v33_rows) -> None:
     validate_composite_target_v33_bindings(
         [silver], [current, closed], [target], profile_sha256=_PROFILE
     )
+    with pytest.raises(
+        ValueError, match="Silver/Gold classification differs: effective_class"
+    ):
+        validate_composite_target_v33_bindings(
+            [silver],
+            [current | {"effective_class": closed["effective_class"]}, closed],
+            [target],
+            profile_sha256=_PROFILE,
+        )
 
 
 def test_v33_bindings_reorder_rows_and_reject_duplicate_subjects(v33_rows) -> None:

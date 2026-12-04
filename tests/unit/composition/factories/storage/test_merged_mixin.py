@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from threading import get_ident
 
 from bioetl.domain.types.gold_contracts import GoldWriteCategory, GoldWriteReceipt
 
@@ -113,19 +114,20 @@ async def test_pair_lock_contention_cancellation_and_exception(tmp_path: Path) -
 
 @pytest.mark.unit
 def test_pair_lock_does_not_starve_default_executor(tmp_path: Path) -> None:
-    async def scenario() -> None:
+    async def scenario() -> int:
         mixin = _make_mixin()
         mixin.silver.get_table_path.side_effect = lambda name: (
             tmp_path / "silver" / name
         )
         mixin.gold.get_table_path.side_effect = lambda name: tmp_path / "gold" / name
         async with mixin.merged_write_pair_lock("one", "two"):
-            await asyncio.wait_for(asyncio.to_thread(lambda: None), timeout=1)
+            return await asyncio.wait_for(asyncio.to_thread(get_ident), timeout=1)
 
     loop = asyncio.new_event_loop()
     loop.set_default_executor(ThreadPoolExecutor(max_workers=1))
     try:
-        loop.run_until_complete(scenario())
+        worker_thread = loop.run_until_complete(scenario())
+        assert worker_thread != get_ident()
         loop.run_until_complete(loop.shutdown_default_executor())
     finally:
         loop.close()

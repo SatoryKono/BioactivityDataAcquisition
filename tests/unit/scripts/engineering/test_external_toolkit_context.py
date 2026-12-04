@@ -22,14 +22,22 @@ def test_locked_imports_do_not_require_or_select_toolkit(tmp_path: Path) -> None
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(map(str, (root, root / "src")))}
     env.pop("BIOETL_RF002_TOOLKIT", None)
     program = (
-        "import sys; from memory.fs_confine import canonicalize_memory_path; "
+        "import json, sys; from memory.fs_confine import canonicalize_memory_path; "
         "from scripts.engineering.common import cli_dispatch, file_merger, platform, repo_paths, report_outputs; "
-        "assert canonicalize_memory_path.__module__ == 'memory.fs_confine'; "
-        "assert not any(k == 'research_devkit' or k.startswith('research_devkit.') for k in sys.modules)"
+        "print(json.dumps([canonicalize_memory_path.__module__, "
+        "[key for key in sys.modules if key == 'research_devkit' or key.startswith('research_devkit.')]]))"
     )
-    subprocess.run(
-        [sys.executable, "-B", "-c", program], cwd=tmp_path, env=env, check=True
+    completed = subprocess.run(
+        [sys.executable, "-B", "-c", program],
+        cwd=tmp_path,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
     )
+    confinement_module, toolkit_imports = json.loads(completed.stdout)
+    assert confinement_module == "memory.fs_confine"
+    assert toolkit_imports == []
 
 
 @pilot
