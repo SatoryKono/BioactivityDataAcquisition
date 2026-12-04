@@ -306,7 +306,11 @@ def test_journal_write_failure_recovers_all_originals(bundle, monkeypatch, save_
     names = _BUNDLE
     originals = {name: migration._tree_hashes(getattr(paths, name)) for name in names}
     _prepare(paths, binding)
-    save = migration._save
+    from bioetl.infrastructure.storage import (
+        target_classification_migration_ops as migration_ops,
+    )
+
+    save = migration_ops._save
     calls = 0
 
     def fail_once(backup, state):
@@ -316,7 +320,7 @@ def test_journal_write_failure_recovers_all_originals(bundle, monkeypatch, save_
             raise OSError("injected journal failure")
         save(backup, state)
 
-    monkeypatch.setattr(migration, "_save", fail_once)
+    monkeypatch.setattr(migration_ops, "_save", fail_once)
     with pytest.raises(OSError, match="injected journal failure"):
         migration.promote_target_migration(paths, deployment=binding)
     for name in names:

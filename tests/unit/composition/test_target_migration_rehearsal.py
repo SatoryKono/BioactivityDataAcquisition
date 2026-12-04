@@ -503,10 +503,10 @@ def _prepare_v33_rehearsal_cli(
         monkeypatch.setattr(cli, "_verify_rehearsal_versions", fail_postcheck)
     if fault == "midpromotion":
         from bioetl.infrastructure.storage import (
-            target_classification_migration as migration,
+            target_classification_migration_ops as migration_ops,
         )
 
-        save = migration._save
+        save = migration_ops._save
         interrupted = False
 
         def interrupt_after_first_table(backup, state):
@@ -516,7 +516,7 @@ def _prepare_v33_rehearsal_cli(
                 interrupted = True
                 raise KeyboardInterrupt("synthetic partial promotion")
 
-        monkeypatch.setattr(migration, "_save", interrupt_after_first_table)
+        monkeypatch.setattr(migration_ops, "_save", interrupt_after_first_table)
     return cli, [
         "rehearsal-cycle",
         "--plan",
@@ -554,10 +554,10 @@ def _run_lost_v33_recovery_checks(
     )
     if fault in {"lost-midpromotion", "lost-after-composite"}:
         from bioetl.infrastructure.storage import (
-            target_classification_migration as migration,
+            target_classification_migration_ops as migration_ops,
         )
 
-        save = migration._save
+        save = migration_ops._save
 
         def stop_after_first_table(backup, state):
             save(backup, state)
@@ -572,7 +572,7 @@ def _run_lost_v33_recovery_checks(
                 raise KeyboardInterrupt("simulated process loss")
 
         with monkeypatch.context() as patch:
-            patch.setattr(migration, "_save", stop_after_first_table)
+            patch.setattr(migration_ops, "_save", stop_after_first_table)
             with pytest.raises(KeyboardInterrupt, match="simulated process loss"):
                 promote_target_migration(full, deployment=binding)
     elif fault == "lost-during-composite":
