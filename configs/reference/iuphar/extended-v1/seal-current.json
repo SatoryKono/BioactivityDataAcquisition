@@ -1,0 +1,24 @@
+{
+  "acceptance": {
+    "path": "acceptance.json",
+    "sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc"
+  },
+  "approval_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7345175295",
+  "artifact": "bioetl_iuphar_ex013_seal_current",
+  "biological_accuracy_accepted": false,
+  "final_profile_sealed": true,
+  "live_cutover": "deferred_to_EX-014_EX-015",
+  "passport_reference": "https://github.com/SatoryKono/BioactivityDataAcquisition/issues/13526#issuecomment-7317278832",
+  "profile": {
+    "path": "profile.json",
+    "sha256": "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662"
+  },
+  "schema_version": 1,
+  "scientific_status": "bounded_reference_cases_only",
+  "seal_generation": {
+    "acceptance_sha256": "a2d3784d1c0645a2a244ec7a87e4dd6af7284476d4419a2f2a3ad7e0d2c7edcc",
+    "path": "seal-generations/17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662",
+    "profile_sha256": "17348b8e04cb2e6cb1561ed28fc1b7044210bda5c2cac1b11c632a02d631f662"
+  },
+  "self_qualification": "owner_p312"
+}

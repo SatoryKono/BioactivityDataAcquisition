@@ -288,6 +288,12 @@ IUPHAR_EX002_CLOSING_EVIDENCE_TEST = (
 IUPHAR_EX002_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex002_closing_passport.py"
 )
+IUPHAR_EX013_CLOSING_EVIDENCE_TEST = (
+    "tests/unit/iuphar_target_class/test_ex013_closing_evidence.py"
+)
+IUPHAR_EX013_CLOSING_PASSPORT_TEST = (
+    "tests/unit/iuphar_target_class/test_ex013_closing_passport.py"
+)
 IUPHAR_EX011_CLOSING_PASSPORT_TEST = (
     "tests/unit/iuphar_target_class/test_ex011_closing_passport.py"
 )
@@ -684,8 +690,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/architecture/test_documentation_audit_remediation.py",
     ),
     "docs/01-requirements/traceability/iuphar-ex012-execution-evidence.md": (
-        "tests/contract/test_iuphar_extended_contracts.py",
-        "tests/contract/test_gold_schema_snapshot_registry.py",
+        IUPHAR_EXTENDED_CONTRACT_TEST,
+        GOLD_SCHEMA_SNAPSHOT_TEST,
         "tests/integration/config/test_contract_registry_active_surface_coverage.py",
         "tests/integration/composite/test_target_versioned_gold_bootstrap.py",
         "tests/architecture/test_gold_strict_validation_policy.py",
@@ -1045,6 +1051,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "tests/unit/iuphar_target_class/test_ex002_closing_passport.py": (
         IUPHAR_EX002_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex013_closing_evidence.py": (
+        IUPHAR_EX013_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX013_CLOSING_PASSPORT_TEST,
+    ),
+    "tests/unit/iuphar_target_class/test_ex013_closing_passport.py": (
+        IUPHAR_EX013_CLOSING_PASSPORT_TEST,
     ),
     "tests/unit/iuphar_target_class/test_ex011_closing_passport.py": (
         IUPHAR_EX011_CLOSING_PASSPORT_TEST,
@@ -3122,8 +3135,17 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_ex013_matrix_remainders.py",
         "tests/unit/iuphar_target_class/test_ex013_qualification_passport.py",
         "tests/unit/iuphar_target_class/test_extended_candidate_generator.py",
+        "tests/unit/iuphar_target_class/test_extended_text_matching.py",
+        "tests/unit/iuphar_target_class/test_extended_identity_inputs.py",
+        "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
+        IUPHAR_EXTENDED_CONTRACT_TEST,
+        GOLD_SCHEMA_SNAPSHOT_TEST,
+        "tests/unit/composition/test_target_classification_runtime.py",
+        IUPHAR_CLASSIFICATION_EVIDENCE_BOUNDARIES_TEST,
         IUPHAR_EX002_CLOSING_EVIDENCE_TEST,
         IUPHAR_EX002_CLOSING_PASSPORT_TEST,
+        IUPHAR_EX013_CLOSING_EVIDENCE_TEST,
+        IUPHAR_EX013_CLOSING_PASSPORT_TEST,
         "tests/integration/composite/test_target_classification_post_join.py",
     ),
     "configs/ide/zed/": (
