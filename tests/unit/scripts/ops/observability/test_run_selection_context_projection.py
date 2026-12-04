@@ -146,7 +146,7 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     assert list(organized["options"]["renameByName"].values()) == [
         "Context",
         "Read at",
-        "Saved assessment at",
+        "Saved at",
         "Saved age",
     ]
     first = deepcopy(payload)

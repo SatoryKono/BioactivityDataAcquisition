@@ -1377,7 +1377,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error. Choose a Run ID to view the saved assessment. SELECT RUN appears until a Run ID is selected. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error. Choose a Run ID to view the saved assessment. SELECT RUN appears until a Run ID is selected. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -1475,7 +1475,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Saved assessment at"
+              "options": "Saved at"
             },
             "properties": [
               {
@@ -1578,7 +1578,7 @@
             "renameByName": {
               "context": "Context",
               "context_checked_at": "Read at",
-              "saved_assessment_at": "Saved assessment at",
+              "saved_assessment_at": "Saved at",
               "assessment_age_seconds": "Saved age"
             }
           }

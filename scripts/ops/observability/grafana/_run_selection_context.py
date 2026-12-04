@@ -71,7 +71,7 @@ def stamp_run_selection_context(payload: dict) -> None:
     panel = next(p for p in payload["panels"] if p.get("id") == panel_id)
     grid = dict(panel["gridPos"])
     if payload["uid"] == "bioetl-dq-v2":
-        grid["h"] = 3
+        grid["h"] = 2
         by_id = {p["id"]: p for p in payload["panels"]}
         status_y = grid["y"] + grid["h"]
         status_height = 6
@@ -256,7 +256,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                     [
                         "Context",
                         "Read at",
-                        "Saved assessment at",
+                        "Saved at",
                         "Saved age",
                     ],
                     strict=True,
@@ -269,7 +269,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                 "properties": [{"id": "unit", "value": _OPERATOR_TIME_UNIT}],
             },
             {
-                "matcher": {"id": "byName", "options": "Saved assessment at"},
+                "matcher": {"id": "byName", "options": "Saved at"},
                 "properties": [
                     {"id": "unit", "value": _OPERATOR_TIME_UNIT},
                     {"id": "noValue", "value": "Not recorded"},
@@ -289,7 +289,7 @@ def stamp_run_selection_context(payload: dict) -> None:
         ]
     )
     panel["description"] += (
-        " Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. "
+        " Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. "
         "No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. "
         "The reader cache policy does not establish source freshness and is available only in raw context inspection."
     )
@@ -299,8 +299,10 @@ def stamp_run_selection_context(payload: dict) -> None:
         panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
         panel["options"] = {
             "graphMode": "none",
+            "orientation": "vertical",
+            "wideLayout": True,
             "textMode": "value_and_name",
-            "text": {"titleSize": 16, "valueSize": 18},
+            "text": {"titleSize": 14, "valueSize": 16},
             "colorMode": "value",
             "reduceOptions": {
                 "calcs": ["lastNotNull"],

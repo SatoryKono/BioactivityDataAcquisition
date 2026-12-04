@@ -543,7 +543,7 @@
       "title": "Review Run Context",
       "type": "stat",
       "gridPos": {
-        "h": 3,
+        "h": 2,
         "w": 24,
         "x": 0,
         "y": 2
@@ -552,7 +552,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved assessment at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. An explicit Run ID takes precedence over Pipeline. EXPLICIT · Override marks this case in Context. Context checked at is this Grafana query evaluation time, not run start, browser click, server cache load or catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -566,10 +566,12 @@
       ],
       "options": {
         "graphMode": "none",
+        "orientation": "vertical",
+        "wideLayout": true,
         "textMode": "value_and_name",
         "text": {
-          "titleSize": 16,
-          "valueSize": 18
+          "titleSize": 14,
+          "valueSize": 16
         },
         "colorMode": "value",
         "reduceOptions": {
@@ -662,7 +664,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Saved assessment at"
+              "options": "Saved at"
             },
             "properties": [
               {
@@ -765,7 +767,7 @@
             "renameByName": {
               "context": "Context",
               "context_checked_at": "Read at",
-              "saved_assessment_at": "Saved assessment at",
+              "saved_assessment_at": "Saved at",
               "assessment_age_seconds": "Saved age"
             }
           }
@@ -781,7 +783,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 5
+        "y": 4
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
@@ -916,7 +918,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 128
+                "value": 140
               },
               {
                 "id": "links",
@@ -1163,7 +1165,7 @@
       "title": "Inspect Processed Records",
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 10,
         "w": 24,
         "h": 5
       },

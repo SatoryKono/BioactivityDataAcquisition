@@ -248,7 +248,7 @@ def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) ->
     assert {
         field: overrides[field]["custom.width"]
         for field in ("Processing", "Overall verdict", "Trust")
-    } == {"Processing": 112, "Overall verdict": 138, "Trust": 128}
+    } == {"Processing": 112, "Overall verdict": 138, "Trust": 140}
     assert "custom.width" not in overrides["Reason"]
     assert overrides["Reason"]["custom.cellOptions"] == {
         "type": "auto",

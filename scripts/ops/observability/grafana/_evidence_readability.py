@@ -900,7 +900,7 @@ def _stamp_reason_field_overrides(panel: dict) -> None:
             # Keep native Reason flexible so multi-domain failures can wrap.
             _table(
                 panel,
-                {_COL_PROCESSING: 112, _COL_OVERALL_VERDICT: 138, _COL_TRUST: 128},
+                {_COL_PROCESSING: 112, _COL_OVERALL_VERDICT: 138, _COL_TRUST: 140},
             )
     _override(
         panel,
