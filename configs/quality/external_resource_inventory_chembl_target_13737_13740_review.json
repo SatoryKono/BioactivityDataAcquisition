@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "7b91ed547a4b379f93e27eb80522687c03d3396d",
-  "source_ref": "de5cbd2d2ef43a79464e5a1f959a8936de4fdf4f",
+  "source_ref": "540411c0a7391801ae683cdb58349c3c28393335",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/_health_check_policy.py": "Отклонённая предохранителем проверка возвращает UNHEALTHY. Функция работает с уже полученным исключением.",
     "src/bioetl/application/core/batch_extraction_loop_service.py": "При сбое чтения сохраняется стадия extract. Создание и закрытие уже полученного итератора остаются у действующего владельца.",
