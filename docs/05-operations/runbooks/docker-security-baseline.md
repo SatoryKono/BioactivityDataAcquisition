@@ -108,27 +108,59 @@ image whose saved OCI index contained both statements. Record the Scout
 version and check the statements in the OCI archive if they are reported
 missing.
 
-Run from the same clean source tree as the baseline. The project name below
-gives the verification image a separate tag.
+For a new candidate, run the following commands from the same clean source
+tree as the baseline. The project name gives the candidate a separate tag.
 
 ```powershell
 $baselineSha = git rev-parse HEAD
 $project = "bioetl-scout-$($baselineSha.Substring(0, 12))"
 $candidate = "${project}-bioetl"
-docker scout version
 docker compose -p $project -f docker-compose.yml config --quiet
 docker compose -p $project -f docker-compose.yml build --pull --no-cache bioetl
-docker image inspect $candidate --format '{{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}}'
-docker scout policy "local://$candidate" --only-policy "Supply chain attestations" --exit-code
-docker scout policy "local://$candidate"
 ```
 
-Save the source SHA, image ID, digest, platform, and Scout output together.
-Require `Supply chain attestations` to report zero deviations. Inspect the
+For an existing Compose image, set `$candidate = 'bioetl-main-bioetl'` and
+run the verification directly. Select a verified standalone Scout executable
+by setting `$scoutExe` to its absolute path and `$scoutArgs` to `@()`. Record the
+version of the executable used for the check.
+
+```powershell
+$scoutExe = 'docker'
+$scoutArgs = @('scout')
+$index = docker image inspect $candidate --format '{{.Id}}'
+if ($LASTEXITCODE -ne 0 -or $index -cnotmatch '^sha256:[0-9a-f]{64}$') {
+    throw 'Cannot resolve the local image digest'
+}
+$stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssffffZ')
+$evidence = Join-Path 'reports/security/docker-scout' "$($index.Substring(7, 12))/$stamp"
+New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
+$index | Set-Content -LiteralPath (Join-Path $evidence 'image-index-digest.txt')
+& $scoutExe @scoutArgs version 2>&1 | Tee-Object -FilePath (Join-Path $evidence 'scout-version.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Cannot read the Docker Scout version' }
+$policyJson = Join-Path $evidence 'scout-policy.json'
+$policyText = Join-Path $evidence 'scout-policy.txt'
+& $scoutExe @scoutArgs policy --result-file $policyJson "local://$candidate" 2>&1 |
+    Tee-Object -FilePath $policyText
+if ($LASTEXITCODE -ne 0) { throw 'Docker Scout policy evaluation failed' }
+
+$verifiedIndex = docker image inspect $candidate --format '{{.Id}}'
+if ($LASTEXITCODE -ne 0 -or $verifiedIndex -cne $index) {
+    throw 'The local image tag moved during the Scout check'
+}
+$policy = Get-Content -LiteralPath $policyJson -Raw | ConvertFrom-Json
+$attestations = $policy.'supply-chain-attestations'
+if ($attestations.pass -ne $true -or @($attestations.violations | Where-Object { $_ -ne $null }).Count -gt 0) {
+    throw 'The supply-chain attestation policy did not pass without deviations'
+}
+```
+
+Use the full result and require a passing `supply-chain-attestations` entry
+with zero deviations. The full output also records the copyleft policy and
+whether Scout read the SBOM and provenance from attestations. Inspect the
 attached statements for predicates `https://slsa.dev/provenance/v1` and
 `https://spdx.dev/Document` and confirm that each subject matches the image
-manifest for the recorded platform. Review the base image policies in the full
-Scout output with the provenance available.
+manifest for the recorded platform. Save the source SHA from the build record,
+the OCI index digest, the platform manifest digest, and the tool output together.
 
 For a development build on a host that uses the classic image store, pass a
 Compose override on standard input:
@@ -151,6 +183,12 @@ Keep the complete, unmodified Docker Scout policy output for the candidate
 digest. Record the package-specific distribution review alongside it in the
 gitignored security evidence directory. Record the source SHA, manifest digest,
 platform, scan date, and the SBOM checksum.
+
+When comparing Scout versions, count unique PURL and license pairs and record
+whether Scout read the attached SBOM or generated a package inventory. Keep
+the reviewed file paths and source materials bound to the exact image digest.
+Independently verify package versions when comparing a local Compose image
+with a published GHCR image.
 
 1. Group duplicate records by exact PURL and keep the original SPDX rows.
    Compare both APK inventories with the merged image filesystem, including
