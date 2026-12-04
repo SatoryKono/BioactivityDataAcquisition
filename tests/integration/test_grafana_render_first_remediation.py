@@ -233,6 +233,30 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
         assert "${run_id:queryparam}" in content
 
 
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) -> None:
+    """The full failure reason wraps in the first-window status panel."""
+    path = Path("grafana") / directory / "bioetl-dq-v2.json"
+    panel = _panel(json.loads(path.read_text(encoding="utf-8")), 9406)
+    overrides = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in panel["fieldConfig"]["overrides"]
+        if override["matcher"]["id"] == "byName"
+    }
+    assert {
+        field: overrides[field]["custom.width"]
+        for field in ("Processing", "Overall verdict", "Trust")
+    } == {"Processing": 112, "Overall verdict": 138, "Trust": 128}
+    assert "custom.width" not in overrides["Reason"]
+    assert overrides["Reason"]["custom.cellOptions"] == {
+        "type": "auto",
+        "wrapText": True,
+    }
+    assert overrides["Reason"]["custom.inspect"] is True
+
+
 def test_iteration_2_active_alert_severity_is_not_overridden_by_count() -> None:
     """Alert count and alert severity remain independent visual channels."""
     overview = _load("bioetl-overview-v2.json")

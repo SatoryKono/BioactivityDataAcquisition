@@ -58,13 +58,13 @@ def test_context_uses_uri_encoded_variable_in_backend_only(uid, donor_id):
         (
             "finished",
             {"run_id": "finished", "execution_state": "SUCCESS", "verdict": "OK"},
-            "EXPLICIT · requested Run ID",
+            "EXPLICIT · Run ID",
         ),
-        (["finished"], {"run_id": "finished"}, "EXPLICIT · requested Run ID"),
+        (["finished"], {"run_id": "finished"}, "EXPLICIT · Run ID"),
         (
             "id\"; $error('injection'); \"",
             {"run_id": "missing", "verdict": "UNKNOWN"},
-            "EXPLICIT · requested Run ID",
+            "EXPLICIT · Run ID",
         ),
         ("-", {"run_id": "-", "reason": "no_runs_in_scope"}, "NO RUN · empty scope"),
         ("-", {"run_id": None, "reason": "request_failed"}, "Context unavailable"),
@@ -147,7 +147,7 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
         "Context",
         "Read at",
         "Saved assessment at",
-        "Saved age · not source age",
+        "Saved age",
     ]
     first = deepcopy(payload)
     assert disclosure["gridPos"]["y"] == 21
@@ -159,10 +159,10 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
 @pytest.mark.parametrize(
     ("pipeline", "expected"),
     [
-        ("chembl_activity", "EXPLICIT · requested Run ID"),
-        ("$__all", "EXPLICIT · requested Run ID"),
-        ("chembl_assay", "EXPLICIT · Run ID overrides Pipeline filter"),
-        ('id"; $error("injection"); "', "EXPLICIT · Run ID overrides Pipeline filter"),
+        ("chembl_activity", "EXPLICIT · Run ID"),
+        ("$__all", "EXPLICIT · Run ID"),
+        ("chembl_assay", "EXPLICIT · Override"),
+        ('id"; $error("injection"); "', "EXPLICIT · Override"),
     ],
 )
 def test_exact_uuid_context_discloses_overridden_pipeline(pipeline, expected):

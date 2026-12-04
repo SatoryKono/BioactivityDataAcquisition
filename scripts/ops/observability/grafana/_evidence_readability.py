@@ -897,6 +897,11 @@ def _stamp_reason_field_overrides(panel: dict) -> None:
         panel["options"]["cellHeight"] = "sm"
         if panel.get("id") == 9406:
             panel["gridPos"]["h"] = max(int(panel["gridPos"]["h"]), 6)
+            # Keep native Reason flexible so multi-domain failures can wrap.
+            _table(
+                panel,
+                {_COL_PROCESSING: 112, _COL_OVERALL_VERDICT: 138, _COL_TRUST: 128},
+            )
     _override(
         panel,
         "Reason",

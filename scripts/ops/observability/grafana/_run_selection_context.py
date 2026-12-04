@@ -40,8 +40,8 @@ RUN_SELECTION_CONTEXT = (
     "'context': reason = 'exact_run_required' ? 'SELECT RUN' : "
     "$auto ? ($hasRun ? 'AUTO · latest run in scope' : "
     "(reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) "
-    ": ($pipelineMismatch ? 'EXPLICIT · Run ID overrides Pipeline filter' "
-    ": 'EXPLICIT · requested Run ID'), "
+    ": ($pipelineMismatch ? 'EXPLICIT · Override' "
+    ": 'EXPLICIT · Run ID'), "
     "'run_id': $type(run_id) = 'string' ? run_id : $requested, "
     "'execution_state': $type(execution_state) = 'string' and execution_state != '' "
     "? execution_state : 'UNKNOWN', "
@@ -103,7 +103,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                 "SELECTED RUN · SELECT RUN prompts for an exact Run ID. "
                 "EXPLICIT keeps the requested Run ID "
                 "and shows evidence for that run only. An explicit Run ID takes precedence "
-                "over Pipeline; an overridden Pipeline filter is identified in Context. "
+                "over Pipeline. EXPLICIT · Override marks this case in Context. "
                 "Context checked at is this Grafana query evaluation time, not run "
                 "start, browser click, server cache load or catalog freshness. Refresh "
                 "re-evaluates the displayed context. UNKNOWN is missing evidence; request failure "
@@ -257,7 +257,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                         "Context",
                         "Read at",
                         "Saved assessment at",
-                        "Saved age · not source age",
+                        "Saved age",
                     ],
                     strict=True,
                 )
@@ -278,7 +278,7 @@ def stamp_run_selection_context(payload: dict) -> None:
             {
                 "matcher": {
                     "id": "byName",
-                    "options": "Saved age · not source age",
+                    "options": "Saved age",
                 },
                 "properties": [
                     {"id": "unit", "value": "s"},
