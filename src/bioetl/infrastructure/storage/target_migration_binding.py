@@ -2,18 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from copy import deepcopy
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import Protocol, cast
 
 import yaml
 
-from bioetl.domain.ports import LoggerPort
+from bioetl.domain.ports import LoggerPort, TargetClassificationInput
 from bioetl.domain.types import JsonDict
-
-if TYPE_CHECKING:
-    from bioetl.domain.composite import CompositeConfig
 from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_api import (
@@ -62,10 +59,53 @@ type ActiveResourceProtector = Callable[[dict[str, Path], Path], None]
 type ReplayAssay = Callable[..., Awaitable[JsonDict]]
 
 
+class _CompositeMergePaths(Protocol):
+    """Merge destinations needed to resolve physical table paths."""
+
+    @property
+    def output_silver_path(self) -> str: ...
+
+    @property
+    def output_gold_path(self) -> str: ...
+
+
+class CompositePathConfig(Protocol):
+    """Minimal composite config surface for migration path resolution."""
+
+    @property
+    def merge(self) -> _CompositeMergePaths: ...
+
+    @property
+    def gold_contract_version(self) -> str | None: ...
+
+
+class _ReplayFrame(Protocol):
+    def to_dicts(self) -> list[dict[str, object]]: ...
+
+
+class CompositeTargetReplaySnapshotView(Protocol):
+    """Capture payload fields consumed by rehearsal candidate builders."""
+
+    @property
+    def classifier_inputs(self) -> Sequence[TargetClassificationInput]: ...
+
+    @property
+    def pre_classification(self) -> _ReplayFrame: ...
+
+    @property
+    def sealed_before_hash(self) -> _ReplayFrame: ...
+
+    @property
+    def run_id(self) -> str: ...
+
+    @property
+    def started_at(self) -> str: ...
+
+
 class CompositeTargetReplayCapture(Protocol):
     """Minimal capture surface used when building rehearsal candidates."""
 
-    def snapshot(self) -> object: ...
+    def snapshot(self) -> CompositeTargetReplaySnapshotView: ...
 
 
 EntityDocument = dict[str, object]
@@ -110,7 +150,9 @@ def _require_enrich_v31(pipeline: EntityDocument) -> TargetClassificationYamlCon
     return classification
 
 
-def _composite_paths(settings: Settings, config: CompositeConfig) -> tuple[Path, Path]:
+def _composite_paths(
+    settings: Settings, config: CompositePathConfig
+) -> tuple[Path, Path]:
     paths = tuple(
         Path(
             resolve_delta_table_path(

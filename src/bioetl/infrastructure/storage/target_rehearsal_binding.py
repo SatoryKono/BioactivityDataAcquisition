@@ -39,6 +39,7 @@ from bioetl.infrastructure.storage.target_deployment_binding import (
 from bioetl.infrastructure.storage.target_migration_binding import (
     _CANONICAL_TARGET_ENTITY,
     ActiveResourceProtector,
+    CompositePathConfig,
     EntityDocument,
     ProfileLoader,
     SettingsLoader,
@@ -177,8 +178,8 @@ def _require_gold_contract_only_change(
 
 def _merged_composite_domains(
     old: dict[str, object], future: dict[str, object], configs_root: Path
-) -> list:
-    merged = []
+) -> list[CompositePathConfig]:
+    merged: list[CompositePathConfig] = []
     canonical = configs_root / _CANONICAL_TARGET_COMPOSITE
     for document in (old, future):
         payload = deepcopy(document)
@@ -188,7 +189,7 @@ def _merged_composite_domains(
     return merged
 
 
-def _require_composite_gold_schemas(*configs: object) -> None:
+def _require_composite_gold_schemas(*configs: CompositePathConfig) -> None:
     for config in configs:
         version = config.gold_contract_version
         if resolve_composite_gold_schema("target", version=version) is None:

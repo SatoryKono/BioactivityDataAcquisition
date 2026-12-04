@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import polars as pl
 
-from bioetl.domain.ports.target_classification import TargetClassificationInput
+from bioetl.domain.ports import TargetClassificationInput
 from bioetl.domain.types import JsonDict
 
 _PIPELINE_COMPOSITE_TARGET = "composite_target"
