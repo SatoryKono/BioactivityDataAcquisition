@@ -46,6 +46,22 @@ class ScdConfig:
             "version_col",
             normalize_column_name(self.version_col, field_name="version_col"),
         )
+        metadata_columns = (
+            self.valid_from_col,
+            self.valid_to_col,
+            self.current_flag_col,
+            self.version_col,
+        )
+        if len(set(metadata_columns)) != len(metadata_columns):
+            raise ValueError(
+                f"SCD2 metadata columns must be distinct: {metadata_columns}"
+            )
+        overlap = set(self.business_keys).intersection(metadata_columns)
+        if overlap:
+            raise ValueError(
+                "SCD2 business key overlaps metadata columns: "
+                + ", ".join(sorted(overlap))
+            )
         if self.scd_type <= 0:
             raise ValueError("scd_type must be positive")
 
