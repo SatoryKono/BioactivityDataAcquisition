@@ -663,14 +663,17 @@ async function addNativeCatalogMenuLinks(page, root, evidence, timeout) {
   await sequential(menuCells, async cell => {
     const selector = `[role="row"][aria-rowindex="${cell.row}"] [aria-colindex="${cell.column}"] [aria-haspopup="menu"]`;
     await root.locator(selector).click({timeout});
-    const action = page.getByRole('menuitem', {name: 'Select this run', exact: true});
+    // TableNG exposes an anchor in a data-links tooltip instead of a menu item.
+    const tooltipLink = page.getByTestId('data-testid Data links actions tooltip wrapper')
+      .locator('a[href]').filter({hasText: /^\s*Select this run\s*$/});
+    const action = tooltipLink.or(page.getByRole('menuitem', {name: 'Select this run', exact: true}));
     try {
       await action.waitFor({state: 'visible', timeout});
       const href = await action.evaluate(link => link.href);
       if (!catalogLinkRunId(href)) {
         throw new Error(`Run Explorer native row ${cell.row} lacks its selection link`);
       }
-      cell.links.push({text: 'Select this run', href, evidence: 'native-menu'});
+      cell.links.push({text: 'Select this run', href, evidence: 'native-data-link-popup'});
     } finally {
       await page.keyboard.press('Escape');
       await action.waitFor({state: 'hidden', timeout});

@@ -419,7 +419,14 @@ async function fetchThrough(request, refId) {
 
 
 @pytest.mark.parametrize(
-    "scenario", ["stable", "reorder", "substitution", "same_prefix_substitution"]
+    "scenario",
+    [
+        "stable",
+        "stable_tooltip",
+        "reorder",
+        "substitution",
+        "same_prefix_substitution",
+    ],
 )
 def test_native_run_catalog_binds_each_page_to_ordered_runs(
     tmp_path: Path, scenario: str
@@ -437,7 +444,7 @@ const visibleIds=scenario==='reorder'?[...runIds].reverse():[...runIds];
 if(scenario==='substitution')visibleIds[1]='cccccccc-0000-0000-0000-000000000000';
 if(scenario==='same_prefix_substitution')visibleIds[1]='bbbbbbbb-0000-0000-0000-000000000001';
 const catalogSnapshot={status:'READY',runIds};
-let row=0, menuOpen=false;
+let row=0, menuOpen=false, usedAction;
 zoom.captureElementScreenshot=async(_, __, options)=>{
   const png=Buffer.from('test');
   fs.writeFileSync(options.path,png);
@@ -460,13 +467,31 @@ const root={
       links:row===0?[{href:'https://example.test/d/run?var-run_id='+visibleIds[row]}]:[]},
   ]}),
 };
+const nativeAction=source=>({
+  waitFor:async({state})=>{
+    if(menuOpen!==(state==='visible'))throw Error('wrong popup state');
+  },
+  evaluate:async()=>{
+    usedAction=source;
+    return 'https://example.test/d/run?var-run_id='+visibleIds[row];
+  },
+});
 const page={
-  locator:()=>root,getByRole:()=>({
-    waitFor:async({state})=>{
-      if(menuOpen!==(state==='visible'))throw Error('wrong menu state');
-    },
-    evaluate:async()=> 'https://example.test/d/run?var-run_id='+visibleIds[row],
-  }),
+  locator:()=>root,
+  getByRole:(role,{name,exact})=>{
+    if(role!=='menuitem'||name!=='Select this run'||!exact)throw Error('wrong menu item');
+    return nativeAction('menu');
+  },
+  getByTestId:testId=>{
+    if(testId!=='data-testid Data links actions tooltip wrapper')throw Error('wrong tooltip');
+    return {locator:selector=>{
+      if(selector!=='a[href]')throw Error('wrong tooltip anchor');
+      return {filter:({hasText})=>{
+        if(!hasText.test('Select this run')||hasText.test('Other link'))throw Error('wrong anchor text');
+        return {or:legacy=>scenario==='stable_tooltip'?nativeAction('tooltip'):legacy};
+      }};
+    }};
+  },
   keyboard:{press:async(key)=>{if(key==='Escape')menuOpen=false;else row++;}},
   waitForFunction:async()=>{},waitForTimeout:async()=>{}};
 (async()=>{
@@ -476,7 +501,7 @@ const page={
       outputDir:process.argv[2],pngEvidence:()=>({}),timeout:100,
       readRunCatalog:()=>catalogSnapshot,
     });
-    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen}));
+    console.log(JSON.stringify({status:table.status,ids:table.pages.map(p=>p.runIds),row,menuOpen,usedAction}));
   } catch(error) {
     console.log(JSON.stringify({error:error.message,row,menuOpen}));
   }
@@ -503,8 +528,11 @@ const page={
     evidence = json.loads(result.stdout)
     assert evidence["row"] == 0
     assert not evidence["menuOpen"]
-    if scenario == "stable":
+    if scenario in {"stable", "stable_tooltip"}:
         assert evidence["status"] == "COMPLETE"
+        assert evidence["usedAction"] == (
+            "tooltip" if scenario == "stable_tooltip" else "menu"
+        )
         assert evidence["ids"] == [
             ["aaaaaaaa-0000-0000-0000-000000000000"],
             ["bbbbbbbb-0000-0000-0000-000000000000"],
