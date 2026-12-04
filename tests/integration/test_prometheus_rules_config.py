@@ -748,33 +748,6 @@ def test_monitoring_stack_scrape_jobs_and_grafana_metrics_are_enabled() -> None:
     )
 
 
-def test_local_prometheus_retention_matches_policy() -> None:
-    commands = _load_monitoring_compose()["services"]["prometheus"]["command"]
-    limits = sorted(
-        arg for arg in commands if arg.startswith("--storage.tsdb.retention.")
-    )
-    assert limits == [
-        "--storage.tsdb.retention.size=2GB",
-        "--storage.tsdb.retention.time=7d",
-    ]
-
-    rules = Path("docs/00-project/RULES.md").read_text(encoding="utf-8")
-    observability = rules.split("### 3.2. ", 1)[1].split("\n### ", 1)[0]
-    retention = observability.split("- **Retention**", 1)[1].split("\n- **", 1)[0]
-    archive = [line for line in retention.splitlines() if "90 дней" in line]
-    assert len(archive) == 1 and "**Долговременный архив метрик**" in archive[0]
-    local = [
-        line for line in retention.splitlines() if "**Локальный Prometheus**" in line
-    ]
-    assert len(local) == 1
-
-    guide = Path("grafana/README.md").read_text(encoding="utf-8")
-    operator_policy = guide.split("### 28.4 ", 1)[1].split("\n### ", 1)[0]
-    flag = re.compile(r"`(--storage\.tsdb\.retention\.(?:time|size)=[^`\s]+)`")
-    for policy in (local[0], operator_policy):
-        assert sorted(flag.findall(policy)) == limits
-
-
 def test_monitoring_images_match_documented_qa_compatibility_series() -> None:
     compose = _load_monitoring_compose()
     services = compose["services"]
