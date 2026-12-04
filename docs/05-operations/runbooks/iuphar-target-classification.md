@@ -1000,7 +1000,8 @@ The lock does not fence readers or writers that ignore it, qualify the synthetic
 profile, or authorize a live cutover; those remain separate requirements.
 
 A completed synthetic V33 promote/rollback may publish a rehearsal receipt via
-`python -m scripts.ops target-classification-rehearsal-receipt`. The receipt
+`python -m scripts.ops.target_classification_rehearsal_receipt write --spec <spec> --receipt <receipt>`.
+Use the `verify` action with the same arguments to check the published receipt. The receipt
 binds code digests, the four restored table versions, the actual rollback
 journal, the synthetic runtime profile, and the archived EX-013 seal generation
 under `configs/reference/iuphar/extended-v1/seal-generations/<profile_sha256>/`
