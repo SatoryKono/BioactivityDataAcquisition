@@ -25,11 +25,8 @@ from bioetl.application.composite.helpers.target_classification_values import (
 from bioetl.application.services.target_runtime.classification import (
     TargetClassificationRunState,
 )
-from bioetl.composition.bootstrap.assembly import target_classification_runtime as builder
 from bioetl.composition.bootstrap.assembly.target_classification_runtime import (
-    CompositeCandidateRequest,
     build_composite_candidates,
-    freeze_composite_inputs,
 )
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_row_id,
@@ -43,6 +40,10 @@ from bioetl.infrastructure.adapters.iuphar import (
 from bioetl.infrastructure.storage.delta.merged_transaction import verify_merged_commits
 from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
 from bioetl.infrastructure.storage.delta.table_ops import read_delta_records
+from bioetl.infrastructure.storage.target_composite_candidates import (
+    CompositeCandidateRequest,
+    freeze_composite_inputs,
+)
 from tests.helpers.iuphar_snapshot import write_fixture_json
 from tests.unit.infrastructure.storage.test_target_migration_composite import (
     OLD_PIN,
