@@ -9,6 +9,18 @@ const REFRESH_MS = 30_000;
 const TIMEOUT_MS = 15_000;
 const HEADER_HEIGHT = 20;
 
+function currentPanelLayout(pluginId: string, width: number, height: number) {
+  // A short stat card has room for the status and its evaluation clock inline.
+  const inlineClock = pluginId === 'stat' && height < 2 * HEADER_HEIGHT + 8;
+  const clockWidth = inlineClock ? Math.min(190, Math.floor(width / 2)) : undefined;
+  return {
+    direction: inlineClock ? 'row' as const : 'column' as const,
+    clockWidth,
+    panelWidth: width - (clockWidth ?? 0),
+    panelHeight: inlineClock ? height : Math.max(0, height - HEADER_HEIGHT),
+  };
+}
+
 type Snapshot = { data?: PanelData; evaluatedAt?: number; error?: string };
 
 const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => {
@@ -141,15 +153,13 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
     ? snapshot.data.series[0].length : undefined;
   const rowUnit = rowCount === 1 ? 'row' : 'rows';
   const rowSummary = rowCount === undefined ? null : ` · ${rowCount} ${rowUnit}`;
-  // A short stat card has room for the status and its evaluation clock inline.
-  const inlineClock = view.pluginId === 'stat' && props.height < 2 * HEADER_HEIGHT + 8;
-  const clockWidth = inlineClock ? Math.min(190, Math.floor(props.width / 2)) : 0;
+  const layout = currentPanelLayout(view.pluginId, props.width, props.height);
   return (
     <div
       data-bioetl-current-query="verified"
-      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: inlineClock ? 'row' : 'column', minHeight: 0 }}
+      style={{ width: '100%', height: '100%', display: 'flex', flexDirection: layout.direction, minHeight: 0 }}
     >
-      <div title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'} style={{ width: clockWidth || undefined, fontSize: 16, lineHeight: `${HEADER_HEIGHT}px`, height: HEADER_HEIGHT, flexShrink: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+      <div title={'Query evaluated at ' + clock + (rowSummary ?? '') + '; publication time is separate'} style={{ width: layout.clockWidth, fontSize: 16, lineHeight: `${HEADER_HEIGHT}px`, height: HEADER_HEIGHT, flexShrink: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
         {clock.slice(0, 16).replace('T', ' ') + ' UTC'}
         {rowSummary}
       </div>
@@ -163,8 +173,8 @@ const CurrentPanelView: React.FC<PanelProps<AdaptiveTableOptions>> = (props) => 
             : view.options}
           fieldConfig={props.fieldConfig}
           timeZone={props.timeZone}
-          width={props.width - clockWidth}
-          height={inlineClock ? props.height : Math.max(0, props.height - HEADER_HEIGHT)}
+          width={layout.panelWidth}
+          height={layout.panelHeight}
         />
       </div>
     </div>
