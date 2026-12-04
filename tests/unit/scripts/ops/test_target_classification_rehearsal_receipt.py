@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -118,6 +119,38 @@ def test_load_spec_accepts_bound_workspace(tmp_path: Path) -> None:
 
     assert paths.workspace == tmp_path
     assert Path(binding.approved_workspace) == tmp_path
+
+
+@pytest.mark.parametrize("layer", ["silver", "gold"])
+def test_receipt_path_protects_active_composite_storage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layer: str
+) -> None:
+    from bioetl.composition.bootstrap.cli import metrics
+    from bioetl.infrastructure.storage import target_rehearsal_binding as policy
+
+    paths, binding = receipt._load_spec(_spec(tmp_path))
+    occurrence = Path(binding.rehearsal_root)
+    paths = replace(
+        paths,
+        composite_silver=occurrence / "composite-silver",
+        composite_gold=occurrence / "composite-gold",
+        candidate_composite_silver=occurrence / "candidate-composite-silver",
+        candidate_composite_gold=occurrence / "candidate-composite-gold",
+    )
+    active = tmp_path / "active"
+    composite = (occurrence / "live-silver", occurrence / "live-gold")
+    monkeypatch.setattr(receipt, "resolve_configs_root", lambda: active)
+    monkeypatch.setattr(metrics, "get_settings", lambda: None)
+    monkeypatch.setattr(policy, "load_pipeline_config_uncached", lambda *a, **k: None)
+    monkeypatch.setattr(
+        metrics, "resolve_target_table_paths", lambda *_: (active, active)
+    )
+    monkeypatch.setattr(policy, "_composite_target_paths", lambda *_: composite)
+
+    with pytest.raises(ValueError, match="overlap active canonical"):
+        receipt._receipt_path(
+            occurrence / f"live-{layer}" / "receipt.json", paths, binding
+        )
 
 
 def test_code_digest_pins_shared_receipt_path_helpers(tmp_path: Path) -> None:

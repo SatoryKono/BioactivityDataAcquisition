@@ -166,7 +166,7 @@ def _receipt_path(
     if active_configs.parent != paths.workspace.resolve():
         raise ValueError("receipt workspace differs from the active config root")
     _protect_active_resources(
-        {"rehearsal_root": root, "receipt": output}, active_configs
+        {**checked, "rehearsal_root": root, "receipt": output}, active_configs
     )
     resolved = output.resolve()
     if any(
