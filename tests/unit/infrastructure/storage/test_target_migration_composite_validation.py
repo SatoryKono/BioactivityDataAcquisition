@@ -45,6 +45,7 @@ from bioetl.infrastructure.storage import (
     target_migration_composite_validation as composite,
 )
 from bioetl.infrastructure.storage import target_migration_validation as validation
+from bioetl.infrastructure.storage.delta.schema_ops import coerce_null_types_for_delta
 from bioetl.infrastructure.storage.gold_writer import GoldWriter
 from bioetl.infrastructure.storage.target_migration_composite_validation import (
     validate_composite_target_comparison,
@@ -227,54 +228,53 @@ def isolated_standalone_validation(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(validation, "_assert_candidate_cohort_closure", lambda *a: None)
 
 
-def test_public_validation_compares_real_delta_snapshots_and_rejects_history(
-    tmp_path: Path, isolated_standalone_validation: None
-) -> None:
-    paths = {
-        name: tmp_path / name
-        for name in (
-            "composite_silver",
-            "candidate_composite_silver",
-            "composite_gold",
-            "candidate_composite_gold",
+def test_composite_snapshot_comparison_preserves_history(tmp_path: Path) -> None:
+    paths = {name: tmp_path / name for name in ("source", "candidate")}
+    original = [
+        {**row(), "_version": 1, "_is_current": True},
+        {**row("prior"), "_version": 1, "_is_current": False},
+    ]
+    for path in paths.values():
+        write_deltalake(path, pa.Table.from_pylist(original))
+
+    def compare() -> None:
+        validate_composite_target_comparison(
+            DeltaTable(paths["source"]).to_pyarrow_table().to_pylist(),
+            DeltaTable(paths["candidate"]).to_pyarrow_table().to_pylist(),
         )
-    }
-    silver = [row()]
-    gold = [{**row(), "_version": 1, "_is_current": False}]
-    for name, path in paths.items():
+
+    compare()
+    schema = DeltaTable(paths["source"]).to_pyarrow_table().schema
+    for index, field in ((0, "pref_name"), (1, "content_hash")):
+        candidate = [dict(item) for item in original]
+        candidate[index][field] = "corrupted"
         write_deltalake(
-            str(path), pa.Table.from_pylist(gold if "gold" in name else silver)
+            paths["candidate"],
+            pa.Table.from_pylist(candidate, schema=schema),
+            mode="overwrite",
         )
-
-    report = validation.validate_target_candidate(paths, ("target_id",))
-    assert (
-        "semantics and hashes not verified"
-        in report["composite_partial_comparison"]["scope"]
-    )
-    write_deltalake(
-        str(paths["candidate_composite_silver"]),
-        pa.Table.from_pylist([{**silver[0], "pref_name": "corrupted"}]),
-        mode="overwrite",
-    )
-    with pytest.raises(ValueError, match="pref_name"):
-        validation.validate_target_candidate(paths, ("target_id",))
-    write_deltalake(
-        str(paths["candidate_composite_silver"]),
-        pa.Table.from_pylist(silver),
-        mode="overwrite",
-    )
-    write_deltalake(
-        str(paths["candidate_composite_gold"]),
-        pa.Table.from_pylist([{**gold[0], "content_hash": "corrupted"}]),
-        mode="overwrite",
-    )
-    with pytest.raises(ValueError, match="content_hash"):
-        validation.validate_target_candidate(paths, ("target_id",))
+        with pytest.raises(ValueError, match=field):
+            compare()
 
 
-def test_public_validation_requires_all_composite_paths(tmp_path: Path) -> None:
+def test_composite_validation_requires_all_four_paths(tmp_path: Path) -> None:
+    from bioetl.composition.bootstrap.assembly.target_classification_identity import (
+        build_composite_runtime_policy,
+    )
+    from bioetl.infrastructure.storage.target_migration_composite import (
+        validate_composite_target_candidate,
+    )
+
     with pytest.raises(ValueError, match="all four composite paths"):
-        validation.validate_target_candidate({"composite_silver": tmp_path}, ())
+        validate_composite_target_candidate(
+            {"composite_silver": tmp_path},
+            source_profile="V31",
+            source_profile_sha256="a" * 64,
+            candidate_profile_sha256="b" * 64,
+            classification_oracle={},
+            source_anchor_oracle={},
+            runtime_policy=build_composite_runtime_policy(),
+        )
 
 
 def test_public_validation_standalone_report_unchanged(
@@ -778,7 +778,9 @@ async def test_v33_real_delta_silver_and_gold_writer_projection(
 ) -> None:
     source, silver, _, target = v33_rows
     silver_path = tmp_path / "silver"
-    write_deltalake(silver_path, pa.Table.from_pylist([silver]))
+    write_deltalake(
+        silver_path, coerce_null_types_for_delta(pa.Table.from_pylist([silver]))
+    )
     saved_silver = DeltaTable(silver_path).to_pyarrow_table().to_pylist()
     writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
     await writer.write_gold_merged(

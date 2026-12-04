@@ -6,6 +6,8 @@ symbols without opening a new cross-layer group edge onto that package.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+
 from bioetl.domain.config.target_classification import (
     TARGET_CLASSIFICATION_FIELDS,
     TARGET_CLASSIFICATION_V33_FIELDS,
@@ -42,6 +44,47 @@ def composite_classification_row_id(target_id: str) -> str:
     return f"composite.target:{target_id}"
 
 
+def first_present(
+    row: Mapping[str, object], columns: Sequence[str]
+) -> tuple[str | None, object]:
+    """Return the first populated column and its value."""
+    for column in columns:
+        value = row.get(column)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            continue
+        return column, value
+    return None, None
+
+
+def text_value(value: object) -> str | None:
+    """Return a stripped string, or none for a blank or non-string value."""
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    return text or None
+
+
+def first_text(
+    row: Mapping[str, object], columns: Sequence[str]
+) -> tuple[str | None, str | None]:
+    """Return the first populated text column."""
+    column, value = first_present(row, columns)
+    return column, text_value(value)
+
+
+def composite_target_scope(row: Mapping[str, object]) -> dict[str, object]:
+    """Select the joined ChEMBL scope fields used by classification and replay."""
+    scope: dict[str, object] = {}
+    for field in ("target_type", "organism"):
+        _, value = first_text(row, (f"chembl.target.{field}", field))
+        if value is not None:
+            scope[field] = value
+    _, taxon = first_present(row, ("chembl.target.taxonomy_id", "taxonomy_id"))
+    if taxon is not None:
+        scope["taxonomy_id"] = taxon
+    return scope
+
+
 __all__ = [
     "COMPOSITE_CLASSIFICATION_BATCH_ID",
     "COMPOSITE_CLASSIFICATION_OWNER",
@@ -50,4 +93,8 @@ __all__ = [
     "OPTIONAL_ENRICHED_FEATURES",
     "composite_classification_row_id",
     "composite_classification_run_id",
+    "composite_target_scope",
+    "first_present",
+    "first_text",
+    "text_value",
 ]

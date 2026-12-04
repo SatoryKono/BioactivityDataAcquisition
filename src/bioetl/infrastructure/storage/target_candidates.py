@@ -2,17 +2,13 @@
 
 from __future__ import annotations
 
-import shutil
-from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
 import orjson
-import pyarrow as pa
-from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 
-from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.domain.normalization.profiles.base import NormalizationProfile
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
@@ -22,13 +18,15 @@ from bioetl.infrastructure.adapters.iuphar import (
     IupharTargetClassificationAdapter,
     LocalTargetClassificationEvidenceStore,
 )
-from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+from bioetl.infrastructure.adapters.iuphar.snapshot_models import LoadedIupharProfile
 from bioetl.infrastructure.storage.target_candidate_output import (
     _input_facts,
     _safe_output,
 )
-from bioetl.infrastructure.storage.target_candidate_schema import (
-    _migrated_candidate_schema,
+from bioetl.infrastructure.storage.target_candidate_source_validation import (
+    _active_candidate_rows,
+    _validate_frozen_v32_rows,
+    _verify_layer_source,
 )
 from bioetl.infrastructure.storage.target_classification_migration import (
     TargetMigrationPaths,
@@ -36,17 +34,41 @@ from bioetl.infrastructure.storage.target_classification_migration import (
 )
 from bioetl.infrastructure.storage.target_deployment_binding import (
     TargetDeploymentBinding,
+    is_synthetic_rehearsal,
+    migration_lock_root,
     validate_deployment_binding,
+    validate_rehearsal_paths,
+)
+from bioetl.infrastructure.storage.target_migration_candidate_restoration import (
+    _append_frozen_restoration,
+    _cohort_keys,
+    _frozen_restoration,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     _classify_candidate_rows,
-    _compare_single_row,
     classification_fields,
 )
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     assert_candidate_cohort_closure as _assert_candidate_cohort_closure,
 )
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_candidate_hashes as _verify_candidate_hashes,
+)
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_source_classifications as _verify_source_classifications,
+)
+from bioetl.infrastructure.storage.target_migration_classification_checks import (
+    verify_v33_reference_projections as _verify_v33_reference_projections,
+)
+from bioetl.infrastructure.storage.target_migration_physical import (
+    _candidate_layer_schema as _candidate_layer_schema,
+)
+from bioetl.infrastructure.storage.target_migration_physical import (
+    _check_candidate_destinations,
+    _write_layer,
+)
 from bioetl.infrastructure.storage.target_migration_profile_validation import (
+    _candidate_source_policy,
     _frozen_v31_hash_fields,
 )
 from bioetl.infrastructure.storage.target_migration_row_ops import (
@@ -55,12 +77,17 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     read_delta as _read_delta,
 )
+from bioetl.infrastructure.storage.target_migration_synthetic import (
+    load_synthetic_rehearsal_profile,
+)
 from bioetl.infrastructure.storage.target_migration_validation import (
     _load_candidate_profile,
     compare_target_rows,
     validate_target_candidate,
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_file
+
+_Rows = list[dict[str, object]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,9 +110,17 @@ def freeze_target_inputs(
     output: Path,
     restoration_manifest: Path | None = None,
     source_profile: str = "V30",
+    deployment: TargetDeploymentBinding | None = None,
 ) -> dict[str, object]:
     """Record stable table versions/files/cohorts without writing a source table."""
-    checked = paths.checked()
+    checked = paths.checked(allow_composite=is_synthetic_rehearsal(deployment))
+    migration_lock_root(checked, workspace=paths.workspace, binding=deployment)
+    if deployment is not None:
+        validate_deployment_binding(checked, deployment)
+        artifacts = {"input_manifest": output}
+        if restoration_manifest is not None:
+            artifacts["restoration_manifest"] = restoration_manifest
+        _validate_rehearsal_artifacts(paths, checked, deployment, artifacts)
     _safe_output(output, paths, directory=False)
     workspace = paths.workspace.resolve()
     relative_output = output.resolve().relative_to(workspace)
@@ -107,7 +142,7 @@ def freeze_target_inputs(
     ):
         raise ValueError("original Gold targets have no persisted Silver source")
     closure_gold, restoration_record = _frozen_restoration(
-        paths, checked, restoration_manifest
+        paths.workspace, checked, restoration_manifest
     )
     _assert_candidate_cohort_closure(checked, [*gold, *closure_gold])
     if _input_facts(checked) != before:
@@ -126,105 +161,6 @@ def freeze_target_inputs(
     with safe_output.open("xb") as handle:
         handle.write(canonical_json_bytes(document))
     return document
-
-
-def _validate_frozen_v32_rows(
-    silver: list[dict[str, object]],
-    gold: list[dict[str, object]],
-    legacy_include_fields: tuple[str, ...],
-) -> None:
-    """Validate the frozen V32 classification schema and row hashes."""
-    if not legacy_include_fields:
-        raise ValueError("explicit frozen legacy hash include-policy required")
-    columns = classification_fields("3.2.0")
-    fields = tuple(dict.fromkeys((*legacy_include_fields, *columns)))
-    for rows in (silver, gold):
-        for key, row in _by_id(rows).items():
-            if set(row).intersection(classification_fields("3.3.0")) != set(columns):
-                raise ValueError(
-                    "source classification schema does not match source profile"
-                )
-            _compare_single_row(
-                key,
-                row,
-                row,
-                legacy_include_fields=legacy_include_fields,
-                source_fields=fields,
-                source_profile=target_v32_normalization_profile(),
-                classification=frozenset(columns),
-                refresh_v31=True,
-            )
-
-
-def _frozen_restoration(
-    paths: TargetMigrationPaths,
-    checked: dict[str, Path],
-    manifest: Path | None,
-) -> tuple[list[dict[str, object]], dict[str, str] | None]:
-    """Read a validated additive cohort without copying it into canonical Gold."""
-    if manifest is None:
-        return [], None
-    from bioetl.infrastructure.storage.target_fk_restoration import (
-        load_published_restoration,
-    )
-
-    published = load_published_restoration(
-        manifest,
-        workspace=paths.workspace,
-        silver=checked["silver"],
-        gold=checked["gold"],
-        assay=checked["assay"],
-        config=checked["config"],
-    )
-    relative = manifest.resolve().relative_to(paths.workspace.resolve()).as_posix()
-    return list(published.additions["gold"]), {
-        "manifest": relative,
-        "sha256": sha256_file(manifest),
-    }
-
-
-def _append_frozen_restoration(
-    request: TargetCandidateBuildRequest,
-    frozen: Mapping[str, object],
-    silver: list[dict[str, object]],
-    gold: list[dict[str, object]],
-) -> tuple[Path | None, list[dict[str, object]], list[dict[str, object]]]:
-    """Add the frozen restored rows after the original cohort identity check."""
-    if frozen["cohorts"] != _cohort_keys(silver, gold):
-        raise ValueError("target frozen cohort identity differs")
-    record = frozen.get("fk_restoration")
-    if not isinstance(record, dict):
-        return None, silver, gold
-    manifest = request.paths.workspace / str(record["manifest"])
-    if sha256_file(manifest) != record["sha256"]:
-        raise ValueError("target FK restoration digest mismatch")
-    from bioetl.infrastructure.storage.target_fk_restoration import (
-        load_published_restoration,
-    )
-
-    published = load_published_restoration(
-        manifest,
-        workspace=request.paths.workspace,
-        silver=request.paths.silver,
-        gold=request.paths.gold,
-        assay=request.paths.assay,
-        config=request.paths.config,
-    )
-    return (
-        manifest,
-        [*silver, *published.additions["silver"]],
-        [*gold, *published.additions["gold"]],
-    )
-
-
-def _cohort_keys(
-    silver: list[dict[str, object]], gold: list[dict[str, object]]
-) -> dict[str, list[list[object]]]:
-    """Retain per-layer versions in the JSON representation used by the freeze."""
-    return {
-        name: [list(key) for key in sorted(_by_id(rows))]
-        for name, rows in (("silver", silver), ("gold", gold))
-    }
 
 
 def _verified_inputs(
@@ -248,166 +184,109 @@ def _verified_inputs(
     return cast("dict[str, object]", document)
 
 
-def _write_layer(
-    destination: Path,
-    original: Path,
-    rows: list[dict[str, object]],
-    columns: tuple[str, ...] = TARGET_CLASSIFICATION_FIELDS,
+def _validate_rehearsal_artifacts(
+    paths: TargetMigrationPaths,
+    checked: dict[str, Path],
+    deployment: TargetDeploymentBinding,
+    artifacts: dict[str, Path],
+) -> None:
+    if deployment.role != "rehearsal":
+        return
+    workspace = paths.workspace.resolve(strict=True)
+    if str(workspace) != deployment.approved_workspace:
+        raise ValueError("rehearsal workspace differs from the binding")
+    validate_rehearsal_paths(
+        {**checked, **artifacts},
+        workspace=workspace,
+        rehearsal_root=Path(deployment.rehearsal_root),
+    )
+
+
+def _verify_built_cohorts(
+    request: TargetCandidateBuildRequest,
+    checked: dict[str, Path],
+    layers: tuple[tuple[str, _Rows, _Rows, _Rows], ...],
+    profile: LoadedIupharProfile,
+    contract: str,
+    fields: tuple[str, ...],
+    normalization: NormalizationProfile,
     *,
-    refresh_v31: bool = False,
-    source_profile: str = "V30",
-) -> None:
-    """Write additive classification fields while retaining the original Delta schema."""
-    table = DeltaTable(str(original))
-    old_schema = delta_schema_to_pyarrow(table.schema())
-    schema = _candidate_layer_schema(
-        old_schema, destination, original, columns, refresh_v31, source_profile
-    )
-    output = pa.Table.from_pylist(rows, schema=schema)
-    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
-    preserve_history = refresh_v31 or migrate_v33
-    write_deltalake(
-        str(destination),
-        output,
-        mode="overwrite" if preserve_history else "error",
-        schema_mode="merge" if migrate_v33 else None,
-        partition_by=table.metadata().partition_columns or None,
-        post_commithook_properties=(
-            PostCommitHookProperties(
-                create_checkpoint=False, cleanup_expired_logs=False
-            )
-            if preserve_history
-            else None
-        ),
-    )
-
-
-def _preserve_history_destination(
-    destination: Path, original: Path, *, refresh_v31: bool
-) -> None:
-    """Copy retained Delta history into an empty candidate destination."""
-    if destination.exists() and any(destination.iterdir()):
-        operation = "refresh" if refresh_v31 else "migration"
-        raise ValueError(f"target {operation} destination is not empty")
-    # Keep the original Delta log and data files for pre-migration versions.
-    shutil.copytree(original, destination, dirs_exist_ok=True)
-
-
-def _candidate_layer_schema(
-    old_schema: pa.Schema,
-    destination: Path,
-    original: Path,
-    columns: tuple[str, ...],
+    migrate_v33: bool,
     refresh_v31: bool,
-    source_profile: str,
-) -> pa.Schema:
-    """Validate the source schema and prepare the candidate schema."""
-    names = set(old_schema.names)
-    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
-    if migrate_v33:
-        schema = _migrated_candidate_schema(old_schema, names, columns, source_profile)
-    elif refresh_v31:
-        if not set(columns).issubset(names):
-            raise ValueError("V31 refresh requires all existing classification columns")
-        schema = old_schema
-    else:
-        if names.intersection(columns):
-            raise ValueError("candidate builder requires a legacy V30 source")
-        schema = pa.schema(
-            [*old_schema, *(pa.field(name, pa.string()) for name in columns)]
+) -> None:
+    """Validate source equivalence, admitted projections and hashes before writing."""
+    for name, source, old, new in layers:
+        _verify_layer_source(
+            name,
+            source,
+            old,
+            new,
+            request.legacy_include_fields,
+            request.source_profile,
+            contract,
+            migrate_v33=migrate_v33,
+            refresh_v31=refresh_v31,
         )
-    if migrate_v33 or refresh_v31:
-        _preserve_history_destination(destination, original, refresh_v31=refresh_v31)
-    return schema
-
-
-def _check_candidate_destinations(checked: dict[str, Path]) -> None:
-    """Require fresh candidate table destinations before creating evidence."""
-    for name in ("candidate_silver", "candidate_gold"):
-        if checked[name].exists() and any(checked[name].iterdir()):
-            raise ValueError("target candidate destination is not empty")
-
-
-def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
-    """Publish only new destinations; a failed occurrence is retained for review."""
-    checked = request.paths.checked()
-    validate_deployment_binding(checked, request.deployment)
-    _check_candidate_destinations(checked)
-    _safe_output(request.output_dir, request.paths, directory=True)
-    frozen = _verified_inputs(request, checked)
-    profile = _load_candidate_profile(checked, workspace=request.paths.workspace)
-    from bioetl.infrastructure.storage.target_migration_validation import (
-        _candidate_table_contract,
-    )
-
-    contract = _candidate_table_contract(checked)
-    migrate_v33 = contract == "3.3.0" and request.source_profile in {"V31", "V32"}
-    refresh_v31 = request.source_profile == "V31" and not migrate_v33
-    if refresh_v31 and contract != "3.1.0":
-        raise ValueError("V31 refresh requires contract 3.1.0")
-    if request.source_profile == "V32" and not migrate_v33:
-        raise ValueError("V32 source requires contract 3.3.0")
-    columns = classification_fields(contract)
-    fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
+    candidates = {name: new for name, _, _, new in layers}
     if contract == "3.3.0":
-        normalization = target_v33_normalization_profile()
-    elif contract == "3.2.0":
-        normalization = target_v32_normalization_profile()
-    else:
-        normalization = target_v31_normalization_profile()
-    old_silver, old_gold = _read_delta(checked["silver"]), _read_delta(checked["gold"])
-    restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
-        request, frozen, old_silver, old_gold
+        _verify_v33_reference_projections(
+            dict(candidates), profile, preserve_closed_gold=refresh_v31 or migrate_v33
+        )
+    _verify_source_classifications(
+        dict(candidates),
+        profile,
+        contract,
+        preserve_closed_gold=refresh_v31 or migrate_v33,
     )
-    request.output_dir.mkdir(parents=True, exist_ok=True)
-    adapter = IupharTargetClassificationAdapter(profile, table_contract=contract)
-    store = LocalTargetClassificationEvidenceStore(
-        request.output_dir / "classification",
-        mode="enrich",
-        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
-        profile_sha256=profile.profile_sha256,
-        normalization_version=profile.normalization_version,
-        rules_version=profile.rules_version,
-        classification_schema_version=profile.classification_schema_version,
-        matching_policy_version=profile.matching_policy_version,
-    )
-    _, new_silver, new_gold, row_ids = _classify_candidate_rows(
-        adapter,
-        store,
-        old_silver,
-        old_gold,
-        columns,
-        fields,
-        normalization,
-        run_id=request.run_id,
-        run_started_at=request.run_started_at,
-        refresh_v31=refresh_v31 or migrate_v33,
-    )
-    _verified_inputs(request, checked)
-    _write_layer(
-        checked["candidate_silver"],
-        checked["silver"],
-        new_silver,
-        columns,
-        refresh_v31=refresh_v31,
-        source_profile=request.source_profile,
-    )
-    _write_layer(
-        checked["candidate_gold"],
-        checked["gold"],
-        new_gold,
-        columns,
-        refresh_v31=refresh_v31,
-        source_profile=request.source_profile,
-    )
-    validation = validate_target_candidate(
+    for name, new in candidates.items():
+        _verify_candidate_hashes(
+            _active_candidate_rows(name, new, migrate_v33=migrate_v33),
+            fields,
+            normalization,
+        )
+    _assert_candidate_cohort_closure(checked, candidates["gold"])
+
+
+def _write_and_validate_candidates(
+    request: TargetCandidateBuildRequest,
+    checked: dict[str, Path],
+    columns: tuple[str, ...],
+    silver: list[dict[str, object]],
+    gold: list[dict[str, object]],
+    restoration_manifest: Path | None,
+    *,
+    refresh_v31: bool,
+) -> dict[str, object]:
+    """Write Silver and Gold, then validate the persisted candidates."""
+    for name, rows in (("silver", silver), ("gold", gold)):
+        _write_layer(
+            checked["candidate_" + name],
+            checked[name],
+            rows,
+            columns,
+            refresh_v31=refresh_v31,
+            source_profile=request.source_profile,
+        )
+    return validate_target_candidate(
         checked,
         request.legacy_include_fields,
         workspace=request.paths.workspace,
         restoration_manifest=restoration_manifest,
         source_profile=request.source_profile,
+        synthetic_binding=(
+            request.deployment if is_synthetic_rehearsal(request.deployment) else None
+        ),
     )
-    _verified_inputs(request, checked)
+
+
+def _finalize_candidate_build(
+    request: TargetCandidateBuildRequest,
+    checked: dict[str, Path],
+    validation: dict[str, object],
+    store: LocalTargetClassificationEvidenceStore,
+    row_ids: list[str],
+) -> dict[str, object]:
+    """Publish the completed evidence and immutable candidate build manifest."""
     evidence = store.finalize_run(
         run_id=request.run_id, expected_row_ids=tuple(sorted(row_ids))
     )
@@ -428,6 +307,127 @@ def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, o
     with (request.output_dir / "build-manifest.json").open("xb") as handle:
         handle.write(canonical_json_bytes(manifest))
     return manifest
+
+
+def _classification_store(
+    output_dir: Path, profile: LoadedIupharProfile
+) -> LocalTargetClassificationEvidenceStore:
+    """Bind candidate evidence to the exact selected classification profile."""
+    return LocalTargetClassificationEvidenceStore(
+        output_dir / "classification",
+        mode="enrich",
+        snapshot_manifest_sha256=profile.snapshot.snapshot_manifest_sha256,
+        profile_sha256=profile.profile_sha256,
+        normalization_version=profile.normalization_version,
+        rules_version=profile.rules_version,
+        classification_schema_version=profile.classification_schema_version,
+        matching_policy_version=profile.matching_policy_version,
+    )
+
+
+def _normalization_for_contract(contract: str) -> NormalizationProfile:
+    if contract == "3.3.0":
+        return target_v33_normalization_profile()
+    if contract == "3.2.0":
+        return target_v32_normalization_profile()
+    return target_v31_normalization_profile()
+
+
+def _load_build_profile(
+    request: TargetCandidateBuildRequest, checked: dict[str, Path]
+) -> LoadedIupharProfile:
+    if is_synthetic_rehearsal(request.deployment):
+        return load_synthetic_rehearsal_profile(
+            checked, request.paths.workspace, request.deployment
+        )
+    return _load_candidate_profile(checked, workspace=request.paths.workspace)
+
+
+def _validation_gold_rows(
+    new_gold: _Rows, columns: tuple[str, ...], *, migrate_v33: bool
+) -> _Rows:
+    # Arrow materializes newly introduced columns as null for closed history.
+    if migrate_v33:
+        return [{**dict.fromkeys(columns), **row} for row in new_gold]
+    return new_gold
+
+
+def build_target_candidates(request: TargetCandidateBuildRequest) -> dict[str, object]:
+    """Publish only new destinations; a failed occurrence is retained for review."""
+    checked = request.paths.checked(
+        allow_composite=is_synthetic_rehearsal(request.deployment)
+    )
+    validate_deployment_binding(checked, request.deployment)
+    _validate_rehearsal_artifacts(
+        request.paths,
+        checked,
+        request.deployment,
+        {"input_manifest": request.input_manifest, "output": request.output_dir},
+    )
+    _check_candidate_destinations(checked)
+    _safe_output(request.output_dir, request.paths, directory=True)
+    frozen = _verified_inputs(request, checked)
+    profile = _load_build_profile(request, checked)
+    from bioetl.infrastructure.storage.target_migration_validation import (
+        _candidate_table_contract,
+    )
+
+    contract = _candidate_table_contract(checked)
+    migrate_v33, refresh_v31 = _candidate_source_policy(
+        request.source_profile, contract, None
+    )
+    columns = classification_fields(contract)
+    fields = _frozen_v31_hash_fields(checked, request.legacy_include_fields, contract)
+    normalization = _normalization_for_contract(contract)
+    source_silver, source_gold = (
+        _read_delta(checked["silver"]),
+        _read_delta(checked["gold"]),
+    )
+    restoration_manifest, old_silver, old_gold = _append_frozen_restoration(
+        request.paths, frozen, source_silver, source_gold
+    )
+    request.output_dir.mkdir(parents=True, exist_ok=True)
+    adapter = IupharTargetClassificationAdapter(profile, table_contract=contract)
+    store = _classification_store(request.output_dir, profile)
+    _, new_silver, new_gold, row_ids = _classify_candidate_rows(
+        adapter,
+        store,
+        old_silver,
+        old_gold,
+        columns,
+        fields,
+        normalization,
+        run_id=request.run_id,
+        run_started_at=request.run_started_at,
+        refresh_v31=refresh_v31 or migrate_v33,
+    )
+    _verified_inputs(request, checked)
+    validation_gold = _validation_gold_rows(new_gold, columns, migrate_v33=migrate_v33)
+    _verify_built_cohorts(
+        request,
+        checked,
+        (
+            ("silver", source_silver, old_silver, new_silver),
+            ("gold", source_gold, old_gold, validation_gold),
+        ),
+        profile,
+        contract,
+        fields,
+        normalization,
+        migrate_v33=migrate_v33,
+        refresh_v31=refresh_v31,
+    )
+    validation = _write_and_validate_candidates(
+        request,
+        checked,
+        columns,
+        new_silver,
+        new_gold,
+        restoration_manifest,
+        refresh_v31=refresh_v31,
+    )
+    _verified_inputs(request, checked)
+    return _finalize_candidate_build(request, checked, validation, store, row_ids)
 
 
 __all__ = [

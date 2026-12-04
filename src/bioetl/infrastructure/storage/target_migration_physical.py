@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import shutil
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 import pandas as pd
+import pyarrow as pa
+from deltalake import DeltaTable, PostCommitHookProperties, write_deltalake
 from pandera.pandas import DataFrameModel, DataFrameSchema
 
+from bioetl.domain.config.target_classification import TARGET_CLASSIFICATION_FIELDS
+from bioetl.infrastructure.storage.delta.schema_ops import delta_schema_to_pyarrow
+from bioetl.infrastructure.storage.target_candidate_schema import (
+    _migrated_candidate_schema,
+)
 from bioetl.infrastructure.storage.target_migration_classification_checks import (
     classification_fields,
 )
@@ -107,6 +116,38 @@ def _validate_projection_columns(
         raise ValueError(message)
 
 
+def _coerce_nullable_taxonomy(
+    frame: pd.DataFrame,
+    new: Sequence[Mapping[str, object]],
+    current: set[str],
+    layer: str,
+) -> None:
+    if layer != "silver" or "taxonomy_id" not in current:
+        return
+    # Arrow's nullable int64 becomes float/object in a pandas frame built
+    # from Python records. Preserve the model's nullable integer dtype
+    # without coercing strings, booleans, or non-integral values.
+    taxa = [row["taxonomy_id"] for row in new]
+    if any(value is None for value in taxa) and all(
+        value is None or type(value) is int for value in taxa
+    ):
+        frame["taxonomy_id"] = pd.array(taxa, dtype="Int64")
+
+
+def _resolve_projection_policy(
+    contract: str,
+    *,
+    refresh_v31: bool,
+    source_contract: str | None,
+    legacy: bool,
+) -> str:
+    if source_contract is not None:
+        return f"target_v3{source_contract[2]}_to_v33_physical_v1"
+    if refresh_v31:
+        return V31_REFRESH_PHYSICAL_POLICY
+    return _physical_policy_id(contract, legacy=legacy)
+
+
 def validate_physical_projection(
     layer: str,
     model: type[DataFrameModel],
@@ -134,18 +175,19 @@ def validate_physical_projection(
     if omissions:
         schema = schema.remove_columns(omissions)
     frame = pd.DataFrame(new)
+    _coerce_nullable_taxonomy(frame, new, current, layer)
     storage = _validate_storage_envelope(layer, previous, old)
     if storage:
+        _validate_storage_envelope(layer, current, new)
         frame = frame.drop(columns=storage)
     nullable_absences = _logical_nullable_absences(layer, previous, schema, frame)
     schema.validate(frame, lazy=True)
-    policy_id = _physical_policy_id(
-        contract, legacy=any((omissions, storage, nullable_absences))
+    policy_id = _resolve_projection_policy(
+        contract,
+        refresh_v31=refresh_v31,
+        source_contract=source_contract,
+        legacy=any((omissions, storage, nullable_absences)),
     )
-    if refresh_v31:
-        policy_id = V31_REFRESH_PHYSICAL_POLICY
-    if source_contract is not None:
-        policy_id = f"target_v3{source_contract[2]}_to_v33_physical_v1"
     return {
         "policy_id": policy_id,
         "omitted_runtime_columns": omissions,
@@ -177,3 +219,89 @@ def _validate_storage_envelope(
     for row in rows:
         _validate_scd_types(row)
     return sorted(storage)
+
+
+def _check_candidate_destinations(checked: dict[str, Path]) -> None:
+    """Require fresh candidate table destinations before creating evidence."""
+    for name in ("candidate_silver", "candidate_gold"):
+        if checked[name].exists() and any(checked[name].iterdir()):
+            raise ValueError("target candidate destination is not empty")
+
+
+def _write_layer(
+    destination: Path,
+    original: Path,
+    rows: list[dict[str, object]],
+    columns: tuple[str, ...] = TARGET_CLASSIFICATION_FIELDS,
+    *,
+    refresh_v31: bool = False,
+    source_profile: str = "V30",
+) -> None:
+    """Write additive classification fields while retaining the original Delta schema."""
+    table = DeltaTable(str(original))
+    old_schema = delta_schema_to_pyarrow(table.schema())
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    preserve_history = refresh_v31 or migrate_v33
+    schema = _candidate_layer_schema(
+        old_schema, destination, original, columns, refresh_v31, source_profile
+    )
+    output = pa.Table.from_pylist(rows, schema=schema)
+    write_deltalake(
+        str(destination),
+        output,
+        mode="overwrite" if preserve_history else "error",
+        schema_mode="merge" if migrate_v33 else None,
+        partition_by=table.metadata().partition_columns or None,
+        post_commithook_properties=(
+            PostCommitHookProperties(
+                create_checkpoint=False, cleanup_expired_logs=False
+            )
+            if preserve_history
+            else None
+        ),
+    )
+
+
+def _build_candidate_schema(
+    old_schema: pa.Schema,
+    columns: tuple[str, ...],
+    *,
+    migrate_v33: bool,
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Choose the candidate Arrow schema for a V30/V31/V33 source profile."""
+    names = set(old_schema.names)
+    if migrate_v33:
+        return _migrated_candidate_schema(old_schema, names, columns, source_profile)
+    if refresh_v31:
+        if not set(columns).issubset(names):
+            raise ValueError("V31 refresh requires all existing classification columns")
+        return old_schema
+    if names.intersection(columns):
+        raise ValueError("candidate builder requires a legacy V30 source")
+    return pa.schema([*old_schema, *(pa.field(name, pa.string()) for name in columns)])
+
+
+def _candidate_layer_schema(
+    old_schema: pa.Schema,
+    destination: Path,
+    original: Path,
+    columns: tuple[str, ...],
+    refresh_v31: bool,
+    source_profile: str,
+) -> pa.Schema:
+    """Validate the source schema and prepare the candidate schema."""
+    migrate_v33 = source_profile in {"V31", "V32"} and not refresh_v31
+    schema = _build_candidate_schema(
+        old_schema,
+        columns,
+        migrate_v33=migrate_v33,
+        refresh_v31=refresh_v31,
+        source_profile=source_profile,
+    )
+    if migrate_v33 or refresh_v31:
+        if destination.exists() and any(destination.iterdir()):
+            raise ValueError("target refresh destination is not empty")
+        shutil.copytree(original, destination, dirs_exist_ok=True)
+    return schema

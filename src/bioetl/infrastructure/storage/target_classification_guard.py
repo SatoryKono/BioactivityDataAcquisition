@@ -27,26 +27,50 @@ _INCOMPLETE_CLASSIFICATION = (
 )
 
 
+def _reject_partial_base(present: frozenset[str], required: frozenset[str]) -> None:
+    if present and present != required:
+        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+
+
+def _reject_partial_v33(
+    fields: frozenset[str],
+    present: frozenset[str],
+    required: frozenset[str],
+    v32: frozenset[str],
+    v33_present: frozenset[str],
+    v33: frozenset[str],
+) -> None:
+    if v33_present and (
+        v33_present != v33 or not v32.issubset(fields) or present != required
+    ):
+        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+
+
+def _reject_partial_v32(
+    present: frozenset[str],
+    required: frozenset[str],
+    v32_present: frozenset[str],
+    v32: frozenset[str],
+) -> None:
+    if v32_present and (v32_present != v32 or present != required):
+        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+
+
 def classification_profile_name(
     fields: frozenset[str],
 ) -> Literal["V30", "V31", "V32", "V33"]:
     """Name one physical table contract from its classification columns."""
     required = frozenset(TARGET_CLASSIFICATION_FIELDS)
     present = required.intersection(fields)
-    if present and present != required:
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+    _reject_partial_base(present, required)
     v32 = frozenset(TARGET_CLASSIFICATION_V32_FIELDS)
     v33 = frozenset(TARGET_CLASSIFICATION_V33_FIELDS)
     v33_present = v33.intersection(fields)
-    if v33_present and (
-        v33_present != v33 or not v32.issubset(fields) or present != required
-    ):
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+    _reject_partial_v33(fields, present, required, v32, v33_present, v33)
     if v33_present == v33:
         return "V33"
     v32_present = v32.intersection(fields)
-    if v32_present and (v32_present != v32 or present != required):
-        raise ValueError(_INCOMPLETE_CLASSIFICATION)
+    _reject_partial_v32(present, required, v32_present, v32)
     if v32_present == v32:
         return "V32"
     return "V31" if present else "V30"
@@ -118,11 +142,7 @@ def _target_table_fields(path: Path) -> frozenset[str] | None:
     return frozenset(field.name for field in DeltaTable(str(path)).schema().fields)
 
 
-def _assert_target_schema_compatibility(
-    fields: frozenset[str], table_contract: str, destructive: bool
-) -> None:
-    """Require one coherent contract and preserve existing enriched tables."""
-    profile = classification_profile_name(fields)
+def _assert_legacy_contract(profile: str, table_contract: str) -> None:
     if table_contract == "3.0.0" and profile != "V30":
         raise ValueError(
             f"{profile} target requires physical rollback before legacy writes"
@@ -133,24 +153,46 @@ def _assert_target_schema_compatibility(
         raise ValueError(
             f"physical table contract 3.1.0 cannot write an existing {profile} target table"
         )
-    if table_contract == "3.2.0" and profile in {"V30", "V31"}:
+
+
+def _assert_v32_contract(profile: str, table_contract: str) -> None:
+    if table_contract != "3.2.0":
+        return
+    if profile in {"V30", "V31"}:
         raise ValueError(
             "physical table contract 3.2.0 requires an empty destination or an existing "
             "V32 table; migration is a later task"
         )
-    if table_contract == "3.2.0" and profile == "V33":
+    if profile == "V33":
         raise ValueError(
             "physical table contract 3.2.0 cannot write an existing V33 target table"
         )
+
+
+def _assert_v33_contract(profile: str, table_contract: str) -> None:
     if table_contract == "3.3.0" and profile != "V33":
         raise ValueError(
             "physical table contract 3.3.0 requires an empty destination or an existing "
             "V33 table; migration is a later task"
         )
+
+
+def _assert_destructive_profile(profile: str, destructive: bool) -> None:
     if destructive and profile in {"V31", "V32", "V33"}:
         raise ValueError(
             f"{profile} target requires staged complete-cohort migration before destructive writes"
         )
+
+
+def _assert_target_schema_compatibility(
+    fields: frozenset[str], table_contract: str, destructive: bool
+) -> None:
+    """Require one coherent contract and preserve existing enriched tables."""
+    profile = classification_profile_name(fields)
+    _assert_legacy_contract(profile, table_contract)
+    _assert_v32_contract(profile, table_contract)
+    _assert_v33_contract(profile, table_contract)
+    _assert_destructive_profile(profile, destructive)
 
 
 __all__ = [

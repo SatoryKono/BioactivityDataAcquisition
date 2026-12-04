@@ -113,6 +113,9 @@ COMMAND_SPECS.update(
         "target-classification-migration": module_command(
             "scripts.ops.target_classification_migration"
         ),
+        "target-classification-rehearsal-receipt": module_command(
+            "scripts.ops.target_classification_rehearsal_receipt"
+        ),
         "promote-router-host-release": module_command(
             "scripts.ops.observability.promote_router_host_release"
         ),

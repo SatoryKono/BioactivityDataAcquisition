@@ -18,7 +18,9 @@ from bioetl.composition.bootstrap.assembly.target_classification_runtime import 
 from bioetl.domain.context import PipelineRunContext
 from bioetl.domain.control_plane import RunInputSnapshotRef, RunManifest, RunSourceRef
 from bioetl.domain.control_plane.effective_config_artifact import ConfigSourceRef
-from bioetl.domain.config.target_classification import resolve_physical_table_contract
+from bioetl.domain.config.target_classification import (
+    resolve_physical_table_contract,
+)
 from bioetl.domain.normalization.profiles.chembl_target_classification import (
     target_v31_normalization_profile,
     target_v32_normalization_profile,
@@ -38,6 +40,9 @@ from bioetl.infrastructure.config.target_classification_profile import (
     target_v31_schema_hash,
     target_v32_schema_hash,
     target_v33_schema_hash,
+)
+from bioetl.infrastructure.config.composite_config_api import (
+    build_composite_runtime_policy as build_composite_runtime_policy,
 )
 
 

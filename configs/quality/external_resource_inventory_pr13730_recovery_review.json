@@ -1,0 +1,2980 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ee2cc7b3cbd9d0f3d7710836e4a9756c4397badf",
+  "source_ref": "c76af0ca5091003ae5e13a14867a1d551736697d",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_classification_bundle.py": "Reviewed _business. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/application/composite/helpers/target_classification_features.py": "Reviewed module imports and declarations. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/application/composite/helpers/target_classification_values.py": "Reviewed first_present, first_text, text_value. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_composite_stage.py": "Reviewed _make_composite_stage, bind_target_replay, build_composite_candidates, validate_replay_config. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_identity.py": "Reviewed module imports and declarations. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/composition/bootstrap/assembly/target_classification_runtime.py": "Reviewed bind_target_replay, validate_replay_config. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/composition/bootstrap/cli/metrics.py": "Reviewed module imports and declarations. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/composition/bootstrap/cli/service_builders.py": "Reviewed bootstrap_metrics_service, create_metrics_service, refresh_control_plane_integrity_metrics. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/domain/composite/enriched_target_features.py": "Reviewed composite_target_scope, first_present, first_text, text_value. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/domain/composite/target_classification_hash.py": "Reviewed _classification_payload, composite_target_classification_hash. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/config/_composite_runtime_policy.py": "Reviewed build_composite_runtime_policy, source_fields. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/config/composite_config_api.py": "Reviewed load_composite_config. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/config/target_classification_profile.py": "Reviewed TargetClassificationVersionTuple, select_target_classification_versions. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py": "Reviewed _add_offline_candidate_dependencies, _assert_prepared_identity, _assert_rollback_journal, _assert_rollback_originals, _backup_bundle, _backup_canonical_tables, _build_prepared_state, _bundle_names, _is_promoted_config, _record_restoration_manifest, _recorded_restoration, _restore_dependencies, _restore_external_dependency, _restore_occurrence_dependency, _restore_one_pair, _restore_pairs. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_candidate_dependencies.py": "Reviewed CandidateDependencyHandlers, _DependencyCollector, __init__, _acceptance_kind, _dependency_document, _digest, _header, _local_path, _mapping, _reject_environment, _reject_links, _safe_path, _sha256, _text, _workspace, acceptance, acquisition, add, add_candidate_profiles, artifacts, candidate_profile, candidate_snapshot, coverage, document, expected_labels, fk_restoration, literal_candidate_profile, profile, proof, raw_candidate_profile, reference, reference_bundle, review_proofs, row, scope_review, snapshot, stage0. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_candidate_dependency_handlers.py": "Reviewed CandidateDependencyHandlers, _digest, _header, _mapping, add_candidate_profiles, candidate_profile, candidate_snapshot, document, literal_candidate_profile, raw_candidate_profile, reference. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_candidate_output.py": "Reviewed _assert_output_disjoint, _input_facts. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_candidate_source_validation.py": "Reviewed _active_candidate_rows, _validate_frozen_v32_rows, _verify_layer_source. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_candidates.py": "Reviewed _append_frozen_restoration, _candidate_layer_schema, _check_candidate_destinations, _classification_store, _cohort_keys, _finalize_candidate_build, _frozen_restoration, _load_build_profile, _normalization_for_contract, _preserve_history_destination, _validate_frozen_v32_rows, _validate_rehearsal_artifacts, _validation_gold_rows, _verify_built_cohorts, _write_and_validate_candidates, _write_layer, build_target_candidates, freeze_target_inputs. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_classification_guard.py": "Reviewed _assert_destructive_profile, _assert_legacy_contract, _assert_target_schema_compatibility, _assert_v32_contract, _assert_v33_contract, _reject_partial_base, _reject_partial_v32, _reject_partial_v33, classification_profile_name. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_classification_migration.py": "Reviewed _collect_preparation_dependencies, _lock, _validate_preparation_candidates, prepare_target_migration, promote_target_migration, rollback_target_migration. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py": "Reviewed TargetMigrationPaths, _add_offline_candidate_dependencies, _assert_disjoint_paths, _assert_live_candidate, _assert_no_replace, _assert_prepared_identity, _assert_rollback_journal, _assert_rollback_originals, _assert_rollback_renames_supported, _backup_bundle, _backup_canonical_tables, _build_prepared_state, _bundle_names, _check_composite_paths, _decide_restore_source, _is_promoted_config, _matches_hashes, _migration_resource_names, _path_present, _preserve_displaced, _record_restoration_manifest, _recorded_restoration, _rename_no_replace, _restore_dependencies, _restore_external_dependency, _restore_occurrence_dependency, _restore_one_pair, _restore_pairs, _restore_source, _save, _verify_recovery_copies, _verify_restore_pairs, checked. Reconciled additions to the file, temporary-directory inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_ops.py": "Reviewed _backup_prepared_bundle, bind_qualification_source. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_pins.py": "Reviewed _assert_recorded_versions, _source_pins. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py": "Reviewed backup_originals, build_prepared_state. Reconciled additions to the file-copy inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py": "Reviewed prepare_admitted_rehearsal, promote_admitted_rehearsal, rollback_admitted_rehearsal. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_classification_migration_state.py": "Reviewed resolve_target_migration_transition. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_io.py": "Reviewed _candidate_schema, _physical_candidate, _prepare_gold, _write_candidate. Reconciled additions to the delta inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py": "Reviewed _SourceCohorts, _assert_candidate_locks, _assert_disjoint_outputs, _assert_workspace_paths, _check_locations, _freeze_composite_inputs, _load_sources. Reconciled additions to the delta inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_composite_candidates.py": "Reviewed CompositeCandidateRequest, _CompositeStage, _check_frozen, _commit_candidates, _prepare_candidates, _write_sealed_candidates, abandon, apply, build_composite_candidates, capture, freeze_composite_inputs, refresh_content_hash, seal_decision, write. Reconciled additions to the file-copy, write-task, write-worker inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_deployment_binding.py": "Reviewed TargetDeploymentBinding, _check_composite_paths, _check_composite_selection, _lexical_under_root, _probe_confined_dependency, _reject_relative_escape, _reject_unexpected_composite_binding, _require_deployment_or_rehearsal_role, _require_supported_qualification, _validate_binding_role, _validate_synthetic_seal, document, is_synthetic_rehearsal, migration_lock_root, sealed_profile_fields, validate_deployment_binding, validate_rehearsal_dependencies. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_candidate_restoration.py": "Reviewed _append_frozen_restoration, _cohort_keys, _frozen_restoration. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_classification_checks.py": "Reviewed _matched_reference_taxon, _reference_projection_values, _reference_target_id, _unambiguous_snapshot_taxon, _verify_reference_projection, verify_v33_reference_projections. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_composite.py": "Reviewed CompositeRuntimePolicy, _assert_gold_matches_oracle, _assert_oracle_values, _index_rows, _prepare_candidate_inputs, _target_id, _validate_candidate_layers, _validate_columns, _validate_gold_source_columns, _validate_oracle, _validate_pair, _validate_policy, _validate_projection, _validate_row_pair, _validate_rows, _verify_silver_hash, validate_composite_target_candidate. Reconciled additions to the delta inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_composite_checks.py": "Reviewed _assert_physical_columns, _assert_string_fields, _check_action, _check_checkpoint_references, _check_data_path, _check_log_references, _digest, _freeze_trees, _select_paths, _validate_history, _versions. Reconciled additions to the file, parquet-reader inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_delta_history.py": "Reviewed _validate_refresh_history, _validate_v33_delta_history. Reconciled additions to the delta inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_dependencies.py": "Reviewed _DependencyCollector, __init__, _acceptance_kind, _assert_single_nlink, _copy_verified, _dependency_document, _local_path, _maybe_load_isolated_profile, _reject_environment, _reject_links, _safe_path, _sha256, _text, _workspace, acceptance, acquisition, add, artifacts, coverage, document, expected_labels, fk_restoration, isolate_synthetic_old_dependencies, profile, proof, reference, reference_bundle, review_proofs, row, scope_review, snapshot, stage0. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py": "Reviewed Ex013SealBinding, _workspace_file, binding_fields, document, load_ex013_seal_binding, pinned_ex013_seal, verify_ex013_seal_binding. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_journal_io.py": "Reviewed _lock, _mkdir_durable, _open_directory, _save, _sync_copy. Reconciled additions to the directory-descriptor, directory-enumeration, file, file-lock, journal-descriptor, journal-stream, lock-descriptor inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_physical.py": "Reviewed _build_candidate_schema, _candidate_layer_schema, _check_candidate_destinations, _coerce_nullable_taxonomy, _resolve_projection_policy, _write_layer, validate_physical_projection. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_prepared_checks.py": "Reviewed _add_offline_candidate_dependencies, _assert_prepared_identity, _record_preparation_extras, _recorded_restoration, _verify_bound_recovery, _verify_prepared_bytes. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_profile_validation.py": "Reviewed _assert_v31_refresh, _assert_v32_source, _assert_v33_unchanged, _candidate_source_policy. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal.py": "Reviewed CompositeRehearsalEvidence, _read_document, _verify_composite_evidence, _verify_cross_table_cohorts, _verify_standalone_build, assert_composite_rehearsal_context, assert_rehearsal_or_live_cutover, collect_synthetic_rehearsal_dependencies, validate_composite_rehearsal. Reconciled additions to the delta, directory-enumeration, file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py": "Reviewed _reader_state, _verify_reader_state, read_synthetic_v33_rehearsal. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py": "Reviewed _assert_journal_binding, _assert_journal_identity, _assert_journal_order, _assert_restored_pins, _assert_rolled_back_journal, _verified_state, _verify_evidence_digests, _verify_restored_resources, build_v33_rehearsal_receipt, verify_v33_rehearsal_receipt. Reconciled additions to the delta, file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py": "Reviewed _restore_copy_pair, _restore_dependencies, _restore_original_pair, _restore_pairs, restore_migration_bundle, restore_recorded_bundle. Reconciled additions to the file, file-copy, temporary-directory inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_row_ops.py": "Reviewed _same_floats, _same_mappings, _same_sequences, same_values. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_synthetic.py": "Reviewed assert_old_profile_copy_isolation, build_synthetic_binding, load_synthetic_rehearsal_profile, qualify_synthetic_profile_digest, recovery_config_pair. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_migration_validation.py": "Reviewed _candidate_schemas, _validate_admitted_history, _validate_candidate_layer, _validate_refresh_history, _validate_v33_histories, _validation_profile, _verify_candidate_layer_hashes, validate_target_candidate. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_migration_writer_commands.py": "Reviewed module imports and declarations. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_rehearsal_recovery.py": "Reviewed _bind_target_rehearsal_recovery, _load_recovery_binding, _recover_v31_binding, _require_isolated_recovery_layout. Checked existing acquisition references against their current scopes and call sites.",
+    "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py": "Reviewed _bind_synthetic_v33, _entity_document, _finish_synthetic_bind, _load_runtime_profile, _protect_active_resources, _rehearsal_locations, _without_classification, bind_target_synthetic_v33_recovery, bind_target_synthetic_v33_rehearsal, read_synthetic_v33_old_profile. Reconciled additions to the file inventory against the source calls.",
+    "src/bioetl/infrastructure/storage/target_table_paths.py": "Reviewed _flat_structure_flags, _physical_path, _rebase_local_data_path, _resolve_layer_path, _resolve_storage_paths, _writer_flat_structure, resolve_layer_storage_roots, resolve_target_table_paths. Checked existing acquisition references against their current scopes and call sites."
+  },
+  "reference_moves": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.delta",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 261,
+        "expression": "DeltaTable(str(original))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_write_layer",
+        "call": "DeltaTable",
+        "line": 241,
+        "expression": "DeltaTable(str(original))"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.delta",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 269,
+        "expression": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_write_layer",
+        "call": "write_deltalake",
+        "line": 249,
+        "expression": "write_deltalake(str(destination), output, mode='overwrite' if preserve_history else 'error', schema_mode='merge' if migrate_v33 else None, partition_by=table.metadata().partition_columns or None, post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False) if preserve_history else None)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.directory-enumeration",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 327,
+        "expression": "checked[name].iterdir()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_check_candidate_destinations",
+        "call": "checked[name].iterdir",
+        "line": 227,
+        "expression": "checked[name].iterdir()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_candidates.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 428,
+        "expression": "(request.output_dir / 'build-manifest.json').open('xb')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "scope": "_finalize_candidate_build",
+        "call": "(request.output_dir / 'build-manifest.json').open",
+        "line": 307,
+        "expression": "(request.output_dir / 'build-manifest.json').open('xb')"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 159,
+        "expression": "temporary.write_bytes(canonical_json_bytes(state))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_save",
+        "call": "tempfile.NamedTemporaryFile",
+        "line": 104,
+        "expression": "tempfile.NamedTemporaryFile(mode='wb', prefix=f'.journal-{digest[:16]}-', suffix='.tmp', dir=backup, delete=False)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 117,
+        "expression": "os.open(path, flags, 384)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "os.open",
+        "line": 133,
+        "expression": "os.open(path, flags, 384)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 231,
+        "expression": "source.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py",
+        "scope": "_restore_occurrence_dependency",
+        "call": "source.read_bytes",
+        "line": 129,
+        "expression": "source.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 119,
+        "expression": "os.fdopen(descriptor, 'r+b')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "os.fdopen",
+        "line": 135,
+        "expression": "os.fdopen(descriptor, 'r+b', closefd=False)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 357,
+        "expression": "shutil.copytree(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copytree",
+        "line": 255,
+        "expression": "shutil.copytree(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 359,
+        "expression": "shutil.copyfile(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py",
+        "scope": "_backup_bundle",
+        "call": "shutil.copyfile",
+        "line": 257,
+        "expression": "shutil.copyfile(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 148,
+        "expression": "shutil.copytree(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py",
+        "scope": "_backup_canonical_tables",
+        "call": "shutil.copytree",
+        "line": 52,
+        "expression": "shutil.copytree(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-copy",
+      "fields": [
+        "creation_sites"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+        "line": 150,
+        "expression": "shutil.copyfile(source, target)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_admitted_rehearsal_bundle.py",
+        "scope": "_backup_canonical_tables",
+        "call": "shutil.copyfile",
+        "line": 54,
+        "expression": "shutil.copyfile(source, target)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 137,
+        "expression": "msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "msvcrt.locking",
+        "line": 157,
+        "expression": "msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration.file-lock",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_classification_migration.py",
+        "line": 139,
+        "expression": "fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+        "scope": "_lock",
+        "call": "fcntl.flock",
+        "line": 159,
+        "expression": "fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_dependencies.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+        "line": 113,
+        "expression": "path.read_bytes()"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_candidate_dependencies.py",
+        "scope": "_DependencyCollector.add",
+        "call": "path.read_bytes",
+        "line": 112,
+        "expression": "path.read_bytes()"
+      }
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_dependencies.file",
+      "fields": [
+        "creation_sites",
+        "production_binding"
+      ],
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+        "line": 434,
+        "expression": "destination.open('xb')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+        "scope": "_copy_verified",
+        "call": "publish_bytes_if_absent",
+        "line": 217,
+        "expression": "publish_bytes_if_absent(destination, raw, trusted_base=workspace)"
+      }
+    }
+  ],
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 293,
+        "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)",
+        "reason": "Local copy of an existing Delta table for the refresh candidate; no independent external resource owner."
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_candidate_layer_schema",
+        "call": "shutil.copytree",
+        "line": 306,
+        "expression": "shutil.copytree(original, destination, dirs_exist_ok=True)",
+        "reason": "Local copy of an existing Delta table for the refresh candidate; no independent external resource owner."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_candidates.py",
+        "line": 289,
+        "expression": "destination.iterdir()",
+        "reason": "Local freshness check for the refresh candidate directory; no independent external resource owner."
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_physical.py",
+        "scope": "_candidate_layer_schema",
+        "call": "destination.iterdir",
+        "line": 304,
+        "expression": "destination.iterdir()",
+        "reason": "Local freshness check for the refresh candidate directory; no independent external resource owner."
+      }
+    }
+  ],
+  "promoted_exclusions": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "line": 395,
+        "expression": "DeltaTable(str(source))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+        "scope": "_validate_refresh_history",
+        "call": "DeltaTable",
+        "line": 16,
+        "expression": "DeltaTable(str(source))"
+      },
+      "count": 2
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_validation.py",
+        "line": 395,
+        "expression": "DeltaTable(str(candidate))"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+        "scope": "_validate_refresh_history",
+        "call": "DeltaTable",
+        "line": 16,
+        "expression": "DeltaTable(str(candidate))"
+      },
+      "count": 2
+    }
+  ],
+  "new_resources": [
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration_bundle.file",
+      "type": "file",
+      "creator": [
+        "_assert_rollback_renames_supported"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_migration_bundle (_assert_rollback_renames_supported)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration_bundle._assert_rollback_renames_supported"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "(source / 'content').write_bytes",
+          "line": 242,
+          "expression": "(source / 'content').write_bytes(b'rollback rename probe')"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "path.write_bytes",
+          "line": 235,
+          "expression": "path.write_bytes(path.name.encode())"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "(source / 'content').write_bytes",
+          "line": 242,
+          "expression": "(source / 'content').write_bytes(b'rollback rename probe')"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "path.write_bytes",
+          "line": 235,
+          "expression": "path.write_bytes(path.name.encode())"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration_bundle.temporary-directory",
+      "type": "temporary-directory",
+      "creator": [
+        "_assert_rollback_renames_supported"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_migration_bundle (_assert_rollback_renames_supported)",
+      "closer": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+      "shutdown_contract": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration_bundle._assert_rollback_renames_supported"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 222,
+          "expression": "tempfile.TemporaryDirectory(prefix='.target-rollback-probe-', dir=paths[name].parent)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 225,
+          "expression": "tempfile.TemporaryDirectory(prefix='.target-rollback-probe-', dir=backup)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 222,
+          "expression": "tempfile.TemporaryDirectory(prefix='.target-rollback-probe-', dir=paths[name].parent)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_bundle.py",
+          "scope": "_assert_rollback_renames_supported",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 225,
+          "expression": "tempfile.TemporaryDirectory(prefix='.target-rollback-probe-', dir=backup)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration_preparation.file-copy",
+      "type": "file-copy",
+      "creator": [
+        "backup_originals"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_migration_preparation (backup_originals)",
+      "closer": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_contract": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration_preparation.backup_originals"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+          "scope": "backup_originals",
+          "call": "shutil.copytree",
+          "line": 36,
+          "expression": "shutil.copytree(source, target)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+          "scope": "backup_originals",
+          "call": "shutil.copyfile",
+          "line": 38,
+          "expression": "shutil.copyfile(source, target)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+          "scope": "backup_originals",
+          "call": "shutil.copytree",
+          "line": 36,
+          "expression": "shutil.copytree(source, target)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_preparation.py",
+          "scope": "backup_originals",
+          "call": "shutil.copyfile",
+          "line": 38,
+          "expression": "shutil.copyfile(source, target)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_classification_migration_rehearsal.file",
+      "type": "file",
+      "creator": [
+        "promote_admitted_rehearsal",
+        "rollback_admitted_rehearsal"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_classification_migration_rehearsal (promote_admitted_rehearsal, rollback_admitted_rehearsal)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_classification_migration_rehearsal.promote_admitted_rehearsal",
+        "bioetl.infrastructure.storage.target_classification_migration_rehearsal.rollback_admitted_rehearsal"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py",
+          "scope": "promote_admitted_rehearsal",
+          "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
+          "line": 289,
+          "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py",
+          "scope": "rollback_admitted_rehearsal",
+          "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
+          "line": 360,
+          "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py",
+          "scope": "promote_admitted_rehearsal",
+          "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
+          "line": 289,
+          "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_classification_migration_rehearsal.py",
+          "scope": "rollback_admitted_rehearsal",
+          "call": "(checked['backup'] / _JOURNAL_JSON).read_bytes",
+          "line": 360,
+          "expression": "(checked['backup'] / _JOURNAL_JSON).read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidate_io.delta",
+      "type": "delta",
+      "creator": [
+        "_write_candidate"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_composite_candidate_io (_write_candidate)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_candidate_io._write_candidate"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_io.py",
+          "scope": "_write_candidate",
+          "call": "write_deltalake",
+          "line": 60,
+          "expression": "write_deltalake(str(path), data, mode='overwrite', schema_mode='merge', partition_by=source.metadata().partition_columns or None, commit_properties=merged_commit_properties(metadata, layer=metadata.layer, table=metadata.table), post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_io.py",
+          "scope": "_write_candidate",
+          "call": "write_deltalake",
+          "line": 60,
+          "expression": "write_deltalake(str(path), data, mode='overwrite', schema_mode='merge', partition_by=source.metadata().partition_columns or None, commit_properties=merged_commit_properties(metadata, layer=metadata.layer, table=metadata.table), post_commithook_properties=PostCommitHookProperties(create_checkpoint=False, cleanup_expired_logs=False))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidate_sources.delta",
+      "type": "delta",
+      "creator": [
+        "_freeze_composite_inputs",
+        "_load_sources"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_composite_candidate_sources (_freeze_composite_inputs, _load_sources)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_candidate_sources._freeze_composite_inputs",
+        "bioetl.infrastructure.storage.target_composite_candidate_sources._load_sources"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+          "scope": "_freeze_composite_inputs",
+          "call": "DeltaTable",
+          "line": 53,
+          "expression": "DeltaTable(str(path))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+          "scope": "_load_sources",
+          "call": "DeltaTable",
+          "line": 153,
+          "expression": "DeltaTable(str(paths[f'composite_{layer}']))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+          "scope": "_freeze_composite_inputs",
+          "call": "DeltaTable",
+          "line": 53,
+          "expression": "DeltaTable(str(path))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidate_sources.py",
+          "scope": "_load_sources",
+          "call": "DeltaTable",
+          "line": 153,
+          "expression": "DeltaTable(str(paths[f'composite_{layer}']))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidates.file-copy",
+      "type": "file-copy",
+      "creator": [
+        "build_composite_candidates"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_composite_candidates (build_composite_candidates)",
+      "closer": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_contract": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_candidates.build_composite_candidates"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "build_composite_candidates",
+          "call": "shutil.copytree",
+          "line": 349,
+          "expression": "shutil.copytree(paths[f'composite_{layer}'], destination, dirs_exist_ok=True)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "build_composite_candidates",
+          "call": "shutil.copytree",
+          "line": 349,
+          "expression": "shutil.copytree(paths[f'composite_{layer}'], destination, dirs_exist_ok=True)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidates.write-task",
+      "type": "asyncio-task",
+      "creator": [
+        "_commit_candidates.write"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_composite_candidates (_commit_candidates.write)",
+      "closer": "The pair-lock owner shields and joins the worker task to completion before releasing its lock on cancellation.",
+      "shutdown_contract": "The pair-lock owner shields and joins the worker task to completion before releasing its lock on cancellation.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_candidates._commit_candidates.write"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "The pair-lock owner shields and joins the worker task to completion before releasing its lock on cancellation.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The pair-lock owner shields and joins the worker task to completion before releasing its lock on cancellation. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The pair-lock owner shields and joins the worker task to completion before releasing its lock on cancellation.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "_commit_candidates.write",
+          "call": "asyncio.create_task",
+          "line": 262,
+          "expression": "asyncio.create_task(asyncio.to_thread(_write_sealed_candidates, request, paths, source, new_silver, new_gold, policy=policy, targets=targets, identity=identity, dependency_hashes=dependency_hashes))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "_commit_candidates.write",
+          "call": "asyncio.create_task",
+          "line": 262,
+          "expression": "asyncio.create_task(asyncio.to_thread(_write_sealed_candidates, request, paths, source, new_silver, new_gold, policy=policy, targets=targets, identity=identity, dependency_hashes=dependency_hashes))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_composite_candidates.write-worker",
+      "type": "thread-executor",
+      "creator": [
+        "_commit_candidates.write"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_composite_candidates (_commit_candidates.write)",
+      "closer": "The submitted native worker may outlive a cancelled await. Its owning task is drained under the pair lock before the caller exits.",
+      "shutdown_contract": "The submitted native worker may outlive a cancelled await. Its owning task is drained under the pair lock before the caller exits.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_composite_candidates._commit_candidates.write"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "The submitted native worker may outlive a cancelled await. Its owning task is drained under the pair lock before the caller exits.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The submitted native worker may outlive a cancelled await. Its owning task is drained under the pair lock before the caller exits. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The submitted native worker may outlive a cancelled await. Its owning task is drained under the pair lock before the caller exits.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "_commit_candidates.write",
+          "call": "asyncio.to_thread",
+          "line": 263,
+          "expression": "asyncio.to_thread(_write_sealed_candidates, request, paths, source, new_silver, new_gold, policy=policy, targets=targets, identity=identity, dependency_hashes=dependency_hashes)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_composite_candidates.py",
+          "scope": "_commit_candidates.write",
+          "call": "asyncio.to_thread",
+          "line": 263,
+          "expression": "asyncio.to_thread(_write_sealed_candidates, request, paths, source, new_silver, new_gold, policy=policy, targets=targets, identity=identity, dependency_hashes=dependency_hashes)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_composite.delta",
+      "type": "delta",
+      "creator": [
+        "_prepare_candidate_inputs"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_composite (_prepare_candidate_inputs)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_composite._prepare_candidate_inputs"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite.py",
+          "scope": "_prepare_candidate_inputs",
+          "call": "DeltaTable",
+          "line": 134,
+          "expression": "DeltaTable(str(path))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite.py",
+          "scope": "_prepare_candidate_inputs",
+          "call": "DeltaTable",
+          "line": 134,
+          "expression": "DeltaTable(str(path))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_composite_checks.file",
+      "type": "file",
+      "creator": [
+        "_check_log_references"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_composite_checks (_check_log_references)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_composite_checks._check_log_references"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite_checks.py",
+          "scope": "_check_log_references",
+          "call": "log.open",
+          "line": 106,
+          "expression": "log.open('rb')"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite_checks.py",
+          "scope": "_check_log_references",
+          "call": "log.open",
+          "line": 106,
+          "expression": "log.open('rb')"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_composite_checks.parquet-reader",
+      "type": "file",
+      "creator": [
+        "_check_checkpoint_references"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_composite_checks (_check_checkpoint_references)",
+      "closer": "The checkpoint path is passed directly to ParquetFile. Its with block closes the underlying path-owned reader on both success and exception.",
+      "shutdown_contract": "The checkpoint path is passed directly to ParquetFile. Its with block closes the underlying path-owned reader on both success and exception.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_composite_checks._check_checkpoint_references"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The checkpoint path is passed directly to ParquetFile. Its with block closes the underlying path-owned reader on both success and exception. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The checkpoint path is passed directly to ParquetFile. Its with block closes the underlying path-owned reader on both success and exception.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite_checks.py",
+          "scope": "_check_checkpoint_references",
+          "call": "pq.ParquetFile",
+          "line": 93,
+          "expression": "pq.ParquetFile(root / relative)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_composite_checks.py",
+          "scope": "_check_checkpoint_references",
+          "call": "pq.ParquetFile",
+          "line": 93,
+          "expression": "pq.ParquetFile(root / relative)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_delta_history.delta",
+      "type": "delta",
+      "creator": [
+        "_validate_refresh_history",
+        "_validate_v33_delta_history"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_delta_history (_validate_refresh_history, _validate_v33_delta_history)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_delta_history._validate_refresh_history",
+        "bioetl.infrastructure.storage.target_migration_delta_history._validate_v33_delta_history"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_refresh_history",
+          "call": "DeltaTable",
+          "line": 16,
+          "expression": "DeltaTable(str(source))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_v33_delta_history",
+          "call": "DeltaTable",
+          "line": 42,
+          "expression": "DeltaTable(str(source))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_refresh_history",
+          "call": "DeltaTable",
+          "line": 16,
+          "expression": "DeltaTable(str(candidate))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_v33_delta_history",
+          "call": "DeltaTable",
+          "line": 42,
+          "expression": "DeltaTable(str(candidate))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_refresh_history",
+          "call": "DeltaTable",
+          "line": 16,
+          "expression": "DeltaTable(str(source))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_v33_delta_history",
+          "call": "DeltaTable",
+          "line": 42,
+          "expression": "DeltaTable(str(source))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_refresh_history",
+          "call": "DeltaTable",
+          "line": 16,
+          "expression": "DeltaTable(str(candidate))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_delta_history.py",
+          "scope": "_validate_v33_delta_history",
+          "call": "DeltaTable",
+          "line": 42,
+          "expression": "DeltaTable(str(candidate))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_ex013_seal.file",
+      "type": "file",
+      "creator": [
+        "load_ex013_seal_binding"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_ex013_seal (load_ex013_seal_binding)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_ex013_seal.load_ex013_seal_binding"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+          "scope": "load_ex013_seal_binding",
+          "call": "meta.read_bytes",
+          "line": 118,
+          "expression": "meta.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+          "scope": "load_ex013_seal_binding",
+          "call": "acceptance.read_bytes",
+          "line": 128,
+          "expression": "acceptance.read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+          "scope": "load_ex013_seal_binding",
+          "call": "meta.read_bytes",
+          "line": 118,
+          "expression": "meta.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_ex013_seal.py",
+          "scope": "load_ex013_seal_binding",
+          "call": "acceptance.read_bytes",
+          "line": 128,
+          "expression": "acceptance.read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.directory-descriptor",
+      "type": "file",
+      "creator": [
+        "_open_directory"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_open_directory)",
+      "closer": "Secure traversal closes the previous directory descriptor after opening the next and closes the last descriptor in its finally block.",
+      "shutdown_contract": "Secure traversal closes the previous directory descriptor after opening the next and closes the last descriptor in its finally block.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._open_directory"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Secure traversal closes the previous directory descriptor after opening the next and closes the last descriptor in its finally block. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Secure traversal closes the previous directory descriptor after opening the next and closes the last descriptor in its finally block.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_open_directory",
+          "call": "os.open",
+          "line": 36,
+          "expression": "os.open(path.anchor, flags)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_open_directory",
+          "call": "os.open",
+          "line": 39,
+          "expression": "os.open(part, flags, dir_fd=descriptor)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_open_directory",
+          "call": "os.open",
+          "line": 36,
+          "expression": "os.open(path.anchor, flags)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_open_directory",
+          "call": "os.open",
+          "line": 39,
+          "expression": "os.open(part, flags, dir_fd=descriptor)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.directory-enumeration",
+      "type": "directory-enumeration",
+      "creator": [
+        "_sync_copy"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_sync_copy)",
+      "closer": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+      "shutdown_contract": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._sync_copy"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_sync_copy",
+          "call": "os.walk",
+          "line": 69,
+          "expression": "os.walk(path, topdown=False)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_sync_copy",
+          "call": "os.walk",
+          "line": 69,
+          "expression": "os.walk(path, topdown=False)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.file",
+      "type": "file",
+      "creator": [
+        "_sync_copy"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_sync_copy)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._sync_copy"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_sync_copy",
+          "call": "path.open",
+          "line": 66,
+          "expression": "path.open('rb+' if os.name == 'nt' else 'rb')"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_sync_copy",
+          "call": "path.open",
+          "line": 66,
+          "expression": "path.open('rb+' if os.name == 'nt' else 'rb')"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.file-lock",
+      "type": "file-lock",
+      "creator": [
+        "_lock"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_lock)",
+      "closer": "Closing the owning directory or regular-file descriptor releases the operating-system lock, including failure, cancellation and process exit.",
+      "shutdown_contract": "Closing the owning directory or regular-file descriptor releases the operating-system lock, including failure, cancellation and process exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._lock"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "Closing the owning directory or regular-file descriptor releases the operating-system lock, including failure, cancellation and process exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "Closing the owning directory or regular-file descriptor releases the operating-system lock, including failure, cancellation and process exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "fcntl.flock",
+          "line": 139,
+          "expression": "fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "fcntl.flock",
+          "line": 139,
+          "expression": "fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.journal-descriptor",
+      "type": "file",
+      "creator": [
+        "_save"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_save)",
+      "closer": "The caller owns the exclusive descriptor from os.open through publish. Its finally closes it even if stream construction fails; the stream uses closefd=False.",
+      "shutdown_contract": "The caller owns the exclusive descriptor from os.open through publish. Its finally closes it even if stream construction fails; the stream uses closefd=False.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._save"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "The caller owns the exclusive descriptor from os.open through publish. Its finally closes it even if stream construction fails; the stream uses closefd=False.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The caller owns the exclusive descriptor from os.open through publish. Its finally closes it even if stream construction fails; the stream uses closefd=False. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The caller owns the exclusive descriptor from os.open through publish. Its finally closes it even if stream construction fails; the stream uses closefd=False.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_save",
+          "call": "os.open",
+          "line": 85,
+          "expression": "os.open(name, flags, 384, dir_fd=directory)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_save",
+          "call": "os.open",
+          "line": 85,
+          "expression": "os.open(name, flags, 384, dir_fd=directory)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.journal-stream",
+      "type": "file",
+      "creator": [
+        "_save"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_save)",
+      "closer": "The with block closes the stream on success or a write failure. Before entry there is no stream to close; the outer finally closes the raw descriptor in either case.",
+      "shutdown_contract": "The with block closes the stream on success or a write failure. Before entry there is no stream to close; the outer finally closes the raw descriptor in either case.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._save"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "The with block closes the stream on success or a write failure. Before entry there is no stream to close; the outer finally closes the raw descriptor in either case.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The with block closes the stream on success or a write failure. Before entry there is no stream to close; the outer finally closes the raw descriptor in either case. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The with block closes the stream on success or a write failure. Before entry there is no stream to close; the outer finally closes the raw descriptor in either case.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_save",
+          "call": "open",
+          "line": 87,
+          "expression": "open(descriptor, 'wb', closefd=False)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_save",
+          "call": "open",
+          "line": 87,
+          "expression": "open(descriptor, 'wb', closefd=False)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_journal_io.lock-descriptor",
+      "type": "file-lock",
+      "creator": [
+        "_lock"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_journal_io (_lock)",
+      "closer": "The owning ExitStack registers the raw descriptor before wrapping it; stack exit closes the stream then the descriptor even on a wrapping or locking failure.",
+      "shutdown_contract": "The owning ExitStack registers the raw descriptor before wrapping it; stack exit closes the stream then the descriptor even on a wrapping or locking failure.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_journal_io._lock"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "The owning ExitStack registers the raw descriptor before wrapping it; stack exit closes the stream then the descriptor even on a wrapping or locking failure.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The owning ExitStack registers the raw descriptor before wrapping it; stack exit closes the stream then the descriptor even on a wrapping or locking failure. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning ExitStack registers the raw descriptor before wrapping it; stack exit closes the stream then the descriptor even on a wrapping or locking failure.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "os.open",
+          "line": 140,
+          "expression": "os.open(name, flags, 384, dir_fd=directory)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "os.fdopen",
+          "line": 142,
+          "expression": "os.fdopen(descriptor, 'r+b', closefd=False)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "os.open",
+          "line": 140,
+          "expression": "os.open(name, flags, 384, dir_fd=directory)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_journal_io.py",
+          "scope": "_lock",
+          "call": "os.fdopen",
+          "line": 142,
+          "expression": "os.fdopen(descriptor, 'r+b', closefd=False)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal.delta",
+      "type": "delta",
+      "creator": [
+        "_verify_cross_table_cohorts",
+        "validate_composite_rehearsal"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal (_verify_cross_table_cohorts, validate_composite_rehearsal)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal._verify_cross_table_cohorts",
+        "bioetl.infrastructure.storage.target_migration_rehearsal.validate_composite_rehearsal"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "DeltaTable",
+          "line": 307,
+          "expression": "DeltaTable(str(paths['candidate_composite_silver']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "DeltaTable",
+          "line": 317,
+          "expression": "DeltaTable(str(paths['candidate_composite_gold']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_cross_table_cohorts",
+          "call": "DeltaTable",
+          "line": 219,
+          "expression": "DeltaTable(str(paths[f'candidate_{layer}']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_cross_table_cohorts",
+          "call": "DeltaTable",
+          "line": 221,
+          "expression": "DeltaTable(str(paths[f'candidate_composite_{layer}']))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "DeltaTable",
+          "line": 307,
+          "expression": "DeltaTable(str(paths['candidate_composite_silver']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "DeltaTable",
+          "line": 317,
+          "expression": "DeltaTable(str(paths['candidate_composite_gold']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_cross_table_cohorts",
+          "call": "DeltaTable",
+          "line": 219,
+          "expression": "DeltaTable(str(paths[f'candidate_{layer}']))"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_cross_table_cohorts",
+          "call": "DeltaTable",
+          "line": 221,
+          "expression": "DeltaTable(str(paths[f'candidate_composite_{layer}']))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal.directory-enumeration",
+      "type": "directory-enumeration",
+      "creator": [
+        "collect_synthetic_rehearsal_dependencies"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal (collect_synthetic_rehearsal_dependencies)",
+      "closer": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+      "shutdown_contract": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal.collect_synthetic_rehearsal_dependencies"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The local directory traversal is consumed by the owning operation; its iterator and directory handles are released when traversal finishes or unwinds.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "collect_synthetic_rehearsal_dependencies",
+          "call": "attempt.rglob",
+          "line": 373,
+          "expression": "attempt.rglob('*')"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "collect_synthetic_rehearsal_dependencies",
+          "call": "attempt.rglob",
+          "line": 373,
+          "expression": "attempt.rglob('*')"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal.file",
+      "type": "file",
+      "creator": [
+        "_read_document",
+        "_verify_composite_evidence",
+        "collect_synthetic_rehearsal_dependencies",
+        "validate_composite_rehearsal"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal (_read_document, _verify_composite_evidence, collect_synthetic_rehearsal_dependencies, validate_composite_rehearsal)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal._read_document",
+        "bioetl.infrastructure.storage.target_migration_rehearsal._verify_composite_evidence",
+        "bioetl.infrastructure.storage.target_migration_rehearsal.collect_synthetic_rehearsal_dependencies",
+        "bioetl.infrastructure.storage.target_migration_rehearsal.validate_composite_rehearsal"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_read_document",
+          "call": "path.read_bytes",
+          "line": 135,
+          "expression": "path.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "paths['config'].read_bytes",
+          "line": 295,
+          "expression": "paths['config'].read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "collect_synthetic_rehearsal_dependencies",
+          "call": "paths['candidate_config'].read_bytes",
+          "line": 355,
+          "expression": "paths['candidate_config'].read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_composite_evidence",
+          "call": "(attempt / 'outcome.json').read_bytes",
+          "line": 193,
+          "expression": "(attempt / 'outcome.json').read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_read_document",
+          "call": "path.read_bytes",
+          "line": 135,
+          "expression": "path.read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "validate_composite_rehearsal",
+          "call": "paths['config'].read_bytes",
+          "line": 295,
+          "expression": "paths['config'].read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "collect_synthetic_rehearsal_dependencies",
+          "call": "paths['candidate_config'].read_bytes",
+          "line": 355,
+          "expression": "paths['candidate_config'].read_bytes()"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal.py",
+          "scope": "_verify_composite_evidence",
+          "call": "(attempt / 'outcome.json').read_bytes",
+          "line": 193,
+          "expression": "(attempt / 'outcome.json').read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal_access.file",
+      "type": "file",
+      "creator": [
+        "_reader_state"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal_access (_reader_state)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal_access._reader_state"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py",
+          "scope": "_reader_state",
+          "call": "journal.read_bytes",
+          "line": 34,
+          "expression": "journal.read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_access.py",
+          "scope": "_reader_state",
+          "call": "journal.read_bytes",
+          "line": 34,
+          "expression": "journal.read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal_receipt.delta",
+      "type": "delta",
+      "creator": [
+        "_verify_restored_resources"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal_receipt (_verify_restored_resources)",
+      "closer": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_contract": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal_receipt._verify_restored_resources"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The Delta handle is scoped to the call. The reader is released with the last local reference; synchronous Delta writes return after their commit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+          "scope": "_verify_restored_resources",
+          "call": "DeltaTable",
+          "line": 144,
+          "expression": "DeltaTable(str(checked['backup'] / f'failed-{name}'))"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+          "scope": "_verify_restored_resources",
+          "call": "DeltaTable",
+          "line": 144,
+          "expression": "DeltaTable(str(checked['backup'] / f'failed-{name}'))"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_rehearsal_receipt.file",
+      "type": "file",
+      "creator": [
+        "_verified_state"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_rehearsal_receipt (_verified_state)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_rehearsal_receipt._verified_state"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+          "scope": "_verified_state",
+          "call": "(checked['backup'] / 'journal.json').read_bytes",
+          "line": 110,
+          "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_rehearsal_receipt.py",
+          "scope": "_verified_state",
+          "call": "(checked['backup'] / 'journal.json').read_bytes",
+          "line": 110,
+          "expression": "(checked['backup'] / 'journal.json').read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_restore_pairs.file",
+      "type": "file",
+      "creator": [
+        "_restore_dependencies"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_restore_pairs (_restore_dependencies)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_restore_pairs._restore_dependencies"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_dependencies",
+          "call": "source.read_bytes",
+          "line": 144,
+          "expression": "source.read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_dependencies",
+          "call": "source.read_bytes",
+          "line": 144,
+          "expression": "source.read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_restore_pairs.file-copy",
+      "type": "file-copy",
+      "creator": [
+        "_restore_copy_pair"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_restore_pairs (_restore_copy_pair)",
+      "closer": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_contract": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_restore_pairs._restore_copy_pair"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The synchronous copy helper opens and closes its own file streams; the owner controls the destination and recovery of partial copies.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "shutil.copyfile",
+          "line": 69,
+          "expression": "shutil.copyfile(physical_copy, staged)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "shutil.copytree",
+          "line": 71,
+          "expression": "shutil.copytree(physical_copy, staged)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "shutil.copyfile",
+          "line": 69,
+          "expression": "shutil.copyfile(physical_copy, staged)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "shutil.copytree",
+          "line": 71,
+          "expression": "shutil.copytree(physical_copy, staged)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_restore_pairs.temporary-directory",
+      "type": "temporary-directory",
+      "creator": [
+        "_restore_copy_pair"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_restore_pairs (_restore_copy_pair)",
+      "closer": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+      "shutdown_contract": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_restore_pairs._restore_copy_pair"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "TemporaryDirectory owns the staging directory and cleans it on context exit, including when verification raises.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 65,
+          "expression": "tempfile.TemporaryDirectory(prefix=f'.restore-{name}-', dir=backup)"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_restore_pairs.py",
+          "scope": "_restore_copy_pair",
+          "call": "tempfile.TemporaryDirectory",
+          "line": 65,
+          "expression": "tempfile.TemporaryDirectory(prefix=f'.restore-{name}-', dir=backup)"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_migration_synthetic.file",
+      "type": "file",
+      "creator": [
+        "load_synthetic_rehearsal_profile"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_migration_synthetic (load_synthetic_rehearsal_profile)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_migration_synthetic.load_synthetic_rehearsal_profile"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_synthetic.py",
+          "scope": "load_synthetic_rehearsal_profile",
+          "call": "paths['candidate_config'].read_bytes",
+          "line": 44,
+          "expression": "paths['candidate_config'].read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_migration_synthetic.py",
+          "scope": "load_synthetic_rehearsal_profile",
+          "call": "paths['candidate_config'].read_bytes",
+          "line": 44,
+          "expression": "paths['candidate_config'].read_bytes()"
+        }
+      ],
+      "cleanup_selectors": []
+    },
+    {
+      "identity": "iuphar.bioetl.infrastructure.storage.target_synthetic_rehearsal_binding.file",
+      "type": "file",
+      "creator": [
+        "_entity_document"
+      ],
+      "owner": "bioetl.infrastructure.storage.target_synthetic_rehearsal_binding (_entity_document)",
+      "closer": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_contract": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+      "shutdown_by_site": {},
+      "production_entrypoint": "Target classification candidate preparation, rehearsal or rollback",
+      "call_path": [
+        "bioetl.infrastructure.storage.target_synthetic_rehearsal_binding._entity_document"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit. Preserve the original error for recovery.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      },
+      "lifetime": "owner/operation",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py",
+          "scope": "_entity_document",
+          "call": "path.read_bytes",
+          "line": 66,
+          "expression": "path.read_bytes()"
+        }
+      ],
+      "binding_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py",
+          "scope": "_finish_synthetic_bind",
+          "call": "_entity_document",
+          "line": 278,
+          "expression": "_entity_document(original_config)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py",
+          "scope": "_finish_synthetic_bind",
+          "call": "_entity_document",
+          "line": 279,
+          "expression": "_entity_document(candidate_config)"
+        },
+        {
+          "file": "src/bioetl/infrastructure/storage/target_synthetic_rehearsal_binding.py",
+          "scope": "read_synthetic_v33_old_profile",
+          "call": "_entity_document",
+          "line": 375,
+          "expression": "_entity_document(config_path)"
+        }
+      ],
+      "cleanup_selectors": []
+    }
+  ],
+  "additional_sites": {
+    "iuphar.bioetl.infrastructure.storage.target_migration_dependencies.file": [
+      {
+        "site": {
+          "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+          "scope": "isolate_synthetic_old_dependencies",
+          "call": "source_config.read_bytes",
+          "line": 174,
+          "expression": "source_config.read_bytes()"
+        },
+        "shutdown": "The helper reads or writes local bytes synchronously. Path-owned streams close before return; explicit context-managed streams close on scope exit."
+      }
+    ]
+  },
+  "additional_bindings": {
+    "iuphar.bioetl.infrastructure.storage.target_migration_dependencies.file": [
+      {
+        "file": "src/bioetl/infrastructure/storage/target_migration_dependencies.py",
+        "scope": "isolate_synthetic_old_dependencies",
+        "call": "source_config.read_bytes",
+        "line": 174,
+        "expression": "source_config.read_bytes()"
+      }
+    ]
+  },
+  "resource_updates": {
+    "iuphar.bioetl.infrastructure.storage.target_classification_migration.file": {
+      "scenarios": {
+        "cancellation": {
+          "applicability": "owning async boundary; these primitives are synchronous",
+          "expected": "Propagate cancellation after the documented cleanup; do not infer a stopped native call from a cancelled await.",
+          "observation": "Cancel the owner around the call and observe remaining handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "applicable after successful acquisition; no close obligation for a handle never created",
+          "expected": "If stream construction fails, the enclosing ExitStack or journal finally closes the already acquired descriptor. After stream construction the stream closes first and the descriptor owner releases it even when writing, flushing or locking fails.",
+          "observation": "Inject after allocation and during close; inspect retained handles.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "normal": {
+          "applicability": "applicable",
+          "expected": "The owning function acquires this local file, table, lock, or directory iterator and releases it before return.",
+          "observation": "At acquisition and owning return: resource identity, open/close events, and handles remaining.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "outer caller attempt; the primitive has no internal retry",
+          "expected": "A failed attempt must not leave the previous handle open before the next attempt.",
+          "observation": "Compare opened and closed identities per attempt.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "no intrinsic timeout on the synchronous primitive",
+          "expected": "Apply only an outer deadline; timeout is not itself a close receipt.",
+          "observation": "Observe the outer deadline and whether the call returned.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  }
+}

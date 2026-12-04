@@ -1694,6 +1694,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             "configs/quality/external_resource_inventory_chembl_target_13737_13740_review.json",
             "configs/quality/external_resource_inventory_security_aud003_review.json",
+            "configs/quality/external_resource_inventory_pr13730_recovery_review.json",
+            "configs/quality/external_resource_inventory_pr13730_typecheck_review.json",
+            "configs/quality/external_resource_inventory_pr13730_architecture_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
             "configs/quality/external_resource_inventory_security_aud004_tip_review.json",
@@ -2740,6 +2743,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "CHANGELOG.md": ("tests/architecture/test_docs_version_sync.py",),
     ".coderabbit.yaml": ("tests/architecture/test_coderabbit_config.py",),
+    ".secrets.baseline": ("tests/architecture/test_antipatterns.py",),
     ".github/workflows/duplication-complexity.yml": (
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
         "tests/architecture/test_tech_debt_issues_5811_5816_closeout.py",

@@ -9,7 +9,6 @@ from typing import Final, cast
 import polars as pl
 
 from bioetl.application.composite.helpers.target_classification_bundle import (
-    TARGET_ID_COLUMNS,
     feature_bundle,
 )
 from bioetl.application.composite.helpers.target_classification_values import (
@@ -27,10 +26,13 @@ from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_FIELDS,
     composite_classification_row_id,
 )
+from bioetl.domain.composite.target_classification_hash import (
+    SOURCE_HASH_FIELD,
+    TARGET_ID_COLUMNS,
+)
 from bioetl.domain.types import JsonDict
 
 HASH_ANCHOR: Final = "1970-01-01T00:00:00+00:00"
-SOURCE_HASH_FIELD: Final = "_target_classification_source_hash"
 METADATA_FIELDS: Final = (
     "target_classification_owner",
     "target_classification_completeness",
@@ -183,6 +185,7 @@ __all__ = [
     "FRAME_FIELDS",
     "HASH_ANCHOR",
     "METADATA_FIELDS",
+    "SOURCE_HASH_FIELD",
     "TARGET_ID_COLUMNS",
     "empty_output",
     "project_gold_classification_frame",

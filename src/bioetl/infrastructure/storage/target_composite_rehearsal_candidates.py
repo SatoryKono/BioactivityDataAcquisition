@@ -34,6 +34,9 @@ from bioetl.infrastructure.storage.target_migration_composite_validation import 
     validate_composite_target_v33_classifier_replay,
     validate_composite_target_v33_silver_hashes,
 )
+from bioetl.infrastructure.storage.target_migration_delta_history import (
+    _validate_v33_delta_history,
+)
 from bioetl.infrastructure.storage.target_migration_row_ops import (
     GOLD_SCD_COLUMNS,
     read_delta,
@@ -41,7 +44,6 @@ from bioetl.infrastructure.storage.target_migration_row_ops import (
 from bioetl.infrastructure.storage.target_migration_validation import (
     _candidate_table_contract,
     _load_candidate_profile,
-    _validate_refresh_history,
 )
 
 
@@ -142,7 +144,7 @@ def _write_candidate(
             create_checkpoint=False, cleanup_expired_logs=False
         ),
     )
-    _validate_refresh_history(source, destination, allow_schema_change=True)
+    _validate_v33_delta_history(source, destination)
 
 
 def _checked_rehearsal_paths(

@@ -102,11 +102,11 @@ def _refresh_reference(receipt, kind, path):
 
 
 @pytest.fixture
-def deployment(tmp_path):
+def deployment(tmp_path, input_relative="inputs"):
     """Fully linked synthetic bytes only; no scientific acceptance claim."""
     workspace = tmp_path / "workspace"
     workspace.mkdir()
-    output, bundle = synthetic_snapshot_bundle(workspace / "inputs")
+    output, bundle = synthetic_snapshot_bundle(workspace / input_relative)
     artifacts = output / "reference-fixture"
     receipt = synthetic_reference_receipt(bundle.snapshot_sha256, root=artifacts)
     raw = artifacts / "copied-source.bin"
@@ -542,6 +542,83 @@ def test_nested_scope_review_resolves_evidence_from_coverage_directory(tmp_path)
         "sources/coverage/reviews/review.json",
         "sources/coverage/eligibility.txt",
     }
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_shared_review_resolves_evidence_for_each_coverage_root(tmp_path, reverse):
+    """The same review can resolve its evidence to different pinned files."""
+    bundle, _ = synthetic_snapshot_bundle(tmp_path / "inputs")
+    snapshot_template = json.loads((bundle / "snapshot.json").read_bytes())
+    profile_template = json.loads((bundle / "profile.json").read_bytes())
+    original_coverage = bundle / snapshot_template["coverage"]["path"]
+    outer = original_coverage.parent
+    inner = outer / "nested"
+    inner.mkdir()
+    for directory in (outer, inner):
+        (directory / "evidence.bin").write_bytes(b"same reviewed evidence")
+    review = inner / "review.json"
+    review_template = json.loads((outer / "scope-review.json").read_bytes())
+    review_template["evidence_references"] = [
+        {"path": "evidence.bin", "sha256": _sha(outer / "evidence.bin")}
+    ]
+    write_fixture_json(review, review_template)
+    coverage_template = json.loads(original_coverage.read_bytes())
+    acquisition = bundle / snapshot_template["acquisition"]["path"]
+    targets = bundle / snapshot_template["targets"]["path"]
+    configs = []
+    for index, directory in enumerate((outer, inner)):
+        coverage = directory / "alternate-coverage.json"
+        coverage_doc = {
+            **coverage_template,
+            "review": {
+                "path": review.relative_to(directory).as_posix(),
+                "sha256": _sha(review),
+            },
+        }
+        write_fixture_json(coverage, coverage_doc)
+        identity = hashlib.sha256(
+            acquisition.read_bytes() + coverage.read_bytes() + targets.read_bytes()
+        ).hexdigest()
+        snapshot = bundle / f"snapshot-{index}.json"
+        snapshot_doc = {
+            **snapshot_template,
+            "snapshot_id": f"gtopdb:{snapshot_template['provider_release']}:{identity}",
+            "coverage": {
+                "path": coverage.relative_to(bundle).as_posix(),
+                "sha256": _sha(coverage),
+            },
+        }
+        write_fixture_json(snapshot, snapshot_doc)
+        profile = bundle / f"profile-{index}.json"
+        write_fixture_json(
+            profile,
+            {
+                **profile_template,
+                "snapshot": {"path": snapshot.name, "sha256": _sha(snapshot)},
+            },
+        )
+        configs.append(_config(tmp_path / f"config-{index}.yaml", profile, "shadow"))
+    if reverse:
+        configs.reverse()
+
+    dependencies = collect_target_dependencies(
+        workspace=tmp_path, configs=tuple(configs)
+    )
+    for directory in (outer, inner):
+        evidence = directory / "evidence.bin"
+        assert dependencies[evidence.relative_to(tmp_path).as_posix()] == _sha(evidence)
+    backup_target_dependencies(
+        workspace=tmp_path, dependencies=dependencies, destination=tmp_path / "backup"
+    )
+    for directory in (outer, inner):
+        relative = (directory / "evidence.bin").relative_to(tmp_path)
+        assert (tmp_path / "backup" / relative).read_bytes() == (
+            tmp_path / relative
+        ).read_bytes()
+
+    (outer if reverse else inner).joinpath("evidence.bin").write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        collect_target_dependencies(workspace=tmp_path, configs=tuple(configs))
 
 
 def test_validated_fk_restoration_bytes_enter_the_backup_closure(tmp_path):

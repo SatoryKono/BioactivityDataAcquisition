@@ -21,8 +21,10 @@ from bioetl.application.composite.target_protein_classification_summary import (
 )
 from bioetl.domain.composite.enriched_target_features import (
     OPTIONAL_ENRICHED_FEATURES,
+    composite_target_scope,
     hierarchy_mapping_records,
 )
+from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
 from bioetl.domain.types import JsonDict
 
 _RELEASE_COLUMNS: Final = (
@@ -41,11 +43,8 @@ _ACCESSION_COLUMNS: Final = (
     "uniprot.protein.accession",
     "uniprot_accession",
 )
-TARGET_ID_COLUMNS: Final = ("target_id", "chembl.target.target_id")
-_TARGET_TYPE_COLUMNS: Final = ("chembl.target.target_type", "target_type")
 _PREF_NAME_COLUMNS: Final = ("chembl.target.pref_name", "pref_name")
 _TAXON_COLUMNS: Final = ("chembl.target.taxonomy_id", "taxonomy_id")
-_ORGANISM_COLUMNS: Final = ("chembl.target.organism", "organism")
 _ACCESSION_LIST_COLUMNS: Final = (
     "chembl.target.component_accessions",
     "component_accessions",
@@ -185,10 +184,8 @@ def _business(
 ) -> JsonDict:
     business: JsonDict = {}
     put_value(business, "target_id", target_id)
-    put_value(business, "target_type", first_text(row, _TARGET_TYPE_COLUMNS)[1])
+    business.update(composite_target_scope(row))
     put_value(business, "pref_name", first_text(row, _PREF_NAME_COLUMNS)[1])
-    put_value(business, "taxonomy_id", first_present(row, _TAXON_COLUMNS)[1])
-    put_value(business, "organism", first_text(row, _ORGANISM_COLUMNS)[1])
     put_value(
         business,
         "component_accessions",

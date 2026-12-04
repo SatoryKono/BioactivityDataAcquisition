@@ -465,7 +465,7 @@ CI ran, and it does not mean biological accuracy was accepted.
 ### Configure the pinned dependency
 
 The canonical setting is under `pipeline` in
-[`configs/entities/chembl/target.yaml`](../../../configs/entities/chembl/target.yaml):
+`configs/entities/chembl/target.yaml`:
 
 ```yaml
 pipeline:
@@ -525,7 +525,7 @@ coarse direct class with annotation status `partial`. RF-005 keeps that
 capability: subclasses and all intact `root_to_leaf` hierarchy paths are
 persisted from the approved dictionary and merged multi-parent family graph
 without claiming full direct-type coverage. See
-[`data/iuphar_target_class/rf005/coverage_matrix.json`](../../../data/iuphar_target_class/rf005/coverage_matrix.json)
+`data/iuphar_target_class/rf005/coverage_matrix.json`
 and the path policy notes in
 [16-iuphar-target-classification-semantics.md](../../04-reference/pipelines/chembl/16-iuphar-target-classification-semantics.md).
 
@@ -1066,12 +1066,46 @@ binding = bind_target_rehearsal(
 )
 ```
 
-Supply that binding as `deployment` to candidate construction, preparation, and
-promotion. The real profile loader, receipt admission, physical destination
-resolution, validation, backup, and recovery remain active. Pinned dependencies
-may be read from the approved repository; migration resources may not overlap
+Supply that binding as `deployment` to input freezing, candidate construction,
+preparation, promotion, and rollback. Keep the independently obtained binding for
+recovery after a restart; do not reconstruct it from the journal being recovered.
+The real profile loader, receipt admission, physical destination resolution,
+validation, backup, and recovery remain active. Copy the complete
+pinned dependency closure into the occurrence too, and update its references and
+digests as necessary: rollback can restore those files, so preparation and recovery
+refuse dependencies outside the rehearsal root. The candidate input manifest and
+evidence output must also stay in that root. Migration resources may not overlap
 active tables or configuration. Verify complete copied table/configuration byte
 identity after rollback and unchanged canonical resources throughout the rehearsal.
+
+For an isolated synthetic V33 occurrence, participating readers may hold
+`read_synthetic_v33_rehearsal(paths, deployment=binding)` while reading all four
+tables and the copied config. The context uses the migration lock and refuses
+an interrupted or byte-inconsistent bundle until recovery completes. Do not move,
+remove, or replace the shared `reports/local` lock root during the rehearsal.
+To load the old classification profile after rollback without depending on its
+original location, use `read_synthetic_v33_old_profile(paths, deployment=binding)`
+from `bioetl.infrastructure.storage.target_synthetic_rehearsal_binding` and
+perform the read inside that context. It remaps the original profile reference
+in memory to the checked, restored closure and leaves the old YAML unchanged.
+It refuses the promoted configuration; it does not by itself replay the rest of
+the pipeline or verify that nonparticipating readers are stopped.
+The lock does not fence readers or writers that ignore it, qualify the synthetic
+profile, or authorize a live cutover; those remain separate requirements.
+
+A completed synthetic V33 promote/rollback may publish a rehearsal receipt via
+`python -m scripts.ops target-classification-rehearsal-receipt write|verify --spec
+<path> --receipt <path>` (module entry
+`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent).
+The receipt binds code digests, the four restored table versions, the actual
+rollback journal, the synthetic runtime profile, and the archived EX-013 seal
+generation under
+`configs/reference/iuphar/extended-v1/seal-generations/<profile_sha256>/`
+(`profile.json`, `acceptance.json`, `meta.json`). The seal is provenance for
+scope `ex013-self-qual-seed-v1` only: `biological_accuracy_accepted` stays
+false and the receipt remains `synthetic_not_admitted`. It does not admit live
+V33 (`assert_live_promotion_allowed` still refuses `3.3.0`) and does not
+authorize EX-015 cutover.
 
 #### RF-013 promotion and rollback rehearsal on 2026-11-25
 
@@ -1490,20 +1524,20 @@ acceptance evidence are available and reviewed.
 
 ## Source owners
 
-- [Profile and snapshot admission](../../../src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py)
-- [Official snapshot builder](../../../src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py)
-- [Canonical cohort exporter](../../../src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py)
-- [Stage0 V2 roles and immutable copies](../../../src/iuphar_target_class/stage0/v2.py)
-- [Bounded reference coverage contract](../../../src/iuphar_target_class/reference_coverage.py)
-- [Workflow/runtime dependency binding](../../../src/bioetl/composition/bootstrap/runtime/publication_vocab_init.py)
-- [Schema and hash profile selection](../../../src/bioetl/infrastructure/config/target_classification_profile.py)
-- [Evidence publication](../../../src/bioetl/infrastructure/adapters/iuphar/evidence_store.py)
-- [Acceptance implementation](../../../src/iuphar_target_class/integration_acceptance.py)
-- [Acceptance CLI](../../../scripts/engineering/qa/iuphar_target_acceptance.py)
-- [Physical migration and journal](../../../src/bioetl/infrastructure/storage/target_classification_migration.py)
-- [Full persisted-cohort candidate builder](../../../src/bioetl/infrastructure/storage/target_candidates.py)
-- [Deployment configuration binding](../../../src/bioetl/composition/bootstrap/runtime/composite_runtime_management_bundle.py)
-- [Physical migration CLI](../../../scripts/ops/target_classification_migration.py)
+- Profile and snapshot admission: `src/bioetl/infrastructure/adapters/iuphar/snapshot_loader.py`
+- Official snapshot builder: `src/bioetl/infrastructure/adapters/iuphar/snapshot_payload.py`
+- Canonical cohort exporter: `src/bioetl/infrastructure/adapters/iuphar/cohort_projection.py`
+- Stage0 V2 roles and immutable copies: `src/iuphar_target_class/stage0/v2.py`
+- Bounded reference coverage contract: `src/iuphar_target_class/reference_coverage.py`
+- Workflow/runtime dependency binding: `src/bioetl/composition/bootstrap/runtime/publication_vocab_init.py`
+- Schema and hash profile selection: `src/bioetl/infrastructure/config/target_classification_profile.py`
+- Evidence publication: `src/bioetl/infrastructure/adapters/iuphar/evidence_store.py`
+- Acceptance implementation: `src/iuphar_target_class/integration_acceptance.py`
+- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`
+- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`
+- Full persisted-cohort candidate builder: `src/bioetl/infrastructure/storage/target_candidates.py`
+- Deployment configuration binding: `src/bioetl/composition/bootstrap/runtime/composite_runtime_management_bundle.py`
+- Physical migration CLI: `scripts/ops/target_classification_migration.py`
 
 ## Audit remediation 2026-11-23
 
