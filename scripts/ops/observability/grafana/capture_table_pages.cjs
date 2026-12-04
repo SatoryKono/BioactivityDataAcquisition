@@ -486,6 +486,36 @@ async function captureCompactTable(page, root, panel, options) {
     method:'compact row controls activated with Enter; every full-details field captured; original row restored',pages};
 }
 
+async function nativeCatalogCapture(page, root, snapshot, timeout) {
+  if (snapshot?.status === 'READY') {
+    const expectedRunIds = snapshot.runIds;
+    return {
+      expectedRunIds,
+      observeCatalog: evidence => observeNativeCatalog(page, root, evidence, expectedRunIds, timeout),
+    };
+  }
+  if (snapshot?.status !== 'VALID_EMPTY') return {};
+  const emptyLabel = root.getByText(/^VALID EMPTY(?: · No matching launches)?$/).first();
+  await emptyLabel.waitFor({state:'visible',timeout});
+  return {
+    observeCatalog: async evidence => {
+      if (!(await emptyLabel.isVisible())) throw new Error('Run Explorer empty state changed');
+      requireEmptyNativeCatalog(evidence);
+      return [];
+    },
+  };
+}
+
+function verifyNativeCatalogCapture(readCatalog, snapshot, classification, expectedRunIds, capturedCount) {
+  const explicitNoRows = ['explicit-error', 'valid-empty', 'not-applicable'].includes(classification);
+  if (readCatalog && (snapshot !== readCatalog() || (!snapshot && !explicitNoRows))) {
+    throw new Error('Run Explorer native table changed or lacks a pinned catalog during capture');
+  }
+  if (expectedRunIds && capturedCount !== expectedRunIds.length) {
+    throw new Error('Run Explorer native table does not cover every pinned catalog occurrence');
+  }
+}
+
 async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeout, readRunCatalog}) {
   // PNG capture may legitimately be unlimited; UI transitions never may be.
   const transitionTimeout = Number.isFinite(timeout) && timeout > 0 ? timeout : 30000;
@@ -504,9 +534,9 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
       return;
     }
     const catalogSnapshot = readCatalog?.();
-    const emptyLabel = catalogSnapshot?.status === 'VALID_EMPTY'
-      ? root.getByText(/^VALID EMPTY(?: · No matching launches)?$/).first() : null;
-    if (emptyLabel) await emptyLabel.waitFor({state:'visible', timeout:transitionTimeout});
+    const {expectedRunIds, observeCatalog} = await nativeCatalogCapture(
+      page, root, catalogSnapshot, transitionTimeout,
+    );
     const next = root.getByRole('button', {name:'next page', exact:true});
     const paginated = (await next.count()) > 0;
     const pager = root.locator('[role="navigation"]');
@@ -517,14 +547,6 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
     const catalogTerminalState = dashboard.preCaptureTerminalStateValidation?.panelStates
       ?.find(state => state.id === panel.id)?.classification;
     const capturedRunIds = [];
-    const expectedRunIds = catalogSnapshot?.status === 'READY' ? catalogSnapshot.runIds : null;
-    const observeCatalog = expectedRunIds
-      ? evidence => observeNativeCatalog(page, root, evidence, expectedRunIds, transitionTimeout)
-      : emptyLabel ? async evidence => {
-        if (!(await emptyLabel.isVisible())) throw new Error('Run Explorer empty state changed');
-        requireEmptyNativeCatalog(evidence);
-        return [];
-      } : undefined;
     const pages = [];
     async function capturePage(index) {
       if (index > 100) throw new Error(`Table ${panel.id} capture exceeds 100 pages`);
@@ -604,15 +626,9 @@ async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeo
         captureError.restoreError = error;
       });
     }
-    const explicitNoRows = ['explicit-error', 'valid-empty', 'not-applicable']
-      .includes(catalogTerminalState);
-    if (readCatalog &&
-        (catalogSnapshot !== readCatalog() || (!catalogSnapshot && !explicitNoRows))) {
-      throw new Error('Run Explorer native table changed or lacks a pinned catalog during capture');
-    }
-    if (expectedRunIds && capturedRunIds.length !== expectedRunIds.length) {
-      throw new Error('Run Explorer native table does not cover every pinned catalog occurrence');
-    }
+    verifyNativeCatalogCapture(
+      readCatalog, catalogSnapshot, catalogTerminalState, expectedRunIds, capturedRunIds.length,
+    );
     results.push({
       panelId:panel.id,title:panel.title,paginated,
       status: incompleteInspect ? 'INCOMPLETE_INSPECT' : 'COMPLETE',
