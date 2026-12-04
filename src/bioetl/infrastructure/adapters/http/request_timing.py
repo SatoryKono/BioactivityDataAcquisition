@@ -5,24 +5,13 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Callable
-from typing import Any, Protocol, TypedDict, cast
+from typing import Any, Protocol, cast
 
 import httpx
-from httpx._client import UseClientDefault
-from httpx._types import (
-    AuthTypes,
-    CookieTypes,
-    HeaderTypes,
-    QueryParamTypes,
-    RequestContent,
-    RequestData,
-    RequestExtensions,
-    RequestFiles,
-    TimeoutTypes,
-)
 
 from bioetl.domain.ports import CircuitBreakerPort, LoggerPort, RateLimiterPort
 from bioetl.domain.types import JsonDict, RunID
+from bioetl.infrastructure.adapters.http._client_retry_models import HTTPRequestKwargs
 from bioetl.infrastructure.adapters.http.client_retry_policy import parse_retry_after
 from bioetl.infrastructure.adapters.http.response_body import (
     ResponseBudgetExceeded as ResponseBudgetExceeded,
@@ -30,21 +19,6 @@ from bioetl.infrastructure.adapters.http.response_body import (
 from bioetl.infrastructure.adapters.http.response_body import (
     read_bounded_response,
 )
-
-
-class _RequestKwargs(TypedDict, total=False):
-    """Keyword contract of the HTTPX request forwarded by the timing wrapper."""
-
-    content: RequestContent | None
-    data: RequestData | None
-    files: RequestFiles | None
-    json: object
-    params: QueryParamTypes | None
-    headers: HeaderTypes | None
-    cookies: CookieTypes | None
-    auth: AuthTypes | UseClientDefault | None
-    timeout: TimeoutTypes | UseClientDefault
-    extensions: RequestExtensions | None
 
 
 class HealthProbeDeadlineExceeded(TimeoutError):
@@ -70,7 +44,7 @@ async def _dispatch_http_request(
     url: str,
     httpx_kwargs: dict[
         str, Any
-    ],  # Any: httpx request kwargs before cast to _RequestKwargs
+    ],  # Any: httpx request kwargs before cast to HTTPRequestKwargs
     *,
     is_stream: bool,
     request_timeout: float | None,
@@ -85,7 +59,7 @@ async def _dispatch_http_request(
         )
     safe_kwargs = dict(httpx_kwargs)
     safe_kwargs.pop("follow_redirects", None)
-    typed_kwargs = cast(_RequestKwargs, safe_kwargs)
+    typed_kwargs = cast(HTTPRequestKwargs, safe_kwargs)
     request = client.build_request(method, url, **typed_kwargs)  # type: ignore[misc]  # technical-reason: HTTPX dynamic request kwargs
     if not is_stream:
         request.headers["Accept-Encoding"] = "gzip, deflate"

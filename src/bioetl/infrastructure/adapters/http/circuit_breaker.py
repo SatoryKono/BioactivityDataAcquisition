@@ -18,25 +18,23 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
-import httpx
-
 from bioetl.domain.exceptions import CircuitBreakerOpenError
-from bioetl.domain.types import CircuitBreakerState, HealthStatus
+from bioetl.domain.types import CircuitBreakerState
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     CircuitBreakerSnapshot,
     evaluate_attempt,
 )
 from bioetl.infrastructure.adapters.http._circuit_breaker_support import (
     CALL_OPERATION_ERRORS,
-    RETRYABLE_HTTP_STATUS_CODES,
+    METRIC_CIRCUIT_BREAKER_OPEN_TOTAL,
+    METRIC_CIRCUIT_BREAKER_STATE,
+    METRIC_CIRCUIT_BREAKER_TRIPS,
+    CircuitBreakerAttempt,
     emit_counter_metric,
     emit_state_metric,
     is_circuit_breaker_error,
     record_failure,
     record_success,
-)
-from bioetl.infrastructure.adapters.http.request_timing import (
-    HealthProbeDeadlineExceeded,
 )
 
 if TYPE_CHECKING:
@@ -47,20 +45,9 @@ if TYPE_CHECKING:
 P = ParamSpec("P")
 T = TypeVar("T")
 
-METRIC_CIRCUIT_BREAKER_STATE = "bioetl_circuit_breaker_state"
-METRIC_CIRCUIT_BREAKER_OPEN_TOTAL = "bioetl_circuit_breaker_open_total"
-METRIC_CIRCUIT_BREAKER_TRIPS = "bioetl_circuit_breaker_trips_total"
-
 
 def _now() -> float:
     return time.monotonic()
-
-
-@dataclass(slots=True)
-class _Attempt:
-    generation: int
-    recovery: bool
-    failed: bool = False
 
 
 @dataclass
@@ -82,6 +69,9 @@ class CircuitBreakerGuard:
 
     def __post_init__(self) -> None:
         """Emit initial state metric after initialization."""
+        self._emit_state()
+
+    def _emit_state(self) -> None:
         emit_state_metric(
             self.metrics,
             provider=self.provider,
@@ -107,7 +97,6 @@ class CircuitBreakerGuard:
 
     def snapshot(self) -> CircuitBreakerSnapshot:
         """Return a public typed snapshot of circuit-breaker state."""
-
         return CircuitBreakerSnapshot(
             state=self.get_state(),
             failure_count=self.get_failure_count(),
@@ -120,7 +109,7 @@ class CircuitBreakerGuard:
         """Return cumulative OPEN transitions since initialization."""
         return self._trips_total
 
-    async def _reserve(self) -> _Attempt:
+    async def _reserve(self) -> CircuitBreakerAttempt:
         """Admit concurrent CLOSED calls or reserve the sole recovery slot."""
         async with self._lock:
             decision = evaluate_attempt(self.snapshot(), now=_now())
@@ -135,19 +124,14 @@ class CircuitBreakerGuard:
                 )
             if self._state != decision.next_state:
                 self._state = decision.next_state
-                emit_state_metric(
-                    self.metrics,
-                    provider=self.provider,
-                    state=self._state,
-                    metric_name=METRIC_CIRCUIT_BREAKER_STATE,
-                )
+                self._emit_state()
             recovery = self._state is CircuitBreakerState.HALF_OPEN
             if recovery:
                 self._generation += 1
                 self._recovery_in_progress = True
-            return _Attempt(self._generation, recovery)
+            return CircuitBreakerAttempt(self._generation, recovery)
 
-    async def _finish(self, attempt: _Attempt) -> None:
+    async def _finish(self, attempt: CircuitBreakerAttempt) -> None:
         """Apply a known outcome only while the original admission is current."""
         async with self._lock:
             if attempt.generation != self._generation:
@@ -160,8 +144,6 @@ class CircuitBreakerGuard:
                     failure_threshold=self.failure_threshold,
                     metrics=self.metrics,
                     provider=self.provider,
-                    state_metric_name=METRIC_CIRCUIT_BREAKER_STATE,
-                    trip_metric_name=METRIC_CIRCUIT_BREAKER_TRIPS,
                 )
                 self._trips_total += trips
                 if trips:
@@ -172,31 +154,21 @@ class CircuitBreakerGuard:
                     state=self._state,
                     metrics=self.metrics,
                     provider=self.provider,
-                    state_metric_name=METRIC_CIRCUIT_BREAKER_STATE,
                 )
             if attempt.recovery:
                 self._recovery_in_progress = False
 
     @asynccontextmanager
-    async def protect(self) -> AsyncIterator[_Attempt]:
+    async def protect(self) -> AsyncIterator[CircuitBreakerAttempt]:
         """Hold admission across the whole operation, including streamed reads."""
         attempt = await self._reserve()
         try:
             try:
                 yield attempt
-            except HealthProbeDeadlineExceeded as exc:
-                if attempt.recovery or (
-                    exc.response is not None
-                    and exc.response.status_code in RETRYABLE_HTTP_STATUS_CODES
-                ):
+            except CALL_OPERATION_ERRORS as exc:
+                if attempt.counts_error(exc):
                     attempt.failed = True
                     await self._finish(attempt)
-                raise
-            except CircuitBreakerOpenError:
-                raise
-            except CALL_OPERATION_ERRORS:
-                attempt.failed = True
-                await self._finish(attempt)
                 raise
             else:
                 await self._finish(attempt)
@@ -217,10 +189,7 @@ class CircuitBreakerGuard:
         """Execute a protected operation and return its original result."""
         async with self.protect() as attempt:
             result = await func(*args, **kwargs)
-            attempt.failed = (
-                isinstance(result, httpx.Response)
-                and result.status_code in RETRYABLE_HTTP_STATUS_CODES
-            ) or (attempt.recovery and result is HealthStatus.UNHEALTHY)
+            attempt.record_result(result)
             return result
 
     def reset(self) -> None:
@@ -230,12 +199,7 @@ class CircuitBreakerGuard:
         self._last_failure_time = None
         self._generation += 1
         self._recovery_in_progress = False
-        emit_state_metric(
-            self.metrics,
-            provider=self.provider,
-            state=self._state,
-            metric_name=METRIC_CIRCUIT_BREAKER_STATE,
-        )
+        self._emit_state()
 
     def force_open(self) -> None:
         """Manually force circuit breaker to OPEN state."""
@@ -244,12 +208,7 @@ class CircuitBreakerGuard:
         self._recovery_in_progress = False
         self._last_failure_time = _now()
         self._trips_total += 1
-        emit_state_metric(
-            self.metrics,
-            provider=self.provider,
-            state=self._state,
-            metric_name=METRIC_CIRCUIT_BREAKER_STATE,
-        )
+        self._emit_state()
         emit_counter_metric(
             self.metrics,
             provider=self.provider,

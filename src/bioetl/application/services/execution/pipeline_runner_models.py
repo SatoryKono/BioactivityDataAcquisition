@@ -51,6 +51,11 @@ class RunResult:
     request_failure: ProviderRequestFailure | None = None
 
     @property
+    def failed_during_extract(self) -> bool:
+        """Return whether the source iterator identified the failing stage."""
+        return self.failed_stage is StageId.EXTRACT
+
+    @property
     def duration_seconds(self) -> float:
         """Calculate execution duration in seconds."""
         return (self.completed_at - self.started_at).total_seconds()

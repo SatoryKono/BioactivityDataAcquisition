@@ -42,7 +42,7 @@ import asyncio
 from collections.abc import AsyncIterator, Awaitable
 import time
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -241,8 +241,9 @@ class TestCircuitBreakerDecoratorBasics:
             data_source=mock_data_source,
             circuit_breaker=mock_circuit_breaker,
         )
-        # Should not raise
-        await decorator.aclose()
+        with patch.object(mock_data_source, "aclose", new_callable=AsyncMock) as close:
+            await decorator.aclose()
+        assert close.await_count == 1
 
 
 class TestCircuitBreakerDecoratorFetch:

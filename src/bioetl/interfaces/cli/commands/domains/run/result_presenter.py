@@ -7,7 +7,6 @@ from bioetl.application.services.execution.pipeline_runner_models import (
     RunResult,
 )
 from bioetl.application.services.run_reports.enrichment import build_failure_block
-from bioetl.domain.run_reports.models import StageId
 from bioetl.interfaces.cli.formatters import echo_error, echo_info, echo_warning
 
 __all__ = ["echo_run_result"]
@@ -45,7 +44,7 @@ def echo_run_result(result: RunResult) -> None:
             result.error_message or "Unknown error",
         )
         echo_info(f"  - Processed before failure: {result.records_fetched}")
-        if result.failed_stage is StageId.EXTRACT:
+        if result.failed_during_extract:
             _echo_extract_failure(result)
 
 

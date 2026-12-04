@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from bioetl.application.services.run_reports.artifact_digest import file_sha256
-from bioetl.domain.run_reports.models import StageId
 
 if TYPE_CHECKING:
     from bioetl.application.services.execution.pipeline_runner_models import (
@@ -93,7 +92,7 @@ def build_failure_block(
         "failed_stage": result.failed_stage.value if result.failed_stage else None,
         "exit_hint": _exit_hint(status, result.error_type),
     }
-    if result.failed_stage is StageId.EXTRACT:
+    if result.failed_during_extract:
         block.update(
             exit_hint="Inspect source availability and extract request diagnostics before resuming.",
             records_fetched=result.records_fetched,

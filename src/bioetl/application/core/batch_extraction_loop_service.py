@@ -15,6 +15,7 @@ from bioetl.application.core.batch_executor_loop_helpers import (
     process_extracted_record_iteration,
     save_periodic_checkpoint_for_loop,
 )
+from bioetl.domain.exceptions.base import BioETLError
 from bioetl.domain.exceptions.pipeline_shutdown import ShutdownReason
 from bioetl.domain.run_reports.models import StageId
 
@@ -125,7 +126,14 @@ class BatchExtractionLoopService:
                     raw_record = await anext(records)
                 except StopAsyncIteration:
                     break
-                except Exception as exc:
+                except (
+                    BioETLError,
+                    OSError,
+                    RuntimeError,
+                    ValueError,
+                    TypeError,
+                    LookupError,
+                ) as exc:
                     # Preserve the adapter exception and its public exit-code mapping.
                     exc.__dict__.setdefault("failed_stage", StageId.EXTRACT)
                     raise

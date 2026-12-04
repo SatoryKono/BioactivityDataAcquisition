@@ -1,11 +1,23 @@
-"""Internal retry-state models for HTTP client retry orchestration."""
+"""Internal request and retry-state models for HTTP client orchestration."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Protocol, TypedDict
 
 import httpx
+from httpx._client import UseClientDefault
+from httpx._types import (
+    AuthTypes,
+    CookieTypes,
+    HeaderTypes,
+    QueryParamTypes,
+    RequestContent,
+    RequestData,
+    RequestExtensions,
+    RequestFiles,
+    TimeoutTypes,
+)
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError, RetryExhaustedError
 from bioetl.domain.exceptions.network.service import ProviderRequestFailure
@@ -17,6 +29,21 @@ if TYPE_CHECKING:
     from bioetl.domain.resilience import RetryConfig
     from bioetl.domain.types import JsonDict, RunID
     from bioetl.infrastructure.adapters.http.client_retry_observability import SpanLike
+
+
+class HTTPRequestKwargs(TypedDict, total=False):
+    """Keyword contract of the HTTPX request forwarded by the timing wrapper."""
+
+    content: RequestContent | None
+    data: RequestData | None
+    files: RequestFiles | None
+    json: object
+    params: QueryParamTypes | None
+    headers: HeaderTypes | None
+    cookies: CookieTypes | None
+    auth: AuthTypes | UseClientDefault | None
+    timeout: TimeoutTypes | UseClientDefault
+    extensions: RequestExtensions | None
 
 
 @dataclass(frozen=True, slots=True)

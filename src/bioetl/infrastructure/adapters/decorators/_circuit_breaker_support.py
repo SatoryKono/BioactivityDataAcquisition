@@ -7,7 +7,7 @@ from contextlib import AbstractAsyncContextManager
 from typing import Protocol, runtime_checkable
 
 from bioetl.domain.exceptions import CircuitBreakerOpenError
-from bioetl.domain.ports import CircuitBreakerPort, LoggerPort
+from bioetl.domain.ports import CircuitBreakerPort, DataSourcePort, LoggerPort
 from bioetl.domain.types import HealthStatus
 from bioetl.infrastructure.adapters.circuit_breaker_contract import (
     evaluate_attempt,
@@ -15,6 +15,15 @@ from bioetl.infrastructure.adapters.circuit_breaker_contract import (
 from bioetl.infrastructure.adapters.decorators._circuit_breaker_snapshot import (
     snapshot_from_port,
 )
+from bioetl.infrastructure.adapters.decorators.retry import RetryingDataSourceDecorator
+
+
+def uses_transport_guard(source: DataSourcePort, guard: CircuitBreakerPort) -> bool:
+    """Recognize the shared HTTP guard through the standard retry wrapper."""
+    while isinstance(source, RetryingDataSourceDecorator):
+        source = source.data_source
+    http = getattr(source, "http_client", None)
+    return getattr(http, "circuit_breaker", None) is guard
 
 
 @runtime_checkable

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from types import TracebackType
 from typing import TYPE_CHECKING
@@ -61,12 +61,12 @@ async def close_delegated_data_source(data_source: DataSourcePort) -> None:
     await data_source.aclose()
 
 
-def iter_delegated_fetch(
+async def iter_delegated_fetch(
     data_source: DataSourcePort,
     request: DataSourceFetchRequest,
-) -> AsyncIterator[JsonDict]:
-    """Iterate a fetch request through the wrapped data source."""
-    return data_source.fetch(
+) -> AsyncGenerator[JsonDict]:
+    """Enter the delegate lazily and close its iterator on consumer exit."""
+    records = data_source.fetch(
         entity_type=request.entity_type,
         limit=request.limit,
         query=request.query,
@@ -74,3 +74,10 @@ def iter_delegated_fetch(
         filter_field=request.filter_field,
         offset=request.offset,
     )
+    try:
+        async for record in records:
+            yield record
+    finally:
+        close = getattr(records, "aclose", None)
+        if close is not None:
+            await close()

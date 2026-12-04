@@ -773,6 +773,7 @@ def test_docs_verify_preserves_failure_and_build_exit_codes(monkeypatch):
 
 
 def test_source_checks_and_coverage_selection_survive_daily_partition():
+    """Enforce ADR-063 selection in ordinary CI and coverage jobs."""
     nodes = {row["node"] for row in load_manifest()["tests"]}
     retained = {
         "test_arch_s4_s9_gates.py::test_s8_domain_framework_import_ratchet",
