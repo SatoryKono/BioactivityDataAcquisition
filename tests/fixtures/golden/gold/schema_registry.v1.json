@@ -691,7 +691,7 @@
       "strict": true
     },
     "chembl_assay_parameters": {
-      "contract_version": "1.0.0",
+      "contract_version": "2.0.0",
       "fields": {
         "_dq_error": {
           "description": "Hard data-quality error flag.",
@@ -824,7 +824,7 @@
           "nullable": true
         }
       },
-      "published_contract_path": "docs/04-reference/contracts/gold/chembl_assay_parameters_v1.0.json",
+      "published_contract_path": "docs/04-reference/contracts/gold/chembl_assay_parameters_v2.0.json",
       "schema_class": "ChEMBLAssayParametersGoldSchema",
       "strict": true
     },
@@ -1519,7 +1519,7 @@
       "strict": true
     },
     "chembl_publication_similarity": {
-      "contract_version": "1.0.0",
+      "contract_version": "2.0.0",
       "fields": {
         "_dq_error": {
           "description": "Hard data-quality error flag.",
@@ -1602,7 +1602,7 @@
           "nullable": true
         }
       },
-      "published_contract_path": "docs/04-reference/contracts/gold/chembl_publication_similarity_v1.0.json",
+      "published_contract_path": "docs/04-reference/contracts/gold/chembl_publication_similarity_v2.0.json",
       "schema_class": "ChEMBLPublicationSimilarityGoldSchema",
       "strict": true
     },

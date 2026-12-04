@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T19:28:11.408785+00:00",
+  "generated_at": "2026-12-04T20:45:52.457755+00:00",
   "summary": {
     "total_scripts": 790,
     "status_counts": {
@@ -30839,7 +30839,7 @@
           "path": "tests/contract/test_gold_schema_snapshot_registry.py",
           "line": 40,
           "source_group": "tests",
-          "text": "from scripts.schema.generation.generate_contracts import SEMANTIC_INTEGER_TYPE_OVERRIDES"
+          "text": "from scripts.schema.generation.generate_contracts import ("
         },
         {
           "path": "tests/unit/contracts/test_contracts_exports.py",
