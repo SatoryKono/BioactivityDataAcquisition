@@ -9,7 +9,7 @@ Reviewers:
 - BioETL Team
   Priority: P2
   Runtime profile: Local-Only optional Docker adjunct (ADR-010).
-  Last verified: '2026-09-05'
+  Last verified: '2026-12-04'
 
 ______________________________________________________________________
 
