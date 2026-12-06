@@ -1905,7 +1905,6 @@
     ],
     "bioetl_pipeline_runs_total": [
       "docs/03-guides/dashboards/contracts/selector-contracts.yaml",
-      "docs/03-guides/dashboards/contracts/synthetic-zero-policy.yaml",
       "docs/03-guides/dashboards/dashboard-v2-usage.md",
       "docs/03-guides/dashboards/metrics-readiness-matrix.md",
       "docs/03-guides/dashboards/panel-contract-inventory.json",
