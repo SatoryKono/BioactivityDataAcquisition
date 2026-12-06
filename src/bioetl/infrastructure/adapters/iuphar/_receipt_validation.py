@@ -18,6 +18,7 @@ from .snapshot_models import (
 def validate_profile_snapshot(
     snapshot: LoadedIupharSnapshot, is_extended: bool, require_acceptance: bool
 ) -> None:
+    """Validate the snapshot schema and completeness required by a profile."""
     if is_extended and snapshot.manifest.get("schema_version") != 2:
         raise ValueError("extended profiles require source-verified snapshot schema 2")
     if require_acceptance and snapshot.manifest.get("schema_version") != 2:
