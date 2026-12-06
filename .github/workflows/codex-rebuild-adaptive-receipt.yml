@@ -1,66 +1,41 @@
-name: Rebuild Grafana datasource and first-screen contracts
+name: Verify combined Grafana and dependency bundle
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  contracts:
+  bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 76bfaa71f9fc02987ccc7a179510fe0e4ecc8ee4
-          fetch-depth: 0
+          ref: 0d506c7a61c9cbd23d1493da7f53c4045049cd74
           persist-credentials: false
-      - uses: ./.github/actions/setup-python-uv
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          python-version: '3.12'
-      - name: Render and compare the reviewed dashboards
+          node-version: '24'
+      - name: Install and test locked plugin dependencies
         run: |
-          uv run --frozen --no-build python - <<'PY'
-          import json
-
-          from scripts.ops.observability.grafana import render_nav_bus
-
-          def differences(before, after, prefix):
-              if before == after:
-                  return
-              if isinstance(before, dict) and isinstance(after, dict):
-                  for key in sorted(set(before) | set(after)):
-                      differences(before.get(key), after.get(key), f"{prefix}/{key}")
-              elif isinstance(before, list) and isinstance(after, list) and len(before) == len(after):
-                  for index, (left, right) in enumerate(zip(before, after, strict=True)):
-                      differences(left, right, f"{prefix}/{index}")
-              else:
-                  print(f"DASHBOARD_MODEL_CHANGE {prefix} {str(before)[:120]} -> {str(after)[:120]}")
-
-          for uid in ("bioetl-dq-v2", "bioetl-overview-v2"):
-              path = render_nav_bus.DASH_DIR / f"{uid}.json"
-              before = json.loads(path.read_text(encoding="utf-8"))
-              render_nav_bus.apply_to_dashboard(path, current_uid=uid)
-              after = json.loads(path.read_text(encoding="utf-8"))
-              differences(before, after, uid)
-          PY
-          uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
-          uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-scenes-parity --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
-          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
-          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-      - name: Verify previous failures and parity
-        if: always()
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run typecheck
+          npm run test:ci -- --maxWorkers=2
+      - name: Verify all shipped JavaScript and assets match at the canonical compiler path
         run: |
-          uv run --frozen --no-build ruff format --check tests/integration/test_grafana_config.py tests/integration/test_grafana_overview_config.py tests/integration/test_grafana_evidence_readability.py tests/integration/test_dashboard_variable_dependencies.py scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py scripts/ops/observability/grafana/_run_selection_context.py
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_config.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_dashboard_variable_dependencies.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py tests/integration/test_dashboard_geometry_and_purpose_contracts.py
-      - name: Record generated changes for review
-        if: always()
+          docker run --rm             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work"             --workdir /work/grafana/plugins/bioetl-selectorshell-panel             node@sha256:e7add2a490bb17d97b485b8641bd88455fff7839ade0f5eba493c3508124d413             npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+          git diff --exit-code -- dist-adaptive ':(exclude)dist-adaptive/build-provenance.json'
+          test "$(git diff --name-only -- dist-adaptive)" = 'grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/build-provenance.json'
+      - name: Record the verified build input receipt
         run: |
           python3 - <<'PY'
           import base64
           import subprocess
 
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0", "--", "dist-adaptive/build-provenance.json"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):
               print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
