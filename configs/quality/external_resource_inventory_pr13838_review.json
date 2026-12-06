@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "37c95780f8cb2f44decd9326eaac49b3e7671f37",
+  "source_ref": "3e3c2126d8decdeda6b0b82abf5e04c7516171f4",
+  "segment_updates": {
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+      "for path in sorted(self.base_path.glob(\"*.json\"))": "for path in self.base_path.glob(\"*.json\")"
+    }
+  },
+  "source_reviews": {
+    "src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py": "The extracted post-save helper checks filesystem metadata through Path.is_file; existing atomic writes, rollback and mount resource ownership are unchanged.",
+    "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "The existing bounded ThreadPoolExecutor still owns and closes each catalog enumeration. History validation reuses its decoded manifests and retains the same on-disk read facade for uncached predecessors. Post-save metadata checks delegate into the persistence module.",
+    "src/bioetl/interfaces/http/_selector_options_cache.py": "TTL and stale-window align with the existing selector snapshot contract; the existing in-memory lock, cache and backend interfaces retain the same acquire/release sites."
+  }
+}
