@@ -1,10 +1,43 @@
+import io
 import json
+import tarfile
 from types import SimpleNamespace
 
 import pytest
 from scripts.ops import iuphar_gold_rehearsal as gr
 
 pytestmark = pytest.mark.unit
+
+
+def test_kernel_imports_check_the_commit_recorded_in_the_git_archive(
+    tmp_path, monkeypatch
+):
+    revision = "a" * 40
+    buffer = io.BytesIO()
+    with tarfile.open(
+        fileobj=buffer, mode="w", pax_headers={"comment": revision}
+    ) as archive:
+        archive.addfile(tarfile.TarInfo("src/iuphar_target_class/probe.py"))
+
+    def read_archive(args, *, cwd):
+        assert args == [
+            "git",
+            "archive",
+            "--format=tar",
+            "HEAD",
+            "--",
+            "src/bioetl",
+            "src/iuphar_target_class",
+        ]
+        assert cwd == tmp_path
+        return buffer.getvalue()
+
+    monkeypatch.setattr(gr.subprocess, "check_output", read_archive)
+    assert gr._KernelImports(tmp_path, revision).sources == {
+        "src/iuphar_target_class/probe.py": b""
+    }
+    with pytest.raises(ValueError, match="archive commit differs"):
+        gr._KernelImports(tmp_path, "b" * 40)
 
 
 def target():

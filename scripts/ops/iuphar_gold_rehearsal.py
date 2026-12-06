@@ -411,16 +411,20 @@ class _KernelImports:
         archive = subprocess.check_output(
             [
                 "git",
-                "-C",
-                str(repo),
                 "archive",
                 "--format=tar",
-                revision,
+                "HEAD",
+                "--",
                 "src/bioetl",
                 "src/iuphar_target_class",
-            ]
+            ],
+            cwd=repo,
         )
         with tarfile.open(fileobj=io.BytesIO(archive)) as packed:
+            require(
+                packed.pax_headers.get("comment") == revision,
+                "Git archive commit differs from the expected runtime revision",
+            )
             self.sources = {
                 entry.name: packed.extractfile(entry).read()
                 for entry in packed
