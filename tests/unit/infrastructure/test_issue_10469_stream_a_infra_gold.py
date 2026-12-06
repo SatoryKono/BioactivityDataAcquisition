@@ -235,7 +235,7 @@ class TestGoldHelpers:
 
         prepared = gold_runtime._build_simple_gold_write(
             SimpleNamespace(
-                _to_arrow_table=lambda records, column_order=None: pa.table(
+                _to_arrow_table=lambda records, column_order=None, field_types=None: pa.table(
                     {"id": [row["id"] for row in records]}
                 )
             ),

@@ -4,10 +4,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 
-if TYPE_CHECKING:
-    import pyarrow as pa
+import pyarrow as pa
 
 from bioetl.domain.types import GoldRecord, GoldSchemaPolicyByVersion
 from bioetl.infrastructure.storage.gold.writer_protocols import (
@@ -28,29 +27,29 @@ __all__ = [
 def gold_arrow_field_types(schema: object) -> pa.Schema | None:
     """Resolve physical types from the Pandera contract for otherwise untyped nulls."""
     import pandas as pd
-    import pyarrow as pa
+    import polars as pl
+    from pandera.polars import DataFrameSchema as PolarsDataFrameSchema
 
     to_schema = getattr(schema, "to_schema", None)
     resolved = to_schema() if callable(to_schema) else schema
     columns = getattr(resolved, "columns", None)
     if not isinstance(columns, Mapping):
         return None
-    return pa.Schema.from_pandas(
-        pd.DataFrame(
-            {
-                name: pd.Series([], dtype=column.dtype.type)
-                for name, column in columns.items()
-                if getattr(column, "dtype", None) is not None
-            }
-        ),
-        preserve_index=False,
-    ).remove_metadata()
+    dtypes = {
+        name: column.dtype.type
+        for name, column in columns.items()
+        if getattr(column, "dtype", None) is not None
+    }
+    if isinstance(resolved, PolarsDataFrameSchema):
+        return pl.DataFrame(schema=dtypes).to_arrow().schema
+    frame = pd.DataFrame(
+        {name: pd.Series([], dtype=dtype) for name, dtype in dtypes.items()}
+    )
+    return pa.Schema.from_pandas(frame, preserve_index=False).remove_metadata()
 
 
 def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
     """Keep null values while assigning their declared type before Delta persistence."""
-    import pyarrow as pa
-
     if field_types is None or not table.num_rows:
         return table
     for field in field_types:
@@ -58,9 +57,11 @@ def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.
         if index < 0 or pa.types.is_null(field.type):
             continue
         column = table.column(index)
-        if column.null_count == table.num_rows and column.type != field.type:
+        # Delta's string field must also be a regular string in Parquet.
+        target_type = pa.string() if pa.types.is_large_string(field.type) else field.type
+        if column.null_count == table.num_rows and column.type != target_type:
             table = table.set_column(
-                index, field.name, pa.nulls(table.num_rows, field.type)
+                index, field.name, pa.nulls(table.num_rows, target_type)
             )
     return table
 
@@ -69,8 +70,6 @@ def validate_gold_scd2_target(
     physical: pa.Schema, contract: pa.Schema, table_path: str
 ) -> None:
     """Stop a merge before Delta can silently cast numeric values to legacy strings."""
-    import pyarrow as pa
-
     from bioetl.domain.exceptions.gold_write import GoldWriteFailure
     from bioetl.infrastructure.storage.gold.commit_outcome import receipt_for
 
