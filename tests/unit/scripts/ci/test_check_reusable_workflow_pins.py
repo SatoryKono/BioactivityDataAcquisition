@@ -261,11 +261,11 @@ def test_local_action_yaml_suffix_passes_and_escape_fails(tmp_path: Path) -> Non
 
 DOCKER_LANE_PIN = (
     "SatoryKono/BioactivityDataAcquisition/.github/workflows/docker.yml"
-    "@cfc518a21c94eba702157209946b38cd21a9ce7a"
+    "@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
 )
 DOCS_LANE_PIN = (
     "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml"
-    "@cfc518a21c94eba702157209946b38cd21a9ce7a"
+    "@fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c"
 )
 
 
