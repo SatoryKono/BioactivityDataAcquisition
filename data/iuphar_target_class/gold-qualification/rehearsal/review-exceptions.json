@@ -1,0 +1,9 @@
+{
+  "requires_review": [
+    {
+      "reason": "gold_family:ambiguous_component_gene_symbol",
+      "target_id": "CHEMBL6066916"
+    }
+  ],
+  "schema_version": 1
+}

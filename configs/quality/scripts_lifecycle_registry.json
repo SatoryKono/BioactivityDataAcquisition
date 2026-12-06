@@ -541,12 +541,6 @@
       "owner": "@bioetl-platform",
       "review_by": "2026-12-18"
     },
-    "scripts/ai/mcp/support/protected_mcp_python.ps1": {
-      "decision": "shared_helper_module",
-      "next_step": "Keep the protected Python lookup and file access checks internal to the Windows Fetch wrapper.",
-      "owner": "@bioetl-platform",
-      "review_by": "2026-12-31"
-    },
     "scripts/ai/mcp/support/run_owned_stdio.ps1": {
       "decision": "shared_helper_module",
       "next_step": "Shared dot-sourced descriptor validation and stdio forwarding functions for filesystem/fetch MCP launchers; no standalone command. Keep supporting behind the public wrappers.",
@@ -2032,6 +2026,12 @@
     "scripts/ops/generate_iuphar_raw_species_candidate.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain the direct module invocation used by EX-007 companion generation and roundtrip verification against the pinned source CSV.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
+    "scripts/ops/iuphar_gold_rehearsal.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the Gold rehearsal implementation behind the scripts.ops command facade.",
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },

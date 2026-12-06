@@ -1239,15 +1239,8 @@ def test_bash_fetch_wrapper_supports_validation_without_owner() -> None:
 
 @POWERSHELL_MARK
 def test_powershell_fetch_wrapper_refuses_missing_owner(tmp_path: Path) -> None:
-    # Hide both the machine-wide v2 registry and the per-user legacy files.
-    driver = tmp_path / "missing-fetch.ps1"
-    driver.write_text(
-        "function Get-Item { throw [System.Management.Automation.ItemNotFoundException]::new() }\n"
-        f"& {_ps_quote(_powershell_path(FETCH_PS1))}\nexit $LASTEXITCODE\n",
-        encoding="utf-8",
-    )
     result = _run_powershell_file(
-        driver,
+        FETCH_PS1,
         env=_clean_env(
             LOCALAPPDATA=_powershell_path(tmp_path), BIOETL_MCP_VALIDATE_ONLY=None
         ),
