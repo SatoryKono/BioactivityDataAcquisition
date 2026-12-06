@@ -35,6 +35,7 @@ from .gold_cohort_source import (
 DEFAULT_BUNDLE = (
     Path(__file__).resolve().parents[2] / "data/iuphar_target_class/gold-cohort-v21"
 )
+SOURCE_FILENAME = "source.jsonl"
 
 
 def _jsonl(rows: list[dict[str, Any]]) -> bytes:
@@ -50,7 +51,7 @@ def _sha(content: bytes) -> str:
 
 
 def _projected_source(bundle: Path) -> list[dict[str, Any]]:
-    content = (bundle / "source.jsonl").read_bytes()
+    content = (bundle / SOURCE_FILENAME).read_bytes()
     if _sha(content) != PROJECTION_SHA:
         raise ValueError("portable Gold source.jsonl SHA-256 mismatch")
     return [json.loads(line) for line in content.splitlines()]
@@ -129,13 +130,17 @@ def build_bundle(rows: list[dict[str, Any]]) -> dict[str, bytes]:
         json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     ).encode("utf-8")
     return {
-        "source.jsonl": source,
+        SOURCE_FILENAME: source,
         "candidates.jsonl": registry,
         "manifest.json": manifest_bytes,
     }
 
 
 def _export(files: dict[str, bytes], destination: Path) -> None:
+    workspace = Path.cwd().resolve()
+    destination = destination.resolve()
+    if destination == workspace or not destination.is_relative_to(workspace):
+        raise ValueError("output directory must be inside the working directory")
     if destination.exists():
         raise ValueError(f"output directory already exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -167,7 +172,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Read the original Gold Delta table at the pinned version",
     )
     parser.add_argument(
-        "--output-dir", type=Path, help="Export artifacts to a new directory"
+        "--output-dir",
+        type=Path,
+        help="Export artifacts to a new directory inside the working directory",
     )
     args = parser.parse_args(argv)
     rows = (

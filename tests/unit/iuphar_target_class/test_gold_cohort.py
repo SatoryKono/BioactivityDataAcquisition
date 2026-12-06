@@ -102,7 +102,10 @@ def test_population_requires_closed_rows_unique_active_ids_and_exact_active_prof
         verify_population(rows)
 
 
-def test_portable_rebuild_matches_all_committed_bytes(tmp_path: Path) -> None:
+def test_portable_rebuild_matches_all_committed_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     assert cohort.main([]) == 0
     exported = tmp_path / "fresh"
     assert cohort.main(["--output-dir", str(exported)]) == 0
@@ -118,7 +121,10 @@ def test_portable_rebuild_matches_all_committed_bytes(tmp_path: Path) -> None:
         cohort.main(["--output-dir", str(exported)])
 
 
-def test_tampered_registry_and_source_are_rejected_separately(tmp_path: Path) -> None:
+def test_tampered_registry_and_source_are_rejected_separately(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     bundle = tmp_path / "bundle"
     cohort.main(["--output-dir", str(bundle)])
     (bundle / "candidates.jsonl").write_bytes(b"{}\n")
@@ -128,3 +134,17 @@ def test_tampered_registry_and_source_are_rejected_separately(tmp_path: Path) ->
     source.write_bytes(source.read_bytes().replace(b"GO:", b"XX:", 1))
     with pytest.raises(ValueError, match="source.jsonl SHA-256 mismatch"):
         cohort.main(["--bundle", str(bundle)])
+
+
+def test_export_refuses_a_destination_outside_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    monkeypatch.chdir(workspace)
+    outside = tmp_path / "outside"
+
+    with pytest.raises(ValueError, match="inside the working directory"):
+        cohort._export({cohort.SOURCE_FILENAME: b""}, outside)
+
+    assert not outside.exists()
