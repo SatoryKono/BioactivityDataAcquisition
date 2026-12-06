@@ -132,7 +132,8 @@ def test_archive_and_candidate_bytes_are_bound(inputs, tmp_path):
         audit.reconcile_subjects(subjects, tmp_path, blind)
 
 
-def test_cli_readback_and_export(inputs, release, tmp_path):
+def test_cli_readback_and_export(inputs, release, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     subjects, cohort, blind = inputs
     args = [
         "--subjects",
@@ -144,7 +145,7 @@ def test_cli_readback_and_export(inputs, release, tmp_path):
     ]
     assert audit.main(args) == 0
     out = tmp_path / "release"
-    assert audit.main([*args, "--export", str(out)]) == 0
+    assert audit.main([*args, "--export", "release"]) == 0
     assert {f.name: f.read_bytes() for f in out.iterdir()} == release
     with pytest.raises(FileExistsError):
         audit.export_new(out, release)
@@ -156,6 +157,7 @@ def test_cli_readback_and_export(inputs, release, tmp_path):
 
 
 def test_interrupted_export_never_publishes(release, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     write = Path.write_bytes
 
     def fail_on_approvals(self, data):
@@ -174,6 +176,7 @@ def test_competing_export_does_not_replace_empty_destination(
 ):
     from iuphar_target_class import gold_qualification_export as export
 
+    monkeypatch.chdir(tmp_path)
     publish = export._publish_new
 
     def compete(staging, destination):
@@ -186,3 +189,18 @@ def test_competing_export_does_not_replace_empty_destination(
         audit.export_new(destination, release)
     assert list(destination.iterdir()) == []
     assert list(tmp_path.iterdir()) == [destination]
+
+
+def test_export_rejects_destinations_outside_the_working_directory(
+    release, tmp_path, monkeypatch
+):
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    other = tmp_path / "other"
+    other.mkdir()
+    monkeypatch.chdir(workspace)
+    for destination in (workspace, other / "release"):
+        with pytest.raises(ValueError, match="inside the working directory"):
+            audit.export_new(destination, release)
+    assert list(workspace.iterdir()) == []
+    assert list(other.iterdir()) == []
