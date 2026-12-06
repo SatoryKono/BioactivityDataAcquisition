@@ -1,4 +1,4 @@
-name: Rebuild adaptive selector bundle
+name: Validate Grafana Scenes dependencies
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -10,7 +10,7 @@ jobs:
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: grafana/plugins/bioetl-selectorshell-panel
+        working-directory: grafana/plugins/bioetl-scenes-app
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,13 +25,13 @@ jobs:
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run selector tests
+      - name: Run Scenes tests
         run: npm run test:ci
       - name: Check types
         run: npm run typecheck
-      - name: Compile adaptive selector
-        run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
-      - name: Collect bundle and receipt
+      - name: Compile Scenes
+        run: npm run build
+      - name: Collect the validated lock and manifest
         shell: bash
         run: |
           python3 - <<'PY'
@@ -39,7 +39,7 @@ jobs:
           from pathlib import Path
           import textwrap
 
-          for path in [Path("package.json"), Path("package-lock.json"), *sorted(Path("dist-adaptive").rglob("*"))]:
+          for path in [Path("package.json"), Path("package-lock.json")]:
               if path.is_file():
                   content = base64.b64encode(path.read_bytes()).decode("ascii")
                   for index, line in enumerate(textwrap.wrap(content, 4096, break_on_hyphens=False)):
