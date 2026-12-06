@@ -55,6 +55,7 @@ def _parse_approval(row: object) -> GoldFamilyApproval:
 def parse_approved_gold_families(
     document: Mapping[str, object],
 ) -> frozenset[GoldFamilyApproval]:
+    """Validate the sorted target/rule registry and retain each approved identity."""
     if (
         set(document) != {"schema_version", "approved"}
         or type(document["schema_version"]) is not int
@@ -94,6 +95,7 @@ def load_gold_family_approvals(
     root: Path,
     matching_policy: str,
 ) -> tuple[frozenset[GoldFamilyApproval], str, str] | None:
+    """Load the v3 registry and its verified reference from the profile directory."""
     if matching_policy != GOLD_FAMILY_POLICY_VERSION:
         if GOLD_FAMILY_ROLE in document:
             raise ValueError("Gold family approvals require the Gold family policy")
