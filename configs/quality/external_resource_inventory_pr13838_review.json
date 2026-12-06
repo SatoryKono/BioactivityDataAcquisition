@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_ref": "32e855c18df617f6adc2dabd526acab77b3d222b",
+  "catalog_ref": "c623c87b29ae2a0f044f5cbd89a8e0c419e627d1",
   "source_ref": "ee075ea5454688d4531307411342bf630bd3aff4",
   "segment_updates": {
     "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
