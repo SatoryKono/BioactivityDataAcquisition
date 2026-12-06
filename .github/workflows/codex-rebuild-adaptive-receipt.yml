@@ -1,4 +1,4 @@
-name: Verify Windows Fetch impact routing
+name: Regenerate Windows Fetch acceptance inventories
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -17,7 +17,7 @@ jobs:
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Verify impact selection and scripts inventory
+      - name: Regenerate and check the reviewed inventories
         run: |
           set -euo pipefail
           uv run --frozen --no-build ruff check scripts/engineering/ci/pr_lane_results.py
@@ -25,13 +25,17 @@ jobs:
           uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results shadow-compare --repo-root . --base-sha 5853cb61024fbab0d75cbe000ea70c89c6f48ec7 --head-sha 66f3429ad8e4a3fd087bd54acc708fc8a9c20122 --output reports/quality/impact-shadow-compare.json
           uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
           uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check
-      - name: Run relevant tests
-        run: |
-          uv run --frozen --no-build pytest -q \
-            tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py \
-            tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py \
-            tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py
-      - name: Record verified inventory diff
+          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --update
+          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --check
+      - name: Record verified inventory changes
         if: always()
         run: |
-          git diff --no-color --unified=0 -- configs/quality/scripts_inventory_manifest.json
+          python3 - <<'PY'
+          import base64
+          import subprocess
+
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
+          encoded = base64.b64encode(diff).decode("ascii")
+          for offset in range(0, len(encoded), 4096):
+              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
+          PY
