@@ -83,6 +83,65 @@ def _member_matches(
     return False
 
 
+def _review_hold(
+    case: Json, features: PrimaryComponentFeatures, roles: list[str]
+) -> str | None:
+    review = case["review"]
+    if (features.taxon, features.accession, features.component_id) != (
+        str(review["taxonomy_id"]),
+        review["accession"],
+        str(review["chembl_component_id"]),
+    ) or case["target_id"] != review["target_id"]:
+        return "independent_source_identity_mismatch"
+    if review["gold_class"] == "insufficient_evidence":
+        return "subunit_function_unresolved"
+    if review["gold_class"] != case["proposed_class"]:
+        return "independent_class_conflict"
+    if (
+        review["role"] not in roles
+        or not review["evidence_summary"]
+        or not review["source_url"]
+    ):
+        return "missing_qualified_function"
+    if review["field"] == "GO" and not review["positive_go"]:
+        return "missing_independent_go"
+    return None
+
+
+def _function_hold(
+    case: Json, policy: Json, features: PrimaryComponentFeatures
+) -> str | None:
+    review, rule = case["review"], case["rule_id"]
+    members = policy.get("members", {}).get(rule)
+    if members and not _member_matches(case["pref_name"], features, members):
+        return "name_gene_or_specific_complex_mismatch"
+    required_go = policy.get("required_review_go", {}).get(rule, [])
+    if required_go and not set(required_go).intersection(
+        t["id"] for t in review["positive_go"]
+    ):
+        return "missing_qualified_review_go"
+    ec_requirement = policy.get("required_review_ec", {}).get(rule)
+    if ec_requirement and ec_requirement != review["reaction_ec"]:
+        return "missing_intrinsic_reviewed_reaction"
+    if case["proposed_class"] == "Other Protein Target" and case["intrinsic_reactions"]:
+        return "uniprot_catalytic_activity_conflict"
+    return None
+
+
+def _sequence_hold(case: Json, policy: Json, accession: str) -> str | None:
+    review = case["review"]
+    if "unreviewed" not in review["entry_type"].casefold():
+        return None
+    binding = policy.get("sequences", {}).get(accession, {})
+    if (
+        not binding
+        or binding["article"] not in review["additional_sources"]
+        or binding["sequence"] not in case["experimental_identifiers"]
+    ):
+        return "experimental_sequence_not_bound"
+    return None
+
+
 def _decision(case: Json, policy: Json) -> Json:
     review = case["review"]
     rule, label = case["rule_id"], case["proposed_class"]
@@ -123,45 +182,13 @@ def _decision(case: Json, policy: Json) -> Json:
         raise ValueError("subject EC differs from the runtime field projection")
     fingerprint = gold_family_input_sha256(rid, name, features, ec_numbers=ec)
     result["input_sha256"] = fingerprint
-    if (features.taxon, features.accession, features.component_id) != (
-        result["taxon"],
-        result["accession"],
-        result["component_id"],
-    ) or rid != review["target_id"]:
-        return {**result, "reason": "independent_source_identity_mismatch"}
-    if review["gold_class"] == "insufficient_evidence":
-        return {**result, "reason": "subunit_function_unresolved"}
-    if review["gold_class"] != label:
-        return {**result, "reason": "independent_class_conflict"}
-    if (
-        review["role"] not in policy["rules"][rule]
-        or not review["evidence_summary"]
-        or not review["source_url"]
-    ):
-        return {**result, "reason": "missing_qualified_function"}
-    if review["field"] == "GO" and not review["positive_go"]:
-        return {**result, "reason": "missing_independent_go"}
-    members = policy.get("members", {}).get(rule)
-    if members and not _member_matches(name, features, members):
-        return {**result, "reason": "name_gene_or_specific_complex_mismatch"}
-    required_go = policy.get("required_review_go", {}).get(rule, [])
-    if required_go and not set(required_go).intersection(
-        t["id"] for t in review["positive_go"]
-    ):
-        return {**result, "reason": "missing_qualified_review_go"}
-    ec_requirement = policy.get("required_review_ec", {}).get(rule)
-    if ec_requirement and ec_requirement != review["reaction_ec"]:
-        return {**result, "reason": "missing_intrinsic_reviewed_reaction"}
-    if label == "Other Protein Target" and case["intrinsic_reactions"]:
-        return {**result, "reason": "uniprot_catalytic_activity_conflict"}
-    if "unreviewed" in review["entry_type"].casefold():
-        binding = policy.get("sequences", {}).get(features.accession, {})
-        if (
-            not binding
-            or binding["article"] not in review["additional_sources"]
-            or binding["sequence"] not in case["experimental_identifiers"]
-        ):
-            return {**result, "reason": "experimental_sequence_not_bound"}
+    reason = (
+        _review_hold(case, features, policy["rules"][rule])
+        or _function_hold(case, policy, features)
+        or _sequence_hold(case, policy, features.accession)
+    )
+    if reason:
+        return {**result, "reason": reason}
     approval = GoldFamilyApproval(
         rid,
         features.taxon,
@@ -246,47 +273,67 @@ def _report(policy: Json, cases: list[Json], controls: list[Json]) -> dict[str, 
     return result
 
 
-def _pinned_json(path: Path, digest: str) -> Any:
+def _snapshot_file(root: Path, relative: str) -> Path:
+    candidate = (root / relative).resolve(strict=True)
+    if (
+        not candidate.is_relative_to(root)
+        or candidate != root / relative
+        or not candidate.is_file()
+    ):
+        raise ValueError("expected a regular file within the frozen source directory")
+    return candidate
+
+
+def _pinned_json(root: Path, relative: str, digest: str) -> Any:
+    path = _snapshot_file(root, relative)
     data = path.read_bytes()
     if _sha(data) != digest:
         raise ValueError(f"unexpected source SHA-256: {path}")
     return json.loads(data)
 
 
+def _check_chembl_targets(targets: list[Json], reviews: dict[str, Json]) -> None:
+    for raw in targets:
+        review = reviews[raw["target_chembl_id"]]
+        components = raw["target_components"]
+        if (
+            raw["tax_id"] != review["taxonomy_id"]
+            or len(components) != 1
+            or components[0]["accession"] != review["accession"]
+            or components[0]["component_id"] != review["chembl_component_id"]
+        ):
+            raise ValueError("independent ChEMBL primary identity mismatch")
+
+
+def _add_proteins(providers: dict[str, Json], proteins: list[Json]) -> None:
+    for protein in proteins:
+        accession = protein["primaryAccession"]
+        if accession in providers:
+            raise ValueError(f"duplicate UniProt record: {accession}")
+        providers[accession] = protein
+
+
 def _review_sources(
     blind: Path,
 ) -> tuple[dict[str, Json], dict[str, Json], dict[str, list[str]]]:
-    content = blind.read_bytes()
-    if _sha(content) != BLIND_SHA:
-        raise ValueError("unexpected independent review SHA-256")
-    reviews = _unique(json.loads(content))
+    if not blind.resolve().is_relative_to(Path.cwd().resolve()):
+        raise ValueError("blind review must be inside the working directory")
+    # The operator selects the archive directory. Only pinned, archive-local files are read.
+    root = blind.parent.resolve(strict=True)
+    if blind.name != "blind-review.json":
+        raise ValueError("expected a frozen archive named blind-review.json")
+    reviews = _unique(_pinned_json(root, "blind-review.json", BLIND_SHA))
     providers: dict[str, Json] = {}
     for provider, digest in PROVIDER_MANIFESTS.items():
-        root = blind.parent / "raw" / provider
-        manifest = _pinned_json(root / "manifest.json", digest)
+        prefix = f"raw/{provider}/"
+        manifest = _pinned_json(root, prefix + "manifest.json", digest)
         for entry in manifest["files"]:
-            batch = _pinned_json(root / entry["file"], entry["sha256"])
+            batch = _pinned_json(root, prefix + entry["file"], entry["sha256"])
             if provider == "uniprot":
-                for protein in batch["results"]:
-                    accession = protein["primaryAccession"]
-                    if accession in providers:
-                        raise ValueError(f"duplicate UniProt record: {accession}")
-                    providers[accession] = protein
+                _add_proteins(providers, batch["results"])
             else:
-                for raw in batch["targets"]:
-                    review = reviews[raw["target_chembl_id"]]
-                    components = raw["target_components"]
-                    if (
-                        raw["tax_id"] != review["taxonomy_id"]
-                        or len(components) != 1
-                        or components[0]["accession"] != review["accession"]
-                        or components[0]["component_id"]
-                        != review["chembl_component_id"]
-                    ):
-                        raise ValueError("independent ChEMBL primary identity mismatch")
-    ids = _pinned_json(
-        blind.parent / "raw/uniprot/channel-identifiers.json", CHANNEL_XREF_SHA
-    )
+                _check_chembl_targets(batch["targets"], reviews)
+    ids = _pinned_json(root, "raw/uniprot/channel-identifiers.json", CHANNEL_XREF_SHA)
     bindings = {
         p["primaryAccession"]: [x["id"] for x in p.get("uniProtKBCrossReferences", [])]
         for p in ids["results"]
@@ -376,6 +423,33 @@ def _control(raw: Json, hits: list[RuleMatch], policy: Json) -> Json | None:
     }
 
 
+def _candidate_observation(
+    raw: Json,
+    candidate: Json,
+    reviews: dict[str, Json],
+    proteins: dict[str, Json],
+    bindings: dict[str, list[str]],
+) -> Json:
+    rid = raw["target_id"]
+    if raw["effective_class"] is not None:
+        raise ValueError(f"candidate already has a Gold class: {rid}")
+    review = reviews[rid]
+    accession = review["accession"]
+    return _observation(
+        raw, candidate, review, proteins[accession], bindings.get(accession, [])
+    )
+
+
+def _physical_control(raw: Json, policy: Json) -> Json | None:
+    explicit = raw["target_id"] in policy["controls"]
+    assigned = (
+        raw["target_type"] == "SINGLE PROTEIN" and raw["effective_class"] is not None
+    )
+    if explicit or assigned:
+        return _control(raw, match_rules(project_row(raw)), policy)
+    return None
+
+
 def _physical(
     policy: Json, delta: Path, blind: Path, cohort: Path
 ) -> tuple[list[Json], list[Json]]:
@@ -420,26 +494,14 @@ def _physical(
         for raw in batch.to_pylist():
             rid = raw["target_id"]
             if rid in registry:
-                if raw["effective_class"] is not None:
-                    raise ValueError(f"candidate already has a Gold class: {rid}")
-                review = reviews[rid]
-                accession = review["accession"]
                 cases.append(
-                    _observation(
-                        raw,
-                        registry[rid],
-                        review,
-                        proteins[accession],
-                        bindings.get(accession, []),
+                    _candidate_observation(
+                        raw, registry[rid], reviews, proteins, bindings
                     )
                 )
-            if rid in policy["controls"] or (
-                raw["target_type"] == "SINGLE PROTEIN"
-                and raw["effective_class"] is not None
-            ):
-                control = _control(raw, match_rules(project_row(raw)), policy)
-                if control:
-                    controls.append(control)
+            control = _physical_control(raw, policy)
+            if control:
+                controls.append(control)
     if set(registry) != set(_unique(cases)) or not set(policy["controls"]).issubset(
         _unique(controls)
     ):
@@ -453,7 +515,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=DATA / "gold-qualification")
     parser.add_argument("--cohort", type=Path, default=DATA / "gold-cohort-v21")
     parser.add_argument("--delta", type=Path)
-    parser.add_argument("--blind-review", type=Path)
+    parser.add_argument(
+        "--blind-review",
+        type=Path,
+        help="Frozen blind-review.json and adjacent provider snapshots under the working directory.",
+    )
     parser.add_argument(
         "--write",
         action="store_true",
