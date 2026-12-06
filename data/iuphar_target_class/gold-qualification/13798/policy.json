@@ -1,0 +1,54 @@
+{
+  "issue": 13798,
+  "count": 10,
+  "rules": {
+    "SLC": [
+      "membrane_solute_transport"
+    ],
+    "TRP": [
+      "trp_channel"
+    ],
+    "Rho": [
+      "gtp_hydrolysis"
+    ]
+  },
+  "controls": {
+    "CHEMBL4295918": [
+      "Rho",
+      "Rho GEF acts on a partner GTPase."
+    ],
+    "CHEMBL4879499": [
+      "Rho",
+      "Rho GAP stimulates hydrolysis by a partner GTPase."
+    ],
+    "CHEMBL2781": [
+      "SLC",
+      "Existing direct sodium/hydrogen exchanger annotation."
+    ],
+    "CHEMBL3879868": [
+      "SLC",
+      "Existing v2 exchanger fallback with its published SLC class."
+    ]
+  },
+  "sequences": {
+    "E9PU00": {
+      "sequence": "NP_001020928.2",
+      "article": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4009005/"
+    },
+    "Q8VD38": {
+      "sequence": "AY064411",
+      "article": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2396881/"
+    }
+  },
+  "required_review_ec": {
+    "Rho": "3.6.5.2"
+  },
+  "required_review_go": {
+    "SLC": [
+      "GO:0015226",
+      "GO:0015333",
+      "GO:0140900",
+      "GO:0005452"
+    ]
+  }
+}
