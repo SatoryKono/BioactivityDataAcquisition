@@ -1521,19 +1521,7 @@ def _effective_policy(
             ranked=policy in RANKED_CLASS_POLICIES,
         )
         if fallback is None and outcome.effective_class is None:
-            if reviewed is not None:
-                fallback = (
-                    select_reviewed_class(outcome, reviewed.effective_class),
-                    _review_content(reviewed),
-                )
-            elif (
-                policy in {EXCHANGER_POLICY_VERSION, GOLD_FAMILY_POLICY_VERSION}
-                and "exchanger" in (row.name or "").casefold()
-            ):
-                fallback = (
-                    select_keyword_class(outcome, EXCHANGER_CLASS),
-                    f"exchanger: {row.name}",
-                )
+            fallback = _reviewed_or_exchanger_fallback(row, outcome, reviewed)
         if fallback is None and policy == GOLD_FAMILY_POLICY_VERSION:
             return _gold_family_fallback(row, outcome, match, snapshot)
         if fallback is None:
@@ -1547,6 +1535,42 @@ def _effective_policy(
         "local",
     )
     return selected, witness
+
+
+def _reviewed_or_exchanger_fallback(
+    row: ValidatedInput,
+    outcome: Resolution,
+    reviewed: ReviewedClass | None,
+) -> tuple[Resolution, str] | None:
+    if reviewed is not None:
+        return select_reviewed_class(
+            outcome, reviewed.effective_class
+        ), _review_content(reviewed)
+    if (
+        row.provenance.matching_policy_version
+        in {EXCHANGER_POLICY_VERSION, GOLD_FAMILY_POLICY_VERSION}
+        and "exchanger" in (row.name or "").casefold()
+    ):
+        return select_keyword_class(outcome, EXCHANGER_CLASS), f"exchanger: {row.name}"
+    return None
+
+
+def _bound_gold_business(
+    row: ValidatedInput, target_id: str
+) -> dict[str, object] | None:
+    source = row.raw_fields.get("source_business_data")
+    if not source:
+        return None
+    try:
+        business = json.loads(source)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(business, dict) or business.get("target_id") != target_id:
+        return None
+    name = business.get("pref_name")
+    if not isinstance(name, str) or name.strip() != row.raw_fields.get("name"):
+        return None
+    return business
 
 
 def _gold_family_fallback(
@@ -1566,22 +1590,11 @@ def _gold_family_fallback(
         "identity_conflict",
     }:
         return outcome, None
-    source = row.raw_fields.get("source_business_data")
-    if not source:
-        return outcome, None
-    try:
-        business = json.loads(source)
-    except (ValueError, TypeError):
-        return outcome, None
-    if not isinstance(business, dict):
-        return outcome, None
     target_id = row.raw_fields.get("target_chembl_id")
-    if not target_id or target_id != business.get("target_id") or not row.name:
+    if not target_id or not row.name:
         return outcome, None
-    source_name = business.get("pref_name")
-    if not isinstance(source_name, str) or source_name.strip() != row.raw_fields.get(
-        "name"
-    ):
+    business = _bound_gold_business(row, target_id)
+    if business is None:
         return outcome, None
     projection = project_primary_component(business, taxon=row.taxon)
     if projection.features is None:
