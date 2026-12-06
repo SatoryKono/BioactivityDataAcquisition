@@ -31,11 +31,11 @@ def test_gemini_toolchain_versions_are_exact_and_integrity_pinned() -> None:
 
     assert manifest["private"] is True
     assert manifest["dependencies"] == {
-        "@google/gemini-cli": "0.71.1",
+        "@google/gemini-cli": "0.72.0",
     }
     assert manifest["optionalDependencies"] == {
-        "node-linux-arm64": "26.13.1",
-        "node-linux-x64": "26.13.1",
+        "node-linux-arm64": "26.14.0",
+        "node-linux-x64": "26.14.0",
     }
     assert lockfile["lockfileVersion"] == 3
     assert lockfile["packages"][""]["dependencies"] == manifest["dependencies"]
@@ -45,9 +45,9 @@ def test_gemini_toolchain_versions_are_exact_and_integrity_pinned() -> None:
     )
 
     for package_path, expected_version in (
-        ("node_modules/@google/gemini-cli", "0.71.1"),
-        ("node_modules/node-linux-arm64", "26.13.1"),
-        ("node_modules/node-linux-x64", "26.13.1"),
+        ("node_modules/@google/gemini-cli", "0.72.0"),
+        ("node_modules/node-linux-arm64", "26.14.0"),
+        ("node_modules/node-linux-x64", "26.14.0"),
     ):
         package = lockfile["packages"][package_path]
         assert package["version"] == expected_version
