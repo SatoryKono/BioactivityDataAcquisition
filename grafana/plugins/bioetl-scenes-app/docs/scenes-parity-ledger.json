@@ -21,7 +21,7 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "a5ca8f6ed19986aa9f2e17c001d9d1137b80352b158312c962ea3975832fa5e8",
-    "bioetl-dq-v2": "18322a45b4cd81f34a18134b857b95ad5cde6853a2f28e8f97876f1aae1f2e63",
+    "bioetl-dq-v2": "d015c837ce04abc1bf3e313f44d9c2ced5c11b11c1b92c51726233b46e15882d",
     "bioetl-incident-v1": "008eaf7e43858b48ba5ce5c05a644e419c16137ac6e0dd892b54df209fe6726e",
     "bioetl-overview-v2": "fad96cdf83930403577c9b87f656bc2eb7945bae2a9114303a4ac65a27ba2987",
     "bioetl-run-explorer-v1": "4f52254d5ffbabb1a155f174b3c56120ab1a61873d216505570364d02c1f4bf1"
@@ -313,7 +313,7 @@
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
           "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}",
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
         ],
         "target_count": 2
       }

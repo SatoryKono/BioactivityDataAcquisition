@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7997b126a2c1f609a40892714fb90ee0bdbd3d9b
+          ref: 98018facc38f30cfe0cfcbd90c7fd83ceb2293c1
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -19,6 +19,15 @@ jobs:
           python-version: '3.12'
       - name: Regenerate the observability panel index
         run: |
+          uv run --frozen --no-build python - <<'PY'
+          from scripts.ops.observability.grafana import render_nav_bus
+
+          uid = "bioetl-dq-v2"
+          render_nav_bus.apply_to_dashboard(render_nav_bus.DASH_DIR / f"{uid}.json", current_uid=uid)
+          PY
+          uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
+          uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-scenes-parity --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
           uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
           uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
       - name: Verify title, receipt, exact-scope and data-quality contracts
