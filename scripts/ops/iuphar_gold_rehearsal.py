@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
 import stat
 import subprocess
 import sys
+import tarfile
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import asdict
 from hashlib import sha256
+from importlib.machinery import PathFinder, SourceFileLoader
 from pathlib import Path
 
 from scripts.engineering.common.repo_paths import (
@@ -388,6 +392,79 @@ def open_inputs(gold, silver):
     return gd, sd, grows
 
 
+class _PinnedSourceLoader(SourceFileLoader):
+    """Compile the same immutable Git archive bytes recorded in the report."""
+
+    def __init__(self, name, path, source):
+        super().__init__(name, path)
+        self.source = source
+        self.sha256 = sha256(source).hexdigest()
+
+    def get_code(self, fullname):
+        require(fullname == self.name, "runtime module name differs from the import")
+        return self.source_to_code(self.source, self.path)
+
+
+class _KernelImports:
+    def __init__(self, repo, revision):
+        self.repo = repo
+        archive = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(repo),
+                "archive",
+                "--format=tar",
+                revision,
+                "src/bioetl",
+                "src/iuphar_target_class",
+            ]
+        )
+        with tarfile.open(fileobj=io.BytesIO(archive)) as packed:
+            self.sources = {
+                entry.name: packed.extractfile(entry).read()
+                for entry in packed
+                if entry.isfile() and entry.name.endswith(".py")
+            }
+
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.partition(".")[0] not in {"bioetl", "iuphar_target_class"}:
+            return None
+        spec = PathFinder.find_spec(fullname, path, target)
+        require(spec is not None, f"runtime module unavailable: {fullname}")
+        if spec.origin is None and spec.submodule_search_locations is not None:
+            return spec
+        source = Path(spec.origin).resolve()
+        require(
+            source.is_relative_to(self.repo / "src"),
+            f"foreign runtime module: {fullname}",
+        )
+        key = source.relative_to(self.repo).as_posix()
+        require(
+            key in self.sources,
+            f"runtime module absent from the pinned revision: {fullname}",
+        )
+        spec.loader = _PinnedSourceLoader(fullname, str(source), self.sources[key])
+        return spec
+
+
+@contextmanager
+def _pinned_kernel_imports(repo, revision):
+    require(
+        not any(
+            name.partition(".")[0] in {"bioetl", "iuphar_target_class"}
+            for name in sys.modules
+        ),
+        "the Gold rehearsal requires a fresh interpreter for pinned runtime imports",
+    )
+    finder = _KernelImports(repo, revision)
+    sys.meta_path.insert(0, finder)
+    try:
+        yield
+    finally:
+        sys.meta_path.remove(finder)
+
+
 def verified_modules(repo):
     paths = {}
     for name, module in sorted(sys.modules.copy().items()):
@@ -407,7 +484,12 @@ def verified_modules(repo):
                 "bioetl.infrastructure.storage.target_migration_physical",
                 "bioetl.infrastructure.storage.target_migration_row_ops",
             }:
-                paths[name] = (path.relative_to(repo).as_posix(), digest(path))
+                loader = module.__spec__.loader
+                require(
+                    isinstance(loader, _PinnedSourceLoader),
+                    f"unverified runtime module: {name}",
+                )
+                paths[name] = (path.relative_to(repo).as_posix(), loader.sha256)
     return paths
 
 
@@ -687,6 +769,15 @@ def verify_portable(report):
         "profile digest or repeat mismatch",
     )
     run = report["run_1"]
+    release_profile = (
+        LAUNCH_ROOT / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json"
+    ).read_bytes()
+    require(
+        sha256(release_profile).hexdigest() == report["profile_sha256"]
+        and json.loads(release_profile)["acceptance"]["sha256"]
+        == run["accepted_receipt_sha256"],
+        "portable report does not match the released profile and acceptance receipt",
+    )
     hashes = {
         "semantic_sha256",
         "kernel_evidence_sha256",
@@ -839,6 +930,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.mode == "verify-report":
             safe, root = checked_input(args.report, (LAUNCH_ROOT,))
             verify_portable(json.loads(read_bytes_confined(safe, root=root)))
+        elif args.mode == "rehearse":
+            repo = kernel_root(args.repo)
+            verify_revision(repo, args.expected_revision)
+            with _pinned_kernel_imports(repo, args.expected_revision):
+                rehearsal(args)
         else:
             rehearsal(args)
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
