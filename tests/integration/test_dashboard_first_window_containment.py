@@ -357,7 +357,8 @@ def test_overview_215_9002_fit_first_window_without_raising_fold() -> None:
     domains = panels[9002]["gridPos"]
     above = [panels[pid]["gridPos"] for pid in (99, 9603, 9606)]
     adjoining = [
-        grid for grid in above
+        grid
+        for grid in above
         if grid["x"] < domains["x"] + domains["w"]
         and domains["x"] < grid["x"] + grid["w"]
     ]

@@ -1,41 +1,58 @@
-name: Verify combined Grafana and dependency bundle
+name: Verify Grafana resource and dashboard evidence after PMID merge
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  bundle:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: grafana/plugins/bioetl-selectorshell-panel
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 0d506c7a61c9cbd23d1493da7f53c4045049cd74
+          ref: 59b4ba16778219aba15e888fbf3eebf685c7da86
+          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+      - uses: ./.github/actions/setup-python-uv
         with:
-          node-version: '24'
-      - name: Install and test locked plugin dependencies
+          python-version: '3.12'
+      - name: Regenerate the compound source and architecture inventories
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          npm run typecheck
-          npm run test:ci -- --maxWorkers=2
-      - name: Verify all shipped JavaScript and assets match at the canonical compiler path
+          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head refs/pull/13839/head refs/pull/13842/head
+          cat > configs/quality/external_resource_inventory_pr13838_review.json <<'JSON'
+          {
+            "schema_version": 1,
+            "catalog_ref": "a54208f3b6ed366b094c8096e01d4b1fddcdbaa8",
+            "source_ref": "59b4ba16778219aba15e888fbf3eebf685c7da86",
+            "segment_updates": {
+              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+                "for path in sorted(self.base_path.glob(\"*.json\"))": "for path in self.base_path.glob(\"*.json\")"
+              }
+            },
+            "source_reviews": {
+              "src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py": "The extracted post-save helper checks filesystem metadata through Path.is_file; existing atomic writes, rollback and mount resource ownership are unchanged.",
+              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "The existing bounded ThreadPoolExecutor still owns and closes each catalog enumeration. History validation reuses its decoded manifests and retains the same on-disk read facade for uncached predecessors. Post-save metadata checks delegate into the persistence module.",
+              "src/bioetl/interfaces/http/_selector_options_cache.py": "TTL and stale-window align with the existing selector snapshot contract; the existing in-memory lock, cache and backend interfaces retain the same acquire/release sites."
+            }
+          }
+          JSON
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
+      - name: Check retained resource, metric and PubMed evidence
         run: |
-          docker run --rm             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/work"             --workdir /work/grafana/plugins/bioetl-selectorshell-panel             node@sha256:e7add2a490bb17d97b485b8641bd88455fff7839ade0f5eba493c3508124d413             npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
-          git diff --exit-code -- dist-adaptive ':(exclude)dist-adaptive/build-provenance.json'
-          test "$(git diff --name-only -- dist-adaptive)" = 'grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/build-provenance.json'
-      - name: Record the verified build input receipt
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_external_resource_inventory_catalog.py             tests/architecture/test_module_coverage_inventory_freshness.py             tests/architecture/test_scripts_catalog_governance.py             tests/architecture/test_observability_metric_governance.py             tests/unit/domain/normalization/test_identifiers.py             tests/unit/infrastructure/adapters/pubmed/test_esearch_payload_contract.py
+      - name: Record exact generated changes
+        if: always()
         run: |
           python3 - <<'PY'
           import base64
           import subprocess
 
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0", "--", "dist-adaptive/build-provenance.json"])
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):
               print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")

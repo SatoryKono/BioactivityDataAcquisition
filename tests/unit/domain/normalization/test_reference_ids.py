@@ -189,6 +189,8 @@ def test_chembl_reference_identifier_registry_canonicalizes_shared_families() ->
     assert pmid is not None
     assert pmid(" PMID:0012345 ") == "12345"
     assert pmid("pmid:abc") is None
+    assert pmid("PMID:\u00b2") is None
+    assert pmid("PMID:\u0660\u0661") == "1"
 
     assert pmcid is not None
     assert pmcid(" pmcid:pmc12345 ") == "PMC12345"
