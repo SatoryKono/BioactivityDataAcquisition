@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T13:58:19.301952+00:00",
+  "generated_at": "2026-12-06T14:41:37.022598+00:00",
   "summary": {
-    "total_scripts": 790,
+    "total_scripts": 791,
     "status_counts": {
-      "active": 335,
+      "active": 336,
       "supporting": 453,
       "temporary_diagnostic": 2
     },
@@ -14,9 +14,9 @@
       "ci": 77,
       "docs": 313,
       "other": 22,
-      "scripts": 683,
+      "scripts": 684,
       "skills": 13,
-      "tests": 608
+      "tests": 609
     }
   },
   "scripts": [
@@ -4265,7 +4265,7 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 7,
+      "reference_count": 8,
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.sh",
@@ -4292,6 +4292,12 @@
           "text": "const fetchOptions = { ...options, wrapperPath: join(cache, \"routes\\\\mcp_fetch_wrapper.ps1\") };"
         },
         {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
+          "line": 20,
+          "source_group": "tests",
+          "text": "WRAPPER = Path(__file__).resolve().parents[6] / \"scripts/ai/mcp/mcp_fetch_wrapper.ps1\""
+        },
+        {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
           "line": 60,
           "source_group": "tests",
@@ -4299,7 +4305,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
-          "line": 1259,
+          "line": 1266,
           "source_group": "tests",
           "text": "assert \"mcp_fetch_wrapper.ps1\" in bash_source"
         },
@@ -4770,7 +4776,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
-          "line": 1418,
+          "line": 1425,
           "source_group": "tests",
           "text": "powershell_source = (MCP_DIR / \"mcp_neo4j_cypher_wrapper.ps1\").read_text("
         }
@@ -5445,7 +5451,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
-          "line": 1260,
+          "line": 1267,
           "source_group": "tests",
           "text": "assert \"exec_windows_ps1_wrapper.sh\" in bash_source"
         },
@@ -5826,6 +5832,27 @@
       ]
     },
     {
+      "path": "scripts/ai/mcp/support/protected_mcp_python.ps1",
+      "type": "ps1",
+      "status": "active",
+      "agent_usage": [],
+      "reference_count": 2,
+      "references": [
+        {
+          "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+          "line": 253,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')"
+        },
+        {
+          "path": "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
+          "line": 218,
+          "source_group": "tests",
+          "text": "helper = WRAPPER.parent / \"support/protected_mcp_python.ps1\""
+        }
+      ]
+    },
+    {
       "path": "scripts/ai/mcp/support/public_fetch_runtime.py",
       "type": "py",
       "status": "supporting",
@@ -6005,7 +6032,7 @@
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_mcp_wrapper_contracts.py",
-          "line": 1256,
+          "line": 1263,
           "source_group": "tests",
           "text": "owned_stdio = (MCP_DIR / \"support\" / \"run_owned_stdio.ps1\").read_text("
         },
@@ -29447,13 +29474,25 @@
       "type": "ps1",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
           "line": 48,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')"
+        },
+        {
+          "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+          "line": 252,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')"
+        },
+        {
+          "path": "scripts/ai/mcp/support/protected_mcp_python.ps1",
+          "line": 40,
+          "source_group": "scripts",
+          "text": ". (Join-Path $PSScriptRoot '../../../ops/runtime/mcp/shared-auth-probe.ps1')"
         },
         {
           "path": "scripts/ops/runtime/mcp/start-shared.ps1",
