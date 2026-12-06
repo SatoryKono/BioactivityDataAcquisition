@@ -4,6 +4,8 @@ from types import SimpleNamespace
 import pytest
 from scripts.ops import iuphar_gold_rehearsal as gr
 
+pytestmark = pytest.mark.unit
+
 
 def target():
     return {

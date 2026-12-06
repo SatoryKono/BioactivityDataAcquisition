@@ -4,6 +4,8 @@ import json
 from dataclasses import replace
 from unittest.mock import Mock
 
+import pytest
+
 from iuphar_target_class.gold_family_policy import (
     GoldFamilyApproval,
     decide_gold_family,
@@ -21,6 +23,8 @@ from tests.unit.infrastructure.adapters.iuphar.test_target_classification import
     _classify,
     _profile,
 )
+
+pytestmark = pytest.mark.unit
 
 
 def component():
