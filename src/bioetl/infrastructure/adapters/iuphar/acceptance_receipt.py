@@ -105,7 +105,13 @@ def _load_acceptance(
         shadow_digest = sha256_bytes(
             canonical_json_bytes({**document, "acceptance": None})
         )
-        if receipt.get("qualification_profile_sha256") != shadow_digest:
+        if (
+            receipt.get(
+                "qualification_profile_canonical_sha256",
+                receipt.get("qualification_profile_sha256"),
+            )
+            != shadow_digest
+        ):
             raise ValueError(
                 "acceptance belongs to a different Gold qualification profile"
             )

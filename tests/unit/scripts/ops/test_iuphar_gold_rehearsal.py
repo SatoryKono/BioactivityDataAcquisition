@@ -269,6 +269,20 @@ def test_wrong_or_dirty_runtime_revision_aborts(tmp_path, monkeypatch):
         gr.verify_revision(tmp_path, commit)
 
 
+def test_pinned_loader_reports_the_bytes_it_compiles(tmp_path):
+    import types
+    from hashlib import sha256
+
+    path = tmp_path / "sample.py"
+    original = b"value = 1\n"
+    loader = gr._PinnedSourceLoader("sample", str(path), original)
+    path.write_text("value = 2\n", encoding="utf-8")
+    module = types.ModuleType("sample")
+    loader.exec_module(module)
+    assert module.value == 1
+    assert loader.sha256 == sha256(original).hexdigest()
+
+
 def test_published_report_binds_two_full_revisions_and_receipt():
     from pathlib import Path
 
@@ -283,6 +297,11 @@ def test_published_report_binds_two_full_revisions_and_receipt():
     bad = dict(report["run_2"], revision_after="a" * 40)
     with pytest.raises(ValueError, match="repeat mismatch"):
         gr.verify_portable(dict(report, run_2=bad))
+    with pytest.raises(ValueError, match="released profile"):
+        gr.verify_portable(dict(report, profile_sha256="a" * 64))
+    bad_receipt = dict(report["run_1"], accepted_receipt_sha256="a" * 64)
+    with pytest.raises(ValueError, match="released profile"):
+        gr.verify_portable(dict(report, run_1=bad_receipt, run_2=bad_receipt))
 
 
 def test_paths_for_local_and_archived_results(tmp_path, monkeypatch):
