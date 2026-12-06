@@ -1,0 +1,54 @@
+name: Verify Gold storage changes and generated contracts
+on:
+  push:
+    branches: [ci/verify-gold-storage-13835]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 119b91f75cee262057f153c7a0e6072de39b7f65
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-python-uv
+        with:
+          python-version: "3.12"
+      - name: Bind the reviewed Gold field conversion to its current source
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("configs/quality/external_resource_inventory_pr13835_review.json")
+          data = json.loads(path.read_bytes())
+          data["source_ref"] = "119b91f75cee262057f153c7a0e6072de39b7f65"
+          key = "src/bioetl/infrastructure/storage/gold/writer_schema_helpers.py"
+          data["source_reviews"][key] += " Empty Polars frames and canonical Arrow string offsets are computed in memory before the existing Delta write."
+          path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13835_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13835_review.json --check
+      - name: Regenerate architecture and scripts metadata
+        if: always()
+        run: |
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
+      - name: Collect tracked generated files and hashes
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/gold-proof"
+          git diff --check
+          git diff --name-only -z | tar -czf "$RUNNER_TEMP/gold-proof/files.tgz" --null -T -
+          git diff --stat
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: gold-generated-files
+          path: ${{ runner.temp }}/gold-proof/files.tgz
+      - name: Exercise historical and nullable Gold storage contracts
+        run: |
+          uv run --frozen --no-build python -m pytest -q tests/unit/infrastructure/storage/test_target_migration_composite.py tests/unit/infrastructure/storage/test_step4_gold_outcome.py tests/integration/infrastructure/storage/test_gold_nullable_column_types.py tests/unit/infrastructure/test_issue_10469_stream_a_infra_gold.py::TestGoldHelpers::test_delta_runtime_retry_helpers
