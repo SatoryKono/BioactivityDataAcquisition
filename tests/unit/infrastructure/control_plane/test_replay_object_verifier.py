@@ -15,6 +15,7 @@ from bioetl.infrastructure.control_plane.file_effective_config_artifact_store im
 )
 from bioetl.infrastructure.control_plane.replay_object_verifier import (
     ReplayObjectVerifier,
+    iuphar_profile_pin,
 )
 
 pytestmark = pytest.mark.unit
@@ -285,14 +286,14 @@ _IUPHAR_WINDOWS_ROOT = f"file:///D:/old%20checkout/BioETL/{_IUPHAR_REFERENCE}"
 
 
 @pytest.fixture
-def iuphar_evidence(tmp_path):
+def iuphar_evidence(tmp_path, request):
     alias = tmp_path / "data"
     verifier, manifest, _, _ = evidence(alias)
     configs = tmp_path / "runtime" / "configs"
     release = configs / "reference" / "iuphar" / "2026.3.1"
     release.mkdir(parents=True)
     snapshot = release / "snapshot.json"
-    profile = release / "profile.json"
+    profile = release / getattr(request, "param", "profile.json")
     snapshot_id = "gtopdb:2026.3.1:original"
     snapshot.write_text(
         json.dumps({"artifact": "bioetl_iuphar_snapshot", "snapshot_id": snapshot_id}),
@@ -312,7 +313,7 @@ def iuphar_evidence(tmp_path):
     manifest.pipeline_name = "chembl_target"
     manifest.resolved_config = {
         "target_classification": {
-            "snapshot_manifest": f"{_IUPHAR_REFERENCE}/profile.json",
+            "snapshot_manifest": f"{_IUPHAR_REFERENCE}/{profile.name}",
             "snapshot_manifest_sha256": profile_digest,
         }
     }
@@ -329,7 +330,7 @@ def iuphar_evidence(tmp_path):
             RunInputSnapshotRef(
                 snapshot_id=f"profile:{profile_digest}",
                 content_hash=profile_digest,
-                immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/profile.json",
+                immutable_uri=f"{_IUPHAR_WINDOWS_ROOT}/{profile.name}",
             ),
         ),
     )
@@ -343,6 +344,9 @@ def _set_iuphar_source(manifest, source: RunSourceRef) -> None:
 
 
 @pytest.mark.parametrize("portable", [False, True])
+@pytest.mark.parametrize(
+    "iuphar_evidence", ["profile.json", "profile-exchanger-v2.json"], indirect=True
+)
 def test_verifies_exact_pinned_iuphar_pair(iuphar_evidence, portable):
     verifier, manifest, source, profile, snapshot = iuphar_evidence
     if portable:
@@ -358,6 +362,22 @@ def test_verifies_exact_pinned_iuphar_pair(iuphar_evidence, portable):
     original = (profile.read_bytes(), snapshot.read_bytes())
     assert verifier.verify(manifest)["input_snapshot_fingerprint"] is True
     assert (profile.read_bytes(), snapshot.read_bytes()) == original
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "2026.3.2/profile-exchanger-v2.json",
+        "2026.3.1/profile-exchanger-v3.json",
+        "2026.3.1/custom/profile-exchanger-v2.json",
+    ],
+)
+def test_rejects_unregistered_versioned_profile(relative, iuphar_evidence):
+    _, manifest, _, _, _ = iuphar_evidence
+    manifest.resolved_config["target_classification"]["snapshot_manifest"] = (
+        f"configs/reference/iuphar/{relative}"
+    )
+    assert iuphar_profile_pin(manifest) is None
 
 
 @pytest.mark.parametrize("damage", [None, "tampered", "substituted", "missing"])

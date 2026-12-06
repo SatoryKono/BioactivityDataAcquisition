@@ -176,7 +176,9 @@ def assert_path_within_trusted_base(
 
 
 IUPHAR_PROFILE_REFERENCE = re.compile(
-    r"configs/reference/iuphar/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?/profile\.json"
+    r"configs/reference/iuphar/(?:"
+    r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?/profile\.json"
+    r"|2026\.3\.1/profile-exchanger-v2\.json)"
 )
 IUPHAR_SNAPSHOT_NAME = "snapshot.json"
 _INVALID_WINDOWS_SEGMENT = re.compile(r'[/\\:<>"|?*\x00-\x1f]')

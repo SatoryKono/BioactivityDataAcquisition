@@ -29,7 +29,7 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     assert classification.mode == "enrich"
     assert classification.table_contract == "3.1.0"
     assert classification.snapshot_manifest_sha256 == (
-        "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15"
+        "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
     )
     reference = Path(classification.snapshot_manifest)
     assert reference.parts[0] == "configs"
@@ -38,6 +38,7 @@ def test_shipped_profile_loads_from_only_versioned_configuration(tmp_path):
     profile = storage.load_target_runtime_profile(config, dependency_root=tmp_path)
     assert profile.profile_uri == isolated.as_uri()
     assert profile.profile_sha256 == classification.snapshot_manifest_sha256
+    assert profile.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v2"
     assert profile.acceptance_sha256 is not None
 
 

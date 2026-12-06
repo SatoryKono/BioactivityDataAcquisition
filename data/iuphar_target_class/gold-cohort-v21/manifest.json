@@ -1,0 +1,79 @@
+{
+  "attribution": {
+    "chembl": {
+      "creator": "ChEMBL, EMBL-EBI",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "notice": "Target data projected and reordered from the frozen BioETL ChEMBL Gold table.",
+      "source": "https://www.ebi.ac.uk/chembl/"
+    },
+    "derived_data_license": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "go": {
+      "creator": "Gene Ontology Consortium and annotation contributors",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "notice": "GO identifiers and term labels are retained ChEMBL cross-references. The Gold rows do not identify a GO release.",
+      "source": "https://geneontology.org/",
+      "terms_and_warranty": "https://geneontology.org/docs/go-citation-policy/"
+    }
+  },
+  "candidate_ids_sha256": "f58d6d7e8690a6f839f077936937d33ac4b238053d1add9f7b9502942a493aa7",
+  "candidate_rows": 329,
+  "files_sha256": {
+    "candidates.jsonl": "33d9543c7c9d27f7ac85e7b18e73131db90864a21ad792bb56930f851dc4a129",
+    "source.jsonl": "cc39166bb93672e0ab8367800ab4d7e3fa6fac84fdded2a6ea5e0a53af191e43"
+  },
+  "id_serialization": "Unique target_id strings in lexicographic order, UTF-8, LF separator, no trailing LF",
+  "issue": 13796,
+  "jsonl_serialization": "Sorted keys, compact UTF-8 JSON, one row per LF including final LF",
+  "multiple_rule_rows": 4,
+  "primary_rules": {
+    "14-3-3": 6,
+    "Cyclin": 10,
+    "Exportin": 6,
+    "GEF": 4,
+    "GO:Chr": 7,
+    "GO:Cyto": 8,
+    "GO:ECM": 6,
+    "GO:Init": 19,
+    "GO:Ker": 4,
+    "GO:Ligand": 40,
+    "GO:Pore": 4,
+    "GO:RNA": 45,
+    "GO:Ribo": 81,
+    "IGFBP": 6,
+    "Nucleus-readers": 8,
+    "RBP2": 9,
+    "RBP3": 12,
+    "RPA": 3,
+    "Rho": 4,
+    "SLC": 3,
+    "TF": 17,
+    "TRP": 3,
+    "structural-complex": 24
+  },
+  "proposed_classes": {
+    "Enzyme.Hydrolase": 4,
+    "Ion Channel": 3,
+    "Other Protein Target": 319,
+    "Transporters.SLC superfamily of solute carriers": 3
+  },
+  "purpose": "Research candidates for independent review",
+  "schema_version": 1,
+  "selector_version": "gold-cohort-v21.1",
+  "source": {
+    "active_rows": 9142,
+    "active_target_class_profile_sha256": "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b",
+    "baseline_filter": "_is_current = true AND effective_class IS NULL",
+    "baseline_ids_sha256": "9c19c69e9af0f7fb9db692388918696ae87275c5d23cab198c9430f10ba94401",
+    "baseline_rows": 765,
+    "closed_rows": 37,
+    "delta_table_id": "78adb08d-7826-4f81-a057-a3dfd55b8cfd",
+    "table": "gold/chembl/target",
+    "total_rows": 9179,
+    "version": 21
+  },
+  "verification": {
+    "export": "python -m iuphar_target_class.gold_cohort --output-dir NEW_DIRECTORY",
+    "physical": "python -m iuphar_target_class.gold_cohort --delta PATH_TO_GOLD_DELTA",
+    "portable": "python -m iuphar_target_class.gold_cohort"
+  }
+}

@@ -9,6 +9,7 @@ from .policy import EC_SINGULAR
 from .resolution import Resolution
 
 ION_CHANNEL = "Ion Channel"
+EXCHANGER_CLASS = "Transporters.SLC superfamily of solute carriers"
 TRANSCRIPTION_FACTOR_CLASS = "Receptor.Nuclear receptor"
 CHANNEL_PRIORITY_RULE = "ion_channel_over_enzyme"
 EC_CLASS_RULE = "ec_effective_class"
