@@ -316,6 +316,8 @@ def _add_proteins(providers: dict[str, Json], proteins: list[Json]) -> None:
 def _review_sources(
     blind: Path,
 ) -> tuple[dict[str, Json], dict[str, Json], dict[str, list[str]]]:
+    if not blind.resolve().is_relative_to(Path.cwd().resolve()):
+        raise ValueError("blind review must be inside the working directory")
     # The operator selects the archive directory. Only pinned, archive-local files are read.
     root = blind.parent.resolve(strict=True)
     if blind.name != "blind-review.json":
@@ -516,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--blind-review",
         type=Path,
-        help="Path to the frozen blind-review.json with its adjacent raw/ provider snapshots.",
+        help="Frozen blind-review.json and adjacent provider snapshots under the working directory.",
     )
     parser.add_argument(
         "--write",

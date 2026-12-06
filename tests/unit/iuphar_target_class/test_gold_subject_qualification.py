@@ -10,6 +10,7 @@ from iuphar_target_class.gold_subject_qualification import (
     main,
 )
 
+
 ROOT = (
     Path(__file__).resolve().parents[3] / "data/iuphar_target_class/gold-qualification"
 )
@@ -23,7 +24,8 @@ def test_published_subject_replays_exactly(issue):
     assert main(["--issue", issue]) == 0
 
 
-def test_snapshot_reads_a_regular_file_in_a_selected_directory(tmp_path):
+def test_snapshot_reads_a_regular_file_in_a_selected_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     archive = tmp_path / "external-snapshot"
     archive.mkdir()
     selected = archive / "blind-review.json"
@@ -42,3 +44,16 @@ def test_snapshot_rejects_a_file_outside_its_archive(tmp_path):
     sibling.write_bytes(b"[]")
     with pytest.raises(ValueError, match="within the frozen source directory"):
         _snapshot_file(archive.resolve(), str(sibling))
+
+
+def test_blind_review_rejects_a_path_outside_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    outside = tmp_path / "review.json"
+    outside.write_text("[]", encoding="utf-8")
+    monkeypatch.chdir(workspace)
+
+    with pytest.raises(ValueError, match="inside the working directory"):
+        _review_sources(outside)
