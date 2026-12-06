@@ -1,0 +1,47 @@
+name: Verify adaptive receipt after router input update
+on:
+  push:
+    branches: [ci/verify-adaptive-receipt-13823]
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Compare compiler inputs and emitted bytes
+        shell: bash
+        run: |
+          git diff --exit-code -- dist-adaptive ':(exclude)dist-adaptive/build-provenance.json'
+          python - <<'PY'
+          import hashlib
+          import json
+          import pathlib
+          import subprocess
+
+          relative = 'grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/build-provenance.json'
+          before = json.loads(subprocess.check_output(['git', 'show', 'HEAD:' + relative]))
+          raw = pathlib.Path('dist-adaptive/build-provenance.json').read_bytes()
+          after = json.loads(raw)
+          key = 'grafana/tooling/router-v7-bridge/host-image.json'
+          digest = hashlib.sha256(pathlib.Path('../../tooling/router-v7-bridge/host-image.json').read_bytes()).hexdigest()
+          before['inputs_sha256_lf'][key] = digest
+          assert before == after
+          print('Verified inputs:', len(after['inputs_sha256_lf']), 'outputs:', len(after['outputs_sha256']))
+          print('Manifest SHA256:', digest, 'receipt SHA256:', hashlib.sha256(raw).hexdigest())
+          print('Receipt blob:', subprocess.check_output(['git', 'hash-object', 'dist-adaptive/build-provenance.json'], text=True).strip())
+          PY
