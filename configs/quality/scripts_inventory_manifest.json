@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T14:53:05.719807+00:00",
+  "generated_at": "2026-12-06T14:58:51.068841+00:00",
   "summary": {
     "total_scripts": 791,
     "status_counts": {
@@ -3363,7 +3363,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2983,
+          "line": 2989,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -4275,9 +4275,9 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2954,
+          "line": 2956,
           "source_group": "scripts",
-          "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\": ("
+          "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
         {
           "path": "scripts/ops/runtime/mcp/shared_env_proxy.mjs",
@@ -5445,7 +5445,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2979,
+          "line": 2985,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5840,15 +5840,15 @@
       "references": [
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
-          "line": 257,
+          "line": 258,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')"
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2958,
+          "line": 2957,
           "source_group": "scripts",
-          "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\": (FETCH_REGISTERED_WINDOWS_TEST,),"
+          "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
         {
           "path": "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
@@ -6038,7 +6038,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2975,
+          "line": 2981,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6195,7 +6195,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 2974,
+          "line": 2980,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -12045,7 +12045,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3002,
+          "line": 3008,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -22610,7 +22610,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3158,
+          "line": 3164,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -26977,7 +26977,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3444,
+          "line": 3450,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -28639,7 +28639,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3471,
+          "line": 3477,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29496,7 +29496,7 @@
         },
         {
           "path": "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
-          "line": 256,
+          "line": 257,
           "source_group": "scripts",
           "text": ". (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')"
         },

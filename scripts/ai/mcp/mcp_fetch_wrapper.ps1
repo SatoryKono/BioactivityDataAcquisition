@@ -253,6 +253,7 @@ function Get-RegisteredFetchLauncher {
 
 try {
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
+    Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
     . (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')
     . (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')
     $launcher = Get-RegisteredFetchLauncher
