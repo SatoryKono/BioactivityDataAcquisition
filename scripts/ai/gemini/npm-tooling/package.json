@@ -4,10 +4,10 @@
   "private": true,
   "description": "Pinned Node.js and Gemini CLI toolchain for the managed BioETL launcher.",
   "dependencies": {
-    "@google/gemini-cli": "0.71.1"
+    "@google/gemini-cli": "0.72.0"
   },
   "optionalDependencies": {
-    "node-linux-arm64": "26.13.1",
-    "node-linux-x64": "26.13.1"
+    "node-linux-arm64": "26.14.0",
+    "node-linux-x64": "26.14.0"
   }
 }
