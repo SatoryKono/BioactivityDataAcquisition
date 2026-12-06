@@ -128,9 +128,7 @@ def test_candidate_rejects_escaping_reference(tmp_path: Path, bad_path: str) -> 
 
 def test_gold_runtime_dependencies_admit_the_archived_profile(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[4]
-    profile = (
-        root / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json"
-    )
+    profile = root / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json"
     payload = profile.read_bytes()
     digest = hashlib.sha256(payload).hexdigest()
     registry = json.loads(payload)["gold_family_approvals"]
