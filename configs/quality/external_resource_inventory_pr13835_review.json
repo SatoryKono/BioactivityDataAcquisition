@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
   "catalog_ref": "c83187f7be95b0ece52bc91a64c3251130c46ac7",
-  "source_ref": "22945b46dd0bcc30af2e044e83889f14246c97c8",
+  "source_ref": "fbc8ed8096f80c1ac2c99a9212b2dfbf51870985",
   "source_reviews": {
     "src/bioetl/infrastructure/storage/gold/io_delta_mixins.py": "The existing asyncio.to_thread executor and physical commit await still own the same Delta operations. Arrow conversion receives the Gold field types before storage and the existing SCD2 retry and merge receive the same schema.",
     "src/bioetl/infrastructure/storage/gold/io_delta_protocols.py": "The host protocols add optional in-memory Arrow field types. The declared Delta table, merge and write call ownership is unchanged.",
-    "src/bioetl/infrastructure/storage/gold/io_delta_runtime.py": "The two request records carry field types. Simple writes keep the existing physical commit call and SCD2 uses the same retry target with this additional argument.",
-    "src/bioetl/infrastructure/storage/gold/io_helpers.py": "The existing DeltaTable is opened once through the same executor. Its in-memory schema is checked before merge. The create branch uses the original append and commit boundary.",
+    "src/bioetl/infrastructure/storage/gold/io_delta_runtime.py": "The two request records carry field types. Simple writes keep the existing physical commit call and SCD2 uses the same retry target with this additional argument. Arrow schema types now use the existing concrete runtime dependency. The acquisition expressions, lifetime, and cleanup obligations are unchanged.",
+    "src/bioetl/infrastructure/storage/gold/io_helpers.py": "The existing DeltaTable is opened once through the same executor. Its in-memory schema is checked before merge. The create branch uses the original append and commit boundary. Arrow schema types now use the existing concrete runtime dependency. The acquisition expressions, lifetime, and cleanup obligations are unchanged.",
     "src/bioetl/infrastructure/storage/gold/io_mixin.py": "SCD2 dispatch derives field types from the request. It forwards them to the existing writer. The executor and merge mixins still belong to the same host.",
     "src/bioetl/infrastructure/storage/gold/io_preparation.py": "The merged table receives the contract in Arrow preparation before null coercion. Schema validation and the existing writer still own the subsequent physical write.",
-    "src/bioetl/infrastructure/storage/gold/io_protocols.py": "The merged dispatch protocol forwards an optional Arrow schema. It defines no acquisition or release operation.",
-    "src/bioetl/infrastructure/storage/gold/writer_schema_helpers.py": "The helpers build an empty typed frame, set all-null Arrow columns, and compare a schema already read from the target. These transformations create no external resource.",
+    "src/bioetl/infrastructure/storage/gold/io_protocols.py": "The merged dispatch protocol forwards an optional Arrow schema. It defines no acquisition or release operation. Arrow schema types now use the existing concrete runtime dependency. The acquisition expressions, lifetime, and cleanup obligations are unchanged.",
+    "src/bioetl/infrastructure/storage/gold/writer_schema_helpers.py": "The helpers build an empty typed frame, set all-null Arrow columns, and compare a schema already read from the target. These transformations create no external resource. Arrow schema types now use the existing concrete runtime dependency. The acquisition expressions, lifetime, and cleanup obligations are unchanged.",
     "src/bioetl/infrastructure/storage/target_composite_candidate_io.py": "The candidate preparation passes the existing contract to the Gold Arrow helper. The Delta overwrite call and commit properties are unchanged."
   }
 }
