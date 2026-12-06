@@ -32,6 +32,7 @@ from .evidence import (
     build_evidence_table,
     require_class_chain,
 )
+from .gold_family_policy import GoldFamilyApproval, decide_gold_family
 from .gtopdb_2026_3_1 import FAMILY_ROWS
 from .hierarchy import (
     FamilyNode,
@@ -54,6 +55,7 @@ from .identifier_roles import (
     EC_EFFECTIVE_POLICIES,
     EXCHANGER_POLICY_VERSION,
     EXTENDED_POLICY_VERSION,
+    GOLD_FAMILY_POLICY_VERSION,
     RANKED_CLASS_POLICIES,
     REVIEWED_CLASS_POLICIES,
     TRANSCRIPTION_FACTOR_POLICIES,
@@ -99,6 +101,7 @@ from .policy import (
     local_rules,
     validate_rules,
 )
+from .primary_component import project_primary_component
 from .reference_annotations import (
     AcceptedReference,
     ExactScopeReference,
@@ -143,8 +146,13 @@ class IndexedSnapshot:
     accepted_reference: AcceptedReference | None = None
     reference_catalog: ReferenceCatalog | None = None
 
+    gold_family_approvals: frozenset[GoldFamilyApproval] = frozenset()
+
     def __post_init__(self) -> None:
         """Copy every mapping so a later edit of the caller's dict is ignored."""
+        object.__setattr__(
+            self, "gold_family_approvals", frozenset(self.gold_family_approvals)
+        )
         object.__setattr__(self, "lookup", _frozen_lookup(self.lookup))
         object.__setattr__(self, "annotations", _frozen_annotations(self.annotations))
         object.__setattr__(self, "families", _frozen_families(self.families))
@@ -1519,13 +1527,15 @@ def _effective_policy(
                     _review_content(reviewed),
                 )
             elif (
-                policy == EXCHANGER_POLICY_VERSION
+                policy in {EXCHANGER_POLICY_VERSION, GOLD_FAMILY_POLICY_VERSION}
                 and "exchanger" in (row.name or "").casefold()
             ):
                 fallback = (
                     select_keyword_class(outcome, EXCHANGER_CLASS),
                     f"exchanger: {row.name}",
                 )
+        if fallback is None and policy == GOLD_FAMILY_POLICY_VERSION:
+            return _gold_family_fallback(row, outcome, match, snapshot)
         if fallback is None:
             return outcome, None
         selected, content = fallback
@@ -1537,6 +1547,88 @@ def _effective_policy(
         "local",
     )
     return selected, witness
+
+
+def _gold_family_fallback(
+    row: ValidatedInput,
+    outcome: Resolution,
+    match: MatchResult,
+    snapshot: IndexedSnapshot,
+) -> tuple[Resolution, EvidenceDraft | None]:
+    if outcome.effective_class is not None or outcome.decision_status != "unresolved":
+        return outcome, None
+    if outcome.conflict_codes or match.match_status in {
+        "ambiguous",
+        "identity_conflict",
+    }:
+        return outcome, None
+    source = row.raw_fields.get("source_business_data")
+    if not source:
+        return outcome, None
+    try:
+        business = json.loads(source)
+    except (ValueError, TypeError):
+        return outcome, None
+    if not isinstance(business, dict):
+        return outcome, None
+    target_id = row.raw_fields.get("target_chembl_id")
+    if not target_id or target_id != business.get("target_id") or not row.name:
+        return outcome, None
+    source_name = business.get("pref_name")
+    if not isinstance(source_name, str) or source_name.strip() != row.raw_fields.get(
+        "name"
+    ):
+        return outcome, None
+    projection = project_primary_component(business, taxon=row.taxon)
+    if projection.features is None:
+        reason = projection.reason
+        if reason in {
+            "ambiguous_component_gene_symbol",
+            "conflicting_component_go_term",
+            "primary_component_id_mismatch",
+            "primary_component_accession_mismatch",
+            "component_taxon_mismatch",
+            "target_taxon_mismatch",
+        }:
+            code = "gold_family:" + reason
+            pending = replace(
+                outcome,
+                rule_id=code,
+                decision_status="requires_review",
+                conflict_codes=(*outcome.conflict_codes, code),
+            )
+            return pending, EvidenceDraft(
+                row.input_row_id, "local_rule", code, f"{target_id}:{reason}", "local"
+            )
+        return outcome, None
+    decision = decide_gold_family(
+        target_id,
+        row.name,
+        projection.features,
+        ec_numbers=row.raw_fields.get("ec"),
+        approved=snapshot.gold_family_approvals,
+    )
+    if decision is None:
+        return outcome, None
+    if decision.conflict:
+        selected = replace(
+            outcome,
+            rule_id=decision.rule_id,
+            decision_status="requires_review",
+            conflict_codes=(*outcome.conflict_codes, decision.rule_id),
+        )
+    else:
+        selected = replace(
+            outcome,
+            effective_class=decision.effective_class,
+            effective_source="local_rule",
+            local_class=decision.effective_class,
+            decision_status="resolved",
+            rule_id=decision.rule_id,
+        )
+    return selected, EvidenceDraft(
+        row.input_row_id, "local_rule", decision.rule_id, decision.evidence, "local"
+    )
 
 
 def _reviewed_decision(
@@ -1624,7 +1716,14 @@ def _complete(
             ),
         )
     if outcome.effective_source == "keyword_rule" or (
-        policy_evidence is not None and policy_evidence.source_id == REVIEWED_CLASS_RULE
+        policy_evidence is not None
+        and (
+            policy_evidence.source_id == REVIEWED_CLASS_RULE
+            or (
+                outcome.effective_class is not None
+                and policy_evidence.source_id.startswith("gold_family:")
+            )
+        )
     ):
         superseded = {"free_text_manual_review", "free_text_substring_ignored"}
         if outcome.effective_class == TRANSCRIPTION_FACTOR_CLASS:

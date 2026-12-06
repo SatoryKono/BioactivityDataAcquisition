@@ -88,6 +88,15 @@ contract from `table_contract`. The extended policy is not selected by this
 active configuration. Preserve the historical profile and its snapshot, acceptance and raw
 dependencies byte-for-byte for replay and rollback; a future release is separate.
 
+The optional `hgnc-uniprot-reviewed-target-class-v3` policy runs the complete
+v2 decision first. For unresolved single proteins it checks the primary ChEMBL
+component ID, accession and taxon. Molecular function, cellular component and
+biological process terms keep their GO identifiers and aspects. The primary
+gene symbol comes from the same component. A local assignment requires a
+qualified rule for that exact protein and a matching fingerprint of its input
+features. The resulting evidence records the rule, its source and the observed
+features. Conflicting primary identities remain available for review.
+
 `matching.py` implements extended direct/text resolution under
 `EXTENDED_POLICY_VERSION` (R1–R3 on EX-003 reference interfaces): stable-ID AND/OR,
 gene-only without a second ID, and synonym-only when the EC gate allows it and no

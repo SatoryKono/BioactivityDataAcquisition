@@ -22,6 +22,7 @@ RANKED_CLASS_POLICY_VERSION = "hgnc-uniprot-name-ec-keyword-v1"
 TRANSCRIPTION_FACTOR_POLICY_VERSION = "hgnc-uniprot-name-ec-keyword-tf-v1"
 REVIEWED_CLASS_POLICY_VERSION = "hgnc-uniprot-reviewed-target-class-v1"
 EXCHANGER_POLICY_VERSION = "hgnc-uniprot-reviewed-target-class-v2"
+GOLD_FAMILY_POLICY_VERSION = "hgnc-uniprot-reviewed-target-class-v3"
 # Contract only: existing selectors, receipts and defaults do not activate it.
 EXTENDED_POLICY_VERSION = "hgnc-uniprot-extended-target-class-v1"
 EXTENDED_POLICY_CAPABILITIES = frozenset(
@@ -55,7 +56,11 @@ EXTENDED_MATCHING_RULES: Mapping[str, str] = MappingProxyType(
     }
 )
 REVIEWED_CLASS_POLICIES = frozenset(
-    {REVIEWED_CLASS_POLICY_VERSION, EXCHANGER_POLICY_VERSION}
+    {
+        REVIEWED_CLASS_POLICY_VERSION,
+        EXCHANGER_POLICY_VERSION,
+        GOLD_FAMILY_POLICY_VERSION,
+    }
 )
 TRANSCRIPTION_FACTOR_POLICIES = REVIEWED_CLASS_POLICIES | {
     TRANSCRIPTION_FACTOR_POLICY_VERSION
