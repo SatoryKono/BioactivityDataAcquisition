@@ -1,7 +1,9 @@
 """Gold-family registry provenance, policy gating and portable replay."""
 
+import json
 from hashlib import sha256
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+from zipfile import ZipFile
 
 import pytest
 
@@ -197,3 +199,32 @@ def test_replay_revalidates_portable_registry_bytes(tmp_path, damage, expected):
         _iuphar_dependency_checks(refs, doc, release / profile_path.name, profile_path)
         is expected
     )
+
+
+def test_shipped_replay_preserves_all_receipt_objects():
+    root = Path(__file__).resolve().parents[5]
+    release = root / "configs/reference/iuphar/2026.3.1"
+    replay = root / "data/iuphar_target_class/gold-qualification/rf008"
+    profile = (release / "profile-gold-family-v3.json").read_bytes()
+    index = json.loads((replay / "replay.json").read_bytes())
+    assert sha256(profile).hexdigest() == index["accepted_profile_sha256"]
+    acceptance = json.loads(profile)["acceptance"]
+    receipt = (release / acceptance["path"]).read_bytes()
+    assert (
+        sha256(receipt).hexdigest()
+        == acceptance["sha256"]
+        == index["acceptance_sha256"]
+    )
+    expected = sorted(
+        (r["kind"], r["sha256"]) for r in json.loads(receipt)["artifact_references"]
+    )
+    assert sorted((r["kind"], r["sha256"]) for r in index["references"]) == expected
+    archive = replay / "rf008-replay.zip"
+    assert sha256(archive.read_bytes()).hexdigest() == index["archive"]["sha256"]
+    with ZipFile(archive) as bundle:
+        assert len(bundle.namelist()) == index["archive"]["members"]
+        for reference in index["references"]:
+            assert (
+                sha256(bundle.read(reference["path"])).hexdigest()
+                == reference["sha256"]
+            )
