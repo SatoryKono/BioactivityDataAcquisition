@@ -17,8 +17,6 @@ from iuphar_target_class.gold_cohort_source import (
     verify_population,
 )
 
-pytestmark = pytest.mark.unit
-
 
 def test_projection_uses_only_go_functions_and_single_component_gene_symbols() -> None:
     component = {

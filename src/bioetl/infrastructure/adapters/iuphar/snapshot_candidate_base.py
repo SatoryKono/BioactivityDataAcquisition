@@ -12,8 +12,11 @@ from iuphar_target_class.identifier_roles import (
     REVIEWED_CLASS_POLICIES,
 )
 from iuphar_target_class.policy import LOCAL_CATALOG_VERSION
-from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
+from iuphar_target_class.stage0.io import canonical_json_bytes
 
+from ._manifest import (
+    sha256,
+)
 from ._official_target_projection import project_official_export
 from .snapshot_candidate_source_verification import _snapshot_identity
 from .snapshot_evidence import SourceEvidence
@@ -33,7 +36,7 @@ class SnapshotBundle:
 
 
 def _reference(path: str, payload: bytes) -> dict[str, str]:
-    return {"path": path, "sha256": sha256_bytes(payload)}
+    return {"path": path, "sha256": sha256(payload)}
 
 
 def _source_files(evidence: SourceEvidence) -> dict[str, bytes]:
@@ -77,7 +80,7 @@ def compile_snapshot_bundle(
             raise ValueError("reviewed inputs require the reviewed matching policy")
         review = parse_reviewed_inputs(reviewed_inputs)
         if {
-            name: sha256_bytes(raw) for name, raw in reviewed_sources.items()
+            name: sha256(raw) for name, raw in reviewed_sources.items()
         } != review.source_hashes:
             raise ValueError(
                 "supplemental CSV bytes differ from reviewed source digests"
@@ -126,6 +129,6 @@ def compile_snapshot_bundle(
     files[_PROFILE_JSON] = canonical_json_bytes(profile)
     return SnapshotBundle(
         MappingProxyType(files),
-        sha256_bytes(files[_SNAPSHOT_JSON]),
-        sha256_bytes(files[_PROFILE_JSON]),
+        sha256(files[_SNAPSHOT_JSON]),
+        sha256(files[_PROFILE_JSON]),
     )

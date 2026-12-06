@@ -28,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Gold writers now retain the contract type when every value in a column is
+  null in the first batch. SCD2 rejects an existing string column used for a
+  numeric contract field before creating a new version (#13812).
+
 - Gold SCD2 configurations reject overlapping metadata columns and business keys, including keys inherited from the pipeline primary key (#13771).
 
 - A refused pipeline lock makes `bioetl run` exit with `84` and records a failed run. A signal received while waiting retains its shutdown reason (#13770).

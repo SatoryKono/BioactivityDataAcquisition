@@ -16,8 +16,8 @@ pipeline:
   target_classification:
     mode: enrich
     table_contract: "3.1.0"
-    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json
-    snapshot_manifest_sha256: "3b973ee18f02cbd59e22a943aebc1b8098c2d7061b39af0e6b2a106e88a374fe"
+    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json
+    snapshot_manifest_sha256: "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
   field_policy: {}
   business_primary_keys:
     - target_id

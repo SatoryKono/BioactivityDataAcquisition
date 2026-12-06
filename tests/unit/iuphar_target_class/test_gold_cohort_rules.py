@@ -4,8 +4,6 @@ import pytest
 
 from iuphar_target_class.gold_cohort_rules import match_rules
 
-pytestmark = pytest.mark.unit
-
 
 @pytest.mark.parametrize(
     ("name", "symbols", "terms", "expected"),

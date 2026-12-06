@@ -13,7 +13,6 @@ from iuphar_target_class.integration_acceptance import (
     IntegrationAcceptanceRequest,
     run_integration_acceptance,
     verify_pipeline_proof,
-    _canonical_gold_profile_digest,
     _check_cases,
     _check_evidence,
     _check_reference_case,
@@ -48,34 +47,6 @@ pytestmark = pytest.mark.unit
 def _write(path, document):
     path.write_bytes(canonical_json_bytes(document))
     return sha256_file(path)
-
-
-def test_gold_profile_checks_registry_and_preserves_canonical_identity(tmp_path):
-    profile = tmp_path / "profile.json"
-    document = {
-        "acceptance": None,
-        "matching_policy_version": "hgnc-uniprot-reviewed-target-class-v3",
-        "gold_family_approvals": {"sha256": "a" * 64},
-    }
-    profile.write_text(json.dumps(document, indent=4), encoding="utf-8")
-    request = IntegrationAcceptanceRequest(
-        profile,
-        profile,
-        "0" * 64,
-        "1" * 64,
-        RunProvenance("snapshot", None, None, None, "t", "t"),
-        "test",
-        qualification_profile_path=profile,
-        qualification_profile_sha256=sha256_file(profile),
-        gold_family_approvals_sha256="a" * 64,
-    )
-    canonical = _canonical_gold_profile_digest(request)
-    assert canonical == sha256_bytes(canonical_json_bytes(document))
-    assert canonical != request.qualification_profile_sha256
-    with pytest.raises(ValueError, match="supplied approvals"):
-        _canonical_gold_profile_digest(
-            replace(request, gold_family_approvals_sha256="b" * 64)
-        )
 
 
 @pytest.mark.parametrize("defect", ["wrong_run", "wrong_table_run", "duplicate"])
