@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, Protocol, cast
 
 from bioetl.domain.medallion import GoldWriteMode
@@ -18,18 +18,6 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from bioetl.domain.types import GoldRecord, ScdConfig
-
-
-def _invalid_numeric_value_kind(values: Iterable[object]) -> str | None:
-    """Identify values Pandera can coerce but the original Delta payload retains."""
-    from pandas.api.types import is_bool
-
-    for value in values:
-        if is_bool(value):
-            return "boolean"
-        if isinstance(value, str):
-            return "string"
-    return None
 
 
 class _RunInExecutorHost(Protocol):
@@ -139,13 +127,10 @@ class GoldWriterValidationMixin:
                     ):
                         continue
                     message = f"Boolean column '{column}' contains non-boolean values"
-                elif pd.api.types.is_numeric_dtype(dtype):
-                    invalid_kind = _invalid_numeric_value_kind(df[column])
-                    if invalid_kind is None:
-                        continue
-                    message = (
-                        f"Numeric column '{column}' contains {invalid_kind} values"
-                    )
+                elif pd.api.types.is_numeric_dtype(dtype) and any(
+                    isinstance(value, str) for value in df[column]
+                ):
+                    message = f"Numeric column '{column}' contains string values"
                 else:
                     continue
                 reject_reason = build_gold_contract_reject_reason(

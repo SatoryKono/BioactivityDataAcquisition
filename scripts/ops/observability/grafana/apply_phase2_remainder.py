@@ -248,17 +248,27 @@ def _fix_incident_2542(panel: dict[str, Any]) -> None:
 
 
 def _named_f13_rule(payload: dict[str, Any]) -> None:
-    """Document F-13: omit var-workflow when the row workflow label is empty."""
-    note = (
+    """Describe the recorded workflow or the explicit All scope in row links."""
+    previous = (
         " F-13 workflow rule: when the row workflow label is empty/missing, "
         "handoffs omit var-workflow (do not emit null/empty workflow)."
+    )
+    note = (
+        " Row links send the recorded workflow. When it is missing, "
+        "var-workflow=$__all selects All and the full run ID stays selected."
     )
     for panel in _walk(payload.get("panels", [])):
         if panel.get("id") not in {3010, 9101}:
             continue
         description = str(panel.get("description") or "")
-        if "F-13 workflow rule" not in description:
-            panel["description"] = (description + note).strip()
+        if panel["id"] == 3010:
+            description = description.replace(previous, "")
+            workflow_note = note
+        else:
+            workflow_note = previous
+        if workflow_note.strip() not in description:
+            description += workflow_note
+        panel["description"] = description.strip()
 
 
 def apply_dashboard(path: Path, *, uid: str) -> dict[str, Any]:

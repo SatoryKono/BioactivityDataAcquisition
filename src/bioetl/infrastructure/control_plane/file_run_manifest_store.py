@@ -15,6 +15,7 @@ from bioetl.domain.control_plane import RunManifest
 from bioetl.domain.ports import RunManifestPort
 from bioetl.domain.types import RunID, RunType
 from bioetl.infrastructure.control_plane._file_run_manifest_persistence import (
+    assert_manifest_persisted,
     persist_manifest,
 )
 from bioetl.infrastructure.control_plane._file_run_manifest_persistence import (
@@ -151,35 +152,7 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         return self.replay_object_verifier.verify(manifest)
 
     def assert_saved(self, manifest: RunManifest) -> None:
-        """Fail closed if a just-saved manifest did not materialize on disk.
-
-        Full reconstruction still lives in ``get``/``get_by_run_id``. This
-        post-save hook avoids immediate JSON rehydration on Windows-backed
-        temp directories, where read-after-atomic-replace can stall under IDE
-        test runners and filesystem sync tools.
-        """
-        manifest_path = self.base_path / f"{manifest.manifest_id}.json"
-        if not manifest_path.is_file():
-            raise RuntimeError(
-                "Run manifest persistence failed: manifest file is not materialized"
-            )
-        run_index_path = self.base_path / "_by_run_id" / f"{manifest.run_id}.txt"
-        if not run_index_path.is_file():
-            raise RuntimeError(
-                "Run manifest persistence failed: run_id index is not materialized"
-            )
-        scope_index_path = self._latest_scope_index_path(
-            manifest.pipeline_name,
-            manifest.run_type,
-        )
-        if not scope_index_path.is_file():
-            raise RuntimeError(
-                "Run manifest persistence failed: latest-scope index is not materialized"
-            )
-        if not latest_scope_catalog_path(self.base_path).is_file():
-            raise RuntimeError(
-                "Run manifest persistence failed: latest-scope catalog is not materialized"
-            )
+        assert_manifest_persisted(self, manifest)
 
     @override
     def save(self, manifest: RunManifest) -> None:
@@ -311,31 +284,27 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         started_at = perf_counter()
         status = "success"
         try:
+            # Skip evidence sidecars before any metadata lookup on a bind mount.
             manifest_ids = (
                 path.stem
-                for path in sorted(self.base_path.glob("*.json"))
-                if path.is_file()
-                if not path.name.endswith(".contract-evidence.json")
+                for path in self.base_path.glob("*.json")
+                if not path.name.endswith(".contract-evidence.json") and path.is_file()
             )
-            # Windows bind mounts make sequential file/index reads exceed the
-            # operator deadline. Bound parallel I/O, retaining the same parser,
-            # index validation, exception propagation and deterministic order.
             with ThreadPoolExecutor(max_workers=_MANIFEST_READ_WORKERS) as executor:
-                manifests = tuple(
-                    sorted(
-                        (
-                            manifest
-                            for manifest in executor.map(
-                                self._load_manifest, manifest_ids
-                            )
-                            if manifest is not None
-                        ),
-                        key=lambda manifest: (
-                            manifest.created_at,
-                            manifest.manifest_id,
-                        ),
-                    )
-                )
+                histories: dict[RunID, dict[str, RunManifest]] = {}
+                loaded = []
+                for manifest in executor.map(self._read_manifest_file, manifest_ids):
+                    if manifest is not None:
+                        loaded.append(manifest)
+                        histories.setdefault(manifest.run_id, {})[
+                            manifest.manifest_id
+                        ] = manifest
+                # Index pointers and ancestry are shared by every generation of a run.
+                # Read one pointer per run and walk the already loaded immutable records.
+                tuple(executor.map(self._validate_catalog_history, histories.values()))
+            manifests = tuple(
+                sorted(loaded, key=lambda item: (item.created_at, item.manifest_id))
+            )
             if not manifests:
                 status = "miss"
             return manifests
@@ -355,15 +324,50 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
         """Build a deterministic, read-only rebuild plan for legacy data."""
         return plan_latest_scope_index_rebuild(self)
 
-    def _load_manifest(self, manifest_id: str) -> RunManifest | None:
-        """Load one manifest payload without emitting public lookup metrics."""
-        manifest_path = self.base_path / f"{manifest_id}.json"
+    def _validate_catalog_history(self, history: dict[str, RunManifest]) -> None:
+        first = next(iter(history.values()))
+        indexed_id = self._load_manifest_id_for_run_id(first.run_id)
+        tip = history.get(indexed_id) if indexed_id is not None else None
+        if tip is None:
+            # A concurrent publication can add a tip after directory enumeration.
+            # Preserve the single-record path's validation against that on-disk tip.
+            for manifest in history.values():
+                self._validate_manifest_index(manifest, indexed_id)
+            return
+        current: RunManifest | None = tip
+        visited: set[str] = set()
+        while current is not None and current.manifest_id not in visited:
+            if (
+                current.pipeline_name != tip.pipeline_name
+                or current.run_type != tip.run_type
+            ):
+                break
+            visited.add(current.manifest_id)
+            parent_id = current.predecessor_manifest_id
+            current = history.get(parent_id) if parent_id else None
+        for missing_id in history.keys() - visited:
+            self._validate_manifest_index(history[missing_id], indexed_id)
+
+    def _read_manifest_file(self, manifest_id: str) -> RunManifest | None:
         try:
-            raw = catalog_text_index.read(manifest_path)
+            raw = catalog_text_index.read(self.base_path / f"{manifest_id}.json")
         except FileNotFoundError:
             return None
-        manifest = _decode_manifest(raw)
-        indexed_manifest_id = self._load_manifest_id_for_run_id(manifest.run_id)
+        return _decode_manifest(raw)
+
+    def _load_manifest(self, manifest_id: str) -> RunManifest | None:
+        """Load one manifest payload without emitting public lookup metrics."""
+        manifest = self._read_manifest_file(manifest_id)
+        if manifest is None:
+            return None
+        self._validate_manifest_index(
+            manifest, self._load_manifest_id_for_run_id(manifest.run_id)
+        )
+        return manifest
+
+    def _validate_manifest_index(
+        self, manifest: RunManifest, indexed_manifest_id: str | None
+    ) -> None:
         if indexed_manifest_id != manifest.manifest_id and (
             indexed_manifest_id is None
             or not _manifest_is_predecessor_of_indexed(
@@ -380,7 +384,6 @@ class FileRunManifestStore(RawRunManifestInspectionMixin, RunManifestPort):
                 f"'{manifest.manifest_id}' declares run_id '{manifest.run_id}' "
                 f"but the run-id index maps to '{indexed_manifest_id}'"
             )
-        return manifest
 
     def _load_manifest_id_for_run_id(self, run_id: RunID) -> str | None:
         """Return the indexed manifest identifier for one run when present."""

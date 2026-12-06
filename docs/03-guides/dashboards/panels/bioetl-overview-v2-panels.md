@@ -113,11 +113,11 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | --- | --- | --- |
 | 9604 | Review Saved Run Verdict | stat |
 | 9605 | Review Fleet Alerts | stat |
-| 9606 | Review Processing Anchor Age · 24h / 72h · period end | stat |
 | 9603 | Review Selected Run Status | table |
 | 99 | Review Run Context | table |
-| 9300 | Review Run Identity | table |
+| 9606 | Review Processing Anchor Age · 24h / 72h · period end | stat |
 | 9002 | Review Run Domains | table |
+| 9300 | Review Run Identity | table |
 | 2005 | Monitor Global Alerts | table |
 | 9480 | Review Provider Evidence | table |
 | 9481 | Review Provider Check | canvas |

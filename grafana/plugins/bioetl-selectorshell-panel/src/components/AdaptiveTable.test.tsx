@@ -285,6 +285,22 @@ it('does not count a valid-empty sentinel as a launch or offer actions for a mis
   expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
 });
 
+describe.each([683, 1920])('run index at viewport %i', (width) => {
+  it.each(['TREE_MISSING', 'LAYOUT_UNHEALTHY', 'IDENTITY_UNHEALTHY'])('retains %s without offering an action', (reason) => {
+    viewport(width);
+    const panelProps = props();
+    const frame = panelProps.data.series[0];
+    frame.length = 1;
+    for (const field of frame.fields) {
+      field.values = [field.name === 'Overview' || field.name === 'Pipeline' ? reason : ''];
+    }
+    render(<AdaptiveTable {...panelProps} width={width} />);
+    expect(screen.getByRole('alert')).toHaveTextContent(reason);
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+});
+
 it('keeps secondary evidence in details when the compact summary selects fewer fields', () => {
   const panelProps = props();
   panelProps.options = { ...panelProps.options, viewMode: 'rows', compactFields: ['Pipeline', 'Overview'] };

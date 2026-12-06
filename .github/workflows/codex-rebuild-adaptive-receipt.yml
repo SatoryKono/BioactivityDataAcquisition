@@ -1,40 +1,35 @@
-name: Regenerate Gold numeric validation quality inventories
+name: Verify Grafana candidate catalog and previous CI failures
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  requalify:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f7e404d9d34af7905c49841ad41dc7ddd7ef0aab
+          ref: 1417a9e6e2321cf1420ff0737b257db435fbaf6a
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: '3.12'
-      - name: Verify source closures and regenerate the catalog
+      - name: Verify reviewed resource references and regenerate their projection
         run: |
-          set -euo pipefail
-          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head refs/pull/13833/head
-          git show d36f222dda596b72aba012358f9057a905aa41dd:reports/quality/quality-move-qm08/publication-provenance.json > reports/quality/quality-move-qm08/publication-provenance.json
-          cat > configs/quality/external_resource_inventory_pr13839_review.json <<'JSON'
-          {"schema_version":1,"catalog_ref":"37c95780f8cb2f44decd9326eaac49b3e7671f37","source_ref":"f7e404d9d34af7905c49841ad41dc7ddd7ef0aab","source_reviews":{"src/bioetl/infrastructure/storage/gold/validation_mixin.py":"Before writing the original values, check numeric fields for Pandera-coercible booleans and strings. The type predicates and iteration operate on the existing in-memory values. The path introduces no external acquisition, ownership transition, or cleanup obligation."}}
+          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head
+          cat > configs/quality/external_resource_inventory_pr13838_review.json <<'JSON'
+          {"schema_version":1,"catalog_ref":"ec9d0006c84f194cababc1b00caf4e5c7a55df94","source_ref":"1417a9e6e2321cf1420ff0737b257db435fbaf6a","source_reviews":{"src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py":"Relocates the existing post-save Path.is_file metadata probes into a persistence helper. The checks do not open a stream or add an acquisition or cleanup obligation.","src/bioetl/infrastructure/control_plane/file_run_manifest_store.py":"Reuses one existing bounded executor for both the manifest scan and run-index validation. New work reuses parsed records in memory and delegates the same manifest reads and validation to existing owners. Executor lifetime stays confined to its context manager.","src/bioetl/interfaces/http/_selector_options_cache.py":"Only changes the completed selector snapshot age limits from 300/600 to 30/120 seconds. Task creation, refresh scheduling, and shutdown remain as reviewed."}}
           JSON
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13839_review.json --update
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13839_review.json --check
-      - name: Regenerate the architecture, source fingerprint and script inventory
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --check
+      - name: Re-run prior failing integration and lint checks
+        if: always()
         run: |
-          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-      - name: Verify numeric Gold writes and generated coverage
-        run: |
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_module_coverage_inventory_freshness.py             tests/architecture/test_scripts_catalog_governance.py             tests/integration/infrastructure/storage/test_gold_writer_versioning.py             tests/integration/infrastructure/storage/test_gold_nullable_column_types.py             tests/unit/infrastructure/storage/test_gold_writer.py
+          uv run --frozen --no-build ruff format --check src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py src/bioetl/infrastructure/control_plane/file_run_manifest_store.py src/bioetl/interfaces/http/_selector_options_cache.py
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/unit/repo_backed/scripts/ops/observability/test_lint_dashboard_phase2.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_run_explorer_request_fixtures.py             tests/unit/infrastructure/control_plane/test_file_run_manifest_store.py             tests/unit/infrastructure/control_plane/test_run_manifest_successor_store.py             tests/unit/interfaces/http/test_selector_options_cache.py
       - name: Record verified generated changes
         if: always()
         run: |
@@ -42,7 +37,7 @@ jobs:
           import base64
           import subprocess
 
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0", "--", ".", ":(exclude)reports/quality/quality-move-qm08/publication-provenance.json"])
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):
               print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
