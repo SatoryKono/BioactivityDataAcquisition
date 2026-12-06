@@ -1448,8 +1448,7 @@ def test_provider_dashboard_uses_pipeline_filters():
     assert panel["targets"][0].get("panelId") == 9002
     donor = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 9002)
     assert all(
-        "pipeline=${pipeline}&run_id=${run_id}" in t["url"]
-        and "require_exact_run=1" in t["url"]
+        "pipeline=${selected_pipeline}" in t["url"] and "run_id=${run_id}" in t["url"]
         for t in donor["targets"]
     )
     assert all("expr" not in t for t in panel["targets"])

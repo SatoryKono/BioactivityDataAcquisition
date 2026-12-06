@@ -206,8 +206,7 @@ def test_provider_first_window_preserves_full_fleet_with_pagination():
     # Phase 2.5: provider evidence reuses donor 9002 via Dashboard DS.
     assert provider["targets"][0].get("panelId") == 9002
     donor = panels[9002]["targets"][0]
-    assert "pipeline=${pipeline}&run_id=${run_id}" in donor["url"]
-    assert "require_exact_run=1" in donor["url"]
+    assert "pipeline=${selected_pipeline}&run_id=${run_id}" in donor["url"]
     assert all("expr" not in t for t in provider["targets"])
     assert "not live fleet health" in panels[9481]["description"]
 

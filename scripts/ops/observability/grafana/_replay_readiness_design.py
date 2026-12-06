@@ -95,30 +95,6 @@ def apply_trust_action_display(payload: dict) -> None:
     )
 
 
-def configure_replay_verdict_display(card: dict) -> None:
-    """Pass one named verdict field to Stat, retaining its recorded explanation."""
-    card["options"].update(
-        textMode="value_and_name",
-        reduceOptions={"values": False, "calcs": ["lastNotNull"], "fields": "/.*/"},
-    )
-    card["fieldConfig"]["overrides"] = []
-    card["transformations"] = [
-        {
-            "id": "filterFieldsByName",
-            "options": {"include": {"names": ["status_display", "explanation"]}},
-        },
-        {
-            "id": "rowsToFields",
-            "options": {
-                "mappings": [
-                    {"fieldName": "explanation", "handlerKey": "field.name"},
-                    {"fieldName": "status_display", "handlerKey": "field.value"},
-                ]
-            },
-        },
-    ]
-
-
 def apply_replay_readiness_design(payload: dict) -> None:
     if payload.get("uid") != "bioetl-control-plane-v1":
         return
@@ -147,6 +123,11 @@ def apply_replay_readiness_design(payload: dict) -> None:
     # value maps do not collapse distinct source failures. Canonical verdict stays
     # in the frame for contracts; the card renders the presentation label.
     card["options"] = {
+        "reduceOptions": {
+            "values": False,
+            "calcs": ["lastNotNull"],
+            "fields": "status_display",
+        },
         "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background",
@@ -154,6 +135,14 @@ def apply_replay_readiness_design(payload: dict) -> None:
         "justifyMode": "center",
         "text": {"valueSize": 22, "titleSize": 12},
     }
+    card["transformations"] = [
+        {
+            "id": "filterFieldsByName",
+            "options": {
+                "include": {"names": ["status_display", "verdict", "explanation"]}
+            },
+        }
+    ]
     colors = {
         "READY": "green",
         "BLOCKED": "red",
@@ -195,8 +184,19 @@ def apply_replay_readiness_design(payload: dict) -> None:
                 "steps": [{"color": "#555555", "value": None}],
             },
         },
+        "overrides": [
+            {
+                "matcher": {"id": "byName", "options": "status_display"},
+                "properties": [
+                    {"id": "displayName", "value": "${__data.fields.explanation}"}
+                ],
+            },
+            {
+                "matcher": {"id": "byName", "options": "verdict"},
+                "properties": [{"id": "custom.hidden", "value": True}],
+            },
+        ],
     }
-    configure_replay_verdict_display(card)
     card["links"] = [
         {
             "title": "View replay checks",

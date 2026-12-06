@@ -494,9 +494,9 @@ def align_native_incident_fold(dashboard: dict) -> None:
             "Event freshness": 112,
         },
     )
-    panels[9400]["gridPos"].update(w=10)
-    panels[9401]["gridPos"].update(x=10, w=9)
-    panels[2001]["gridPos"].update(x=19, y=2, w=5, h=3)
+    panels[9400]["gridPos"].update(w=11)
+    panels[9401]["gridPos"].update(x=11, w=6)
+    panels[2001]["gridPos"].update(x=17, y=2, w=7, h=3)
     panels[2010]["gridPos"].update(y=5, h=6)
     panels[2005]["gridPos"].update(y=11)
     detail_start = panels[2020]["gridPos"]["y"]

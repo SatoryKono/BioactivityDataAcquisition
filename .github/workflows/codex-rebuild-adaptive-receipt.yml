@@ -1,51 +1,31 @@
-name: Verify Grafana resource and dashboard evidence after PMID merge
+name: Regenerate composite deterministic ordering passports
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  verify:
+  passports:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 59b4ba16778219aba15e888fbf3eebf685c7da86
+          ref: cf888b40e9f5805e653bf75139c6f2e44c3e6579
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: '3.12'
-      - name: Regenerate the compound source and architecture inventories
+      - name: Generate and verify the pipeline and workflow passports
         run: |
-          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head refs/pull/13839/head refs/pull/13842/head
-          cat > configs/quality/external_resource_inventory_pr13838_review.json <<'JSON'
-          {
-            "schema_version": 1,
-            "catalog_ref": "a54208f3b6ed366b094c8096e01d4b1fddcdbaa8",
-            "source_ref": "59b4ba16778219aba15e888fbf3eebf685c7da86",
-            "segment_updates": {
-              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
-                "for path in sorted(self.base_path.glob(\"*.json\"))": "for path in self.base_path.glob(\"*.json\")"
-              }
-            },
-            "source_reviews": {
-              "src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py": "The extracted post-save helper checks filesystem metadata through Path.is_file; existing atomic writes, rollback and mount resource ownership are unchanged.",
-              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "The existing bounded ThreadPoolExecutor still owns and closes each catalog enumeration. History validation reuses its decoded manifests and retains the same on-disk read facade for uncached predecessors. Post-save metadata checks delegate into the persistence module.",
-              "src/bioetl/interfaces/http/_selector_options_cache.py": "TTL and stale-window align with the existing selector snapshot contract; the existing in-memory lock, cache and backend interfaces retain the same acquire/release sites."
-            }
-          }
-          JSON
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --update
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --check
-          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-      - name: Check retained resource, metric and PubMed evidence
+          uv run --frozen --no-build python -m scripts.docs passports generate
+          uv run --frozen --no-build python -m scripts.docs passports check
+          uv run --frozen --no-build python -m scripts.docs passports check-source
+      - name: Verify the aggregation regressions
         run: |
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_external_resource_inventory_catalog.py             tests/architecture/test_module_coverage_inventory_freshness.py             tests/architecture/test_scripts_catalog_governance.py             tests/architecture/test_observability_metric_governance.py             tests/unit/domain/normalization/test_identifiers.py             tests/unit/infrastructure/adapters/pubmed/test_esearch_payload_contract.py
-      - name: Record exact generated changes
+          uv run --frozen --no-build pytest -q -o addopts=''             tests/integration/composite/test_composite_config_schema_contract.py             tests/unit/application/test_issue_10518_app_leftovers_four.py             tests/unit/application/test_issue_10518_application_tail1a.py
+      - name: Record verified generated changes
         if: always()
         run: |
           python3 - <<'PY'

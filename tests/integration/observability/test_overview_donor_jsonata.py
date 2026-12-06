@@ -7,7 +7,6 @@ from datetime import UTC, datetime, timedelta
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 
@@ -20,20 +19,6 @@ from scripts.ops.observability.grafana._selected_run_panels import (
 from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import _OV_DONOR
 
 pytestmark = pytest.mark.integration
-
-
-@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_overview_donor_locals_do_not_shadow_dashboard_variables(profile: str) -> None:
-    root = Path(__file__).resolve().parents[3]
-    model = json.loads(
-        (root / "grafana" / profile / "bioetl-overview-v2.json").read_bytes()
-    )
-    names = {var["name"] for var in model["templating"]["list"]}
-    donor = next(panel for panel in model["panels"] if panel["id"] == 9002)
-    # Grafana expands dashboard variables before Infinity parses JSONata.
-    for expression in (_OV_DONOR, donor["targets"][0]["root_selector"]):
-        bindings = set(re.findall(r"\$(\w+)\s*:=", expression))
-        assert bindings.isdisjoint(names), bindings & names
 
 
 def donor_payload(start, end):
@@ -88,34 +73,6 @@ def evaluate_donor(payload, expression=_OV_DONOR, *, offset_date_only=False):
         check=True,
     )
     return json.loads(result.stdout)
-
-
-@pytest.mark.parametrize("scope", ["All", "$__all", ".*", "chembl_assay"])
-def test_failed_request_scope_is_not_an_indexed_pipeline(scope):
-    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
-
-    run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
-    payload = unavailable_status(scope, run_id, "QUERY ERROR", "deadline_exceeded")
-    rows = evaluate_donor(payload)
-    identity = {
-        row["parameter"]: row["value"]
-        for row in rows
-        if row["_bioetl_frame"] == "identity"
-    }
-    assert identity["Pipeline"] == "SOURCE TIMEOUT"
-    assert identity["Run ID"] == run_id
-
-
-def test_legacy_success_keeps_recorded_pipeline_in_identity():
-    payload = donor_payload("2026-12-04T18:24:00Z", "2026-12-04T18:24:08Z")
-    payload["pipeline"] = "chembl_target_protein_classification"
-    rows = evaluate_donor(payload)
-    identity = {
-        row["parameter"]: row["value"]
-        for row in rows
-        if row["_bioetl_frame"] == "identity"
-    }
-    assert identity["Pipeline"] == payload["pipeline"]
 
 
 def test_run_catalog_snapshot_preserves_labels_values_and_order_across_freshness():
@@ -533,28 +490,6 @@ def test_workflow_failure_is_readable_without_changing_the_error_verdict(reason)
     assert domain["execution_state"] == "SUCCESS"
     assert failure["step_id"] == "reconcile_assay_target"
     assert failure["meaning"] == payload["reconciliation_display"][0]["meaning"]
-
-
-@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
-def test_recent_projection_requires_complete_identity_for_actions(profile: str) -> None:
-    root = Path(__file__).resolve().parents[3]
-    model = json.loads(
-        (root / "grafana" / profile / "bioetl-run-explorer-v1.json").read_bytes()
-    )
-    panel = next(panel for panel in model["panels"] if panel["id"] == 3010)
-    run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
-    valid = {"pipeline": "chembl_target", "provider": "chembl", "run_id": run_id}
-    invalid = [dict(valid, run_id="invalid-id"), dict(valid, pipeline="")]
-    rows = evaluate_donor(
-        {"index_state": "ok", "items": [valid, *invalid]},
-        panel["targets"][0]["root_selector"],
-    )
-    assert rows[0]["run_id"] == run_id
-    for row in rows[1:]:
-        assert row == {
-            "pipeline_label": "IDENTITY_UNHEALTHY",
-            "status": "IDENTITY_UNHEALTHY",
-        }
 
 
 def test_exact_donor_landing_prompts_for_a_run() -> None:

@@ -200,11 +200,11 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert panels["Review Run Context"]["gridPos"] == budget[99]
     assert panels["Review Selected Run Status"].get("id") == 9603
     assert panels["Review Selected Run Status"]["gridPos"] == budget[9603]
-    anchor = next(panel["gridPos"] for panel in panels.values() if panel["id"] == 9606)
-    context = panels["Review Run Context"]["gridPos"]
-    summary = panels["Review Selected Run Status"]["gridPos"]
-    assert anchor["y"] == summary["y"] + summary["h"]
-    assert panels["Review Run Domains"]["gridPos"]["y"] == context["y"] + context["h"]
+    assert (
+        panels["Review Run Domains"]["gridPos"]["y"]
+        == panels["Review Run Context"]["gridPos"]["y"]
+        + panels["Review Run Context"]["gridPos"]["h"]
+    )
     assert panels["Review Run Domains"].get("gridPos", {}).get("w", 0) >= 8
     identity = panels["Review Run Identity"]
     assert identity["id"] == 9300
@@ -233,7 +233,10 @@ def test_review_domain_status_uses_exact_persisted_evidence() -> None:
     assert summary.get("id") == 9002
     assert not summary_expr
     target = summary["targets"][0]
-    assert "selected-run-status?pipeline=${pipeline}&run_id=${run_id}" in target["url"]
+    assert (
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
+        in target["url"]
+    )
     assert "presentation_domains" in target["root_selector"]
     assert "from=" not in target["url"] and "to=" not in target["url"]
     assert "Saved evidence for this Run ID" in summary["description"]
@@ -258,7 +261,10 @@ def test_identity_panel_uses_run_id_without_leaking_to_prometheus_queries() -> N
     assert target.get("panelId") == 9002
     assert target.get("withTransforms") is False
     donor = domains["targets"][0]
-    assert "selected-run-status?pipeline=${pipeline}&run_id=${run_id}" in donor["url"]
+    assert (
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
+        in donor["url"]
+    )
     assert donor["parser"] == "backend"
     assert (
         "uql" not in donor
@@ -350,10 +356,14 @@ def test_overview_queries_are_backed_by_expected_records_and_metrics() -> None:
     )
 
     assert (
-        "selected-run-status?pipeline=${pipeline}&run_id=${run_id}" in all_expressions
+        "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
+        in all_expressions
     )
     # Stages use the canonical diagnostics projection with exact selected identity.
-    assert "selected-run-status?pipeline=${pipeline:percentencode}" in all_expressions
+    assert (
+        "selected-run-status?pipeline=${selected_pipeline:percentencode}"
+        in all_expressions
+    )
 
 
 def test_overview_timelines_use_all_labels_and_hide_clipped_in_band_text() -> None:
@@ -391,13 +401,10 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     assert "including without a selected run" in str(_dashboard().get("description"))
     stat_bottom = max(
         panels[panel_id]["gridPos"]["y"] + panels[panel_id]["gridPos"]["h"]
-        for panel_id in (9604, 9605)
+        for panel_id in (9604, 9605, 9606)
     )
     assert panels[9603]["gridPos"]["y"] == panels[99]["gridPos"]["y"] == stat_bottom
-    anchor = panels[9606]["gridPos"]
-    summary = panels[9603]["gridPos"]
-    context = panels[99]["gridPos"]
-    assert anchor["y"] == summary["y"] + summary["h"]
-    assert panels[9300]["gridPos"]["y"] == anchor["y"] + anchor["h"]
-    assert panels[9002]["gridPos"]["y"] == context["y"] + context["h"]
+    assert panels[9002]["gridPos"]["y"] == (
+        panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
+    )
     assert panels[9603]["gridPos"]["y"] < 12

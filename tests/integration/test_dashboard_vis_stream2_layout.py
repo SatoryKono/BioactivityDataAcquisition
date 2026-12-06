@@ -151,13 +151,7 @@ def test_nav_chips_use_eight_px_gap_and_status_stats_stay_compact() -> None:
     readiness = _panel(load_dashboard(_CONTROL), 9422)
     # F-03: value_and_name shows status_display plus explanation title.
     assert readiness["options"]["textMode"] == "value_and_name"
-    assert readiness["options"]["reduceOptions"]["fields"] == "/.*/"
-    projection = readiness["transformations"][-1]
-    assert projection["id"] == "rowsToFields"
-    assert projection["options"]["mappings"] == [
-        {"fieldName": "explanation", "handlerKey": "field.name"},
-        {"fieldName": "status_display", "handlerKey": "field.value"},
-    ]
+    assert readiness["options"]["reduceOptions"]["fields"] == "status_display"
     assert readiness["fieldConfig"]["defaults"]["noValue"] == (
         "SELECT RUN if no Run ID is selected. "
         "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."

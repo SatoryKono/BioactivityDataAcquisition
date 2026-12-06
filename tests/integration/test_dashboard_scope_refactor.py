@@ -241,7 +241,11 @@ def test_compact_selected_run_summary_uses_shared_projection() -> None:
             for target in targets
             if isinstance(target, dict)
         ]
-        expected_query = "selected-run-status?pipeline=${pipeline}&run_id=${run_id}"
+        expected_query = (
+            "selected-run-status?pipeline=${pipeline}&run_id=${run_id}"
+            if name == "bioetl-incident-v1.json"
+            else "selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}"
+        )
         if not any(expected_query in url for url in urls):
             missing.append(
                 f"{name}:{panel_id} missing exact selected-run-status projection"

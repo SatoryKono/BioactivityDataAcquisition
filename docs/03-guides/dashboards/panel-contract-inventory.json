@@ -244,7 +244,7 @@
       "kind": "http",
       "panel_id": 9406,
       "panel_title": "Review Selected Run Status",
-      "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -3747,7 +3747,7 @@
       "kind": "http",
       "panel_id": 9002,
       "panel_title": "Review Run Domains",
-      "query": "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",
@@ -3772,7 +3772,7 @@
       "kind": "http",
       "panel_id": 9460,
       "panel_title": "Inspect Selected Run Stages",
-      "query": "/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
+      "query": "/ops/observability/selected-run-status?pipeline=${selected_pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1",
       "query_tokens": [
         "/ops/observability/selected-run-status",
         "pipeline",

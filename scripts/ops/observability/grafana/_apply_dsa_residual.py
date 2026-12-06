@@ -487,7 +487,7 @@ def _build_observability_row_children(
         894: {"x": 12, "y": top, "w": 8, "h": 2},
         9102: {"x": 0, "y": top + 2, "w": 8, "h": 3},
         907: {"x": 8, "y": top + 2, "w": 7, "h": 3},
-        9491: {"x": 15, "y": top + 2, "w": 9, "h": 3},
+        9491: {"x": 15, "y": top + 2, "w": 8, "h": 3},
     }
     for panel_id in OBSERVABILITY_PANEL_IDS:
         panel = signals.get(panel_id)
