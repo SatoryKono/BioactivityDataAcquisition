@@ -51,6 +51,11 @@ def main(argv: list[str] | None = None) -> int:
         args.pipeline_report,
         species_taxon_ids=profile.snapshot.species_taxon_ids,
         extended_reference=profile.extended_reference,
+        qualification_profile_sha256=profile.profile_sha256,
+        qualification_profile_path=args.profile,
+        gold_family_approvals_sha256=profile.reference_pins.get(
+            "gold_family_approvals"
+        ),
     )
     output_dir = args.output_dir.expanduser().resolve(strict=False)
     receipt = run_integration_acceptance(
