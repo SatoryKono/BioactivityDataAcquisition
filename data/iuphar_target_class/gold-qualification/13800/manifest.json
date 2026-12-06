@@ -1,0 +1,61 @@
+{
+  "attribution": {
+    "ChEMBL / EMBL-EBI": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "Gene Ontology Consortium": "https://geneontology.org/docs/go-citation-policy/",
+    "The UniProt Consortium": "https://www.uniprot.org/help/license"
+  },
+  "by_rule": {
+    "14-3-3": {
+      "qualified": 6
+    },
+    "Cyclin": {
+      "qualified": 10
+    },
+    "Exportin": {
+      "qualified": 6
+    },
+    "GEF": {
+      "qualified": 4
+    },
+    "GO:Ligand": {
+      "qualified": 40
+    },
+    "IGFBP": {
+      "qualified": 6
+    },
+    "Nucleus-readers": {
+      "qualified": 8
+    },
+    "TF": {
+      "qualified": 17
+    }
+  },
+  "candidate_rows": 97,
+  "control_note": "Protected rows keep the previously published class. Local decisions are regression controls only.",
+  "controls_by_kind_and_source": {
+    "counterexample/iuphar_normalized": 3,
+    "counterexample/none": 2,
+    "existing_assignment/iuphar_normalized": 6,
+    "existing_assignment/local_rule": 22
+  },
+  "decisions": {
+    "qualified": 97
+  },
+  "gold_delta_table_id": "78adb08d-7826-4f81-a057-a3dfd55b8cfd",
+  "gold_delta_version": 21,
+  "independent_review": "Automated blinded annotation; no independent human review recorded.",
+  "issue": 13800,
+  "policy_sha256": "7d47c838338222f16f7f3d9cfee66755cc67e937ae58cec11169641db760a211",
+  "scope": "Gold active rows of chembl/target v21",
+  "sha256": {
+    "controls.jsonl": "441460faf4920a392713f9d2eec62d30428a64f9a19bb8defe22cb5e08fb2aac",
+    "decisions.jsonl": "3b70cbee247c732969c3774a08423e1e17e2199d13ea819266d999d9a957e97c",
+    "observations.jsonl": "0f6aee1d0dfead8d266bfec5d4f7869297721ea27ef1c2815ae5f399d7d44ee2"
+  },
+  "source_blind_review_sha256": "2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0",
+  "source_releases": {
+    "chembl": "ChEMBL_37",
+    "go": "GO cross-references in the frozen provider snapshots; upstream GO release unspecified",
+    "uniprot": "2026_04"
+  }
+}
