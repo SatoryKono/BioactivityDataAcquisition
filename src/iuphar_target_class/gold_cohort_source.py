@@ -109,7 +109,7 @@ def from_delta(path: Path) -> list[dict[str, Any]]:
     from deltalake import DeltaTable
 
     table = DeltaTable(str(path), version=VERSION)
-    if table.metadata().id != TABLE_ID or table.version() != VERSION:
+    if str(table.metadata().id) != TABLE_ID or table.version() != VERSION:
         raise ValueError(f"expected Gold Delta {TABLE_ID} v{VERSION}")
     dataset = table.to_pyarrow_dataset()
     population = dataset.to_table(
