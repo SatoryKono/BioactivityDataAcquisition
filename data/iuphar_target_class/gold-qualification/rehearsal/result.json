@@ -1,0 +1,59 @@
+{
+  "approved_sha256": "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba",
+  "baseline_profile_sha256": "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b",
+  "classified_after": 8700,
+  "denominator": 9142,
+  "gold_closed": 37,
+  "gold_current": 9142,
+  "gold_uuid": "78adb08d-7826-4f81-a057-a3dfd55b8cfd",
+  "gold_version": 21,
+  "minimum_new_for_95_percent": 308,
+  "null_after": 442,
+  "previously_classified": 8377,
+  "previously_null": 765,
+  "profile_sha256": "3b973ee18f02cbd59e22a943aebc1b8098c2d7061b39af0e6b2a106e88a374fe",
+  "review_exceptions_sha256": "b98d94b24b6154be16deec05a724a46f97d109515dee19e1a32429623368dcf7",
+  "run_1": {
+    "accepted_receipt_sha256": "800c7640b57c466ef29370e63b248a1a1ba58131aa46d06a8fe8349ffc5b9e65",
+    "counts": {
+      "closed": 37,
+      "newly_classified": 323,
+      "newly_requires_review": 1,
+      "prior_class_preserved": 8377,
+      "still_null": 441
+    },
+    "gold_version": 22,
+    "kernel_evidence_sha256": "22062d51f4d70503f56ff51a71fa8f6127a3ea19389e1f533cff732984c9c2f7",
+    "physical_table_id": "78adb08d-7826-4f81-a057-a3dfd55b8cfd",
+    "revision_after": "65d60a425e8e6131474f84bf89f8ccf5b8f0ecb6",
+    "revision_before": "65d60a425e8e6131474f84bf89f8ccf5b8f0ecb6",
+    "runtime_source_sha256": "7248a318e37b14e838224964989522df5ecbebe37635122bc5e45eee9c3873db",
+    "semantic_sha256": "1fb14f997b9af422b6397f6e87dd866351530a826df62674f6354f7f53269ac3"
+  },
+  "run_2": {
+    "accepted_receipt_sha256": "800c7640b57c466ef29370e63b248a1a1ba58131aa46d06a8fe8349ffc5b9e65",
+    "counts": {
+      "closed": 37,
+      "newly_classified": 323,
+      "newly_requires_review": 1,
+      "prior_class_preserved": 8377,
+      "still_null": 441
+    },
+    "gold_version": 22,
+    "kernel_evidence_sha256": "22062d51f4d70503f56ff51a71fa8f6127a3ea19389e1f533cff732984c9c2f7",
+    "physical_table_id": "78adb08d-7826-4f81-a057-a3dfd55b8cfd",
+    "revision_after": "65d60a425e8e6131474f84bf89f8ccf5b8f0ecb6",
+    "revision_before": "65d60a425e8e6131474f84bf89f8ccf5b8f0ecb6",
+    "runtime_source_sha256": "7248a318e37b14e838224964989522df5ecbebe37635122bc5e45eee9c3873db",
+    "semantic_sha256": "1fb14f997b9af422b6397f6e87dd866351530a826df62674f6354f7f53269ac3"
+  },
+  "schema_version": 1,
+  "silver_uuid": "45e3006f-b5df-4870-b129-1c7b2a2acad8",
+  "silver_version": 79,
+  "source_revision": "65d60a425e8e6131474f84bf89f8ccf5b8f0ecb6",
+  "source_trees": {
+    "gold": "2b07bfa4d6bb85f23d862d9adbe45cd07ecccb472adaf557e6ef8f5f110bfa76",
+    "silver": "32882cdb364dfba3a3f4492ae2cbda70f93f7fed9449812ebe9833fc7e7acbcc"
+  },
+  "status": "REHEARSAL_PASS"
+}

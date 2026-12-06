@@ -1124,6 +1124,29 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
     ),
+    **dict.fromkeys(
+        (
+            "src/bioetl/infrastructure/adapters/iuphar/gold_family_approvals.py",
+            "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
+            "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
+            "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
+            "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py",
+            "scripts/engineering/qa/iuphar_target_acceptance.py",
+            "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json",
+            "configs/reference/iuphar/2026.3.1/gold-family-approvals-v3.json",
+            "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
+        ),
+        ("tests/unit/infrastructure/adapters/iuphar/test_gold_family_approvals.py",),
+    ),
+    **dict.fromkeys(
+        (
+            "scripts/ops/iuphar_gold_rehearsal.py",
+            "data/iuphar_target_class/gold-qualification/rehearsal/review-exceptions.json",
+            "data/iuphar_target_class/gold-qualification/rehearsal/result.json",
+            "data/iuphar_target_class/gold-qualification/rehearsal/README.md",
+        ),
+        ("tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py",),
+    ),
     "src/iuphar_target_class/http_provider.py": (
         "tests/unit/iuphar_target_class/test_http_provider.py",
     ),
