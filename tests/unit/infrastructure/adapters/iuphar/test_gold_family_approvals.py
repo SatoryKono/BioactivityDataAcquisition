@@ -74,6 +74,13 @@ def test_only_v3_accepts_correct_relative_pinned_registry(tmp_path):
         {"taxon": "09606"},
         {"component_id": "01"},
         {"accession": "broken"},
+        {"target_id": "CHEMBL9\u0661"},
+        {"taxon": "96\uff10\uff16"},
+        {"component_id": "9\u0661"},
+        {"accession": "P1234\u0665"},
+        {"accession": "P12345-1\u0661"},
+        {"accession": "p12345"},
+        {"accession": "P12345-01"},
         {"rule_id": "unapproved"},
         {"proposed_class": "Receptor"},
         {"input_sha256": "x" * 64},
@@ -85,6 +92,13 @@ def test_invalid_recipient_or_class(invalid):
         parse_approved_gold_families(
             {"schema_version": 1, "approved": [{**entry(), **invalid}]}
         )
+
+
+@pytest.mark.parametrize("accession", ["O12345", "A0A024RBG1", "Q9Y6K9-12"])
+def test_registry_preserves_canonical_accessions_and_isoforms(accession):
+    row = {**entry(), "accession": accession}
+    approvals = parse_approved_gold_families({"schema_version": 1, "approved": [row]})
+    assert {item.accession for item in approvals} == {accession}
 
 
 def test_registry_order_uniqueness_and_policy_specific_replay(tmp_path):

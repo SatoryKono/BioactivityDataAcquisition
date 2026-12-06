@@ -202,7 +202,8 @@ def test_physical_clone_retains_history_and_fresh_readback(tmp_path):
     assert gr.tree_sha(source) == before
 
 
-def test_portable_baseline_and_foreign_fields(tmp_path):
+def test_portable_baseline_and_foreign_fields(tmp_path, monkeypatch):
+    monkeypatch.setattr(gr, "LAUNCH_ROOT", tmp_path)
     baseline = {
         "schema_version": 1,
         "gold_uuid": gr.GOLD_ID,
@@ -280,3 +281,53 @@ def test_published_report_binds_two_full_revisions_and_receipt():
     bad = dict(report["run_2"], revision_after="a" * 40)
     with pytest.raises(ValueError, match="repeat mismatch"):
         gr.verify_portable(dict(report, run_2=bad))
+
+
+def test_paths_for_local_and_archived_results(tmp_path, monkeypatch):
+    root = tmp_path / "controller"
+    kernel = tmp_path / "registered"
+    local = root / "reports/local/previous"
+    local.mkdir(parents=True)
+    kernel.mkdir()
+    monkeypatch.setattr(gr, "LAUNCH_ROOT", root)
+    sample = local / "result.json"
+    sample.write_text("{}", encoding="utf-8")
+    assert gr.pinned(sample, gr.digest(sample)) == {}
+    assert gr.checked_input(kernel / "data", (root, kernel)) == (
+        kernel / "data",
+        kernel,
+    )
+    outside = tmp_path / "another-project.json"
+    outside.write_text("{}", encoding="utf-8")
+    assert gr.main(["verify-report", "--report", str(outside)]) == 1
+    with pytest.raises(ValueError, match="input must be inside"):
+        gr.pinned(outside, gr.digest(outside))
+    out = root / "reports/local/next"
+    assert gr.new_output(out, [local]) == out
+    with pytest.raises(ValueError, match="already exists"):
+        gr.new_output(local, [])
+    assert sample.read_bytes() == b"{}"
+
+
+def test_only_registered_kernel_checkouts_and_ascii_target_ids(tmp_path, monkeypatch):
+    root = tmp_path / "controller"
+    kernel = tmp_path / "qualified"
+    root.mkdir()
+    kernel.mkdir()
+    monkeypatch.setattr(gr, "LAUNCH_ROOT", root)
+    monkeypatch.setattr(
+        gr.subprocess,
+        "check_output",
+        lambda *_args, **_kwargs: b"worktree " + gr.os.fsencode(kernel) + b"\0\0",
+    )
+    assert gr.kernel_root(root) == root
+    assert gr.kernel_root(kernel) == kernel
+    with pytest.raises(ValueError, match="registered project worktree"):
+        gr.kernel_root(tmp_path / "unregistered")
+    fields = dict.fromkeys(gr.APPROVAL_KEYS, "sample")
+    fields.update(target_id="CHEMBL42", input_sha256="a" * 64)
+    good = {"schema_version": 1, "approved": [fields]}
+    assert "CHEMBL42" in gr.indexed_approvals(good)
+    fields["target_id"] = "CHEMBL" + chr(0xFF14) + "2"
+    with pytest.raises(ValueError, match="approval identity"):
+        gr.indexed_approvals(good)
