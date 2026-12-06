@@ -1,4 +1,4 @@
-name: Verify Windows Fetch supporting helper lifecycle
+name: Verify Gold profile review closure
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -7,34 +7,32 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 8adc524132e5662578a7edbfe7c67b4f052cee6f
+          ref: 4214a3899baaa5606c44f03e6662c35a6f24bde9
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Check the helper role, inventories and routing
+      - name: Check canonical provenance and the architecture fingerprint
         run: |
           set -euo pipefail
-          uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results shadow-compare --repo-root . --base-sha 37df901a3d96eb49e63cb1d139afc69a0e5e09fe --head-sha 8adc524132e5662578a7edbfe7c67b4f052cee6f --output reports/quality/impact-shadow-compare.json
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --check
-          uv run --frozen --no-build pytest -q \
-            tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py \
-            tests/architecture/test_scripts_catalog_governance.py
-      - name: Record verified inventory changes
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check
+      - name: Verify the entire measured module inventory
         if: always()
         run: |
-          python3 - <<'PY'
-          import base64
-          import subprocess
-
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
-          encoded = base64.b64encode(diff).decode("ascii")
-          for offset in range(0, len(encoded), 4096):
-              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
-          PY
+          uv run --frozen --no-build pytest -q --artifact-selection=daily \
+            tests/architecture/test_module_coverage_inventory_freshness.py
+      - name: Verify the Git archive binding
+        if: always()
+        run: |
+          set -euo pipefail
+          git archive --format=tar -- 4214a3899baaa5606c44f03e6662c35a6f24bde9 src/bioetl src/iuphar_target_class > /dev/null
+          uv run --frozen --no-build ruff check scripts/ops/iuphar_gold_rehearsal.py tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
+          uv run --frozen --no-build ruff format --check scripts/ops/iuphar_gold_rehearsal.py tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
+          uv run --frozen --no-build pytest -q tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py

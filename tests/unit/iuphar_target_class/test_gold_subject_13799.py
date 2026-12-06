@@ -6,7 +6,11 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+import pytest
+
 from iuphar_target_class.gold_subject_qualification import _decision, main
+
+pytestmark = pytest.mark.unit
 
 ROOT = (
     Path(__file__).resolve().parents[3] / "data/iuphar_target_class/gold-qualification"
@@ -23,7 +27,7 @@ def _rows(file: str) -> dict[str, dict]:
     }
 
 
-def test_rebuilds_every_subject_decision() -> None:
+def test_rebuilds_ribosome_translation_and_rna_decisions() -> None:
     assert main(["--root", str(ROOT), "--issue", ISSUE]) == 0
     decisions = _rows("decisions.jsonl")
     assert len(decisions) == 166

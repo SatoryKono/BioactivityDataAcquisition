@@ -11,6 +11,8 @@ from iuphar_target_class.gold_subject_qualification import _decision, main
 
 from iuphar_target_class.primary_component import project_primary_component
 
+pytestmark = pytest.mark.unit
+
 ROOT = (
     Path(__file__).resolve().parents[3] / "data/iuphar_target_class/gold-qualification"
 )
