@@ -296,6 +296,22 @@ frozen reference cases. The new local assignments cover `CHEMBL2865`,
 `CHEMBL3770` and `CHEMBL3879868`. The EC-derived class for `CHEMBL3714292`
 was preserved. The receipt qualifies this reference cohort.
 
+## Effective-class policy `hgnc-uniprot-reviewed-target-class-v3`
+
+The shared configuration selects v3 for standalone, workflow and post-join
+composite target runs. After v2, an unresolved single protein can receive a
+qualified local class when its ChEMBL target, primary component, accession,
+taxon, rule and normalized input fingerprint match the pinned approval. A
+competing class or ambiguous primary symbol enters review. The evidence
+preserves the rule, its source reference and the observed component features.
+
+RF-008 run `d6ce6bb2-61d0-43b4-aecd-074cd03e5ecf` passed on 99 frozen
+cases, with 23 rule witnesses and six retained empty classes. Historical
+replay selects `profile.json` for v1 and `profile-exchanger-v2.json` for v2
+with their original digests.
+The frozen inputs and native proof can be verified and replayed in another
+directory using the [bounded RF-008 replay bundle](../../../data/iuphar_target_class/gold-qualification/rf008/README.md).
+
 ## Trigger
 
 Use this runbook to validate an offline IUPHAR classification dependency,
@@ -494,8 +510,8 @@ pipeline:
   target_classification:
     mode: enrich
     table_contract: "3.1.0"
-    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json
-    snapshot_manifest_sha256: "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
+    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json
+    snapshot_manifest_sha256: "3b973ee18f02cbd59e22a943aebc1b8098c2d7061b39af0e6b2a106e88a374fe"
 ```
 
 The profile directory includes the acceptance receipt, snapshot and pinned input

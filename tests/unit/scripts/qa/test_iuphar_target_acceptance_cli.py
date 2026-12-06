@@ -24,6 +24,8 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     matching_policy = "rf002-uniprot-roles-2026-11-23"
     extended_reference = object()
     profile = SimpleNamespace(
+        profile_sha256="a" * 64,
+        reference_pins={},
         snapshot=SimpleNamespace(
             snapshot=SimpleNamespace(snapshot_id="test-snapshot"),
             completeness=SimpleNamespace(publishable=True),
@@ -78,3 +80,4 @@ def test_iuphar_target_acceptance_forwards_matching_policy(
     assert len(requests) == 1
     assert requests[0].provenance.matching_policy_version == matching_policy
     assert requests[0].extended_reference is extended_reference
+    assert requests[0].qualification_profile_sha256 == "a" * 64

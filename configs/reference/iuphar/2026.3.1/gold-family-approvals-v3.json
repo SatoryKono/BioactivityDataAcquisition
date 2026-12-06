@@ -1,0 +1,3235 @@
+{
+  "approved": [
+    {
+      "accession": "O75533",
+      "component_id": "5453",
+      "input_sha256": "17abfd9a751c2d54baa173326a315c891f935cc6dd4cb2bd5ee146351a5adf75",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75533/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL1229013",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15393",
+      "component_id": "5282",
+      "input_sha256": "5a4f71436b7808cc9efd0c77a4e252a039cfd2b839af3cbaf8a8aca6bbfed456",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15393/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL1250378",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P13501",
+      "component_id": "5166",
+      "input_sha256": "90fe455b19ef19c5b7e314e0a81c9d98b9db2201a73afe6680026ed42b039623",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P13501/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1275217",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15056",
+      "component_id": "5195",
+      "input_sha256": "97aeb6e03f1fda138edad244935e596e5e2e1bc363de3aef3fdd5d79faeebc6f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15056/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL1293274",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P11940",
+      "component_id": "5010",
+      "input_sha256": "eaef13ad7ebab4a0d5ab9b69249696a873a1b7c19480835e02f8777f4c39bf45",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P11940/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL1293286",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61981",
+      "component_id": "5075",
+      "input_sha256": "25b429c6ec0ae4030286db2fce6ae265b8986303f013779cedd18c49e4faf397",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61981/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL1293296",
+      "taxon": "9606"
+    },
+    {
+      "accession": "G5EF15",
+      "component_id": "5135",
+      "input_sha256": "96ba208be2984fa1e8da2b4161231681ba54670e384107b7de25ff2a3215a506",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/G5EF15/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL1293304",
+      "taxon": "6239"
+    },
+    {
+      "accession": "O60583",
+      "component_id": "5327",
+      "input_sha256": "6363bc42cd6753ac20f3c52a09da4fee337242ec9204378955fe285a08142c49",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O60583/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL1293321",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P13500",
+      "component_id": "5099",
+      "input_sha256": "0bd650fb9fb6251a8acc8a8d8b341f07949b40b725263a86ff78d975539978cb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P13500/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1649052",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P83916",
+      "component_id": "5383",
+      "input_sha256": "5c99f8682096545f895dc7b73f80a91d4d8daae4b87c86dd1c4fe4cf4cec5cb9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P83916/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL1741193",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q04637",
+      "component_id": "5387",
+      "input_sha256": "8b3c4c704d998948b8e232faafa4d2c9f41894a5f7c05ee03a35afa65ea3f602",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q04637/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL1741197",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14116",
+      "component_id": "4858",
+      "input_sha256": "f3d1c830c1baf0a903805d2d9249e7ec871f60073d9eb918f22f9e3be8cecc98",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14116/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1741305",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P27694",
+      "component_id": "5373",
+      "input_sha256": "ada40c0dd13a47de32ba3d57f533619f0cdb0cd5426bc1743df4ca0e45535986",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P27694/entry",
+      "rule_id": "RPA",
+      "target_id": "CHEMBL1764940",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P15692",
+      "component_id": "74",
+      "input_sha256": "07e9eaac66c940e42b37baec2a228f25716110a7efeba6ab11f3aaf8c540139e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P15692/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1783",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62745",
+      "component_id": "4987",
+      "input_sha256": "1b06221ebfb3a0d0e7e8e90d076110b297a90b2ac33d4b86770046d7e491dfa1",
+      "proposed_class": "Enzyme.Hydrolase",
+      "reference": "https://www.uniprot.org/uniprotkb/P62745/entry",
+      "rule_id": "Rho",
+      "target_id": "CHEMBL1795102",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P05231",
+      "component_id": "5726",
+      "input_sha256": "f22ac64067ecbe4559b27d974ac5f8ed284faa1ee82f7a5f9c540b59b0619b1a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P05231/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1795129",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P12643",
+      "component_id": "5714",
+      "input_sha256": "3bfc1ff67b2c9244de0dbd713f9a534835e8ee932aeb7bcd8d1db72c71710291",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P12643/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL1926496",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P42677",
+      "component_id": "5720",
+      "input_sha256": "7649e96ec5f8284a4cbc43d002d34d64fa74ea55143e327f896a45d4ca19d78b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P42677/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL1932893",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P09651",
+      "component_id": "5771",
+      "input_sha256": "feeab58ad13faa89ef8f62966d17c61d4ae6ff075f6f9a59e0c43f789a128bef",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P09651/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL1955709",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9WTN6",
+      "component_id": "5936",
+      "input_sha256": "9cd94d5d42964ea4559b810bcf8eec36c2a99d197dddf9e25c868217086671ff",
+      "proposed_class": "Transporters.SLC superfamily of solute carriers",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9WTN6/entry",
+      "rule_id": "SLC",
+      "target_id": "CHEMBL2073715",
+      "taxon": "10090"
+    },
+    {
+      "accession": "O60563",
+      "component_id": "450",
+      "input_sha256": "a8fbb6e4aeba9ac2abb85fb92db0989ad9f77df61a24e22188f709a3a63cb7ef",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O60563/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2108",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P05230",
+      "component_id": "462",
+      "input_sha256": "d3ff618b50b462e92743aa9b42089be1d22b6dafb74155d5505145e233c22420",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P05230/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL2120",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P24592",
+      "component_id": "481",
+      "input_sha256": "7e6812ba76f3e21fb725258a615ce9c1cb81d1db42a42ed8da63a1f6ba89b6d6",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P24592/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL2139",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P10145",
+      "component_id": "499",
+      "input_sha256": "6791fe504d682e1737c4a7cf3817b7deb04c99218d856b0ddf614095d2f19282",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P10145/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL2157",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P51946",
+      "component_id": "506",
+      "input_sha256": "3e7d1220cdacbed20b3deee969612a64e65bf02f7db7bdbb2b2c6e1c72a6bbed",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P51946/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2165",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P22692",
+      "component_id": "651",
+      "input_sha256": "3a53a006c1bd881fab6aedb3fdfaadebb3d73c6773caac156c045a54eb0d9489",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P22692/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL2310",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O75909",
+      "component_id": "7311",
+      "input_sha256": "560f85d8f7c5f0783cf08b90fe65a737115e8bc70ed404bbb3ed22b582fc8e6d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75909/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2346490",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9HCT0",
+      "component_id": "7329",
+      "input_sha256": "6c51cb80c54711c9c4d50e58841a7eb58688e5b598c16e4816114e0f03464ef3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9HCT0/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL2362983",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y275",
+      "component_id": "7801",
+      "input_sha256": "1b40b450f24ebcebadbc91546cb979b5058053f7b128014971c45889359086c1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y275/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL2364158",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P24863",
+      "component_id": "8180",
+      "input_sha256": "2d7c3c9a6ebd1105b04d02d7fc9bc93f69a222607074255dfc3b02c4c29f47a0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P24863/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2401607",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P30281",
+      "component_id": "763",
+      "input_sha256": "14a12ca51d2ff9b8954a8af5e545c58c64bc650ffec3d46c050942a918fca42d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P30281/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2422",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P20248",
+      "component_id": "918",
+      "input_sha256": "842c041d8e75f36484ff3a31e8858564e2690755884366c00805ddd314792837",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P20248/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL2582",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P24593",
+      "component_id": "1001",
+      "input_sha256": "b2c652eb951aea689acd5b8e5f88c253f8a7578d13c63fdd7b1f86ff85d28d83",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P24593/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL2665",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P08123",
+      "component_id": "1021",
+      "input_sha256": "37662f12d0129177d6b693241c74df2d2fab2d85348d3f99efe707727334df63",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P08123/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL2685",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P18065",
+      "component_id": "1415",
+      "input_sha256": "2fed6ac9073f03f2f36e7d530e92275337800c0addc13647d2bef95c6e40abc9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P18065/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL3088",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P09038",
+      "component_id": "1434",
+      "input_sha256": "b5947f44a554d6c25c71001514b891b7959fc74a5ca7aff4b537e6eaf9e66760",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P09038/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3107",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P80098",
+      "component_id": "8493",
+      "input_sha256": "fc575eb4980dd587cf168bb5fea11c5fbd371dbf81d5fe6f8db06ec0835272fc",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P80098/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3217391",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15389",
+      "component_id": "8497",
+      "input_sha256": "fd552f6cc3df14e654a475b7a3a60b155b5e38b859ccd41925288ec7c5f7ddb2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15389/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3217395",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P21781",
+      "component_id": "8616",
+      "input_sha256": "0232346d9a6883b1c2726f4be39a6bd363880c08e2e39838cb965e0a33f98c3e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P21781/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3286071",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P08620",
+      "component_id": "8617",
+      "input_sha256": "1e7fd1f98e46cf0864e82031ba0dadeb95e83433cc61994ff9b882ffe0fe5d7e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P08620/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3286072",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P22004",
+      "component_id": "8623",
+      "input_sha256": "ae89812e146a47cf1c9dcd2c2de13f3396287a1217817488c72874add7308048",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P22004/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3286078",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P23588",
+      "component_id": "8895",
+      "input_sha256": "d14c5723a580a82df6dc526e2051f1baab00861a72148ce401dd681dae962611",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P23588/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL3308928",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62258",
+      "component_id": "9660",
+      "input_sha256": "9ed9843690f6b92b69e83223950befe326a7f78568c7ef7c6a638730bbafedac",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62258/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL3329082",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q01844",
+      "component_id": "9715",
+      "input_sha256": "1c2397119a63f60b1efb0729c5625b13e92b4ce3fae00d3f9e18302bf8c86d3f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q01844/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL3351202",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62753",
+      "component_id": "9727",
+      "input_sha256": "71c33004b5197baa7c7ceaf08e1d336bd8b3b810206b2d794c8c019454a149bd",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62753/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL3351215",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61978",
+      "component_id": "1790",
+      "input_sha256": "89b19ad84ca750bcaab4d3b4c8cb117c3601ad9193bdaba1d8d441e73d650c2e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61978/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL3469",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P36836",
+      "component_id": "9830",
+      "input_sha256": "5f5215f669c0b3dbcb14718d76741ee6cea78677d4b61cd5545bd8dde12727d7",
+      "proposed_class": "Transporters.SLC superfamily of solute carriers",
+      "reference": "https://www.uniprot.org/uniprotkb/P36836/entry",
+      "rule_id": "SLC",
+      "target_id": "CHEMBL3509595",
+      "taxon": "9986"
+    },
+    {
+      "accession": "P35225",
+      "component_id": "9957",
+      "input_sha256": "1c43677a788c6adbcb6d1df871d60d6c52ef031e660d5b4b125a3aa992e51432",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P35225/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3580486",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49765",
+      "component_id": "9959",
+      "input_sha256": "af025b352ab81b764e38805d996921b4cc3671bd5ab63a6662e7f0d230efcce9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49765/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3580488",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15123",
+      "component_id": "9960",
+      "input_sha256": "ddeb8f3ee38c383a345b023cb8d30bde285278288acb2d71bd7cfc1cf0435780",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15123/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3580489",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P01583",
+      "component_id": "9967",
+      "input_sha256": "ca35c259bd881a4ca8684593ff656270db778dd29d12fad33e8b2a9931c0785b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P01583/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3580496",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P07305",
+      "component_id": "10188",
+      "input_sha256": "4be19d6062a78970bc65b6a8c13fcd87964901a4b23b7121fed61fed0a480201",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P07305/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL3707465",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q04917",
+      "component_id": "10738",
+      "input_sha256": "2fe7dee783ae32a5035707e7c699600cb8a28d2fbeb74758ebc334051a8153a9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q04917/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL3708585",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P31946",
+      "component_id": "12556",
+      "input_sha256": "43687f5bd5ba5037e1f38c183f7c815150f4589e0cebf3794a4fda88eeff53fe",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P31946/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL3710403",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P27348",
+      "component_id": "12561",
+      "input_sha256": "1316cb15054bc33567335dece9591f3c6cba60af1bdbd2a628d7c0e181da2283",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P27348/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL3710408",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P05112",
+      "component_id": "15048",
+      "input_sha256": "46dee167efbd3c152ce8bf744b37e8fafb967e04266925ba61a873d3c388b4f7",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P05112/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712894",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P23510",
+      "component_id": "15054",
+      "input_sha256": "ec1b7875ff590f34a1ac1719dd88e98f63cfc431114bde0e4b210f8d721d428e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P23510/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712900",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43557",
+      "component_id": "15068",
+      "input_sha256": "5785837549ce1c63ea34df4f74074492e4fb52ad049740f07c160d4dd07ec74f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43557/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712914",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9GZX6",
+      "component_id": "15069",
+      "input_sha256": "3c008ad1de75d9286c864b247407adb059c50021a39a57e0b2a551f1d6fea88f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9GZX6/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712915",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P22301",
+      "component_id": "15074",
+      "input_sha256": "363a1a361d3f5923fde9b2aa7daaf0496e6144dfd4f034020765a88e73e4e5ad",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P22301/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712920",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P15248",
+      "component_id": "15086",
+      "input_sha256": "82d11789d49dbbf1c0a2db56e205ccd71ea930ddf6df8b8e98504a365d82f30a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P15248/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3712932",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P98088",
+      "component_id": "15174",
+      "input_sha256": "ac6ed30f7bcf4417cdaff4749c94d862f9c3f20375ca21ba7abab59c92ea950a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P98088/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL3713020",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43508",
+      "component_id": "15177",
+      "input_sha256": "2f02646a51b9399dd7d9c1099b1b3a49a76b7340c6f83acd3436c836b7c99696",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43508/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3713023",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O75888",
+      "component_id": "15590",
+      "input_sha256": "7e5b3702d50de3c6418b73dac23d66d6e19427ecceac031ddf00f9d9d6d4b05b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75888/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3713436",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NYY1",
+      "component_id": "15603",
+      "input_sha256": "daff3cb6a501a129f0d0d4a88814fd83e8a9ff290d10173e1ade2034058e363c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NYY1/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3713449",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O95393",
+      "component_id": "15607",
+      "input_sha256": "9447006dea9c0fd5e66ac5d2d4e8f1a773310293234d06ecb3256dd368f5c4d6",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O95393/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3713453",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9GZV9",
+      "component_id": "16067",
+      "input_sha256": "7e7ec339c5404838ef0dedfa6c6689e04b0e103b6389d7e9477b98f70a78fbce",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9GZV9/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3713913",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49767",
+      "component_id": "16311",
+      "input_sha256": "e2e6a4f3b2344362fcef9b887d31796b4d1aadf4973908f60c00ccfe5c77095d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49767/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL3714157",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14781",
+      "component_id": "16957",
+      "input_sha256": "f40ef5497f60efe17cb599f4f67b5903248da0438630220ff8c5d053f091a9fd",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14781/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL3779761",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O95503",
+      "component_id": "16958",
+      "input_sha256": "2b846251e8f60a63a2e17690ba14df2a1b179548b75990a1c486db9ff195fc14",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O95503/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL3779762",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P31943",
+      "component_id": "16971",
+      "input_sha256": "a83f0300c6ecdaea13ada42608857541f346e183e10bb65d09262cf24e1e89a2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P31943/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL3797013",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13185",
+      "component_id": "17020",
+      "input_sha256": "8b7e5c0b548d819de3c0029c07fde725edbbf4c6df002d8f47869e2407483882",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13185/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL3826866",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P45973",
+      "component_id": "17021",
+      "input_sha256": "b703beee12cedbadba2598b21451aa9b332a112863893b5cc7fdae67ca291a59",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P45973/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL3826867",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P51114",
+      "component_id": "17166",
+      "input_sha256": "a076d292dd7ad8741bb23d7820116b6824cffa5119e3ae3b2d5ec12bc97acf82",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P51114/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL3879858",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P53420",
+      "component_id": "7850",
+      "input_sha256": "c5bb3c89f3beb56439ec2cd41893dd6f97bee16fc9ed495e7a4d20f4d11e8994",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P53420/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL3988505",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P17936",
+      "component_id": "2316",
+      "input_sha256": "943fcf4db71230501839872a774b94dea938941bd6a0c64863d893a8d7c3f0db",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P17936/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL3997",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q05516",
+      "component_id": "17580",
+      "input_sha256": "463ecea4d91354ea3bf6a51d2b2a7d14b90c6ca0b6b612d6cc92d9534100115f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q05516/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL4105726",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9H9E3",
+      "component_id": "17587",
+      "input_sha256": "71df8dfe1240062c5f45d55c1e2fcf69562b6318564d5a92835cda4583e0f2ef",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9H9E3/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105733",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q16891",
+      "component_id": "17622",
+      "input_sha256": "868776d39d9e2bc73889829d0c6932e0f249097ee2e5abfe1171f565a1848b48",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q16891/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105768",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43592",
+      "component_id": "17655",
+      "input_sha256": "b142dec997fb413f8f928c9442b44abc5decf181e20e0b9664d4ada987166cb5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL4105803",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8WTW3",
+      "component_id": "17657",
+      "input_sha256": "e018d79507ba30a40b9ec6f45b1a6d16af6c4c4aa665742f12cf72f006ca8764",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8WTW3/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105805",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96JB2",
+      "component_id": "17694",
+      "input_sha256": "88d1df21c4bb6af487e468a91267bc025d09605667b136b24ef3a387cc94ccb5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96JB2/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105842",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P83436",
+      "component_id": "17695",
+      "input_sha256": "b6d1d50e37951723adafd6ac19d2ae6b86cebedbd6228df4165646e5e4dc465c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P83436/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105843",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NX63",
+      "component_id": "17729",
+      "input_sha256": "7b98e527832688dfb8ac40c2c84eaa4a59dd221a7f3ba27fb531ec8c37e18bf5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NX63/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105877",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96MW5",
+      "component_id": "17732",
+      "input_sha256": "3b5313d3d1f6905fe2aa4e117e4cea42ffea247df4efeb1e38c65be3e37da7d5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96MW5/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105880",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P22674",
+      "component_id": "17747",
+      "input_sha256": "76d6af48bd7959534e890c9827ac3b03f7488e0f969ce2dd8b67fb2b1eb6b751",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P22674/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL4105895",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P63104",
+      "component_id": "17751",
+      "input_sha256": "4355888a94ef1a804b63c3b91b180198022148d216de2404fe3d4ca1229b3e3c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P63104/entry",
+      "rule_id": "14-3-3",
+      "target_id": "CHEMBL4105899",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q5TGZ0",
+      "component_id": "17808",
+      "input_sha256": "2a61814b6bf00f1be0b919376475ae653e079c629e1f2322bb2ee83988a1dc66",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q5TGZ0/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105956",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y2V7",
+      "component_id": "17814",
+      "input_sha256": "77bfb40d6df70017675dcad88d1d0ffc93b655093f282c5f7a8e1126b6996e27",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y2V7/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105962",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BRQ6",
+      "component_id": "17845",
+      "input_sha256": "08f227e28d9e1dbcea60211253b6de3a41483daccad51338cca07a803ec075a1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BRQ6/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4105993",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P08833",
+      "component_id": "2497",
+      "input_sha256": "c7b2bdb78a435a3ce61e7348e736931b48cb0f07abbf17355fc2748d1ea36a0f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P08833/entry",
+      "rule_id": "IGFBP",
+      "target_id": "CHEMBL4178",
+      "taxon": "9606"
+    },
+    {
+      "accession": "E9PU00",
+      "component_id": "17963",
+      "input_sha256": "952f0acb512634eb7556c40bd486fdece71df23e42552e550606013c285a24f9",
+      "proposed_class": "Ion Channel",
+      "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4009005/",
+      "rule_id": "TRP",
+      "target_id": "CHEMBL4295541",
+      "taxon": "10116"
+    },
+    {
+      "accession": "O15143",
+      "component_id": "18077",
+      "input_sha256": "95707eb178751e13dac2713413b222ac60bf540812340e28e0a3198c4e1aab75",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15143/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL4295656",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15144",
+      "component_id": "18078",
+      "input_sha256": "af8ed2feeb2a3a23c08c2e56e7ed8537bba2180a3c87ed11471ba6730751e28b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15144/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL4295657",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15511",
+      "component_id": "18079",
+      "input_sha256": "2022d9c18bd7bd6db1b6ca4a4ef1922aab256f8b05dd13edfa46eba37229da98",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15511/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL4295658",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O75694",
+      "component_id": "18101",
+      "input_sha256": "71ded04648beca851465683d3d94017b3092d56b4d762268e186068b95065677",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75694/entry",
+      "rule_id": "GO:Pore",
+      "target_id": "CHEMBL4295680",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P05387",
+      "component_id": "18447",
+      "input_sha256": "22877cb8d757345092685d8232a877e70929dd7404b37cacab8790c38b725e7e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P05387/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL4295698",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P09493",
+      "component_id": "18125",
+      "input_sha256": "fdce00bb3e6a27c22cfd471d24abff1c0bf87926d16725f3bd0b740c09bb9a26",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P09493/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL4295705",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P17081",
+      "component_id": "18141",
+      "input_sha256": "0e57cc9997b8a00d972027763fa1b4f403536182c8e62758b8bb9d1aa480f0d1",
+      "proposed_class": "Enzyme.Hydrolase",
+      "reference": "https://www.uniprot.org/uniprotkb/P17081/entry",
+      "rule_id": "Rho",
+      "target_id": "CHEMBL4295721",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49406",
+      "component_id": "18191",
+      "input_sha256": "11458fe93bc66dd1d16e6823738e4afb63ff320a15d0fd132221c8365fa4d113",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49406/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL4295771",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P52815",
+      "component_id": "18200",
+      "input_sha256": "be0b2b466f2f3a5fcdd65c4d13ca561bb0c5a3af017c56353ef631eda0ccfdcf",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P52815/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL4295780",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P98179",
+      "component_id": "18213",
+      "input_sha256": "0a2b2af5c4637b434f2b365ef01e8f56aaa0128017be2830d3e6161a9b03e1f1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P98179/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4295793",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q07955",
+      "component_id": "18225",
+      "input_sha256": "ff5f165937c75d4326da5ea1da3520e20a841296f7702ccc5543f9748d39a8a1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q07955/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4295805",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13242",
+      "component_id": "18233",
+      "input_sha256": "6937701bb457ed348d9593ede9d06cc1b4dc6a45fcb00e2404993de9e86a263c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13242/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4295813",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13347",
+      "component_id": "18234",
+      "input_sha256": "2695df06c767cf0b12da9f488e42d4fad07071955e99605832e99b04b2ccf0a5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13347/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL4295814",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15365",
+      "component_id": "18244",
+      "input_sha256": "c05b5c3c46ed01b128a4ea88abe90325a40768dd8926753cba35c28c19983469",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15365/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL4295825",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15366",
+      "component_id": "18245",
+      "input_sha256": "1a0ee94a11a8020fac7291524c5d2776feed9ef2db65b1e3c1c4355f7df36d13",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15366/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL4295826",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q92583",
+      "component_id": "18334",
+      "input_sha256": "312331e76fd02cfb42a53ce9036d4ba4c6927d200486481fb3c07a5ae63625fc",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q92583/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL4295915",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q92888",
+      "component_id": "18337",
+      "input_sha256": "37bb0b566f202fa224e47b37d83d7255aea1a2a075486770662580b8bc443cd5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://amigo.geneontology.org/amigo/term/GO%3A0005085",
+      "rule_id": "GEF",
+      "target_id": "CHEMBL4295918",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BY44",
+      "component_id": "18357",
+      "input_sha256": "1733587a9fd67050e8f6104e125234c92e407fe76ea852a336debcc1171752bf",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BY44/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL4295938",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UHV9",
+      "component_id": "18395",
+      "input_sha256": "9b1f1faa49ec492fc5b9788100c76d13c803061a117fb55c1e8ab0e7b7874e0b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9UHV9/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4295976",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y2R9",
+      "component_id": "18405",
+      "input_sha256": "56f327dde7ec685ee82e9ecbed2eeaa3d9de10ea6e1e82d27dd711e52ab6b322",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y2R9/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL4295986",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y3D9",
+      "component_id": "18409",
+      "input_sha256": "4ea40a04d7d7b95192ce710ba38b38e79705e4ca0625fc44e6a8f414040f2aa1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y3D9/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL4295990",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y5A9",
+      "component_id": "18411",
+      "input_sha256": "f47b917f2965d3b5c217f3593a5abfbd5f9cfadd0c6899a49a7ed09a75c07e23",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y5A9/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL4295992",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O60506",
+      "component_id": "18416",
+      "input_sha256": "955f73a0ee10518cf1408a5faac9e1507bd4afdf29994995d2522415bc711e63",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O60506/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4295997",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P55795",
+      "component_id": "18424",
+      "input_sha256": "e39f38d91b3898e6b450cf4d3f72a0b0a2dba764ed0d03bfd425b30d9291259e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P55795/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4296005",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14103",
+      "component_id": "18428",
+      "input_sha256": "c68af4b061cd8810877dcefc6a3741c956f6c4b4502415d419f4cf3c6dc76827",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14103/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4296009",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P56537",
+      "component_id": "18439",
+      "input_sha256": "d8aa1cf0a7febd99c835808f3cb453c63ccac76e34a95f900153bc2eb593ba70",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P56537/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL4296020",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43790",
+      "component_id": "18637",
+      "input_sha256": "9048af5012f60f0578e5751445af5b312af882bb6caf0d7a2333c12b5f0bb19d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43790/entry",
+      "rule_id": "GO:Ker",
+      "target_id": "CHEMBL4523139",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P52597",
+      "component_id": "18739",
+      "input_sha256": "e42299917fd885b2fe2f246bc1c9688f1e611817faac904cb4ae2209895ae4d3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P52597/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL4523238",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P78385",
+      "component_id": "18765",
+      "input_sha256": "c302d8ab9c3832022258d609a76e133c5d028e144c9f4678d6f95d9013a90dc0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P78385/entry",
+      "rule_id": "GO:Ker",
+      "target_id": "CHEMBL4523262",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P78386",
+      "component_id": "18766",
+      "input_sha256": "cea3dca2ad585bcfd4000e8e5f867ba5eb4f1e602bd92b6642530a4bfbc677b2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P78386/entry",
+      "rule_id": "GO:Ker",
+      "target_id": "CHEMBL4523263",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P84096",
+      "component_id": "18771",
+      "input_sha256": "463a6910c8a421c50d149c1a7dab5dcbedf117617bfd8c8dc19055296debb7a2",
+      "proposed_class": "Enzyme.Hydrolase",
+      "reference": "https://www.uniprot.org/uniprotkb/P84096/entry",
+      "rule_id": "Rho",
+      "target_id": "CHEMBL4523268",
+      "taxon": "10090"
+    },
+    {
+      "accession": "Q14533",
+      "component_id": "18796",
+      "input_sha256": "2169e1add620d75324fe1f37e6f6d1fe72f0401a92a39d034aaa18ca628dd9eb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14533/entry",
+      "rule_id": "GO:Ker",
+      "target_id": "CHEMBL4523292",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q56A73",
+      "component_id": "18825",
+      "input_sha256": "f0ee4b3c0253863fd8c378e47e55b58dbc09ce66f1174c057893f61f090b6cf9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q56A73/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL4523321",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q5JUX0",
+      "component_id": "18829",
+      "input_sha256": "679a0129e82ed5c1a3a530a7339fe885b9d71805bc56152b1d5c14ec11918335",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q5JUX0/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL4523325",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8CIW6",
+      "component_id": "18892",
+      "input_sha256": "1ae88c5e15c6e0d23673c5268aff5c15b37c8e0e018a8de06680b2d43be4377a",
+      "proposed_class": "Transporters.SLC superfamily of solute carriers",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8CIW6/entry",
+      "rule_id": "SLC",
+      "target_id": "CHEMBL4523388",
+      "taxon": "10090"
+    },
+    {
+      "accession": "Q8VD38",
+      "component_id": "18913",
+      "input_sha256": "b26ffa620015de71a1bb8386f1a89fe6432896f8b4aa404e74cdd0220b272711",
+      "proposed_class": "Ion Channel",
+      "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2396881/",
+      "rule_id": "TRP",
+      "target_id": "CHEMBL4523409",
+      "taxon": "10116"
+    },
+    {
+      "accession": "Q9BPZ2",
+      "component_id": "18944",
+      "input_sha256": "c283319bc9014bb7bd5a1a5c8e7fa06b33073c2d960c6200641208bfe908c9ca",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BPZ2/entry",
+      "rule_id": "Nucleus-readers",
+      "target_id": "CHEMBL4523440",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NZN5",
+      "component_id": "18981",
+      "input_sha256": "86467dc0dca241b70e294e587c8d94a2d9d8fc09fb354810dd61478eec124486",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://amigo.geneontology.org/amigo/term/GO%3A0005085",
+      "rule_id": "GEF",
+      "target_id": "CHEMBL4523477",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96PD4",
+      "component_id": "19494",
+      "input_sha256": "58e18ab3f52b85b98968ab165d8c335ba3c09f4be02e52c544bb826023b6c7c0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96PD4/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL4630880",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O95760",
+      "component_id": "19504",
+      "input_sha256": "8b89d4559a2013c6c9abd194ddf9f0b022a50fd5db1562232f76da96f7a4b85a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O95760/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL4630890",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9HBE4",
+      "component_id": "19605",
+      "input_sha256": "eabbfc06ae0c926fae2a71bef417aa3401606fad4ff912276c033d5278740561",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9HBE4/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL4665586",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q08050",
+      "component_id": "19688",
+      "input_sha256": "d5f2a0f4faecea4e08a7bf80053ea2b31f2b0b1bc4abba887922fb9113514662",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q08050/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL4739852",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O88939",
+      "component_id": "19829",
+      "input_sha256": "f612bda66e109f858d10cded3a70ccd2021d9ba38519d88a3892684af2b9c9d0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O88939/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL4879422",
+      "taxon": "10090"
+    },
+    {
+      "accession": "Q9CQ10",
+      "component_id": "19910",
+      "input_sha256": "5cde3c0526d724ae2fbf6ee9e763b9dd1e988df5c4b6aa94834593ad4478c446",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9CQ10/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL4879506",
+      "taxon": "10090"
+    },
+    {
+      "accession": "O95625",
+      "component_id": "19950",
+      "input_sha256": "b8b635447f1ae4619b6157c0a0e3d938cdbb5c1d3b4f67cf77b0a2b9a566fd1f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://pubmed.ncbi.nlm.nih.gov/35104841/",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069363",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96C00",
+      "component_id": "19952",
+      "input_sha256": "d454f73edd54b39f2466eff182ba1f83bae82b727ef1198324cc38bdc9b8cb8c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11305084/",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069365",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43298",
+      "component_id": "19956",
+      "input_sha256": "350a4dfe803b4ecdaafbb814abe70c5313ce905ae5db89919e592aadadb2fd05",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43298/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069369",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y2K1",
+      "component_id": "19957",
+      "input_sha256": "397dc5588362da61c74d84836282e086220c2bdb57943a844f574bc25c852d72",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y2K1/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069370",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43167",
+      "component_id": "19958",
+      "input_sha256": "0a8f52f46e03f23a9800c9dcfb65bdd7b6f98686bc27a3195814e17010ae6cbb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43167/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069371",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96DT7",
+      "component_id": "19959",
+      "input_sha256": "f4eca7ada733f7c21432cbaaa478ad3f20c8105d131c4ac2cd60c2356399c68c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://doi.org/10.1093/nar/gky1289",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069372",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8N680",
+      "component_id": "19960",
+      "input_sha256": "b563af8a7a2cd8eee8fa194008eed4384af3622376509398922b5b42fc858d1e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8N680/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069373",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13105",
+      "component_id": "19961",
+      "input_sha256": "ef7a61ec5817dcbd91fdb7e3e03dded40acf5ba69b65612f230651b59119dbba",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13105/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069374",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43829",
+      "component_id": "19964",
+      "input_sha256": "76932b601917b540c18ee4647d76cd5c4f88efc9cdd888d86f1f90206e9eeaaf",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43829/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5069377",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P02458",
+      "component_id": "7832",
+      "input_sha256": "16e4fac2967390aa997f4ebc0f73ec496be94d2151bbab32832252b6b8cc6b1c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P02458/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL5169108",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P51116",
+      "component_id": "20183",
+      "input_sha256": "4f76a500476fba221cde9828bf6801d3169ea5094a0a6baefcdb9fd02ecbac30",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P51116/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL5169136",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q7Z739",
+      "component_id": "20218",
+      "input_sha256": "1ee83b8f4ee965c2a7bb334cf1c858e77a4a501dfbf48d04432410821db052a9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q7Z739/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL5169172",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BYJ9",
+      "component_id": "20237",
+      "input_sha256": "a1ac495414caa1f68a935504ddad2d9117014225529d4e7bbf4ac2d2add3c609",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BYJ9/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL5169192",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y2Y4",
+      "component_id": "20350",
+      "input_sha256": "a97cfe18a8836c80b7a2e2f570d712a95e9512b09c6f5a10a212b7b6d37851c0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y2Y4/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5291542",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NZH8",
+      "component_id": "20369",
+      "input_sha256": "dc014f9fd7a7aebc7b9d9877c08754410e3e5054fd6557929587a0b7d8647c2f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NZH8/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL5291561",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P52272",
+      "component_id": "20418",
+      "input_sha256": "de86bdc90a4e48f054ca2f4c81912594cdc80be7bcfd3797e479da12c101d9c1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P52272/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5291610",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q12778",
+      "component_id": "3591",
+      "input_sha256": "c152bdab8ca342cb80cb7601e3d1d2f0ddebe19623c00124efa4ffe7d64d44f4",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q12778/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5294",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13310",
+      "component_id": "3629",
+      "input_sha256": "fe59d79cda82f098170658cdb3a30fe0a166aaa980c6610929f5c38393622b4f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13310/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5333",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NZI8",
+      "component_id": "22800",
+      "input_sha256": "27eef4864b1ba431f0f9a35155b507a1e46a947a4bed838cbe7f15b57e1bc8ec",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NZI8/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL5465263",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P57721",
+      "component_id": "22829",
+      "input_sha256": "dc979e247535f0d4ddd95b7c67a6df2953ec8f478f59f6d576fcdb3dc21f86a7",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P57721/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL5465293",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q12874",
+      "component_id": "22839",
+      "input_sha256": "79330cbe88e02246a0b5c729475d8a79423fd383ed4e2ec2fc118fcfd846ba80",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q12874/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5465304",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96DH6",
+      "component_id": "22879",
+      "input_sha256": "0ae7b864f16a0c3b8e4a66a37057a1f73cdd59da9d5d853472cf739ae63beaa2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96DH6/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL5465344",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q99958",
+      "component_id": "22883",
+      "input_sha256": "46e18352dddd9472b7e0a1bfc0f9e88e1c374c93546154c4c571c3e65d6ebcde",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q99958/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5465348",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P08134",
+      "component_id": "8875",
+      "input_sha256": "8ea73b98aaf9ebe5979c39d73edfb4578003d0e068d7ae42804c986e59e6aa3d",
+      "proposed_class": "Enzyme.Hydrolase",
+      "reference": "https://www.uniprot.org/uniprotkb/P08134/entry",
+      "rule_id": "Rho",
+      "target_id": "CHEMBL5465545",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q02388",
+      "component_id": "22954",
+      "input_sha256": "35c3e01415bbb819caa32b018718d02d0ce2f6148037bcdc1bd2e154c3c01d4c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q02388/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL5498505",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P48023",
+      "component_id": "4070",
+      "input_sha256": "b0d8aacfeb8285f33485c3c49baebdd4bfd3ca50097df61902a8152825b3e354",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P48023/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL5714",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9HAV4",
+      "component_id": "23000",
+      "input_sha256": "101e3057e0686ef9441fed4f15f05c11a26e6805303dafe48f4b218a3ae10bf6",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL5724609",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P16403",
+      "component_id": "23062",
+      "input_sha256": "33d99f3de9c1aea08fadb3d6173410296c1ab27e1566283874261bfe1508a173",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P16403/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL5724671",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P35637",
+      "component_id": "23070",
+      "input_sha256": "ec53635db1f808525d5bdf0a61415059b94c48c5e758b2fb0ca5a86cf750fc7f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P35637/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5724679",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P59998",
+      "component_id": "23108",
+      "input_sha256": "662ef97be81e16b7f81dce76b1b8372c21bd633e9d84912959092e7bb035597b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P59998/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL5724754",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8N684",
+      "component_id": "23112",
+      "input_sha256": "590ec0b136a325e81e9ca02c263efb71e549cf9871145434599933ddf2c84da1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8N684/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL5724758",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43809",
+      "component_id": "23134",
+      "input_sha256": "69e3e2aafadb809cd0424d49742c16be2b34a54515c3c3e70a9001b5dd88eb0c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43809/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL5724780",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q10570",
+      "component_id": "23135",
+      "input_sha256": "f8056a4860d04a63dfe7500c00a3d95b1ce27c5e9432e08a32997a35b49c43f4",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q10570/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL5724781",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q7L2H7",
+      "component_id": "23160",
+      "input_sha256": "fa5076d5a04d34fb46af0b21f60df5de7cf53049b26451c584aad04615ef91ea",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q7L2H7/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL5725006",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14152",
+      "component_id": "23161",
+      "input_sha256": "1e7fc6b2611ab4dd1f80070501a0334f40b592660575c195a165713362c1270e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14152/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL5725010",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q92974",
+      "component_id": "23165",
+      "input_sha256": "f68d9e6e4689b7fac679c1d69788d38ae06887f059fac40e52f1a1952ef6caef",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://amigo.geneontology.org/amigo/term/GO%3A0005085",
+      "rule_id": "GEF",
+      "target_id": "CHEMBL5725018",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15052",
+      "component_id": "23166",
+      "input_sha256": "001d5b46df21c810b857c90124f110d5df672a25f08fccfb093e8850aa8042fb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://amigo.geneontology.org/amigo/term/GO%3A0005085",
+      "rule_id": "GEF",
+      "target_id": "CHEMBL5725019",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62304",
+      "component_id": "23175",
+      "input_sha256": "9b0192e0c232d6cc2f197716bcf77e58726a540f680119ee38d2be2027bc97a2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62304/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725028",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62318",
+      "component_id": "23181",
+      "input_sha256": "ff32b5901ce9cc57ddd0efc0a50c911bd4c1cb0d4fd2d22f376101c3fac8749a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62318/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725034",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q01130",
+      "component_id": "23182",
+      "input_sha256": "a4cb1090e8ac278c5e45abdb832b8b1651ae5e0e67e144a208d0a43827f53625",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q01130/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725035",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P55060",
+      "component_id": "23195",
+      "input_sha256": "3ecf8156fd5ffdddf678fa5ccf98ba7e901ce8f01ea82450e6b2c6615322a47f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL5725048",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62316",
+      "component_id": "23252",
+      "input_sha256": "e97bc15b5bd40b34bad93d7323b6126c1bd1637d26f9c5e43f93c93311bd8128",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62316/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725105",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15459",
+      "component_id": "23255",
+      "input_sha256": "13042ffcf8bc2bbf749acb83efdc90f0543a9c34d4cf38aa75361a0a6be4dae5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15459/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725108",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y262",
+      "component_id": "23267",
+      "input_sha256": "0eb608a10f0cf53dac0b4ae801da9002578c44f08b6e2cc497820ef72a890f66",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y262/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL5725121",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P60228",
+      "component_id": "23268",
+      "input_sha256": "fee70dd840329cf85881798df52351c8c107a0e314b14d06f1809d1ad0610d75",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P60228/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL5725122",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q99613",
+      "component_id": "23269",
+      "input_sha256": "d3e5fd476505bd3e7de4e41d907736cc58e3e9a7b3519d1d7ed2148d0af6ae29",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q99613/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL5725123",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P14678",
+      "component_id": "23276",
+      "input_sha256": "57b5b2ab0053cf8de2cc3b25c515c04d4b532f8a381e6d9dd6e10686303fad4a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P14678/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725130",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49756",
+      "component_id": "23296",
+      "input_sha256": "1726572cf499da84356636b5519761f909668b960f49c150209147e61040b5e5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49756/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL5725150",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8N1F7",
+      "component_id": "23335",
+      "input_sha256": "a924776a7f715e9b4c9c89d7a043a49a9f29a3831b026c61b650b66241d17283",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8N1F7/entry",
+      "rule_id": "GO:Pore",
+      "target_id": "CHEMBL5725189",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q92621",
+      "component_id": "23336",
+      "input_sha256": "92109e8dbdf19f1b22d1f1a2e87f5dda98754a10919f0fefeeb927cd3ef0fb94",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q92621/entry",
+      "rule_id": "GO:Pore",
+      "target_id": "CHEMBL5725190",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43524",
+      "component_id": "4192",
+      "input_sha256": "1736e9c02a88709f7a6a481c5465e8d608596fe97e73f582db714a914010a549",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43524/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL5778",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P50591",
+      "component_id": "4258",
+      "input_sha256": "50ed3ddae21f97d2f96cfea477e95e7e9a0e7bc2ec4b0b48a1dd271251b2d957",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P50591/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL5813",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15428",
+      "component_id": "23364",
+      "input_sha256": "9d21728653e91e4ef6f3c8379fb443972e39c7e2106eca825ba2fe4f8fcdc92e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15428/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066159",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q16629",
+      "component_id": "23365",
+      "input_sha256": "9870eb16b513484f6a0454d657e9d30ca0d4b54f00d916d452b2cd91c643cb4f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q16629/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066160",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P84103",
+      "component_id": "23375",
+      "input_sha256": "56d507b0c1c1b4ffdeb310afbb0e46ab3e22c57ed80a02e7b5e4dd26eea3816a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P84103/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066169",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9P2I0",
+      "component_id": "23381",
+      "input_sha256": "48c6b2df2d70e5d0a77beead975b0ea161133ad1b03e5ce6ec7bc787cfe55ab4",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760199/",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL6066175",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y3B4",
+      "component_id": "23382",
+      "input_sha256": "2a373f481ae539da5d439c02c8275cf8b16431e1922edc6642f9e2742b31390c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y3B4/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066176",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O95639",
+      "component_id": "23384",
+      "input_sha256": "2b2aaae0738b7538ba11fc96d1bf7dbde2f64301655c275c7bb902d221e56e62",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O95639/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL6066178",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q15427",
+      "component_id": "23387",
+      "input_sha256": "868606d82c83c8826d961671f46aa2a75adc9ebc6f5a64ac27d498ae18a49ead",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q15427/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066181",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y6M1",
+      "component_id": "23394",
+      "input_sha256": "41cb66906225e78318549bc12d22b95bfba0bcb343e35af19c9f325eb8f7a9f1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y6M1/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL6066203",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96QU8",
+      "component_id": "23446",
+      "input_sha256": "b6bbd415f7b70e8b6e1f5e0c4b95205b960d912f2f17080a734254433c8c0aeb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL6066255",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q12769",
+      "component_id": "23448",
+      "input_sha256": "43016cd6c2848c8de17c6560b60ebe983e856f296c65b415c2adb9309cdf28a2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q12769/entry",
+      "rule_id": "GO:Pore",
+      "target_id": "CHEMBL6066257",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q13151",
+      "component_id": "23461",
+      "input_sha256": "47faf1964f9fc50a901ad8e265da6133c9def2b467672e59e4171afcc02dd88c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q13151/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066270",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q05707",
+      "component_id": "23472",
+      "input_sha256": "d8b0d77cd9046195168bf3b18ceeef3f6d171e73ce073077e00c6ebf477b4ebe",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q05707/entry",
+      "rule_id": "GO:ECM",
+      "target_id": "CHEMBL6066281",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P16402",
+      "component_id": "23497",
+      "input_sha256": "fed4d2708a21a1c62e41f54eb87722d39056b7a034abe4eadc14f3083c069265",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P16402/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL6066306",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UBQ5",
+      "component_id": "23498",
+      "input_sha256": "901a4c97aadf29d5b36c091284d6d5625114720d71ac37cc05bfcedf1734e4cc",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9UBQ5/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6066307",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15371",
+      "component_id": "23515",
+      "input_sha256": "8f68b897c26caabc6289c370f41e8b84c32501621f7485a2bd5c330b5234df99",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15371/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6066324",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y399",
+      "component_id": "23527",
+      "input_sha256": "447ee9eb73404f0b19366f8ec6e8846003ab26c173e62a79d405c52792f808bf",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y399/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066336",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62314",
+      "component_id": "23530",
+      "input_sha256": "08af63d72e9e2c0a9bf93ba02d65a816db178acb195cd03315d1e6b45d371cad",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62314/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066339",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9H444",
+      "component_id": "23534",
+      "input_sha256": "763c898878f5ff8ad18649e955a5658fa299078c32756deb7a600907b31a8918",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9H444/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6066344",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P35244",
+      "component_id": "23544",
+      "input_sha256": "600856d749b3c8b9cdb6237985762b31b800935c11f846928ce763e555f06505",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P35244/entry",
+      "rule_id": "RPA",
+      "target_id": "CHEMBL6066353",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P10412",
+      "component_id": "23567",
+      "input_sha256": "5e1e15528510d8b9ab458dde3abcd94ec537f8c1d4705c279e6625b15a18b82e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P10412/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL6066376",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P82673",
+      "component_id": "23583",
+      "input_sha256": "0c293ce0ce464084b0949483d86991bfe046ebeb2162d509ba33a7f7ac071033",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P82673/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066392",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96PK6",
+      "component_id": "23593",
+      "input_sha256": "0a15d5fe35d464f252e32a913aa11d092550d670474c55d4b4d0abce7579f6f2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96PK6/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066402",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P85037",
+      "component_id": "23634",
+      "input_sha256": "c6f6f218af89a251bf027e2c18967a41d24cc280eca8a95c0e70fece413eab6b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P85037/entry",
+      "rule_id": "TF",
+      "target_id": "CHEMBL6066443",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P82650",
+      "component_id": "23652",
+      "input_sha256": "041e53e151a25627456585526a7452b21cf3e04e1c5c7b59962a940439760525",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P82650/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066461",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BZE1",
+      "component_id": "23661",
+      "input_sha256": "677269c1f7019e0d83af66f15e66c18d41b6a20c66fe81358b779bfd9c7107f0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BZE1/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066470",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14232",
+      "component_id": "23699",
+      "input_sha256": "24bd51ef576b06e29acd136d547cfe73e0cfc8b2df1e743c42facccf09deb0ef",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14232/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6066508",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P55884",
+      "component_id": "23709",
+      "input_sha256": "65cbe8cfd67dce2a9b3b361e3240bd98019738e8e70da16c6ba1784e23241b6f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P55884/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6066518",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62273",
+      "component_id": "17340",
+      "input_sha256": "fc99563147da4a05ba9098218cfa9ccecc5d87bb2df366e2fc776ee334418b5c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62273/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066849",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62277",
+      "component_id": "17324",
+      "input_sha256": "e28ab4f4d8dd4f01ed27fc723a66864b96af8e2bfd65a2bc3df25a67bc822b59",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62277/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066850",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62701",
+      "component_id": "17315",
+      "input_sha256": "da9f8b272cbebb441f16595be4446dd84b3578ece1d0cfc1e5542571c3de2a87",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62701/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066851",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P53621",
+      "component_id": "23771",
+      "input_sha256": "70e805184f00b1b6b4ef11fca6a98d64d4bfa845e4abaadf710df66cb613de81",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P53621/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6066870",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P51991",
+      "component_id": "23775",
+      "input_sha256": "fb3fabbfc9e8c44841d972b0af587d00f9a02130c821d608fbf7e7cfa1b3b5d3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P51991/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066874",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P50914",
+      "component_id": "17356",
+      "input_sha256": "393862c19fa6f51f801e2bf2af78e3aa959eb47c9d8949529df9db2f1acc3c31",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P50914/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066877",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49207",
+      "component_id": "17375",
+      "input_sha256": "4ed16bec2d849decf7e032ff1731b13fac4be187dd34662b726e0bbcb21e495e",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49207/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066885",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46783",
+      "component_id": "17321",
+      "input_sha256": "673c18663c570f045cab8500f67d8606d5009613fac32fdc19fb47f991dacfb5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46783/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066891",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46782",
+      "component_id": "17317",
+      "input_sha256": "9b029cc6e5754cfbb3c69c9c88abae64fc1d9b487bb3d43ca92092656cd4f432",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46782/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066892",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46781",
+      "component_id": "17320",
+      "input_sha256": "c6574861b7959b5ec3e26100f0eeb86f35fe82d8e7414081998d1986320f9ac8",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46781/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066893",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46779",
+      "component_id": "17370",
+      "input_sha256": "e4798f2a0cccc04e4f8b2c3dfc95fa4f60c4841ff6e87f7e7bb35f06a81a5783",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46779/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066894",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46778",
+      "component_id": "17362",
+      "input_sha256": "def0eff1c5e93b94111f3ca266898065b4b9100947e042d45d650bf09c01547f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46778/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066895",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46777",
+      "component_id": "17344",
+      "input_sha256": "8727ccf0cd96f03f82bb0004751ed265dbf25897eba384fb0d4b1731a73d4504",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46777/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066896",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P46776",
+      "component_id": "17369",
+      "input_sha256": "733056b8668efecbefe5f2ebe9e1590d9ca21b0230689016a961d24638586c8f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P46776/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066897",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P42766",
+      "component_id": "17376",
+      "input_sha256": "8969227476de5a28b451df2ba54e284151db6be212c53c9d92349d7e4bd498c2",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P42766/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066900",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P40429",
+      "component_id": "17355",
+      "input_sha256": "c741640d33e44e5d64f6fbf22c9fa7fb388c30d5f75f4579bff8b1d232528323",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P40429/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066905",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P39023",
+      "component_id": "17342",
+      "input_sha256": "83ab641813f4907bbb876faa2e4208704fbbc3d1982c0abfe922ac5d4352c168",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P39023/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066907",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P39019",
+      "component_id": "17331",
+      "input_sha256": "4e780fd531239f6f2d0430182d5871efff41f7e75587a91f3aec648c3a970e76",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P39019/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066908",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P36578",
+      "component_id": "17343",
+      "input_sha256": "a3c74d2039ec4413f167eb54ec8fac2bedc71f9211acab1482327c34c8d39f07",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P36578/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066910",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P31942",
+      "component_id": "23801",
+      "input_sha256": "458e36f31651e31a80c84bd48cfe5c3292ad2da194225cec19e5731bfb74a838",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P31942/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6066917",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P30050",
+      "component_id": "17353",
+      "input_sha256": "788fb1c1d054196ce2b3d11f14a69168db46e58f3d6cfd63acc960a77f3980de",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P30050/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066923",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P27635",
+      "component_id": "17350",
+      "input_sha256": "2c2ab47f2ed34dc7b122bc45600dff395fd659fd20ff2fceaa36a6a4707597e3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P27635/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066928",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P26373",
+      "component_id": "17354",
+      "input_sha256": "78d0a4149b6482f899bd7702b0c7fe3c3c00d69e03d00e7517bf3262edbb82cf",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P26373/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066931",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P25398",
+      "component_id": "17323",
+      "input_sha256": "04b9047c837f9cb3a826fb81ee5a39d7b15a5e29210c2ce675c1f79e0e3a3d93",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P25398/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066936",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P18124",
+      "component_id": "17346",
+      "input_sha256": "701503f22b72cffe3db484526abc3e269e477ffbc90b42bef2a6880ebe889d72",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P18124/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066948",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P18077",
+      "component_id": "17377",
+      "input_sha256": "eba6248050382b91bbc59f52446812cc40b3b2a9c8f65937f8bfae89624d8e9c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P18077/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066950",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P16401",
+      "component_id": "23822",
+      "input_sha256": "dcb4d756574ed87a99b7746b48b4dbadec549825211b559c46af56d244b42434",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P16401/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL6066952",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P15880",
+      "component_id": "17312",
+      "input_sha256": "2146a45427107946c66a7d9b36a7568b2c6ebcdbee8dc1b1da17805a0278a686",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P15880/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066954",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P10155",
+      "component_id": "23833",
+      "input_sha256": "afcaa8274517f5a3438ec72ef21b8d703fd9da6baa3b631e878b0f025b47135c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P10155/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL6066968",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P08708",
+      "component_id": "17329",
+      "input_sha256": "dc37d304a8740c97dbb91345316c6106efb4c6e740a2ed4cd17ee0fcad3850ed",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P08708/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066972",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P05386",
+      "component_id": "17386",
+      "input_sha256": "0376614f13547b998f2d4ac7b4fe7afc4d2f6c0d73c0d6688700a24f842729a5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P05386/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6066978",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O75822",
+      "component_id": "23864",
+      "input_sha256": "d89425489834734792181650ec748bf3ce8215f01f2e747c0cb6a09c92a91212",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75822/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6067002",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O75821",
+      "component_id": "23865",
+      "input_sha256": "13f560ff9b42c4e4726775d1fe1dc06fef3a193be8d010001e05d46757239ea3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O75821/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6067003",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O60925",
+      "component_id": "23879",
+      "input_sha256": "7ee01bfde89f90c8e2d07b48bf97993325b4e5074ddd0c6ddb72635e984f80d5",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O60925/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067021",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O60645",
+      "component_id": "23883",
+      "input_sha256": "bb727e6ad92c7622efe4fd700f670c6258c8798c831a55cdef72513780d4a540",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O60645/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067025",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O43390",
+      "component_id": "23897",
+      "input_sha256": "742446a343aaec9d1d3398336c9a856e9baa69608170c77054a5bbfbfd44c213",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O43390/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067039",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15212",
+      "component_id": "23906",
+      "input_sha256": "1f64b0391364deeb4e60493eddc06d08690f08250a2b18c0709145060fc664f0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15212/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067048",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O15145",
+      "component_id": "23907",
+      "input_sha256": "a26cf5a6f0b1a3d66bad3cad2c1f864d21b3046d7b66a98e9b5f046544318d46",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O15145/entry",
+      "rule_id": "GO:Cyto",
+      "target_id": "CHEMBL6067049",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O14979",
+      "component_id": "23908",
+      "input_sha256": "cdc51243b3139f96b15d1e03bda13a3ec75d2189a972674a41aafaa1a21022a3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O14979/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067050",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O14579",
+      "component_id": "23913",
+      "input_sha256": "b993f166540961500e25682277ef17cd6703151bb74031c1c39b45b539fe2300",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O14579/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067056",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q16630",
+      "component_id": "23921",
+      "input_sha256": "0e04d5e677601d36782ad7f7487fafa54ec43d3fbe57381d6fc5802a879bc8e9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q16630/entry",
+      "rule_id": "RBP3",
+      "target_id": "CHEMBL6067065",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UKX7",
+      "component_id": "23927",
+      "input_sha256": "2ac1ca710c636be9b9829d02eff7e821fa0df4ec7de640d9e601190cd049dc2a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9UKX7/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067071",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P82933",
+      "component_id": "23961",
+      "input_sha256": "23a708f607088d8e6fbb00ba44edf9ba519d4b23b1300eff3e0874908e36da27",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P82933/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067104",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14746",
+      "component_id": "23977",
+      "input_sha256": "df39a71065641407c13265e0b5bcfb85e1a119717f8b3bf18fbf976a4633d5d7",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14746/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067120",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q14094",
+      "component_id": "23995",
+      "input_sha256": "8a379897cb3bc37c290a414ec0302b17217051a8a7e8775649d6a3855923640a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q14094/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL6067138",
+      "taxon": "9606"
+    },
+    {
+      "accession": "O00425",
+      "component_id": "24007",
+      "input_sha256": "c2c6e1ee247527ca03add5b59b5473d789fe175a273d0f94550e8dbfa084f718",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/O00425/entry",
+      "rule_id": "RBP2",
+      "target_id": "CHEMBL6067149",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q7Z2W9",
+      "component_id": "24021",
+      "input_sha256": "705ddc9963a155387d458dac26f7827d26978f7ff21e6d4c80ba2f59af410161",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q7Z2W9/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067164",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62306",
+      "component_id": "24024",
+      "input_sha256": "3d98f8c437c8b55de29b0e30fa2626074debcf5f5c36fe64891d0400cbbbbe9b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62306/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067167",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96T37",
+      "component_id": "24030",
+      "input_sha256": "c204017f3ecf26c4311fbf13e2c00fe3723b15f94884604c1ad464ea98929771",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96T37/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067173",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UIA9",
+      "component_id": "24069",
+      "input_sha256": "cc6e717e4c6588da317ce90126e4c778f7ee0bc080391b07cbe7cb19e16f0ebe",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL6067212",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y3B7",
+      "component_id": "24071",
+      "input_sha256": "02f95cc6fea342f56383747b1bec0ebad273b53fbcc30c68133d0326e9130707",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y3B7/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067214",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q5T8P6",
+      "component_id": "24090",
+      "input_sha256": "163766e8cc317c8156424d06a7e4dc8516b0aa5990d74a347fb01b1ddbb51e97",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q5T8P6/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067233",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BWJ5",
+      "component_id": "24113",
+      "input_sha256": "8b75d28f745de3b56156259b19b7368e90676fa1bda842eb544fbf749f47d6c1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BWJ5/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067256",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P82930",
+      "component_id": "24121",
+      "input_sha256": "9d581e010baa778845116ebd560242f91bf9130cc2dd9b6f85ee443ab2bc8e71",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P82930/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067264",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NV70",
+      "component_id": "24134",
+      "input_sha256": "3165ed19db9c81773b55a6a42acf9e9da1d7bb9514de653e6960f32aa838c903",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NV70/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067276",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UP83",
+      "component_id": "24138",
+      "input_sha256": "58f12cf4d739acd8ebd48f3d95d4e023031fa120707d7a87475e139a8bff3374",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9UP83/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067280",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9BYD2",
+      "component_id": "24140",
+      "input_sha256": "088600f53f65badc10ddfc6d049c92b48dda953c8728f6d6ba5cd720fb32aca0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9BYD2/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067282",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q92522",
+      "component_id": "24145",
+      "input_sha256": "68bff9144f9c383c1c9d594511c4c3ebede8f6c732e632421f767aef4f235513",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q92522/entry",
+      "rule_id": "GO:Chr",
+      "target_id": "CHEMBL6067287",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9UI10",
+      "component_id": "24185",
+      "input_sha256": "0f934b9411e0680a612a097892530d2a9145c60be86fed1f31e42ffc21ed9bf1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9UI10/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6067328",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P49770",
+      "component_id": "24188",
+      "input_sha256": "476aa42b1492157cdafd25538bdef17dab88982f2d9666074afe0a4b6f88efdd",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P49770/entry",
+      "rule_id": "GO:Init",
+      "target_id": "CHEMBL6067331",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NW13",
+      "component_id": "24231",
+      "input_sha256": "90971d54d5b4c7a580c6d2b7f30ab4f1d3994e44687e997475fa5879f01ad502",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NW13/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067374",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96EL2",
+      "component_id": "24232",
+      "input_sha256": "705089e06013a83541153523fcec60fb0e782d7698540041dc49e1c25158e3ea",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96EL2/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067375",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96A65",
+      "component_id": "24233",
+      "input_sha256": "a429d5218cfe6a1b4c1ffa8a4c2c0212b30b77a0029aabb3b4e32a2697377bca",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96A65/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067376",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y2R5",
+      "component_id": "24245",
+      "input_sha256": "3bb126635445c9b1271b92d3a1127df8f0403dd53254ceb8631a9b8ae49d36d6",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y2R5/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067387",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q99729",
+      "component_id": "24252",
+      "input_sha256": "b0c6730c5b0999a363a742d714435db24486f25a155bc6afa59169decc151945",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q99729/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067395",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9C0E2",
+      "component_id": "24263",
+      "input_sha256": "1894c32aeb0bceb6ecd4fcd80b42637b1d962c829d13b7397a3d55169d169343",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.guidetopharmacology.org/GRAC/FamilyDisplayForward?familyId=1001",
+      "rule_id": "Exportin",
+      "target_id": "CHEMBL6067406",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NTZ6",
+      "component_id": "24280",
+      "input_sha256": "a13f8b94ec45843020707a6ad2d03aa08bd8dabee083df73ca3d0e1de240c428",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NTZ6/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6067423",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q5XKP0",
+      "component_id": "24294",
+      "input_sha256": "b3ae0d281d7f3d7754f07e840006a542fc92ae3c390bc07ede41adeff795bf2d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q5XKP0/entry",
+      "rule_id": "structural-complex",
+      "target_id": "CHEMBL6067437",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y676",
+      "component_id": "24298",
+      "input_sha256": "d68155e3cf0620a8f21bb0d49cacf1fa4635aa2ac7919ec2e48caa0be90406b0",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y676/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067441",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9NVS2",
+      "component_id": "24301",
+      "input_sha256": "b689999397d464c360d0a087723f7ce110aa6942e4e26c7ce68505e66970ac79",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9NVS2/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067444",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q9Y3U8",
+      "component_id": "17378",
+      "input_sha256": "6ec1c803870c9bab7e1eb9c98d99f62c6a54e3aced71482510205483537dbb54",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q9Y3U8/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067527",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P60866",
+      "component_id": "17332",
+      "input_sha256": "409ed1dfa873da992583f12f1acd5a45297b253cec3d1700cf76e3c2913c1695",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P60866/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067534",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q07020",
+      "component_id": "17359",
+      "input_sha256": "019dbcfb9cc4e77abb06712cfd5913494d85a7c4880b0d9b7e80b5ec10321331",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q07020/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067540",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q02543",
+      "component_id": "17360",
+      "input_sha256": "2f470250a220a268017040f8c32e1aa9b2c26fa3a94bfd395707a6acd457c58d",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q02543/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067541",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q02878",
+      "component_id": "17345",
+      "input_sha256": "90b131a5fceb74e2e5e101baffd8a3fd8067664fee0e6268de8cd3e082c08ea9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q02878/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067542",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62899",
+      "component_id": "17373",
+      "input_sha256": "eb92d8fa120359769d2ddc7bd56cf56dd93ff483b4329161a6af3c2c2c2c5234",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62899/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067546",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62888",
+      "component_id": "17372",
+      "input_sha256": "657bc3b71fe1153accefe7bb460a40d1724c711d55bdeee2a166a6779fc24cc9",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62888/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067547",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62906",
+      "component_id": "17351",
+      "input_sha256": "197d55f41faf3c3f17c9250107a6ab53ed9eff4c2332227b43038e0614e06894",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62906/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067548",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62913",
+      "component_id": "17352",
+      "input_sha256": "bdce0ab14035f2df46f32c39b22e9308656bb7521644175e517bf566d720cb10",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62913/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067549",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62917",
+      "component_id": "17348",
+      "input_sha256": "b21118eab397bdaeaa2ddcfbdd75692dd994cf81112c925e59f5512035748bfb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62917/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067550",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P63173",
+      "component_id": "17382",
+      "input_sha256": "43f1c04636fd6f9ecdb8a7182d796b7ba1dd569341883d9d089537302d158153",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P63173/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067551",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P63220",
+      "component_id": "17333",
+      "input_sha256": "e5d8d22f35fa3ae39a6f850d9f074bc1dbc27d6b97f27181d269efebd8826e79",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P63220/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067552",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P83731",
+      "component_id": "17366",
+      "input_sha256": "c3712f08f0fc58654dbb484d6decdee278de72cba03608e272e915c4a0528861",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P83731/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067553",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P84098",
+      "component_id": "17361",
+      "input_sha256": "5862223286a71aca7e273c186bfa7812e55f614a847b9c32a55e245c090a7de8",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P84098/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067554",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62266",
+      "component_id": "17334",
+      "input_sha256": "e4ca1db7fa334ce811ce3845e0842096d4e2320412edb6bd84cfa4ca5f7d54ed",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62266/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067555",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62269",
+      "component_id": "17330",
+      "input_sha256": "bfc09e459176f18d388d754c08834578fde3d68a82a24be0054a4fb6233dc704",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62269/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067556",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62280",
+      "component_id": "17322",
+      "input_sha256": "62db144c6ae2f64b6c68cb6b9a9294ffb63168ab171df221bc4e9ecc9cbe9136",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62280/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067557",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62424",
+      "component_id": "17347",
+      "input_sha256": "7bd9e6360eb699701dd89f9be7e09cd99a5849e3b3f833fe44f9692b5bbab95b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62424/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067558",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62750",
+      "component_id": "17365",
+      "input_sha256": "cf9b6fb18828f05aeeed3b1a16d628c92e574cf983d55bac9b3b23632963ee2c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62750/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067559",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62829",
+      "component_id": "17364",
+      "input_sha256": "b1a17ed528ccb2045ee05ace7ef861222a84a38d797cf7622880264f89625b5a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62829/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067560",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62841",
+      "component_id": "17326",
+      "input_sha256": "daa6c99372d8df97b77682d6145e64024cf16e8992bde26c873c5d5c01d0bf57",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62841/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067561",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62847",
+      "component_id": "17335",
+      "input_sha256": "73fef5cbf3ae72d6753eaabd03d91cffb9e7b1cd5002574065c48298ebe99392",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62847/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067563",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61247",
+      "component_id": "17314",
+      "input_sha256": "cdb279b45fb35ca43e4a0c3cf85ebfa7ff3511c2d862e5d3df73b6ef3cde0cdc",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61247/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067564",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62851",
+      "component_id": "17336",
+      "input_sha256": "0dffc533da9dacdb35303d8678ae79025ad90c6c75d14b4bd8eb47b53fc8da6a",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62851/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067565",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61513",
+      "component_id": "17381",
+      "input_sha256": "7d70fa523136e46eebb4a594ad5f69bc6657f3ebfa1d10ad35dc69613262a30b",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61513/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067566",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62857",
+      "component_id": "17339",
+      "input_sha256": "6a83d85ca3c81805068777039e1835698604b4e73870c5b1f3b1a29712a36c19",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62857/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067567",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62263",
+      "component_id": "17325",
+      "input_sha256": "195211248ea3d7641d0133ba5210c0272e7475ab2f7a8f088c2303a23de9becb",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62263/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067568",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62249",
+      "component_id": "17328",
+      "input_sha256": "d89d27fc5feba7af70a913fab49a2e944f44c23fafee3cab894e93c5d1eb4546",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62249/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067569",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62244",
+      "component_id": "17327",
+      "input_sha256": "b6dbe7dd9e4d6aac5448e866508d3c99a98062f13e9c0d3a7961c9d1b3d7fac1",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62244/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067570",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62241",
+      "component_id": "17319",
+      "input_sha256": "733dab728962f75e817954e86bedae6637828a7861b389893f4c75ce95890ccc",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62241/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067571",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P62081",
+      "component_id": "17318",
+      "input_sha256": "92bc736cbca2e5ccaf99bce4c040309561003d1fea87856dc11ba22a2cb0caa7",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P62081/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067572",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61254",
+      "component_id": "17367",
+      "input_sha256": "84a9e61a728cf4c0deb53a83f2b377e2889828c9535e26b068d955f690f6ce7f",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61254/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067573",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61313",
+      "component_id": "17357",
+      "input_sha256": "ede0586eaa410e8ceafa79c810c3b153cd56cfa54497d1e6eabf25b6347fe734",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61313/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067574",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P61353",
+      "component_id": "17368",
+      "input_sha256": "75f9ed8111f05f5c8d0a6412dbd7ae4e4f78c27b26a6e91a61f8fa3a3c9f565c",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P61353/entry",
+      "rule_id": "GO:Ribo",
+      "target_id": "CHEMBL6067575",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q96S94",
+      "component_id": "22949",
+      "input_sha256": "2362284abeaf83a1e2acb4a0353eaf7021a34e37a974c20a4f030ea1006812a3",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q96S94/entry",
+      "rule_id": "Cyclin",
+      "target_id": "CHEMBL6067576",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P15927",
+      "component_id": "27899",
+      "input_sha256": "b102b5808e84017e05b72d341195e2fc9abec765e85000ff71d61b41b4b8e354",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P15927/entry",
+      "rule_id": "RPA",
+      "target_id": "CHEMBL6196071",
+      "taxon": "9606"
+    },
+    {
+      "accession": "P20809",
+      "component_id": "27901",
+      "input_sha256": "819d76466004a843e575986161bbf3164073241566f1ae8bfd248014d636e866",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/P20809/entry",
+      "rule_id": "GO:Ligand",
+      "target_id": "CHEMBL6196073",
+      "taxon": "9606"
+    },
+    {
+      "accession": "Q8IXT5",
+      "component_id": "27938",
+      "input_sha256": "ad784b23c12ca612c09d8244dc729cbd812ca43dc0a3a63f6b4c89ceb30e90b8",
+      "proposed_class": "Other Protein Target",
+      "reference": "https://www.uniprot.org/uniprotkb/Q8IXT5/entry",
+      "rule_id": "GO:RNA",
+      "target_id": "CHEMBL6196110",
+      "taxon": "9606"
+    }
+  ],
+  "schema_version": 1
+}
