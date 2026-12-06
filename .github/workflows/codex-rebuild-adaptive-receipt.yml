@@ -1,25 +1,59 @@
-name: Verify frozen Gold qualification subjects
+name: Rebind reviewed external-resource inventory
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  replay:
+  catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ef4157444515821da47e370ee1a3b882fba86a58
+          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Replay all published subjects and verify individual decisions
+      - name: Update the catalog for four reviewed resource-free files
         run: |
-          uv run --frozen --no-build pytest -q --tb=short \
-            tests/unit/iuphar_target_class/test_gold_subject_qualification.py \
-            tests/unit/iuphar_target_class/test_gold_subject_13798.py \
-            tests/unit/iuphar_target_class/test_gold_subject_13799.py \
-            tests/unit/iuphar_target_class/test_gold_subject_13800.py \
-            tests/unit/iuphar_target_class/test_gold_subject_13801.py
+          set -euo pipefail
+          uv run --frozen --no-build python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          reviewed = [
+              "src/bioetl/application/composite/helpers/target_classification_features.py",
+              "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
+              "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py",
+              "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py",
+          ]
+          cmd = [
+              sys.executable,
+              "-m",
+              "scripts.engineering.qa.external_resource_inventory",
+              "--update",
+              "--source-commit",
+              "ef4157444515821da47e370ee1a3b882fba86a58",
+          ]
+          for path in reviewed:
+              source = Path(path).read_bytes().replace(b"\r\n", b"\n")
+              cmd.extend(("--reviewed-source", path + "=" + sha256(source).hexdigest()))
+          subprocess.run(cmd, check=True)
+          PY
+          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
+      - name: Record the verified catalog changes
+        run: |
+          python - <<'PY'
+          import base64
+          import subprocess
+
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
+          encoded = base64.b64encode(diff).decode("ascii")
+          for offset in range(0, len(encoded), 4096):
+              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
+          PY
