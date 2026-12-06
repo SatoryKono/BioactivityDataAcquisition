@@ -9,9 +9,23 @@ from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
 from ._artifact_fields import header, require_sha256, text
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
+    LoadedIupharSnapshot,
     AcceptanceContract,
     acceptance_contract,
 )
+
+
+def validate_profile_snapshot(
+    snapshot: LoadedIupharSnapshot, is_extended: bool, require_acceptance: bool
+) -> None:
+    if is_extended and snapshot.manifest.get("schema_version") != 2:
+        raise ValueError("extended profiles require source-verified snapshot schema 2")
+    if require_acceptance and snapshot.manifest.get("schema_version") != 2:
+        raise ValueError("new enrich requires source-verified snapshot schema 2")
+    if require_acceptance and not (
+        snapshot.completeness.complete and snapshot.completeness.publishable
+    ):
+        raise ValueError("enrich requires a complete, publishable IUPHAR snapshot")
 
 
 def validate_acceptance_receipt(

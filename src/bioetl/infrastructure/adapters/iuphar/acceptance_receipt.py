@@ -22,6 +22,7 @@ from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 from ._manifest import checked_document, header, referenced_path, require_sha256, text
 from ._receipt_validation import (
     validate_acceptance_receipt as validate_acceptance_receipt,
+    validate_profile_snapshot,
 )
 from .gold_family_approvals import GOLD_FAMILY_ROLE, load_gold_family_approvals
 from .snapshot_loader import load_reference_bundle, load_snapshot_manifest
@@ -157,19 +158,6 @@ def _validate_profile_fields(document: Mapping[str, object], is_extended: bool) 
         raise ValueError("invalid extended profile fields")
 
 
-def _validate_profile_snapshot(
-    snapshot: LoadedIupharSnapshot, is_extended: bool, require_acceptance: bool
-) -> None:
-    if is_extended and snapshot.manifest.get("schema_version") != 2:
-        raise ValueError("extended profiles require source-verified snapshot schema 2")
-    if require_acceptance and snapshot.manifest.get("schema_version") != 2:
-        raise ValueError("new enrich requires source-verified snapshot schema 2")
-    if require_acceptance and not (
-        snapshot.completeness.complete and snapshot.completeness.publishable
-    ):
-        raise ValueError("enrich requires a complete, publishable IUPHAR snapshot")
-
-
 def load_profile(
     path: Path, expected_sha256: str, *, require_acceptance: bool = True
 ) -> LoadedIupharProfile:
@@ -183,7 +171,7 @@ def load_profile(
         path.parent, document.get("snapshot")
     )
     snapshot = load_snapshot_manifest(snapshot_path, snapshot_hash)
-    _validate_profile_snapshot(snapshot, is_extended, require_acceptance)
+    validate_profile_snapshot(snapshot, is_extended, require_acceptance)
     versions = tuple(text(document, key) for key in _VERSION_KEYS)
     if is_extended != (versions == EXTENDED_PROFILE_VERSIONS):
         raise ValueError("IUPHAR profile versions differ from the executing adapter")

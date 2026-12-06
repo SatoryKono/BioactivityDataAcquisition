@@ -98,8 +98,7 @@ def _iuphar_dependency_checks(
     reference: PurePosixPath,
     path: Path,
 ) -> bool | None:
-    # Historical manifests emitted the profile and snapshot only.
-    if not refs:
+    if not refs:  # Historical manifests emitted only the profile and snapshot.
         return None if "gold_family_approvals" in profile else True
     expected = {
         role: value

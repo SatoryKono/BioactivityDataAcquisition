@@ -2029,6 +2029,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },
+    "scripts/ops/iuphar_gold_rehearsal.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep the Gold rehearsal implementation behind the scripts.ops command facade.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/iuphar_target_cohort.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain behind python -m scripts.ops so active_script_count_max stays unchanged.",
