@@ -19,9 +19,9 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Resolve a supported TypeScript release
+      - name: Resolve compatible TypeScript and ESLint releases
         run: |
-          npm pkg set 'devDependencies.typescript=>=6.0.3 <6.1'
+          npm pkg set 'devDependencies.typescript=>=6.0.3 <6.1' 'devDependencies.eslint=^9.39.5'
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
