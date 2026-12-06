@@ -21,11 +21,11 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head
-          cat > "$RUNNER_TEMP/gold_numeric_requalification.json" <<'JSON'
+          cat > configs/quality/external_resource_inventory_pr13839_review.json <<'JSON'
           {"schema_version":1,"catalog_ref":"37c95780f8cb2f44decd9326eaac49b3e7671f37","source_ref":"f7e404d9d34af7905c49841ad41dc7ddd7ef0aab","source_reviews":{"src/bioetl/infrastructure/storage/gold/validation_mixin.py":"Before writing the original values, check numeric fields for Pandera-coercible booleans and strings. The type predicates and iteration operate on the existing in-memory values. The path introduces no external acquisition, ownership transition, or cleanup obligation."}}
           JSON
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review "$RUNNER_TEMP/gold_numeric_requalification.json" --update
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review "$RUNNER_TEMP/gold_numeric_requalification.json" --check
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13839_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13839_review.json --check
       - name: Regenerate the architecture, source fingerprint and script inventory
         run: |
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
