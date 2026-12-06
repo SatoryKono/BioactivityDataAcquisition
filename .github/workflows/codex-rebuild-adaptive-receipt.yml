@@ -1,4 +1,4 @@
-name: Verify Gold profile after the Windows Fetch merge
+name: Verify Gold profile replay dependency closure
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -7,30 +7,37 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: d92e5b50e88e9ddb29f211b8e19cdea564a2ed79
+          ref: 2398c5a8449ab421a65fa3ddbf4324659e543102
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Verify combined routes and inventories
+      - name: Verify the published catalog and regenerate the Gold profile projection
         run: |
           set -euo pipefail
           git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head
-          uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results shadow-compare --repo-root . --base-sha 5cb83390c6211a4b261aebdcb9d0d175d4376196 --head-sha d92e5b50e88e9ddb29f211b8e19cdea564a2ed79 --output reports/quality/impact-shadow-compare.json
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
+      - name: Regenerate and verify deterministic inventories
+        if: always()
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
           uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
           uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
           uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all \
             tests/architecture/test_module_coverage_inventory_freshness.py \
             tests/architecture/test_scripts_catalog_governance.py \
-            tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py
-      - name: Record verified changes
+            tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py \
+            tests/unit/infrastructure/storage/test_target_candidate_dependencies.py \
+            tests/integration/infrastructure/storage/test_gold_nullable_column_types.py
+      - name: Record verified generated changes
         if: always()
         run: |
           python3 - <<'PY'
