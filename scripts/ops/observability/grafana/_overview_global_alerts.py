@@ -187,7 +187,7 @@ def build_fleet_alert_card():
         "type": "stat",
         # Title stays compact for 900×768 (F-07): CURRENT/SNAPSHOT live in description only.
         "title": "Review Fleet Alerts",
-        "gridPos": {"x": 5, "y": 2, "w": 5, "h": 3},
+        "gridPos": {"x": 8, "y": 3, "w": 7, "h": 3},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": targets,
         "transformations": [],

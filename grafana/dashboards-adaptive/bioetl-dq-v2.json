@@ -414,7 +414,7 @@
           "infinityQuery": {
             "format": "table",
             "parser": "backend",
-            "root_selector": "($v := selected.pipeline; $id := $exists($v) and $v != \"\" and $v != \"unknown\" ? $v : requested.pipeline; [{\"text\":$string($id),\"value\":$string($id)}])",
+            "root_selector": "($v := selected.pipeline; $id := $exists($v) and $v != \"\" and $v != \"unknown\" and $not($lowercase($string($v)) in [\"all\", \"$__all\", \".*\", \"-\"]) ? $v : requested.pipeline; [{\"text\":$string($id),\"value\":$string($id)}])",
             "type": "json",
             "source": "url",
             "url_options": {

@@ -1077,9 +1077,11 @@ def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
             "Resolved saved-run identity when available; otherwise retain the "
             "original request for missing-run diagnostics, without claiming evidence."
         )
+        usable = f'$exists($v) and $v != "" and $v != "{empty}"'
+        if field == "pipeline":
+            usable += ' and $not($lowercase($string($v)) in ["all", "$__all", ".*", "-"])'
         variable["query"]["infinityQuery"]["root_selector"] = (
-            f"($v := selected.{field}; "
-            f'$id := $exists($v) and $v != "" and $v != "{empty}" '
+            f"($v := selected.{field}; $id := {usable} "
             f"? $v : requested.{field}; "
             '[{"text":$string($id),"value":$string($id)}])'
         )

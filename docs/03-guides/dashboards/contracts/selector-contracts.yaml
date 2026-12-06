@@ -17,6 +17,7 @@ catalog_availability:
   endpoint: /ops/control-plane/filter-options
   opt_in: allow_stale=1
   strict_default: true
+  # Both upper bounds are exclusive. At either boundary use the next state.
   fresh_seconds: 30
   maximum_snapshot_age_seconds: 120
   retry_backoff_seconds: 5

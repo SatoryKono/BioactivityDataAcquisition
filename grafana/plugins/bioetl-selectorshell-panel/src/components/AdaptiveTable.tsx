@@ -211,8 +211,20 @@ function runsCatalogStatus(frame: DataFrame, isRuns: boolean): React.ReactNode {
   if (!isRuns || hasRunIdentity(frame)) {
     return null;
   }
-  const validEmpty = frame.fields.find((field) => label(field) === 'Pipeline')?.values[0] === 'VALID EMPTY';
-  return <div className={shell}>{validEmpty ? 'VALID EMPTY · No matching launches' : 'UNKNOWN · No run identity'}</div>;
+  const pipeline = frame.fields.find((field) => label(field) === 'Pipeline')?.values[0];
+  if (pipeline === 'VALID EMPTY') {
+    return <div className={shell}>VALID EMPTY · No matching launches</div>;
+  }
+  const status = frame.fields.find((field) => field.name === 'status' || label(field) === 'Overview')?.values[0];
+  const indexErrors: Record<string, string> = {
+    TREE_MISSING: 'Run report directory is missing',
+    LAYOUT_UNHEALTHY: 'Run report directory layout is invalid',
+    IDENTITY_UNHEALTHY: 'Run report source identity does not match',
+  };
+  if (typeof status === 'string' && Object.hasOwn(indexErrors, status)) {
+    return <div className={shell} role="alert">{status} · {indexErrors[status]}</div>;
+  }
+  return <div className={shell}>UNKNOWN · No run identity</div>;
 }
 
 function resolveSummaryFields(

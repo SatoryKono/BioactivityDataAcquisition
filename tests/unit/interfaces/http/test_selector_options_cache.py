@@ -101,6 +101,59 @@ async def test_scope_timezone_policy_isolation_and_no_io_for_ready_options():
     assert cache.status({**queries[0], "status_only": "1"})["state"] == "fresh"
 
 
+@pytest.mark.parametrize(
+    ("age", "expected"),
+    [
+        (29, "fresh"),
+        (30, "stale"),
+        (119, "stale"),
+        (120, "unavailable"),
+        (299, "unavailable"),
+        (300, "unavailable"),
+        (599, "unavailable"),
+        (600, "unavailable"),
+    ],
+)
+async def test_serving_bounds_match_the_selector_contract(monkeypatch, age, expected):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    await read(cache, loader)
+    clock[0] = age
+    assert cache.status(QUERY)["state"] == expected
+    loader.side_effect = OSError("source unavailable")
+    if expected == "unavailable":
+        with pytest.raises(ForensicEndpointUnavailable) as failure:
+            await read(cache, loader)
+        assert failure.value.reason == "catalog_refresh_failed"
+    else:
+        result = await read(cache, loader)
+        assert result["items"][0]["value"] == "chembl_assay"
+        assert result["catalog"]["refresh_in_progress"] == (expected == "stale")
+    await cache.close()
+    assert loader.await_count == (1 if expected == "fresh" else 2)
+
+
+async def test_successful_refresh_resets_age_and_keeps_unchanged_snapshot_id(monkeypatch):
+    clock = [0.0]
+    monkeypatch.setattr(module, "monotonic", lambda: clock[0])
+    cache = module.SelectorOptionsCache()
+    loader = AsyncMock(return_value=PAYLOAD)
+    initial = (await read(cache, loader))["catalog"]
+    clock[0] = 30.0
+    refresh = await read(cache, loader)
+    assert refresh["catalog"]["state"] == "stale"
+    await asyncio.gather(*cache._tasks.values())
+    status = cache.status({**QUERY, "status_only": "1"})
+    assert status["snapshot_id"] == initial["snapshot_id"]
+    assert status["age_seconds"] == 0
+    assert status["state"] == "fresh"
+    assert status["last_refresh_error"] is None
+    assert not status["refresh_in_progress"]
+    assert loader.await_count == 2
+
+
 async def test_timeout_holds_slot_and_single_flight_until_work_drains():
     cache = module.SelectorOptionsCache()
     release = asyncio.Event()

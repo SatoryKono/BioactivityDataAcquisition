@@ -124,7 +124,7 @@ def test_manifest_catalog_overlaps_bounded_reads_without_reordering(
     )
     for manifest in reversed(expected):
         store.save(manifest)
-    read = FileRunManifestStore._load_manifest
+    read = FileRunManifestStore._read_manifest_file
     barrier, lock = Barrier(4, timeout=5), Lock()
     active = peak = 0
 
@@ -140,7 +140,7 @@ def test_manifest_catalog_overlaps_bounded_reads_without_reordering(
             with lock:
                 active -= 1
 
-    monkeypatch.setattr(FileRunManifestStore, "_load_manifest", synchronized_read)
+    monkeypatch.setattr(FileRunManifestStore, "_read_manifest_file", synchronized_read)
     assert store.list_all() == expected
     assert peak == 4
 

@@ -450,7 +450,7 @@
       "id": 3010,
       "type": "table",
       "title": "Inspect Recent Runs (last 20)",
-      "description": "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. Last 20 launches, newest Started first, independent of the time range. All twenty rows fit the wide table without pagination or internal scrolling; scroll the page to see the complete catalog. Workflow and Pipeline open passports. Run ID opens the persisted Report. Pipeline shows the entity component beside Provider; the full canonical pipeline is retained for tooltips and every handoff. The full UUID is available in the cell tooltip and cell inspection without widening the column or wrapping the row. Overview is processing status, not replay readiness. Saved Evidence, Data Quality and Replay Readiness use exact-run verified evidence. N/A means unsupported/legacy assessment. INCOMPLETE means missing required evidence. IN PROGRESS requires an explicit assessment queue/running signal and is never inferred. QUERY ERROR is a source failure; VALID EMPTY means no matching launches. Rows are artifact-backed: a tree_missing index means saved run artifacts are absent; verify backing with verify_report_bind.py. Running is a recorded state, not proof of current liveness. Missing reports have no link. Compact view: Pipeline, Run ID, Started, Overview and Replay Readiness. Workflow, Provider, Duration, Saved Evidence and Data Quality remain in the table data inspector. Their handoff actions are also in the Run ID menu. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. F-13 workflow rule: when the row workflow label is empty/missing, handoffs omit var-workflow (do not emit null/empty workflow).",
+      "description": "GLOBAL · BROWSE the launch catalog filtered by Workflow/Pipeline/Run Type. Last 20 launches, newest Started first, independent of the time range. All twenty rows fit the wide table without pagination or internal scrolling; scroll the page to see the complete catalog. Workflow and Pipeline open passports. Run ID opens the persisted Report. Pipeline shows the entity component beside Provider; the full canonical pipeline is retained for tooltips and every handoff. The full UUID is available in the cell tooltip and cell inspection without widening the column or wrapping the row. Overview is processing status, not replay readiness. Saved Evidence, Data Quality and Replay Readiness use exact-run verified evidence. N/A means unsupported/legacy assessment. INCOMPLETE means missing required evidence. IN PROGRESS requires an explicit assessment queue/running signal and is never inferred. QUERY ERROR is a source failure; VALID EMPTY means no matching launches. Rows are artifact-backed: a tree_missing index means saved run artifacts are absent; verify backing with verify_report_bind.py. Running is a recorded state, not proof of current liveness. The Run ID menu shows Open report or REPORT MISSING before opening the exact report lookup. Compact view: Pipeline, Run ID, Started, Overview and Replay Readiness. Workflow, Provider, Duration, Saved Evidence and Data Quality remain in the table data inspector. Their handoff actions are also in the Run ID menu. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Row links send the recorded workflow. When it is missing, var-workflow=$__all selects All and the full run ID stays selected.",
       "gridPos": {
         "h": 30,
         "w": 24,
@@ -647,7 +647,7 @@
                     "targetBlank": false
                   },
                   {
-                    "title": "Report · ${__data.fields.run_id}",
+                    "title": "${__data.fields.report_label} · ${__data.fields.run_id}",
                     "url": "${__data.fields.report_url:raw}",
                     "includeVars": false,
                     "targetBlank": true
@@ -723,7 +723,7 @@
               },
               {
                 "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
+                "value": "time:YY-MM-DD:HH:mm"
               },
               {
                 "id": "custom.wrapText",
@@ -1637,7 +1637,7 @@
           "format": "table",
           "parser": "backend",
           "refId": "A",
-          "root_selector": "index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"pipeline\": \"VALID EMPTY\", \"pipeline_label\": \"VALID EMPTY\"}] : items.($merge([$, {\"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"pipeline_label\": $substringAfter(pipeline, provider & \"_\") ? $substringAfter(pipeline, provider & \"_\") : pipeline, \"workflow_passport_path\": $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\"), \"pipeline_passport_path\": $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\")}]))",
+          "root_selector": "index_state in [\"tree_missing\", \"layout_unhealthy\", \"identity_unhealthy\"] ? [{\"pipeline_label\": $uppercase(index_state), \"status\": $uppercase(index_state)}] : index_state = \"valid_empty\" and $exists(items) and $count(items) = 0 ? [{\"pipeline\": \"VALID EMPTY\", \"pipeline_label\": \"VALID EMPTY\"}] : items.($merge([$, {\"workflow_id\": workflow_id != \"\" ? workflow_id : \"N/A\", \"run_label\": $substring(run_id,0,8) & \"…\", \"pipeline_label\": $substringAfter(pipeline, provider & \"_\") ? $substringAfter(pipeline, provider & \"_\") : pipeline, \"workflow_passport_path\": $substringAfter(workflow_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\"), \"pipeline_passport_path\": $substringAfter(pipeline_passport_url, \"https://github.com/SatoryKono/BioactivityDataAcquisition/\")}]))",
           "source": "url",
           "type": "json",
           "url": "/ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}",

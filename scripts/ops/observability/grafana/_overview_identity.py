@@ -61,10 +61,14 @@ def apply_overview_identity(payload: dict) -> None:
             '($v := function($x){$exists($x) and $x != "" ? $string($x) : '
             '"Not recorded in saved run evidence"}; '
             "$s := summary[0]; "
+            "$pipeline := $type(pipeline) = 'string' and $trim(pipeline) != '' and "
+            "$not($lowercase($trim(pipeline)) in ['all','$__all','.*','unknown','-']) "
+            "and evidence_availability != 'UNAVAILABLE' ? pipeline : "
+            "($s.status_display ? $s.status_display : 'Not recorded'); "
             "$start := $s.started_at ? $toMillis($s.started_at) : null; "
             "$end := $s.completed_at ? $toMillis($s.completed_at) : null; ["
             '{"parameter":"Run ID","value":$v(run_id)},'
-            '{"parameter":"Pipeline","value":$v(pipeline)},'
+            '{"parameter":"Pipeline","value":$pipeline},'
             '{"parameter":"Run Type","value":$v(run_type)},'
             '{"parameter":"Started at","value":'
             'started_at ? $substring(started_at,0,10) & " " & '
@@ -653,7 +657,7 @@ def _ingestion_age_card() -> dict:
         "id": 9606,
         "type": "stat",
         "title": "Review Processing Anchor Age · 24h / 72h",
-        "gridPos": {"x": 10, "y": 2, "w": 14, "h": 3},
+        "gridPos": {"x": 15, "y": 3, "w": 9, "h": 3},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": [
             {
@@ -718,11 +722,11 @@ def place_overview_evidence(panels: dict) -> None:
     # Keep the two seven-row tables above the visible fold. The stat strip
     # leaves four rows for each one-record table, including its column headers.
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=3, w=5, h=2)
-    panels[9603]["gridPos"].update(x=0, y=5, w=10, h=4)
-    panels[9300]["gridPos"].update(x=0, y=9, w=10, h=7)
-    panels[99]["gridPos"].update(x=10, y=5, w=14, h=4)
-    panels[9002]["gridPos"].update(x=10, y=9, w=14, h=7)
+        panels[9604]["gridPos"].update(x=0, y=3, w=8, h=3)
+    panels[9603]["gridPos"].update(x=0, y=6, w=10, h=4)
+    panels[9300]["gridPos"].update(x=0, y=10, w=10, h=7)
+    panels[99]["gridPos"].update(x=10, y=6, w=14, h=4)
+    panels[9002]["gridPos"].update(x=10, y=10, w=14, h=7)
 
 
 def apply_overview_evidence_clocks(payload, panels):

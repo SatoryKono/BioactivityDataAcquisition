@@ -19,6 +19,14 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.mark.parametrize(
+    ("workflow_id", "expected"),
+    [(None, "$__all"), ("", "$__all"), ("—", "$__all"), ("chembl_baseline", "chembl_baseline")],
+)
+def test_recent_run_workflow_handoff(workflow_id, expected):
+    assert presentation.workflow_scope({"workflow_id": workflow_id}) == expected
+
+
+@pytest.mark.parametrize(
     "readiness,expected",
     [
         ("READY", "OK"),

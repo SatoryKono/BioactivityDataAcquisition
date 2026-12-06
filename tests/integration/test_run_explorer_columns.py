@@ -108,7 +108,7 @@ def test_ten_columns_keep_full_identity_for_handoffs():
     assert "var-run_id=${__data.fields.run_id:percentencode}" in run_id_links[0]["url"]
     assert run_id_links[0]["targetBlank"] is False
     assert "report_url:raw" in run_id_links[1]["url"]
-    assert overrides["Started"]["unit"] == "time:YYYY-MM-DD HH:mm"
+    assert overrides["Started"]["unit"] == "time:YY-MM-DD:HH:mm"
     assert panel["options"]["sortBy"] == [{"displayName": "Started", "desc": True}]
     assert overrides["run_id"]["custom.hidden"] is True
 
@@ -139,7 +139,7 @@ def test_compact_view_keeps_ten_data_fields_and_every_handoff():
     menu = overrides["Run ID"]["links"]
     assert [link["title"] for link in menu] == [
         "Select this run",
-        "Report · ${__data.fields.run_id}",
+        "${__data.fields.report_label} · ${__data.fields.run_id}",
         "Workflow passport",
         "Provider Evidence",
         "Saved Evidence",

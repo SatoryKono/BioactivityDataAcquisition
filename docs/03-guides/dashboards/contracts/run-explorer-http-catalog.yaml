@@ -27,7 +27,7 @@ endpoints:
     # report_format (md/json artifact token, null when absent), and report_label.
     # Open report prefers an existing Markdown file, falling back to JSON.
     # REPORT MISSING links to the exact lookup with explicit 404 feedback.
-    # Run ID has Select this run (same dashboard, writes $run_id) plus Report.
+    # Run ID has Select this run plus an action titled with report_label and the full run_id.
   identity_table:
     path: /ops/control-plane/identity-table
     required_query: [pipeline, run_type, run_id]
@@ -49,6 +49,7 @@ panels:
     title: Inspect Recent Runs (last 20)
     endpoint: pipeline_run_reports
     url: /ops/observability/pipeline-run-reports?pipeline=${pipeline}&limit=20&run_id=${run_id}&view=recent&workflow=${workflow}&run_type=${run_type:csv}&lookup_run_id=${lookup_run_id:percentencode}
-    root_selector: 'index_state = "valid_empty" and $exists(items) and $count(items) = 0 ? [{"pipeline": "VALID EMPTY", "pipeline_label": "VALID EMPTY"}] : items.($merge([$, {"workflow_id": workflow_id != "" ? workflow_id : "N/A", "run_label": $substring(run_id,0,8) & "…", "pipeline_label": $substringAfter(pipeline, provider & "_") ? $substringAfter(pipeline, provider & "_") : pipeline, "workflow_passport_path": $substringAfter(workflow_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/"), "pipeline_passport_path": $substringAfter(pipeline_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/")}]))'
+    root_selector: 'index_state in ["tree_missing", "layout_unhealthy", "identity_unhealthy"] ? [{"pipeline_label": $uppercase(index_state), "status": $uppercase(index_state)}] : index_state = "valid_empty" and $exists(items) and $count(items) = 0 ? [{"pipeline": "VALID EMPTY", "pipeline_label": "VALID EMPTY"}] : items.($merge([$, {"workflow_id": workflow_id != "" ? workflow_id : "N/A", "run_label": $substring(run_id,0,8) & "…", "pipeline_label": $substringAfter(pipeline, provider & "_") ? $substringAfter(pipeline, provider & "_") : pipeline, "workflow_passport_path": $substringAfter(workflow_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/"), "pipeline_passport_path": $substringAfter(pipeline_passport_url, "https://github.com/SatoryKono/BioactivityDataAcquisition/")}]))'
+    # Diagnostic responses contain the index code and no selectable identity fields.
     no_value_tokens: [UNKNOWN]
     copy_tokens: [VALID EMPTY, QUERY ERROR, tree_missing]

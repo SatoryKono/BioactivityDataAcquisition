@@ -16,12 +16,6 @@ synthetic_zero_allowlist:
   rationale: Empty ALERTS is zero active BioETL alerts only while up{job=prometheus}=1.
     This counter display never asserts pipeline health; absent/down scrape remains unavailable.
   retire_when: Prometheus exports an explicit observed zero active-alert counter
-- dashboard: bioetl-control-plane-v1.json
-  id: 5
-  owner: '@bioetl-observability'
-  rationale: Compare Checkpoint Outcomes fills a missing disposition series so the stacked comparison
-    still lists no_events; not a status/trust verdict.
-  retire_when: recording rule emits an explicit no_events series
 first_window_inspect_tables:
 - dashboard: bioetl-incident-v1.json
   id: 2010
@@ -33,11 +27,6 @@ first_window_inspect_tables:
   owner: '@bioetl-observability'
   rationale: Overview domain-status answer table.
   retire_when: 9002 leaves the first window
-- dashboard: bioetl-dq-v2.json
-  id: 9402
-  owner: '@bioetl-observability'
-  rationale: Selected-run identity stays on the Data Quality first window.
-  retire_when: 9402 leaves the first window
 - dashboard: bioetl-dq-v2.json
   id: 9403
   owner: '@bioetl-observability'
