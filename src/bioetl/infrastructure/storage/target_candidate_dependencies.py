@@ -172,8 +172,6 @@ class _DependencyCollector(CandidateDependencyHandlers):
             )
         if document.get("acceptance") is not None:
             self.reference(path.parent, document["acceptance"], "acceptance")
-        if (approval_registry := document.get("gold_family_approvals")) is not None:
-            self.reference(path.parent, approval_registry)
         if document.get("reference_receipt") is not None:
             self.reference(path.parent, document["reference_receipt"])
         if document.get("extended_reference") is not None:

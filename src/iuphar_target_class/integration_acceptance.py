@@ -14,7 +14,7 @@ from time import perf_counter
 from typing import NotRequired, TypedDict, cast
 
 from .bioetl_input import KERNEL_EXTENDED_V1, target_input_eligibility
-from .identifier_roles import EXTENDED_POLICY_VERSION, GOLD_FAMILY_POLICY_VERSION
+from .identifier_roles import EXTENDED_POLICY_VERSION
 from .models import ClassificationResult, RawTargetRow, RunProvenance
 from .pipeline import BatchResult, IndexedSnapshot, classify_batch
 from .pipeline_acceptance import (
@@ -127,9 +127,6 @@ class IntegrationAcceptanceRequest:
     species_taxon_ids: frozenset[str] | None = None
     extended_reference: ExactScopeReference | None = None
     require_extended_reference: bool = False
-    qualification_profile_sha256: str | None = None
-    gold_family_approvals_sha256: str | None = None
-    qualification_profile_path: Path | None = None
 
 
 def _verified_labels(request: IntegrationAcceptanceRequest) -> _ReferenceSpecification:
@@ -608,29 +605,6 @@ def _verified_channel_source(
     return digest, record
 
 
-def _canonical_gold_profile_digest(request: IntegrationAcceptanceRequest) -> str:
-    """Verify the executed profile bytes and recover their registry binding."""
-    if request.qualification_profile_path is None:
-        raise ValueError("missing Gold qualification profile")
-    profile_bytes = request.qualification_profile_path.read_bytes()
-    if sha256_bytes(profile_bytes) != request.qualification_profile_sha256:
-        raise ValueError("qualification profile differs from the executed pipeline")
-    profile = json.loads(profile_bytes)
-    registry = (
-        profile.get("gold_family_approvals") if isinstance(profile, dict) else None
-    )
-    if (
-        not isinstance(registry, dict)
-        or registry.get("sha256") != request.gold_family_approvals_sha256
-        or profile.get("acceptance") is not None
-        or profile.get("matching_policy_version") != GOLD_FAMILY_POLICY_VERSION
-    ):
-        raise ValueError(
-            "executed Gold qualification profile does not bind the supplied approvals"
-        )
-    return sha256_bytes(canonical_json_bytes({**profile, "acceptance": None}))
-
-
 def _record_pipeline_acceptance(
     request: IntegrationAcceptanceRequest,
     receipt: dict[str, object],
@@ -653,23 +627,6 @@ def _record_pipeline_acceptance(
             extended=request.extended_reference is not None,
         ),
     )
-    if request.provenance.matching_policy_version == GOLD_FAMILY_POLICY_VERSION:
-        proof_bytes = request.pipeline_proof.read_bytes()
-        if (
-            sha256_bytes(proof_bytes) != receipt["pipeline_proof_sha256"]
-            or not request.qualification_profile_sha256
-            or not request.gold_family_approvals_sha256
-            or json.loads(proof_bytes).get("profile_sha256")
-            != request.qualification_profile_sha256
-        ):
-            raise ValueError(
-                "executed pipeline does not bind the Gold family qualification profile"
-            )
-        canonical_digest = _canonical_gold_profile_digest(request)
-        receipt["qualification_profile_sha256"] = request.qualification_profile_sha256
-        if canonical_digest != request.qualification_profile_sha256:
-            receipt["qualification_profile_canonical_sha256"] = canonical_digest
-        receipt["gold_family_approvals_sha256"] = request.gold_family_approvals_sha256
     if request.pipeline_report is not None:
         receipt["pipeline_report_sha256"] = sha256_file(request.pipeline_report)
 

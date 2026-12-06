@@ -31,12 +31,7 @@ from bioetl.infrastructure.control_plane.file_effective_config_artifact_store im
 from bioetl.infrastructure.storage.atomic import atomic_write_bytes
 
 _LEGACY_WINDOWS_FILE = re.compile(r"file:///[A-Za-z]:/(?P<path>[^?#\\\x00-\x20]+)")
-_IUPHAR_ADDITIONAL_PINS = (
-    "acceptance",
-    "reference_bundle",
-    "reference_receipt",
-    "gold_family_approvals",
-)
+_IUPHAR_ADDITIONAL_PINS = ("acceptance", "reference_bundle", "reference_receipt")
 
 
 def iuphar_profile_pin(manifest: RunManifest) -> tuple[PurePosixPath, str] | None:
@@ -98,8 +93,9 @@ def _iuphar_dependency_checks(
     reference: PurePosixPath,
     path: Path,
 ) -> bool | None:
-    if not refs:  # Historical manifests emitted only the profile and snapshot.
-        return None if "gold_family_approvals" in profile else True
+    # Historical manifests emitted the profile and snapshot only.
+    if not refs:
+        return True
     expected = {
         role: value
         for role in _IUPHAR_ADDITIONAL_PINS

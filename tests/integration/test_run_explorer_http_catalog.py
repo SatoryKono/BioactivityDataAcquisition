@@ -260,7 +260,7 @@ def test_run_explorer_visible_selectors_use_ops_http_catalog() -> None:
         for item in dashboard["templating"]["list"]
         if isinstance(item, dict)
     }
-    for name in ("workflow", "pipeline", "run_type", "run_id"):
+    for name in ("workflow", "pipeline", "run_type", "run_catalog_status"):
         variable = variables[name]
         assert variable["datasource"] == {
             "type": "yesoreyeram-infinity-datasource",
@@ -270,6 +270,12 @@ def test_run_explorer_visible_selectors_use_ops_http_catalog() -> None:
         assert query.startswith("/ops/control-plane/filter-options?dimension=")
         assert "label_values(" not in query
         assert "$__all" not in query
+    run_catalog = variables["run_catalog_status"]["query"]["infinityQuery"]
+    assert "dimension=run_id" in run_catalog["url"]
+    assert "dashboard_snapshot=1" in run_catalog["url"]
+    run_id_query = variables["run_id"]["query"]["infinityQuery"]
+    assert run_id_query["source"] == "inline"
+    assert run_id_query["data"] == "${run_catalog_status:raw}"
     assert "dimension=workflow" in variables["workflow"]["definition"]
     assert variables["run_type"]["multi"] is False
     assert variables["workflow"]["allValue"] == ".*"

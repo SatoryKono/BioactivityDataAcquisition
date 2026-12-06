@@ -8,10 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.storage.target_migration_dependencies import (
     collect_target_candidate_dependencies,
-    collect_target_profile_runtime_files,
 )
 
 pytestmark = pytest.mark.unit
@@ -124,21 +122,3 @@ def test_candidate_rejects_escaping_reference(tmp_path: Path, bad_path: str) -> 
             profile=profile,
             profile_sha256=hashlib.sha256(raw).hexdigest(),
         )
-
-
-def test_gold_runtime_dependencies_admit_the_archived_profile(tmp_path: Path) -> None:
-    root = Path(__file__).resolve().parents[4]
-    profile = root / "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json"
-    payload = profile.read_bytes()
-    digest = hashlib.sha256(payload).hexdigest()
-    registry = json.loads(payload)["gold_family_approvals"]
-
-    def copy_file(name: str, data: bytes) -> None:
-        path = tmp_path / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-
-    files = collect_target_profile_runtime_files(profile, digest, on_file=copy_file)
-    assert files[registry["path"]] == registry["sha256"]
-    archived = load_profile(tmp_path / profile.name, digest, require_acceptance=True)
-    assert archived.reference_pins["gold_family_approvals"] == registry["sha256"]

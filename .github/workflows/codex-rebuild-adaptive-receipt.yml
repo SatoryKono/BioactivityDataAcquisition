@@ -1,51 +1,27 @@
-name: Verify Gold profile replay dependency closure
+name: Verify Grafana release source boundary
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  verify:
+  release-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 2398c5a8449ab421a65fa3ddbf4324659e543102
+          ref: 6ffa185b68199c1b3b29f089e1542d1520d203fa
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
-          python-version: "3.12"
-      - name: Verify the published catalog and regenerate the Gold profile projection
+          python-version: '3.12'
+      - name: Test the published host provenance and the adaptive build receipts
         run: |
-          set -euo pipefail
-          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --update
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
-      - name: Regenerate and verify deterministic inventories
-        if: always()
+          uv sync --frozen
+          uv run pytest -q -o addopts='' tests/integration/test_grafana_datasource_provisioning.py
+          uv run pytest -q -o addopts='' tests/architecture/test_adaptive_plugin_build_inputs.py
+      - name: Verify the retained image manifest and corrected checkout adapter
         run: |
-          set -euo pipefail
-          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --update
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all \
-            tests/architecture/test_module_coverage_inventory_freshness.py \
-            tests/architecture/test_scripts_catalog_governance.py \
-            tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py \
-            tests/unit/infrastructure/storage/test_target_candidate_dependencies.py \
-            tests/integration/infrastructure/storage/test_gold_nullable_column_types.py
-      - name: Record verified generated changes
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import base64
-          import subprocess
-
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
-          encoded = base64.b64encode(diff).decode("ascii")
-          for offset in range(0, len(encoded), 4096):
-              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
-          PY
+          node --test grafana/tooling/router-v7-bridge/minimatch-legacy-compat/contracts.test.cjs
+          git diff --check

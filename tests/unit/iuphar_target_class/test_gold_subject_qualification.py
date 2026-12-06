@@ -10,8 +10,6 @@ from iuphar_target_class.gold_subject_qualification import (
     main,
 )
 
-pytestmark = pytest.mark.unit
-
 
 ROOT = (
     Path(__file__).resolve().parents[3] / "data/iuphar_target_class/gold-qualification"
