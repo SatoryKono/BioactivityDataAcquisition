@@ -60,12 +60,7 @@ _ADMITTED_PROFILE_VERSIONS = frozenset(
             CLASSIFICATION_SCHEMA_VERSION,
             MATCHING_POLICY_VERSION,
         ),
-        (
-            NORMALIZATION_VERSION,
-            LOCAL_CATALOG_VERSION,
-            CLASSIFICATION_SCHEMA_VERSION,
-            MATCHING_POLICY_VERSION,
-        ),
+        _ADAPTER_VERSIONS,
         *(
             (
                 NORMALIZATION_VERSION,
