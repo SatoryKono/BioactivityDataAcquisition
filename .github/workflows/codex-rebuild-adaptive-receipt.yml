@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: f5a1599d7ed21d5d45567bf03a26ba07cb26d885
+          ref: 76bfaa71f9fc02987ccc7a179510fe0e4ecc8ee4
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv

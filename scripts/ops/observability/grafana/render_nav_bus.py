@@ -2511,6 +2511,23 @@ def _stamp_incident_row_help(payload: dict[str, Any]) -> None:
     walk(payload.get("panels"))
 
 
+# These bands reserve space for the full title and the native menu at 900 px.
+_FLEET_CARD_WIDTHS = {
+    237: 12,
+    16: 12,
+    205: 24,
+    241: 24,
+    891: 12,
+    892: 12,
+    4: 12,
+    5: 12,
+    6: 24,
+    1: 12,
+    3: 12,
+    104: 24,
+}
+
+
 def _pack_fleet_children(row: dict[str, Any]) -> None:
     """Place fleet children on a shelf so expanded rows do not hide charts."""
     children = [
@@ -2530,7 +2547,9 @@ def _pack_fleet_children(row: dict[str, Any]) -> None:
     row_height = 0
     for child in children:
         grid = child["gridPos"]
-        width = min(24, max(1, int(grid.get("w") or 24)))
+        width = _FLEET_CARD_WIDTHS.get(
+            child["id"], min(24, max(1, int(grid.get("w") or 24)))
+        )
         # Stage Progress must fit multiple rows per page in a full render.
         min_height = 7 if child.get("id") == 2460 else 1
         height = max(min_height, int(grid.get("h") or 4))
