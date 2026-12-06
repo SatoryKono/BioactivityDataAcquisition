@@ -1,10 +1,43 @@
+import io
 import json
+import tarfile
 from types import SimpleNamespace
 
 import pytest
 from scripts.ops import iuphar_gold_rehearsal as gr
 
 pytestmark = pytest.mark.unit
+
+
+def test_kernel_imports_check_the_commit_recorded_in_the_git_archive(
+    tmp_path, monkeypatch
+):
+    revision = "a" * 40
+    buffer = io.BytesIO()
+    with tarfile.open(
+        fileobj=buffer, mode="w", pax_headers={"comment": revision}
+    ) as archive:
+        archive.addfile(tarfile.TarInfo("src/iuphar_target_class/probe.py"))
+
+    def read_archive(args, *, cwd):
+        assert args == [
+            "git",
+            "archive",
+            "--format=tar",
+            "HEAD",
+            "--",
+            "src/bioetl",
+            "src/iuphar_target_class",
+        ]
+        assert cwd == tmp_path
+        return buffer.getvalue()
+
+    monkeypatch.setattr(gr.subprocess, "check_output", read_archive)
+    assert gr._KernelImports(tmp_path, revision).sources == {
+        "src/iuphar_target_class/probe.py": b""
+    }
+    with pytest.raises(ValueError, match="archive commit differs"):
+        gr._KernelImports(tmp_path, "b" * 40)
 
 
 def target():
@@ -352,33 +385,3 @@ def test_only_registered_kernel_checkouts_and_ascii_target_ids(tmp_path, monkeyp
     fields["target_id"] = "CHEMBL" + chr(0xFF14) + "2"
     with pytest.raises(ValueError, match="approval identity"):
         gr.indexed_approvals(good)
-
-
-def test_kernel_archive_uses_the_verified_commit(tmp_path, monkeypatch):
-    commit = "a" * 40
-    empty_archive = gr.io.BytesIO()
-    with gr.tarfile.open(fileobj=empty_archive, mode="w"):
-        pass
-    calls = []
-
-    def check_output(command, **_kwargs):
-        calls.append(command)
-        if "rev-parse" in command:
-            return commit + "\n"
-        if "status" in command:
-            return ""
-        return empty_archive.getvalue()
-
-    monkeypatch.setattr(gr.subprocess, "check_output", check_output)
-    assert gr._KernelImports(tmp_path, commit).sources == {}
-    assert calls[-1][3:] == [
-        "archive",
-        "--format=tar",
-        "--",
-        commit,
-        "src/bioetl",
-        "src/iuphar_target_class",
-    ]
-    with pytest.raises(ValueError, match="full Git commit"):
-        gr._KernelImports(tmp_path, "main")
-    assert len(calls) == 3

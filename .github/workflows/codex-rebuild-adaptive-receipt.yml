@@ -1,4 +1,4 @@
-name: Verify Gold profile review closure
+name: Verify published Gold profile review repairs
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -7,32 +7,21 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 4214a3899baaa5606c44f03e6662c35a6f24bde9
+          ref: 64e6c999abd37727073830297b35586b970b59b1
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Check canonical provenance and the architecture fingerprint
+      - name: Verify measured inventory and pinned Git archives
         run: |
           set -euo pipefail
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all \
+            tests/architecture/test_module_coverage_inventory_freshness.py \
+            tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
           uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check
-      - name: Verify the entire measured module inventory
-        if: always()
-        run: |
-          uv run --frozen --no-build pytest -q --artifact-selection=daily \
-            tests/architecture/test_module_coverage_inventory_freshness.py
-      - name: Verify the Git archive binding
-        if: always()
-        run: |
-          set -euo pipefail
-          git archive --format=tar -- 4214a3899baaa5606c44f03e6662c35a6f24bde9 src/bioetl src/iuphar_target_class > /dev/null
-          uv run --frozen --no-build ruff check scripts/ops/iuphar_gold_rehearsal.py tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
-          uv run --frozen --no-build ruff format --check scripts/ops/iuphar_gold_rehearsal.py tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
-          uv run --frozen --no-build pytest -q tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py

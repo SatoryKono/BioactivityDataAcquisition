@@ -408,21 +408,23 @@ class _PinnedSourceLoader(SourceFileLoader):
 class _KernelImports:
     def __init__(self, repo, revision):
         self.repo = repo
-        commit = verify_revision(repo, revision)
         archive = subprocess.check_output(
             [
                 "git",
-                "-C",
-                str(repo),
                 "archive",
                 "--format=tar",
+                "HEAD",
                 "--",
-                commit,
                 "src/bioetl",
                 "src/iuphar_target_class",
-            ]
+            ],
+            cwd=repo,
         )
         with tarfile.open(fileobj=io.BytesIO(archive)) as packed:
+            require(
+                packed.pax_headers.get("comment") == revision,
+                "Git archive commit differs from the expected runtime revision",
+            )
             self.sources = {
                 entry.name: packed.extractfile(entry).read()
                 for entry in packed
@@ -934,6 +936,7 @@ def main(argv: list[str] | None = None) -> int:
             verify_portable(json.loads(read_bytes_confined(safe, root=root)))
         elif args.mode == "rehearse":
             repo = kernel_root(args.repo)
+            verify_revision(repo, args.expected_revision)
             with _pinned_kernel_imports(repo, args.expected_revision):
                 rehearsal(args)
         else:
