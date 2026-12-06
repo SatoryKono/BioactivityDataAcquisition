@@ -1195,6 +1195,7 @@ def test_shadow_compare_routes_managed_filesystem_fetch_owners() -> None:
         NPM_RUNTIME_TEST,
         MCP_WRAPPER_CONTRACTS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+        "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
     ]
     assert report["covers_full_suite"] is False
     assert report["activation"] == "not_applied"

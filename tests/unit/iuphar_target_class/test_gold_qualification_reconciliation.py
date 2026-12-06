@@ -9,8 +9,6 @@ import pytest
 
 from iuphar_target_class import gold_qualification_reconciliation as audit
 
-pytestmark = pytest.mark.unit
-
 
 @pytest.fixture(scope="module")
 def inputs():

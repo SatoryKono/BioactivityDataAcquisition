@@ -1124,32 +1124,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/snapshot.py": (
         "tests/unit/iuphar_target_class/test_snapshot.py",
     ),
-    **dict.fromkeys(
-        (
-            "src/bioetl/infrastructure/adapters/iuphar/gold_family_approvals.py",
-            "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
-            "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
-            "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
-            "src/bioetl/infrastructure/control_plane/evidence_location_path_safety.py",
-            "scripts/engineering/qa/iuphar_target_acceptance.py",
-            "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json",
-            "configs/reference/iuphar/2026.3.1/gold-family-approvals-v3.json",
-            "configs/reference/iuphar/2026.3.1/acceptance-gold-family-v3.json",
-            "data/iuphar_target_class/gold-qualification/rf008/README.md",
-            "data/iuphar_target_class/gold-qualification/rf008/replay.json",
-            "data/iuphar_target_class/gold-qualification/rf008/rf008-replay.zip",
-        ),
-        ("tests/unit/infrastructure/adapters/iuphar/test_gold_family_approvals.py",),
-    ),
-    **dict.fromkeys(
-        (
-            "scripts/ops/iuphar_gold_rehearsal.py",
-            "data/iuphar_target_class/gold-qualification/rehearsal/review-exceptions.json",
-            "data/iuphar_target_class/gold-qualification/rehearsal/result.json",
-            "data/iuphar_target_class/gold-qualification/rehearsal/README.md",
-        ),
-        ("tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py",),
-    ),
     "src/iuphar_target_class/http_provider.py": (
         "tests/unit/iuphar_target_class/test_http_provider.py",
     ),
@@ -1766,7 +1740,6 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_pr13730_recovery_review.json",
             "configs/quality/external_resource_inventory_pr13730_typecheck_review.json",
             "configs/quality/external_resource_inventory_pr13730_architecture_review.json",
-            "configs/quality/external_resource_inventory_pr13821_review.json",
             "configs/quality/external_resource_inventory_security_aud003_extraction_review.json",
             "configs/quality/external_resource_inventory_security_aud004_review.json",
             "configs/quality/external_resource_inventory_security_aud004_tip_review.json",
@@ -2983,7 +2956,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_shared_deja_owner.py",
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
-    "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
+    **dict.fromkeys(
+        (
+            "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+            "scripts/ai/mcp/support/protected_mcp_python.ps1",
+            "reports/acceptance/receipt-13834.md",
+        ),
+        (
+            MCP_WRAPPER_CONTRACTS_TEST,
+            "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
+        ),
+    ),
     # Keep exact routes so deleting the retired launchers still selects their
     # replacement catalog and projection contracts in the same diff.
     **dict.fromkeys(
