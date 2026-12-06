@@ -58,7 +58,9 @@ def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.
             continue
         column = table.column(index)
         # Delta's string field must also be a regular string in Parquet.
-        target_type = pa.string() if pa.types.is_large_string(field.type) else field.type
+        target_type = (
+            pa.string() if pa.types.is_large_string(field.type) else field.type
+        )
         if column.null_count == table.num_rows and column.type != target_type:
             table = table.set_column(
                 index, field.name, pa.nulls(table.num_rows, target_type)
