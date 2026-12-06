@@ -111,6 +111,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "18d369b23da25a81e9458561248e1aafff6a70fa",  # v10.3.1
         "68559e99cc807c1eb7e9238fd43a15bba460eec2",  # v10.3.3
         "1db35dd8eee11c5894872e0b383ae6c406cf738d",  # v10.4.0
+        "36300bab3f61b84e19f32b6bd26b7897f3c7e951",  # v10.4.2
     },
     "SonarSource/sonarqube-scan-action": {
         "fd88b7d7ccbaefd23d8f36f73b59db7a3d246602",
