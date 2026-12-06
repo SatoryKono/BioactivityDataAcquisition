@@ -1,4 +1,4 @@
-name: Validate merged Gold routes on storage and Windows Fetch
+name: Verify Gold profile review and module measurement
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -7,39 +7,41 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - pull: "13835"
-            ref: 2c54b7457b6251a5f08ddad2d424ba8e13851bfb
-          - pull: "13837"
-            ref: a4c0928778421f9001355219daad417163f3defa
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ matrix.ref }}
+          ref: 626b9657d419082851f04e64480840a79200bce6
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Verify and regenerate the inventories
+      - name: Verify the canonical resource review
         run: |
           set -euo pipefail
-          uv run --frozen --no-build ruff check scripts/engineering/ci/pr_lane_results.py
-          uv run --frozen --no-build ruff format --check scripts/engineering/ci/pr_lane_results.py
-          uv run --frozen --no-build python -m scripts.engineering.ci pr-lane-results shadow-compare --repo-root . --base-sha 37df901a3d96eb49e63cb1d139afc69a0e5e09fe --head-sha ${{ matrix.ref }} --output reports/quality/impact-shadow-compare.json
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check
-          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --update
-          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --check
-      - name: Verify route and contract tests
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
+      - name: Measure the new Gold approval module
+        if: always()
         run: |
-          uv run --frozen --no-build pytest -q \
-            tests/unit/scripts/engineering/ci/test_pr_lane_results_affected.py \
-            tests/architecture/test_scripts_catalog_governance.py
+          set -euo pipefail
+          uv run --frozen --no-build pytest -q --cov-reset \
+            --cov=bioetl.infrastructure.adapters.iuphar.gold_family_approvals \
+            --cov-report=xml:reports/coverage/pr13821-8d2a608651/coverage.xml \
+            tests/unit/infrastructure/adapters/iuphar/test_gold_family_approvals.py
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage \
+            --coverage-xml reports/coverage/pr13821-8d2a608651/coverage.xml --refresh-nonregressing-from-coverage-xml
+          uv run --frozen --no-build pytest -q -m generated_artifact \
+            tests/architecture/test_module_coverage_inventory_freshness.py
+      - name: Retain the measured coverage XML
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: iuphar-gold-module-coverage
+          path: reports/coverage/pr13821-8d2a608651/coverage.xml
+          if-no-files-found: ignore
       - name: Record verified changes
         if: always()
         run: |
