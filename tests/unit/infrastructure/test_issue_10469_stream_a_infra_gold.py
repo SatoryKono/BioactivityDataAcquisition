@@ -233,12 +233,11 @@ class TestGoldHelpers:
         assert attempts["n"] == 2
         sleep.assert_awaited()
 
+        def to_arrow_table(records, *, column_order=None, field_types=None):
+            return pa.table({"id": [row["id"] for row in records]})
+
         prepared = gold_runtime._build_simple_gold_write(
-            SimpleNamespace(
-                _to_arrow_table=lambda records, column_order=None: pa.table(
-                    {"id": [row["id"] for row in records]}
-                )
-            ),
+            SimpleNamespace(_to_arrow_table=to_arrow_table),
             gold_runtime._SimpleGoldWriteRequest(
                 table_path="/g",
                 table_name="t",
