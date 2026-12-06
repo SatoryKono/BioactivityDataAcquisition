@@ -282,7 +282,7 @@ _OV_IDENTITY = (
     + _TIMESTAMP_SECONDS
     + "$pipeline := $type(pipeline) = 'string' and $trim(pipeline) != '' and "
     "$not($lowercase($trim(pipeline)) in ['all','$__all','.*','unknown','-']) "
-    "and evidence_availability != 'UNAVAILABLE' ? pipeline : "
+    "and $not(evidence_availability = 'UNAVAILABLE') ? pipeline : "
     "($s.status_display ? $s.status_display : 'Not recorded'); "
     "$start := $s.started_at ? $secs($s.started_at) : null; "
     "$end := $s.completed_at ? $secs($s.completed_at) : null; "

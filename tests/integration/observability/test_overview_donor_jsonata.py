@@ -75,6 +75,34 @@ def evaluate_donor(payload, expression=_OV_DONOR, *, offset_date_only=False):
     return json.loads(result.stdout)
 
 
+@pytest.mark.parametrize("scope", ["All", "$__all", ".*", "chembl_assay"])
+def test_failed_request_scope_is_not_an_indexed_pipeline(scope):
+    from bioetl.interfaces.http._selected_run_unavailable import unavailable_status
+
+    run_id = "6d772e1f-13f7-59d3-8f08-0acb8cb609fd"
+    payload = unavailable_status(scope, run_id, "QUERY ERROR", "deadline_exceeded")
+    rows = evaluate_donor(payload)
+    identity = {
+        row["parameter"]: row["value"]
+        for row in rows
+        if row["_bioetl_frame"] == "identity"
+    }
+    assert identity["Pipeline"] == "SOURCE TIMEOUT"
+    assert identity["Run ID"] == run_id
+
+
+def test_legacy_success_keeps_recorded_pipeline_in_identity():
+    payload = donor_payload("2026-12-04T18:24:00Z", "2026-12-04T18:24:08Z")
+    payload["pipeline"] = "chembl_target_protein_classification"
+    rows = evaluate_donor(payload)
+    identity = {
+        row["parameter"]: row["value"]
+        for row in rows
+        if row["_bioetl_frame"] == "identity"
+    }
+    assert identity["Pipeline"] == payload["pipeline"]
+
+
 def test_run_catalog_snapshot_preserves_labels_values_and_order_across_freshness():
     options = [
         {"text": "SELECT RUN", "value": "-"},
