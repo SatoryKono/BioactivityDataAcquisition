@@ -64,7 +64,7 @@ dashboards:
         type: stat
         description: Native selected-end FIRING/PENDING snapshot; adaptive CURRENT counts remain independent of the saved run
       - id: 9606
-        title: Review Anchor Age · period end
+        title: Track Anchor Age · period end
         type: stat
         description: Native selected-end processing-anchor age; adaptive CURRENT age uses the rules' 24h/72h thresholds
     selector_variables:

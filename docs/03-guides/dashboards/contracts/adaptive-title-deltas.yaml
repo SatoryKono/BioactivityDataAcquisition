@@ -9,8 +9,8 @@ generator: scripts/ops/observability/grafana/_audit_presentation.py::_project_cu
 expected_deltas:
   - uid: bioetl-overview-v2
     panel_id: 9606
-    native_title: "Review Anchor Age · period end"
-    adaptive_title: "Review Anchor Age"
+    native_title: "Track Anchor Age · period end"
+    adaptive_title: "Track Anchor Age"
     reason: adaptive CURRENT clock restores pre-snapshot title without period-end suffix
   - uid: bioetl-incident-v1
     panel_id: 2461

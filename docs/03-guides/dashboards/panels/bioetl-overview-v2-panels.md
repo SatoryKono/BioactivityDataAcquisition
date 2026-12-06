@@ -115,7 +115,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 | 9605 | Review Fleet Alerts | stat |
 | 9603 | Review Selected Run Status | table |
 | 99 | Review Run Context | table |
-| 9606 | Review Anchor Age · period end | stat |
+| 9606 | Track Anchor Age · period end | stat |
 | 9002 | Review Run Domains | table |
 | 9300 | Review Run Identity | table |
 | 2005 | Monitor Global Alerts | table |
