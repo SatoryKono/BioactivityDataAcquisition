@@ -1,35 +1,55 @@
-name: Verify exact status and resolved artifact scope
+name: Verify Grafana reproducibility against the published aggregation tree
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  contracts:
+  provenance:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 36d0f4c3e396aed35db55a66f9dfc45a84fa5087
+          ref: 1527c09bbfb2c2d6827c80ebcd1b6fa8e6921db9
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: '3.12'
-      - name: Regenerate the observability panel index
+      - name: Reproduce the catalog using its permanent main reference
         run: |
-          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
-          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
-      - name: Verify title, receipt, exact-scope and data-quality contracts
+          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head refs/pull/13839/head refs/pull/13842/head refs/pull/13843/head
+          cat > configs/quality/external_resource_inventory_pr13838_review.json <<'JSON'
+          {
+            "schema_version": 1,
+            "catalog_ref": "c623c87b29ae2a0f044f5cbd89a8e0c419e627d1",
+            "source_ref": "ee075ea5454688d4531307411342bf630bd3aff4",
+            "segment_updates": {
+              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": {
+                "for path in sorted(self.base_path.glob(\"*.json\"))": "for path in self.base_path.glob(\"*.json\")"
+              }
+            },
+            "source_reviews": {
+              "src/bioetl/infrastructure/control_plane/_file_run_manifest_persistence.py": "The extracted post-save helper checks filesystem metadata through Path.is_file; existing atomic writes, rollback and mount resource ownership are unchanged.",
+              "src/bioetl/infrastructure/control_plane/file_run_manifest_store.py": "The existing bounded ThreadPoolExecutor still owns and closes each catalog enumeration. History validation reuses its decoded manifests and retains the same on-disk read facade for uncached predecessors. Post-save metadata checks delegate into the persistence module.",
+              "src/bioetl/interfaces/http/_selector_options_cache.py": "TTL and stale-window align with the existing selector snapshot contract; the existing in-memory lock, cache and backend interfaces retain the same acquire/release sites."
+            }
+          }
+          JSON
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --update
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13838_review.json --check
+      - name: Verify catalog and dashboard evidence
         run: |
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_adaptive_plugin_build_inputs.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_dashboard_first_window_containment.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_run_explorer_http_catalog.py             tests/integration/test_pipeline_diagnostics_evidence_actions.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py tests/unit/interfaces/http/test_selected_run_status.py tests/unit/interfaces/http/test_processed_records_evidence_location.py
+          uv run --frozen --no-build python -m scripts.docs passports check
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_external_resource_inventory_catalog.py             tests/architecture/test_module_coverage_inventory_freshness.py             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_pipeline_diagnostics_evidence_actions.py             tests/integration/test_run_explorer_http_catalog.py
       - name: Record exact generated changes
         if: always()
         run: |
           python3 - <<'PY'
           import base64
           import subprocess
+
           diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):
