@@ -1557,7 +1557,11 @@ def _gold_family_fallback(
 ) -> tuple[Resolution, EvidenceDraft | None]:
     if outcome.effective_class is not None or outcome.decision_status != "unresolved":
         return outcome, None
-    if outcome.conflict_codes or match.match_status in {
+    # An unavailable provider is the expected gap filled by qualified local
+    # evidence. Identity conflicts and competing annotations still take priority.
+    if set(outcome.conflict_codes).difference(
+        {"source_unavailable"}
+    ) or match.match_status in {
         "ambiguous",
         "identity_conflict",
     }:

@@ -248,6 +248,27 @@ def test_normal_adapter_preserves_v2_and_emits_local_witness(tmp_path):
         assert exchanger.projection["effective_source"] == "keyword_rule"
 
 
+def test_qualified_local_evidence_resolves_an_unavailable_provider(tmp_path):
+    source = dict(row(), taxonomy_id=9823, organism="Sus scrofa")
+    features = project_primary_component(source, taxon="9823").features
+    decision = approval(source["pref_name"], features)
+    profile = _profile(tmp_path)
+    snapshot = replace(
+        profile.snapshot.snapshot, gold_family_approvals=frozenset([decision])
+    )
+    profile = replace(profile, snapshot=replace(profile.snapshot, snapshot=snapshot))
+    old = _classify(_channel_ec_adapter(profile, EXCHANGER_POLICY_VERSION), **source)
+    new = _classify(_channel_ec_adapter(profile, GOLD_FAMILY_POLICY_VERSION), **source)
+    assert old.projection["effective_class"] is None
+    assert (
+        old.projection["iuphar_match_status"]
+        == new.projection["iuphar_match_status"]
+        == "source_unavailable"
+    )
+    assert new.projection["effective_class"] == decision.proposed_class
+    assert new.projection["effective_source"] == "local_rule"
+
+
 def test_composite_seed_matches_standalone_and_historical_payloads(tmp_path):
     from bioetl.application.composite.helpers.target_classification_features import (
         project_row,
