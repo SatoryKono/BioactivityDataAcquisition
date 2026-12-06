@@ -96,6 +96,7 @@ async def _prepare_gold(
         records=_project_records_for_gold_schema(rows, schema=schema),
         primary_keys=None,
         preserve_column_order=True,
+        schema=schema,
     )
     await writer._validate_records_against_schema(prepared.to_pylist(), schema)
     # GoldWriter normally infers Arrow types and may drop runtime fields. The

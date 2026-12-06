@@ -4231,6 +4231,56 @@
       "schema_version": 1,
       "trust_statement": "Verified live GitHub squash publication, reviewed source ancestry, and equality of the published and merged trees.",
       "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "3ab82db6e00884b0c8b73670946a265651a859c3"
+        },
+        "merge_commit_sha": "ae4195a8b9d9c70a24174ecd349ddae6d3dbfcf1",
+        "merged": true,
+        "number": 13806
+      },
+      "merged_tree": "f1845afdc8d4067cac7ff2db0a3cff20d8af1e63",
+      "published_tree": "f1845afdc8d4067cac7ff2db0a3cff20d8af1e63",
+      "retrieved_at_utc": "2026-12-06T14:28:31.264584+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13806",
+      "reviewed_source_commits": [
+        "ef4157444515821da47e370ee1a3b882fba86a58"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash publication, reviewed source ancestry, and equality of the published and merged trees.",
+      "verification_mode": "live_github"
+    },
+    {
+      "github_pull_request": {
+        "base": {
+          "repo": {
+            "full_name": "SatoryKono/BioactivityDataAcquisition"
+          }
+        },
+        "head": {
+          "sha": "fa345ab04bd4293dbabb6f794ba7cf328e9d9c26"
+        },
+        "merge_commit_sha": "f60a4a1b13c38f5eb3704599c8a2969aeb2a967b",
+        "merged": true,
+        "number": 13835
+      },
+      "merged_tree": "ff50fd4e070c90826dc3245e0907bc48c2762773",
+      "published_tree": "ff50fd4e070c90826dc3245e0907bc48c2762773",
+      "retrieved_at_utc": "2026-12-06T15:22:44.586511+00:00",
+      "retrieved_from": "https://api.github.com/repos/SatoryKono/BioactivityDataAcquisition/pulls/13835",
+      "reviewed_source_commits": [
+        "fbc8ed8096f80c1ac2c99a9212b2dfbf51870985"
+      ],
+      "schema_version": 1,
+      "trust_statement": "Verified live GitHub squash publication, reviewed source ancestry, and equality of the published and merged trees.",
+      "verification_mode": "live_github"
     }
   ]
 }
