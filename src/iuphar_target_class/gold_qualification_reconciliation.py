@@ -217,7 +217,7 @@ def reconcile_subjects(
         _rows(bound_file(cohort / "source.jsonl", PROJECTION_SHA)), "Gold source"
     )
     verify_ids(candidates.values(), CANDIDATES, CANDIDATE_SHA)
-    ledger = []
+    ledger: list[Row] = []
     for issue, directory in subjects.items():
         decisions, observations = _subject(directory, issue)
         ledger.extend(
