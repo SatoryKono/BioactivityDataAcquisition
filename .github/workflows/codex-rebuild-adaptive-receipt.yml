@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: a121847b2d9717c3381195e96f607bd7fa69d470
+          ref: d1b75db9fff44e1c8358fc276eeeca802d657bb4
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
           uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-      - name: Requalify the three edited source files against their resource census
+      - name: Requalify the four edited source files against their resource census
         if: always()
         run: |
           set -euo pipefail
@@ -43,7 +43,7 @@ jobs:
 
           from scripts.engineering.qa import external_resource_inventory as inventory
 
-          commit = "a121847b2d9717c3381195e96f607bd7fa69d470"
+          commit = "d1b75db9fff44e1c8358fc276eeeca802d657bb4"
           review_file = Path("configs/quality/external_resource_inventory_pr13821_review.json")
           payload = inventory.load_catalog(verify_manifest=True)
           old_commit = payload["source_commit"]
@@ -57,6 +57,7 @@ jobs:
               "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
               "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
               "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
+              "src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py",
           }, changed
           sources = {path: Path(path).read_bytes().replace(b"\r\n", b"\n") for path in tracked}
           line_maps = {}
@@ -112,6 +113,10 @@ jobs:
           review["source_reviews"]["src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py"] += (
               " The loader now delegates pure profile validation and keeps its acquisition paths."
           )
+          review["source_reviews"]["src/bioetl/infrastructure/adapters/iuphar/snapshot_candidate_base.py"] = (
+              "Use the existing lowercase SHA-256 byte helper from the module that supplies canonical JSON. "
+              "The four digest inputs and output format are preserved, and no external resource is acquired."
+          )
           review_bytes = (json.dumps(review, indent=2, ensure_ascii=False) + "\n").encode()
           review_file.write_bytes(review_bytes)
           payload["source_requalification"]["source_ref"] = commit
@@ -135,6 +140,7 @@ jobs:
             tests/architecture/test_scripts_catalog_governance.py::test_scripts_catalog_governance_check_passes \
             tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline \
             tests/unit/infrastructure/storage/test_ex015_remainder_passport.py \
+            tests/unit/infrastructure/adapters/iuphar/test_gold_family_approvals.py \
             tests/unit/scripts/qa/test_iuphar_target_acceptance_cli.py
       - name: Record regenerated changes
         if: always()
