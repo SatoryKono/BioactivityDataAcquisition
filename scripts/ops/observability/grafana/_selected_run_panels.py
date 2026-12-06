@@ -1079,7 +1079,9 @@ def _stamp_requested_identity_variable(variable: dict[str, object]) -> None:
         )
         usable = f'$exists($v) and $v != "" and $v != "{empty}"'
         if field == "pipeline":
-            usable += ' and $not($lowercase($string($v)) in ["all", "$__all", ".*", "-"])'
+            usable += (
+                ' and $not($lowercase($string($v)) in ["all", "$__all", ".*", "-"])'
+            )
         variable["query"]["infinityQuery"]["root_selector"] = (
             f"($v := selected.{field}; $id := {usable} "
             f"? $v : requested.{field}; "

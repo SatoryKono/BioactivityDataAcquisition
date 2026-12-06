@@ -135,7 +135,9 @@ async def test_serving_bounds_match_the_selector_contract(monkeypatch, age, expe
     assert loader.await_count == (1 if expected == "fresh" else 2)
 
 
-async def test_successful_refresh_resets_age_and_keeps_unchanged_snapshot_id(monkeypatch):
+async def test_successful_refresh_resets_age_and_keeps_unchanged_snapshot_id(
+    monkeypatch,
+):
     clock = [0.0]
     monkeypatch.setattr(module, "monotonic", lambda: clock[0])
     cache = module.SelectorOptionsCache()
