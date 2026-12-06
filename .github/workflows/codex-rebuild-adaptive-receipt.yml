@@ -20,7 +20,8 @@ jobs:
       - name: Verify source closures and regenerate the catalog
         run: |
           set -euo pipefail
-          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head
+          git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head refs/pull/13821/head refs/pull/13833/head
+          git show d36f222dda596b72aba012358f9057a905aa41dd:reports/quality/quality-move-qm08/publication-provenance.json > reports/quality/quality-move-qm08/publication-provenance.json
           cat > configs/quality/external_resource_inventory_pr13839_review.json <<'JSON'
           {"schema_version":1,"catalog_ref":"37c95780f8cb2f44decd9326eaac49b3e7671f37","source_ref":"f7e404d9d34af7905c49841ad41dc7ddd7ef0aab","source_reviews":{"src/bioetl/infrastructure/storage/gold/validation_mixin.py":"Before writing the original values, check numeric fields for Pandera-coercible booleans and strings. The type predicates and iteration operate on the existing in-memory values. The path introduces no external acquisition, ownership transition, or cleanup obligation."}}
           JSON
@@ -41,7 +42,7 @@ jobs:
           import base64
           import subprocess
 
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0", "--", ".", ":(exclude)reports/quality/quality-move-qm08/publication-provenance.json"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):
               print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
