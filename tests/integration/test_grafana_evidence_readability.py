@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 from tests.integration._dashboard_layout_budgets import ROOT_PANEL_GEOMETRY
 
@@ -206,7 +207,10 @@ def test_provider_first_window_preserves_full_fleet_with_pagination():
     # Phase 2.5: provider evidence reuses donor 9002 via Dashboard DS.
     assert provider["targets"][0].get("panelId") == 9002
     donor = panels[9002]["targets"][0]
-    assert "pipeline=${selected_pipeline}&run_id=${run_id}" in donor["url"]
+    params = parse_qs(urlparse(donor["url"]).query)
+    assert params["pipeline"] == ["${pipeline}"]
+    assert params["run_id"] == ["${run_id}"]
+    assert params["require_exact_run"] == ["1"]
     assert all("expr" not in t for t in provider["targets"])
     assert "not live fleet health" in panels[9481]["description"]
 
