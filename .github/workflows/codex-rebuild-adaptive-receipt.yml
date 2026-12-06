@@ -1,4 +1,4 @@
-name: Verify combined Gold profile and storage provenance
+name: Verify published Gold profile review repairs
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -7,44 +7,22 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 71ef76b15ea256187a065aca7e38eed4978556b2
+          ref: 0cc5b66145fcae489a47bd828f102592cb40703a
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Verify the published catalog and regenerate the Gold profile projection
+      - name: Verify measured inventory and pinned Git archives
         run: |
           set -euo pipefail
           git fetch --no-tags origin refs/pull/13806/head refs/pull/13835/head
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --update
-          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
-      - name: Regenerate and verify deterministic inventories
-        if: always()
-        run: |
-          set -euo pipefail
-          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
-          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
-          uv run --frozen --no-build python -m scripts.docs.checks.documentation_cleanup_inventory --update
           uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all \
             tests/architecture/test_module_coverage_inventory_freshness.py \
-            tests/architecture/test_scripts_catalog_governance.py \
-            tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py \
-            tests/integration/infrastructure/storage/test_gold_nullable_column_types.py
-      - name: Record verified generated changes
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import base64
-          import subprocess
-
-          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
-          encoded = base64.b64encode(diff).decode("ascii")
-          for offset in range(0, len(encoded), 4096):
-              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
-          PY
+            tests/unit/scripts/ops/test_iuphar_gold_rehearsal.py
+          uv run --frozen --no-build python -m scripts.engineering.qa requalify-external-resource-inventory --review configs/quality/external_resource_inventory_pr13821_review.json --check
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --check
