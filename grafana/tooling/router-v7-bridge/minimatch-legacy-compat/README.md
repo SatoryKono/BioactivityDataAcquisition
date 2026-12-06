@@ -3,7 +3,7 @@
 This private build-tool adapter exposes the callable CommonJS entry point used
 by pinned ESLint/webpack consumers and the named CommonJS/ESM exports used by
 current glob/TypeScript consumers. Both delegate to unmodified upstream
-minimatch 11.0.3. It contains no legacy matching algorithm and does not promise
+minimatch 11.0.10. It contains no legacy matching algorithm and does not promise
 the removed minimatch 3 regular-expression-generation API.
 
 The fixed upstream supplies matching, `Minimatch`, defaults, filters, brace

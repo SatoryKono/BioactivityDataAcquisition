@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-06T13:38:35.464675+00:00",
+  "generated_at": "2026-12-06T14:21:57.595980+00:00",
   "summary": {
     "total_scripts": 791,
     "status_counts": {
-      "active": 336,
-      "supporting": 453,
+      "active": 335,
+      "supporting": 454,
       "temporary_diagnostic": 2
     },
     "reference_group_coverage": {
@@ -24792,7 +24792,7 @@
     {
       "path": "scripts/ops/iuphar_gold_rehearsal.py",
       "type": "py",
-      "status": "active",
+      "status": "supporting",
       "agent_usage": [],
       "reference_count": 3,
       "references": [
@@ -24814,7 +24814,11 @@
           "source_group": "tests",
           "text": "from scripts.ops import iuphar_gold_rehearsal as gr"
         }
-      ]
+      ],
+      "owner": "@bioetl-platform",
+      "lifecycle_decision": "shared_helper_module",
+      "review_by": "2027-02-10",
+      "next_step": "Keep the Gold rehearsal implementation behind the scripts.ops command facade."
     },
     {
       "path": "scripts/ops/iuphar_target_cohort.py",
