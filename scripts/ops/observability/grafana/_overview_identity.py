@@ -657,7 +657,7 @@ def _ingestion_age_card() -> dict:
         "id": 9606,
         "type": "stat",
         "title": "Review Processing Anchor Age · 24h / 72h",
-        "gridPos": {"x": 15, "y": 3, "w": 9, "h": 3},
+        "gridPos": {"x": 0, "y": 6, "w": 24, "h": 2},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": [
             {
@@ -719,14 +719,13 @@ def _ingestion_age_card() -> dict:
 
 def place_overview_evidence(panels: dict) -> None:
     """Keep the shared scope pass on the approved saved/current evidence layout."""
-    # Keep the two seven-row tables above the visible fold. The stat strip
-    # leaves four rows for each one-record table, including its column headers.
+    # Give the age indicator its own band and keep the two identity tables above y=18.
     if 9604 in panels:
-        panels[9604]["gridPos"].update(x=0, y=3, w=8, h=3)
-    panels[9603]["gridPos"].update(x=0, y=6, w=10, h=4)
-    panels[9300]["gridPos"].update(x=0, y=10, w=10, h=7)
-    panels[99]["gridPos"].update(x=10, y=6, w=14, h=4)
-    panels[9002]["gridPos"].update(x=10, y=10, w=14, h=7)
+        panels[9604]["gridPos"].update(x=0, y=3, w=11, h=3)
+    panels[9603]["gridPos"].update(x=0, y=8, w=10, h=4)
+    panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
+    panels[99]["gridPos"].update(x=10, y=8, w=14, h=4)
+    panels[9002]["gridPos"].update(x=10, y=12, w=14, h=6)
 
 
 def apply_overview_evidence_clocks(payload, panels):

@@ -546,7 +546,7 @@
       "gridPos": {
         "x": 0,
         "y": 3,
-        "w": 8,
+        "w": 11,
         "h": 3
       },
       "datasource": {
@@ -707,9 +707,9 @@
       "type": "stat",
       "title": "Review Fleet Alerts",
       "gridPos": {
-        "x": 8,
+        "x": 11,
         "y": 3,
-        "w": 7,
+        "w": 13,
         "h": 3
       },
       "datasource": {
@@ -844,10 +844,10 @@
       "type": "stat",
       "title": "Review Processing Anchor Age · 24h / 72h · period end",
       "gridPos": {
-        "x": 15,
-        "y": 3,
-        "w": 9,
-        "h": 3
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 2
       },
       "datasource": {
         "type": "prometheus",
@@ -953,7 +953,7 @@
       "title": "Review Selected Run Status",
       "gridPos": {
         "x": 0,
-        "y": 6,
+        "y": 8,
         "w": 10,
         "h": 4
       },
@@ -1369,7 +1369,7 @@
       "type": "table",
       "gridPos": {
         "x": 10,
-        "y": 6,
+        "y": 8,
         "w": 14,
         "h": 4
       },
@@ -1592,9 +1592,9 @@
       "title": "Review Run Identity",
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 12,
         "w": 10,
-        "h": 7
+        "h": 6
       },
       "description": "SELECTED RUN · Pipeline and full Run ID identify the saved run. Run Type and Started at (with saved UTC offset) characterize its execution. SELECT RUN means no selected run context. Missing saved values are Not recorded; request failures remain QUERY ERROR. VALID EMPTY means an empty successful response; it does not replace UNKNOWN for missing required evidence. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed. If this panel has no result, inspect Review Run Domains (panel 9002) and its query status. No result alone cannot distinguish a successful query without evidence from a source query error.",
       "datasource": {
@@ -1718,9 +1718,9 @@
       "title": "Review Run Domains",
       "gridPos": {
         "x": 10,
-        "y": 10,
+        "y": 12,
         "w": 14,
-        "h": 7
+        "h": 6
       },
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
