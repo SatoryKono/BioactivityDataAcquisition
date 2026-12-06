@@ -2948,7 +2948,17 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_shared_deja_owner.py",
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
-    "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
+    **dict.fromkeys(
+        (
+            "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+            "scripts/ai/mcp/support/protected_mcp_python.ps1",
+            "reports/acceptance/receipt-13834.md",
+        ),
+        (
+            MCP_WRAPPER_CONTRACTS_TEST,
+            "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
+        ),
+    ),
     # Keep exact routes so deleting the retired launchers still selects their
     # replacement catalog and projection contracts in the same diff.
     **dict.fromkeys(
