@@ -202,8 +202,9 @@ def test_first_screen_layout_matches_reviewed_progressive_disclosure_baseline() 
     assert panels["Review Selected Run Status"]["gridPos"] == budget[9603]
     anchor = next(panel["gridPos"] for panel in panels.values() if panel["id"] == 9606)
     context = panels["Review Run Context"]["gridPos"]
-    assert anchor["y"] == context["y"] + context["h"]
-    assert panels["Review Run Domains"]["gridPos"]["y"] == anchor["y"] + anchor["h"]
+    summary = panels["Review Selected Run Status"]["gridPos"]
+    assert anchor["y"] == summary["y"] + summary["h"]
+    assert panels["Review Run Domains"]["gridPos"]["y"] == context["y"] + context["h"]
     assert panels["Review Run Domains"].get("gridPos", {}).get("w", 0) >= 8
     identity = panels["Review Run Identity"]
     assert identity["id"] == 9300
@@ -394,6 +395,9 @@ def test_overview_separates_saved_run_evidence_from_global_alerts() -> None:
     )
     assert panels[9603]["gridPos"]["y"] == panels[99]["gridPos"]["y"] == stat_bottom
     anchor = panels[9606]["gridPos"]
-    assert anchor["y"] == panels[99]["gridPos"]["y"] + panels[99]["gridPos"]["h"]
-    assert panels[9002]["gridPos"]["y"] == anchor["y"] + anchor["h"]
+    summary = panels[9603]["gridPos"]
+    context = panels[99]["gridPos"]
+    assert anchor["y"] == summary["y"] + summary["h"]
+    assert panels[9300]["gridPos"]["y"] == anchor["y"] + anchor["h"]
+    assert panels[9002]["gridPos"]["y"] == context["y"] + context["h"]
     assert panels[9603]["gridPos"]["y"] < 12

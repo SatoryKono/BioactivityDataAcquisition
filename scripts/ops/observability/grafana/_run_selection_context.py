@@ -28,8 +28,8 @@ RUN_SELECTION_CONTEXT = (
     "$auto := $requested in ['', '-', 'All', '$__all', '%24__all', '__all', '*', '%2A']; "
     "$hasRun := $type(run_id) = 'string' and run_id != '' and run_id != '-'; "
     '$requestedPipeline := "${pipeline:percentencode}"; '
-    "$pipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; "
-    "$pipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($pipelineAll) "
+    "$identityPipelineAll := $requestedPipeline in ['', 'All', '$__all', '%24__all', '.*', '*', '%2A', '.%2A']; "
+    "$identityPipelineMismatch := $hasRun and $type(pipeline) = 'string' and $not($identityPipelineAll) "
     "and $encodeUrlComponent(pipeline) != $requestedPipeline; "
     "$savedAt := summary[0].evaluation_at; "
     + _TIMESTAMP_SECONDS
@@ -40,7 +40,7 @@ RUN_SELECTION_CONTEXT = (
     "'context': reason = 'exact_run_required' ? 'SELECT RUN' : "
     "$auto ? ($hasRun ? 'AUTO · latest run in scope' : "
     "(reason = 'no_runs_in_scope' ? 'NO RUN · empty scope' : 'Context unavailable')) "
-    ": ($pipelineMismatch ? 'EXPLICIT · Override' "
+    ": ($identityPipelineMismatch ? 'EXPLICIT · Override' "
     ": 'EXPLICIT · Run ID'), "
     "'run_id': $type(run_id) = 'string' ? run_id : $requested, "
     "'execution_state': $type(execution_state) = 'string' and execution_state != '' "
