@@ -420,7 +420,7 @@
       "gridPos": {
         "x": 0,
         "y": 2,
-        "w": 15,
+        "w": 13,
         "h": 3
       },
       "description": "SELECTED RUN · Read exact replay readiness first, then the saved Trust verdict, then retention. Blockers for that readiness are in Review Exact Replay Checks. Those three answers use the selected Run ID. They do not use current Prometheus telemetry.",
@@ -461,9 +461,9 @@
       "type": "stat",
       "title": "Review Exact Replay Readiness",
       "gridPos": {
-        "x": 15,
+        "x": 13,
         "y": 2,
-        "w": 9,
+        "w": 11,
         "h": 3
       },
       "datasource": {
@@ -472,13 +472,6 @@
       },
       "description": "SELECTED RUN · Saved exact-replay assessment, not CURRENT health. OK/WARN/CRIT palette: READY=OK, INSUFFICIENT=WARN, BLOCKED=CRIT. UNSUPPORTED/UNKNOWN/INCOMPLETE are gray. SELECT RUN means no Run ID is selected. SOURCE TIMEOUT is a deadline; SOURCE QUEUE is capacity/queue; SOURCE ERROR is other source failure; known run verdicts stay OK/WARN/ERROR/INCOMPLETE/UNKNOWN. UNKNOWN means no assessed value, never READY. Open replay checks for basis. Occurrence-only versus semantic drift still requires exact-run evidence; current write-risk telemetry is not proof for this run. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "options": {
-        "reduceOptions": {
-          "values": false,
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "status_display"
-        },
         "orientation": "horizontal",
         "textMode": "value_and_name",
         "colorMode": "background",
@@ -487,6 +480,13 @@
         "text": {
           "valueSize": 22,
           "titleSize": 12
+        },
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
         }
       },
       "fieldConfig": {
@@ -575,32 +575,7 @@
             ]
           }
         },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "status_display"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "${__data.fields.explanation}"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "verdict"
-            },
-            "properties": [
-              {
-                "id": "custom.hidden",
-                "value": true
-              }
-            ]
-          }
-        ]
+        "overrides": []
       },
       "targets": [
         {
@@ -638,10 +613,24 @@
             "include": {
               "names": [
                 "status_display",
-                "verdict",
                 "explanation"
               ]
             }
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "explanation",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "status_display",
+                "handlerKey": "field.value"
+              }
+            ]
           }
         }
       ],

@@ -18,9 +18,9 @@ profiles:
         2005: {x: 12, y: 5, w: 12, h: 8}
 root_panel_geometry:
   bioetl-incident-v1.json:
-    9400: {x: 0, y: 2, w: 11, h: 3}
-    9401: {x: 11, y: 2, w: 6, h: 3}
-    2001: {x: 17, y: 2, w: 7, h: 3}
+    9400: {x: 0, y: 2, w: 10, h: 3}
+    9401: {x: 10, y: 2, w: 9, h: 3}
+    2001: {x: 19, y: 2, w: 5, h: 3}
   bioetl-overview-v2.json:
     99: {x: 10, y: 6, w: 14, h: 5}
     9002: {x: 10, y: 11, w: 14, h: 7}

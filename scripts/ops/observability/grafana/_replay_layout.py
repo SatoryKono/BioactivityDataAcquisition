@@ -149,28 +149,12 @@ def apply_replay_layout(payload: dict) -> None:
             "targetBlank": True,
         },
     ]
-    verdict = place(9422, 15, 2, 9, 3)
-    verdict["fieldConfig"]["overrides"] = []
-    # F-03: render status_display so TIMEOUT/QUEUE survive value maps; keep
-    # canonical verdict in the frame for contracts (hidden by design pass).
-    # textMode value_and_name shows explanation beside status_display; the
-    # following design pass owns the operator-facing description copy.
-    verdict["options"].update(
-        textMode="value_and_name",
-        reduceOptions={
-            "values": False,
-            "calcs": ["lastNotNull"],
-            "fields": "status_display",
-        },
+    verdict = place(9422, 13, 2, 11, 3)
+    from scripts.ops.observability.grafana._replay_readiness_design import (
+        configure_replay_verdict_display,
     )
-    verdict["transformations"] = [
-        {
-            "id": "filterFieldsByName",
-            "options": {
-                "include": {"names": ["status_display", "verdict", "explanation"]}
-            },
-        }
-    ]
+
+    configure_replay_verdict_display(verdict)
     trust = place(9418, 0, 28, 24, 5)
     trust["fieldConfig"]["defaults"]["links"] = [
         {
@@ -198,7 +182,7 @@ def apply_replay_layout(payload: dict) -> None:
 
     payload["panels"] = [
         place(1000, 0, 0, 24, 2),
-        place(9400, 0, 2, 15, 3),
+        place(9400, 0, 2, 13, 3),
         verdict,
         checks,
         evidence,
