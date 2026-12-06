@@ -10,7 +10,17 @@ import tempfile
 from pathlib import Path
 
 
+def _workspace_destination(destination: Path) -> Path:
+    workspace = Path.cwd().resolve()
+    # Resolve ancestors while keeping the final entry subject to exclusive creation.
+    parent = destination.parent.resolve(strict=True)
+    if not parent.is_relative_to(workspace) or destination.name in {"", ".", ".."}:
+        raise ValueError("output must be a new directory inside the working directory")
+    return parent / destination.name
+
+
 def _publish_new(source: Path, destination: Path) -> None:
+    destination = _workspace_destination(destination)
     if os.name == "nt":
         source.rename(destination)
         return
@@ -31,6 +41,7 @@ def _publish_new(source: Path, destination: Path) -> None:
 
 def export_new(destination: Path, results: dict[str, bytes]) -> None:
     """Stage all three outputs on the destination volume, then install them together."""
+    destination = _workspace_destination(destination)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(destination)
     if set(results) != {"adjudication.jsonl", "qualification.json", "approvals.json"}:

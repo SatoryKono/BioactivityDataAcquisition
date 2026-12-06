@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import stat
 import subprocess
@@ -12,6 +13,14 @@ from collections import Counter
 from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
+
+from scripts.engineering.common.repo_paths import (
+    confined_io_path,
+    read_bytes_confined,
+    write_bytes_confined,
+)
+
+LAUNCH_ROOT = Path(__file__).resolve().parents[2]
 
 # Public profile and Delta-tree SHA-256 digests recorded before the rehearsal.
 BASELINE_PROFILE = "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"  # pragma: allowlist secret
@@ -72,8 +81,56 @@ def plain_path(path):
     return path.resolve()
 
 
+def checked_input(path: Path, roots: tuple[Path, ...]) -> tuple[Path, Path]:
+    """Confine operands to a trusted checkout before any reads or directory walks."""
+    candidate = path if path.is_absolute() else LAUNCH_ROOT / path
+    require(
+        ".." not in candidate.parts, "input path must not contain parent references"
+    )
+    for root in roots:
+        if candidate.is_relative_to(root):
+            safe = confined_io_path(candidate, root=root)
+            require(
+                plain_path(candidate) == safe, "input path changed during resolution"
+            )
+            return safe, root
+    raise ValueError(
+        "input must be inside the launcher checkout or its selected kernel worktree"
+    )
+
+
+def kernel_root(value: Path) -> Path:
+    """Accept the launcher checkout and explicitly registered worktrees of the same project."""
+    candidate = value if value.is_absolute() else LAUNCH_ROOT / value
+    if candidate == LAUNCH_ROOT:
+        return plain_path(LAUNCH_ROOT)
+    listed = subprocess.check_output(
+        [
+            "git",
+            "--no-optional-locks",
+            "-C",
+            str(LAUNCH_ROOT),
+            "worktree",
+            "list",
+            "--porcelain",
+            "-z",
+        ]
+    )
+    registered = (
+        Path(os.fsdecode(item[9:]))
+        for item in listed.split(b"\0")
+        if item.startswith(b"worktree ")
+    )
+    require(
+        any(candidate == root for root in registered),
+        "kernel must be a registered project worktree",
+    )
+    return plain_path(candidate)
+
+
 def new_output(path, protected):
-    path = plain_path(path)
+    path = path if path.is_absolute() else LAUNCH_ROOT / path
+    path, _ = checked_input(path, (LAUNCH_ROOT / "reports" / "local",))
     protected = [plain_path(p) for p in protected]
     # An isolated report sibling of the source is fine; neither may contain the other.
     require(
@@ -106,12 +163,13 @@ def tree_sha(path):
     return sha256(stable(files)).hexdigest()
 
 
-def pinned(path, expected):
+def pinned(path, expected, *, roots=None):
     require(
         isinstance(expected, str) and re.fullmatch("[a-f0-9]{64}", expected),
         "a separately supplied lowercase SHA-256 is required",
     )
-    raw = path.read_bytes()
+    safe, root = checked_input(path, roots or (LAUNCH_ROOT,))
+    raw = read_bytes_confined(safe, root=root)
     require(sha256(raw).hexdigest() == expected, f"digest mismatch: {path}")
     return json.loads(raw)
 
@@ -134,7 +192,7 @@ def indexed_approvals(doc):
             "approval fields",
         )
         require(
-            re.fullmatch("CHEMBL[0-9]+", row["target_id"])
+            re.fullmatch(r"CHEMBL\d+", row["target_id"], flags=re.ASCII)
             and re.fullmatch("[a-f0-9]{64}", row["input_sha256"]),
             "approval identity or source fingerprint",
         )
@@ -146,14 +204,14 @@ def indexed_approvals(doc):
     return result
 
 
-def review_exceptions(path, pin):
+def review_exceptions(path, pin, *, roots=None):
     if path is None and pin is None:
         return {}
     require(
         path is not None and pin is not None,
         "requires-review ledger and SHA must be supplied together",
     )
-    doc = pinned(path, pin)
+    doc = pinned(path, pin, roots=roots)
     require(
         doc.get("schema_version") == 1 and isinstance(doc.get("requires_review"), list),
         "review exception schema",
@@ -163,7 +221,7 @@ def review_exceptions(path, pin):
         require(set(row) == {"target_id", "reason"}, "review exception fields")
         key, code = row["target_id"], row["reason"]
         require(
-            re.fullmatch("CHEMBL[0-9]+", key)
+            re.fullmatch(r"CHEMBL\d+", key, flags=re.ASCII)
             and key not in result
             and re.fullmatch("gold_family(?::[a-z_]+|_class_conflict)", code),
             "review exception identity/reason",
@@ -565,7 +623,7 @@ def one_copy(args, out, pinned_sources, approved, reviews, iteration):
         ("kernel-evidence.json", evidence),
         ("runtime-source.json", modules),
     ]:
-        (occurrence / file).write_bytes(stable(obj))
+        write_bytes_confined(occurrence / file, stable(obj), root=out)
     return {
         "counts": dict(counts),
         "revision_before": starting_revision,
@@ -665,7 +723,7 @@ def verify_portable(report):
     )
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None):
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(dest="mode", required=True)
     verify = commands.add_parser(
@@ -685,21 +743,24 @@ def main(argv: list[str] | None = None) -> int:
             command.set_defaults(profile=None, profile_sha256=None)
         command.add_argument("--approvals", type=Path)
         command.add_argument("--review-exceptions", type=Path)
-    args = p.parse_args(argv)
-    if args.mode == "verify-report":
-        verify_portable(json.loads(args.report.read_bytes()))
-        return 0
+    return p.parse_args(argv)
+
+
+def rehearsal(args):
+    args.repo = kernel_root(args.repo)
+    roots = (LAUNCH_ROOT, args.repo)
     if args.mode == "rehearse":
+        verify_revision(args.repo, args.expected_revision)
         scope = args.repo / "data/iuphar_target_class/gold-qualification"
         args.approvals = args.approvals or scope / "independent/approvals.json"
         args.review_exceptions = (
             args.review_exceptions or scope / "rehearsal/review-exceptions.json"
         )
-        args.approvals_sha256 = APPROVALS_SHA256
-        args.review_exceptions_sha256 = REVIEW_SHA256
-    args.repo, args.gold, args.silver = (
-        plain_path(v) for v in (args.repo, args.gold, args.silver)
-    )
+        args.profile, _ = checked_input(args.profile, roots)
+        args.approvals, _ = checked_input(args.approvals, roots)
+        args.review_exceptions, _ = checked_input(args.review_exceptions, roots)
+    args.gold, _ = checked_input(args.gold, roots)
+    args.silver, _ = checked_input(args.silver, roots)
     sys.path.insert(0, str(args.repo / "src"))
     out = new_output(
         args.out,
@@ -729,44 +790,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode == "baseline":
         report["status"] = "BASELINE_VERIFIED_V3_NOT_RUN"
     else:
-        require(
-            all(
-                [
-                    args.profile,
-                    args.profile_sha256,
-                    args.approvals,
-                    args.approvals_sha256,
-                ]
-            ),
-            "rehearsal requires pinned v3 profile and approved ledger",
+        pinned(args.profile, args.profile_sha256, roots=roots)
+        approved = indexed_approvals(
+            pinned(args.approvals, APPROVALS_SHA256, roots=roots)
         )
-        pinned(args.profile, args.profile_sha256)
-        approved = indexed_approvals(pinned(args.approvals, args.approvals_sha256))
-        reviews = review_exceptions(
-            args.review_exceptions, args.review_exceptions_sha256
-        )
-        require(
-            args.approvals_sha256 == APPROVALS_SHA256 and len(approved) == 323,
-            "expected the 323 independent #13802 approvals",
-        )
+        reviews = review_exceptions(args.review_exceptions, REVIEW_SHA256, roots=roots)
+        require(len(approved) == 323, "expected the 323 independent #13802 approvals")
         first = one_copy(args, out, sources, approved, reviews, 1)
         second = one_copy(args, out, sources, approved, reviews, 2)
         require(first == second, "independent runs differ")
-        require(
-            digest(args.profile) == args.profile_sha256
-            and digest(args.approvals) == args.approvals_sha256,
-            "acceptance inputs changed during rehearsal",
-        )
-        if args.review_exceptions:
-            require(
-                digest(args.review_exceptions) == args.review_exceptions_sha256,
-                "review ledger changed",
-            )
+        for path, pin in (
+            (args.profile, args.profile_sha256),
+            (args.approvals, APPROVALS_SHA256),
+            (args.review_exceptions, REVIEW_SHA256),
+        ):
+            pinned(path, pin, roots=roots)
         report.update(
             status="REHEARSAL_PASS",
             profile_sha256=args.profile_sha256,
-            approved_sha256=args.approvals_sha256,
-            review_exceptions_sha256=args.review_exceptions_sha256,
+            approved_sha256=APPROVALS_SHA256,
+            review_exceptions_sha256=REVIEW_SHA256,
             source_revision=args.expected_revision,
             classified_after=8377 + len(approved),
             null_after=765 - len(approved),
@@ -780,12 +823,27 @@ def main(argv: list[str] | None = None) -> int:
         "original source bytes changed during run",
     )
     verify_portable(report)
-    (out / "result.json").write_bytes(
+    write_bytes_confined(
+        out / "result.json",
         (
             json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
-        ).encode()
+        ).encode(),
+        root=LAUNCH_ROOT / "reports" / "local",
     )
     sys.stdout.write(json.dumps(report, indent=2) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    try:
+        if args.mode == "verify-report":
+            safe, root = checked_input(args.report, (LAUNCH_ROOT,))
+            verify_portable(json.loads(read_bytes_confined(safe, root=root)))
+        else:
+            rehearsal(args)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        sys.stderr.write(f"Gold rehearsal: {exc}\n")
+        return 1
     return 0
 
 

@@ -57,7 +57,7 @@ def _provider_records(
     prefix = f"raw/{provider}/"
     manifest = json.loads(archive.read(prefix + "manifest.json"))
     check(manifest["input_sha256"] == INPUT_SHA256, f"{provider}: wrong input")
-    result = {}
+    result: dict[str, tuple[Row, str]] = {}
     for batch in manifest["files"]:
         name = prefix + batch["file"]
         raw = archive.read(name)

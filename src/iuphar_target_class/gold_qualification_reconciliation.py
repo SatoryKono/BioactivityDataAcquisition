@@ -164,12 +164,15 @@ def _adjudicate(
         all(row[k] == value for k, value in expected.items()),
         f"{tid}: independent annotation, reference or input fingerprint mismatch",
     )
-    agreement = row["independent_class"] == row["proposed_class"]
-    insufficient = row["independent_class"] == "insufficient_evidence"
+    if row["independent_class"] == "insufficient_evidence":
+        assessment = "insufficient_evidence"
+    elif row["independent_class"] == row["proposed_class"]:
+        assessment = "agree"
+    else:
+        assessment = "disagree"
     if row["status"] == "qualified":
         check(
-            agreement
-            and not insufficient
+            assessment == "agree"
             and bool(row["primary_component_evidence"])
             and bool(row["source_evidence"])
             and bool(row["input_sha256"])
@@ -188,11 +191,7 @@ def _adjudicate(
         "status": row["status"],
         "reason": row["reason"],
         "review_sha256": row_sha,
-        "blind_assessment": "insufficient_evidence"
-        if insufficient
-        else "agree"
-        if agreement
-        else "disagree",
+        "blind_assessment": assessment,
         "component_evidence": row["primary_component_evidence"],
         "source_component_sha256": observation["source_component_sha256"],
         "uniprot_snapshot": review["snapshot"],
@@ -217,7 +216,7 @@ def reconcile_subjects(
         _rows(bound_file(cohort / "source.jsonl", PROJECTION_SHA)), "Gold source"
     )
     verify_ids(candidates.values(), CANDIDATES, CANDIDATE_SHA)
-    ledger = []
+    ledger: list[Row] = []
     for issue, directory in subjects.items():
         decisions, observations = _subject(directory, issue)
         ledger.extend(
@@ -286,7 +285,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cohort", type=Path, default=DATA / "gold-cohort-v21")
     parser.add_argument("--review", type=Path, default=root / "independent")
     parser.add_argument(
-        "--export", type=Path, help="New result directory under an existing parent."
+        "--export",
+        type=Path,
+        help="New result directory inside the working directory, under an existing parent.",
     )
     args = parser.parse_args(argv)
     results = reconcile(
