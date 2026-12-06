@@ -42,6 +42,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "89fbcab7461c6400f8b2df38ebd95375713e7d32",  # #12417
         "84548f8bfed680b9415fc6855d6be059ffd9d1ab",  # Docker workflow pin
         "cfc518a21c94eba702157209946b38cd21a9ce7a",  # trusted main Docker lane
+        "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c",  # trusted main Docker lane
         "390e7fd01eea914f934ffb7dc9aeaab5d1d54a80",  # #13165 validation-only workflow
     },
     "SatoryKono/BioactivityDataAcquisition/.github/workflows/docs.yml": {
@@ -50,6 +51,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "02888d30cd4e343eeb9778fb8bbea8098591cf3d",  # docs lane base SHA
         "f6f924bd6d3cf362e14a20206bd611179ca800a3",  # trusted main docs lane
         "cfc518a21c94eba702157209946b38cd21a9ce7a",  # trusted main docs lane
+        "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c",  # trusted main docs lane
     },
     "actions/attest-build-provenance": {
         "977bb373ede98d70efdf65b84cb5f73e068dcc2a",  # v3
