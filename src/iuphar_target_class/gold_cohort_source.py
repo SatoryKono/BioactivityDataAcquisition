@@ -12,12 +12,16 @@ TABLE_ID = "78adb08d-7826-4f81-a057-a3dfd55b8cfd"
 VERSION = 21
 ACTIVE = 9142
 CLOSED = 37
-PROFILE_SHA = "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
-PROJECTION_SHA = "cc39166bb93672e0ab8367800ab4d7e3fa6fac84fdded2a6ea5e0a53af191e43"
+# Public SHA-256 recorded in the Gold cohort manifest.
+PROFILE_SHA = "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"  # pragma: allowlist secret
+# Public SHA-256 recorded in the Gold cohort manifest.
+PROJECTION_SHA = "cc39166bb93672e0ab8367800ab4d7e3fa6fac84fdded2a6ea5e0a53af191e43"  # pragma: allowlist secret
 BASELINE = 765
-BASELINE_SHA = "9c19c69e9af0f7fb9db692388918696ae87275c5d23cab198c9430f10ba94401"
+# Public SHA-256 recorded in the Gold cohort manifest.
+BASELINE_SHA = "9c19c69e9af0f7fb9db692388918696ae87275c5d23cab198c9430f10ba94401"  # pragma: allowlist secret
 CANDIDATES = 329
-CANDIDATE_SHA = "f58d6d7e8690a6f839f077936937d33ac4b238053d1add9f7b9502942a493aa7"
+# Public SHA-256 recorded in the Gold cohort manifest.
+CANDIDATE_SHA = "f58d6d7e8690a6f839f077936937d33ac4b238053d1add9f7b9502942a493aa7"  # pragma: allowlist secret
 
 _COLUMNS = [
     "_is_current",
