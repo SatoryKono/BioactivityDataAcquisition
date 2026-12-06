@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ec6bbeac59d7b298c2095904ff38f44b6ae042a4
+          ref: f5a1599d7ed21d5d45567bf03a26ba07cb26d885
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -46,11 +46,13 @@ jobs:
           uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
           uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-scenes-parity --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
           uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
       - name: Verify previous failures and parity
         if: always()
         run: |
-          uv run --frozen --no-build ruff format --check tests/integration/test_grafana_config.py tests/integration/test_grafana_overview_config.py tests/integration/test_grafana_evidence_readability.py tests/integration/test_dashboard_variable_dependencies.py scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_config.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_dashboard_variable_dependencies.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py
+          uv run --frozen --no-build ruff format --check tests/integration/test_grafana_config.py tests/integration/test_grafana_overview_config.py tests/integration/test_grafana_evidence_readability.py tests/integration/test_dashboard_variable_dependencies.py scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py scripts/ops/observability/grafana/_run_selection_context.py
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_config.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_dashboard_variable_dependencies.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py tests/integration/test_dashboard_geometry_and_purpose_contracts.py
       - name: Record generated changes for review
         if: always()
         run: |
