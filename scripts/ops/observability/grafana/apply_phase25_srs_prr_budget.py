@@ -1412,8 +1412,7 @@ def apply_dq(data: dict[str, Any]) -> None:
                     ),
                     "url": (
                         "/ops/observability/selected-run-status"
-                        "?pipeline=${selected_pipeline}&run_id=${run_id}"
-                        "&require_exact_run=1"
+                        "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
                     ),
                     "url_options": {"method": "GET", "data": ""},
                     # parser=backend evaluates root_selector; do not leave a
