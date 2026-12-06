@@ -22,6 +22,8 @@ from iuphar_target_class.stage0.io import canonical_json_bytes, sha256_bytes
 from ._manifest import checked_document, header, referenced_path, require_sha256, text
 from ._receipt_validation import (
     validate_acceptance_receipt as validate_acceptance_receipt,
+)
+from ._receipt_validation import (
     validate_profile_snapshot,
 )
 from .gold_family_approvals import GOLD_FAMILY_ROLE, load_gold_family_approvals
