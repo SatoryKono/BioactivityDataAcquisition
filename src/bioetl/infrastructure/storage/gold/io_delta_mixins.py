@@ -55,7 +55,10 @@ class _GoldWriterExecutorArrowMixin:
         return await asyncio.to_thread(func, *args)
 
     def _to_arrow_table(
-        self, records: list[GoldRecord], column_order: list[str] | None = None
+        self,
+        records: list[GoldRecord],
+        column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> pa.Table:
         """Convert records to PyArrow table with Delta-safe null handling."""
         from bioetl.infrastructure.storage.delta.arrow_converter import (
@@ -70,7 +73,13 @@ class _GoldWriterExecutorArrowMixin:
             records,
             column_order=column_order,
         )
-        return drop_nondeterministic_persisted_fields(arrow_table)
+        from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
+            apply_gold_null_types,
+        )
+
+        return drop_nondeterministic_persisted_fields(
+            apply_gold_null_types(arrow_table, field_types)
+        )
 
 
 class _GoldWriterSimpleDeltaMixin(_GoldWriterExecutorArrowMixin):
@@ -90,6 +99,10 @@ class _GoldWriterSimpleDeltaMixin(_GoldWriterExecutorArrowMixin):
         column_order: list[str] | None = None,
     ) -> None:
         """Write records using simple overwrite or append mode."""
+        from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
+            gold_arrow_field_types,
+        )
+
         prepared = _build_simple_gold_write(
             self,
             _SimpleGoldWriteRequest(
@@ -100,6 +113,7 @@ class _GoldWriterSimpleDeltaMixin(_GoldWriterExecutorArrowMixin):
                 partition_cols=partition_cols,
                 primary_keys=primary_keys,
                 column_order=column_order,
+                field_types=gold_arrow_field_types(_schema),
             ),
         )
         module = cast(_GoldWriterDeltaModuleProtocol, _load_gold_writer_module())  # pyright: ignore[reportInvalidCast]
@@ -289,6 +303,7 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
         partition_cols: list[str] | None,
         ingestion_ts: datetime,
         column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> None:
         """Write records using SCD Type 2 (history tracking)."""
         prepared = _prepare_scd2_gold_write(
@@ -298,6 +313,7 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
             partition_cols=partition_cols,
             ingestion_ts=ingestion_ts,
             column_order=column_order,
+            field_types=field_types,
         )
         module = _load_gold_writer_module()
         await _execute_prepared_scd2_gold_write(self, module, prepared)
@@ -310,6 +326,7 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
         scd_config: ScdConfig,
         ingestion_ts: datetime,
         column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> None:
         """Merge records using SCD Type 2 logic."""
         if not records:
@@ -358,6 +375,7 @@ class _GoldWriterScd2MergeMixin(_GoldWriterExecutorArrowMixin):
         source_data = self._to_arrow_table(
             source_records,
             column_order=column_order,
+            field_types=field_types,
         )
         await self._commit_scd2_merge(
             dt=dt,
