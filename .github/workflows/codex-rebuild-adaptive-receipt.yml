@@ -1,4 +1,4 @@
-name: Verify Grafana final panel title and dependency compatibility
+name: Verify exact status and resolved artifact scope
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 98018facc38f30cfe0cfcbd90c7fd83ceb2293c1
+          ref: 36d0f4c3e396aed35db55a66f9dfc45a84fa5087
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
@@ -19,20 +19,11 @@ jobs:
           python-version: '3.12'
       - name: Regenerate the observability panel index
         run: |
-          uv run --frozen --no-build python - <<'PY'
-          from scripts.ops.observability.grafana import render_nav_bus
-
-          uid = "bioetl-dq-v2"
-          render_nav_bus.apply_to_dashboard(render_nav_bus.DASH_DIR / f"{uid}.json", current_uid=uid)
-          PY
-          uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
-          uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-scenes-parity --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
-          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
           uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
           uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
       - name: Verify title, receipt, exact-scope and data-quality contracts
         run: |
-          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_adaptive_plugin_build_inputs.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_dashboard_first_window_containment.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_run_explorer_http_catalog.py             tests/integration/test_pipeline_diagnostics_evidence_actions.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_adaptive_plugin_build_inputs.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_dashboard_first_window_containment.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_run_explorer_http_catalog.py             tests/integration/test_pipeline_diagnostics_evidence_actions.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py tests/unit/interfaces/http/test_selected_run_status.py tests/unit/interfaces/http/test_processed_records_evidence_location.py
       - name: Record exact generated changes
         if: always()
         run: |

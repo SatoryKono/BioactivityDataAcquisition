@@ -656,7 +656,7 @@ def _ingestion_age_card() -> dict:
     return {
         "id": 9606,
         "type": "stat",
-        "title": "Review Anchor Age",
+        "title": "Track Anchor Age",
         "gridPos": {"x": 0, "y": 10, "w": 10, "h": 2},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": [

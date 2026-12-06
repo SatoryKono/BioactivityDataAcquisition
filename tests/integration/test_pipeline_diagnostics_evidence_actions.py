@@ -103,10 +103,12 @@ def test_saved_reason_labels_and_accounting_use_current_owners() -> None:
     assert any("processed-records?" in target["url"] for target in targets)
     assert any("selected-run-status?" in target["url"] for target in targets)
     assert not any("pipeline-run-report?" in target["url"] for target in targets)
-    for target in targets:
-        assert "pipeline=${selected_pipeline" in target["url"]
-        assert "run_id=${run_id}" in target["url"]
-    assert any("require_exact_run=1" in target["url"] for target in targets)
+    processed = next(target for target in targets if "processed-records?" in target["url"])
+    status = next(target for target in targets if target["refId"] == "StageInput")
+    assert "pipeline=${selected_pipeline}" in processed["url"]
+    assert "pipeline=${pipeline}" in status["url"]
+    assert all("run_id=${run_id}" in target["url"] for target in targets)
+    assert "require_exact_run=1" in status["url"]
     assert "SELECTED RUN" in dq[9403]["description"]
     assert "CURRENT" not in dq[9403]["description"]
 

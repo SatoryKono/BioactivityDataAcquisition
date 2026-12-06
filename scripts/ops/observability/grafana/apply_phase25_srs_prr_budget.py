@@ -1410,10 +1410,11 @@ def apply_dq(data: dict[str, Any]) -> None:
                         "{'parameter': $p, "
                         "'count in': $f[stage_id = $layerName].records_in}) }))"
                     ),
+                    # StageInput is an exact status read: validate the visible pipeline.
+                    # The processed-records target uses the resolved artifact location.
                     "url": (
                         "/ops/observability/selected-run-status"
-                        "?pipeline=${selected_pipeline}&run_id=${run_id}"
-                        "&require_exact_run=1"
+                        "?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
                     ),
                     "url_options": {"method": "GET", "data": ""},
                     # parser=backend evaluates root_selector; do not leave a
