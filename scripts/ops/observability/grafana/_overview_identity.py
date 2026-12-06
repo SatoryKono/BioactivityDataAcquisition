@@ -740,7 +740,6 @@ def apply_overview_evidence_clocks(payload, panels):
     age = _ingestion_age_card()
     card_grid = panels[9604]["gridPos"]
     health["gridPos"].update(y=card_grid["y"], h=card_grid["h"])
-    age["gridPos"].update(y=card_grid["y"], h=card_grid["h"])
     payload["panels"] = [
         p for p in payload["panels"] if p["id"] not in {9605, 9606}
     ] + [health, age]
