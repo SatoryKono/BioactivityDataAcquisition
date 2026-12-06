@@ -269,6 +269,10 @@ ZED_WORKSPACE_CONFIG_TEST = (
 SCOPED_CHECKS_TEST = "tests/unit/scripts/repo/test_scoped_checks.py"
 HOOK_RECEIPTS_TEST = "tests/unit/scripts/repo/test_hook_receipts.py"
 IUPHAR_STAGE0_TEST = "tests/unit/iuphar_target_class/test_stage0_manifest.py"
+IUPHAR_GOLD_COHORT_TESTS = (
+    "tests/unit/iuphar_target_class/test_gold_cohort.py",
+    "tests/unit/iuphar_target_class/test_gold_cohort_rules.py",
+)
 IUPHAR_SEMANTICS_RF001_TEST = "tests/unit/iuphar_target_class/test_semantics_rf001.py"
 IUPHAR_IDENTIFIER_ROLES_RF002_TEST = (
     "tests/unit/iuphar_target_class/test_identifier_roles_rf002.py"
@@ -953,6 +957,15 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         GITHUB_ACTIONS_RUNTIME_POLICY_TEST,
     ),
     "src/iuphar_target_class/__init__.py": (IUPHAR_STAGE0_TEST,),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/gold_cohort.py",
+            "src/iuphar_target_class/gold_cohort_catalog.py",
+            "src/iuphar_target_class/gold_cohort_rules.py",
+            "src/iuphar_target_class/gold_cohort_source.py",
+        ),
+        IUPHAR_GOLD_COHORT_TESTS,
+    ),
     "src/iuphar_target_class/semantics.py": (
         IUPHAR_SEMANTICS_RF001_TEST,
         IUPHAR_POLICY_TEST,
@@ -3249,6 +3262,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     ),
     "src/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
     "data/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
+    "data/iuphar_target_class/gold-cohort-v21/": IUPHAR_GOLD_COHORT_TESTS,
     "tests/unit/iuphar_target_class/baselines/": (
         "tests/unit/iuphar_target_class/test_ex008_serialization_remainders.py",
     ),
