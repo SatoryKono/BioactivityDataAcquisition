@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from bioetl.infrastructure.adapters.pubmed._errors import parse_esearch_payload
+from bioetl.infrastructure.adapters.pubmed._errors import (
+    PubMedSearchPayloadError,
+    parse_esearch_payload,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -24,3 +27,9 @@ def test_esearch_payload_treats_unusable_count_as_unknown(count: object) -> None
     payload = {"esearchresult": {"idlist": ["12345678"], "count": count}}
 
     assert parse_esearch_payload(payload) == (["12345678"], None)
+
+
+@pytest.mark.parametrize("item", ["BAD", "\u00b2"])
+def test_esearch_rejects_invalid_pmid_as_malformed_payload(item: str) -> None:
+    with pytest.raises(PubMedSearchPayloadError, match="idlist item"):
+        parse_esearch_payload({"esearchresult": {"idlist": [item]}})
