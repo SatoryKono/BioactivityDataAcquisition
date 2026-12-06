@@ -1137,6 +1137,14 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
     ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/gold_blind_evidence.py",
+            "src/iuphar_target_class/gold_qualification_export.py",
+            "src/iuphar_target_class/gold_qualification_reconciliation.py",
+        ),
+        ("tests/unit/iuphar_target_class/test_gold_qualification_reconciliation.py",),
+    ),
     "src/iuphar_target_class/gold_subject_qualification.py": (
         "tests/unit/iuphar_target_class/test_gold_subject_qualification.py",
     ),
@@ -2948,17 +2956,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/scripts/test_shared_deja_owner.py",
     ),
     "scripts/ai/mcp/mcp_fetch_wrapper.sh": (MCP_WRAPPER_CONTRACTS_TEST,),
-    **dict.fromkeys(
-        (
-            "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
-            "scripts/ai/mcp/support/protected_mcp_python.ps1",
-            "reports/acceptance/receipt-13834.md",
-        ),
-        (
-            MCP_WRAPPER_CONTRACTS_TEST,
-            "tests/unit/repo_backed/scripts/ai/mcp/test_fetch_registered_windows.py",
-        ),
-    ),
+    "scripts/ai/mcp/mcp_fetch_wrapper.ps1": (MCP_WRAPPER_CONTRACTS_TEST,),
     # Keep exact routes so deleting the retired launchers still selects their
     # replacement catalog and projection contracts in the same diff.
     **dict.fromkeys(
@@ -3276,6 +3274,9 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
     "data/iuphar_target_class/stage0/": (IUPHAR_STAGE0_TEST,),
     "data/iuphar_target_class/gold-cohort-v21/": IUPHAR_GOLD_COHORT_TESTS,
+    "data/iuphar_target_class/gold-qualification/independent/": (
+        "tests/unit/iuphar_target_class/test_gold_qualification_reconciliation.py",
+    ),
     "data/iuphar_target_class/gold-qualification/": (
         "tests/unit/iuphar_target_class/test_gold_subject_qualification.py",
     ),
