@@ -83,22 +83,26 @@ test("existing ESLint and webpack matching contracts remain usable", () => {
   );
 });
 
-test("globparts amplification respects the explicit upstream expansion cap", () => {
+test("globparts preprocessing rejects patterns that exceed the upstream cap", () => {
   for (const size of [4, 8, 12]) {
     const pattern =
       "root/" +
       Array.from({ length: size }, (_, i) => `**/../a${i}/b${i}/`).join("") +
       "src/*.ts";
-    const matcher = new candidate.Minimatch(pattern, {
-      optimizationLevel: 2,
-      braceExpandMax: 8,
-    });
-    assert.ok(
-      matcher.globParts.length <= 8,
-      `amplified globparts: size=${size}, rows=${matcher.globParts.length}`,
+    assert.throws(
+      () => new candidate.Minimatch(pattern, {
+        optimizationLevel: 2,
+        braceExpandMax: 8,
+      }),
+      { name: "RangeError", message: /too many patterns/ },
     );
-    assert.equal(typeof matcher.match("src/a.ts"), "boolean");
   }
+
+  const ordinary = new candidate.Minimatch("src/**/*.ts", {
+    optimizationLevel: 2,
+    braceExpandMax: 8,
+  });
+  assert.equal(ordinary.match("src/nested/file.ts"), true);
 });
 
 function syntheticTree() {

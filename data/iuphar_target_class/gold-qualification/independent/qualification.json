@@ -1,0 +1,52 @@
+{
+  "agreement_fraction_all_candidates": 0.9878419452887538,
+  "agreements_before_qualification": 325,
+  "approvals_sha256": "d5c9be10face06e9aa339c8185a97491764bc13fe7a268c3ac0e341757c666ba",
+  "assessment": {
+    "agree": 325,
+    "disagree": 2,
+    "insufficient_evidence": 2
+  },
+  "blind_input_sha256": "86016b185050aa3034d84cc0cf5f6df53930f91f5902f04d8394506c959fa20f",
+  "blind_sha256": "2b0b67f42b206aedafad5dce75da1a11cf660668a9334c674eff0ffe15d333b0",
+  "candidate_file_sha256": "33d9543c7c9d27f7ac85e7b18e73131db90864a21ad792bb56930f851dc4a129",
+  "candidate_ids_sha256": "f58d6d7e8690a6f839f077936937d33ac4b238053d1add9f7b9502942a493aa7",
+  "gold_projection_sha256": "cc39166bb93672e0ab8367800ab4d7e3fa6fac84fdded2a6ea5e0a53af191e43",
+  "held": 6,
+  "held_by_reason": {
+    "ambiguous_component_gene_symbol": 1,
+    "experimental_sequence_not_bound": 1,
+    "independent_class_conflict": 2,
+    "subunit_function_unresolved": 2
+  },
+  "minimum_needed": 308,
+  "per_subject": {
+    "13798": {
+      "hold": 1,
+      "qualified": 9
+    },
+    "13799": {
+      "hold": 2,
+      "qualified": 164
+    },
+    "13800": {
+      "qualified": 97
+    },
+    "13801": {
+      "hold": 3,
+      "qualified": 53
+    }
+  },
+  "provider_snapshots_sha256": "f104eb1d14c7c36ee66700bff8d7aaad748b48ec7ed9a4074f9ef982365d097a",
+  "qualified": 323,
+  "review_method": "Blinded AI-assisted annotation against primary records; no human review.",
+  "schema_version": 1,
+  "selected_target_count": 329,
+  "still_needed": 0,
+  "subject_manifests_sha256": {
+    "13798": "c7f3e64b51de32151bbae0dc53fcb21fad32d2f3323b7caffcd3fd7eaf37c144",
+    "13799": "d8c9bc26e1cb1451e14f03794bdecc6213e8948e3cf663d33ef64c33e3821d04",
+    "13800": "fba59f09347967459fd4c6c736f91550a5215620951ee88601058ba88a79c010",
+    "13801": "1bf117afcdac1ac6539d7363710ccb3f3bf0358e6f9eb823de8fdff46b1e96ab"
+  }
+}
