@@ -1,0 +1,63 @@
+{
+  "issue": 13799,
+  "count": 166,
+  "rules": {
+    "GO:Ribo": [
+      "ribosomal_subunit"
+    ],
+    "GO:Init": [
+      "translation"
+    ],
+    "GO:RNA": [
+      "rna_binding",
+      "rna_processing"
+    ],
+    "RBP2": [
+      "rna_binding"
+    ],
+    "RBP3": [
+      "rna_binding",
+      "rna_processing",
+      "literature_adjudication"
+    ]
+  },
+  "controls": {
+    "CHEMBL6066939": [
+      "GO:Ribo",
+      "Intrinsic uS3 lyase, distinct from ribosomal structural function."
+    ],
+    "CHEMBL4295776": [
+      "GO:Ribo",
+      "Intrinsic mS29 hydrolase."
+    ],
+    "CHEMBL4105852": [
+      "GO:Init",
+      "eIF5B is a GTPase."
+    ],
+    "CHEMBL2062352": [
+      "GO:Init",
+      "eIF3F is a catalytic subunit."
+    ],
+    "CHEMBL6067353": [
+      "GO:RNA",
+      "Binding-protein interaction partner."
+    ],
+    "CHEMBL5724779": [
+      "RBP3",
+      "CPSF3 is the cleavage endonuclease."
+    ],
+    "CHEMBL5725120": [
+      "GO:Init",
+      "eIF2B epsilon is excluded from the structural initiation rule."
+    ],
+    "CHEMBL4295961": [
+      "GO:Init",
+      "eIF2B gamma is excluded from the structural initiation rule."
+    ]
+  },
+  "required_review_go": {
+    "GO:Ribo": [
+      "GO:0003735"
+    ]
+  }
+}
