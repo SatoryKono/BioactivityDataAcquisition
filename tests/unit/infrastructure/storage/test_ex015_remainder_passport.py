@@ -210,7 +210,7 @@ def test_production_v33_guard_and_isolated_path() -> None:
 def test_active_config_pins_v31_and_preserves_historical_profile() -> None:
     text = (ROOT / "configs/entities/chembl/target.yaml").read_text(encoding="utf-8")
     assert 'table_contract: "3.1.0"' in text
-    assert "configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json" in text
+    assert "configs/reference/iuphar/2026.3.1/profile-gold-family-v3.json" in text
     historical = ROOT / "configs/reference/iuphar/2026.3.1/profile.json"
     assert sha256(historical.read_bytes()).hexdigest() == (
         "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15"
