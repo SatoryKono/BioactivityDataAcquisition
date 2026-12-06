@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "catalog_ref": "40a4786ed4519bd98c066ee32bbfbb5a8030361e",
-  "source_ref": "43f51579d5981eb2e9145daf16296546c2cce151",
+  "catalog_ref": "f60a4a1b13c38f5eb3704599c8a2969aeb2a967b",
+  "source_ref": "2dfbd5f74a6634087944ac46815462569707f42a",
   "source_reviews": {
     "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py": "validate_acceptance_receipt verifies the schema and compares registry and qualification-profile digests for the v3 policy. It reads the supplied mappings in memory and does not acquire any external resource. Moving the pure profile validation here consolidates the acceptance checks and leaves the acquisition census unchanged.",
     "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py": "_load_acceptance hashes the in-memory shadow envelope. load_profile delegates one additional pinned registry read to load_gold_family_approvals and attaches its immutable decisions, digest and URI. The delegated byte reader owns the synchronous file access; the adapter retains no stream. The loader now delegates pure profile validation and keeps its acquisition paths. The canonical qualification hash and its legacy fallback are compared in memory with the digest of the pinned profile.",
