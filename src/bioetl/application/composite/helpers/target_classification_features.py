@@ -97,6 +97,13 @@ def project_row(
     if session.classification_schema_version != "3.3.0":
         # Historical inputs and evidence bytes must not acquire V33 features.
         business.pop("scoped_identifiers", None)
+    if session.matching_policy_version == "hgnc-uniprot-reviewed-target-class-v3":
+        # Only the ChEMBL seed owns primary component provenance.
+        for field in ("target_components", "primary_component_id"):
+            qualified = f"chembl.target.{field}"
+            value = row[qualified] if qualified in row else row.get(field)
+            if value is not None:
+                business[field] = value
     absent = cast(tuple[str, ...], features["absent"])
     output = empty_output(str(features["completeness"]), absent)
     output.update(dict.fromkeys(classification_fields))

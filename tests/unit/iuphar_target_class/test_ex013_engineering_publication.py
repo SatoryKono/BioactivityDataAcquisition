@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts.engineering.qa import iuphar_ex013_self_qualify as producer
 
@@ -15,6 +16,54 @@ pytestmark = pytest.mark.unit
 
 def _sha(payload: bytes) -> str:
     return hashlib.sha256(payload).hexdigest()
+
+
+@pytest.mark.parametrize("profile_name", ["profile.json", "profile-exchanger-v2.json"])
+def test_shadow_overlay_replaces_only_the_selected_v31_profile(tmp_path, profile_name):
+    original = yaml.safe_load(
+        (producer.REPO / "configs/entities/chembl/target.yaml").read_bytes()
+    )
+    selected = producer.BASE_PROFILE.with_name(profile_name)
+    original["pipeline"]["target_classification"] = {
+        "mode": "enrich",
+        "table_contract": "3.1.0",
+        "snapshot_manifest": selected.relative_to(producer.REPO).as_posix(),
+        "snapshot_manifest_sha256": _sha(selected.read_bytes()),
+    }
+    source, destination = tmp_path / "source.yaml", tmp_path / "target.yaml"
+    initial = json.dumps(original, ensure_ascii=False).encode("utf-8")
+    source.write_bytes(initial)
+    shadow = tmp_path / "shadow" / "profile.json"
+    producer._write_shadow_target_yaml(
+        source, destination, profile=shadow, profile_sha="a" * 64
+    )
+    assert source.read_bytes() == initial
+    original["pipeline"]["target_classification"] = {
+        "mode": "shadow",
+        "table_contract": "3.0.0",
+        "snapshot_manifest": shadow.as_posix(),
+        "snapshot_manifest_sha256": "a" * 64,
+    }
+    assert yaml.safe_load(destination.read_bytes()) == original
+
+
+@pytest.mark.parametrize(
+    ("mode", "contract"), [("shadow", "3.0.0"), ("enrich", "3.2.0")]
+)
+def test_shadow_overlay_requires_enrich_v31(tmp_path, mode, contract):
+    selected = {
+        "mode": mode,
+        "table_contract": contract,
+        "snapshot_manifest": "profile.json",
+        "snapshot_manifest_sha256": "b" * 64,
+    }
+    source, destination = tmp_path / "source.yaml", tmp_path / "target.yaml"
+    source.write_text(json.dumps({"pipeline": {"target_classification": selected}}))
+    with pytest.raises(ValueError, match="requires an enrich V31"):
+        producer._write_shadow_target_yaml(
+            source, destination, profile=tmp_path / "shadow", profile_sha="a" * 64
+        )
+    assert not destination.exists()
 
 
 def test_another_run_preserves_the_first_generation(

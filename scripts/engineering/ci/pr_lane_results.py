@@ -1137,6 +1137,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/local_layer.py": (
         "tests/unit/iuphar_target_class/test_local_layer.py",
     ),
+    **dict.fromkeys(
+        (
+            "src/iuphar_target_class/gold_family_policy.py",
+            "src/iuphar_target_class/primary_component.py",
+        ),
+        ("tests/unit/infrastructure/adapters/iuphar/test_gold_family_policy.py",),
+    ),
     "src/iuphar_target_class/effective_policy.py": (
         IUPHAR_ADAPTER_CLASSIFICATION_TEST,
         IUPHAR_PIPELINE_TEST,

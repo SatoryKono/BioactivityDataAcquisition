@@ -18,10 +18,10 @@ ______________________________________________________________________
 ## Extended release: activation protocol (EX-015)
 
 This section describes the required future release, not an executed cutover.
-The active standalone configuration remains `enrich`, table contract `3.1.0`,
-with `configs/reference/iuphar/2026.3.1/profile.json`; its profile and all
-snapshot, receipt and raw dependencies must remain byte-for-byte unchanged for
-historical replay and rollback. The extended model contracts in the source do
+The active standalone configuration uses the reviewed V2 policy in `enrich`
+mode under table contract `3.1.0`. Keep the original V1 envelope at
+`configs/reference/iuphar/2026.3.1/profile.json`, its snapshot, receipt and
+raw dependencies byte-for-byte for historical replay and rollback. The extended model contracts in the source do
 not by themselves activate a classifier, migrate physical tables, or admit a
 profile. The current migration CLI and the V31 commands below must not be used
 as evidence that a four-table V33 transition is supported.
@@ -274,6 +274,28 @@ The classifier emits the evidence for each applied assignment. This policy
 requires its own executed RF-008 acceptance and the pinned reviewed inputs for
 `enrich`.
 
+## Effective-class policy `hgnc-uniprot-reviewed-target-class-v2`
+
+V2 runs the complete V1 policy first, including its reviewed assignments.
+For an eligible single protein whose effective class is still empty, it
+looks for the literal substring `exchanger` in the ChEMBL preferred name
+(`pref_name`), ignoring case. A hit assigns the exact local and effective
+class `Transporters.SLC superfamily of solute carriers` with
+`effective_source=keyword_rule`. The evidence records the matched term and
+the preferred name. Synonyms and descriptions are outside this rule's scope.
+The IUPHAR identity, direct class, and match status retain their existing
+provenance. For example, an exchanger already classified by EC as
+`Enzyme.Oxidoreductase` keeps that class.
+
+Use the V2 matching-policy version when building its profile and obtain a
+separate executed RF-008 receipt for enrichment. Use the V1 envelope and
+its original digest to replay V1 results.
+
+The RF-008 run `20d4a6f3-5fae-4502-a1f4-4d822af07e09` passed all 70
+frozen reference cases. The new local assignments cover `CHEMBL2865`,
+`CHEMBL3770` and `CHEMBL3879868`. The EC-derived class for `CHEMBL3714292`
+was preserved. The receipt qualifies this reference cohort.
+
 ## Trigger
 
 Use this runbook to validate an offline IUPHAR classification dependency,
@@ -472,8 +494,8 @@ pipeline:
   target_classification:
     mode: enrich
     table_contract: "3.1.0"
-    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile.json
-    snapshot_manifest_sha256: "b02152d8cce606caa43915f9039c2275b99a098861e52acf47643a128640dd15"
+    snapshot_manifest: configs/reference/iuphar/2026.3.1/profile-exchanger-v2.json
+    snapshot_manifest_sha256: "27dea7c3e4f56edf2031ae0ce26ea8f432bc3f82cf87fb0ad8afe8071c6d393b"
 ```
 
 The profile directory includes the acceptance receipt, snapshot and pinned input

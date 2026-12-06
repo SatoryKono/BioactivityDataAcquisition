@@ -13,7 +13,7 @@ from iuphar_target_class.identifier_roles import (
     EC_EFFECTIVE_POLICIES,
     EXTENDED_POLICY_VERSION,
     RANKED_CLASS_POLICIES,
-    REVIEWED_CLASS_POLICY_VERSION,
+    REVIEWED_CLASS_POLICIES,
     TRANSCRIPTION_FACTOR_POLICIES,
 )
 from iuphar_target_class.identity_channels import (
@@ -370,7 +370,7 @@ def target_input_eligibility(
         taxon = _taxon(data.get("taxonomy_id"))
     except ValueError:
         return None, "invalid_taxonomy_id"
-    if policy == REVIEWED_CLASS_POLICY_VERSION:
+    if policy in REVIEWED_CLASS_POLICIES:
         return taxon, _taxonomy_name_ineligibility(taxon, data.get("organism"))
     if taxon is not None and taxon not in species:
         if policy not in EC_EFFECTIVE_POLICIES:

@@ -10,7 +10,7 @@ from iuphar_target_class.identifier_roles import (
     ANCHOR_PRIORITY_POLICIES,
     EXTENDED_POLICY_VERSION,
     MATCHING_POLICY_VERSION,
-    REVIEWED_CLASS_POLICY_VERSION,
+    REVIEWED_CLASS_POLICIES,
 )
 from iuphar_target_class.policy import (
     LOCAL_CATALOG_VERSION,
@@ -118,13 +118,13 @@ def _require_reviewed_inputs(
 ) -> None:
     has_reviewed_inputs = "reviewed_inputs" in snapshot.manifest
     if has_reviewed_inputs and matching_policy not in {
-        REVIEWED_CLASS_POLICY_VERSION,
+        *REVIEWED_CLASS_POLICIES,
         EXTENDED_POLICY_VERSION,
     }:
         raise ValueError("reviewed inputs require the reviewed matching policy")
     if (
         require_acceptance
-        and matching_policy == REVIEWED_CLASS_POLICY_VERSION
+        and matching_policy in REVIEWED_CLASS_POLICIES
         and not has_reviewed_inputs
     ):
         raise ValueError("reviewed enrich requires pinned reviewed inputs")
