@@ -127,10 +127,13 @@ class GoldWriterValidationMixin:
                     ):
                         continue
                     message = f"Boolean column '{column}' contains non-boolean values"
-                elif pd.api.types.is_numeric_dtype(dtype) and any(
-                    isinstance(value, str) for value in df[column]
-                ):
-                    message = f"Numeric column '{column}' contains string values"
+                elif pd.api.types.is_numeric_dtype(dtype):
+                    if any(pd.api.types.is_bool(value) for value in df[column]):
+                        message = f"Numeric column '{column}' contains boolean values"
+                    elif any(isinstance(value, str) for value in df[column]):
+                        message = f"Numeric column '{column}' contains string values"
+                    else:
+                        continue
                 else:
                     continue
                 reject_reason = build_gold_contract_reject_reason(
