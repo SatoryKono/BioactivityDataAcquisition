@@ -14,10 +14,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import polars as pl
 import yaml
 import pytest
 from pydantic import ValidationError
 
+from bioetl.application.composite.aggregator import EnricherAggregator
+from bioetl.application.composite.enricher_join_execution import (
+    prepare_enricher_dataframe,
+)
 from bioetl.application.composite.helpers.preflight_type_and_aggregation import (
     validate_aggregation_ordering,
 )
@@ -117,6 +122,57 @@ def test_composite_many_to_one_enricher_aggregation_is_validated() -> None:
     assert schema.composite.enrichers[0].cardinality == "many_to_one"
     assert schema.composite.enrichers[0].aggregation is not None
     assert schema.composite.enrichers[0].aggregation.group_by == "doi"
+
+
+@pytest.mark.parametrize(
+    ("order_by", "expected_titles"),
+    [(["doi"], ["A", "B", "C"]), (["rank"], ["C", "A", "B"])],
+)
+def test_many_to_one_order_survives_input_permutations(
+    order_by, expected_titles, noop_logger
+) -> None:
+    fixture = Path(__file__).parents[2] / "fixtures/composite/many_to_one_enricher.yaml"
+    payload = yaml.safe_load(fixture.read_text(encoding="utf-8"))
+    aggregation = payload["composite"]["enrichers"][0]["aggregation"]
+    aggregation["order_by"] = order_by
+    for function in ("first", "concat_str", "count", "collect_set"):
+        aggregation["fields"][function] = {"source": "title", "agg": function}
+    config = CompositeConfigFileSchema.model_validate(payload).to_domain()
+    assert validate_aggregation_ordering(config) == []
+    rows = pl.DataFrame({"doi": ["d"] * 3, "rank": [2, 1, 2], "title": ["B", "C", "A"]})
+    for frame in (rows, rows.reverse()):
+        result = prepare_enricher_dataframe(
+            enricher_df=frame,
+            enricher=config.enrichers[0],
+            aggregator=EnricherAggregator(noop_logger),
+        )
+        assert result.to_dicts() == [
+            {
+                "doi": "d",
+                "title_list": expected_titles,
+                "first": expected_titles[0],
+                "concat_str": ", ".join(expected_titles),
+                "count": 3,
+                "collect_set": ["A", "B", "C"],
+            }
+        ]
+
+
+def test_many_to_one_missing_explicit_order_column_fails_before_join(
+    noop_logger,
+) -> None:
+    fixture = Path(__file__).parents[2] / "fixtures/composite/many_to_one_enricher.yaml"
+    payload = yaml.safe_load(fixture.read_text(encoding="utf-8"))
+    payload["composite"]["enrichers"][0]["aggregation"]["order_by"] = ["rank", "absent"]
+    config = CompositeConfigFileSchema.model_validate(payload).to_domain()
+    assert validate_aggregation_ordering(config) == []
+    frame = pl.DataFrame({"doi": ["d"], "rank": [1], "title": ["A"]})
+    with pytest.raises(ValueError, match=r"aggregation\.order_by.*absent"):
+        prepare_enricher_dataframe(
+            enricher_df=frame,
+            enricher=config.enrichers[0],
+            aggregator=EnricherAggregator(noop_logger),
+        )
 
 
 def test_composite_preflight_hash_mismatch() -> None:
