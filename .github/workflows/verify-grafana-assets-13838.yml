@@ -1,0 +1,41 @@
+name: Rebuild Grafana assets for the dashboard audit
+on:
+  push:
+    branches: [ci/verify-grafana-assets-13838]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install and validate plugin sources
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run typecheck
+          npm run test:ci
+      - name: Compile the adaptive plugin
+        working-directory: grafana/plugins/bioetl-selectorshell-panel
+        run: npm exec -- webpack -c ./webpack.adaptive.config.ts --env production
+      - name: Derive and verify the adaptive profile
+        run: |
+          python3 -m pip install PyYAML==6.0.3
+          python3 -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile
+          python3 -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile --check
+          git diff --name-only
+          git diff --exit-code -- grafana/dashboards-adaptive ':(exclude)grafana/dashboards-adaptive/profile.json'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-adaptive-build
+          if-no-files-found: error
+          path: |
+            grafana/plugins/bioetl-selectorshell-panel/dist-adaptive/
+            grafana/dashboards-adaptive/profile.json
