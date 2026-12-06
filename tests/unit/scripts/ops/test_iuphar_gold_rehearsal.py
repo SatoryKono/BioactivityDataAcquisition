@@ -353,6 +353,7 @@ def test_only_registered_kernel_checkouts_and_ascii_target_ids(tmp_path, monkeyp
     with pytest.raises(ValueError, match="approval identity"):
         gr.indexed_approvals(good)
 
+
 def test_kernel_archive_uses_the_verified_commit(tmp_path, monkeypatch):
     commit = "a" * 40
     empty_archive = gr.io.BytesIO()
