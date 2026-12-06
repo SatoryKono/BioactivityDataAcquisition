@@ -79,6 +79,16 @@ ______________________________________________________________________
    - After deprecation period, remove `old-field`.
    - Run `VACUUM` to clean up old versions.
 
+### Numeric Gold fields stored as strings
+
+A first batch of nulls written by an older Gold writer could create a string
+column for a numeric field. A subsequent SCD2 write reports the field and
+stops before creating a new Delta version. Inspect the recorded table version
+and the active Gold contract. Rebuild a separate versioned table from the
+authoritative inputs, preserving the SCD2 keys, validity intervals and history.
+Check the numeric Arrow type, current-row counts and a representative numeric
+aggregate before switching consumers. Retain the original table for rollback.
+
 ### Handling Schema Drift Alerts
 
 - **Warning**: "New fields detected: [...]".
