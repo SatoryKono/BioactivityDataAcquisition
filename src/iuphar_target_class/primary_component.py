@@ -52,11 +52,24 @@ def _identifier(value: object) -> str | None:
     if isinstance(value, float) and value.is_integer():
         value = int(value)
     normalized = str(value).strip()
-    return normalized if re.fullmatch(r"[1-9][0-9]*", normalized) else None
+    return normalized if re.fullmatch(r"[1-9]\d*", normalized, re.ASCII) else None
 
 
 def _text(value: object) -> str:
     return " ".join(value.split()) if isinstance(value, str) else ""
+
+
+def _parse_go_term(ref: object) -> GoTerm | None:
+    if not isinstance(ref, Mapping):
+        raise ValueError("invalid_component_xrefs")
+    aspect = _ASPECTS.get(_text(ref.get("xref_src_db")).upper().replace("_", ""))
+    if aspect is None:
+        return None
+    go_id = _text(ref.get("xref_id"))
+    label = _text(ref.get("xref_name"))
+    if not re.fullmatch(r"GO:\d{7}", go_id, re.ASCII) or not label:
+        raise ValueError("invalid_component_go_term")
+    return GoTerm(go_id, aspect, label)
 
 
 def _raw_terms(component: Mapping[str, object]) -> tuple[GoTerm, ...]:
@@ -65,22 +78,16 @@ def _raw_terms(component: Mapping[str, object]) -> tuple[GoTerm, ...]:
         raise ValueError("invalid_component_xrefs")
     terms: dict[str, GoTerm] = {}
     for ref in refs:
-        if not isinstance(ref, Mapping):
-            raise ValueError("invalid_component_xrefs")
-        aspect = _ASPECTS.get(_text(ref.get("xref_src_db")).upper().replace("_", ""))
-        if aspect is None:
+        term = _parse_go_term(ref)
+        if term is None:
             continue
-        go_id = _text(ref.get("xref_id"))
-        label = _text(ref.get("xref_name"))
-        if not re.fullmatch(r"GO:[0-9]{7}", go_id) or not label:
-            raise ValueError("invalid_component_go_term")
-        term = GoTerm(go_id, aspect, label)
-        previous = terms.get(go_id)
+        previous = terms.get(term.go_id)
         if previous and (
-            previous.aspect != aspect or previous.term.casefold() != label.casefold()
+            previous.aspect != term.aspect
+            or previous.term.casefold() != term.term.casefold()
         ):
             raise ValueError("conflicting_component_go_term")
-        terms[go_id] = min(term, previous) if previous else term
+        terms[term.go_id] = min(term, previous) if previous else term
     return tuple(sorted(terms.values()))
 
 
@@ -101,12 +108,9 @@ def _gene_symbol(component: Mapping[str, object]) -> str | None:
     return next(iter(symbols), None)
 
 
-def project_primary_component(
-    business: Mapping[str, object], *, taxon: str | None
-) -> PrimaryComponentProjection:
-    """Read only one identified primary ChEMBL protein component and its children."""
+def _single_protein_component(business: Mapping[str, object]) -> Mapping[str, object]:
     if business.get("target_type") != "SINGLE PROTEIN":
-        return PrimaryComponentProjection(None, "unsupported_target_type")
+        raise ValueError("unsupported_target_type")
     parts = _decode(business.get("target_components"))
     if isinstance(parts, Mapping):
         parts = [parts]
@@ -115,19 +119,26 @@ def project_primary_component(
         or len(parts) != 1
         or not isinstance(parts[0], Mapping)
     ):
-        return PrimaryComponentProjection(None, "missing_or_ambiguous_component")
+        raise ValueError("missing_or_ambiguous_component")
     comp = parts[0]
     if (
         comp.get("component_type") != "PROTEIN"
         or comp.get("relationship") != "SINGLE PROTEIN"
     ):
-        return PrimaryComponentProjection(None, "unsupported_component_role")
+        raise ValueError("unsupported_component_role")
+    return comp
+
+
+def _primary_identity(
+    business: Mapping[str, object],
+    comp: Mapping[str, object],
+) -> tuple[str, str]:
     component_id = _identifier(comp.get("component_id"))
     primary_id = _identifier(business.get("primary_component_id"))
     if not component_id or not primary_id:
-        return PrimaryComponentProjection(None, "missing_primary_component_id")
+        raise ValueError("missing_primary_component_id")
     if component_id != primary_id:
-        return PrimaryComponentProjection(None, "primary_component_id_mismatch")
+        raise ValueError("primary_component_id_mismatch")
     accession = _text(comp.get("accession"))
     accessions = business.get("component_accessions")
     if isinstance(accessions, str):
@@ -135,28 +146,41 @@ def project_primary_component(
             _decode(accessions) if accessions.lstrip().startswith("[") else [accessions]
         )
     if not accession or not accessions:
-        return PrimaryComponentProjection(None, "missing_primary_component_accession")
+        raise ValueError("missing_primary_component_accession")
     if not isinstance(accessions, (list, tuple)) or list(accessions) != [accession]:
-        return PrimaryComponentProjection(None, "primary_component_accession_mismatch")
+        raise ValueError("primary_component_accession_mismatch")
+    return component_id, accession
+
+
+def _bound_taxon(
+    business: Mapping[str, object], comp: Mapping[str, object], taxon: str | None
+) -> tuple[str, str]:
     if not taxon or business.get("taxonomy_id") is None:
-        return PrimaryComponentProjection(None, "missing_target_taxon")
+        raise ValueError("missing_target_taxon")
     if _identifier(business.get("taxonomy_id")) != taxon:
-        return PrimaryComponentProjection(None, "target_taxon_mismatch")
+        raise ValueError("target_taxon_mismatch")
     taxon_keys = [key for key in ("tax_id", "taxonomy_id") if comp.get(key) is not None]
     if any(_identifier(comp[key]) != taxon for key in taxon_keys):
-        return PrimaryComponentProjection(None, "component_taxon_mismatch")
+        raise ValueError("component_taxon_mismatch")
+    return taxon, "component" if taxon_keys else "single_protein_target"
+
+
+def project_primary_component(
+    business: Mapping[str, object], *, taxon: str | None
+) -> PrimaryComponentProjection:
+    """Read only one identified primary ChEMBL protein component and its children."""
     try:
-        symbol = _gene_symbol(comp)
-        terms = _raw_terms(comp)
+        component = _single_protein_component(business)
+        key, accession = _primary_identity(business, component)
+        bound_taxon, source = _bound_taxon(business, component, taxon)
+        features = PrimaryComponentFeatures(
+            key,
+            accession,
+            bound_taxon,
+            source,
+            _gene_symbol(component),
+            _raw_terms(component),
+        )
     except ValueError as exc:
         return PrimaryComponentProjection(None, str(exc))
-    return PrimaryComponentProjection(
-        PrimaryComponentFeatures(
-            component_id,
-            accession,
-            taxon,
-            "component" if taxon_keys else "single_protein_target",
-            symbol,
-            terms,
-        )
-    )
+    return PrimaryComponentProjection(features)
