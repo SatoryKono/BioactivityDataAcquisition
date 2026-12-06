@@ -256,6 +256,10 @@ def _pinned_json(path: Path, digest: str) -> Any:
 def _review_sources(
     blind: Path,
 ) -> tuple[dict[str, Json], dict[str, Json], dict[str, list[str]]]:
+    workspace = Path.cwd().resolve()
+    blind = blind.resolve()
+    if not blind.is_relative_to(workspace):
+        raise ValueError("blind review must be inside the working directory")
     content = blind.read_bytes()
     if _sha(content) != BLIND_SHA:
         raise ValueError("unexpected independent review SHA-256")
@@ -453,7 +457,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=DATA / "gold-qualification")
     parser.add_argument("--cohort", type=Path, default=DATA / "gold-cohort-v21")
     parser.add_argument("--delta", type=Path)
-    parser.add_argument("--blind-review", type=Path)
+    parser.add_argument(
+        "--blind-review",
+        type=Path,
+        help="Read the frozen review from inside the working directory",
+    )
     parser.add_argument(
         "--write",
         action="store_true",
