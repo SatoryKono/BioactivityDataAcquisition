@@ -1,0 +1,115 @@
+"""Load a frozen registry of independently reviewed Gold family decisions."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from dataclasses import fields
+from pathlib import Path
+
+from iuphar_target_class.gold_cohort_catalog import (
+    GEF,
+    GENE_FAMILIES,
+    GO_FAMILIES,
+    RNA_FAMILIES,
+    SPECIFIC_FAMILIES,
+)
+from iuphar_target_class.gold_family_policy import GoldFamilyApproval
+from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
+
+from ._manifest import checked_document, referenced_path, require_sha256
+
+GOLD_FAMILY_ROLE = "gold_family_approvals"
+GOLD_FAMILY_FILENAME = "gold-family-approvals-v3.json"
+_RULE_CLASSES = {
+    rule.rule_id: rule.proposed_class
+    for rule in (*GO_FAMILIES, *SPECIFIC_FAMILIES, *GENE_FAMILIES, GEF, *RNA_FAMILIES)
+}
+_KEYS = {field.name for field in fields(GoldFamilyApproval)}
+_ACCESSION = re.compile(
+    r"(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-[1-9][0-9]*)?"
+)
+
+
+def parse_approved_gold_families(
+    document: Mapping[str, object],
+) -> frozenset[GoldFamilyApproval]:
+    if (
+        set(document) != {"schema_version", "approved"}
+        or type(document["schema_version"]) is not int
+        or document["schema_version"] != 1
+    ):
+        raise ValueError("invalid Gold family registry envelope")
+    rows = document["approved"]
+    if not isinstance(rows, list):
+        raise ValueError("Gold family approvals must be an ordered list")
+    approved: list[GoldFamilyApproval] = []
+    previous: tuple[str, str] | None = None
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or set(row) != _KEYS
+            or any(
+                not isinstance(v, str) or not v.strip() or v != v.strip()
+                for v in row.values()
+            )
+        ):
+            raise ValueError("invalid Gold family approval fields")
+        item = GoldFamilyApproval(**row)
+        if (
+            re.fullmatch(r"CHEMBL[1-9][0-9]*", item.target_id) is None
+            or re.fullmatch(r"[1-9][0-9]*", item.taxon) is None
+            or re.fullmatch(r"[1-9][0-9]*", item.component_id) is None
+            or _ACCESSION.fullmatch(item.accession) is None
+            or _RULE_CLASSES.get(item.rule_id) != item.proposed_class
+        ):
+            raise ValueError("invalid Gold family approval identity or class")
+        key = (item.target_id, item.rule_id)
+        if previous is not None and key <= previous:
+            raise ValueError(
+                "Gold family approvals must have distinct sorted target/rule keys"
+            )
+        if approved and item.target_id == approved[-1].target_id:
+            prior = approved[-1]
+            if (item.taxon, item.component_id, item.accession, item.input_sha256) != (
+                prior.taxon,
+                prior.component_id,
+                prior.accession,
+                prior.input_sha256,
+            ):
+                raise ValueError(
+                    "one approved target has conflicting source identities"
+                )
+        previous = key
+        approved.append(item)
+    return frozenset(approved)
+
+
+def load_gold_family_approvals(
+    document: Mapping[str, object],
+    root: Path,
+    matching_policy: str,
+) -> tuple[frozenset[GoldFamilyApproval], str, str] | None:
+    if matching_policy != GOLD_FAMILY_POLICY_VERSION:
+        if GOLD_FAMILY_ROLE in document:
+            raise ValueError("Gold family approvals require the Gold family policy")
+        return None
+    if document.get("schema_version") != 2:
+        raise ValueError("Gold family policy requires profile schema 2")
+    reference = document.get(GOLD_FAMILY_ROLE)
+    if (
+        not isinstance(reference, dict)
+        or set(reference) != {"path", "sha256"}
+        or reference["path"] != GOLD_FAMILY_FILENAME
+    ):
+        raise ValueError(
+            "Gold family policy requires a confined relative registry reference"
+        )
+    path, digest = referenced_path(root, reference)
+    if path != root.resolve() / GOLD_FAMILY_FILENAME:
+        raise ValueError("Gold family registry path cannot be redirected")
+    return (
+        parse_approved_gold_families(checked_document(path, require_sha256(digest))),
+        digest,
+        path.as_uri(),
+    )

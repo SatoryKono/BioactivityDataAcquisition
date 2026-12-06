@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
+
 from ._artifact_fields import header, require_sha256, text
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
@@ -44,6 +46,14 @@ def validate_acceptance_receipt(
         raise ValueError(
             "acceptance versions differ from the executing adapter"
         ) from exc
+    if versions[-1] == GOLD_FAMILY_POLICY_VERSION:
+        registry = require_sha256((reference_pins or {}).get("gold_family_approvals"))
+        if (
+            receipt_version != 2
+            or document.get("gold_family_approvals_sha256") != registry
+        ):
+            raise ValueError("acceptance belongs to a different Gold family registry")
+        require_sha256(document.get("qualification_profile_sha256"))
     if versions == EXTENDED_PROFILE_VERSIONS:
         _validate_reference_pins(document, reference_pins or {})
     _executed_checks(document.get("checks"), contract)
