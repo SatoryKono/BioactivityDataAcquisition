@@ -156,6 +156,14 @@ class TestNormalizePMID:
         assert normalize_pmid("") is None
         assert normalize_pmid("   ") is None
 
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [("\u00b2", None), ("\u0660\u0661", "1"), ("9" * 5000, None)],
+        ids=["superscript", "arabic-indic-decimal", "oversized"],
+    )
+    def test_pmid_decimal_input(self, raw: str, expected: str | None) -> None:
+        assert normalize_pmid(raw) == expected
+
     def test_normalize_pmid_none(self) -> None:
         """Test None handling."""
         assert normalize_pmid(None) is None

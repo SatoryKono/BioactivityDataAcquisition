@@ -61,10 +61,14 @@ def _normalize_pmid_from_str(pmid: str) -> str | None:
             value = value[len(prefix) :]
             break
     value = value.strip().rstrip("/")
-    if not value.isdigit():
+    if not value.isdecimal():
         return None
-
-    return _normalize_pmid_from_int(int(value))
+    try:
+        numeric = int(value)
+    except ValueError:
+        # Python limits the length of decimal strings passed to int().
+        return None
+    return _normalize_pmid_from_int(numeric)
 
 
 def normalize_pmid(pmid: str | int | None) -> str | None:
