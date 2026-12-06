@@ -42,7 +42,7 @@ explicitly requested.
 │  │ Internal: prometheus:9090                                       │   │
 │  │ Role: TSDB (Time Series DB), PromQL engine, rule evaluator    │   │
 │  │ Config: /etc/prometheus/prometheus.yml                         │   │
-│  │ Storage: prometheus-data volume (2 GiB limit, 7d retention)   │   │
+│  │ Storage: prometheus-data (7d or 2 GiB retention threshold)    │   │
 │  │                                                                 │   │
 │  │  ┌─ SCRAPE CONFIG (job=bioetl)                               │   │
 │  │  │  Interval: 30s                                            │   │
@@ -198,7 +198,7 @@ explicitly requested.
 └─────────────────────┬────────────────────────────────────────┘
                       ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│ PROMETHEUS STORAGE (TSDB, 2 GiB persistent volume)              │
+│ PROMETHEUS STORAGE (TSDB on the prometheus-data volume)         │
 │                                                                 │
 │  /prometheus/wal/           ← Write-ahead log (unflushed)      │
 │  /prometheus/chunks_head/   ← In-memory chunk buffer           │
@@ -207,7 +207,7 @@ explicitly requested.
 │  Compaction policy:                                            │
 │  - 2h blocks → compress                                        │
 │  - 7d old blocks → delete (retention policy)                  │
-│  - 2 GiB hard limit → delete oldest blocks                    │
+│  - 2 GiB size threshold → remove oldest persisted blocks      │
 └─────────────────────┬────────────────────────────────────────┘
                       ↓
 ┌─────────────────────────────────────────────────────────────────┐

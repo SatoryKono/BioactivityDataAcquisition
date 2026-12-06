@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4230 |
-| Tracked doc-like files | 4230 |
+| Doc-like files | 4232 |
+| Tracked doc-like files | 4232 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4230 |
+| tracked | 4232 |
 
 ## Lifecycle Counts
 
@@ -39,7 +39,7 @@
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
 | supporting_context | 1 |
-| working_report | 394 |
+| working_report | 396 |
 
 ## GitHub Issue Drafts And Packs
 
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 78 |
 | Generated | 1073 |
-| Working | 736 |
+| Working | 738 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 78 |
 | generated | 1073 |
-| working | 736 |
+| working | 738 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 442 |
+| archive-after-migration | 444 |
 | generate-automatically | 1073 |
 | keep | 2715 |
 
@@ -149,6 +149,8 @@
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.json` | Working | 0 | archive-after-migration |
 | `reports/acceptance/P04-REM-R10-acceptance-matrix.md` | Working | 0 | archive-after-migration |
 | `reports/acceptance/receipt-12069.md` | Working | 0 | archive-after-migration |
+| `reports/acceptance/receipt-13774.md` | Working | 0 | archive-after-migration |
+| `reports/acceptance/receipt-13775.md` | Working | 0 | archive-after-migration |
 | `reports/app-001-audit.md` | Working | 0 | archive-after-migration |
 | `reports/architecture/f-09-conformance-matrix-report.md` | Working | 0 | archive-after-migration |
 | `reports/audit-runs/12106-s4-crash-silver/evidence.md` | Working | 0 | archive-after-migration |
@@ -158,8 +160,6 @@
 | `reports/audit-runs/12106-s6/evidence/evidence.md` | Working | 0 | archive-after-migration |
 | `reports/audit-runs/12107-r07-history/6b39eef8bf65aacb/adapter-owner-map.json` | Working | 0 | archive-after-migration |
 | `reports/audit-runs/12107-r07-history/6b39eef8bf65aacb/adapter-owner-map.md` | Working | 0 | archive-after-migration |
-| `reports/audit-runs/12107-r07-history/6b39eef8bf65aacb/handoff.md` | Working | 0 | archive-after-migration |
-| `reports/audit-runs/12107-r07-history/6b39eef8bf65aacb/scan-manifest.json` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 

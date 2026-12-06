@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2757,
-    "total_internal_imports": 9424,
+    "total_internal_imports": 9425,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "ce87ae0d6109fffd03687545d1bdf8dbf8991966dae251a3065b31c9b5179b03"
+    "source_fingerprint": "32c679f526c1a06e170d260a60a4fdd734036e2790a70fa462d4c7c42bbed8c8"
   },
   "layer_edges": [
     {
@@ -18,7 +18,7 @@
     {
       "source": "application",
       "target": "domain",
-      "imports": 1191,
+      "imports": 1192,
       "allowed": true
     },
     {
@@ -250,6 +250,11 @@
       "imports": 26
     },
     {
+      "source": "application.core",
+      "target": "domain.exceptions",
+      "imports": 25
+    },
+    {
       "source": "application.services",
       "target": "domain.exceptions",
       "imports": 25
@@ -268,11 +273,6 @@
       "source": "interfaces.http",
       "target": "application.services",
       "imports": 25
-    },
-    {
-      "source": "application.core",
-      "target": "domain.exceptions",
-      "imports": 24
     },
     {
       "source": "application.pipelines",

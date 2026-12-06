@@ -109,6 +109,84 @@ def _load_gold_rows(base_path: Path, table_name: str) -> list[dict[str, object]]
 
 @pytest.mark.integration
 @pytest.mark.asyncio
+@pytest.mark.parametrize("merged", [False, True], ids=["ordinary", "merged"])
+async def test_gold_boolean_physical_contract(tmp_path: Path, merged: bool) -> None:
+    schema = DataFrameSchema(
+        {"entity_id": Column(str), "_dq_warn": Column(bool, coerce=True)}, strict=True
+    )
+    writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
+    write = writer.write_gold_merged if merged else writer.write_gold
+    table_name = "test.flags"
+    table_path = _versioned_table_path(tmp_path / "gold", table_name)
+
+    for flag in ("true", "false", 1, 0):
+        with pytest.raises(ValueError, match="_dq_warn"):
+            await write(
+                table_name, [{"entity_id": "a", "_dq_warn": flag}], schema=schema
+            )
+        assert not (table_path / "_delta_log").exists()
+
+    records = [
+        {"entity_id": "a", "_dq_warn": True},
+        {"entity_id": "b", "_dq_warn": False},
+    ]
+    receipt = await write(table_name, records, schema=schema)
+    assert receipt.category == GoldWriteCategory.COMPLETE
+    table = load_delta_table(str(table_path))
+    assert delta_schema_to_pyarrow(table.schema()).field("_dq_warn").type == pa.bool_()
+    flags = {row["entity_id"]: row["_dq_warn"] for row in _load_delta_rows(table_path)}
+    assert flags["a"] is True
+    assert flags["b"] is False
+
+    with pytest.raises(ValueError, match="_dq_warn"):
+        await write(
+            table_name, [{"entity_id": "a", "_dq_warn": "false"}], schema=schema
+        )
+    assert load_delta_table(str(table_path)).version() == table.version()
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
+async def test_scd2_rejects_metadata_collision_before_delta_commit(
+    tmp_path: Path,
+) -> None:
+    writer = GoldWriter(base_path=tmp_path / "gold", logger=NoOpLogger())
+    table_path = _versioned_table_path(tmp_path / "gold", "test.record")
+    schema = DataFrameSchema(
+        {"entity_id": Column(str), "content_hash": Column(str)}, strict=True
+    )
+
+    async def write(config: dict[str, str]) -> None:
+        # The public writer also accepts the historical mapping configuration.
+        await writer.write_gold(
+            table_name="test.record",
+            records=[{"entity_id": "one", "content_hash": "abc"}],
+            schema=schema,
+            primary_keys=["entity_id"],
+            mode="scd2",
+            scd_config=cast("ScdConfig", config),
+            ingestion_ts=datetime(2026, 1, 1, tzinfo=UTC),
+        )
+
+    collision = {"valid_from_col": "entity_id"}
+    with pytest.raises(
+        ValueError, match="business key overlaps metadata columns: entity_id"
+    ):
+        await write(collision)
+    assert not table_path.exists()
+
+    await write({})
+    first_version = load_delta_table(str(table_path)).version()
+    with pytest.raises(
+        ValueError, match="business key overlaps metadata columns: entity_id"
+    ):
+        await write(collision)
+    assert load_delta_table(str(table_path)).version() == first_version
+    assert [row["entity_id"] for row in _load_delta_rows(table_path)] == ["one"]
+
+
+@pytest.mark.integration
+@pytest.mark.asyncio
 async def test_scd2_rejects_null_business_keys_before_dispatch(tmp_path: Path) -> None:
     """Nullable schema fields cannot serve as null SCD2 key components."""
     schema = DataFrameSchema(

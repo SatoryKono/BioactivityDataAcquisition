@@ -116,6 +116,7 @@ GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
 )
 PROMETHEUS_RULES_CONFIG_TEST = "tests/integration/test_prometheus_rules_config.py"
+PROMETHEUS_RETENTION_TEST = "tests/integration/test_prometheus_rules_config_status.py"
 STAGE0_EVIDENCE_TEST = "tests/unit/scripts/engineering/ci/test_stage0_evidence.py"
 MANIFEST_VALIDATION_CATALOG_TEST = (
     "tests/unit/interfaces/http/test_manifest_validation_catalog.py"
@@ -1449,8 +1450,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             GRAFANA_CONTEXT_LINKS_TEST,
             "tests/unit/scripts/ops/observability/test_grafana_nav_bus.py",
+            PROMETHEUS_RETENTION_TEST,
             *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
         ),
+    ),
+    "docs/05-operations/monitoring-architecture.md": (
+        PROMETHEUS_RETENTION_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     "docs/03-guides/dashboard-guide.md": (
         OBSERVABILITY_DOCS_DRIFT_TEST,
@@ -1744,6 +1750,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
     "configs/quality/external_resource_inventory_issue13520_review.json": (
+        EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
+        EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
+    ),
+    "configs/quality/external_resource_inventory_issue13770_review.json": (
         EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,
         EXTERNAL_RESOURCE_INVENTORY_REQUALIFY_TEST,
     ),
@@ -2226,7 +2236,10 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/infrastructure/control_plane/test_live_root_manifest_record.py",
         MANIFEST_VALIDATION_CATALOG_TEST,
     ),
-    "docs/00-project/RULES.md": (INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,),
+    "docs/00-project/RULES.md": (
+        INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
+        PROMETHEUS_RETENTION_TEST,
+    ),
     "reports/engineering/SCHEMA-001_execution_evidence.md": (
         "tests/unit/scripts/test_verify_schema_parity.py",
         "tests/unit/scripts/ops/data/test_check_delta_integrity.py",
@@ -2829,6 +2842,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOCKER_RUNTIME_CONTRACT_TEST,
         GRAFANA_DATASOURCE_PROVISIONING_TEST,
         DASHBOARD_OPERATOR_READABILITY_TEST,
+        PROMETHEUS_RETENTION_TEST,
     ),
     "docker-compose.monitoring.render-hairpin.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,

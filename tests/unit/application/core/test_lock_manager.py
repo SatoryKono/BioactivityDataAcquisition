@@ -40,8 +40,10 @@ from bioetl.application.core.lifecycle.lock_runtime_service import (
 )
 from bioetl.application.core.lifecycle.shutdown import (
     PipelineShutdownError,
+    ShutdownReason,
     ShutdownSignal,
 )
+from bioetl.domain.exceptions.internal_lock import LockAcquisitionError
 from bioetl.domain.locking import (
     FencingToken,
     register_lock_release_barrier,
@@ -240,10 +242,27 @@ class TestLockRuntimeService:
         mock_lock_port.acquire.return_value = None
         entered = False
 
-        with pytest.raises(PipelineShutdownError):
+        with pytest.raises(LockAcquisitionError) as caught:
             async with lock_manager:
                 entered = True
+        assert caught.value.key == "lock:test_pipeline"
         assert entered is False
+        mock_lock_port.release.assert_not_awaited()
+
+    async def test_lock_refusal_during_sigint_preserves_shutdown(
+        self,
+        lock_manager: LockRuntimeService,
+        mock_lock_port: AsyncMock,
+        mock_shutdown_signal: Mock,
+    ) -> None:
+        mock_lock_port.acquire.return_value = None
+        mock_shutdown_signal.is_requested = True
+        mock_shutdown_signal.reason = ShutdownReason.SIGNAL_SIGINT
+        with pytest.raises(PipelineShutdownError) as caught:
+            async with lock_manager:
+                pytest.fail("The unacquired lock must not be entered")
+        assert caught.value.reason is ShutdownReason.SIGNAL_SIGINT
+        mock_lock_port.release.assert_not_awaited()
 
     async def test_context_manager_waits_for_barriers_before_release(
         self, lock_manager: LockRuntimeService, mock_lock_port: AsyncMock

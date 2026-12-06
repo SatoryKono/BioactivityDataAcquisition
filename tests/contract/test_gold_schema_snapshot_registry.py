@@ -37,7 +37,10 @@ from pathlib import Path
 import pytest
 
 from bioetl.domain.transformations import canonical_json_dumps
-from scripts.schema.generation.generate_contracts import SEMANTIC_INTEGER_TYPE_OVERRIDES
+from scripts.schema.generation.generate_contracts import (
+    SEMANTIC_INTEGER_TYPE_OVERRIDES,
+    _normalize_export_field_name,
+)
 from tests.contract._gold_schema_snapshot_registry import (
     EXTENDED_SNAPSHOT_PATH,
     VERSIONED_GOLD_SCHEMAS,
@@ -69,6 +72,40 @@ def test_versioned_gold_schema_registry_contains_retained_versions() -> None:
     } <= VERSIONED_GOLD_SCHEMAS.keys()
 
 
+def _assert_published_schema(entity: str, entry: dict) -> None:
+    contract = json.loads(
+        (ROOT / entry["published_contract_path"]).read_text(encoding="utf-8")
+    )
+    assert contract["$version"] == entry["contract_version"], (
+        f"{entity}: published version"
+    )
+    fields = {
+        _normalize_export_field_name(name): field
+        for name, field in entry["fields"].items()
+    }
+    assert contract["properties"].keys() == fields.keys()
+    assert set(contract["required"]) == {
+        name for name, field in fields.items() if not field["nullable"]
+    }
+    for name, field in fields.items():
+        published = contract["properties"][name]
+        expected_type = {
+            "str": "string",
+            "bool": "boolean",
+            "int64": "integer",
+            "float64": "number",
+        }[field["dtype"]]
+        if (entity, name) in SEMANTIC_INTEGER_TYPE_OVERRIDES:
+            expected_type = "integer"
+        published_types = published["type"]
+        if isinstance(published_types, str):
+            published_types = [published_types]
+        assert set(published_types) == (
+            {expected_type, "null"} if field["nullable"] else {expected_type}
+        )
+        assert published["nullable"] == field["nullable"]
+
+
 def _assert_iuphar_extended_snapshot(stored: dict) -> None:
     assert set(stored["contracts"]) == {
         "chembl_target@3.3.0",
@@ -78,25 +115,7 @@ def _assert_iuphar_extended_snapshot(stored: dict) -> None:
     for key, entry in stored["contracts"].items():
         entity = key.split("@", 1)[0]
         assert entry["strict"] is True
-        contract = json.loads(
-            (ROOT / entry["published_contract_path"]).read_text(encoding="utf-8")
-        )
-        assert set(contract["properties"]) == set(entry["fields"])
-        for name, field in entry["fields"].items():
-            published = contract["properties"][name]
-            expected_type = {
-                "str": "string",
-                "bool": "boolean",
-                "int64": "integer",
-                "float64": "number",
-            }[field["dtype"]]
-            if (entity, name) in SEMANTIC_INTEGER_TYPE_OVERRIDES:
-                expected_type = "integer"
-            published_types = published["type"]
-            if isinstance(published_types, str):
-                published_types = [published_types]
-            assert set(published_types) - {"null"} == {expected_type}
-            assert published["nullable"] == field["nullable"]
+        _assert_published_schema(entity, entry)
 
 
 def test_iuphar_extended_snapshot_matches_versioned_models() -> None:
@@ -170,6 +189,19 @@ def test_gold_schema_entity_matches_snapshot(entity: str) -> None:
 
 @pytest.mark.parametrize("entity", sorted(gold_schema_entities()))
 def test_gold_schema_registry_published_contract_path_exists(entity: str) -> None:
-    snapshot = load_gold_schema_snapshot_registry()
-    contract_path = ROOT / snapshot["entities"][entity]["published_contract_path"]
-    assert contract_path.exists(), f"Missing published Gold contract: {contract_path}"
+    """Check the registered publication and its agreement with the snapshot."""
+    entry = load_gold_schema_snapshot_registry()["entities"][entity]
+    _assert_published_schema(entity, entry)
+
+
+@pytest.mark.parametrize(
+    "entity", ["chembl_assay_parameters", "chembl_publication_similarity"]
+)
+def test_active_snapshot_rejects_retained_v1_contract(entity: str) -> None:
+    entry = load_gold_schema_snapshot_registry()["entities"][entity]
+    legacy = f"docs/04-reference/contracts/gold/{entity}_v1.0.json"
+    assert (
+        json.loads((ROOT / legacy).read_text(encoding="utf-8"))["$version"] == "1.0.0"
+    )
+    with pytest.raises(AssertionError, match="published version"):
+        _assert_published_schema(entity, {**entry, "published_contract_path": legacy})

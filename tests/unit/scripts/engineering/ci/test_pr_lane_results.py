@@ -724,6 +724,7 @@ def test_shadow_compare_routes_monitoring_and_docker_security_docs() -> None:
         "tests/architecture/test_docker_runtime_contracts.py",
         "tests/integration/test_grafana_datasource_provisioning.py",
         "tests/integration/test_dashboard_operator_readability.py",
+        "tests/integration/test_prometheus_rules_config_status.py",
         "tests/architecture/test_documentation_cleanup_inventory.py",
     }
 
@@ -812,9 +813,10 @@ def test_shadow_compare_routes_qm07_report_to_isolation_contracts() -> None:
 def test_shadow_compare_routes_incident_operator_docs(path: str) -> None:
     root = Path(__file__).resolve().parents[5]
     report = build_shadow_compare([path], repo_root=root)
-    assert report["selected"] == [
-        "tests/unit/grafana/test_incident_runbook_alert_semantics.py"
-    ]
+    expected = {"tests/unit/grafana/test_incident_runbook_alert_semantics.py"}
+    if path == "docs/00-project/RULES.md":
+        expected.add("tests/integration/test_prometheus_rules_config_status.py")
+    assert set(report["selected"]) == expected
 
 
 def test_shadow_compare_routes_run_manifest_inspection_runbook() -> None:
@@ -1238,6 +1240,12 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
         "docker-compose.monitoring.yml": {
             "tests/architecture/test_docker_runtime_contracts.py",
             "tests/integration/test_grafana_datasource_provisioning.py",
+        },
+        "docs/05-operations/monitoring-architecture.md": {
+            "tests/integration/test_prometheus_rules_config_status.py",
+        },
+        "grafana/README.md": {
+            "tests/integration/test_prometheus_rules_config_status.py"
         },
     }
     for path, owning_tests in new_inputs.items():

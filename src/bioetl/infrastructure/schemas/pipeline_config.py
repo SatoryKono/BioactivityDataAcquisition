@@ -346,6 +346,9 @@ class PipelineYamlConfig(BaseModel):
         """Validate explicit separation between business and technical PKs."""
         self._validate_primary_key_presence()
         self._validate_technical_key_separation()
+        gold = self.sink.get("gold")
+        if gold and gold.scd_config and gold.scd_config.business_key is None:
+            gold.scd_config.to_domain(primary_keys=self.business_primary_keys)
         self._validate_sink_sort_by()
         self.source_profile.assert_matches_extraction_params(self.extraction_params)
         return self

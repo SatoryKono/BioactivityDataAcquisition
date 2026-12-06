@@ -39,6 +39,9 @@ from bioetl.domain.config import DQConfig
 from bioetl.infrastructure.config.config_root import resolve_configs_root
 from bioetl.infrastructure.config.pipeline_config_loader import PipelineConfigLoader
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
+from bioetl.infrastructure.schemas.pipeline_config_common_schemas import (
+    ScdConfigYamlConfig,
+)
 
 
 class _DummyDQLoader:
@@ -65,6 +68,33 @@ def _base_pipeline_dict() -> dict[str, Any]:
         "business_primary_keys": ["id"],
         "silver_table": "silver.test",
     }
+
+
+@pytest.mark.unit
+def test_scd_yaml_rejects_an_explicit_key_used_as_metadata() -> None:
+    with pytest.raises(
+        ValueError, match="business key overlaps metadata columns: entity_id"
+    ):
+        ScdConfigYamlConfig.model_validate(
+            {"business_key": "entity_id", "valid_from": " entity_id "}
+        )
+
+
+@pytest.mark.unit
+def test_pipeline_yaml_checks_fallback_scd_key_against_metadata() -> None:
+    payload = _base_pipeline_dict()
+    payload["business_primary_keys"] = ["provider", "id"]
+    gold = {"mode": "scd2", "sort_by": ["id"], "scd_config": {"version_col": "id"}}
+    payload["sink"] = {"gold": gold}
+
+    with pytest.raises(ValueError, match="business key overlaps metadata columns: id"):
+        PipelineYamlConfig.model_validate(payload)
+
+    gold["scd_config"] = {"business_key": "stable_id", "version_col": "id"}
+    assert PipelineYamlConfig.model_validate(payload).business_primary_keys == [
+        "provider",
+        "id",
+    ]
 
 
 @pytest.mark.unit
