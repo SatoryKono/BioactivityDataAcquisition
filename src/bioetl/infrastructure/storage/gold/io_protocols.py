@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    import pyarrow as pa
     from pandera.polars import DataFrameSchema
 
     from bioetl.domain.ports import LoggerPort
@@ -45,6 +46,7 @@ class _GoldWriteDispatchTargetProtocol(Protocol):
         partition_cols: list[str] | None,
         ingestion_ts: object,
         column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> None: ...
 
     async def _write_simple(

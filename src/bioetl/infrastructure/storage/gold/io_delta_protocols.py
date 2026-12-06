@@ -24,7 +24,10 @@ class GoldWriterSimpleDeltaHostProtocol(Protocol):
     ) -> ResultT: ...
 
     def _to_arrow_table(
-        self, records: list[GoldRecord], column_order: list[str] | None = None
+        self,
+        records: list[GoldRecord],
+        column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> pa.Table: ...
 
 
@@ -67,7 +70,10 @@ class GoldWriterScd2HostProtocol(Protocol):
     ) -> ResultT: ...
 
     def _to_arrow_table(
-        self, records: list[GoldRecord], column_order: list[str] | None = None
+        self,
+        records: list[GoldRecord],
+        column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> pa.Table: ...
 
     async def _merge_scd2(
@@ -78,6 +84,7 @@ class GoldWriterScd2HostProtocol(Protocol):
         scd_config: ScdConfig,
         ingestion_ts: datetime,
         column_order: list[str] | None = None,
+        field_types: pa.Schema | None = None,
     ) -> None: ...
 
 
