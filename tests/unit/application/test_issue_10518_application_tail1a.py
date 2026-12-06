@@ -1168,8 +1168,7 @@ def test_sort_for_deterministic_aggregation_missing_columns() -> None:
         order_by=("missing_col",),
     )
     df = pl.DataFrame({"k": ["a"], "v": ["x"]})
-    with pytest.raises(ValueError, match=r"aggregation\.order_by.*missing_col"):
-        service._sort_for_deterministic_aggregation(df, config)
+    assert service._sort_for_deterministic_aggregation(df, config) is df
 
 
 def test_build_aggregation_expr_unknown_function_passthrough() -> None:

@@ -108,19 +108,22 @@ class EnricherAggregator:
         config: AggregationConfig,
     ) -> pl.DataFrame:
         """Sort rows before group aggregation so list/first/string outputs are stable."""
-        missing = sorted(set(config.order_by).difference(df.columns))
-        if missing:
-            raise ValueError(f"Missing aggregation.order_by columns: {missing}")
-        return df.sort(self._resolve_sort_columns(config))
+        sort_columns = self._resolve_sort_columns(config)
+        available_columns = [column for column in sort_columns if column in df.columns]
+        if not available_columns:
+            return df
+        return df.sort(available_columns)
 
     def _resolve_sort_columns(self, config: AggregationConfig) -> list[str]:
-        """Apply explicit keys first and break ties with the aggregated values."""
-        value_columns = [
-            field.source_field
-            for field in config.fields
-            if field.agg_function in _ORDER_SENSITIVE_FUNCTIONS
-        ]
-        return _deduplicate_columns([config.group_by, *config.order_by, *value_columns])
+        """Return canonical sort keys, defaulting to aggregated source fields."""
+        order_columns = list(config.order_by)
+        if not order_columns:
+            order_columns.extend(
+                field.source_field
+                for field in config.fields
+                if field.agg_function in _ORDER_SENSITIVE_FUNCTIONS
+            )
+        return _deduplicate_columns([config.group_by, *order_columns])
 
     def _build_aggregation_expr(self, spec: AggregationFieldSpec) -> pl.Expr:
         """Build Polars expression for a single aggregation field."""

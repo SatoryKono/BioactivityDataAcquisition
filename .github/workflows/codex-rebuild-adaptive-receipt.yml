@@ -1,37 +1,35 @@
-name: Regenerate composite deterministic ordering passports
+name: Verify Grafana final panel title and dependency compatibility
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  passports:
+  contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: cf888b40e9f5805e653bf75139c6f2e44c3e6579
+          ref: 7997b126a2c1f609a40892714fb90ee0bdbd3d9b
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: '3.12'
-      - name: Generate and verify the pipeline and workflow passports
+      - name: Regenerate the observability panel index
         run: |
-          uv run --frozen --no-build python -m scripts.docs passports generate
-          uv run --frozen --no-build python -m scripts.docs passports check
-          uv run --frozen --no-build python -m scripts.docs passports check-source
-      - name: Verify the aggregation regressions
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --typed-observability-views --update-panel-contracts > "$RUNNER_TEMP/panel-contract-report.json"
+          uv run --frozen --no-build python -m scripts.engineering.qa.report_observability_metric_inventory --repo-root . --write-evidence reports/observability/runtime_cardinality_inventory.json > "$RUNNER_TEMP/runtime-cardinality-report.txt"
+      - name: Verify title, receipt, exact-scope and data-quality contracts
         run: |
-          uv run --frozen --no-build pytest -q -o addopts=''             tests/integration/composite/test_composite_config_schema_contract.py             tests/unit/application/test_issue_10518_app_leftovers_four.py             tests/unit/application/test_issue_10518_application_tail1a.py
-      - name: Record verified generated changes
+          uv run --frozen --no-build pytest -q -o addopts='' --artifact-selection=all             tests/architecture/test_observability_metric_governance.py             tests/architecture/test_adaptive_plugin_build_inputs.py             tests/architecture/test_gold_reject_taxonomy.py             tests/integration/test_grafana_overview_config.py             tests/integration/test_dashboard_first_window_containment.py             tests/integration/test_grafana_evidence_readability.py             tests/integration/test_run_explorer_http_catalog.py             tests/integration/test_pipeline_diagnostics_evidence_actions.py             tests/unit/scripts/ops/observability/test_overview_global_alerts.py
+      - name: Record exact generated changes
         if: always()
         run: |
           python3 - <<'PY'
           import base64
           import subprocess
-
           diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
           encoded = base64.b64encode(diff).decode("ascii")
           for offset in range(0, len(encoded), 4096):

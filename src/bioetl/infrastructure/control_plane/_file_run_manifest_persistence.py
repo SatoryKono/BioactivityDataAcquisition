@@ -38,6 +38,41 @@ class _WriteProgress:
     failed_path: Path
 
 
+def assert_manifest_persisted(
+    store: FileRunManifestStore,
+    manifest: RunManifest,
+) -> None:
+    """Fail closed if a just-saved manifest did not materialize on disk.
+
+    Full reconstruction still lives in ``get``/``get_by_run_id``. This
+    post-save hook avoids immediate JSON rehydration on Windows-backed
+    temp directories, where read-after-atomic-replace can stall under IDE
+    test runners and filesystem sync tools.
+    """
+    manifest_path = store.base_path / f"{manifest.manifest_id}.json"
+    if not manifest_path.is_file():
+        raise RuntimeError(
+            "Run manifest persistence failed: manifest file is not materialized"
+        )
+    run_index_path = store.base_path / "_by_run_id" / f"{manifest.run_id}.txt"
+    if not run_index_path.is_file():
+        raise RuntimeError(
+            "Run manifest persistence failed: run_id index is not materialized"
+        )
+    scope_index_path = store._latest_scope_index_path(
+        manifest.pipeline_name,
+        manifest.run_type,
+    )
+    if not scope_index_path.is_file():
+        raise RuntimeError(
+            "Run manifest persistence failed: latest-scope index is not materialized"
+        )
+    if not latest_scope_catalog_path(store.base_path).is_file():
+        raise RuntimeError(
+            "Run manifest persistence failed: latest-scope catalog is not materialized"
+        )
+
+
 def emit_manifest_write_metric(
     metrics: MetricsPort | None,
     *,

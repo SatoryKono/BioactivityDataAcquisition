@@ -20,11 +20,11 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "84ce919f7391a361a120e8bb0bdcd6af7083b1a183e6173465169643f44d5729",
-    "bioetl-dq-v2": "70575254a3231f8f7f3b97dea24228709ef7bdd591f758d8f75ca866f4921c63",
-    "bioetl-incident-v1": "f851edd27eb44cf46555b831d66f3053e5063e8423111db8dbfb57c66203ea0b",
-    "bioetl-overview-v2": "cd5d3caff5d1c0ad41757b7fe32b5c5279d01d81ce2b84fe4ce908abe7f6847e",
-    "bioetl-run-explorer-v1": "2c5a8a6ae7bdaeaded43384c5363f885d85986936353700a71c9f00ad6cd0beb"
+    "bioetl-control-plane-v1": "a5ca8f6ed19986aa9f2e17c001d9d1137b80352b158312c962ea3975832fa5e8",
+    "bioetl-dq-v2": "18322a45b4cd81f34a18134b857b95ad5cde6853a2f28e8f97876f1aae1f2e63",
+    "bioetl-incident-v1": "008eaf7e43858b48ba5ce5c05a644e419c16137ac6e0dd892b54df209fe6726e",
+    "bioetl-overview-v2": "fad96cdf83930403577c9b87f656bc2eb7945bae2a9114303a4ac65a27ba2987",
+    "bioetl-run-explorer-v1": "4f52254d5ffbabb1a155f174b3c56120ab1a61873d216505570364d02c1f4bf1"
   },
   "panels": [
     {
@@ -276,7 +276,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
         "target_count": 1
       }
@@ -2216,27 +2216,6 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age · 24h / 72h · period end",
-      "route": "dependency-health",
-      "source": {
-        "datasource_type": "prometheus",
-        "datasource_uid": "prometheus",
-        "expressions": [
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
-        ],
-        "target_count": 3
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9603,
       "panel_title": "Review Selected Run Status",
       "route": "dependency-health",
@@ -2271,14 +2250,18 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9300,
-      "panel_title": "Review Run Identity",
+      "panel_id": 9606,
+      "panel_title": "Review Anchor Age · period end",
       "route": "dependency-health",
       "source": {
-        "datasource_type": "datasource",
-        "datasource_uid": "-- Dashboard --",
-        "expressions": [],
-        "target_count": 1
+        "datasource_type": "prometheus",
+        "datasource_uid": "prometheus",
+        "expressions": [
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
+        ],
+        "target_count": 3
       }
     },
     {
@@ -2295,8 +2278,25 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
+        "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-overview-v2",
+      "disposition": "advanced-evidence",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2",
+      "panel_id": 9300,
+      "panel_title": "Review Run Identity",
+      "route": "dependency-health",
+      "source": {
+        "datasource_type": "datasource",
+        "datasource_uid": "-- Dashboard --",
+        "expressions": [],
         "target_count": 1
       }
     },
@@ -2367,7 +2367,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
         "target_count": 1
       }
