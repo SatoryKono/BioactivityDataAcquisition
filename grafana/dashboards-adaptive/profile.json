@@ -4,11 +4,11 @@
   "native_fallback": "grafana/dashboards",
   "canonical_sha256": {
     "bioetl-control-plane-v1.json": "84ce919f7391a361a120e8bb0bdcd6af7083b1a183e6173465169643f44d5729",
-    "bioetl-dq-v2.json": "70575254a3231f8f7f3b97dea24228709ef7bdd591f758d8f75ca866f4921c63",
+    "bioetl-dq-v2.json": "42b31f45cec2f5ef596d213b14926b6eb4c02a0495c89e0bd76a98b3371f50c3",
     "bioetl-incident-v1.json": "f851edd27eb44cf46555b831d66f3053e5063e8423111db8dbfb57c66203ea0b",
-    "bioetl-overview-v2.json": "cd5d3caff5d1c0ad41757b7fe32b5c5279d01d81ce2b84fe4ce908abe7f6847e",
-    "bioetl-run-explorer-v1.json": "2c5a8a6ae7bdaeaded43384c5363f885d85986936353700a71c9f00ad6cd0beb"
+    "bioetl-overview-v2.json": "444a7359188e71eb04a0ba8b26de91b5bc3718d016ad7ffaad77d39fd9620690",
+    "bioetl-run-explorer-v1.json": "27b8bee2bd24b52698e1e60ed38959d14a8eb9c154eebf0327e78b025db61ae4"
   },
   "plugin_version": "1.1.10",
-  "module_sha256": "c120128f36b2268e250d23ddfa485e7cc8599022be53def0b9ee0611521c1ede"
+  "module_sha256": "aed5bbe780019e29115e35234a249c1fa5410c8f459c68b9f0a3b9a9282452d6"
 }
