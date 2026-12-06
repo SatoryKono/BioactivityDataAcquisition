@@ -182,7 +182,7 @@ function Assert-FetchLegacyTree([IO.DirectoryInfo]$Folder, [string[]]$Trusted) {
     }
 }
 
-function Assert-FetchLegacyStage([IO.FileInfo]$Owner, $Profile, [string[]]$Trusted) {
+function Assert-FetchLegacyStage([IO.FileInfo]$Owner, $registration, [string[]]$Trusted) {
     # Registered generations use either a fixed literal stage or an owner sibling.
     # Parse only these forms after the registration's owner-source digest passed.
     if ($Owner.Length -gt 262144) { throw 'Unexpected legacy Fetch source size.' }
@@ -194,12 +194,23 @@ function Assert-FetchLegacyStage([IO.FileInfo]$Owner, $Profile, [string[]]$Trust
         $folder = $Matches[1]
     } else { throw 'Unknown legacy Fetch stage.' }
     $manifest = Get-FetchFile (Join-Path $folder 'pinned-public-fetch-runtime.json') $Trusted
-    Assert-FetchDigest $manifest $Profile.runtime_manifest
+    Assert-FetchDigest $manifest $registration.runtime_manifest
     $record = Read-FetchRecord $manifest 2097152
     $verifier = Get-FetchFile (Join-Path $folder 'pin-public-fetch-runtime.py') $Trusted
     Assert-FetchDigest $verifier $record.files.'pin-public-fetch-runtime.py'
     # The qualified verifier measures all importable stage bytes when the owner starts.
     Assert-FetchLegacyTree $manifest.Directory $Trusted
+}
+
+function Assert-FetchLegacySearchPaths([IO.DirectoryInfo]$Directory) {
+    foreach ($settings in @(Get-ChildItem -LiteralPath $Directory.FullName -Filter '*._pth' -File -Force)) {
+        if ($settings.Length -gt 4096) { throw 'Unexpected legacy Python path configuration.' }
+        foreach ($line in Get-Content -LiteralPath $settings.FullName -ErrorAction Stop) {
+            $entry = $line.Trim()
+            if (-not $entry -or $entry.StartsWith('#') -or $entry -ceq '.') { continue }
+            if ($entry -cnotmatch '\A[a-zA-Z0-9_-]+(?:\.zip)?\z') { throw 'External legacy Python import path.' }
+        }
+    }
 }
 
 function Get-VerifiedLegacyFetch {
@@ -216,12 +227,12 @@ function Get-VerifiedLegacyFetch {
     if ($owner.FullName.StartsWith('C:\ProgramData\pc-agent\bioetl-public-fetch-v2\', [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Fetch v2 requires its protected activation record.'
     }
-    $profile = Read-FetchRecord (Get-FetchFile (Join-Path $descriptor.Directory.FullName 'profile.json') $trusted) 65536
-    if ($profile.policy -cne 'public-fetch-v1' -or $profile.runtime_manifest -cnotmatch '\A[a-f0-9]{64}\z') {
+    $registration = Read-FetchRecord (Get-FetchFile (Join-Path $descriptor.Directory.FullName 'profile.json') $trusted) 65536
+    if ($registration.policy -cne 'public-fetch-v1' -or $registration.runtime_manifest -cnotmatch '\A[a-f0-9]{64}\z') {
         throw 'Invalid legacy Fetch registration.'
     }
-    Assert-FetchOwnerSources $owner.Directory $profile.sources $trusted
-    Assert-FetchLegacyStage $owner $profile $trusted
+    Assert-FetchOwnerSources $owner.Directory $registration.sources $trusted
+    Assert-FetchLegacyStage $owner $registration $trusted
     $python = Get-McpIngressPythonPath -InterpreterPath $launcher.python
     $pythonFile = Get-FetchFile $python $trusted
     Assert-FetchLegacyTree $pythonFile.Directory $trusted
@@ -230,14 +241,7 @@ function Get-VerifiedLegacyFetch {
             throw 'A registered legacy owner must use its qualified base Python.'
         }
     }
-    foreach ($settings in @(Get-ChildItem -LiteralPath $pythonFile.Directory.FullName -Filter '*._pth' -File -Force)) {
-        if ($settings.Length -gt 4096) { throw 'Unexpected legacy Python path configuration.' }
-        foreach ($line in Get-Content -LiteralPath $settings.FullName -ErrorAction Stop) {
-            $entry = $line.Trim()
-            if (!$entry -or $entry.StartsWith('#') -or $entry -ceq '.') { continue }
-            if ($entry -cnotmatch '\A[a-zA-Z0-9_-]+(?:\.zip)?\z') { throw 'External legacy Python import path.' }
-        }
-    }
+    Assert-FetchLegacySearchPaths $pythonFile.Directory
     return [PSCustomObject]@{owner=$owner.FullName; python=$pythonFile.FullName}
 }
 

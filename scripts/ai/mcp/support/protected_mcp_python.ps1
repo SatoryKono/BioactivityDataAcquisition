@@ -37,6 +37,7 @@ function Get-ProtectedMcpPython {
     $root = Get-Item -LiteralPath 'C:\ProgramData\pc-agent\bioetl-mcp-python-3137' -Force -ErrorAction Stop
     $runtime = Get-Item -LiteralPath (Join-Path $root.FullName 'runtime') -Force -ErrorAction Stop
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
+    Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
     . (Join-Path $PSScriptRoot '../../../ops/runtime/mcp/shared-auth-probe.ps1')
     $trusted = @(Get-McpPilotTrustedSids)
     $mutate = [Security.AccessControl.FileSystemRights]'Write, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'

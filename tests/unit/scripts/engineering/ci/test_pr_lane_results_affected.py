@@ -1175,6 +1175,7 @@ def test_shadow_compare_routes_managed_filesystem_fetch_owners() -> None:
     """Fetch/owned-stdio wrappers and WSL setup guide keep explicit owners."""
     from scripts.engineering.ci.pr_lane_results import (
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+        FETCH_REGISTERED_WINDOWS_TEST,
         MCP_WRAPPER_CONTRACTS_TEST,
         NPM_RUNTIME_TEST,
         build_shadow_compare,
@@ -1185,6 +1186,7 @@ def test_shadow_compare_routes_managed_filesystem_fetch_owners() -> None:
         [
             "docs/03-guides/development/codex-wsl2-setup.md",
             "scripts/ai/mcp/mcp_fetch_wrapper.ps1",
+            "scripts/ai/mcp/support/protected_mcp_python.ps1",
             "scripts/ai/mcp/mcp_fetch_wrapper.sh",
             "scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh",
             "scripts/ai/mcp/support/run_owned_stdio.ps1",
@@ -1195,6 +1197,7 @@ def test_shadow_compare_routes_managed_filesystem_fetch_owners() -> None:
         NPM_RUNTIME_TEST,
         MCP_WRAPPER_CONTRACTS_TEST,
         DOCUMENTATION_CLEANUP_INVENTORY_TEST,
+        FETCH_REGISTERED_WINDOWS_TEST,
     ]
     assert report["covers_full_suite"] is False
     assert report["activation"] == "not_applied"
