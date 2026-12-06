@@ -9,8 +9,6 @@ from dataclasses import dataclass
 from types import ModuleType
 from typing import TYPE_CHECKING, TypeVar, cast
 
-import pyarrow as pa
-
 from bioetl.domain.types.gold_contracts import GoldWriteCategory
 from bioetl.infrastructure.storage.gold.commit_outcome import (
     GoldOutcomeBoundary,
@@ -58,7 +56,6 @@ class _SimpleGoldWriteRequest:
     partition_cols: list[str] | None
     primary_keys: list[str] | None = None
     column_order: list[str] | None = None
-    field_types: pa.Schema | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +78,6 @@ class _PreparedScd2GoldWrite:
     ingestion_ts: datetime
     partition_cols: list[str] | None
     column_order: list[str] | None
-    field_types: pa.Schema | None = None
 
 
 def _build_simple_gold_write(
@@ -92,7 +88,6 @@ def _build_simple_gold_write(
     arrow_data = host._to_arrow_table(
         request.records,
         column_order=request.column_order,
-        field_types=request.field_types,
     )
     if request.primary_keys:
         arrow_data = arrow_data.sort_by(
@@ -164,7 +159,6 @@ def _prepare_scd2_gold_write(
     partition_cols: list[str] | None,
     ingestion_ts: datetime,
     column_order: list[str] | None,
-    field_types: pa.Schema | None = None,
 ) -> _PreparedScd2GoldWrite:
     """Normalize and annotate records before SCD2 write retries begin."""
     business_keys = scd_config.business_keys
@@ -182,7 +176,6 @@ def _prepare_scd2_gold_write(
         ingestion_ts=ingestion_ts,
         partition_cols=partition_cols,
         column_order=column_order,
-        field_types=field_types,
     )
 
 
@@ -272,7 +265,6 @@ async def _execute_prepared_scd2_gold_write(
             ingestion_ts=prepared.ingestion_ts,
             partition_cols=prepared.partition_cols,
             column_order=prepared.column_order,
-            field_types=prepared.field_types,
         ),
     )
 

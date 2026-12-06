@@ -6,8 +6,6 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol
 
-import pyarrow as pa
-
 if TYPE_CHECKING:
     from pandera.polars import DataFrameSchema
 
@@ -47,7 +45,6 @@ class _GoldWriteDispatchTargetProtocol(Protocol):
         partition_cols: list[str] | None,
         ingestion_ts: object,
         column_order: list[str] | None = None,
-        field_types: pa.Schema | None = None,
     ) -> None: ...
 
     async def _write_simple(

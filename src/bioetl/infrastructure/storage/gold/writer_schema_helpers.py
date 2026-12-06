@@ -6,8 +6,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, cast
 
-import pyarrow as pa
-
 from bioetl.domain.types import GoldRecord, GoldSchemaPolicyByVersion
 from bioetl.infrastructure.storage.gold.writer_protocols import (
     _ResolvedSchema,
@@ -18,84 +16,7 @@ __all__ = [
     "_project_records_for_gold_schema",
     "_resolve_active_gold_schema",
     "_schema_column_names",
-    "apply_gold_null_types",
-    "gold_arrow_field_types",
-    "validate_gold_scd2_target",
 ]
-
-
-def gold_arrow_field_types(schema: object) -> pa.Schema | None:
-    """Resolve physical types from the Pandera contract for otherwise untyped nulls."""
-    import pandas as pd
-    import polars as pl
-    from pandera.polars import DataFrameSchema as PolarsSchema
-
-    to_schema = getattr(schema, "to_schema", None)
-    resolved = to_schema() if callable(to_schema) else schema
-    columns = getattr(resolved, "columns", None)
-    if not isinstance(columns, Mapping):
-        return None
-    dtypes = {
-        name: column.dtype.type
-        for name, column in columns.items()
-        if getattr(column, "dtype", None) is not None
-    }
-    if isinstance(resolved, PolarsSchema):
-        physical = pl.DataFrame(schema=dtypes).to_arrow().schema
-    else:
-        empty = pd.DataFrame(
-            {name: pd.Series([], dtype=dtype) for name, dtype in dtypes.items()}
-        )
-        physical = pa.Schema.from_pandas(empty, preserve_index=False)
-    # Delta represents UTF-8 strings with regular offsets in its logical schema.
-    return pa.schema(
-        [
-            field.with_type(pa.string())
-            if pa.types.is_large_string(field.type)
-            else field
-            for field in physical
-        ]
-    )
-
-
-def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
-    """Keep null values while assigning their declared type before Delta persistence."""
-
-    if field_types is None or not table.num_rows:
-        return table
-    for field in field_types:
-        index = table.schema.get_field_index(field.name)
-        if index < 0 or pa.types.is_null(field.type):
-            continue
-        column = table.column(index)
-        if column.null_count == table.num_rows and column.type != field.type:
-            table = table.set_column(
-                index, field.name, pa.nulls(table.num_rows, field.type)
-            )
-    return table
-
-
-def validate_gold_scd2_target(
-    physical: pa.Schema, contract: pa.Schema, table_path: str
-) -> None:
-    """Stop a merge before Delta can silently cast numeric values to legacy strings."""
-
-    from bioetl.domain.exceptions.gold_write import GoldWriteFailure
-    from bioetl.infrastructure.storage.gold.commit_outcome import receipt_for
-
-    for field in contract:
-        index = physical.get_field_index(field.name)
-        if index < 0 or not (
-            pa.types.is_floating(field.type) or pa.types.is_integer(field.type)
-        ):
-            continue
-        stored = physical.field(index).type
-        if pa.types.is_string(stored) or pa.types.is_large_string(stored):
-            cause = ValueError(
-                f"Gold field '{field.name}' is stored as {stored}; its contract requires "
-                f"{field.type}. Migrate the existing table before writing a new SCD2 version."
-            )
-            raise GoldWriteFailure(receipt_for(table_path)) from cause
 
 
 def _schema_column_names(schema: object) -> tuple[str, ...]:

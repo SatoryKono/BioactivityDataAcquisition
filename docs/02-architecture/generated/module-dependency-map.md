@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2757`
-- Internal import edges (raw): `9433`
+- Internal import edges (raw): `9425`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -28,8 +28,8 @@ flowchart LR
     composition -->|342 OK| domain
     composition -->|384 OK| infrastructure
     domain -->|1348 OK| domain
-    infrastructure -->|879 OK| domain
-    infrastructure -->|1831 OK| infrastructure
+    infrastructure -->|878 OK| domain
+    infrastructure -->|1824 OK| infrastructure
     interfaces -->|87 OK| application
     interfaces -->|64 OK| composition
     interfaces -->|104 OK| domain
@@ -47,8 +47,8 @@ flowchart LR
 | `composition`    | `domain`         |     342 | allowed |
 | `composition`    | `infrastructure` |     384 | allowed |
 | `domain`         | `domain`         |    1348 | allowed |
-| `infrastructure` | `domain`         |     879 | allowed |
-| `infrastructure` | `infrastructure` |    1831 | allowed |
+| `infrastructure` | `domain`         |     878 | allowed |
+| `infrastructure` | `infrastructure` |    1824 | allowed |
 | `interfaces`     | `application`    |      87 | allowed |
 | `interfaces`     | `composition`    |      64 | allowed |
 | `interfaces`     | `domain`         |     104 | allowed |
@@ -107,12 +107,12 @@ flowchart LR
 | `composition.bootstrap`        | `infrastructure.observability` |      19 |
 | `infrastructure.schemas`       | `domain.config`                |      19 |
 | `application.services`         | `domain.run_reports`           |      18 |
-| `infrastructure.storage`       | `domain.exceptions`            |      18 |
 | `application.composite`        | `domain.types`                 |      17 |
 | `application.observability`    | `domain.control_plane`         |      17 |
 | `application.pipelines`        | `domain.value_objects`         |      17 |
 | `application.services`         | `domain.lineage`               |      17 |
 | `application.services`         | `domain.workflow`              |      17 |
+| `infrastructure.storage`       | `domain.exceptions`            |      17 |
 
 ## Policy Violations
 

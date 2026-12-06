@@ -1,12 +1,12 @@
 {
   "summary": {
     "scanned_modules": 2757,
-    "total_internal_imports": 9433,
+    "total_internal_imports": 9425,
     "layer_edges": 13,
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "4425a3da98c6510f8502fd4de3baa57ba4f4585d210804e24dba9e61dbedfdfa"
+    "source_fingerprint": "848997f35968fe5993294187429b4c55a69fd2693e8e0189963ace7019acb34a"
   },
   "layer_edges": [
     {
@@ -54,13 +54,13 @@
     {
       "source": "infrastructure",
       "target": "domain",
-      "imports": 879,
+      "imports": 878,
       "allowed": true
     },
     {
       "source": "infrastructure",
       "target": "infrastructure",
-      "imports": 1831,
+      "imports": 1824,
       "allowed": true
     },
     {
@@ -335,11 +335,6 @@
       "imports": 18
     },
     {
-      "source": "infrastructure.storage",
-      "target": "domain.exceptions",
-      "imports": 18
-    },
-    {
       "source": "application.composite",
       "target": "domain.types",
       "imports": 17
@@ -362,6 +357,11 @@
     {
       "source": "application.services",
       "target": "domain.workflow",
+      "imports": 17
+    },
+    {
+      "source": "infrastructure.storage",
+      "target": "domain.exceptions",
       "imports": 17
     }
   ],

@@ -125,10 +125,6 @@ class _GoldWriterMergedDispatchMixin(_GoldWriterExecutorArrowMixin):
                 request.primary_keys,
             )
             dispatch_target = cast(_GoldWriteDispatchTargetProtocol, self)
-            from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
-                gold_arrow_field_types,
-            )
-
             await dispatch_target._write_scd2(
                 prepared.table_path,
                 request.records,
@@ -136,7 +132,6 @@ class _GoldWriterMergedDispatchMixin(_GoldWriterExecutorArrowMixin):
                 request.partition_cols,
                 request.ingestion_ts,
                 request.column_order,
-                field_types=gold_arrow_field_types(request.schema),
             )
             return
         dispatch_target = cast(_GoldWriteDispatchTargetProtocol, self)
