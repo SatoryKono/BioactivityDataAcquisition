@@ -17,6 +17,13 @@ jobs:
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
+      - name: Load the published source tree for the earlier catalog
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/pull/13806/head
+          git cat-file -t ef4157444515821da47e370ee1a3b882fba86a58
+          git cat-file -t ae4195a8b9d9c70a24174ecd349ddae6d3dbfcf1
+          git rev-parse 'FETCH_HEAD^{tree}' 'ae4195a8b9d9c70a24174ecd349ddae6d3dbfcf1^{tree}'
       - name: Regenerate and check the canonical resource review
         run: |
           set -euo pipefail
