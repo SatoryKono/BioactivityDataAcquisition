@@ -6,6 +6,8 @@ from collections.abc import Callable
 from types import ModuleType
 from typing import TYPE_CHECKING, Any, Protocol
 
+import pyarrow as pa
+
 from bioetl.infrastructure.storage.gold.commit_outcome import (
     GoldOutcomeBoundary,
     await_physical_commit,
@@ -14,8 +16,6 @@ from bioetl.infrastructure.storage.gold.commit_outcome import (
 
 if TYPE_CHECKING:
     from datetime import datetime
-
-    import pyarrow as pa
 
     from bioetl.domain.types import GoldRecord, ScdConfig
 

@@ -4,10 +4,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 
-if TYPE_CHECKING:
-    import pyarrow as pa
+import pyarrow as pa
 
 from bioetl.domain.types import GoldRecord, GoldSchemaPolicyByVersion
 from bioetl.infrastructure.storage.gold.writer_protocols import (
@@ -29,7 +28,6 @@ def gold_arrow_field_types(schema: object) -> pa.Schema | None:
     """Resolve physical types from the Pandera contract for otherwise untyped nulls."""
     import pandas as pd
     import polars as pl
-    import pyarrow as pa
     from pandera.polars import DataFrameSchema as PolarsSchema
 
     to_schema = getattr(schema, "to_schema", None)
@@ -62,7 +60,6 @@ def gold_arrow_field_types(schema: object) -> pa.Schema | None:
 
 def apply_gold_null_types(table: pa.Table, field_types: pa.Schema | None) -> pa.Table:
     """Keep null values while assigning their declared type before Delta persistence."""
-    import pyarrow as pa
 
     if field_types is None or not table.num_rows:
         return table
@@ -82,7 +79,6 @@ def validate_gold_scd2_target(
     physical: pa.Schema, contract: pa.Schema, table_path: str
 ) -> None:
     """Stop a merge before Delta can silently cast numeric values to legacy strings."""
-    import pyarrow as pa
 
     from bioetl.domain.exceptions.gold_write import GoldWriteFailure
     from bioetl.infrastructure.storage.gold.commit_outcome import receipt_for

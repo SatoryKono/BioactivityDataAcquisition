@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from types import ModuleType
 from typing import TYPE_CHECKING, TypeVar, cast
 
+import pyarrow as pa
+
 from bioetl.domain.types.gold_contracts import GoldWriteCategory
 from bioetl.infrastructure.storage.gold.commit_outcome import (
     GoldOutcomeBoundary,
@@ -41,8 +43,6 @@ T = TypeVar("T")
 
 if TYPE_CHECKING:
     from datetime import datetime
-
-    import pyarrow as pa
 
     from bioetl.domain.types import GoldRecord, ScdConfig
 
