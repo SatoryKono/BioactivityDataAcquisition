@@ -408,6 +408,7 @@ class _PinnedSourceLoader(SourceFileLoader):
 class _KernelImports:
     def __init__(self, repo, revision):
         self.repo = repo
+        commit = verify_revision(repo, revision)
         archive = subprocess.check_output(
             [
                 "git",
@@ -415,7 +416,8 @@ class _KernelImports:
                 str(repo),
                 "archive",
                 "--format=tar",
-                revision,
+                "--",
+                commit,
                 "src/bioetl",
                 "src/iuphar_target_class",
             ]
@@ -932,7 +934,6 @@ def main(argv: list[str] | None = None) -> int:
             verify_portable(json.loads(read_bytes_confined(safe, root=root)))
         elif args.mode == "rehearse":
             repo = kernel_root(args.repo)
-            verify_revision(repo, args.expected_revision)
             with _pinned_kernel_imports(repo, args.expected_revision):
                 rehearsal(args)
         else:
