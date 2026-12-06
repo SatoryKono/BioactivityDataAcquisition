@@ -19,6 +19,10 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
+      - name: Resolve a supported TypeScript release
+        run: |
+          npm pkg set 'devDependencies.typescript=>=6.0.3 <6.1'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run selector tests
@@ -35,7 +39,7 @@ jobs:
           from pathlib import Path
           import textwrap
 
-          for path in sorted(Path("dist-adaptive").rglob("*")):
+          for path in [Path("package.json"), Path("package-lock.json"), *sorted(Path("dist-adaptive").rglob("*"))]:
               if path.is_file():
                   content = base64.b64encode(path.read_bytes()).decode("ascii")
                   for index, line in enumerate(textwrap.wrap(content, 4096, break_on_hyphens=False)):
