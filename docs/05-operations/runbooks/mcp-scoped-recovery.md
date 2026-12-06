@@ -159,14 +159,15 @@ checkout script or force a global project cwd.
 
 The attach-only adapter selects a private v2 profile from the registered
 `deja` route. The selector starts with `bioetl-v2-`. The owner must be
-`C:\ProgramData\pc-agent\bioetl-deja-v2\owner\deja-owner.py` and the profile
+`C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1\owner\deja-owner.py` and the profile
 lives under `profiles\<selector>` in that installation. The existing v1
 registration uses its original owner and registry. Keep the user route local
 and preserve the existing argument order, `-I -S -B <owner> client <selector>`.
 
 1. Install the versioned owner into a newly created, access-controlled
-   directory. The Windows launcher checks the signed base Python executable
-   and its directory before attaching. If another principal can replace the
+   directory. The Windows launcher verifies the 34 files of the PSF 3.13.7 embedded
+   runtime under `C:\ProgramData\pc-agent\bioetl-mcp-python-3137`, the Python
+   signature and the access controls on the path before attaching. If another principal can replace the
    executable, record the failed preflight and leave the route inactive.
    Verify the physical directories and the six installed source
    hashes against the installer's release receipt before starting the owner.

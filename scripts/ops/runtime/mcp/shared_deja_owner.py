@@ -33,7 +33,7 @@ _MAX_REQUEST_BYTES = 64 * 1024
 _MAX_RESPONSE_BYTES = 1024 * 1024
 _ROUTE_MANIFEST = Path(".config/pc-agent/codex-routes.json")
 _TOOLS_LIST = "tools/list"
-_V2_ROOT = Path("C:/ProgramData/pc-agent/bioetl-deja-v2")
+_V2_ROOT = Path("C:/ProgramData/pc-agent/bioetl-deja-v2-py3137-r1")
 _V2_SELECTOR = re.compile(r"bioetl-v2-[a-z0-9][a-z0-9-]{0,37}")
 _validate_v2_acl = shared_deja_v2.validate_acl
 

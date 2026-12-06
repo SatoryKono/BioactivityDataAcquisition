@@ -12,6 +12,9 @@ from pathlib import Path
 from typing import Any, cast
 
 
+_PYTHON = Path("C:/ProgramData/pc-agent/bioetl-mcp-python-3137/runtime/python.exe")
+
+
 def check_physical(path: Path, *, directory: bool) -> None:
     """Reject aliases, nonstandard reparse points and shared file identities."""
     if not path.is_absolute() or path.resolve(strict=True) != path:
@@ -69,20 +72,10 @@ def validate_acl(selector: str) -> None:
 
 
 def check_interpreter(python: Path) -> None:
-    """Resolve LocalAppData from the OS for the approved, already running Python."""
-    if sys.platform != "win32":
-        raise ValueError("Deja v2 requires Windows")
-    local = ctypes.create_unicode_buffer(260)
-    # SHGFP_TYPE_CURRENT for the current token, CSIDL_LOCAL_APPDATA.
-    if (
-        cast(Any, ctypes).windll.shell32.SHGetFolderPathW(None, 0x1C, None, 0, local)
-        != 0
-    ):
-        raise ValueError("Cannot determine the Deja v2 base Python")
-    expected = Path(local.value) / "Programs/Python/Python313/python.exe"
-    if python != expected:
+    """Require the private PSF runtime verified by the Windows launcher."""
+    if sys.platform != "win32" or python != _PYTHON:
         raise ValueError("Unexpected Deja v2 interpreter")
-    check_physical(expected, directory=False)
+    check_physical(python, directory=False)
 
 
 def check_workspace(workspace: Path) -> None:

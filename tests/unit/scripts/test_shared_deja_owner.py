@@ -451,24 +451,9 @@ def _registration(
         monkeypatch.chdir(workspace)
     python = owner_dir / "python.exe"
     if private_release:
-        local = tmp_path / "AppData/Local"
-        python = local / "Programs/Python/Python313/python.exe"
+        python = tmp_path / "private-runtime/runtime/python.exe"
         python.parent.mkdir(parents=True)
-
-        def fixture_local_appdata(
-            hwnd: None, csidl: int, token: None, flag: int, output: Any
-        ) -> int:
-            assert (hwnd, csidl, token, flag) == (None, 0x1C, None, 0)
-            output.value = str(local)
-            return 0
-
-        shell32 = SimpleNamespace(SHGetFolderPathW=fixture_local_appdata)
-        monkeypatch.setattr(
-            deja.shared_deja_v2.ctypes,
-            "windll",
-            SimpleNamespace(shell32=shell32),
-            raising=False,
-        )
+        monkeypatch.setattr(deja.shared_deja_v2, "_PYTHON", python)
         monkeypatch.setattr(
             deja.shared_deja_v2, "sys", SimpleNamespace(platform="win32")
         )
@@ -687,7 +672,7 @@ def test_private_interpreter_must_match_the_os_registered_installation(
 
 
 def test_private_release_root_is_fixed() -> None:
-    assert deja._V2_ROOT == Path("C:/ProgramData/pc-agent/bioetl-deja-v2")
+    assert deja._V2_ROOT == Path("C:/ProgramData/pc-agent/bioetl-deja-v2-py3137-r1")
 
 
 @pytest.mark.parametrize("_registration", ["v2"], indirect=True)

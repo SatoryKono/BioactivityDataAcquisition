@@ -106,23 +106,17 @@ function Assert-DejaV2AclReceipt($Directories, $Receipt) {
 }
 
 function Get-DejaV2Python([string]$Requested) {
-    $local = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
-    $pinned = Join-Path $local 'Programs\Python\Python313\python.exe'
+    . (Join-Path $PSScriptRoot 'support/protected_mcp_python.ps1')
+    $pinned = Get-ProtectedMcpPython
     if ($Requested -and [IO.Path]::GetFullPath($Requested) -ine $pinned) { throw 'Unexpected Deja v2 base Python.' }
-    Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
-    . (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')
-    $null = Get-McpIngressPythonPath -InterpreterPath $pinned
-    $binary = Get-DejaPhysicalGitItem $pinned
-    $mutate = [Security.AccessControl.FileSystemRights]'Write, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
-    Assert-DejaV2Acl -Item $binary.Directory -TrustedSids @(Get-McpPilotTrustedSids) -ForbiddenRights $mutate
-    return $binary
+    return $pinned
 }
 
 function Assert-DejaV2Registration([string]$Selector) {
     if ($Selector -cnotmatch '\Abioetl-v2-[a-z0-9][a-z0-9-]{0,37}\z') { throw 'Invalid Deja v2 selector.' }
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
     . (Join-Path $PSScriptRoot '../../ops/runtime/mcp/shared-auth-probe.ps1')
-    $root = Get-DejaPhysicalGitItem 'C:\ProgramData\pc-agent\bioetl-deja-v2'
+    $root = Get-DejaPhysicalGitItem 'C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1'
     $trusted = @(Get-McpPilotTrustedSids)
     $systemOwners = $trusted + 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
     $replace = [Security.AccessControl.FileSystemRights]'DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
@@ -158,18 +152,8 @@ function Assert-DejaV2Registration([string]$Selector) {
     Assert-DejaV2AclReceipt $directories $release.acl
 }
 
-if ($PSBoundParameters.ContainsKey('CheckV2Acl')) {
-    if ($AttachRegistered) { throw 'Conflicting Deja operations.' }
-    $null = Get-DejaV2Python
-    Assert-DejaV2Registration $CheckV2Acl
-    exit 0
-}
-
-
-$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path
-if ($AttachRegistered) {
+function Invoke-RegisteredDeja([string]$RepoRoot, [string]$ProfileRoot) {
     . (Join-Path $PSScriptRoot "support/run_owned_stdio.ps1")
-    $profileRoot = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
     $manifestPath = Join-Path $profileRoot '.config\pc-agent\codex-routes.json'
     $manifestFile = Get-Item -LiteralPath $manifestPath -ErrorAction Stop
     if ($manifestFile.PSIsContainer -or $manifestFile.Length -gt 65536 -or
@@ -187,7 +171,7 @@ if ($AttachRegistered) {
         $registration.command -notmatch '^[A-Za-z]:[\\/].*[\\/]python\.exe$') {
         throw 'Registered Deja route does not match the project or attach policy.'
     }
-    $v2Root = 'C:\ProgramData\pc-agent\bioetl-deja-v2'
+    $v2Root = 'C:\ProgramData\pc-agent\bioetl-deja-v2-py3137-r1'
     $ownerPath = [IO.Path]::GetFullPath($nativeArgs[3])
     if ($nativeArgs[5] -clike 'bioetl-v2-*' -or $nativeArgs[5] -ceq 'bioetl-v2' -or
         $ownerPath.StartsWith($v2Root + '\', [StringComparison]::OrdinalIgnoreCase)) {
@@ -215,7 +199,23 @@ raise SystemExit(run_registered_deja_stdio(workspace))
     $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($bootstrap))
     $eval = "exec(__import__('base64').b64decode('$encoded'))"
     $arguments = '-I -S -B -c "' + $eval + '" "' + $repoRoot + '"'
-    exit (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments)
+    return (Invoke-OwnedMcpStdio -Python $python.FullName -Arguments $arguments)
+}
+
+# Dot-sourcing exposes the same attach operation to the isolated qualification harness.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
+if ($PSBoundParameters.ContainsKey('CheckV2Acl')) {
+    if ($AttachRegistered) { throw 'Conflicting Deja operations.' }
+    $null = Get-DejaV2Python
+    Assert-DejaV2Registration $CheckV2Acl
+    exit 0
+}
+
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path
+if ($AttachRegistered) {
+    $userProfile = [Environment]::GetFolderPath([Environment+SpecialFolder]::UserProfile)
+    exit (Invoke-RegisteredDeja $repoRoot $userProfile)
 }
 . (Join-Path $PSScriptRoot "support/load_repo_env.ps1")
 $env:BIOETL_SKIP_ENV_LOCAL = "1"
