@@ -3856,7 +3856,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Review Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
@@ -3889,7 +3889,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Review Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
@@ -3922,7 +3922,7 @@
       "formula": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age \u00b7 24h / 72h \u00b7 period end",
+      "panel_title": "Review Anchor Age \u00b7 period end",
       "query": "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
