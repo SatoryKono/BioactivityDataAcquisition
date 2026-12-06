@@ -21,10 +21,10 @@
   },
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "84ce919f7391a361a120e8bb0bdcd6af7083b1a183e6173465169643f44d5729",
-    "bioetl-dq-v2": "42b31f45cec2f5ef596d213b14926b6eb4c02a0495c89e0bd76a98b3371f50c3",
+    "bioetl-dq-v2": "939cacc6fb13c35323adac38eec83cc703a6cf63ee4a08a46c7b2025771822d8",
     "bioetl-incident-v1": "f851edd27eb44cf46555b831d66f3053e5063e8423111db8dbfb57c66203ea0b",
-    "bioetl-overview-v2": "3c2d25b9fed44c5f3e3b1c9781993a4e10c69a09fd82b0215ec06a96e70a0bf2",
-    "bioetl-run-explorer-v1": "27b8bee2bd24b52698e1e60ed38959d14a8eb9c154eebf0327e78b025db61ae4"
+    "bioetl-overview-v2": "ddec26f0bf3e39b224ab6af4c99674d2219a855c4c3e462863adfe82b1272843",
+    "bioetl-run-explorer-v1": "4f52254d5ffbabb1a155f174b3c56120ab1a61873d216505570364d02c1f4bf1"
   },
   "panels": [
     {
@@ -276,7 +276,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
         "target_count": 1
       }
@@ -313,7 +313,7 @@
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
           "/ops/observability/processed-records?pipeline=${selected_pipeline}&run_type=${run_type:csv}&run_id=${run_id}",
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&require_exact_run=1"
         ],
         "target_count": 2
       }
@@ -2295,7 +2295,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline}&run_id=${run_id}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
         "target_count": 1
       }
@@ -2367,7 +2367,7 @@
         "datasource_type": "yesoreyeram-infinity-datasource",
         "datasource_uid": "bioetl-ops-http",
         "expressions": [
-          "/ops/observability/selected-run-status?pipeline=${selected_pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
+          "/ops/observability/selected-run-status?pipeline=${pipeline:percentencode}&run_id=${run_id:percentencode}&run_type=${run_type:csv}&workflow=${workflow:csv}&require_exact_run=1"
         ],
         "target_count": 1
       }

@@ -544,6 +544,8 @@ hidden_handoff_contract:
   - selected_run_id / selected_pipeline are detail-only A2 resolves from selector-context for
     Overview + DQ selected-run report/artifact URLs; Incident and Run Explorer dropped the
     unused selected_* pair (Phase 4.5) and keep visible $pipeline / $run_id only.
+  - For require_exact_run=1 status requests, submit the visible pipeline scope and exact Run ID together.
+    A concrete pipeline must match the saved identity. All permits an exact lookup across pipelines.
 default_selection_policy:
   status: shipped
   epic: '#7550'
