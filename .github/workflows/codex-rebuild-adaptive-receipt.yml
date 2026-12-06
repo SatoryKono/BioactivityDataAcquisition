@@ -1,35 +1,151 @@
-name: Format and test the Gold profile repair
+name: Validate IUPHAR profile source provenance
 on:
   push:
     branches: [codex/13789-adaptive-build-evidence]
 permissions:
   contents: read
 jobs:
-  format:
+  regenerate:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: 943bc2851d3556553ae5599da4aee0d46c840b70
+          ref: a121847b2d9717c3381195e96f607bd7fa69d470
+          fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-python-uv
         with:
           python-version: "3.12"
-      - name: Normalize changed Python files
+      - name: Regenerate and check the script inventory
         run: |
-          uv run --frozen --no-build ruff check --select I --fix \
-            src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py \
-            src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py
-          uv run --frozen --no-build ruff format \
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --update
+          uv run --frozen --no-build python -m scripts.engineering.repo.check_scripts_inventory --check --check-lifecycle
+      - name: Regenerate architecture and coverage artifacts
+        if: always()
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python -m scripts.engineering.qa.generate_architecture_dependency_map --update
+          uv run --frozen --no-build python -m scripts.engineering.qa report-module-coverage --allow-missing-coverage-xml
+      - name: Requalify the three edited source files against their resource census
+        if: always()
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build python - <<'PY'
+          import ast
+          import hashlib
+          import json
+          import subprocess
+          from collections import Counter
+          from difflib import SequenceMatcher
+          from pathlib import Path
+
+          from scripts.engineering.qa import external_resource_inventory as inventory
+
+          commit = "a121847b2d9717c3381195e96f607bd7fa69d470"
+          review_file = Path("configs/quality/external_resource_inventory_pr13821_review.json")
+          payload = inventory.load_catalog(verify_manifest=True)
+          old_commit = payload["source_commit"]
+          new_blobs, new_tree = inventory._pinned_git_snapshot(commit)
+          tracked = set(payload["source_files"])
+          assert tracked == set(new_blobs)
+          changed = {
+              path for path in tracked if payload["source_files"][path] != new_blobs[path].oid
+          }
+          assert changed == {
+              "src/bioetl/infrastructure/control_plane/replay_object_verifier.py",
+              "src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py",
+              "src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py",
+          }, changed
+          sources = {path: Path(path).read_bytes().replace(b"\r\n", b"\n") for path in tracked}
+          line_maps = {}
+
+          def acquisitions(data):
+              result = Counter()
+              for node in ast.walk(ast.parse(data)):
+                  if isinstance(node, ast.Call):
+                      call = ast.unparse(node.func)
+                      if call.rsplit(".", 1)[-1] in inventory._ACQUISITION_NAMES or call == "subprocess.run":
+                          result[ast.unparse(node)] += 1
+              return result
+
+          for path in sorted(changed):
+              old = subprocess.check_output(["git", "show", f"{old_commit}:{path}"])
+              new = sources[path]
+              assert new_blobs[path].sha256 == hashlib.sha256(new).hexdigest()
+              assert acquisitions(old) == acquisitions(new), path
+              lines = SequenceMatcher(None, old.splitlines(), new.splitlines(), autojunk=False)
+              line_maps[path] = {
+                  a + i + 1: b + i + 1
+                  for a, b, count in lines.get_matching_blocks()
+                  for i in range(count)
+              }
+              print(f"Unchanged acquisition calls: {path} {dict(acquisitions(new))}")
+
+          payload["source_commit"] = commit
+          payload["source_tree"] = new_tree
+          payload["source_files"] = {path: new_blobs[path].oid for path in payload["source_files"]}
+          for ref in inventory._references(payload):
+              path = ref["file"]
+              ref["source_commit"] = commit
+              if path in changed:
+                  ref["line"] = line_maps[path][ref["line"]]
+                  ref["source_blob"] = new_blobs[path].oid
+                  ref["content_sha256"] = new_blobs[path].sha256
+          payload["accepted_site_keys"] = sorted(
+              [s["file"], s["line"], s["expression"]]
+              for row in payload["resources"]
+              for s in row["creation_sites"]
+          )
+
+          review = json.loads(review_file.read_text(encoding="utf-8"))
+          review["source_ref"] = commit
+          review["source_reviews"]["src/bioetl/infrastructure/control_plane/replay_object_verifier.py"] += (
+              " The CI repair shortens the existing replay-profile comment. The delegated run-index "
+              "read retains its expression and ownership; the catalog now points at its exact line."
+          )
+          review["source_reviews"]["src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py"] += (
+              " Moving the pure profile validation here consolidates the acceptance checks and leaves "
+              "the acquisition census unchanged."
+          )
+          review["source_reviews"]["src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py"] += (
+              " The loader now delegates pure profile validation and keeps its acquisition paths."
+          )
+          review_bytes = (json.dumps(review, indent=2, ensure_ascii=False) + "\n").encode()
+          review_file.write_bytes(review_bytes)
+          payload["source_requalification"]["source_ref"] = commit
+          payload["source_requalification"]["review_sha256"] = hashlib.sha256(review_bytes).hexdigest()
+          errors = inventory.validate_inventory(payload, sources, new_blobs)
+          if errors:
+              raise SystemExit("\n".join(errors))
+          inventory.write_catalog(payload)
+          inventory.REPORT.write_text(inventory.render(payload), encoding="utf-8", newline="\n")
+          PY
+          uv run --frozen --no-build python -m scripts.engineering.qa.external_resource_inventory --check
+      - name: Check the five Gold profile repairs
+        run: |
+          set -euo pipefail
+          uv run --frozen --no-build ruff check \
             src/bioetl/infrastructure/adapters/iuphar/acceptance_receipt.py \
             src/bioetl/infrastructure/adapters/iuphar/_receipt_validation.py \
-            src/bioetl/infrastructure/control_plane/replay_object_verifier.py \
-            tests/unit/infrastructure/storage/test_ex015_remainder_passport.py \
-            tests/unit/scripts/qa/test_iuphar_target_acceptance_cli.py
-          git diff --no-color
-      - name: Verify the two formerly stale tests
-        run: |
+            src/bioetl/infrastructure/control_plane/replay_object_verifier.py
           uv run --frozen --no-build pytest -q \
+            tests/architecture/test_code_metrics.py::TestFileSizeLimits::test_infrastructure_files_under_limit \
+            tests/architecture/test_scripts_catalog_governance.py::test_scripts_catalog_governance_check_passes \
+            tests/architecture/test_removable_complexity_family_ratchets.py::test_removable_complexity_family_budgets_hold_reviewed_baseline \
             tests/unit/infrastructure/storage/test_ex015_remainder_passport.py \
             tests/unit/scripts/qa/test_iuphar_target_acceptance_cli.py
+      - name: Record regenerated changes
+        if: always()
+        run: |
+          git status --short
+          python - <<'PY'
+          import base64
+          import subprocess
+
+          diff = subprocess.check_output(["git", "diff", "--no-color", "--unified=0"])
+          encoded = base64.b64encode(diff).decode("ascii")
+          for offset in range(0, len(encoded), 4096):
+              print(f"BIOETL_CATALOG_DIFF {offset // 4096} {encoded[offset:offset + 4096]}")
+          PY

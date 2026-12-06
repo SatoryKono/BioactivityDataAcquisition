@@ -9,8 +9,8 @@ from iuphar_target_class.identifier_roles import GOLD_FAMILY_POLICY_VERSION
 from ._artifact_fields import header, require_sha256, text
 from .snapshot_models import (
     EXTENDED_PROFILE_VERSIONS,
-    LoadedIupharSnapshot,
     AcceptanceContract,
+    LoadedIupharSnapshot,
     acceptance_contract,
 )
 
