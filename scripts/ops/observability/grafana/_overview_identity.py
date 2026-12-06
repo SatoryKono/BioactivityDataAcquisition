@@ -657,7 +657,7 @@ def _ingestion_age_card() -> dict:
         "id": 9606,
         "type": "stat",
         "title": "Review Processing Anchor Age · 24h / 72h",
-        "gridPos": {"x": 0, "y": 6, "w": 24, "h": 2},
+        "gridPos": {"x": 0, "y": 10, "w": 24, "h": 2},
         "datasource": {"type": "prometheus", "uid": "prometheus"},
         "targets": [
             {
@@ -722,9 +722,9 @@ def place_overview_evidence(panels: dict) -> None:
     # Give the age indicator its own band and keep the two identity tables above y=18.
     if 9604 in panels:
         panels[9604]["gridPos"].update(x=0, y=3, w=11, h=3)
-    panels[9603]["gridPos"].update(x=0, y=8, w=10, h=4)
+    panels[9603]["gridPos"].update(x=0, y=6, w=10, h=4)
     panels[9300]["gridPos"].update(x=0, y=12, w=10, h=6)
-    panels[99]["gridPos"].update(x=10, y=8, w=14, h=4)
+    panels[99]["gridPos"].update(x=10, y=6, w=14, h=4)
     panels[9002]["gridPos"].update(x=10, y=12, w=14, h=6)
 
 

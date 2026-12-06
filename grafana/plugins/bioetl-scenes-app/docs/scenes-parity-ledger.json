@@ -23,7 +23,7 @@
     "bioetl-control-plane-v1": "84ce919f7391a361a120e8bb0bdcd6af7083b1a183e6173465169643f44d5729",
     "bioetl-dq-v2": "42b31f45cec2f5ef596d213b14926b6eb4c02a0495c89e0bd76a98b3371f50c3",
     "bioetl-incident-v1": "f851edd27eb44cf46555b831d66f3053e5063e8423111db8dbfb57c66203ea0b",
-    "bioetl-overview-v2": "1a59902e47d45e8cc1cd8df5a4f82defde0ba28dc4a0676558988ae542dc2467",
+    "bioetl-overview-v2": "3c2d25b9fed44c5f3e3b1c9781993a4e10c69a09fd82b0215ec06a96e70a0bf2",
     "bioetl-run-explorer-v1": "27b8bee2bd24b52698e1e60ed38959d14a8eb9c154eebf0327e78b025db61ae4"
   },
   "panels": [
@@ -2216,27 +2216,6 @@
       "disposition": "advanced-evidence",
       "empty_semantics": "preserved-from-json",
       "json_fallback": "/d/bioetl-overview-v2",
-      "panel_id": 9606,
-      "panel_title": "Review Processing Anchor Age · 24h / 72h · period end",
-      "route": "dependency-health",
-      "source": {
-        "datasource_type": "prometheus",
-        "datasource_uid": "prometheus",
-        "expressions": [
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
-          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
-        ],
-        "target_count": 3
-      }
-    },
-    {
-      "basis": "preserved-from-json",
-      "component": "JSON fallback",
-      "dashboard_uid": "bioetl-overview-v2",
-      "disposition": "advanced-evidence",
-      "empty_semantics": "preserved-from-json",
-      "json_fallback": "/d/bioetl-overview-v2",
       "panel_id": 9603,
       "panel_title": "Review Selected Run Status",
       "route": "dependency-health",
@@ -2262,6 +2241,27 @@
         "datasource_uid": "-- Dashboard --",
         "expressions": [],
         "target_count": 1
+      }
+    },
+    {
+      "basis": "preserved-from-json",
+      "component": "JSON fallback",
+      "dashboard_uid": "bioetl-overview-v2",
+      "disposition": "advanced-evidence",
+      "empty_semantics": "preserved-from-json",
+      "json_fallback": "/d/bioetl-overview-v2",
+      "panel_id": 9606,
+      "panel_title": "Review Processing Anchor Age · 24h / 72h · period end",
+      "route": "dependency-health",
+      "source": {
+        "datasource_type": "prometheus",
+        "datasource_uid": "prometheus",
+        "expressions": [
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)<=86400),\"freshness\",\"Within 24h (observed only)\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>86400<=259200),\"freshness\",\"STALE 24-72h (observed)\",\"\",\"\")",
+          "label_replace((max((time()-max by(pipeline,entity)(bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"}>0))>=0)>259200),\"freshness\",\"STALE >72h (observed)\",\"\",\"\")"
+        ],
+        "target_count": 3
       }
     },
     {
