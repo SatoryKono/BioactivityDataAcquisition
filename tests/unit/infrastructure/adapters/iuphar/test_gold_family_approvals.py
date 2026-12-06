@@ -24,6 +24,8 @@ from iuphar_target_class.identifier_roles import (
 )
 from iuphar_target_class.stage0.io import canonical_json_bytes
 
+pytestmark = pytest.mark.unit
+
 
 def entry():
     return {
