@@ -57,15 +57,23 @@ def _prepare_gold_merged_table(
     records: list[dict[str, object]],
     primary_keys: list[str] | None,
     preserve_column_order: bool,
+    schema: object | None = None,
 ) -> pa.Table:
     """Build deterministic arrow table for merged Gold output."""
     from bioetl.domain.schemas.column_order import canonical_column_order
     from bioetl.infrastructure.storage.delta.schema_ops import (
         drop_nondeterministic_persisted_fields,
     )
+    from bioetl.infrastructure.storage.gold.writer_schema_helpers import (
+        apply_gold_null_types,
+        gold_arrow_field_types,
+    )
 
     module = _load_gold_writer_module()
-    arrow_table = module.coerce_null_types_for_delta(pa.Table.from_pylist(records))
+    arrow_table = apply_gold_null_types(
+        pa.Table.from_pylist(records), gold_arrow_field_types(schema)
+    )
+    arrow_table = module.coerce_null_types_for_delta(arrow_table)
     arrow_table = drop_nondeterministic_persisted_fields(arrow_table)
     if "_ingestion_ts" in arrow_table.column_names:
         persisted_columns = [
@@ -106,6 +114,7 @@ async def _prepare_gold_merged_write(
         records=projected_request.records,
         primary_keys=projected_request.primary_keys,
         preserve_column_order=projected_request.preserve_column_order,
+        schema=projected_request.schema,
     )
     await host._validate_records_against_schema(
         cast(_GOLD_RECORD_LIST, arrow_table.to_pylist()),
