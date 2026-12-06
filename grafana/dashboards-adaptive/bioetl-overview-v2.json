@@ -1485,7 +1485,7 @@
     {
       "id": 9606,
       "type": "bioetl-selectorshell-panel",
-      "title": "Review Processing Anchor Age · 24h / 72h",
+      "title": "Review Anchor Age",
       "gridPos": {
         "x": 0,
         "y": 10,
